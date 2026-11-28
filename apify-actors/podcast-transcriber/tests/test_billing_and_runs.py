@@ -17,6 +17,7 @@ from src.runner import run as run_actor
 
 A = "https://cdn.example.org/a.mp3"
 B = "https://cdn.example.org/b.mp3"
+P = {"audio-minute": 1, "speaker-minute": 1, "summary": 1}  # test-only unit prices
 
 
 class StubSummary:
@@ -71,7 +72,7 @@ def test_u19_event_names_are_exactly_four_and_only_billing_charges():
 
 def test_u19_idempotency_keys_stable_and_charged_once():
     c = Charges()
-    b = Billing(c.charge, c.max, log=lambda m: None)
+    b = Billing(c.charge, c.limits, log=lambda m: None)
     run(b.charge("guid|url", "audio-minute", 3))
     run(b.charge("guid|url", "audio-minute", 3))
     assert c.calls == [("audio-minute", 3, billing.idempotency_key("guid|url", "audio-minute"))]
@@ -79,7 +80,7 @@ def test_u19_idempotency_keys_stable_and_charged_once():
 
 
 def test_u19_charge_limit_reached_stops_gracefully(tmp_path):
-    ok, msg, out, _w = go({"sources": [A, B]}, charges=Charges(short={"audio-minute": 1}), fake_media=FakeMedia(180), tmp=tmp_path)
+    ok, msg, out, _w = go({"sources": [A, B]}, charges=Charges(prices=P, short={"audio-minute": 1}), fake_media=FakeMedia(180), tmp=tmp_path)
     assert ok and "maximum charge" in msg
     assert out.rows[0]["status"] == "ok"
     assert out.charges.events() == [("audio-minute", 3)]  # nothing charged after the limit was hit
@@ -88,9 +89,47 @@ def test_u19_charge_limit_reached_stops_gracefully(tmp_path):
 
 def test_u20_budget_too_low_engine_never_called(tmp_path):
     eng = FakeEngine()
-    ok, _m, out, _w = go({"sources": [A]}, engines=[eng], charges=Charges(limit={"audio-minute": 2}), fake_media=FakeMedia(600), tmp=tmp_path)
+    ok, _m, out, _w = go({"sources": [A]}, engines=[eng], charges=Charges(prices=P, max_usd=2), fake_media=FakeMedia(600), tmp=tmp_path)
     assert out.rows[0]["status"] == "skipped" and out.rows[0]["errorCode"] == "budget_too_low"
     assert eng.calls == [] and out.charges.calls == []
+
+
+def _full(tmp_path, max_usd, **kw):
+    eng = FakeEngine("ai", speakers=True)
+    ok, msg, out, _w = go({"sources": [A], "speakerLabels": True, "addOns": ["summary"]}, engines=[eng], fake_media=FakeMedia(120),
+                          summariser=StubSummary(), charges=Charges(prices=P, max_usd=max_usd), tmp=tmp_path, **kw)
+    return ok, msg, out, eng
+
+
+def test_u20_combined_cost_does_not_fit_skipped_before_work(tmp_path):
+    _ok, _m, out, eng = _full(tmp_path, 5)  # 2 audio minutes fit alone; audio + speakers + summary needs 5
+    assert out.rows[0]["status"] == "ok"
+    _ok, _m, out, eng = _full(tmp_path, 4)
+    assert out.rows[0]["status"] == "skipped" and out.rows[0]["errorCode"] == "budget_too_low"
+    assert eng.calls == [] and out.charges.calls == []
+
+
+def test_u20_exact_fit_charges_all_three_in_full(tmp_path):
+    ok, msg, out, _eng = _full(tmp_path, 5)
+    assert out.charges.events() == [("audio-minute", 2), ("speaker-minute", 2), ("summary", 1)]
+    assert "maximum charge" not in msg
+
+
+def test_u20_two_concurrent_episodes_only_one_fits(tmp_path):
+    ok, _m, out, _w = go({"sources": [A, B]}, fake_media=FakeMedia(120), charges=Charges(prices=P, max_usd=3), tmp=tmp_path)
+    assert sorted(r["status"] for r in out.rows) == ["ok", "skipped"]
+    assert [r["errorCode"] for r in out.rows if r["status"] == "skipped"] == ["budget_too_low"]
+    assert out.charges.events() == [("audio-minute", 2)]
+
+
+def test_u20_no_pricing_means_no_limit(tmp_path):
+    web = Web()
+    c = "https://cdn.example.org/c.mp3"
+    for u in (A, B, c):
+        web.add(u, audio())
+    ok, msg, out, _w = go({"sources": [A, B, c]}, web=web, charges=Charges(short={"audio-minute": 0}), fake_media=FakeMedia(60), tmp=tmp_path)
+    assert [r["status"] for r in out.rows] == ["ok"] * 3
+    assert "maximum charge" not in msg and "3 of 3" in msg
 
 
 def test_u21_free_plan_cap(tmp_path, monkeypatch):

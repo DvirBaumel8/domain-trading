@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from decimal import Decimal
 import json
 import shutil
 from pathlib import Path
@@ -172,17 +173,23 @@ def failing(transient=True, msg="HTTP 429"):
 
 
 class Charges:
-    def __init__(self, limit: dict | None = None, short: dict | None = None):
+    def __init__(self, prices: dict | None = None, max_usd=None, short: dict | None = None):
+        """prices: event -> USD (None = no pricing configured); max_usd: the run's maximum charge."""
         self.calls: list[tuple[str, int, str]] = []
-        self.limit, self.short = limit or {}, short or {}
+        self.prices = {k: Decimal(str(v)) for k, v in prices.items()} if prices is not None else None
+        self.max_usd = Decimal(str(max_usd)) if max_usd is not None else Decimal("Infinity")
+        self.short = short or {}
 
     async def charge(self, event, count, key):
         self.calls.append((event, count, key))
         got = min(count, self.short.get(event, count))
         return SimpleNamespace(charged_count=got, event_charge_limit_reached=got < count, chargeable_within_limit={})
 
-    def max(self, event):
-        return self.limit.get(event)
+    def limits(self):
+        if self.prices is None:
+            return None
+        spent = sum((self.prices.get(e, Decimal(0)) * n for e, n, _k in self.calls), Decimal(0))
+        return self.max_usd - spent, self.prices
 
     def events(self):
         return [(e, n) for e, n, _k in self.calls]
@@ -205,7 +212,7 @@ def deps(web: Web, *, engines=None, fake_media=None, charges=None, paying=True, 
 
     engines = engines if engines is not None else [FakeEngine()]
     d = Deps(net=net(web, clock, mapping), push=push, set_value=set_value, set_status=set_status,
-             billing=Billing(charges.charge, charges.max, log=out.logs.append), log=out.logs.append, paying=paying,
+             billing=Billing(charges.charge, charges.limits, log=out.logs.append), log=out.logs.append, paying=paying,
              kv_store_id="STORE1", media=fake_media or FakeMedia(), engines=lambda speakers: engines, summariser=summariser,
              clock=clock, sleep=clock.sleep, workdir=tmp)
     return d, out
