@@ -60,6 +60,10 @@ Turn podcast episodes into searchable text. Give it a podcast RSS feed, an Apple
 
 You confirm with a checkbox that you may transcribe the recordings you submit: they are yours, licensed to you, or you use them for personal, research or accessibility purposes where the law allows it. A transcript is a copy of the speech. Do not republish other people's transcripts without permission.
 
+## Deploying from the repo
+
+`.actor/actor.json` passes `ASSEMBLYAI_API_KEY` to the run as the Apify account secret `@assemblyaiApiKey`. That secret must already exist in the Apify account under the name `assemblyaiApiKey` before a push, or the run will not receive `ASSEMBLYAI_API_KEY`. No secret value is kept in this repo. If the key is missing, the AssemblyAI engine is skipped while another engine still has a key; if no engine has a key, the run ends as `stt_failed`.
+
 ## Permissions
 
 This Actor needs only limited permissions: it reads its input and writes to its own default dataset. It also writes transcript files to its default key-value store.
