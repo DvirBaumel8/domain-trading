@@ -7,9 +7,9 @@ import argparse, http.server, json, os, sys, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import config                                   # noqa: E402
-import oauth, store, runs, page                 # noqa: E402,E401
+import oauth, store, runs, page, legal               # noqa: E402,E401
 
-MODULES = (oauth, store, runs, page)
+MODULES = (oauth, store, runs, page, legal)
 MAX_BODY = 65536
 
 
