@@ -1,0 +1,111 @@
+import os, re, sys, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from tests.test_base import Base
+import app, legal
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+LISTING = os.path.join(ROOT, "listing")
+DISCLAIMER = "This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity."
+PLACEHOLDER = "SUPPORT_EMAIL_PLACEHOLDER"
+PATHS = ("/privacy", "/terms", "/support")
+SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",
+           "ANTHROPIC_API_KEY": "sk-ant-sek-4", "PERPLEXITY_API_KEY": "pplx-sek-5", "GHL_TOKEN_KEY": "sek-tokkey-6",
+           "GHL_CRON_SECRET": "sek-cron-7", "DATABASE_URL": "postgres://u:sek-db-8@h/d"}
+BANNED = ("sub-account", "subaccount", "agency", "location", "partner", "official", "endorsed", "chatgpt")
+BRAND_FILES = re.compile(r"(highlevel|gohighlevel|ghl|leadconnector)[-_ ]?(logo|icon|brand)", re.I)
+
+
+def get(path):
+    status, payload = app.ROUTES[("GET", path)](None)
+    return status, payload
+
+
+def read(*p):
+    with open(os.path.join(LISTING, *p), encoding="utf-8") as f:
+        return f.read()
+
+
+def user_facing_texts():
+    out = {"LISTING.md": read("LISTING.md")}
+    for p in PATHS:
+        out[p] = get(p)[1].body.decode()
+    for n in sorted(os.listdir(os.path.join(LISTING, "assets"))):
+        out["assets/" + n] = read("assets", n)
+    return out
+
+
+def strip_allowed(t):
+    t = t.replace("not affiliated with or endorsed by", "")
+    t = t.replace("locations.readonly", "").replace("location_id", "")
+    return re.sub(r"/oauth/(installedLocations|locationToken)", "", t)
+
+
+class TestPages(Base):
+    def test_routes_200_html(self):
+        for p in PATHS:
+            status, r = get(p)
+            self.assertEqual(status, 200, p)
+            self.assertTrue(r.content_type.startswith("text/html"), p)
+            self.assertIn("nosniff", r.headers["X-Content-Type-Options"])
+            self.assertNotIn("frame-ancestors", r.headers["Content-Security-Policy"])
+
+    def test_get_only(self):
+        for p in PATHS:
+            self.assertNotIn(("POST", p), app.ROUTES)
+
+    def test_no_banned_words(self):
+        for name, t in user_facing_texts().items():
+            low = strip_allowed(t).lower()
+            for w in BANNED:
+                self.assertNotIn(w, low, f"{w!r} in {name}")
+            self.assertIsNone(BRAND_FILES.search(t), name)
+        self.assertFalse([n for n in os.listdir(os.path.join(LISTING, "assets")) if BRAND_FILES.search(n)])
+
+    def test_disclaimer_and_placeholder(self):
+        self.assertIn(DISCLAIMER, read("LISTING.md"))
+        self.assertIn(PLACEHOLDER, read("LISTING.md"))
+        body = get("/support")[1].body.decode()
+        self.assertIn(DISCLAIMER, body)
+        self.assertIn(PLACEHOLDER, body)
+        for p in PATHS:
+            self.assertIn(DISCLAIMER, get(p)[1].body.decode())
+
+    def test_pricing_line_and_no_founding(self):
+        t = read("LISTING.md")
+        self.assertIn("$49 per business account per month, 14-day free trial", t)
+        self.assertNotIn("founding", t.lower())
+
+    def test_no_secrets(self):
+        for k, v in SECRETS.items():
+            os.environ[k] = v
+        for p in PATHS:
+            body = get(p)[1].body.decode()
+            for v in SECRETS.values():
+                self.assertNotIn(v, body)
+            self.assertIsNone(re.search(r"sk-[A-Za-z0-9]{8,}|-----BEGIN", body))
+        for t in user_facing_texts().values():
+            for v in SECRETS.values():
+                self.assertNotIn(v, t)
+
+    def test_privacy_states_real_retention(self):
+        import store
+        body = get("/privacy")[1].body.decode()
+        self.assertIn(f"latest {store.KEEP_RUNS} runs per engine", body)
+        self.assertIn(f"{store.MAX_EXCERPT} characters", body)
+
+
+class TestChecklist(unittest.TestCase):
+    HEADINGS = ("1 1.1 1.2 2 2.1 2.2 2.3 2.4 2.5 3 3.1 3.2 4 4.1 5 5.1 5.2 5.3 5.4 6 6.1 6.2 6.3 6.4 7 8 9 10").split()
+
+    def test_all_sections(self):
+        t = read("REVIEW-CHECKLIST.md")
+        for h in self.HEADINGS:
+            self.assertRegex(t, rf"(?m)^#{{2,3}} {re.escape(h)}\.? ", h)
+        for w in ("Loom", "placeholder", "verified HTTPS domain", "redirect URL"):
+            self.assertIn(w, t)
+        for n in ("icon.svg", "screenshot-1.svg", "screenshot-2.svg", "screenshot-3.svg"):
+            self.assertTrue(os.path.exists(os.path.join(LISTING, "assets", n)), n)
+
+
+if __name__ == "__main__":
+    unittest.main()
