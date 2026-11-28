@@ -18,8 +18,7 @@ def test_u28_listing_text_lengths_and_first_screen():
     first = text.split("\n## ", 1)[0]
     assert len(first.strip().splitlines()) == 11
     assert "**Returns**" in first and "**Cost:**" in first and "Pricing tab" in first
-    sections = text.strip().split("\n## ")
-    assert sections[-1].startswith("Permissions") or sections[-1].startswith("Deploying from the repo")
+    assert text.strip().split("\n## ")[-1].startswith("Permissions")
 
 
 def test_u28_bot_drafts_copied_unchanged():
@@ -27,9 +26,13 @@ def test_u28_bot_drafts_copied_unchanged():
         return
     draft = (DRAFT / "README.draft.md").read_text()
     readme = (ROOT / "README.md").read_text()
-    assert readme.startswith(draft)
-    extra = readme[len(draft):]
-    assert not extra.strip() or extra.lstrip().startswith("## Deploying from the repo")
+    # the draft ends with the Permissions section: the whole draft is required, in order, and the only
+    # addition allowed is the "Deploying from the repo" section immediately above Permissions
+    head, sep, perms = draft.rpartition("## Permissions")
+    assert sep and readme.startswith(head) and readme.endswith(sep + perms)
+    extra = readme[len(head) : len(readme) - len(sep + perms)]
+    assert extra == "" or extra.startswith("## Deploying from the repo\n")
+    assert extra.count("\n## ") == 0
     a = load("actor.json")
     for k, v in json.loads((DRAFT / "actor-text.json").read_text()).items():
         if k == "description":  # the draft is 414 characters; Apify takes at most 300, so DOM shortened it (told Gavriel)
