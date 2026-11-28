@@ -335,7 +335,7 @@ def render_body(loc):
              '<p><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button">Run now</button> <span id="status" role="status"></span></p>'
              f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p>'
-             '<p class="muted small">Independent tool. Not affiliated with or endorsed by the AI providers or HighLevel.</p>')
+             '<p class="muted small">This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity.</p>')
     return "".join(h)
 
 

@@ -8,7 +8,7 @@ Store interface used (the shared Store from store.get_store()):
   save_company_token(company_id, access_token, refresh_token, expires_at)
   get_company_token(company_id) -> dict or None
   update_location(location_id, name, website, city)
-  delete_location(location_id): removes the tokens and every stored row of that location
+  delete_location(location_id): removes the tokens and every stored row of that location (and the company token when it was the company's last install)
 expires_at is epoch seconds. Tokens and secrets are never logged."""
 import base64, hashlib, hmac, json, logging, threading, time, urllib.error, urllib.parse, urllib.request
 
@@ -291,6 +291,9 @@ def handle_webhook(req):
         elif kind == "UNINSTALL" and location_id:
             store.get_store().delete_location(location_id)
             log.info("uninstalled location %s", location_id)
+        elif kind == "UNINSTALL" and payload.get("companyId"):
+            store.get_store().delete_company(payload["companyId"])
+            log.info("uninstalled company %s", payload["companyId"])
         elif kind == "LocationUpdate" and location_id:
             _refresh_location_info(location_id, payload)
         else:

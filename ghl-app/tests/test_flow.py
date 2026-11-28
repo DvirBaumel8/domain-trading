@@ -108,7 +108,23 @@ class TestInstallPath(Flow):
         self.store.add_run("locB", "openai", answers=[{"prompt_id": 1, "mentioned": False}])
         self.assertEqual(self.webhook({"type": "UNINSTALL", "webhookId": "w3", "locationId": "locB"})[0], 200)
         self.assertEqual(self.store.count_rows("locB"), 0)
+        self.assertIsNone(self.store.get_company_token("coX"))   # last install of the company: company token deleted
+
+    def test_uninstall_keeps_company_token_while_other_location_installed(self):
+        self.store.save_company_token("coX", "CO-secret-at", "CO-secret-rt", NOW + 3600)
+        self.store.save_install("locA", "coX", "AT-secret-1", "RT-secret-1", NOW + 10, "Location", "s")
+        self.store.save_install("locB", "coX", "AT-secret-3", "RT-secret-3", NOW + 10, "Location", "s")
+        self.webhook({"type": "UNINSTALL", "webhookId": "u1", "locationId": "locB", "companyId": "coX"})
         self.assertIsNotNone(self.store.get_company_token("coX"))
+        self.webhook({"type": "UNINSTALL", "webhookId": "u2", "locationId": "locA", "companyId": "coX"})
+        self.assertIsNone(self.store.get_company_token("coX"))
+
+    def test_company_level_uninstall_deletes_token_and_locations(self):
+        self.store.save_company_token("coX", "CO-secret-at", "CO-secret-rt", NOW + 3600)
+        self.store.save_install("locA", "coX", "AT-secret-1", "RT-secret-1", NOW + 10, "Location", "s")
+        self.assertEqual(self.webhook({"type": "UNINSTALL", "webhookId": "u3", "companyId": "coX"})[0], 200)
+        self.assertIsNone(self.store.get_company_token("coX"))
+        self.assertIsNone(self.store.get_install("locA"))
 
     def test_refresh_stores_rotated_token_and_expiry(self):
         self.callback()
@@ -126,7 +142,7 @@ class TestInstallPath(Flow):
         self.responses = [("/oauth/token", 200, {"access_token": "AT-secret-2", "refresh_token": "RT-secret-2", "expires_in": 9})]
         oauth.get_location_token("locA")
         data = self.db_bytes()
-        self.assertIn(b"v1:", data)
+        self.assertIn(b"v2:", data)
         for s in SECRETS:
             self.assertNotIn(s.encode(), data)
             self.assertNotIn(s, self.log.getvalue())

@@ -3,7 +3,7 @@
 Retention: the newest 12 runs per location and engine are kept (a run is one engine's pass over the prompts).
 Spend rows keep the global totals after an uninstall: delete_location only unlinks their location id.
 Tokens (location and company) are encrypted at rest with the key GHL_TOKEN_KEY, read through config
-(stdlib only: HMAC-SHA256 stream + HMAC tag). get_store() is the one shared Store for the whole app.
+(Fernet from the cryptography library; old v1 rows are re-encrypted on startup). get_store() is the one shared Store for the whole app.
 """
 import base64, hashlib, hmac, json, os, sqlite3, threading
 from datetime import datetime, timezone
@@ -28,45 +28,61 @@ def _now():
 
 
 # ---- token encryption -------------------------------------------------------
-def _keys():
+PREFIX = "v2:"          # v2 = Fernet (AES-128-CBC + HMAC-SHA256, from the cryptography library)
+LEGACY_PREFIX = "v1:"   # v1 = old stdlib HMAC stream cipher; read-only, re-encrypted to v2 by reencrypt_legacy()
+
+
+def _raw_key():
     raw = config.get()[KEY_ENV]
     if not raw:
         raise StoreError("no_encryption_key", f"{KEY_ENV} is not set; tokens cannot be stored")
-    root = hashlib.sha256(raw.encode()).digest()
-    return hmac.new(root, b"enc", "sha256").digest(), hmac.new(root, b"mac", "sha256").digest()
+    return raw
 
 
-def _stream(key, nonce, n):
-    out, i = b"", 0
-    while len(out) < n:
-        out += hmac.new(key, nonce + i.to_bytes(8, "big"), "sha256").digest()
-        i += 1
-    return out[:n]
+def _fernet():
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"ghl-app token encryption v2").derive(_raw_key().encode())
+    return Fernet(base64.urlsafe_b64encode(key))
 
 
 def encrypt(text):
     if text is None:
         return None
-    ek, mk = _keys()
-    nonce = os.urandom(16)
-    data = text.encode()
-    ct = bytes(a ^ b for a, b in zip(data, _stream(ek, nonce, len(data))))
-    tag = hmac.new(mk, nonce + ct, "sha256").digest()
-    return "v1:" + base64.urlsafe_b64encode(nonce + ct + tag).decode()
+    return PREFIX + _fernet().encrypt(text.encode()).decode()
 
 
-def decrypt(blob):
-    if blob is None:
-        return None
-    ek, mk = _keys()
+def _legacy_decrypt(blob):
+    root = hashlib.sha256(_raw_key().encode()).digest()
+    ek, mk = hmac.new(root, b"enc", "sha256").digest(), hmac.new(root, b"mac", "sha256").digest()
     try:
         raw = base64.urlsafe_b64decode(blob[3:])
         nonce, ct, tag = raw[:16], raw[16:-32], raw[-32:]
     except Exception:
         raise StoreError("bad_ciphertext", "stored token is malformed")
-    if not blob.startswith("v1:") or not hmac.compare_digest(tag, hmac.new(mk, nonce + ct, "sha256").digest()):
+    if not hmac.compare_digest(tag, hmac.new(mk, nonce + ct, "sha256").digest()):
         raise StoreError("bad_ciphertext", "stored token failed authentication (wrong key?)")
-    return bytes(a ^ b for a, b in zip(ct, _stream(ek, nonce, len(ct)))).decode()
+    stream, i = b"", 0
+    while len(stream) < len(ct):
+        stream += hmac.new(ek, nonce + i.to_bytes(8, "big"), "sha256").digest()
+        i += 1
+    return bytes(a ^ b for a, b in zip(ct, stream)).decode()
+
+
+def decrypt(blob):
+    if blob is None:
+        return None
+    if blob.startswith(LEGACY_PREFIX):
+        return _legacy_decrypt(blob)
+    if not blob.startswith(PREFIX):
+        raise StoreError("bad_ciphertext", "stored token is malformed")
+    from cryptography.fernet import InvalidToken
+    f = _fernet()
+    try:
+        return f.decrypt(blob[len(PREFIX):].encode()).decode()
+    except (InvalidToken, ValueError):
+        raise StoreError("bad_ciphertext", "stored token failed authentication (wrong key?)")
 
 
 # ---- schema -----------------------------------------------------------------
@@ -127,6 +143,8 @@ class Store:
             path = url[len("sqlite:///"):] if url.startswith("sqlite:///") else url
             self.conn = sqlite3.connect(path or ":memory:", check_same_thread=False)
         self._migrate()
+        if config.get()[KEY_ENV]:
+            self.reencrypt_legacy()
 
     # -- plumbing
     def _sql(self, q):
@@ -160,6 +178,22 @@ class Store:
                     self._exec(s.replace("{ID}", ident))
                 self._exec("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)", (version, _now()))
         self._tx(go)
+
+    def reencrypt_legacy(self):
+        """Re-encrypt every v1 (old cipher) token column to v2 (Fernet). Returns the number of values converted."""
+        cols = (("installs", "location_id"), ("company_tokens", "company_id"))
+
+        def go():
+            n = 0
+            for table, pk in cols:
+                for key, a, r in self._exec(f"SELECT {pk}, access_token_enc, refresh_token_enc FROM {table}").fetchall():
+                    if not any(v and v.startswith(LEGACY_PREFIX) for v in (a, r)):
+                        continue
+                    n += sum(1 for v in (a, r) if v and v.startswith(LEGACY_PREFIX))
+                    self._exec(f"UPDATE {table} SET access_token_enc=?, refresh_token_enc=? WHERE {pk}=?",
+                               (encrypt(decrypt(a)), encrypt(decrypt(r)), key))
+            return n
+        return self._tx(go)
 
     def close(self):
         self.conn.close()
@@ -389,12 +423,25 @@ class Store:
 
     # -- uninstall
     def delete_location(self, location_id):
+        """Delete a location's rows. The company token goes too once no install of that company is left."""
         def go():
+            row = self._exec("SELECT company_id FROM installs WHERE location_id=?", (location_id,)).fetchone()
+            company_id = row[0] if row else None
             self._exec("DELETE FROM answers WHERE run_id IN (SELECT id FROM runs WHERE location_id=?)", (location_id,))
             for t in ("runs", "prompts", "run_claims", "installs"):
                 self._exec(f"DELETE FROM {t} WHERE location_id=?", (location_id,))
             self._exec("UPDATE spend SET location_id=NULL WHERE location_id=?", (location_id,))
+            if company_id and not self._exec("SELECT 1 FROM installs WHERE company_id=?", (company_id,)).fetchone():
+                self._exec("DELETE FROM company_tokens WHERE company_id=?", (company_id,))
         self._tx(go)
+
+    def delete_company(self, company_id):
+        """Company-level uninstall: delete the company token and every location of that company."""
+        with self._lock:
+            ids = [r[0] for r in self._exec("SELECT location_id FROM installs WHERE company_id=?", (company_id,)).fetchall()]
+        for loc in ids:
+            self.delete_location(loc)
+        self._tx(lambda: self._exec("DELETE FROM company_tokens WHERE company_id=?", (company_id,)))
 
     def count_rows(self, location_id):
         """Rows still held for a location (installs, prompts, runs, answers); 0 after delete_location."""
