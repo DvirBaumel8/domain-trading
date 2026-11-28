@@ -28,6 +28,45 @@ class StoreContract:
     def ans(self, pid, mentioned, **kw):
         return {"prompt_id": pid, "mentioned": mentioned, **kw}
 
+    def test_tokens_are_fernet_and_wrong_key_fails(self):
+        self.s.save_install(self.LOC, "co", "AT-1", "RT-1", 1, "Location", "s")
+        enc = self.s._exec("SELECT access_token_enc FROM installs WHERE location_id=?", (self.LOC,)).fetchone()[0]
+        self.assertTrue(enc.startswith("v2:"))
+        self.assertEqual(self.s.get_install(self.LOC, with_tokens=True)["access_token"], "AT-1")
+        os.environ[store.KEY_ENV] = "another-key"
+        with self.assertRaises(StoreError) as cm:
+            self.s.get_install(self.LOC, with_tokens=True)
+        self.assertEqual(cm.exception.code, "bad_ciphertext")
+
+    def test_legacy_v1_rows_are_reencrypted(self):
+        import hashlib, hmac, base64
+        key = os.environ[store.KEY_ENV]
+        root = hashlib.sha256(key.encode()).digest()
+        ek, mk = hmac.new(root, b"enc", "sha256").digest(), hmac.new(root, b"mac", "sha256").digest()
+
+        def legacy(text):
+            nonce, data = os.urandom(16), text.encode()
+            ks = b"".join(hmac.new(ek, nonce + i.to_bytes(8, "big"), "sha256").digest() for i in range(len(data) // 32 + 1))
+            ct = bytes(a ^ b for a, b in zip(data, ks))
+            return "v1:" + base64.urlsafe_b64encode(nonce + ct + hmac.new(mk, nonce + ct, "sha256").digest()).decode()
+        self.s.upsert_install(self.LOC, company_id="co")
+        self.s._tx(lambda: (
+            self.s._exec("UPDATE installs SET access_token_enc=?, refresh_token_enc=? WHERE location_id=?",
+                         (legacy("OLD-AT"), legacy("OLD-RT"), self.LOC)),
+            self.s._exec("DELETE FROM company_tokens WHERE company_id=?", ("co-legacy",)),
+            self.s._exec("INSERT INTO company_tokens (company_id, access_token_enc, refresh_token_enc, expires_at) "
+                         "VALUES (?, ?, ?, ?)", ("co-legacy", legacy("OLD-CAT"), legacy("OLD-CRT"), 5))))
+        self.assertEqual(self.s.get_install(self.LOC, with_tokens=True)["access_token"], "OLD-AT")  # v1 still readable
+        self.assertEqual(self.s.reencrypt_legacy(), 4)
+        self.assertEqual(self.s.reencrypt_legacy(), 0)
+        rows = self.s._exec("SELECT access_token_enc, refresh_token_enc FROM installs WHERE location_id=?", (self.LOC,)).fetchone()
+        self.assertTrue(all(v.startswith("v2:") for v in rows))
+        d = self.s.get_install(self.LOC, with_tokens=True)
+        self.assertEqual((d["access_token"], d["refresh_token"]), ("OLD-AT", "OLD-RT"))
+        c = self.s.get_company_token("co-legacy")
+        self.assertEqual((c["access_token"], c["refresh_token"]), ("OLD-CAT", "OLD-CRT"))
+        self.s._tx(lambda: self.s._exec("DELETE FROM company_tokens WHERE company_id=?", ("co-legacy",)))
+
     def test_migrations_versioned(self):
         self.assertEqual(self.s.schema_version(), store.MIGRATIONS[-1][0])
 

@@ -120,6 +120,11 @@ class TestStoreBacked(PageBase):
         self.assertIn("1970-01-15", body)                 # next run
         self.assertEqual(body.count("not enabled"), 2)
 
+    def test_footer_has_listing_disclaimer(self):
+        import legal
+        st, r = page.handle_page(Req({"context": self.tok()}))
+        self.assertIn(legal.DISCLAIMER, r.body.decode())
+
     def test_trial_days_left(self):
         self.install("locT", plan="trial")
         self.store._tx(lambda: self.store._exec("UPDATE installs SET installed_at=? WHERE location_id=?",
