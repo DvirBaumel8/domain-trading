@@ -11,19 +11,21 @@ Handlers return (status, Html). Html is a dict subclass carrying body/content_ty
 app.py sends directly.
 """
 import base64, hashlib, html, json, os, time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import config
 import store
 import runs
 
 MAX_PROMPT_CHARS = 200
+TRIAL_DAYS = 14
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 ENGINES = (("openai", "OpenAI"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
-MAX_PROMPTS, MAX_PROMPT_LEN, RUN_NOW_GAP = 10, 300, 24 * 3600
+MAX_PROMPTS, MAX_PROMPT_LEN = 10, 300
 FRAME_ANCESTORS = ("https://*.gohighlevel.com https://*.leadconnectorhq.com "
                    "https://*.highlevel.com https://*.msgsndr.com")
 NOT_IN_HL = "Open this page from inside HighLevel."
+NOT_SET_UP = "This account is not set up yet. Install the app for this sub-account in HighLevel, then reopen this page."
 
 
 def now():
@@ -147,26 +149,91 @@ def location_of(token):
     return loc if isinstance(loc, str) and 0 < len(loc) <= 64 else None
 
 
-# ---------------------------------------------------------------- Store data functions (from main; not yet used by the routes)
+# ---------------------------------------------------------------- Store data (shared Store; nothing is kept in this module)
+def _utc_now():
+    return datetime.fromtimestamp(now(), timezone.utc)
+
+
+def _next_run(t):
+    """Next scheduled slot (day 1 or 15, UTC) after t, as YYYY-MM-DD."""
+    if t.day < 15:
+        return t.replace(day=15).strftime("%Y-%m-%d")
+    first = t.replace(day=1)
+    return (first.replace(year=first.year + 1, month=1) if first.month == 12 else first.replace(month=first.month + 1)).strftime("%Y-%m-%d")
+
+
+def _trial_ends(loc):
+    if loc["plan"] != "trial":
+        return None
+    try:
+        return (runs._parse_ts(loc["installed_at"]) + timedelta(days=TRIAL_DAYS)).isoformat()
+    except ValueError:
+        return None
+
+
+def _engine_stats(latest):
+    """Per engine, from its latest run: mention rate (0-1) and average position of the mentions."""
+    out = {}
+    for eng, run in latest.items():
+        ans = run["answers"]
+        if not ans:
+            continue
+        pos = [a["position"] for a in ans if a["mentioned"] and a["position"]]
+        out[eng] = {"mention_rate": sum(1 for a in ans if a["mentioned"]) / len(ans),
+                    "avg_position": sum(pos) / len(pos) if pos else None}
+    return out
+
+
+def _rows(loc, latest):
+    """Prompts table: one row per current prompt that has an answer in a latest run."""
+    rows = []
+    for pid, text in runs.prompt_items(loc):
+        by = {eng: a for eng, run in latest.items() for a in run["answers"] if a["prompt_id"] == pid}
+        if not by:
+            continue
+        comps, srcs = [], []
+        for a in by.values():
+            comps += [c for c in a["competitors"] if c not in comps]
+            srcs += [u for u in a["sources"] if u not in srcs]
+        rows.append({"prompt": text, "mentioned": {e: a["mentioned"] for e, a in by.items()},
+                     "competitors": comps[:5], "sources": srcs[:3]})
+    return rows
+
+
+def _trend(st, location_id):
+    """[{started_at, rates: {engine: rate}}], oldest first (one point per run time)."""
+    pts = {}
+    for t in st.trend(location_id):
+        pts.setdefault(t["started_at"], {})[t["engine"]] = t["rate"]
+    return [{"started_at": k, "rates": v} for k, v in sorted(pts.items())]
 
 
 def page_view(location_id):
     """Everything the page shows for one location, or None if it is not installed."""
     st = store.get_store()
     loc = st.get_location(location_id)
-    if not loc:
+    if not loc or not loc["active"]:
         return None
     custom = st.list_prompts(location_id)
-    month = runs._utc().strftime("%Y-%m")
+    t = _utc_now()
+    latest = {eng: rs[0] for eng, rs in st.history(location_id, 1).items() if rs}
+    started = sorted(r["started_at"] for r in latest.values())
+    trial_limited = loc["plan"] == "trial" and loc["id"] not in runs._trial_allowed([l for l in st.list_locations() if l["active"]])
     return {
         "location_id": location_id,
         "business": {"name": loc["name"], "website": loc["website"], "category": loc["category"], "city": loc["city"]},
         "plan": loc["plan"],
         "prompts": [p["text"] for p in custom] if custom else runs.default_prompts(loc),
         "custom_prompts": bool(custom),
-        "trend": st.trend(location_id),
-        "latest": {eng: rs[0] for eng, rs in st.history(location_id, 1).items() if rs},
-        "spend_month_usd": round(st.spend_total(month, location_id), 6),
+        "trend": _trend(st, location_id),
+        "latest": latest,
+        "engines": _engine_stats(latest),
+        "rows": _rows(loc, latest),
+        "last_run": started[-1][:10] if started else None,
+        "next_run": None if trial_limited else _next_run(t),
+        "trial_ends": _trial_ends(loc),
+        "trial_limited": trial_limited,
+        "spend_month_usd": round(st.spend_total(t.strftime("%Y-%m"), location_id), 6),
     }
 
 
@@ -182,46 +249,6 @@ def save_prompts(location_id, prompts):
 def run_now(location_id, now=None):
     """Start an on-demand run (one per UTC day); see runs.run_now."""
     return runs.run_now(location_id, now)
-
-
-# ---------------------------------------------------------------- data provider
-class _Memory:
-    """Fallback used until store/runs provide page_view/save_prompts/run_now. Keyed per location."""
-    def __init__(self):
-        self.d = {}
-
-    def _loc(self, loc):
-        return self.d.setdefault(loc, {"prompts": [], "last_manual_run": None})
-
-    def view(self, loc):
-        v = self._loc(loc)
-        return {"prompts": list(v["prompts"]), "last_manual_run": v["last_manual_run"], "rows": [], "trend": [],
-                "engines": {}, "last_run": None, "next_run": None, "trial_ends": None,
-                "spend_month_usd": 0.0, "spend_location_usd": 0.0}
-
-    def save_prompts(self, loc, prompts):
-        self._loc(loc)["prompts"] = list(prompts)
-
-    def run_now(self, loc, ts):
-        self._loc(loc)["last_manual_run"] = ts
-
-
-_mem = _Memory()
-
-
-def _view(loc):
-    fn = getattr(store, "page_view", None)
-    return fn(loc) if fn else _mem.view(loc)
-
-
-def _save(loc, prompts):
-    fn = getattr(store, "save_prompts", None)
-    fn(loc, prompts) if fn else _mem.save_prompts(loc, prompts)
-
-
-def _run(loc, ts):
-    # runs.run_now now exists but takes a datetime and writes the Store; the page is not wired to it yet (follow-up issue).
-    _mem.run_now(loc, ts)
 
 
 # ---------------------------------------------------------------- responses
@@ -273,12 +300,16 @@ def _yn(v):
 
 
 def render_body(loc):
-    v = _view(loc)
+    v = page_view(loc)
+    if v is None:
+        return f'<p class="notice" id="notice">{_e(NOT_SET_UP)}</p>'
     on = {k for k, _ in ENGINES if config.status(k) == config.CONFIGURED}
     h = []
     left = _days_left(v.get("trial_ends"))
     if left is not None:
         h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left.</div>')
+    if v.get("trial_limited"):
+        h.append('<div class="banner">The free-trial limit for your agency is reached, so runs are paused for this account.</div>')
     h.append(f'<p>Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
     h.append('<div class="cards">')
     for k, label in ENGINES:
@@ -303,7 +334,7 @@ def render_body(loc):
              f'<textarea id="prompts" rows="6" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button">Run now</button> <span id="status" role="status"></span></p>'
-             '<p class="muted">Run now is available once every 24 hours and while usage is within limits.</p>'
+             f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p>'
              '<p class="muted small">Independent tool. Not affiliated with or endorsed by the AI providers or HighLevel.</p>')
     return "".join(h)
 
@@ -355,26 +386,38 @@ def handle_prompts(req):
         return _msg("too_many_prompts", f"At most {MAX_PROMPTS} prompts.", 400)
     if any(len(p) > MAX_PROMPT_LEN for p in prompts):
         return _msg("prompt_too_long", f"Each prompt is at most {MAX_PROMPT_LEN} characters.", 400)
-    _save(loc, prompts)
+    try:
+        save_prompts(loc, prompts)
+    except store.StoreError as e:
+        return _msg(e.code, NOT_SET_UP if e.code == "not_installed" else str(e), 404 if e.code == "not_installed" else 400)
     return 200, Html(json.dumps({"ok": True, "count": len(prompts)}), "application/json")
+
+
+RUN_MESSAGES = {
+    "not_installed": ("not_set_up", NOT_SET_UP, 404),
+    "trial_limit": ("trial_limit", "The free-trial limit for your agency is reached, so runs are paused.", 403),
+    "no_prompts": ("no_prompts", "Save at least one prompt first.", 409),
+    "already_ran_today": ("run_limit", "Already ran today. Run now is available once per day (UTC).", 429),
+}
 
 
 def handle_run(req):
     loc = location_of(_json_body(req).get("context"))
     if not loc:
         return _msg("not_in_highlevel", NOT_IN_HL, 401)
-    v, cfg, t = _view(loc), config.get(), now()
-    last = v.get("last_manual_run")
-    if last is not None and t - float(last) < RUN_NOW_GAP:
-        return _msg("run_limit", "Run now is available once every 24 hours.", 429)
+    v = page_view(loc)
+    if v is None:
+        return _msg(*RUN_MESSAGES["not_installed"])
     if not any(config.status(k) == config.CONFIGURED for k, _ in ENGINES):
         return _msg("no_engines", "No engine is enabled.", 409)
-    if not v.get("prompts"):
-        return _msg("no_prompts", "Save at least one prompt first.", 409)
-    if float(v.get("spend_month_usd") or 0) >= cfg["GHL_MONTHLY_CAP_USD"] or \
-            float(v.get("spend_location_usd") or 0) >= cfg["GHL_PER_LOCATION_CAP_USD"]:
-        return _msg("cap_reached", "The usage limit is reached; try again next period.", 429)
-    _run(loc, t)
+    cfg, t = config.get(), _utc_now()
+    if v["spend_month_usd"] >= cfg["GHL_PER_LOCATION_CAP_USD"] or runs.month_spend(t) >= cfg["GHL_MONTHLY_CAP_USD"]:
+        return _msg("cap_reached", "The usage limit is reached; try again next month.", 429)
+    r = run_now(loc, t)
+    if not r["started"]:
+        return _msg(*RUN_MESSAGES.get(r["reason"], ("not_started", "The run did not start.", 409)))
+    if r["status"] == "cap_reached":
+        return _msg("cap_reached", "The usage limit is reached; the run stopped early.", 429)
     return 202, Html(json.dumps({"ok": True}), "application/json")
 
 
