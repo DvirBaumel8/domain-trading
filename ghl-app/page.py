@@ -13,7 +13,10 @@ app.py sends directly.
 import base64, hashlib, html, json, os, time
 from datetime import datetime, timezone
 import config
+import store
+import runs
 
+MAX_PROMPT_CHARS = 200
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 ENGINES = (("openai", "OpenAI"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
@@ -144,6 +147,43 @@ def location_of(token):
     return loc if isinstance(loc, str) and 0 < len(loc) <= 64 else None
 
 
+# ---------------------------------------------------------------- Store data functions (from main; not yet used by the routes)
+
+
+def page_view(location_id):
+    """Everything the page shows for one location, or None if it is not installed."""
+    st = store.get_store()
+    loc = st.get_location(location_id)
+    if not loc:
+        return None
+    custom = st.list_prompts(location_id)
+    month = runs._utc().strftime("%Y-%m")
+    return {
+        "location_id": location_id,
+        "business": {"name": loc["name"], "website": loc["website"], "category": loc["category"], "city": loc["city"]},
+        "plan": loc["plan"],
+        "prompts": [p["text"] for p in custom] if custom else runs.default_prompts(loc),
+        "custom_prompts": bool(custom),
+        "trend": st.trend(location_id),
+        "latest": {eng: rs[0] for eng, rs in st.history(location_id, 1).items() if rs},
+        "spend_month_usd": round(st.spend_total(month, location_id), 6),
+    }
+
+
+def save_prompts(location_id, prompts):
+    """Replace the location's prompts (at most 10, trimmed, blanks dropped; [] restores the defaults)."""
+    st = store.get_store()
+    if not st.get_location(location_id):
+        raise store.StoreError("not_installed", "location is not installed")
+    clean = [str(p).strip()[:MAX_PROMPT_CHARS] for p in prompts or [] if str(p).strip()]
+    return [p["text"] for p in st.replace_prompts(location_id, clean)]
+
+
+def run_now(location_id, now=None):
+    """Start an on-demand run (one per UTC day); see runs.run_now."""
+    return runs.run_now(location_id, now)
+
+
 # ---------------------------------------------------------------- data provider
 class _Memory:
     """Fallback used until store/runs provide page_view/save_prompts/run_now. Keyed per location."""
@@ -170,21 +210,18 @@ _mem = _Memory()
 
 
 def _view(loc):
-    import store
     fn = getattr(store, "page_view", None)
     return fn(loc) if fn else _mem.view(loc)
 
 
 def _save(loc, prompts):
-    import store
     fn = getattr(store, "save_prompts", None)
     fn(loc, prompts) if fn else _mem.save_prompts(loc, prompts)
 
 
 def _run(loc, ts):
-    import runs
-    fn = getattr(runs, "run_now", None)
-    fn(loc, ts) if fn else _mem.run_now(loc, ts)
+    # runs.run_now now exists but takes a datetime and writes the Store; the page is not wired to it yet (follow-up issue).
+    _mem.run_now(loc, ts)
 
 
 # ---------------------------------------------------------------- responses
