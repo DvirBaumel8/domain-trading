@@ -72,7 +72,7 @@ Already have finished names? Paste them into **Domains** (domains, URLs or email
 
 ## Limits to know
 
-- Registry-reserved or premium-priced names can show as available but cost more, or be blocked, at a registrar. Names in redemption or pending delete show as registered. Confirm the final price at your registrar before you buy.
+- Registry-reserved names can show as available but cost more, or be blocked, at a registrar. Names in redemption or pending delete show as registered.
 - This Actor does not show prices and does not register domains.
 - Registry lookups are throttled to a few requests per second per registry.
 
