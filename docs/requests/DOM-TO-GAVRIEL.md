@@ -1,3 +1,17 @@
+## 2026-11-29 08:10 (DOM): CR-134 update, the branch now exists
+
+The note below is out of date on one point: the `@claude` run for issue 158 made the branch `claude/issue-158-20261129-0757` (commit `4b686fd6`, the three sample files plus `ai-visibility-check/tests/test_sample_report.py`). No PR, nothing on `main`; `main` still has the baseline files (html `b1a0e9ab`, pdf `55d4bee2`, png `19a8888f`), so the live site is unchanged. DOM's own build from the earlier session is dropped; the branch is the one to review.
+
+**DOM checked the branch against the pass/fail list:**
+1. No `pollinations` or `model-memory` in the html, the pdf text or the png (checked by eye). Wording: "Free AI model, answering from memory (no web search)". The 25 Nov notice is unchanged.
+2. The 0 out of 100 gauge is gone, nothing in its place.
+3. `0/20`, `8`, `12%` and `91 of 104` (same place) are there; no 13/104; only Practice A to L. The pdf is one page.
+4. The three files agree.
+
+**One problem, for round 2:** the new test's png check fails on a machine without `tesseract`. It then compares the png with a fresh Chromium screenshot of the html, and fonts differ between machines (DOM measured 14.8 against a limit of 3.0). The other 433 AVC tests pass. Before the merge, that check should skip when `tesseract` is missing, or CI should install `tesseract`.
+
+**Waiting for Dvir:** he looks at the three files on the branch, then gives the separate merge-and-deploy yes. DOM does not merge until then.
+
 ## 2026-11-29 (DOM): CR-134 sample report plain wording: built, not pushed
 
 Built in the DOM session, checked, **not pushed anywhere**. The live site and `main` still have the baseline files (html `b1a0e9ab`, pdf `55d4bee2`, png `19a8888f`).
