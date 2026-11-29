@@ -1,6 +1,6 @@
 # The daily pre-filter and the shadow log (CR-117)
 
-A GitHub Actions job (`.github/workflows/prefilter.yml`, once a day after 15:00 UTC, or by hand after that hour; GitHub starts it hours late on some days, so wait for `runs/DATE.json`). It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the Render server.
+A GitHub Actions job (`.github/workflows/prefilter.yml`). It tries every hour from 05:25 to 15:25 UTC, and by hand. It does the day's work on the first run whose three GoDaddy files all have today's UTC `lastBuildDate` (read from the first 8 KiB of each file, never by downloading it); otherwise it exits 0 and writes nothing. GitHub can start a tick late or skip one, so wait for `runs/DATE.json`. It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the Render server.
 
 ## Where the log is
 Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so it does not depend on Render:
@@ -30,3 +30,4 @@ No public file has a final price. `closes` has the last price seen on the closin
 
 ## When it refuses
 An unreadable ledger or kill list, or a file that is missing, cut, empty, changed or over 12 hours old: nothing is written and the run fails.
+A file whose build date cannot be read from its first 8 KiB, or is not today's UTC date: nothing is written and the run exits 0 (a later tick tries again). A full file whose build date differs from its first 8 KiB has changed: the run fails. A full file not from today: nothing is written, exit 0.

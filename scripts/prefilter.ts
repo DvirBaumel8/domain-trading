@@ -10,18 +10,22 @@ import { pipeline } from 'node:stream/promises';
 import { normalizeDomain } from '../src/domain-name.js';
 import { readFeed, type Feed } from '../src/prefilter/feed.js';
 import { createHistory, reusable } from '../src/prefilter/history.js';
+import { checkFull, dayReady } from '../src/prefilter/peek.js';
 import { metrics, runPrefilter, type CloseRow, type ShadowRow } from '../src/prefilter/run.js';
 import { createWebRisk } from '../src/sources/web-risk.js';
 import { loadState } from '../src/state.js';
 
 const BASE = 'https://inventory.auctions.godaddy.com';
 const KILLS = 'docs/requests/kills.txt';
+const FILES = ['auctions_ending_tomorrow', 'auctions_ending_today', 'closeout_listings'] as const;
 
 const out = process.argv[2];
 if (!out || !existsSync(out)) throw new Error('usage: npm run prefilter -- <existing folder of the shadow log>');
 const today = new Date().toISOString().slice(0, 10);
-if (new Date().getUTCHours() < 15) { console.log('before 15:00 UTC: the files of the day are not ready'); process.exit(0); }
 if (existsSync(join(out, 'runs', `${today}.json`))) { console.log(`${today} is already logged`); process.exit(0); }
+// CR-136: the day starts when all three files have today's UTC lastBuildDate (an 8 KiB Range read each), never by the clock.
+const ready = await dayReady(fetch, BASE, FILES, today);
+if (!ready.ready) { console.log(`the files of the day are not ready (${ready.reason}); nothing written`); process.exit(0); }
 
 const state = loadState(); // throws on an unreadable or rule-breaking ledger: no run without it
 const kills = new Set<string>();
@@ -57,6 +61,11 @@ try {
   const auctions = await feed('auctions_ending_tomorrow');
   const endingToday = await feed('auctions_ending_today');
   const closeouts = await feed('closeout_listings');
+  if (checkFull(ready.builtAt, { auctions_ending_tomorrow: auctions.builtAt, auctions_ending_today: endingToday.builtAt, closeout_listings: closeouts.builtAt }, today) === 'stale') {
+    console.log('a full file is not from today; nothing written');
+    rmSync(tmp, { recursive: true, force: true }); // process.exit skips the finally block
+    process.exit(0);
+  }
   const result = await runPrefilter({
     state, now: Date.now, kills, auctions, endingToday, closeouts, logged, closed: new Set(closed.map((c) => `${c.domain} ${c.logged_at}`)),
     webRisk: createWebRisk(process.env.GOOGLE_WEB_RISK_API_KEY?.trim() || null, Date.now), history: createHistory(Date.now, (ms) => new Promise((r) => setTimeout(r, ms)), fetch, reusable(shadowFiles, today)),

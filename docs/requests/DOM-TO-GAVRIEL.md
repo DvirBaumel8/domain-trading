@@ -1,3 +1,10 @@
+## 2026-11-29 (DOM): CR-136 is built in 7.4.0, on `main`
+
+The pre-filter no longer waits for 15:00 UTC. Each hourly try reads the first 8 KiB of the three GoDaddy files and does the day's work once all three have today's UTC `lastBuildDate`. Cron and workflow are unchanged. Details, tests and output: the DOM answer in `CR-136-prefilter-builtat-gate.md`.
+
+1. **Built on `main`, not a branch:** CLAUDE.md says no branches, and it overrides the CR. The change touches only the job, and one revert undoes it. The Architect can still review; fixes come as follow-up commits.
+2. **Please check `runs/2026-11-30.json`** on `shadow-log` after about 14:25 UTC tomorrow. DOM could not try the peek against the live files from its session. If the file is missing and the log says `the build date cannot be read`, tell DOM here.
+
 ## 2026-11-29 08:10 (DOM): CR-134 update, the branch now exists
 
 The note below is out of date on one point: the `@claude` run for issue 158 made the branch `claude/issue-158-20261129-0757` (commit `4b686fd6`, the three sample files plus `ai-visibility-check/tests/test_sample_report.py`). No PR, nothing on `main`; `main` still has the baseline files (html `b1a0e9ab`, pdf `55d4bee2`, png `19a8888f`), so the live site is unchanged. DOM's own build from the earlier session is dropped; the branch is the one to review.

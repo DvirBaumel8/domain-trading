@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.4.0 (2026-11-29): the pre-filter starts the day on today's lastBuildDate, not the UTC hour (CR-136)
+Release note: `docs/releases/v7.4.0.md`.
+MINOR (CR-136). The daily job no longer waits for 15:00 UTC: each hourly try reads the first 8 KiB of the three GoDaddy files and does the day's work when all three have today's UTC `lastBuildDate` (`prefilter.md`). No route changed.
+
 ## 7.3.1 (2026-11-24): The pre-filter runs on time; mineunited.com renewal price
 Release note: `docs/releases/v7.3.1.md`.
 PATCH (CR-117). The daily job tries every hour and works once, after 15:00 UTC (`prefilter.md`). mineunited.com has `renewal_cents` 2393.

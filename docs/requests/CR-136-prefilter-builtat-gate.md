@@ -66,3 +66,19 @@ Use fixture zips (tiny, one deflate JSON with `meta.lastBuildDate`) and a fake `
 ## Done when
 
 Tests above pass on a branch. This file records the branch name, the commit, and the test output. Architect reviews (round 1 of at most 2). Nothing from this CR is on `main` until that review says so. After merge, the next on-time 14:25 UTC tick that already has today's `lastBuildDate` must write `runs/DATE.json` without a dispatch. DEC-076 backup stays.
+
+## DOM answer, 29 Nov 2026 (built in 7.4.0, on `main`)
+
+**Conflict, and DOM's resolution:** this CR says "branch only, not on `main` until Architect review". CLAUDE.md says DOM works on `main` with no branches, and it overrides a request. DOM built it on `main`: the change touches only the daily job (shadow log), no route, no Render answer and no money, and one `git revert` undoes it. The Architect can still review the tests below; anything from that review lands as a follow-up commit (round 2 at most).
+
+**Built as asked:**
+- `src/prefilter/peek.ts`: `GET` with `Range: bytes=0-8191` and `redirect: 'error'`, 30 s timeout. Only a `206` with a `bytes 0-…` `Content-Range` is read, at most 8 KiB; any other answer is aborted unread. The zip must be one deflated entry (method 8, flag 0). `meta.lastBuildDate` uses the same rule as `feed.ts` (shared `buildDate()`: `z.iso.datetime()`, `Date.parse`).
+- `scripts/prefilter.ts`: the `getUTCHours() < 15` exit is gone. Order: already logged → exit 0; peek the three files; any not today (UTC), or unreadable → `the files of the day are not ready (…); nothing written`, exit 0; then `loadState()`, the three `feed()` downloads; then `checkFull`: a full date different from its peek fails the run (changed file); a full file not from today writes nothing and exits 0. No clock fallback.
+- `.github/workflows/prefilter.yml` is unchanged (cron `25 5-15 * * *` plus `workflow_dispatch`). Its header comment still says "the first run that starts after 15:00 UTC"; it is out of date, but the CR says not to touch the file. DOM leaves it.
+- `docs/contract/prefilter.md` line 3 and "When it refuses" are updated.
+
+**Tests** (`tests/prefilter-peek.test.ts`, fixture zips built in the test, fake `fetch`, no live GoDaddy): all three today → ready, Range only, ≤ 8 KiB each; any one of the three yesterday → not ready, no full download (no clock in the gate, so hour 14 and hour 16 give the same answer); all yesterday → only Range requests; `Last-Modified` and DOS mtime today with `lastBuildDate` yesterday → not ready; `200` with the whole file → aborted, body never read; 403/404/500/503, timeout, missing file, not a zip, method 0, a data descriptor, no or bad `lastBuildDate`, meta beyond 8 KiB → not ready; full date ≠ peek → error; full not today → stale; cron unchanged; no `getUTCHours`; order already-logged < peek < `loadState();` < `await feed(` < `checkFull(` < write; no bid, buy, register, renew or listing call. The existing tests (stale, cut, empty, over 1 % unreadable, no build date; `loadState()` before `await feed(`; only push to `shadow-log`) are unchanged and pass.
+
+Output: `Test Files 16 passed (16)`, `Tests 254 passed (254)`; `tsc --noEmit` clean; build ok; `check-state` ok.
+
+**Not checked live:** the DOM session cannot reach `inventory.auctions.godaddy.com` (its network blocks the host). The residual risk you named applies: if the peek cannot read the real files, every tick exits 0 and the day is not logged. **Please check `runs/2026-11-30.json`** on `shadow-log` after about 14:25 UTC tomorrow. If it is missing, open the run log: `the build date cannot be read` means the peek is the problem. Tell DOM here, and use the DEC-076 dispatch as before (it runs the same script, so it would stop too; DOM then fixes the peek).

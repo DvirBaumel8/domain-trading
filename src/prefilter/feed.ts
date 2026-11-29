@@ -37,6 +37,8 @@ export async function* feedObjects(chunks: AsyncIterable<string>): AsyncGenerato
 }
 
 const Meta = z.object({ lastBuildDate: z.iso.datetime() });
+/** meta.lastBuildDate as ms, or null when missing or not an ISO time. */
+export const buildDate = (meta: unknown): number | null => { const m = Meta.safeParse(meta); return m.success ? Date.parse(m.data.lastBuildDate) : null; };
 const Row = z.object({
   domainName: z.string(),
   link: z.string(),
@@ -69,8 +71,7 @@ export async function readFeed(chunks: AsyncIterable<string>, now: number): Prom
   for await (const o of feedObjects(chunks)) {
     const raw = JSON.parse(o.text) as { domainName?: unknown };
     if (o.kind === 'meta') {
-      const meta = Meta.safeParse(raw);
-      if (meta.success) builtAt = Date.parse(meta.data.lastBuildDate);
+      builtAt = buildDate(raw) ?? builtAt;
       continue;
     }
     counts.read++;
