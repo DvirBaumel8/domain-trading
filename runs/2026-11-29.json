@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-29",
+  "kills": {
+    "read": 1660,
+    "unreadable_lines": 0
+  },
+  "files": {
+    "auction": {
+      "file_built_at": "2026-11-29T16:04:01+02:00",
+      "counts": {
+        "read": 79510,
+        "not_com": 44766,
+        "not_letters": 5853,
+        "too_long": 14018,
+        "unreadable": 0
+      },
+      "dropped": {
+        "no_bid": 14591,
+        "adult": 110,
+        "over_per_name": 9
+      },
+      "checked": 163,
+      "logged": 162
+    },
+    "closeout": {
+      "file_built_at": "2026-11-29T16:06:55+02:00",
+      "counts": {
+        "read": 478093,
+        "not_com": 296570,
+        "not_letters": 36227,
+        "too_long": 71054,
+        "unreadable": 0
+      },
+      "dropped": {
+        "ended": 5328,
+        "no_demand_sign": 26996,
+        "price": 41062,
+        "adult": 473,
+        "already_logged": 164
+      },
+      "checked": 219,
+      "logged": 218
+    }
+  },
+  "killed": [
+    {
+      "domain": "monroeterrace.com",
+      "source": "auction",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    },
+    {
+      "domain": "sseddy.com",
+      "source": "closeout",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    }
+  ],
+  "history_coverage": {
+    "checked": 0,
+    "reused": 0,
+    "not_checked": 375,
+    "error": 5
+  },
+  "closes": 365,
+  "totals": {
+    "auctions": 1190,
+    "closeouts": 1637,
+    "with_last_price": 2085
+  }
+}
