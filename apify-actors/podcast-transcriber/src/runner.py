@@ -126,6 +126,10 @@ class Run:
             row["durationSeconds"] = int(round(segs[-1]["end"]))
         return True
 
+    def needs(self, minutes: int, speakers: bool) -> dict[str, int]:
+        summary = bool({"summary", "chapters", "keyQuotes"} & set(self.o.addons)) and self.d.summariser is not None
+        return {bill.AUDIO_MINUTE: minutes, bill.SPEAKER_MINUTE: minutes if speakers else 0, bill.SUMMARY: int(summary)}
+
     async def reserve(self, minutes: int, speakers: bool) -> None:
         async with self.lock:
             if minutes > self.o.max_episode_minutes:
@@ -135,8 +139,7 @@ class Run:
             if not self.d.paying and self.free_minutes + minutes > config.FREE_PLAN_MINUTES:
                 self.free_capped = True
                 raise SourceError("free_plan_cap", config.FREE_PLAN_MESSAGE)
-            needs = {bill.AUDIO_MINUTE: minutes, bill.SPEAKER_MINUTE: minutes if speakers else 0}
-            if not self.d.billing.reserve(needs):
+            if not self.d.billing.reserve(self.needs(minutes, speakers)):
                 raise SourceError("budget_too_low", "Your run's maximum charge is too low for this episode. Raise it and run again.")
             self.used_minutes += minutes
             if not self.d.paying:
@@ -147,7 +150,7 @@ class Run:
             self.used_minutes -= minutes
             if not self.d.paying:
                 self.free_minutes -= minutes
-            self.d.billing.release({bill.AUDIO_MINUTE: minutes, bill.SPEAKER_MINUTE: minutes if speakers else 0})
+            self.d.billing.release(self.needs(minutes, speakers))
 
     async def audio(self, ep: Episode, row: dict, n: int, deadline: float) -> tuple[int, bool]:
         """Download, measure, reserve, transcribe. Returns (billed minutes, speakers delivered)."""
@@ -249,7 +252,7 @@ class Run:
                         await b.charge(ep_id, bill.SUMMARY, 1)
             finally:
                 if row["transcriptSource"] == "stt":
-                    b.release({bill.AUDIO_MINUTE: minutes, bill.SPEAKER_MINUTE: minutes if self.o.speakers else 0})
+                    b.release(self.needs(minutes, self.o.speakers))
         return row
 
     async def go(self) -> tuple[bool, str]:
