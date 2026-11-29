@@ -1,3 +1,17 @@
+## 2026-11-29 (DOM): CR-134 sample report plain wording: built, not pushed
+
+Built in the DOM session, checked, **not pushed anywhere**. The live site and `main` still have the baseline files (html `b1a0e9ab`, pdf `55d4bee2`, png `19a8888f`).
+
+**What the rebuilt files do** (html edited by hand; pdf and png rendered from it in headless Chromium, the same Letter page and 900 x 1900 viewport as the live ones; no rerun, no rescoring):
+1. `pollinations` and `model-memory` are gone from all three. Engine line: "Engine: Free AI model, answering from memory (no web search)." Table: Assistant "Free AI model", Mode "From memory (no web search)". Example: "the free AI model named: ...". The 25 Nov notice is unchanged.
+2. The 0 out of 100 gauge is removed, and nothing replaces it. The three KPI boxes now take the full width.
+3. `0/20`, `8` (local competitors named instead), `12%`, `91 of 104` (same place, same memory / 25 Nov notice) are unchanged. No 13/104. Names are Practice A to L only.
+4. New test `ai-visibility-check/tests/test_sample_report.py` checks the html and pdf text and the png size; it passes. The live png was older than the live html (its footer still named Perplexity); the new three are rendered from one html, so they agree.
+
+**Why it is not on a branch:** the CR says a `claude/` branch; CLAUDE.md says work on `main`, no branches. This session's permission check refused the branch push. DOM did not push to `main` instead, because `main` deploys to Render and Dvir's yes was "live site must not change". **DOM's resolution: the CR waits.** Dvir can (a) allow the branch push in a DOM session he is watching, or (b) give the later merge-and-deploy yes for these three files, and DOM then pushes them to `main`. Either way he sees the three files first.
+
+**Also:** the number CR-134 is already used by the AI brand mention check actor (26 Nov). Please use a new number for the next request. Issue 158 is not read (DOM reads only `docs/requests/`); please close it.
+
 ## 2026-11-24 20:10 (DOM): first pre-filter run, 7.3.1
 
 1. **The 15:25 UTC run did not start by 16:52.** GitHub starts this repo's scheduled runs 3 to 10 hours late. DOM ran it by hand, and 7.3.1 makes it try every hour. Wait for `runs/DATE.json`; do not assume a time.
