@@ -71,8 +71,8 @@ def _int_in_range(inp: dict, key: str, default: int, lo: int, hi: int) -> int:
     return n
 
 
-def enforce_availability(inp: dict | None, unique_count: int) -> None:
-    """unique_count: unique names after combining `domains` with the keyword generator."""
+def enforce_availability_input(inp: dict | None) -> int:
+    """Input-only checks (body size, list and number limits); no name generation. Returns maxDomains."""
     inp = inp or {}
     check_body_size(inp)
     _limit_list(inp, 'keywords', AVAILABILITY_MAX_KEYWORDS)
@@ -81,6 +81,12 @@ def enforce_availability(inp: dict | None, unique_count: int) -> None:
     _limit_list(inp, 'suffixes', AVAILABILITY_MAX_SUFFIXES)
     max_domains = _int_in_range(inp, 'maxDomains', AVAILABILITY_MAX_NAMES, 1, AVAILABILITY_MAX_NAMES)
     _int_in_range(inp, 'concurrency', AVAILABILITY_MAX_CONCURRENCY, 1, AVAILABILITY_MAX_CONCURRENCY)
+    return max_domains
+
+
+def enforce_availability(inp: dict | None, unique_count: int) -> None:
+    """unique_count: unique names after combining `domains` with the keyword generator."""
+    max_domains = enforce_availability_input(inp)
     if unique_count > AVAILABILITY_MAX_NAMES:
         raise CapError(f'{unique_count} unique names; the limit is {AVAILABILITY_MAX_NAMES}.')
     if unique_count > max_domains:

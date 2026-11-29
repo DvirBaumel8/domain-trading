@@ -9,7 +9,7 @@ import httpx
 from apify import Actor
 
 from .doh import DohResolver
-from .rapidapi_caps import CapError, enforce_availability
+from .rapidapi_caps import CapError, enforce_availability, enforce_availability_input
 from .core import (TLD_LIST_URL, bundled_tlds, generate_candidates, index_bootstrap, is_valid_tld_list,
                    normalize_domain, parked_hint, parse_rdap, parse_tld_list, rdap_base_for, should_push)
 
@@ -134,6 +134,11 @@ async def check_domain(domain: str, kw: str | None, *, resolver: DohResolver, cl
 async def main() -> None:
     async with Actor:
         inp = await Actor.get_input() or {}
+        try:
+            max_names = enforce_availability_input(inp)  # list/number caps first: no name generation, no network
+        except CapError as e:
+            await Actor.fail(status_message=str(e))
+            return
         only_available = bool(inp.get('onlyAvailable'))
         include_likely = bool(inp.get('includeLikelyAvailable'))
         lookup_registered = bool(inp.get('lookupRegistered'))
@@ -141,6 +146,7 @@ async def main() -> None:
         items: list[tuple[str, str | None]] = []
         seen: set[str] = set()
         invalid: list[str] = []
+        over_cap = False  # set once one name beyond max_names was collected; collection stops there, never truncates
         for raw in inp.get('domains') or []:
             d = normalize_domain(raw)
             if not d:
@@ -148,13 +154,19 @@ async def main() -> None:
             elif d not in seen:
                 seen.add(d)
                 items.append((d, None))
-        for d, kw in generate_candidates(inp.get('keywords'), inp.get('tlds') or ['com'],
-                                         inp.get('prefixes'), inp.get('suffixes')):
-            if d not in seen:
-                seen.add(d)
-                items.append((d, kw))
+                if len(items) > max_names:
+                    over_cap = True
+                    break
+        if not over_cap:
+            for d, kw in generate_candidates(inp.get('keywords'), inp.get('tlds') or ['com'],
+                                             inp.get('prefixes'), inp.get('suffixes')):
+                if d not in seen:
+                    seen.add(d)
+                    items.append((d, kw))
+                    if len(items) > max_names:
+                        break
         try:
-            enforce_availability(inp, len(items))  # reject over-cap input: no client, no DoH, no RDAP
+            enforce_availability(inp, len(items))  # raises the unique / maxDomains error when over cap
         except CapError as e:
             await Actor.fail(status_message=str(e))
             return
