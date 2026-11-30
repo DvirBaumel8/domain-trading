@@ -1,0 +1,98 @@
+{
+ "version": "score-v1",
+ "comps_asof": "2026-10-05",
+ "auction": {
+  "coef": {
+   "log_price_t": 1.0017,
+   "log_bids_t": 0.7303,
+   "log_val": -0.0449,
+   "log_ext": 0.3636,
+   "log_kw": -0.339,
+   "age": 0.0904,
+   "len": 0.261,
+   "wc": 0.1415,
+   "zmin": 0.4377,
+   "zmean": -0.8361,
+   "log_comps_start": 0.1248,
+   "log_comps_end": 0.181
+  },
+  "intercept": -1.763,
+  "scaler_mean": {
+   "log_price_t": 1.5356,
+   "log_bids_t": 1.045,
+   "log_val": 6.9429,
+   "log_ext": 1.1894,
+   "log_kw": 2.2269,
+   "age": 12.3258,
+   "len": 9.5407,
+   "wc": 1.8788,
+   "zmin": 2.9882,
+   "zmean": 3.4433,
+   "log_comps_start": 0.6874,
+   "log_comps_end": 0.7025
+  },
+  "scaler_scale": {
+   "log_price_t": 1.6764,
+   "log_bids_t": 0.7313,
+   "log_val": 1.4801,
+   "log_ext": 0.6751,
+   "log_kw": 1.693,
+   "age": 8.4702,
+   "len": 2.4276,
+   "wc": 1.0894,
+   "zmin": 1.6646,
+   "zmean": 1.912,
+   "log_comps_start": 0.8296,
+   "log_comps_end": 0.8554
+  },
+  "features": [
+   "log_price_t",
+   "log_bids_t",
+   "log_val",
+   "log_ext",
+   "log_kw",
+   "age",
+   "len",
+   "wc",
+   "zmin",
+   "zmean",
+   "log_comps_start",
+   "log_comps_end"
+  ]
+ },
+ "closeout": {
+  "coef": {
+   "len": -0.8448,
+   "wc": -2.4423,
+   "zmin": 1.7486,
+   "zmean": 1.0269,
+   "log_comps_start": -0.0461,
+   "log_comps_end": 0.1004
+  },
+  "intercept": -0.6584,
+  "scaler_mean": {
+   "len": 9.9905,
+   "wc": 1.6591,
+   "zmin": 2.3377,
+   "zmean": 2.7507,
+   "log_comps_start": 0.5298,
+   "log_comps_end": 0.5356
+  },
+  "scaler_scale": {
+   "len": 2.2597,
+   "wc": 1.3344,
+   "zmin": 1.8476,
+   "zmean": 2.1779,
+   "log_comps_start": 0.8068,
+   "log_comps_end": 0.8157
+  },
+  "features": [
+   "len",
+   "wc",
+   "zmin",
+   "zmean",
+   "log_comps_start",
+   "log_comps_end"
+  ]
+ }
+}
