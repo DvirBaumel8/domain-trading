@@ -36,7 +36,7 @@ describe('the inventory file', () => {
       for await (const o of feedObjects(pieces(file(rows), size))) if (o.kind === 'row') seen.push(JSON.parse(o.text));
       expect(seen).toEqual(rows);
     }
-    expect((await read(rows)).listings[0]).toEqual({ domain: 'goodname.com', auctionId: '738327432', type: 'Bid', endsAt: Date.parse(TOMORROW), priceCents: 1200, bids: 2, age: 9, adult: false, exactMatchTlds: 4, developedTlds: 3 });
+    expect((await read(rows)).listings[0]).toEqual({ domain: 'goodname.com', auctionId: '738327432', type: 'Bid', endsAt: Date.parse(TOMORROW), priceCents: 1200, bids: 2, age: 9, adult: false, exactMatchTlds: 4, developedTlds: 3, valuation: 0, keywordRegistrations: 0 });
   });
   it('drops other endings, digits, hyphens and names over 13 letters, and counts each', async () => {
     const f = await read([raw(), raw({ domainName: 'A.NET' }), raw({ domainName: 'ABC1.COM' }), raw({ domainName: 'A-B.COM' }), raw({ domainName: 'ABCDEFGHIJKLM.COM' }), raw({ domainName: 'ABCDEFGHIJKLMN.COM' })]);
@@ -60,7 +60,7 @@ describe('the inventory file', () => {
   });
 });
 
-const listing = (o: Partial<Listing> = {}): Listing => ({ domain: 'goodname.com', auctionId: '1', type: 'Bid', endsAt: Date.parse(TOMORROW), priceCents: 1200, bids: 2, age: 9, adult: false, exactMatchTlds: 4, developedTlds: 3, ...o });
+const listing = (o: Partial<Listing> = {}): Listing => ({ domain: 'goodname.com', auctionId: '1', type: 'Bid', endsAt: Date.parse(TOMORROW), priceCents: 1200, bids: 2, age: 9, adult: false, exactMatchTlds: 4, developedTlds: 3, valuation: 0, keywordRegistrations: 0, ...o });
 const closeout = (o: Partial<Listing> = {}): Listing => listing({ type: 'BuyNow', bids: 0, priceCents: 1100, endsAt: Date.parse('2026-11-25T18:00:00Z'), ...o });
 const feed = (listings: Listing[]): Feed => ({ builtAt: Date.parse(BUILT), listings, counts: { read: listings.length, not_com: 0, not_letters: 0, too_long: 0, unreadable: 0 } });
 const row = (o: Partial<ShadowRow> = {}): ShadowRow => ({ domain: 'goodname.com', source: 'auction', logged_at: '2026-11-24T17:25:00+02:00', ends_at: '2026-11-25T20:00:00+02:00', ...o } as ShadowRow);
@@ -133,7 +133,7 @@ describe('a run', () => {
   });
   it('a row has only known fields: no maximum, planned price, key or Buyer word can be in the public log', async () => {
     const [x] = (await run()).rows;
-    expect(Object.keys(x!).sort()).toEqual(['age', 'auction_id', 'bids', 'budget', 'checks', 'developed_tlds', 'domain', 'ends_at', 'exact_match_tlds', 'file_built_at', 'logged_at', 'open_checks', 'price_cents', 'source']);
+    expect(Object.keys(x!).sort()).toEqual(['age', 'auction_id', 'bids', 'budget', 'checks', 'developed_tlds', 'domain', 'ends_at', 'exact_match_tlds', 'file_built_at', 'keyword_registrations', 'logged_at', 'open_checks', 'price_cents', 'rank', 'rank_le40', 'score', 'score_version', 'source', 'valuation']);
   });
   it('the day after: the last price and bids the file showed, marked not final; once a row, and null when it is gone', async () => {
     const logged = [row(), row({ domain: 'gone.com' }), row({ domain: 'co.com', source: 'closeout', ends_at: '2026-11-24T20:00:00+02:00' }), row({ domain: 'done.com' }), row({ domain: 'later.com', ends_at: '2026-11-26T20:00:00+02:00' })];

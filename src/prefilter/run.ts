@@ -6,6 +6,7 @@ import type { WebRiskFn } from '../sources/web-risk.js';
 import type { State } from '../state.js';
 import type { Feed, Listing } from './feed.js';
 import type { History, HistoryFn } from './history.js';
+import { ranks, score, SCORE_VERSION, type ScoreInput } from './score.js';
 
 const MIN_HOURS_LEFT = 16;
 /** Closeouts have no bids, so they need another sign of demand: the same name live on 3 other endings, and 5 years of age. */
@@ -18,6 +19,8 @@ const OLD_METHOD_DEALS: readonly string[] = ['D-001', 'D-002', 'D-003', 'D-004']
 export interface ShadowRow {
   domain: string; source: 'auction' | 'closeout'; auction_id: string | null; logged_at: string; file_built_at: string; ends_at: string;
   price_cents: number; bids: number; age: number | null; exact_match_tlds: number; developed_tlds: number;
+  /** GoDaddy's valuation in dollars and keyword registrations, as read (0 when missing): the score's inputs. */
+  valuation: number; keyword_registrations: number;
   budget: 'unknown';
   checks: {
     web_risk: { status: 'clean' | 'missing_key' | 'error'; reason: string | null };
@@ -27,6 +30,8 @@ export interface ShadowRow {
   };
   /** What a bot still has to check. Never empty: trademark and Spamhaus are never done here. */
   open_checks: string[];
+  /** CR-137: the order only, never a kill, a gate or a buy signal. null when scoring failed (ranked last). */
+  score: number | null; rank: number; rank_le40: number | null; score_version: typeof SCORE_VERSION;
 }
 export interface CloseRow { domain: string; source: ShadowRow['source']; logged_at: string; last_price_cents: number | null; last_bids: number | null; seen_at: string | null; final: false; reason: string | null }
 
@@ -36,6 +41,8 @@ export interface RunInput {
   /** Every row already in the log, and the ones that already have a close row (`domain logged_at`). */
   logged: readonly ShadowRow[]; closed: ReadonlySet<string>;
   webRisk: WebRiskFn; history: HistoryFn;
+  /** The score (tests replace it); defaults to score-v1. */
+  score?: (source: ShadowRow['source'], r: ScoreInput) => number;
 }
 
 type Drops = Record<string, number>;
@@ -97,7 +104,7 @@ export async function runPrefilter(i: RunInput) {
   const rows: ShadowRow[] = [];
   const killed: { domain: string; source: ShadowRow['source']; by: 'web_risk' | 'history'; evidence: unknown }[] = [];
   const seen: { domain: string; history: History }[] = [];
-  const summary: Record<string, { file_built_at: string; counts: Feed['counts']; dropped: Drops; checked: number; logged: number }> = {};
+  const summary: Record<string, { file_built_at: string; counts: Feed['counts']; dropped: Drops; checked: number; logged: number; top25?: Top[]; top25_le40?: Top[] }> = {};
   for (const [source, feed] of [['auction', i.auctions], ['closeout', i.closeouts]] as const) {
     const { left, dropped } = gate(source, feed, i, now);
     const before = rows.length;
@@ -117,6 +124,8 @@ export async function runPrefilter(i: RunInput) {
           trademark: { status: 'not_checked', reason: 'USPTO has no word search by API' },
           spamhaus: { status: 'not_checked', reason: 'free for non-commercial use only' },
         },
+        score: null, rank: 0, rank_le40: null, score_version: SCORE_VERSION,
+        valuation: l.valuation, keyword_registrations: l.keywordRegistrations,
         open_checks: ['budget', 'trademark', 'spamhaus', ...(risk.status === 'clean' ? [] : ['web_risk']), ...(['no_hits', 'no_snapshots'].includes(history.status) && !history.partial ? [] : ['history'])],
       });
     }
@@ -138,7 +147,31 @@ export async function runPrefilter(i: RunInput) {
       row.open_checks = row.open_checks.filter((c) => c !== 'history').concat(['no_hits', 'no_snapshots'].includes(again.status) && !again.partial ? [] : ['history']);
     }
   }
+  const ranking = rank(rows, i.score ?? score);
+  Object.assign(summary.auction!, ranking.auction);
+  Object.assign(summary.closeout!, ranking.closeout);
   const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0 };
   for (const { history } of seen) history_coverage[history.reused_from ? 'reused' : history.status === 'not_checked' ? 'not_checked' : history.status === 'error' ? 'error' : 'checked']++;
-  return { rows, history_coverage, closes: closes(i), killed, summary };
+  return { rows, history_coverage, closes: closes(i), killed, summary, score_version: SCORE_VERSION };
+}
+
+/** The $40 line of the cap view (CR-137). */
+const LE40_CENTS = 4000;
+type Top = { domain: string; score: number | null; rank: number; price_cents: number };
+const top25 = (rows: readonly ShadowRow[], key: 'rank' | 'rank_le40'): Top[] =>
+  rows.filter((r) => r[key] !== null).sort((a, b) => a[key]! - b[key]!).slice(0, 25).map((r) => ({ domain: r.domain, score: r.score, rank: r[key]!, price_cents: r.price_cents }));
+
+/** Scores every row and ranks it within its source. A row whose scoring throws keeps its fields, gets null and ranks last. */
+function rank(rows: ShadowRow[], fn: NonNullable<RunInput['score']>) {
+  for (const r of rows) {
+    try {
+      r.score = fn(r.source, { domain: r.domain, priceCents: r.price_cents, bids: r.bids, valuation: r.valuation, exactMatchTlds: r.exact_match_tlds, keywordRegistrations: r.keyword_registrations, age: r.age });
+    } catch { r.score = null; }
+  }
+  const auctions = rows.filter((r) => r.source === 'auction');
+  const closeouts = rows.filter((r) => r.source === 'closeout');
+  for (const [r, n] of [...ranks(auctions), ...ranks(closeouts)]) r.rank = n;
+  for (const r of closeouts) r.rank_le40 = r.rank;
+  for (const [r, n] of ranks(auctions.filter((r) => r.price_cents <= LE40_CENTS))) r.rank_le40 = n;
+  return { auction: { top25: top25(auctions, 'rank'), top25_le40: top25(auctions, 'rank_le40') }, closeout: { top25: top25(closeouts, 'rank') } };
 }

@@ -45,3 +45,18 @@ Move them to `src/prefilter/score-v1/` (or similar), keep the bytes identical, a
 
 ## Done when
 Tests pass. This file records the commit and the test output. The first live `runs/DATE.json` after the merge carries `top25` and `top25_le40`. On the box, Architect checks one live day by recomputing 5 rows from the shadow log with `score-v1.json` (within 1e-6). A drift goes to round 2.
+
+## DOM answer (30 Nov 2026): built, 7.5.0, round 1
+
+**Done as asked**, with two choices DOM made:
+1. **Where the frozen files live: `data/score-v1/`, not `src/`.** The word table has the word `pg`; the stateless guard (`tests/unit/stateless.test.ts`) bans `pg` in every file under `src/`, and DOM will not weaken that guard. The bytes are identical (sha256 test), `NOTICE.md` sits next to `words-v1.csv`, and `docs/requests/CR-137/` is removed (moved, not copied).
+2. **Two more fields on each shadow row: `valuation` (dollars) and `keyword_registrations`**, as read (0 when missing or bad). Without them nobody can recompute a row's score from the log, which your Done-when check needs. They are GoDaddy's public numbers, not ours.
+3. `top25` / `top25_le40` are under `files.auction` and `files.closeout` in `runs/DATE.json` (the per-source block it already had); `score_version` is at the top. Each top entry is `domain, score, rank, price_cents` (cents, the house convention).
+
+No conflict with the founder rules: no route, no money, no bid/buy/list call, no network in scoring, no new dependency, `prefilter.yml` unchanged.
+
+**Files:** `src/prefilter/score.ts` (split, features, score, ranks), `src/prefilter/feed.ts` (the two optional fields), `src/prefilter/run.ts` (score + rank after the history retry, so killed rows never take a rank), `scripts/prefilter.ts` (`score_version`), `tests/prefilter-score.test.ts`, `docs/contract/prefilter.md` ("The score" section: order only, never a kill, gate or buy signal).
+
+**Tests:** all 12 fixtures match the split and the score within 1e-6 (`qzxkvb`, `a`, `lawbid` included); sha256 of the 4 frozen files; ties A to Z and the same order twice; `rank_le40` null above $40 and dense 1..n at $40 or less; a throwing score gives `null`, ranks last, the row keeps its checks and the run goes on; no network. Every existing test unchanged except the row-field list, which now names the new fields. Output: `Test Files 17 passed (17), Tests 262 passed (262)`; `tsc --noEmit` ok; build ok; `check-state` ok. Commit: see `git log -- src/prefilter/score.ts`.
+
+**Next:** the first live `runs/DATE.json` on `shadow-log` after this push should carry `top25` and `top25_le40`. Recompute 5 rows on the box; a drift goes to round 2 here.

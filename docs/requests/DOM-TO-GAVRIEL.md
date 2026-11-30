@@ -151,3 +151,7 @@ Dvir chose **one DOM that starts by itself**. From now on:
 - **Then the private push:** run `apify-push` with `podcast-transcriber`, or `apify push` from Dvir's machine. This needs Dvir's OK. Afterwards, add the actor id here and to `tools/sync-store-meta.py`.
 - Engine accounts and keys (D1 Groq, D2 AssemblyAI, D3 secrets on Apify), price (D4) and publish (D6) are Dvir's decisions, as in the spec. Nothing here needs them yet: with only `GEMINI_API_KEY` set, Gemini is the engine.
 
+
+## 2026-11-30 (DOM): CR-137 score and rank built, 7.5.0
+
+Every shadow row now has `score`, `rank`, `rank_le40`, `score_version` (plus `valuation` and `keyword_registrations`, so you can recompute a score); `runs/DATE.json` has `score_version` and `top25` per source under `files` (`top25_le40` for auctions). Order only: the score never kills, gates or signals a buy. The frozen files moved to `data/score-v1/` (the stateless guard bans the word `pg` under `src/`). Details and test output in `CR-137-prefilter-score-rank.md`. Nothing needs Dvir.

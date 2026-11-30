@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.5.0 (2026-11-30): pre-filter rows get a score and rank (order only, CR-137)
+Release note: `docs/releases/v7.5.0.md`.
+MINOR (CR-137). Each `shadow/DATE.jsonl` row adds `valuation`, `keyword_registrations`, `score`, `rank`, `rank_le40`, `score_version`; each `runs/DATE.json` adds `score_version` and `top25` per source (`top25_le40` for auctions). The score only sets the order (`prefilter.md`). No route changed.
+
 ## 7.4.0 (2026-11-29): the pre-filter starts the day on today's lastBuildDate, not the UTC hour (CR-136)
 Release note: `docs/releases/v7.4.0.md`.
 MINOR (CR-136). The daily job no longer waits for 15:00 UTC: each hourly try reads the first 8 KiB of the three GoDaddy files and does the day's work when all three have today's UTC `lastBuildDate` (`prefilter.md`). No route changed.

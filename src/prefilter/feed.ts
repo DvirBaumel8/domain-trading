@@ -50,11 +50,21 @@ const Row = z.object({
   isAdult: z.boolean(),
   exactMatchTlds: z.int().nonnegative(),
   developedTlds: z.int().nonnegative(),
+  // CR-137: read for the score only; a missing or bad value is 0 and never drops the row
+  valuation: z.unknown().optional(),
+  keywordRegistrations: z.unknown().optional(),
 });
+/** A number, or a `$1,234` string like `price`; anything else is 0. */
+export const looseNumber = (v: unknown): number => {
+  const x = typeof v === 'number' ? v : typeof v === 'string' && /^\$?\d[\d,]*(\.\d+)?$/.test(v.trim()) ? Number(v.trim().replace(/[$,]/g, '')) : 0;
+  return Number.isFinite(x) && x > 0 ? x : 0;
+};
 
 export interface Listing {
   domain: string; auctionId: string | null; type: string; endsAt: number; priceCents: number; bids: number;
   age: number | null; adult: boolean; exactMatchTlds: number; developedTlds: number;
+  /** GoDaddy's valuation in dollars and its keyword registrations count (CR-137, for the score only; 0 when missing). */
+  valuation: number; keywordRegistrations: number;
 }
 export interface FeedCounts { read: number; not_com: number; not_letters: number; too_long: number; unreadable: number }
 export interface Feed { builtAt: number; listings: Listing[]; counts: FeedCounts }
@@ -87,7 +97,7 @@ export async function readFeed(chunks: AsyncIterable<string>, now: number): Prom
     listings.push({
       domain, auctionId: /-(\d+)(?:\?|$)/.exec(r.link)?.[1] ?? null, type: r.auctionType, endsAt: Date.parse(r.auctionEndTime),
       priceCents: Math.round(Number(r.price.replace(/[$,]/g, '')) * 100), bids: r.numberOfBids, age: r.domainAge ?? null, adult: r.isAdult,
-      exactMatchTlds: r.exactMatchTlds, developedTlds: r.developedTlds,
+      exactMatchTlds: r.exactMatchTlds, developedTlds: r.developedTlds, valuation: looseNumber(r.valuation), keywordRegistrations: looseNumber(r.keywordRegistrations),
     });
   }
   if (builtAt === null) throw new FeedError('the file has no build date');

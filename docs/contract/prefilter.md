@@ -8,8 +8,8 @@ Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so
 
 | File | Inside |
 |---|---|
-| `runs/DATE.json` | The day's counts: read, dropped by reason, killed with the evidence, logged, totals, `history_coverage` (`checked`, `reused`, `not_checked`, `error`: names that reached the history check, they add up). Written last: **no file = no complete run that day, never "no names"** |
-| `shadow/DATE.jsonl` | One line a name: `domain, source, auction_id, logged_at, file_built_at, ends_at, price_cents, bids, age, exact_match_tlds, developed_tlds, budget, checks, open_checks` |
+| `runs/DATE.json` | The day's counts: read, dropped by reason, killed with the evidence, logged, totals, `history_coverage` (`checked`, `reused`, `not_checked`, `error`: names that reached the history check, they add up), `score_version`, and per source in `files`: `top25` (`domain, score, rank, price_cents`), plus `top25_le40` for auctions. Written last: **no file = no complete run that day, never "no names"** |
+| `shadow/DATE.jsonl` | One line a name: `domain, source, auction_id, logged_at, file_built_at, ends_at, price_cents, bids, age, exact_match_tlds, developed_tlds, valuation, keyword_registrations, budget, checks, open_checks, score, rank, rank_le40, score_version` |
 | `closes/DATE.jsonl` | The day after: `domain, source, logged_at, last_price_cents, last_bids, seen_at, final, reason` |
 
 **The log is public.** Never put our maximum, planned price or Buyer's view in it. Gavriel keeps those.
@@ -24,6 +24,11 @@ Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so
 6. Wayback addresses (not page text): two different ones with an adult, pharma, gambling or spam word kill, one is `suspect`. `no_hits` is not "clean". `partial` = more than 300 pages. The archive is slow (one request per 4 s, 15 s timeout): auctions are read by `ends_at`, soonest first, then closeouts. A name with a usable answer (not `error`, not `not_checked`) in the last 30 days of `shadow/*.jsonl` is not asked again: `checks.history.reused_from` is the date of that file. A name that errored is tried once more at the end if time remains. After 40 minutes, or 5 failures in a row, the rest is `not_checked`.
 
 `open_checks` lists what a bot still has to do; it always has `budget`, `trademark` (USPTO has no word search by API) and `spamhaus` (its free lists are for non-commercial use only, so it is not called). The previous owner's brand is Buyer's check.
+
+## The score (CR-137)
+`score` (0 to 1) is a fixed model, `score-v1`, from the frozen files in `data/score-v1/`: the label split into 1 to 3 words of a word table, word frequency, past .com sale counts per word, and for auctions also the price, bids, `valuation`, `exact_match_tlds`, `keyword_registrations` (as `ln(1+x)`) and age. A missing value counts 0. `rank` is 1 for the best row of its source that day; equal scores go by domain A to Z; a `null` score (the scoring failed) ranks last. `rank_le40`: auctions, the rank among that day's auction rows at $40 or less at log time, else `null`; closeouts, the same as `rank`.
+
+**The score only sets the order.** It never kills, never gates and is never a buy signal; every name that passes the gates is logged as before. Our maximum bid never goes into the public log.
 
 ## Prices after the end
 No public file has a final price. `closes` has the last price seen on the closing day, a few hours before the end, always `final: false`; a later bid is not in it. Gavriel reads the final price of Buyer's picks.

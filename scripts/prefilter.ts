@@ -74,7 +74,7 @@ try {
   const lines = (rows: readonly unknown[]) => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
   write('shadow', `${today}.jsonl`, lines(result.rows));
   write('closes', `${today}.jsonl`, lines(result.closes));
-  const summary = { date: today, kills: { read: kills.size, unreadable_lines: badKills }, files: result.summary, killed: result.killed, history_coverage: result.history_coverage, closes: result.closes.length, totals: metrics([...logged, ...result.rows], [...closed, ...result.closes], state) };
+  const summary = { date: today, score_version: result.score_version, kills: { read: kills.size, unreadable_lines: badKills }, files: result.summary, killed: result.killed, history_coverage: result.history_coverage, closes: result.closes.length, totals: metrics([...logged, ...result.rows], [...closed, ...result.closes], state) };
   write('runs', `${today}.json`, `${JSON.stringify(summary, null, 2)}\n`); // last: its presence says the day is complete
   const count = (f: (r: ShadowRow) => string) => result.rows.reduce<Record<string, number>>((n, r) => ({ ...n, [f(r)]: (n[f(r)] ?? 0) + 1 }), {});
   console.log(JSON.stringify({ ...summary, killed: result.killed.length, web_risk: count((r) => r.checks.web_risk.status), history: count((r) => r.checks.history.status) }, null, 2));
