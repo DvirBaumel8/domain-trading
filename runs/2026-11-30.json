@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-30",
+  "kills": {
+    "read": 1660,
+    "unreadable_lines": 0
+  },
+  "files": {
+    "auction": {
+      "file_built_at": "2026-11-30T16:04:33+02:00",
+      "counts": {
+        "read": 110161,
+        "not_com": 71007,
+        "not_letters": 7177,
+        "too_long": 15709,
+        "unreadable": 0
+      },
+      "dropped": {
+        "no_bid": 15979,
+        "adult": 100,
+        "over_per_name": 4
+      },
+      "checked": 185,
+      "logged": 185
+    },
+    "closeout": {
+      "file_built_at": "2026-11-30T16:07:48+02:00",
+      "counts": {
+        "read": 432307,
+        "not_com": 248274,
+        "not_letters": 38714,
+        "too_long": 71261,
+        "unreadable": 0
+      },
+      "dropped": {
+        "ended": 5104,
+        "price": 40677,
+        "adult": 475,
+        "no_demand_sign": 27399,
+        "already_logged": 190
+      },
+      "checked": 213,
+      "logged": 211
+    }
+  },
+  "killed": [
+    {
+      "domain": "pvenn.com",
+      "source": "closeout",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    },
+    {
+      "domain": "moibelle.com",
+      "source": "closeout",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    }
+  ],
+  "history_coverage": {
+    "checked": 5,
+    "reused": 0,
+    "not_checked": 380,
+    "error": 11
+  },
+  "closes": 380,
+  "totals": {
+    "auctions": 1375,
+    "closeouts": 1848,
+    "with_last_price": 2437
+  }
+}
