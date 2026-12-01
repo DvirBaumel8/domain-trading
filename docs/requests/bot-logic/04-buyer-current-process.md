@@ -11,7 +11,7 @@
 
 - **Main line:** names already registered and for sale cheap at GoDaddy — public auctions (the main effort) and fixed-price listings.
 - **Closeouts:** research only. No money and no buy card until a test shows an edge.
-- **Side line:** an unregistered name, if it sounds like a paid service businesses buy. A live business on the exact name on another ending (for example `.net` or `.org`) is a plus, not a must: label `TIER-A WARN` and continue (Dvir, 16 Nov 2026).
+- **Side line:** an unregistered name, if it sounds like a paid service businesses buy. A live business on the exact name on another ending (for example `.net` or `.org`) is a plus, not a must: label `TIER-A WARN` and continue (Dvir, 16 Nov 2026). A same-name business elsewhere (any ending, any country) is also `TIER-A WARN` + never-pitch, not a kill; it kills only under TN-1 as scoped in DEC-086 (distinctive name + firm in a buyers' class that sells in US/EU/UK or holds a mark). For descriptive names it counts as one demand sign; sell via BIN + broad pool only (DEC-086, 1 Dec 2026).
 - **Stopped (22 Nov 2026):** do not source or judge names from drop or expired lists.
 - **Never:** paid catch or backorder services.
 
