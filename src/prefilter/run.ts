@@ -5,7 +5,7 @@ import { toJerusalemIso } from '../core/dates.js';
 import type { WebRiskFn } from '../sources/web-risk.js';
 import type { State } from '../state.js';
 import type { Feed, Listing } from './feed.js';
-import type { History, HistoryFn } from './history.js';
+import { outOfScope, parseMaxNames, type History, type HistoryFn } from './history.js';
 import { ranks, score, SCORE_VERSION, type ScoreInput } from './score.js';
 
 const MIN_HOURS_LEFT = 16;
@@ -41,6 +41,8 @@ export interface RunInput {
   /** Every row already in the log, and the ones that already have a close row (`domain logged_at`). */
   logged: readonly ShadowRow[]; closed: ReadonlySet<string>;
   webRisk: WebRiskFn; history: HistoryFn;
+  /** `HISTORY_MAX_NAMES` as given (string from the env or a number); default 10, a whole number 0-100 or the run fails before any network. */
+  historyMaxNames?: string | number;
   /** The score (tests replace it); defaults to score-v1. */
   score?: (source: ShadowRow['source'], r: ScoreInput) => number;
 }
@@ -98,61 +100,99 @@ export function metrics(rows: readonly ShadowRow[], closed: readonly CloseRow[],
   return { auctions: mine.filter((r) => r.source === 'auction').length, closeouts: mine.filter((r) => r.source === 'closeout').length, with_last_price: seen.length };
 }
 
+/** What is still open on a row, from its checks as they are now. */
+const openChecks = (c: ShadowRow['checks']): string[] => [
+  'budget', 'trademark', 'spamhaus', ...(c.web_risk.status === 'clean' ? [] : ['web_risk']),
+  ...(['no_hits', 'no_snapshots'].includes(c.history.status) && !c.history.partial ? [] : ['history']),
+];
+
+/** CR-139: at most `cap` auctions, alternately from the rank_le40 order and the rank order (rank_le40 first); closeouts by rank only when auctions run out. Names with a reusable answer take no place. */
+function shortlist(rows: readonly ShadowRow[], cap: number, reused: (d: string) => boolean): string[] {
+  const free = rows.filter((r) => !reused(r.domain));
+  const auctions = free.filter((r) => r.source === 'auction');
+  const le40 = auctions.filter((r) => r.rank_le40 !== null).sort((a, b) => a.rank_le40! - b.rank_le40!);
+  const byRank = [...auctions].sort((a, b) => a.rank - b.rank);
+  const picked: string[] = [];
+  const take = (list: readonly ShadowRow[]) => {
+    const r = list.find((x) => !picked.includes(x.domain));
+    if (r) picked.push(r.domain);
+    return r !== undefined;
+  };
+  while (picked.length < cap) {
+    const a = take(le40);
+    if (picked.length >= cap) break;
+    const b = take(byRank);
+    if (!a && !b) break;
+  }
+  const closeouts = free.filter((r) => r.source === 'closeout').sort((a, b) => a.rank - b.rank);
+  for (const r of closeouts) if (picked.length < cap) picked.push(r.domain);
+  return picked;
+}
+
 export async function runPrefilter(i: RunInput) {
+  const maxNames = parseMaxNames(i.historyMaxNames); // a bad value fails here, before any network
   const now = i.now();
   const loggedAt = toJerusalemIso(new Date(now));
   const rows: ShadowRow[] = [];
   const killed: { domain: string; source: ShadowRow['source']; by: 'web_risk' | 'history'; evidence: unknown }[] = [];
-  const seen: { domain: string; history: History }[] = [];
   const summary: Record<string, { file_built_at: string; counts: Feed['counts']; dropped: Drops; checked: number; logged: number; top25?: Top[]; top25_le40?: Top[] }> = {};
   for (const [source, feed] of [['auction', i.auctions], ['closeout', i.closeouts]] as const) {
     const { left, dropped } = gate(source, feed, i, now);
-    const before = rows.length;
-    // the archive is slow and the time is short: the auctions that end soonest are read first, then the closeouts (the file order of `left` is kept for ties)
+    // the file order of `left` is kept for ties
     if (source === 'auction') left.sort((a, b) => a.endsAt - b.endsAt);
     for (const l of left) {
       const risk = await i.webRisk(l.domain);
       if (risk.status === 'flagged') { killed.push({ domain: l.domain, source, by: 'web_risk', evidence: risk.threatTypes }); continue; }
-      const history = await i.history(l.domain);
-      seen.push({ domain: l.domain, history });
-      if (history.status === 'killed') { killed.push({ domain: l.domain, source, by: 'history', evidence: history.evidence }); continue; }
+      const checks: ShadowRow['checks'] = {
+        web_risk: { status: risk.status, reason: risk.errorCode }, history: outOfScope(),
+        trademark: { status: 'not_checked', reason: 'USPTO has no word search by API' },
+        spamhaus: { status: 'not_checked', reason: 'free for non-commercial use only' },
+      };
       rows.push({
         domain: l.domain, source, auction_id: l.auctionId, logged_at: loggedAt, file_built_at: toJerusalemIso(new Date(feed.builtAt)), ends_at: toJerusalemIso(new Date(l.endsAt)),
         price_cents: l.priceCents, bids: l.bids, age: l.age, exact_match_tlds: l.exactMatchTlds, developed_tlds: l.developedTlds, budget: 'unknown',
-        checks: {
-          web_risk: { status: risk.status, reason: risk.errorCode }, history,
-          trademark: { status: 'not_checked', reason: 'USPTO has no word search by API' },
-          spamhaus: { status: 'not_checked', reason: 'free for non-commercial use only' },
-        },
-        score: null, rank: 0, rank_le40: null, score_version: SCORE_VERSION,
-        valuation: l.valuation, keyword_registrations: l.keywordRegistrations,
-        open_checks: ['budget', 'trademark', 'spamhaus', ...(risk.status === 'clean' ? [] : ['web_risk']), ...(['no_hits', 'no_snapshots'].includes(history.status) && !history.partial ? [] : ['history'])],
+        checks, score: null, rank: 0, rank_le40: null, score_version: SCORE_VERSION,
+        valuation: l.valuation, keyword_registrations: l.keywordRegistrations, open_checks: openChecks(checks),
       });
     }
-    summary[source] = { file_built_at: toJerusalemIso(new Date(feed.builtAt)), counts: feed.counts, dropped, checked: left.length, logged: rows.length - before };
+    summary[source] = { file_built_at: toJerusalemIso(new Date(feed.builtAt)), counts: feed.counts, dropped, checked: left.length, logged: 0 };
   }
-  // names that errored get one more try at the end, if the 40 minutes are not used (a `not_checked` answer keeps the first error)
-  for (const s of seen) {
-    if (s.history.status !== 'error') continue;
-    const again = await i.history(s.domain);
+  // every name that passed Web Risk reaches the history step: it is asked (shortlist), reused, or out of scope
+  const scoreFn = i.score ?? score;
+  rank(rows, scoreFn);
+  const reuses = (d: string) => i.history.reuses?.(d) ?? false;
+  const list = shortlist(rows, maxNames, reuses);
+  const ask = [...rows.filter((r) => reuses(r.domain)).map((r) => r.domain), ...list];
+  const byDomain = new Map(rows.map((r) => [r.domain, r]));
+  for (const d of ask) {
+    const row = byDomain.get(d)!;
+    row.checks.history = await i.history(d);
+  }
+  // shortlist names that errored get one more try at the end, if the 40 minutes are not used (a `not_checked` answer keeps the first error)
+  for (const d of list) {
+    const row = byDomain.get(d)!;
+    if (row.checks.history.status !== 'error') continue;
+    const again = await i.history(d);
     if (again.status === 'not_checked') break;
-    s.history = again;
-    const row = rows.find((r) => r.domain === s.domain);
-    if (again.status === 'killed') {
-      rows.splice(rows.indexOf(row!), 1);
-      killed.push({ domain: s.domain, source: row!.source, by: 'history', evidence: again.evidence });
-      summary[row!.source]!.logged--;
-    } else if (row) {
-      row.checks.history = again;
-      row.open_checks = row.open_checks.filter((c) => c !== 'history').concat(['no_hits', 'no_snapshots'].includes(again.status) && !again.partial ? [] : ['history']);
-    }
+    row.checks.history = again;
   }
-  const ranking = rank(rows, i.score ?? score);
+  const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0, out_of_scope: 0, shortlist: list, max_names: maxNames };
+  for (const r of rows) {
+    const h = r.checks.history;
+    history_coverage[h.reused_from ? 'reused' : h.status === 'not_checked' ? (h.reason === 'out_of_scope' ? 'out_of_scope' : 'not_checked') : h.status === 'error' ? 'error' : 'checked']++;
+  }
+  // a name with a killing past is never ranked or logged
+  const kept = rows.filter((r) => {
+    if (r.checks.history.status !== 'killed') return true;
+    killed.push({ domain: r.domain, source: r.source, by: 'history', evidence: r.checks.history.evidence });
+    return false;
+  });
+  for (const r of kept) r.open_checks = openChecks(r.checks);
+  const ranking = rank(kept, scoreFn);
+  for (const source of ['auction', 'closeout'] as const) summary[source]!.logged = kept.filter((r) => r.source === source).length;
   Object.assign(summary.auction!, ranking.auction);
   Object.assign(summary.closeout!, ranking.closeout);
-  const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0 };
-  for (const { history } of seen) history_coverage[history.reused_from ? 'reused' : history.status === 'not_checked' ? 'not_checked' : history.status === 'error' ? 'error' : 'checked']++;
-  return { rows, history_coverage, closes: closes(i), killed, summary, score_version: SCORE_VERSION };
+  return { rows: kept, history_coverage, closes: closes(i), killed, summary, score_version: SCORE_VERSION };
 }
 
 /** The $40 line of the cap view (CR-137). */

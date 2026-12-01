@@ -8,6 +8,12 @@ export class SourceError extends Error {
     readonly httpStatus: number | null = null,
     /** The source's own error code (GoDaddy's 403 eligibility code, for example). */
     readonly sourceCode: string | null = null,
+    /** The underlying error's `cause.code` or name (`ECONNRESET`, ...), for a read that never got an answer. */
+    readonly detail: string | null = null,
+    /** `Retry-After` in whole seconds, when the answer had one. */
+    readonly retryAfterSeconds: number | null = null,
+    /** The first 200 characters of a non-200 answer. */
+    readonly bodyHead: string | null = null,
   ) {
     super(`${source}: ${code}`);
   }
@@ -30,6 +36,7 @@ const ownCode = (text: string): string | null => {
 export async function readText(fetchFn: Fetch, r: Request): Promise<string> {
   let status: number;
   let text: string;
+  let retryAfter: number | null = null;
   try {
     const res = await fetchFn(r.url, {
       method: r.body === undefined ? 'GET' : 'POST',
@@ -39,11 +46,15 @@ export async function readText(fetchFn: Fetch, r: Request): Promise<string> {
       signal: AbortSignal.timeout(r.timeoutMs ?? TIMEOUT_MS),
     });
     status = res.status;
+    const ra = Number(res.headers?.get('retry-after'));
+    retryAfter = Number.isInteger(ra) && ra >= 0 ? ra : null;
     text = await res.text();
   } catch (e) {
-    throw new SourceError(r.source, ['TimeoutError', 'AbortError'].includes((e as Error).name) ? 'TIMEOUT' : 'NETWORK');
+    const cause = (e as { cause?: { code?: unknown } }).cause?.code;
+    const detail = typeof cause === 'string' ? cause : (e as Error).name ?? null;
+    throw new SourceError(r.source, ['TimeoutError', 'AbortError'].includes((e as Error).name) ? 'TIMEOUT' : 'NETWORK', null, null, detail);
   }
-  if (status !== 200) throw new SourceError(r.source, 'HTTP_ERROR', status, ownCode(text));
+  if (status !== 200) throw new SourceError(r.source, 'HTTP_ERROR', status, ownCode(text), null, retryAfter, text.slice(0, 200));
   return text;
 }
 

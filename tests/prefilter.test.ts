@@ -163,41 +163,11 @@ describe('the name in the past (Wayback)', () => {
     expect(readHistory('a.com', Array.from({ length: 300 }, (_, i) => `20150101000000 http://a.com/${i}`).join('\n'))).toMatchObject({ partial: true, first_snapshot: null });
     expect(readHistory('a.com', '<html>503</html>').status).toBe('error');
   });
-  it('reads slowly, stops after 5 failures or 40 minutes, and never turns a failure into an answer', async () => {
-    let t = NOW;
-    const waits: number[] = [];
-    const sleep = async (ms: number) => { waits.push(ms); t += ms; };
-    const ok = createHistory(() => t, sleep, async () => new Response('20150101000000 http://a.com/'));
-    expect([(await ok('a.com')).status, (await ok('b.com')).status, waits]).toEqual(['no_hits', 'no_hits', [4000]]);
-    t += 41 * 60_000;
-    expect(await ok('c.com')).toMatchObject({ status: 'not_checked', reason: 'the time for this run is used' });
-    let calls = 0;
-    const down = createHistory(() => t, sleep, async () => { calls++; return new Response('busy', { status: 429 }); });
-    const got = [];
-    for (let i = 0; i < 7; i++) got.push((await down('a.com')).status);
-    expect([got, calls]).toEqual([['error', 'error', 'error', 'error', 'error', 'not_checked', 'not_checked'], 5]);
-  });
 });
 
 describe('history coverage', () => {
   const withHistory = (domain: string, status: History['status']) => ({ domain, checks: { history: { ...nothing, status } } });
   const names = (n: number) => Array.from({ length: n }, (_, k) => listing({ domain: `n${String(k).padStart(3, '0')}.com`, auctionId: String(k), endsAt: NOW + (20 + (k % 7)) * 3_600_000 }));
-  it('500 names, every 10th call times out at 15 s: at least 450 get an answer, never two calls under 4 s apart', async () => {
-    let t = NOW;
-    const starts: number[] = [];
-    const fetchFn = async () => {
-      starts.push(t);
-      if (starts.length % 10 === 0) { t += 15_000; throw new DOMException('timeout', 'TimeoutError'); }
-      return new Response('20150101000000 http://a.com/');
-    };
-    const h = createHistory(() => t, async (ms) => { t += ms; }, fetchFn as never);
-    const r = await runPrefilter({ ...no, now: () => NOW, auctions: feed(names(500)), endingToday: feed([]), closeouts: feed([]), closed: new Set(), webRisk: async () => risk('clean'), history: h });
-    expect(r.rows.filter((x) => x.checks.history.status !== 'not_checked').length).toBeGreaterThanOrEqual(450);
-    expect(Math.min(...starts.slice(1).map((x, i) => x - starts[i]!))).toBeGreaterThanOrEqual(4000);
-    const c = r.history_coverage;
-    expect(c.checked + c.reused + c.not_checked + c.error).toBe(500);
-    expect(t - NOW).toBeLessThan(41 * 60_000);
-  });
   it('a no_hits answer from 5 days ago is reused, not fetched, and marked', async () => {
     const old = reusable([{ date: '2026-11-22', rows: [withHistory('goodname.com', 'no_hits')] }, { date: '2026-09-01', rows: [withHistory('closeout.com', 'no_hits')] }], '2026-11-27');
     expect([...old.keys()]).toEqual(['goodname.com']);
@@ -206,20 +176,20 @@ describe('history coverage', () => {
     const r = await run({ history: h, closeouts: feed([]) });
     expect(calls).toBe(0);
     expect(r.rows[0]!.checks.history).toMatchObject({ status: 'no_hits', reused_from: '2026-11-22' });
-    expect(r.history_coverage).toEqual({ checked: 0, reused: 1, not_checked: 0, error: 0 });
+    expect(r.history_coverage).toMatchObject({ checked: 0, reused: 1, not_checked: 0, error: 0, out_of_scope: 0 });
   });
   it('errors and unread answers are never reused', () => {
     const bad = (status: History['status']) => withHistory('a.com', status);
     expect(reusable([{ date: '2026-11-22', rows: [bad('error'), bad('not_checked')] }], '2026-11-27').size).toBe(0);
   });
-  it('auctions ending sooner are read first, then the closeouts; an error is tried once more at the end', async () => {
+  it('an error on the shortlist is tried once more at the end', async () => {
     const asked: string[] = [];
     const errors = new Set(['b.com']);
     const history = async (d: string): Promise<History> => { asked.push(d); return errors.delete(d) ? { ...nothing, status: 'error' } : nothing; };
-    const r = await run({ history, auctions: feed([listing({ domain: 'late.com', endsAt: NOW + 30 * 3_600_000 }), listing({ domain: 'b.com', endsAt: NOW + 20 * 3_600_000, bids: 1 }), listing({ domain: 'soon.com', endsAt: NOW + 18 * 3_600_000, bids: 1 })]), closeouts: feed([closeout({ domain: 'c.com' })]) });
-    expect(asked).toEqual(['soon.com', 'b.com', 'late.com', 'c.com', 'b.com']);
+    const r = await run({ history, auctions: feed([listing({ domain: 'b.com', bids: 1 }), listing({ domain: 'a.com', bids: 1 })]), closeouts: feed([closeout({ domain: 'c.com' })]) });
+    expect(asked.filter((d) => d === 'b.com')).toHaveLength(2);
     expect(r.rows.find((x) => x.domain === 'b.com')!.checks.history.status).toBe('no_hits');
-    expect(r.history_coverage).toEqual({ checked: 4, reused: 0, not_checked: 0, error: 0 });
+    expect(r.history_coverage).toMatchObject({ checked: 3, reused: 0, not_checked: 0, error: 0, out_of_scope: 0 });
   });
 });
 

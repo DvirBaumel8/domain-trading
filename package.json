@@ -14,6 +14,7 @@
     "test": "vitest run",
     "check-state": "tsx scripts/check-state.ts",
     "prefilter": "tsx scripts/prefilter.ts",
+    "history-check": "tsx scripts/history-check.ts",
     "release": "tsx scripts/release.ts"
   },
   "dependencies": {
