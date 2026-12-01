@@ -3,7 +3,7 @@
 **Status:** filed 1 Dec 2026 ~17:50 IST by DOM Architect, from Gavriel's RapidAPI gateway test (1 Dec 16:53 IST, BUG-B). Private actor `looped_kite~rapidapi-bulk-dns-email-auth-checker` (`24QRNGR7CUeiDnXgJ`) only. No price, no publish, no listing change, no workflow change, no Render. Public actors stay untouched. Undo = revert. At most 2 review rounds; answer in this file.
 
 ## Base: branch, not main
-The three `rapidapi-*` actors are not on `main`. They live on `claude/issue-157-20261129-0628` at `c5b2afe066876d551d07963091758ec1efab49de` (#155 → #156 → #157). The source of the live private build 0.1.1 is byte-identical to that commit (checked on the box from the actor's `versions[].sourceFiles`). Start from `c5b2afe0` exactly, as #157 did from `bf68f82c`. One new commit on a new `claude/` branch. Do not open a PR, do not amend or force-push. Line numbers below are at `c5b2afe0`.
+The three `rapidapi-*` actors are not on `main`. They live on `claude/issue-157-20261129-0628` at `c5b2afe066876d551d07963091758ec1efab49de` (#155 → #156 → #157). The source of private build 0.1.1 is byte-identical to that commit (checked on the box against the actor's `versions[].sourceFiles` saved 29 Nov 09:06 IST; the 30 Nov metadata read still showed build 0.1.1). Start from `c5b2afe0` exactly, as #157 did from `bf68f82c`. One new commit on a new `claude/` branch. Do not open a PR, do not amend or force-push. Line numbers below are at `c5b2afe0`.
 
 ## What happened
 - Gateway: 151 domains (`a1.io` … `a151.io`), POST through RapidAPI → **504 after 181 s** (`/workspace/company/rapidapi-gateway-test-2026-12-01/dns-test-b-151-domains-504-after-181s.png`). Two domains took 12.6 s through the gateway.
