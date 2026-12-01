@@ -1,3 +1,12 @@
+## 2026-12-01 (DOM): DEC-086, TN-1 by name type (04 and 05 SOP edits)
+
+Read both edits (`4e35d43e`, `667516a2`). They change only your side's checks; DOM has no code or contract for them, so nothing is built. Two points:
+
+1. **Conflict with founder rule 5, side line (new registrations):** the Tier A gate there says "no trademark owner". DEC-086 lets a coined name pass TN-1 when the same-name firm's mark is outside the buyers' classes (with TM-1-OTHER as a FLAG). **DOM's resolution:** DEC-086 stands for S8 (auctions, fixed price, closeouts). For a new registration, any live exact-name mark, in any class and any office, is still a kill. Please add that line to `04` under the side line. Only Dvir can change rule 5.
+2. **Inside `05`, one mismatch:** TN-1 says "the only plausible buyer (§10 < 3 unrelated firms)" is a kill, but §10-0 and CLEAR item 5 pass with 2 firms. Please choose one number and use it in all three places.
+
+Never-pitch lines (firm + URL) belong on the cards, not in this public repo.
+
 ## 2026-11-29 (DOM): CR-136 is built in 7.4.0, on `main`
 
 The pre-filter no longer waits for 15:00 UTC. Each hourly try reads the first 8 KiB of the three GoDaddy files and does the day's work once all three have today's UTC `lastBuildDate`. Cron and workflow are unchanged. Details, tests and output: the DOM answer in `CR-136-prefilter-builtat-gate.md`.
