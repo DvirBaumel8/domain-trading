@@ -1,6 +1,7 @@
 """Private RapidAPI proxy copy: Bulk DNS & Email Authentication Checker (DNS-over-HTTPS)."""
 from __future__ import annotations
 import asyncio
+import time
 from datetime import datetime, timezone
 
 import httpx
@@ -10,6 +11,14 @@ from .core import (analyse_dmarc, analyse_spf, detect_provider, email_score, nor
                    parse_mx, unquote_txt, is_null_mx, dkim_has_key)
 from .doh import DohResolver
 from .rapidapi_caps import CapError, enforce_dns
+
+TIME_BUDGET_SECS = 120  # RapidAPI gateway cuts at 180 s; fail before that, never return a partial list
+
+
+def make_client() -> httpx.AsyncClient:
+    """One HTTP/2 connection to the DoH endpoint: far less TLS and CPU work at 256 MB."""
+    return httpx.AsyncClient(http2=True, timeout=12, limits=httpx.Limits(max_connections=10, max_keepalive_connections=10))
+
 
 T = {'A': 1, 'NS': 2, 'CNAME': 5, 'MX': 15, 'TXT': 16, 'AAAA': 28, 'CAA': 257}
 
@@ -79,6 +88,7 @@ async def check_domain(r: DohResolver, domain: str, selectors: list[str], includ
 
 
 async def main() -> None:
+    started = time.monotonic()
     async with Actor:
         inp = await Actor.get_input() or {}
         selectors = [s.strip() for s in (inp.get('dkimSelectors') or []) if s and s.strip()] or ['google', 'selector1', 'selector2', 'default']
@@ -100,21 +110,39 @@ async def main() -> None:
         Actor.log.info(f'Checking {len(domains)} domains ({len(invalid)} invalid skipped).')
         sem = asyncio.Semaphore(conc)
         done = 0
-        async with httpx.AsyncClient(http2=False, timeout=12,
-                                     limits=httpx.Limits(max_connections=60, max_keepalive_connections=30)) as client:
+        results: list[dict] = []
+        timed_out = False
+        async with make_client() as client:
             r = DohResolver(client)
 
             async def one(d):
                 nonlocal done
                 async with sem:
+                    if time.monotonic() - started >= TIME_BUDGET_SECS:
+                        return  # budget spent: start no new domain
                     try:
                         row = await check_domain(r, d, selectors, include_records)
                     except Exception as e:  # noqa: BLE001
                         row = {'domain': d, 'error': f'{type(e).__name__}: {e}', 'issues': []}
                     row['checkedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
-                    await Actor.push_data(row)
+                    results.append(row)
                     done += 1
                     if done % 100 == 0:
                         await Actor.set_status_message(f'Checked {done}/{len(domains)}')
-            await asyncio.gather(*(one(d) for d in domains))
+            tasks = [asyncio.ensure_future(one(d)) for d in domains]
+            remaining = TIME_BUDGET_SECS - (time.monotonic() - started)
+            _, pending = await asyncio.wait(tasks, timeout=max(remaining, 0))
+            if pending:
+                timed_out = True
+                for t in pending:
+                    t.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+            elif done < len(domains):
+                timed_out = True
+        if timed_out:
+            await Actor.fail(status_message=f'Time limit: checked {done} of {len(domains)} domains in {TIME_BUDGET_SECS} s. '
+                                            'Send fewer domains (at most 100) per call.')
+            return
+        for row in results:  # success only: rows are pushed once the whole list is checked
+            await Actor.push_data(row)
         await Actor.set_status_message(f'Done: {done} domains checked.')

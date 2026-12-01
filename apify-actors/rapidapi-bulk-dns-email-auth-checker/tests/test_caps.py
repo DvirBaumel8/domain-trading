@@ -1,14 +1,17 @@
 """Hard caps: over-cap input is rejected with Actor.fail and zero network (no client, no DoH)."""
 import asyncio
 import pathlib
+import json
 import socket
 import sys
+import time
 
 import httpx
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from src import main as m  # noqa: E402
+from src import rapidapi_caps as caps  # noqa: E402
 
 REAL_CLIENT = httpx.AsyncClient
 
@@ -71,10 +74,58 @@ def doms(n):
     return [f'd{i}.example' for i in range(n)]
 
 
-def test_200_ok_201_rejected(monkeypatch):
-    f = run_ok(monkeypatch, {'domains': doms(200)})
-    assert f.failed is None and len(f.pushed) == 200
-    assert '201' in run_rejected(monkeypatch, {'domains': doms(201)})
+def test_100_ok_101_rejected(monkeypatch):
+    f = run_ok(monkeypatch, {'domains': doms(100)})
+    assert f.failed is None and len(f.pushed) == 100
+    assert '101' in run_rejected(monkeypatch, {'domains': doms(101)})
+
+
+@pytest.mark.parametrize('n', [101, 201])
+def test_fast_cap_fail_exact_message(monkeypatch, n):
+    inp = {'domains': doms(n) + ['d0.example', 'https://www.d1.example/x', 'a@d2.example']}
+    t = time.monotonic()
+    msg = run_rejected(monkeypatch, inp)
+    assert msg == f'{n} unique domains; the limit is 100.'
+    assert time.monotonic() - t < 3
+
+
+def test_schema_and_openapi_match_cap():
+    import re
+    cap = caps.DNS_MAX_DOMAINS
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sch = json.loads((root / '.actor' / 'input_schema.json').read_text())
+    p = sch['properties']
+    assert (p['domains']['maxItems'], p['maxDomains']['maximum'], p['maxDomains']['default']) == (cap, cap, cap)
+    yml = (root.parent / 'rapidapi-proxy' / 'openapi' / 'rapidapi-bulk-dns-email-auth-checker.yaml').read_text()
+    assert f'maxItems: {cap}' in yml and f'maximum: {cap}' in yml and f'default: {cap}' in yml
+    texts = [json.dumps(sch), yml, (root / 'README.md').read_text()]
+    for t in texts:
+        assert not re.search(r'\b200\b(?! OK)[^\n]{0,20}(unique )?domains|1-200|1 to 200|over 200', t)
+        assert 'maximum: 200' not in t and '"maximum": 200' not in t
+
+
+def test_http2_client():
+    client = m.make_client()
+    assert client._transport._pool._http2 is True
+    import h2  # noqa: F401
+    reqs = (pathlib.Path(__file__).resolve().parents[1] / 'requirements.txt').read_text()
+    assert 'httpx[http2]' in reqs
+
+
+def test_time_guard_fails_without_success_rows(monkeypatch):
+    monkeypatch.setattr(m, 'TIME_BUDGET_SECS', 1)
+
+    async def slow(req):
+        await asyncio.sleep(0.5)
+        return doh(req)
+    fake = FakeActor({'domains': doms(50)})
+    monkeypatch.setattr(m, 'Actor', fake)
+    monkeypatch.setattr(m.httpx, 'AsyncClient', lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(slow), **kw))
+    t = time.monotonic()
+    asyncio.run(m.main())
+    assert time.monotonic() - t < 3
+    assert fake.failed and fake.failed.startswith('Time limit: checked')
+    assert 'of 50 domains in 1 s' in fake.failed and fake.pushed == []
 
 
 def test_duplicates_count_once(monkeypatch):
@@ -87,7 +138,7 @@ def test_selectors_cap_18_rejected_17_ok(monkeypatch):
     assert 'dkimSelectors' in run_rejected(monkeypatch, {'domains': ['good.example'], 'dkimSelectors': [f's{i}' for i in range(18)]})
 
 
-@pytest.mark.parametrize('key,val', [('maxDomains', 201), ('maxDomains', 0), ('concurrency', 11), ('concurrency', -3)])
+@pytest.mark.parametrize('key,val', [('maxDomains', 101), ('maxDomains', 0), ('concurrency', 11), ('concurrency', -3)])
 def test_numeric_caps(monkeypatch, key, val):
     assert key in run_rejected(monkeypatch, {'domains': ['good.example'], key: val})
 
@@ -101,7 +152,7 @@ def test_body_over_256_kib_rejected(monkeypatch):
 
 
 def test_valid_input_rows_and_no_charging(monkeypatch):
-    f = run_ok(monkeypatch, {'domains': ['good.example', 'nothing.example'], 'includeRecords': True, 'concurrency': 10, 'maxDomains': 200})
+    f = run_ok(monkeypatch, {'domains': ['good.example', 'nothing.example'], 'includeRecords': True, 'concurrency': 10, 'maxDomains': 100})
     rows = {r['domain']: r for r in f.pushed}
     assert f.failed is None and rows['good.example']['resolves'] is True and rows['good.example']['mx']
     assert {'emailScore', 'issues', 'checkedAt', 'dkimSelectorsFound'} <= set(rows['good.example'])

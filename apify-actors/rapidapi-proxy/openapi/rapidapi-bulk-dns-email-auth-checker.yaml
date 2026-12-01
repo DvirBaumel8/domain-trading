@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: rapidapi-bulk-dns-email-auth-checker (private RapidAPI proxy)
   version: '0.1'
-  description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 200 unique
+  description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 100 unique
     domains, 17 DKIM selectors, maxDomains/concurrency out of range) fails the run before any network. The actor contract
     is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until a later live over-cap
     call (400 is documented here, a different non-2xx or an empty/201 response is possible). Auth: Authorization header, value
@@ -37,8 +37,8 @@ paths:
                   description: 'Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing)
                     or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped
                     and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than
-                    200 unique domains are rejected.'
-                  maxItems: 200
+                    100 unique domains are rejected.'
+                  maxItems: 100
                   type: array
                 dkimSelectors:
                   description: 'Optional. DKIM selector names to look up as <selector>._domainkey.<domain>, for example google
@@ -78,11 +78,11 @@ paths:
                   maximum: 10
                   type: integer
                 maxDomains:
-                  default: 200
+                  default: 100
                   minimum: 1
-                  maximum: 200
-                  description: Optional cap. Default 200, allowed 1 to 200. If the unique valid domain count is over this
-                    value (or over 200) the run is rejected; nothing is truncated.
+                  maximum: 100
+                  description: Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this
+                    value (or over 100) the run is rejected; nothing is truncated.
                   type: integer
               additionalProperties: false
               required:

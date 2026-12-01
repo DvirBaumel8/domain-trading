@@ -4,9 +4,9 @@
 
 **Hard caps** (input over a cap is rejected with `Actor.fail` before any network call; nothing is clamped or truncated):
 
-- 200 unique domains
+- 100 unique domains
 - at most 17 `dkimSelectors`; `includeRecords` may stay on
-- `maxDomains` 1-200, `concurrency` 1-10
+- `maxDomains` 1-100, `concurrency` 1-10
 - Request body: at most 256 KiB of JSON.
 
 **Run options:** 256 MB memory. `.actor/actor.json` sets `defaultRunOptions.timeoutSecs` to 180, but `apify push` ignores it, so a post-push PUT of the default run options is needed later. Always pass `timeout=180` on the run-sync URL as well.
@@ -115,7 +115,7 @@ It reads public DNS only (DNS over HTTPS, Cloudflare with Google as fallback). I
 | `dkimSelectors` | DKIM selectors to test (default: 17 common ones) |
 | `includeRecords` | Also return A, AAAA and CAA records (default on) |
 | `concurrency` | Parallel lookups, 1-10 (default 10) |
-| `maxDomains` | Cap, 1-200 (default 200); over it the run is rejected |
+| `maxDomains` | Cap, 1-100 (default 100); over it the run is rejected |
 
 Lines that are not a domain are skipped. If nothing valid is left, the run stops with a message.
 

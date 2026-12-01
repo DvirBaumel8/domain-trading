@@ -105,7 +105,7 @@ def test_openapi_lowered_maxima():
     a, d, s = (props(n) for n in PRIVATE)
     assert (a["maxDomains"]["maximum"], a["concurrency"]["maximum"]) == (150, 20)
     assert [a[k]["maxItems"] for k in ("keywords", "tlds", "prefixes", "suffixes")] == [80, 15, 8, 8]
-    assert (d["maxDomains"]["maximum"], d["concurrency"]["maximum"], d["dkimSelectors"]["maxItems"]) == (200, 10, 17)
+    assert (d["maxDomains"]["maximum"], d["concurrency"]["maximum"], d["dkimSelectors"]["maxItems"]) == (100, 10, 17)
     assert (s["startUrls"]["maxItems"], s["maxUrlsPerSite"]["maximum"], s["maxSitemaps"]["maximum"]) == (3, 400, 10)
 
 

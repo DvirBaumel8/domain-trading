@@ -2,19 +2,19 @@
   "title": "DNS and email auth check (private RapidAPI proxy) input",
   "type": "object",
   "schemaVersion": 1,
-  "description": "Hard caps, over-cap input is rejected, not truncated: 200 unique domains, at most 17 DKIM selectors, concurrency 1 to 10. Request body at most 256 KiB. Domains are read from public DNS only.",
+  "description": "Hard caps, over-cap input is rejected, not truncated: 100 unique domains, at most 17 DKIM selectors, concurrency 1 to 10. Request body at most 256 KiB. Domains are read from public DNS only.",
   "properties": {
     "domains": {
       "title": "Domains, URLs or emails",
       "type": "array",
-      "description": "Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing) or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than 200 unique domains are rejected.",
+      "description": "Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing) or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than 100 unique domains are rejected.",
       "editor": "stringList",
       "prefill": [
         "example.com",
         "https://www.example.org/pricing",
         "jane@example.net"
       ],
-      "maxItems": 200
+      "maxItems": 100
     },
     "dkimSelectors": {
       "sectionCaption": "Optional DNS checks",
@@ -63,10 +63,10 @@
     "maxDomains": {
       "title": "Max domains per run",
       "type": "integer",
-      "default": 200,
+      "default": 100,
       "minimum": 1,
-      "maximum": 200,
-      "description": "Optional cap. Default 200, allowed 1 to 200. If the unique valid domain count is over this value (or over 200) the run is rejected; nothing is truncated."
+      "maximum": 100,
+      "description": "Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this value (or over 100) the run is rejected; nothing is truncated."
     }
   },
   "required": [
