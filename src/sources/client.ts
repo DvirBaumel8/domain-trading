@@ -8,6 +8,8 @@ export class SourceError extends Error {
     readonly httpStatus: number | null = null,
     /** The source's own error code (GoDaddy's 403 eligibility code, for example). */
     readonly sourceCode: string | null = null,
+    /** The underlying error's `cause.code` or name (`ECONNRESET`, `TimeoutError`, ...), when the read itself failed. */
+    readonly detail: string | null = null,
   ) {
     super(`${source}: ${code}`);
   }
@@ -41,7 +43,9 @@ export async function readText(fetchFn: Fetch, r: Request): Promise<string> {
     status = res.status;
     text = await res.text();
   } catch (e) {
-    throw new SourceError(r.source, ['TimeoutError', 'AbortError'].includes((e as Error).name) ? 'TIMEOUT' : 'NETWORK');
+    const cause = (e as { cause?: { code?: unknown } } | null)?.cause?.code;
+    const detail = typeof cause === 'string' ? cause : typeof (e as Error | null)?.name === 'string' ? (e as Error).name : null;
+    throw new SourceError(r.source, ['TimeoutError', 'AbortError'].includes((e as Error).name) ? 'TIMEOUT' : 'NETWORK', null, null, detail);
   }
   if (status !== 200) throw new SourceError(r.source, 'HTTP_ERROR', status, ownCode(text));
   return text;

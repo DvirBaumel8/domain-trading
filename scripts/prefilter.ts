@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { normalizeDomain } from '../src/domain-name.js';
 import { readFeed, type Feed } from '../src/prefilter/feed.js';
-import { createHistory, reusable } from '../src/prefilter/history.js';
+import { createHistory, historyMaxNames, reusable } from '../src/prefilter/history.js';
 import { checkFull, dayReady } from '../src/prefilter/peek.js';
 import { metrics, runPrefilter, type CloseRow, type ShadowRow } from '../src/prefilter/run.js';
 import { createWebRisk } from '../src/sources/web-risk.js';
@@ -21,6 +21,7 @@ const FILES = ['auctions_ending_tomorrow', 'auctions_ending_today', 'closeout_li
 
 const out = process.argv[2];
 if (!out || !existsSync(out)) throw new Error('usage: npm run prefilter -- <existing folder of the shadow log>');
+const maxNames = historyMaxNames(process.env.HISTORY_MAX_NAMES); // CR-139: a bad value stops the run before any network
 const today = new Date().toISOString().slice(0, 10);
 if (existsSync(join(out, 'runs', `${today}.json`))) { console.log(`${today} is already logged`); process.exit(0); }
 // CR-136: the day starts when all three files have today's UTC lastBuildDate (an 8 KiB Range read each), never by the clock.
@@ -68,7 +69,7 @@ try {
   }
   const result = await runPrefilter({
     state, now: Date.now, kills, auctions, endingToday, closeouts, logged, closed: new Set(closed.map((c) => `${c.domain} ${c.logged_at}`)),
-    webRisk: createWebRisk(process.env.GOOGLE_WEB_RISK_API_KEY?.trim() || null, Date.now), history: createHistory(Date.now, (ms) => new Promise((r) => setTimeout(r, ms)), fetch, reusable(shadowFiles, today)),
+    webRisk: createWebRisk(process.env.GOOGLE_WEB_RISK_API_KEY?.trim() || null, Date.now), history: createHistory(Date.now, (ms) => new Promise((r) => setTimeout(r, ms)), fetch, reusable(shadowFiles, today)), historyMaxNames: maxNames,
   });
   const write = (dir: string, name: string, text: string) => { mkdirSync(join(out, dir), { recursive: true }); writeFileSync(join(out, dir, name), text); };
   const lines = (rows: readonly unknown[]) => rows.map((r) => `${JSON.stringify(r)}\n`).join('');

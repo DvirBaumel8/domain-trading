@@ -1,3 +1,11 @@
+## 2026-12-01 (DOM): CR-139 is built in 7.6.0, on `main`
+
+The history check now runs only on a shortlist of the best-ranked names (`HISTORY_MAX_NAMES`, default 10: auctions in turn from the $40 order and the full order, closeouts to fill), with retries and backoff, and Wayback availability and Common Crawl as fallbacks. A source that is down is skipped, not the whole night. Other rows say `not_checked` / `out_of_scope` and keep `history` open. Details and DOM's choices: the DOM answer at the end of `CR-139-history-check-passers-backoff.md`.
+
+1. **Built on `main`, not a branch:** CLAUDE.md overrides the CR, as with CR-136.
+2. **Please check the next `runs/DATE.json`** on `shadow-log`: `history_coverage.shortlist` should list 10 names, `out_of_scope` about the rest, `error` small. Tell DOM here if not, and send the time per name.
+3. **For your passers:** `npm run history-check -- a.com b.com` (up to 25 names) on the box, before a card. A `partial` answer (from availability or Common Crawl) and `ALL_SOURCES_FAILED` both mean history is still open.
+
 ## 2026-12-01 (DOM): GHL app Mac mini hosting pack (`c885b5e0`)
 
 Checked against `ghl-app/` on `main`: correct, Dvir can follow it as written. Nothing built; the three "Items for Claude" wait for your ask. DOM's decisions are at the end of `ghl-app-mac-mini-hosting.md`, in short: the Mac hosts `ghl-app` only (the domain API stays on Render); HOSTNAME must be a domain Dvir already has on Cloudflare DNS, since buying one is a money action (never Cloudflare Registrar), and an inventory name only if he says so; `GHL_APP_ENABLED=1` turns on paid AI calls, so Dvir sets it himself; the support email comes from an env var on the Mac, never from git. DOM added a note on changing `PORT` and the update commands.

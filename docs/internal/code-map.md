@@ -1,6 +1,6 @@
 # Code map
 
-About 1,650 lines. The app keeps nothing: it reads `data/state.json` at start and asks the outside sources on demand.
+About 2,100 lines. The app keeps nothing: it reads `data/state.json` at start and asks the outside sources on demand.
 
 | File | Inside |
 |---|---|
@@ -11,9 +11,10 @@ About 1,650 lines. The app keeps nothing: it reads `data/state.json` at start an
 | `src/app.ts`, `src/main.ts`, `src/config.ts` | The app (`/health/ping`, `/health`), the start, the environment |
 | `src/books.ts` | `GET /portfolio`, `/portfolio/:domain`, `/ledger`, `/report` |
 | `src/budget.ts` | `GET /budget`: the money rules for one candidate |
-| `src/prefilter/` | The daily job's logic: `feed.ts` (GoDaddy files), `history.ts` (Wayback, 15 s timeout, reuse of the last 30 days), `run.ts` (gates, rows, last prices), `peek.ts` (the day gate: each file's `lastBuildDate` from an 8 KiB Range read, CR-136), `score.ts` (CR-137: score-v1 and the rank, order only) |
+| `src/prefilter/` | The daily job's logic: `feed.ts` (GoDaddy files), `history.ts` (CR-139: Wayback CDX, then Wayback availability, then Common Crawl; throttle, retries, a breaker per source, reuse of the last 30 days, `historyCheck`), `run.ts` (gates, rows, last prices, the history shortlist of `HISTORY_MAX_NAMES`), `peek.ts` (the day gate: each file's `lastBuildDate` from an 8 KiB Range read, CR-136), `score.ts` (CR-137: score-v1 and the rank, order only) |
 | `data/score-v1/` | The frozen score-v1 files (coefficients, word table with its CC BY-SA notice, comps, fixtures); bytes never change |
 | `scripts/prefilter.ts`, `.github/workflows/prefilter.yml` | The job: downloads, writes the log folder; the workflow pushes it to `shadow-log` |
+| `scripts/history-check.ts` | `npm run history-check -- a.com b.com`: the history chain on up to 25 names, one JSON line each, writes nothing |
 | `docs/requests/kills.txt` | Names the job drops; bots edit it |
 | `src/registrars/api.ts`, `check.ts` | `GET /check`: quotes, 60 s cache |
 | `src/registrars/porkbun.ts` | The Porkbun price lookup (nothing that buys) |
@@ -32,7 +33,7 @@ About 1,650 lines. The app keeps nothing: it reads `data/state.json` at start an
 | `apify-actors/podcast-transcriber/` | CR-135, private, no price, not pushed: podcast RSS/Atom feed, Apple Podcasts link (one iTunes lookup per show) or direct audio URL to a transcript row per episode; publisher `podcast:transcript` first. `src/net.py` (SSRF guard at each redirect hop, platform deny-list, polite pacing), `inputs.py`, `feeds.py` (streamed `defusedxml` parse, episode pick, Apple), `formats.py` (VTT/SRT/JSON/text in, TXT/SRT/VTT/JSON out), `download.py` (stall timeout, size cap, temp files removed), `media.py` (ffprobe, re-encode, silencedetect, 20-minute chunks), `engines.py` (Groq, AssemblyAI, Gemini; OpenAI refused: no timestamps), `transcribe.py` (fail-over, truncation guard, merge, hallucination filter), `addons.py` (summary, chapters, verbatim key quotes), `billing.py` (the only `Actor.charge`: `audio-minute`, `speaker-minute`, `summary`, `publisher-transcript`), `runner.py` (caps, free-plan cap, budget check before any engine call), `main.py`. Tests `tests/` (U-01–U-30 offline; ffmpeg tests skip without ffmpeg), `tests/live/` (A-01–A-14, only with `LIVE_TESTS=1`). Logo from `tools/make_podcast_logo.py`. Memory 1024 / timeout 7200 in `tools/apify_guard.py` (`MEMORY_MB`, `PRIVATE_TIMEOUTS`) |
 | `scripts/release.ts` | `npm run release -- X.Y.Z "summary"` |
 
-Tests: `tests/app.test.ts` (every route), `tests/prefilter.test.ts` (the job), `tests/prefilter-peek.test.ts` (the day gate), `tests/prefilter-score.test.ts` (score-v1, ranks, sha256), `tests/unit/` (state, config, money, rdap, domain names, stateless guard, no AI, no top-up, removed providers), `tests/registrars/`, `tests/contract/version-sync.test.ts`.
+Tests: `tests/app.test.ts` (every route), `tests/prefilter.test.ts` (the job, the history shortlist), `tests/history.test.ts` (the history source chain, fixtures in `tests/fixtures/history/`), `tests/prefilter-peek.test.ts` (the day gate), `tests/prefilter-score.test.ts` (score-v1, ranks, sha256), `tests/unit/` (state, config, money, rdap, domain names, stateless guard, no AI, no top-up, removed providers), `tests/registrars/`, `tests/contract/version-sync.test.ts`.
 
 | To change | Go to |
 |---|---|

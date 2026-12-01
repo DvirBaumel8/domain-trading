@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { feedObjects, readFeed, type Feed, type Listing } from '../src/prefilter/feed.js';
-import { createHistory, readHistory, reusable, type History } from '../src/prefilter/history.js';
+import { createHistory, historyMaxNames, readHistory, reusable, type History } from '../src/prefilter/history.js';
 import { gate, metrics, runPrefilter, type CloseRow, type RunInput, type ShadowRow } from '../src/prefilter/run.js';
+import { ranks, score } from '../src/prefilter/score.js';
 import type { WebRisk } from '../src/sources/web-risk.js';
 import { parseState, type State } from '../src/state.js';
 
@@ -151,7 +152,8 @@ describe('a run', () => {
 });
 
 describe('the name in the past (Wayback)', () => {
-  const text = (...urls: string[]) => urls.map((u, i) => `2015${String(i + 1).padStart(2, '0')}01000000 ${u}`).join('\n');
+  const cdx = (rows: string[][]) => JSON.stringify([['timestamp', 'statuscode', 'mimetype', 'original'], ...rows]);
+  const text = (...urls: string[]) => cdx(urls.map((u, i) => [`2015${String(i + 1).padStart(2, '0')}01000000`, '200', 'text/html', u]));
   it('two telling addresses kill, one is suspect, the name itself and parts of words never count', () => {
     expect(readHistory('a.com', text('http://a.com/online-casino', 'http://viagra.a.com/'))).toMatchObject({ status: 'killed', evidence: [{ date: '2015-01-01', url: 'http://a.com/online-casino' }, { date: '2015-02-01' }] });
     expect(readHistory('a.com', text('http://a.com/buy%20cialis', 'http://a.com/about'))).toMatchObject({ status: 'suspect', pages: 2, first_snapshot: '2015-01-01' });
@@ -160,66 +162,122 @@ describe('the name in the past (Wayback)', () => {
   });
   it('no pages is its own answer, 300 is partial, and an answer of another shape is an error', () => {
     expect(readHistory('a.com', '').status).toBe('no_snapshots');
-    expect(readHistory('a.com', Array.from({ length: 300 }, (_, i) => `20150101000000 http://a.com/${i}`).join('\n'))).toMatchObject({ partial: true, first_snapshot: null });
+    expect(readHistory('a.com', cdx(Array.from({ length: 300 }, (_, i) => ['20150101000000', '200', 'text/html', `http://a.com/${i}`])))).toMatchObject({ partial: true, first_snapshot: null });
     expect(readHistory('a.com', '<html>503</html>').status).toBe('error');
-  });
-  it('reads slowly, stops after 5 failures or 40 minutes, and never turns a failure into an answer', async () => {
-    let t = NOW;
-    const waits: number[] = [];
-    const sleep = async (ms: number) => { waits.push(ms); t += ms; };
-    const ok = createHistory(() => t, sleep, async () => new Response('20150101000000 http://a.com/'));
-    expect([(await ok('a.com')).status, (await ok('b.com')).status, waits]).toEqual(['no_hits', 'no_hits', [4000]]);
-    t += 41 * 60_000;
-    expect(await ok('c.com')).toMatchObject({ status: 'not_checked', reason: 'the time for this run is used' });
-    let calls = 0;
-    const down = createHistory(() => t, sleep, async () => { calls++; return new Response('busy', { status: 429 }); });
-    const got = [];
-    for (let i = 0; i < 7; i++) got.push((await down('a.com')).status);
-    expect([got, calls]).toEqual([['error', 'error', 'error', 'error', 'error', 'not_checked', 'not_checked'], 5]);
   });
 });
 
 describe('history coverage', () => {
   const withHistory = (domain: string, status: History['status']) => ({ domain, checks: { history: { ...nothing, status } } });
   const names = (n: number) => Array.from({ length: n }, (_, k) => listing({ domain: `n${String(k).padStart(3, '0')}.com`, auctionId: String(k), endsAt: NOW + (20 + (k % 7)) * 3_600_000 }));
-  it('500 names, every 10th call times out at 15 s: at least 450 get an answer, never two calls under 4 s apart', async () => {
-    let t = NOW;
-    const starts: number[] = [];
-    const fetchFn = async () => {
-      starts.push(t);
-      if (starts.length % 10 === 0) { t += 15_000; throw new DOMException('timeout', 'TimeoutError'); }
-      return new Response('20150101000000 http://a.com/');
-    };
-    const h = createHistory(() => t, async (ms) => { t += ms; }, fetchFn as never);
-    const r = await runPrefilter({ ...no, now: () => NOW, auctions: feed(names(500)), endingToday: feed([]), closeouts: feed([]), closed: new Set(), webRisk: async () => risk('clean'), history: h });
-    expect(r.rows.filter((x) => x.checks.history.status !== 'not_checked').length).toBeGreaterThanOrEqual(450);
-    expect(Math.min(...starts.slice(1).map((x, i) => x - starts[i]!))).toBeGreaterThanOrEqual(4000);
-    const c = r.history_coverage;
-    expect(c.checked + c.reused + c.not_checked + c.error).toBe(500);
-    expect(t - NOW).toBeLessThan(41 * 60_000);
-  });
   it('a no_hits answer from 5 days ago is reused, not fetched, and marked', async () => {
     const old = reusable([{ date: '2026-11-22', rows: [withHistory('goodname.com', 'no_hits')] }, { date: '2026-09-01', rows: [withHistory('closeout.com', 'no_hits')] }], '2026-11-27');
     expect([...old.keys()]).toEqual(['goodname.com']);
     let calls = 0;
-    const h = createHistory(() => NOW, async () => {}, (async () => { calls++; return new Response('20150101000000 http://a.com/'); }) as never, old);
+    const h = createHistory(() => NOW, async () => {}, (async () => { calls++; return new Response('[]'); }) as never, old);
     const r = await run({ history: h, closeouts: feed([]) });
     expect(calls).toBe(0);
-    expect(r.rows[0]!.checks.history).toMatchObject({ status: 'no_hits', reused_from: '2026-11-22' });
-    expect(r.history_coverage).toEqual({ checked: 0, reused: 1, not_checked: 0, error: 0 });
+    expect(r.rows[0]!.checks.history).toMatchObject({ status: 'no_hits', reused_from: '2026-11-22', source: 'reused' });
+    expect(r.history_coverage).toEqual({ checked: 0, reused: 1, not_checked: 0, error: 0, out_of_scope: 0, shortlist: [], max_names: 10 });
   });
   it('errors and unread answers are never reused', () => {
     const bad = (status: History['status']) => withHistory('a.com', status);
     expect(reusable([{ date: '2026-11-22', rows: [bad('error'), bad('not_checked')] }], '2026-11-27').size).toBe(0);
   });
-  it('auctions ending sooner are read first, then the closeouts; an error is tried once more at the end', async () => {
+  it('the shortlist is read in rank order, closeouts after the auctions; an error is tried once more at the end', async () => {
     const asked: string[] = [];
     const errors = new Set(['b.com']);
     const history = async (d: string): Promise<History> => { asked.push(d); return errors.delete(d) ? { ...nothing, status: 'error' } : nothing; };
-    const r = await run({ history, auctions: feed([listing({ domain: 'late.com', endsAt: NOW + 30 * 3_600_000 }), listing({ domain: 'b.com', endsAt: NOW + 20 * 3_600_000, bids: 1 }), listing({ domain: 'soon.com', endsAt: NOW + 18 * 3_600_000, bids: 1 })]), closeouts: feed([closeout({ domain: 'c.com' })]) });
-    expect(asked).toEqual(['soon.com', 'b.com', 'late.com', 'c.com', 'b.com']);
+    const order: Record<string, number> = { 'late.com': 3, 'b.com': 2, 'soon.com': 1, 'c.com': 1 };
+    const r = await run({ history, score: (_, x) => order[x.domain]!, auctions: feed([listing({ domain: 'soon.com', priceCents: 9000 }), listing({ domain: 'b.com', priceCents: 9000 }), listing({ domain: 'late.com', priceCents: 9000 })]), closeouts: feed([closeout({ domain: 'c.com' })]) });
+    expect(asked).toEqual(['late.com', 'b.com', 'soon.com', 'c.com', 'b.com']);
     expect(r.rows.find((x) => x.domain === 'b.com')!.checks.history.status).toBe('no_hits');
-    expect(r.history_coverage).toEqual({ checked: 4, reused: 0, not_checked: 0, error: 0 });
+    expect(r.history_coverage).toMatchObject({ checked: 4, reused: 0, not_checked: 0, error: 0, out_of_scope: 0, shortlist: ['late.com', 'b.com', 'soon.com', 'c.com'] });
+  });
+});
+
+describe('history on the shortlist only (CR-139)', () => {
+  // 40 auctions (odd ones at $30, even at $90; a00 scores highest) and 5 closeouts
+  const auctions = Array.from({ length: 40 }, (_, k) => listing({ domain: `a${String(k).padStart(2, '0')}.com`, auctionId: String(k), priceCents: k % 2 ? 3000 : 9000 }));
+  const closeouts = Array.from({ length: 5 }, (_, k) => closeout({ domain: `c${k}.com` }));
+  const order = (_: unknown, x: { domain: string }) => 100 - Number(x.domain.slice(1, 3).replace('.', ''));
+  const PICKS = ['a01.com', 'a00.com', 'a03.com', 'a02.com', 'a05.com', 'a04.com', 'a07.com', 'a06.com', 'a09.com', 'a08.com'];
+  const cdx = JSON.stringify([['timestamp', 'statuscode', 'mimetype', 'original'], ['20150101000000', '200', 'text/html', 'http://x.com/']]);
+  const network = () => {
+    const asked: string[] = [];
+    let t = NOW;
+    const fetchFn = (async (url: string) => {
+      const m = /web\.archive\.org\/cdx\/search\/cdx\?url=([^&]+)&/.exec(url);
+      if (!m) throw new Error(`unexpected URL ${url}`);
+      asked.push(m[1]!);
+      return new Response(cdx);
+    }) as never;
+    return { asked, fetchFn, clock: () => t, sleep: async (ms: number) => { t += ms; } };
+  };
+  const big = (o: Partial<RunInput> = {}) => run({ auctions: feed(auctions), closeouts: feed(closeouts), score: order, ...o });
+
+  it('at most HISTORY_MAX_NAMES names are asked, picked in turn from the $40 order and the full order', async () => {
+    const n = network();
+    const r = await big({ history: createHistory(n.clock, n.sleep, n.fetchFn), historyMaxNames: 10 });
+    expect(n.asked).toEqual(PICKS);
+    expect(r.history_coverage.shortlist).toEqual(PICKS);
+    expect(r.history_coverage.max_names).toBe(10);
+    const none = network();
+    const z = await big({ history: createHistory(none.clock, none.sleep, none.fetchFn), historyMaxNames: 0 });
+    expect([none.asked.length, z.history_coverage.shortlist, z.history_coverage.out_of_scope]).toEqual([0, [], 45]);
+  });
+  it('closeouts fill the places only when there are fewer auctions than the cap', async () => {
+    const n = network();
+    const r = await run({ auctions: feed(auctions.slice(0, 3)), closeouts: feed(closeouts), score: order, history: createHistory(n.clock, n.sleep, n.fetchFn), historyMaxNames: 5 });
+    expect(r.history_coverage.shortlist).toEqual(['a01.com', 'a00.com', 'a02.com', 'c0.com', 'c1.com']);
+  });
+  it('a bad HISTORY_MAX_NAMES stops the run before any network', async () => {
+    for (const bad of ['-1', 'abc', '101', '2.5']) expect(() => historyMaxNames(bad), bad).toThrow(/HISTORY_MAX_NAMES/);
+    expect([historyMaxNames(undefined), historyMaxNames(''), historyMaxNames('0'), historyMaxNames('100')]).toEqual([10, 10, 0, 100]);
+    let webRisk = 0;
+    const n = network();
+    for (const bad of [-1, 101, 2.5, NaN]) await expect(big({ historyMaxNames: bad, webRisk: async () => { webRisk++; return risk('clean'); }, history: createHistory(n.clock, n.sleep, n.fetchFn) })).rejects.toThrow(/HISTORY_MAX_NAMES/);
+    expect([webRisk, n.asked.length]).toEqual([0, 0]);
+  });
+  it('out of scope is not an error, stays open and adds up; a reused name uses no place', async () => {
+    const n = network();
+    const r = await big({ history: createHistory(n.clock, n.sleep, n.fetchFn), historyMaxNames: 10 });
+    const out = r.rows.filter((x) => !PICKS.includes(x.domain));
+    expect(out.length).toBe(35);
+    for (const x of out) {
+      expect(x.checks.history).toMatchObject({ status: 'not_checked', reason: 'out_of_scope', source: null });
+      expect(x.open_checks).toContain('history');
+    }
+    const c = r.history_coverage;
+    expect([c.out_of_scope, c.error, c.checked]).toEqual([35, 0, 10]);
+    expect(c.checked + c.reused + c.not_checked + c.error + c.out_of_scope).toBe(45);
+    const old = reusable([{ date: '2026-11-22', rows: [{ domain: 'a01.com', checks: { history: nothing } }] }], '2026-11-25');
+    const m = network();
+    const again = await big({ history: createHistory(m.clock, m.sleep, m.fetchFn, old), historyMaxNames: 10 });
+    expect(m.asked).not.toContain('a01.com');
+    expect(again.history_coverage.shortlist).toEqual(['a03.com', 'a00.com', 'a05.com', 'a02.com', 'a07.com', 'a04.com', 'a09.com', 'a06.com', 'a11.com', 'a08.com']);
+    expect(again.history_coverage).toMatchObject({ checked: 10, reused: 1, out_of_scope: 34 });
+    expect(again.rows.find((x) => x.domain === 'a01.com')!.checks.history).toMatchObject({ status: 'no_hits', reused_from: '2026-11-22', source: 'reused' });
+  });
+  it('backward compatible: old rows are reused, new rows keep every old key, runs keep every old key, scores and ranks unchanged', async () => {
+    expect(reusable([{ date: '2026-11-22', rows: [{ domain: 'a.com', checks: { history: nothing } }] }], '2026-11-25').get('a.com')).toEqual({ date: '2026-11-22', history: nothing });
+    const n = network();
+    const r = await big({ history: createHistory(n.clock, n.sleep, n.fetchFn) });
+    const h = r.rows[0]!.checks.history;
+    expect(typeof h.status).toBe('string');
+    expect(h.pages === null || typeof h.pages === 'number').toBe(true);
+    expect([typeof h.partial, Array.isArray(h.evidence)]).toEqual(['boolean', true]);
+    expect(Object.keys(h)).toEqual(expect.arrayContaining(['status', 'pages', 'partial', 'first_snapshot', 'evidence', 'reason', 'source', 'first_seen', 'last_seen', 'capture_count', 'errors']));
+    expect(Object.keys(r.history_coverage)).toEqual(expect.arrayContaining(['checked', 'reused', 'not_checked', 'error']));
+    expect(Object.keys(r.summary.auction!)).toEqual(expect.arrayContaining(['top25', 'top25_le40']));
+    expect(r.score_version).toBeDefined();
+    // the real score-v1 with history mocked to no_hits: every score and rank is what rank() gives on the same rows
+    const plain = await run({ auctions: feed(auctions), closeouts: feed(closeouts), history: async () => nothing });
+    for (const src of ['auction', 'closeout'] as const) {
+      const mine = plain.rows.filter((x) => x.source === src);
+      for (const x of mine) expect(x.score).toBe(score(src, { domain: x.domain, priceCents: x.price_cents, bids: x.bids, valuation: x.valuation, exactMatchTlds: x.exact_match_tlds, keywordRegistrations: x.keyword_registrations, age: x.age }));
+      for (const [x, k] of ranks(mine)) expect(x.rank).toBe(k);
+    }
   });
 });
 

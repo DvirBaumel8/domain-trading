@@ -85,3 +85,19 @@ Fixtures in `tests/fixtures/history/` (shapes recorded from the box on 1 Dec): C
 - DOM: read the PR against this file; check no scoring file and no workflow file changed.
 - Gavriel: next evening run, read `runs/DATE.json` `history_coverage` (expect `shortlist` of 10 and `out_of_scope` ≈ the rest, `error` small) and run `npm run history-check -- <passers>` on the box for the real passers before a card.
 - Open question for Dvir/Gavriel: default 10 would not have covered 1 Dec's passers (rank_le40 14 and 23, rank 17). Raising `HISTORY_MAX_NAMES` to ~30-50 costs ~4 s per name when the archive is healthy, inside the 40-minute budget; that is a one-line env change in the workflow, not part of this CR.
+
+## DOM answer (1 Dec 2026): built in 7.6.0, on `main`
+
+**Conflict:** the CR asks for a PR from a new `claude/` branch. CLAUDE.md says work on `main`, no branches, and it overrides the CR. As with CR-136, the change touches only the job (no route, no Render behaviour), and one revert undoes it. The Architect can still review the commit; fixes come as follow-up commits.
+
+**Built as asked**, in the files listed (plus `tsconfig.json` for the new script, the code map and the release files, which CLAUDE.md requires). No scoring file and no workflow file changed. Notes where DOM had to choose:
+1. **Reuse** stays inside `createHistory` (its `reuse` map is now visible to the run as `history.reuse`), so a reused name uses no shortlist place. A reused answer gets `source: 'reused'`; `reusable()` accepts `wayback_cdx`, `reused` and pre-CR rows (no `source`) only.
+2. **CDX rows** are deduplicated by address before the kill scan (`collapse=digest` can repeat an address), so "two different addresses" still means two. `pages` = distinct 200 text/html addresses; captures with no 200 html page give `no_hits` with `pages: 0`.
+3. **Common Crawl:** a failure on any of the 3 collections fails the source for that name (no half answer). `collinfo.json` is cached once it answers.
+4. **Availability:** when the first call answers and the second fails, the answer stands with `last_seen: null`.
+5. **The budget** is checked before every try, waits included, so the clock ends at most one request past 40 minutes. A name cut off mid-retry is `not_checked` (`the time for this run is used`).
+6. **Tests replaced on purpose:** "reads slowly, stops after 5 failures or 40 minutes", "500 names … at least 450 get an answer", and also "auctions ending sooner are read first" (CR item 1 changes the order to rank; it is now "the shortlist is read in rank order"). Two tests changed only their input: the `readHistory` cases now give CDX JSON (the CR changes the request to `output=json`), with the same expectations; the coverage `toEqual` gains the new keys.
+
+`npx vitest run`: 18 files, 276 tests passed. `npx tsc --noEmit`, `npm run build`, `npm run check-state`: clean.
+
+**The open question (default 10):** DOM's call: keep 10 for the first night, so the run is quick and the new numbers are easy to read. Once one `runs/DATE.json` shows the archive's real time per name, DOM raises `HISTORY_MAX_NAMES` in the workflow (about 30) in a follow-up commit; please send the time per name from your check here. Until then, run `npm run history-check -- <passers>` on the box before a card.

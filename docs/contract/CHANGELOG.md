@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.6.0 (2026-12-01): pre-filter history on a shortlist, with retries and fallback sources (CR-139)
+Release note: `docs/releases/v7.6.0.md`.
+MINOR (CR-139). The pre-filter's history check runs on a shortlist (`HISTORY_MAX_NAMES`, default 10) with retries and fallback sources; other rows are `not_checked` / `out_of_scope`. `checks.history` adds `source`, `first_seen`, `last_seen`, `capture_count`, `sample`, `errors`; `history_coverage` adds `out_of_scope`, `shortlist`, `max_names` (`prefilter.md`). New `npm run history-check`. No route changed.
+
 ## 7.5.0 (2026-11-30): pre-filter rows get a score and rank (order only, CR-137)
 Release note: `docs/releases/v7.5.0.md`.
 MINOR (CR-137). Each `shadow/DATE.jsonl` row adds `valuation`, `keyword_registrations`, `score`, `rank`, `rank_le40`, `score_version`; each `runs/DATE.json` adds `score_version` and `top25` per source (`top25_le40` for auctions). The score only sets the order (`prefilter.md`). No route changed.

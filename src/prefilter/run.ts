@@ -5,7 +5,7 @@ import { toJerusalemIso } from '../core/dates.js';
 import type { WebRiskFn } from '../sources/web-risk.js';
 import type { State } from '../state.js';
 import type { Feed, Listing } from './feed.js';
-import type { History, HistoryFn } from './history.js';
+import { HISTORY_MAX_NAMES_DEFAULT, outOfScope, type History, type HistoryFn } from './history.js';
 import { ranks, score, SCORE_VERSION, type ScoreInput } from './score.js';
 
 const MIN_HOURS_LEFT = 16;
@@ -43,6 +43,8 @@ export interface RunInput {
   webRisk: WebRiskFn; history: HistoryFn;
   /** The score (tests replace it); defaults to score-v1. */
   score?: (source: ShadowRow['source'], r: ScoreInput) => number;
+  /** CR-139: how many names get a new history read (`HISTORY_MAX_NAMES`, 0-100, default 10). */
+  historyMaxNames?: number;
 }
 
 type Drops = Record<string, number>;
@@ -98,60 +100,83 @@ export function metrics(rows: readonly ShadowRow[], closed: readonly CloseRow[],
   return { auctions: mine.filter((r) => r.source === 'auction').length, closeouts: mine.filter((r) => r.source === 'closeout').length, with_last_price: seen.length };
 }
 
+const historyOpen = (h: History) => !(['no_hits', 'no_snapshots'].includes(h.status) && !h.partial);
+
+/** CR-139: at most `max` names get a new history read: auctions picked in turn from the $40 order and the full order, closeouts only to fill the places left. */
+export function shortlist(rows: readonly ShadowRow[], max: number, skip: (domain: string) => boolean): string[] {
+  const picked: string[] = [];
+  const free = (r: ShadowRow) => !skip(r.domain) && !picked.includes(r.domain);
+  const by = (list: readonly ShadowRow[], key: 'rank' | 'rank_le40') => list.filter((r) => r[key] !== null).sort((a, b) => a[key]! - b[key]!);
+  const auctions = rows.filter((r) => r.source === 'auction');
+  const le40 = by(auctions, 'rank_le40');
+  const all = by(auctions, 'rank');
+  while (picked.length < max) {
+    const before = picked.length;
+    const a = le40.find(free);
+    if (a) picked.push(a.domain);
+    const b = picked.length < max ? all.find(free) : undefined;
+    if (b) picked.push(b.domain);
+    if (picked.length === before) break;
+  }
+  for (const r of by(rows.filter((x) => x.source === 'closeout'), 'rank')) if (picked.length < max && free(r)) picked.push(r.domain);
+  return picked;
+}
+
 export async function runPrefilter(i: RunInput) {
+  const maxNames = i.historyMaxNames ?? HISTORY_MAX_NAMES_DEFAULT;
+  if (!Number.isInteger(maxNames) || maxNames < 0 || maxNames > 100) throw new Error(`HISTORY_MAX_NAMES must be a whole number from 0 to 100, not ${maxNames}`);
   const now = i.now();
   const loggedAt = toJerusalemIso(new Date(now));
-  const rows: ShadowRow[] = [];
+  let rows: ShadowRow[] = [];
   const killed: { domain: string; source: ShadowRow['source']; by: 'web_risk' | 'history'; evidence: unknown }[] = [];
-  const seen: { domain: string; history: History }[] = [];
   const summary: Record<string, { file_built_at: string; counts: Feed['counts']; dropped: Drops; checked: number; logged: number; top25?: Top[]; top25_le40?: Top[] }> = {};
   for (const [source, feed] of [['auction', i.auctions], ['closeout', i.closeouts]] as const) {
     const { left, dropped } = gate(source, feed, i, now);
-    const before = rows.length;
-    // the archive is slow and the time is short: the auctions that end soonest are read first, then the closeouts (the file order of `left` is kept for ties)
-    if (source === 'auction') left.sort((a, b) => a.endsAt - b.endsAt);
     for (const l of left) {
       const risk = await i.webRisk(l.domain);
       if (risk.status === 'flagged') { killed.push({ domain: l.domain, source, by: 'web_risk', evidence: risk.threatTypes }); continue; }
-      const history = await i.history(l.domain);
-      seen.push({ domain: l.domain, history });
-      if (history.status === 'killed') { killed.push({ domain: l.domain, source, by: 'history', evidence: history.evidence }); continue; }
       rows.push({
         domain: l.domain, source, auction_id: l.auctionId, logged_at: loggedAt, file_built_at: toJerusalemIso(new Date(feed.builtAt)), ends_at: toJerusalemIso(new Date(l.endsAt)),
         price_cents: l.priceCents, bids: l.bids, age: l.age, exact_match_tlds: l.exactMatchTlds, developed_tlds: l.developedTlds, budget: 'unknown',
         checks: {
-          web_risk: { status: risk.status, reason: risk.errorCode }, history,
+          web_risk: { status: risk.status, reason: risk.errorCode }, history: outOfScope(),
           trademark: { status: 'not_checked', reason: 'USPTO has no word search by API' },
           spamhaus: { status: 'not_checked', reason: 'free for non-commercial use only' },
         },
         score: null, rank: 0, rank_le40: null, score_version: SCORE_VERSION,
         valuation: l.valuation, keyword_registrations: l.keywordRegistrations,
-        open_checks: ['budget', 'trademark', 'spamhaus', ...(risk.status === 'clean' ? [] : ['web_risk']), ...(['no_hits', 'no_snapshots'].includes(history.status) && !history.partial ? [] : ['history'])],
+        open_checks: ['budget', 'trademark', 'spamhaus', ...(risk.status === 'clean' ? [] : ['web_risk'])],
       });
     }
-    summary[source] = { file_built_at: toJerusalemIso(new Date(feed.builtAt)), counts: feed.counts, dropped, checked: left.length, logged: rows.length - before };
+    summary[source] = { file_built_at: toJerusalemIso(new Date(feed.builtAt)), counts: feed.counts, dropped, checked: left.length, logged: 0 };
   }
-  // names that errored get one more try at the end, if the 40 minutes are not used (a `not_checked` answer keeps the first error)
-  for (const s of seen) {
-    if (s.history.status !== 'error') continue;
-    const again = await i.history(s.domain);
+  // CR-139: the archive is slow, so only the best-ranked names are read; a name with an answer from the last 30 days keeps it and uses no place
+  const scoreFn = i.score ?? score;
+  rank(rows, scoreFn);
+  const reuse = i.history.reuse ?? new Map();
+  const picked = shortlist(rows, maxNames, (d) => reuse.has(d));
+  const byDomain = new Map(rows.map((r) => [r.domain, r]));
+  const asked = [...rows.filter((r) => reuse.has(r.domain)).map((r) => r.domain), ...picked];
+  for (const d of asked) byDomain.get(d)!.checks.history = await i.history(d);
+  // a shortlist name that errored gets one more try at the end, if the 40 minutes are not used
+  for (const d of picked) {
+    if (byDomain.get(d)!.checks.history.status !== 'error') continue;
+    const again = await i.history(d);
     if (again.status === 'not_checked') break;
-    s.history = again;
-    const row = rows.find((r) => r.domain === s.domain);
-    if (again.status === 'killed') {
-      rows.splice(rows.indexOf(row!), 1);
-      killed.push({ domain: s.domain, source: row!.source, by: 'history', evidence: again.evidence });
-      summary[row!.source]!.logged--;
-    } else if (row) {
-      row.checks.history = again;
-      row.open_checks = row.open_checks.filter((c) => c !== 'history').concat(['no_hits', 'no_snapshots'].includes(again.status) && !again.partial ? [] : ['history']);
-    }
+    byDomain.get(d)!.checks.history = again;
   }
-  const ranking = rank(rows, i.score ?? score);
+  const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0, out_of_scope: 0, shortlist: picked, max_names: maxNames };
+  for (const r of rows) {
+    const h = r.checks.history;
+    history_coverage[h.reused_from ? 'reused' : h.reason === 'out_of_scope' ? 'out_of_scope' : h.status === 'not_checked' ? 'not_checked' : h.status === 'error' ? 'error' : 'checked']++;
+    if (historyOpen(h)) r.open_checks.push('history');
+    if (h.status === 'killed') killed.push({ domain: r.domain, source: r.source, by: 'history', evidence: h.evidence });
+  }
+  rows = rows.filter((r) => r.checks.history.status !== 'killed');
+  for (const source of ['auction', 'closeout'] as const) summary[source]!.logged = rows.filter((r) => r.source === source).length;
+  const ranking = rank(rows, scoreFn);
   Object.assign(summary.auction!, ranking.auction);
   Object.assign(summary.closeout!, ranking.closeout);
-  const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0 };
-  for (const { history } of seen) history_coverage[history.reused_from ? 'reused' : history.status === 'not_checked' ? 'not_checked' : history.status === 'error' ? 'error' : 'checked']++;
   return { rows, history_coverage, closes: closes(i), killed, summary, score_version: SCORE_VERSION };
 }
 

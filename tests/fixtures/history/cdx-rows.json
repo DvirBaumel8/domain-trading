@@ -1,0 +1,5 @@
+[["timestamp","statuscode","mimetype","original"],
+["20100628052851","200","text/html","http://shortleaf.com:80/"],
+["20120115101010","200","text/html","http://shortleaf.com/about"],
+["20150301000000","301","text/html","http://www.shortleaf.com/"],
+["20190805120000","200","image/png","http://shortleaf.com/logo.png"]]
