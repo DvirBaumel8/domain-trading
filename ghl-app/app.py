@@ -84,7 +84,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="0.0.0.0")  # noqa: S104 (container-friendly)
+    ap.add_argument("--host", default=config.get()["GHL_BIND_HOST"])  # env default; --host overrides
     ap.add_argument("--port", type=int, default=config.get()["PORT"])
     a = ap.parse_args()
     http.server.ThreadingHTTPServer((a.host, a.port), H).serve_forever()

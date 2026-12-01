@@ -2,7 +2,7 @@
 
 GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business twice a month and shows answers and trend on a page inside HighLevel. Python 3.12, stdlib only, no network in tests.
 
-Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Test: `python -m unittest discover -s tests`.
+Run: `python3 app.py` (listens on `GHL_BIND_HOST`, default `0.0.0.0`; port from `PORT`, default 8080; `--host` overrides the env). Test: `python -m unittest discover -s tests`.
 
 | File | Job |
 |---|---|
@@ -26,4 +26,4 @@ New tests go in new files under `tests/`.  Hosting is undecided: the app is port
 2. `docker compose up -d --build` (app on port 8080, Postgres 16 in the `db` service).
 3. `curl localhost:8080/health`.
 
-The database is reached only via `DATABASE_URL` (sqlite file by default for local runs and tests; compose points it at `db`). The later scheduler runs inside the app process: no host cron, disks or services.
+The database is reached only via `DATABASE_URL` (sqlite file by default for local runs and tests; compose points it at `db`). There is no in-app scheduler: an external caller must POST `/cron/tick` with the `X-Cron-Secret` header (every 5 minutes is fine; ticks are idempotent). See `docs/requests/ghl-app-mac-mini-hosting.md`.
