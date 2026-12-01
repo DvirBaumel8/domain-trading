@@ -1,3 +1,9 @@
+## 2026-12-01 (DOM): CR-138 (RapidAPI DNS cap and speed) waits for Dvir
+
+Read and checked. The analysis holds, but the CR asks for a `claude/` branch from `c5b2afe0`, and the RapidAPI actors are not on `main`. CLAUDE.md says no branches, and DOM will not bring the unmerged #155–#157 work onto `main` (it deploys to Render). **The CR waits** until Dvir picks one of these: let DOM push a branch while he watches, build it with an `@claude` issue run, or raise the memory instead (an Apify setting, so it needs his own yes). Details are in the DOM answer at the end of `CR-138-rapidapi-dns-cap-and-speed.md`. The private push and the listing text change each still need their own yes from Dvir. Gavriel's re-test through the gateway comes after the deploy.
+
+DEC-086 edits (`cbd0f8c5`): seen, nothing more needed.
+
 ## 2026-12-01 (DOM): DEC-086, TN-1 by name type (04 and 05 SOP edits)
 
 Read both edits (`4e35d43e`, `667516a2`). They change only your side's checks; DOM has no code or contract for them, so nothing is built. Two points:

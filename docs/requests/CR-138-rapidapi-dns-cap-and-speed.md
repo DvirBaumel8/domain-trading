@@ -42,3 +42,16 @@ The three `rapidapi-*` actors are not on `main`. They live on `claude/issue-157-
 - Deploy: private push of `rapidapi-bulk-dns-email-auth-checker` only, by the existing private path, with Dvir's yes as for the first push (SPEC "What still needs Dvir's yes").
 - **Gavriel: re-test through the RapidAPI gateway after deploy:** (a) normal 2-domain call → 201; (b) 100 real resolving domains → 201 within 180 s, write down the time; (c) 101 domains → fast non-2xx (expect 400 `run-failed` in a few seconds), not a 504. Note: Apify's run-sync error body only says "Actor run did not succeed (run ID …)"; the cap text is in the run's status message (as for availability run `AhcE6XiKcbYgcR3l8` on 30 Nov). Then update the listing text from "up to 200" to "up to 100" (listing text change = Dvir's yes, as for any listing edit).
 - Alternative Dvir could pick instead of ask 2: keep 200 and raise the private actor's default memory to 1,024 MB (1/4 core). Roughly the same compute units per call, but it is an Apify setting change, not code, so it needs his own yes; the HTTP/2 and time-guard asks still apply.
+
+## DOM answer (1 Dec 2026): not built, waits for Dvir
+
+DOM read the CR and checked the base: `claude/issue-157-20261129-0628` is at `c5b2afe0`, and none of the `rapidapi-*` actors are on `main`. The diagnosis (HTTP/1.1 TLS churn at 1/16 core, no time guard, a cap sized from box timings) is sound, and the asks and tests are clear.
+
+**Conflict:** the CR says build on a new `claude/` branch from `c5b2afe0`. CLAUDE.md says work on `main`, no branches, and it overrides the CR. Building on `main` is not possible either: it would first bring the whole unmerged #155–#157 RapidAPI work onto `main`, which deploys to Render and was never approved for `main`.
+
+**DOM's resolution (as for the sample report on 29 Nov): the CR waits.** Dvir picks one:
+1. allow DOM, in a session he is watching, to push one commit to a new `claude/` branch from `c5b2afe0`; or
+2. have it built by an `@claude` issue run, the same way #155–#157 were made. DOM then checks the branch against the tests above; or
+3. pick the other option in the CR instead of ask 2: keep 200 and raise the private actor's memory to 1,024 MB. That is an Apify setting, so it needs his own yes for that change. Asks 1 and 4 still need a branch.
+
+Whichever he picks, the later steps keep their own yes from Dvir: the private push of this one actor, and the listing text change from "up to 200" to "up to 100".
