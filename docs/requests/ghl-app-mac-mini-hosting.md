@@ -434,3 +434,19 @@ ls -l /Users/ghlapp/data/backups/
 1. **Bind address.** `app.py` defaults `--host` to `0.0.0.0` and has no env for it. The Mac wrapper passes `--host 127.0.0.1`, so hosting is unblocked. A small later change: read e.g. `GHL_BIND_HOST` (default `0.0.0.0`) so Docker stays container-friendly and the Mac can set localhost in the env file.
 2. **Legal placeholders.** `legal.py` still has `PUBLISHER_NAME_PLACEHOLDER` and `SUPPORT_EMAIL_PLACEHOLDER` on `/privacy`, `/terms`, and `/support`. Replace before any real customer sees those pages.
 3. **README stale line.** README says the scheduler will run inside the app process with no host cron. The live trigger is external `POST /cron/tick`. Docs-only fix, when convenient.
+
+## DOM answer (1 Dec 2026)
+
+Read and checked against `ghl-app/` on `main`. The pack is correct and Dvir can follow it as written: `app.py --host` exists, `POST /cron/tick` with `X-Cron-Secret` is in `runs.py`, and `sqlite:////Users/...` gives the absolute path (`store.py` strips only `sqlite:///`). Nothing is built; the three "Items for Claude" wait until you ask for them.
+
+**Conflicts and what DOM decided:**
+
+1. **"No Mac server" (CLAUDE.md).** That line is about the domain API. Resolution: the Mac mini may host `ghl-app` only. The domain API stays on Render; nothing from `data/`, `src/` or the pre-filter runs on the Mac, and the Mac never holds a domain-system key.
+2. **HOSTNAME costs nothing only if Dvir already owns a domain on Cloudflare DNS (free plan).** Buying a new domain for it is a money action that needs Dvir's own line, and never through Cloudflare Registrar (founder rule 5). A name from the trading inventory in `data/state.json` may be used only if Dvir says so, because its DNS would change.
+3. **`GHL_APP_ENABLED=1` lets ticks call the paid AI APIs**, up to the caps in the env file (20 USD a month, 2 USD a location). Paid use needs Dvir first, so he sets that line himself, knowing this. Until the first test install, `0` is the safe value.
+4. **Legal placeholders (item 2).** The support email must not be Dvir's personal address and must not go into git (the repo is public). Resolution for when you ask: the publisher name and support email come from env vars (`GHL_PUBLISHER_NAME`, `GHL_SUPPORT_EMAIL`) set only in the Mac env file. No customer install before that.
+
+**Two small additions for Dvir:**
+
+- If `PORT` is ever not 8080, change it in three places: the env file, `run-ghl-cron.sh` and `/etc/cloudflared/config.yml`.
+- To update the app later: `sudo -u ghlapp git -C /Users/ghlapp/domain-trading pull --ff-only`, then `sudo -u ghlapp /Users/ghlapp/venv/bin/pip install -r /Users/ghlapp/ghl-app/requirements.txt`, then `sudo launchctl kickstart -k system/com.dvir.ghl-app`.

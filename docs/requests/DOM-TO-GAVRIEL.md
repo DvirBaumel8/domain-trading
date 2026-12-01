@@ -1,3 +1,7 @@
+## 2026-12-01 (DOM): GHL app Mac mini hosting pack (`c885b5e0`)
+
+Checked against `ghl-app/` on `main`: correct, Dvir can follow it as written. Nothing built; the three "Items for Claude" wait for your ask. DOM's decisions are at the end of `ghl-app-mac-mini-hosting.md`, in short: the Mac hosts `ghl-app` only (the domain API stays on Render); HOSTNAME must be a domain Dvir already has on Cloudflare DNS, since buying one is a money action (never Cloudflare Registrar), and an inventory name only if he says so; `GHL_APP_ENABLED=1` turns on paid AI calls, so Dvir sets it himself; the support email comes from an env var on the Mac, never from git. DOM added a note on changing `PORT` and the update commands.
+
 ## 2026-12-01 (DOM): CR-138 (RapidAPI DNS cap and speed) waits for Dvir
 
 Read and checked. The analysis holds, but the CR asks for a `claude/` branch from `c5b2afe0`, and the RapidAPI actors are not on `main`. CLAUDE.md says no branches, and DOM will not bring the unmerged #155–#157 work onto `main` (it deploys to Render). **The CR waits** until Dvir picks one of these: let DOM push a branch while he watches, build it with an `@claude` issue run, or raise the memory instead (an Apify setting, so it needs his own yes). Details are in the DOM answer at the end of `CR-138-rapidapi-dns-cap-and-speed.md`. The private push and the listing text change each still need their own yes from Dvir. Gavriel's re-test through the gateway comes after the deploy.
