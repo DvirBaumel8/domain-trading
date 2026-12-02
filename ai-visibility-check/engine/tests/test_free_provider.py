@@ -184,7 +184,7 @@ class Aggregate(unittest.TestCase):
     def test_matched_vs_unmatched(self):
         s = N.aggregate([[("Real Dental", True), ("Made Up Dental", False)]], "Zed", "Austin, TX", "ok")
         m = {r["name"]: r["match"] for r in s["names"]}
-        self.assertEqual(m, {"Real Dental": "matches a real listing", "Made Up Dental": "not found in the official register"})
+        self.assertEqual(m, {"Real Dental": "matches a real listing", "Made Up Dental": "no register match; the register lists legal names and can miss real businesses"})
         self.assertEqual(s["matched_count"], 1)
 
     def test_unavailable_register(self):

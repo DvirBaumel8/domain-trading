@@ -1056,7 +1056,16 @@ def fetch_roster(niche, city):
         from aivis import roster as _roster
         town, st = [x.strip() for x in city.split(",")]
         op = ROSTER_OPENER or (lambda url, timeout=ROSTER_TIMEOUT: urllib.request.urlopen(url, timeout=ROSTER_TIMEOUT))
-        names = [e.name for e in _roster.from_nppes(niche.npi_taxonomy, town, st, opener=op)]
+        entries, failed = [], 0
+        for spelling in _roster.city_spellings(town):      # NPPES files a city under the registrant's spelling
+            try:
+                entries += _roster.from_nppes(niche.npi_taxonomy, spelling, st, opener=op)
+            except Exception as e:
+                failed += 1
+                log("roster fetch failed: " + type(e).__name__)
+        if failed and not entries:
+            return "unavailable", []
+        names = _roster.dedupe_names(e.name for e in entries)
     except Exception as e:
         log("roster fetch failed: " + type(e).__name__)
         return "unavailable", []

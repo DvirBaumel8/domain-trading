@@ -99,7 +99,8 @@ def match_name(candidate: str, roster_names, threshold: float = 0.9, city: str =
 
     Strict on purpose: the first live run showed loose fuzzy matching maps
     'Austin Dental Clinic' onto 'Austin Dental Associates'. Rules:
-    1) equal after normalising (suffixes, Dr., punctuation) -> match;
+    1) equal after normalising (suffixes, Dr., punctuation) -> match, or the whole
+       candidate is a leading prefix of the register name and has a distinctive token;
     2) otherwise both names must share the same NON-generic tokens (city and
        trade words removed), and those tokens must exist;
     3) plus a string-similarity floor to avoid odd collisions.
@@ -117,6 +118,12 @@ def match_name(candidate: str, roster_names, threshold: float = 0.9, city: str =
         if c == n:
             return r
         nd = _distinctive_tokens(n, city_stop)
+        if cd and n.startswith(c + " "):
+            # register legal names often append an owner surname ('Crestwood Dental Group Maxwell'):
+            # the whole candidate is a leading prefix and carries a distinctive token
+            if best_score < 0.9:
+                best, best_score = r, 0.9
+            continue
         if not cd or not nd or cd != nd:
             continue
         if (len(cd) == 1 or len(nd) == 1) and len(cd & nd) < 2:

@@ -151,7 +151,7 @@ class NamesShown(Base):
         self.roster()
         r, _ = self.free([NAMES + "\n3. Zed Co"] * 8, niche="dentist")
         rows = {x["name"]: x["match"] for x in r["names"]["names"]}
-        self.assertEqual(rows, {"Alpha Dental": "matches a real listing", "Beta Smiles": "not found in the official register"})
+        self.assertEqual(rows, {"Alpha Dental": "matches a real listing", "Beta Smiles": "no register match; the register lists legal names and can miss real businesses"})
         self.assertEqual(r["names"]["named_in"], 1)
         self.assertEqual(r["names"]["heading"], HEADING)
         self.assertNotIn("Alpha Dental", self.req("GET", r["report"])[1].decode())   # names are live only
