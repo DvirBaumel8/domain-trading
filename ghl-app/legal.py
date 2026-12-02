@@ -5,6 +5,7 @@ Facts on the privacy page mirror store.py (schema, KEEP_RUNS, delete_location), 
 oauth.py (UNINSTALL webhook). Change them together. Wording rule: no internal words, see listing/LISTING.md."""
 import html
 
+import config
 import page
 
 PUBLISHER = "PUBLISHER_NAME_PLACEHOLDER"
@@ -14,27 +15,28 @@ DISCLAIMER = "This app is not affiliated with or endorsed by HighLevel, OpenAI, 
 UPDATED = "28 November 2026"
 
 
-def _shell(title, body):
+def _shell(title, body, pub):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)} - {APP_NAME}</title>'
             f'<link rel="stylesheet" href="/page/static/page.css"></head><body><main>'
-            f'<h1>{html.escape(title)}</h1><p class="muted small">{APP_NAME}, published by {PUBLISHER}. '
+            f'<h1>{html.escape(title)}</h1><p class="muted small">{APP_NAME}, published by {pub}. '
             f'Last updated {UPDATED}.</p>{body}'
             f'<hr><p class="muted small">{DISCLAIMER}</p>'
             f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
             f'<a href="/support">Support</a></p></main></body></html>')
 
 
-def _html(title, body):
-    h = page.Html(_shell(title, body))
+def _html(title, body, pub):
+    h = page.Html(_shell(title, body, pub))
     h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
                                             "base-uri 'none'; form-action 'none'")
     h.headers["Cache-Control"] = "public, max-age=300"
     return h
 
 
-PRIVACY = f"""
+def _privacy(pub, mail):
+    return f"""
 <h2>What this app does</h2>
 <p>{APP_NAME} asks AI answer engines the questions your customers might ask, and shows whether your business is
 named in the answers. It works inside your HighLevel account and is installed per business account.</p>
@@ -74,20 +76,21 @@ automatically when a new run is saved.</li>
 details, prompts and run results (answer excerpts, mentions, competitors, sources) and run records for that
 business account. Cost figures are kept without any link to your business account, for our own accounting.
 Billing is handled by HighLevel and is cancelled separately there. To ask for deletion in another case, write
-to <b>{SUPPORT_EMAIL}</b>.</p>
+to <b>{mail}</b>.</p>
 
 <h2>Security</h2>
 <p>Pages and API calls use HTTPS. Tokens and keys are never shown in the app or written to logs. The app page
 only opens inside HighLevel and checks the identity HighLevel passes to it.</p>
 
 <h2>Contact</h2>
-<p>Questions about privacy: <b>{SUPPORT_EMAIL}</b>. We answer within 24 hours.</p>
+<p>Questions about privacy: <b>{mail}</b>. We answer within 24 hours.</p>
 """
 
-TERMS = f"""
+def _terms(pub, mail):
+    return f"""
 <h2>Using the app</h2>
 <p>By installing {APP_NAME} you agree to these terms on behalf of your company. The app is provided by
-{PUBLISHER} ("we").</p>
+{pub} ("we").</p>
 
 <h2>Your responsibilities</h2>
 <ul>
@@ -112,7 +115,7 @@ HighLevel. You can cancel at any time by uninstalling the app in HighLevel; bill
 HighLevel where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
-<p>The app, its design and its code belong to {PUBLISHER}. Your business details and prompts remain yours, and
+<p>The app, its design and its code belong to {pub}. Your business details and prompts remain yours, and
 you give us the right to process them only to provide the service. Names of other companies belong to their
 owners and are used only to describe facts.</p>
 
@@ -123,12 +126,13 @@ fees you paid for the app in the 3 months before the claim. Nothing here limits 
 limited by law.</p>
 
 <h2>Changes and contact</h2>
-<p>We may update these terms and will change the date above. Questions: <b>{SUPPORT_EMAIL}</b>.</p>
+<p>We may update these terms and will change the date above. Questions: <b>{mail}</b>.</p>
 """
 
-SUPPORT = f"""
+def _support(pub, mail):
+    return f"""
 <h2>Get help</h2>
-<p>Email <b>{SUPPORT_EMAIL}</b>. The publisher, {PUBLISHER}, answers every message itself, and the first
+<p>Email <b>{mail}</b>. The publisher, {pub}, answers every message itself, and the first
 response comes within 24 hours.</p>
 <p>Please include your business name and what you saw on the screen. Never send passwords or access keys.</p>
 
@@ -144,16 +148,26 @@ every 24 hours.</li>
 """
 
 
+def _vals():
+    """(publisher, support email) from env at request time, HTML-escaped; placeholders when unset."""
+    cfg = config.get()
+    return (html.escape(cfg["GHL_PUBLISHER_NAME"] or PUBLISHER),
+            html.escape(cfg["GHL_SUPPORT_EMAIL"] or SUPPORT_EMAIL))
+
+
 def privacy(req):
-    return 200, _html("Privacy policy", PRIVACY)
+    pub, mail = _vals()
+    return 200, _html("Privacy policy", _privacy(pub, mail), pub)
 
 
 def terms(req):
-    return 200, _html("Terms of service", TERMS)
+    pub, mail = _vals()
+    return 200, _html("Terms of service", _terms(pub, mail), pub)
 
 
 def support(req):
-    return 200, _html("Support", SUPPORT)
+    pub, mail = _vals()
+    return 200, _html("Support", _support(pub, mail), pub)
 
 
 def register(routes):

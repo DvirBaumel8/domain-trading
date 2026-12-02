@@ -18,7 +18,13 @@ Run: `python3 app.py` (listens on `GHL_BIND_HOST`, default `0.0.0.0`; port from 
 
 `GHL_TOKEN_KEY` (token encryption; without it token writes fail) and `GHL_CRON_SECRET` (`X-Cron-Secret` header for `/cron/tick`; without it the tick returns 401) are set as server secrets, never in git.
 
-New tests go in new files under `tests/`.  Hosting is undecided: the app is portable (Docker) and does not touch the root `render.yaml`.
+New tests go in new files under `tests/`.  The app is portable (Docker) and does not touch the root `render.yaml`.
+
+## Hosting on a Mac mini
+
+Bind to `127.0.0.1` (`GHL_BIND_HOST=127.0.0.1`) and put an HTTPS name in front. An external caller must POST `/cron/tick` with `X-Cron-Secret`. Keep `GHL_APP_ENABLED=0` until a first test install. For a public HTTPS name use Tailscale Funnel (temporary, test only) or a named Cloudflare Tunnel (needs an owned domain). Steps: `docs/requests/ghl-app-mac-mini-hosting.md`.
+
+Publisher name and support email shown on `/privacy`, `/terms` and `/support` come from `GHL_PUBLISHER_NAME` and `GHL_SUPPORT_EMAIL` (placeholders while unset).
 
 ## Run with Docker
 

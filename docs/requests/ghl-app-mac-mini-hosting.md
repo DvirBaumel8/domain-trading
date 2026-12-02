@@ -279,6 +279,25 @@ sudo cloudflared service install
 # if install asks for a config path: sudo cloudflared --config /etc/cloudflared/config.yml service install
 ```
 
+## 6b. Alternative to section 6 (no domain): Tailscale Funnel
+
+For testing only, when no domain is owned yet.
+
+```
+brew install --formula tailscale
+sudo brew services start tailscale
+sudo tailscale up --hostname=ghl-app
+sudo tailscale funnel --bg 8080
+sudo tailscale funnel status
+```
+
+- Funnel works on macOS only with the open source `tailscaled` variant (the formula above), not the App Store or Standalone app.
+- HOSTNAME is then the `*.ts.net` name shown by `funnel status`.
+- Limits and terms: Funnel is beta, bandwidth limits are not published, only ports 443, 8443 and 10000 are allowed, and Tailscale's Personal plan is "non-commercial use" per its pricing FAQ. Use it for testing, not for paying customers.
+- Sources: https://tailscale.com/kb/1223/funnel , https://tailscale.com/kb/1065/macos-variants , https://tailscale.com/pricing
+- ngrok's free plan was rejected: it shows an interstitial on browser GETs (OAuth redirect, the iframe page and its css/js), and its Traffic Policy may not add the skip header on free accounts. Sources: https://ngrok.com/docs/pricing-limits/free-plan-limits , https://ngrok.com/docs/traffic-policy/actions/add-headers.md
+- For later: a public Marketplace listing needs the redirect URL on a "verified domain" (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines), which a `ts.net` name probably is not.
+
 ## 7. Power
 
 So a sleep or a power cut does not drop GHL installs and webhooks:

@@ -46,6 +46,8 @@ def get():
         "GHL_PER_LOCATION_CAP_USD": _num("GHL_PER_LOCATION_CAP_USD", "2"),
         "GHL_TRIAL_MAX_LOCATIONS": _num("GHL_TRIAL_MAX_LOCATIONS", "3", int),
         "GHL_BIND_HOST": _str("GHL_BIND_HOST", "0.0.0.0"),  # noqa: S104 (container-friendly)
+        "GHL_PUBLISHER_NAME": _str("GHL_PUBLISHER_NAME"),
+        "GHL_SUPPORT_EMAIL": _str("GHL_SUPPORT_EMAIL"),
         "PORT": _num("PORT", "8080", int),
         "GHL_APP_ENABLED": _str("GHL_APP_ENABLED", "0") in ("1", "true", "yes"),
     }
