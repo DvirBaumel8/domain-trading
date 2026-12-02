@@ -1041,7 +1041,7 @@ def instant(req):
     return {"status": "instant", "named_in": hits, "answers": len(m["answers"]),
             "competitors": max(0, m["competitors"] - (1 if hits else 0)),
             "unverified_pct": m["unverified_pct"], "niche_label": m["niche_label"], "city": m["city"],
-            "source_note": m["source_note"], "names": summary}
+            "source_note": m["source_note"], "names": summary, "method": "model-memory"}
 
 
 def fetch_roster(niche, city):
@@ -1129,6 +1129,16 @@ def free_refusal():
         return None
 
 
+def free_method(records):
+    """'web-search' only when every returned answer ran with web search; anything else is memory wording."""
+    modes = [getattr(a, "mode", None) for a, _, _ in records or []]
+    return "web-search" if modes and all(m == "web-search" for m in modes) else "model-memory"
+
+
+FREE_NOTES = {"web-search": "Free quick check: AI output with web search.",
+              "model-memory": "Free quick check: AI output from the model's memory (no web search)."}
+
+
 def free_page(answers, expected, named_in, note, partial):
     """The stored free result: our own derived numbers only. No names, grounded text, Suggestions or citations."""
     E = _html.escape
@@ -1167,9 +1177,9 @@ def free_job(job_id, req):
         o = Order(order_id="FREE-" + job_id[:8], business_name=req["business"], city=req["city"],
                   niche=req["niche"], plan="free")
         register, roster = fetch_roster(get_niche(req["niche"]), req["city"])
-        note = "Free quick check: AI output with web search."
 
         def paint(r):
+            note = FREE_NOTES[free_method(getattr(r, "records", None))]
             got = r.score.total_answers
             part = "Partial result: no usable answer" if got < FREE_MIN_ANSWERS else ""
             return free_page(got, expected, sum(p.target_hits for p in r.score.providers), note, part)
@@ -1182,6 +1192,7 @@ def free_job(job_id, req):
         out = {"report": f"/free/{o.order_id}", "answers": answers, "expected": expected,
                "reasons": {k: v for k, v in reasons.items() if k != "ok"}}
         records = getattr(res, "records", None)
+        out["method"] = free_method(records)
         if records is not None:
             out["names"] = names_mod.from_records(records, req["business"], req["city"], register,
                                                  asked=expected, min_answers=FREE_MIN_ANSWERS)
