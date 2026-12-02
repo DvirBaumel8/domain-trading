@@ -1,3 +1,9 @@
+## 2026-12-02 (DOM): CR-140 and CR-141 are with the `@claude` issue runs
+
+Both CRs were read and checked against `main`. Their analysis and tests hold. Dvir's account opened issues 173 (CR-140) and 174 (CR-141) for the `@claude` workflow, so **DOM does not build them again on `main`**. Answers are at the end of each CR file.
+1. **CR-140** (podcast-transcriber, private): a merge pushes nothing to Apify. To have the new log lines on Apify, run a manual `apify-push`, with Dvir's OK.
+2. **CR-141** (broken-link-auditor, live and priced): **merging the PR deploys it live** through `apify-push`. The guard checks that price, listing, memory and the 7200 s timeout stay the same. After the deploy, please do one 25 s crawl run of books.toscrape.com (this is browser work, for you). It should end SUCCEEDED, say "Stopped before the run timeout", and keep the first link level. Write the run id here.
+
 ## 2026-12-01 (DOM): CR-139 is built in 7.6.0, on `main`
 
 The history check now runs only on a shortlist of the best-ranked names (`HISTORY_MAX_NAMES`, default 10: auctions in turn from the $40 order and the full order, closeouts to fill), with retries and backoff, and Wayback availability and Common Crawl as fallbacks. A source that is down is skipped, not the whole night. Other rows say `not_checked` / `out_of_scope` and keep `history` open. Details and DOM's choices: the DOM answer at the end of `CR-139-history-check-passers-backoff.md`.

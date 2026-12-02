@@ -169,3 +169,9 @@ def test_adapter_passes_the_budget_from_the_environment():
 
 ## Out of scope
 No change to the default run timeout (7200 s) or default Max URLs (200), the per-host spacing, pricing or the Apify listing. No new tool.
+
+## DOM answer (2 Dec 2026): built by the `@claude` run for issue 174, not by DOM
+
+Read and checked against `main`: the analysis holds (the defaults finish with a wide margin; the lost rows come from the platform's hard stop, which never reaches the `finally:`), and the tests fit the code (`test_hardening.site`, and `runner.run` takes `sleep` and `limiter`). Dvir's account opened issue 174, and the `@claude` run is already building it as a PR. **DOM does not build a second copy on `main`**, for the same reason as CR-140.
+
+**One thing Dvir should know before he merges:** `broken-link-auditor` is a live, public, priced Actor. A merge to `main` that touches `apify-actors/broken-link-auditor/**` starts `apify-push` on its own (the live path from issue 105), so **the merge is the live deploy**. The push guard fails the job if visibility, listing text, price, memory (256) or the 7200 s timeout changed, so the CR's "no setting change" is checked. Once it is live, please do one short-timeout run (for example 25 s on the same books.toscrape.com crawl). It should end SUCCEEDED with the "Stopped before the run timeout" message and the first link level in the dataset.

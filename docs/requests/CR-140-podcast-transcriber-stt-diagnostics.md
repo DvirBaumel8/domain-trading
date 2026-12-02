@@ -118,3 +118,9 @@ def test_run_with_no_engine_logs_the_cause_once_per_run(tmp_path):
 
 ## Out of scope
 No new engine, no retry change, no change to chunking, no change to what is charged. Not touching the Apify settings or the secret.
+
+## DOM answer (2 Dec 2026): built by the `@claude` run for issue 173, not by DOM
+
+Read and checked against `main`: the cause analysis holds, and the tests fit the code (`helpers.CANARIES`, `deps`, `Web`, `audio`, `run` exist; `config.all_keys()` and `config.KEY_ENV` exist). Dvir's account opened issue 173 a minute after this file, asking the `@claude` workflow for a PR from a `claude/` branch, and that run is already working. **DOM does not build a second copy on `main`**: two builds of the same files would clash. The branch rule in CLAUDE.md is set aside here because Dvir chose this route himself.
+
+What comes next: review the PR against the Tests section, then Dvir merges it. `podcast-transcriber` is private, so a merge does not push anything to Apify. Getting the new log lines on Apify takes a manual `apify-push` run, and that needs Dvir's OK. No price, secret or setting changes.
