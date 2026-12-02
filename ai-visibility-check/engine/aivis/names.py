@@ -9,13 +9,13 @@ from .parse import match_name, normalize
 
 HEADING = "Names the AI gave (AI output, not verified)"
 MATCH_YES = "matches a real listing"
-MATCH_NO = "not found in the official register"
+MATCH_NO = "no register match; the register lists legal names and can miss real businesses"
 MATCH_UNKNOWN = "match not confirmed"
 NO_REGISTER_NOTE = "no official register available for this type, names not verified"
 UNAVAILABLE_NOTE = "could not verify names"
 EMPTY_NOTE = "The AI did not name any businesses in its answers."
 OWN_ONLY_NOTE = "The AI named only your business, no competitors."
-REGISTER_OK_NOTE = "Names are checked against the official register (NPI registry); a name that is not found there may still be real."
+REGISTER_OK_NOTE = "Names are checked against the official register (NPI registry). The register is incomplete: it lists legal names only, so a name with no match may still be a real business."
 TOP = 10
 
 

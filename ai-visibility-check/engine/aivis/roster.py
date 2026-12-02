@@ -63,6 +63,28 @@ def dedupe_names(names) -> list:
     return out
 
 
+_CITY_FORMS = (("st.", "st", "saint"), ("ft.", "ft", "fort"))
+
+
+def city_spellings(city: str) -> list:
+    """Spellings of a city to ask NPPES for ('St. Louis' -> 'St. Louis', 'St Louis', 'Saint Louis').
+
+    NPPES files addresses under whatever the registrant typed. The typed spelling comes first.
+    """
+    words = city.split()
+    out = [city]
+    for forms in _CITY_FORMS:
+        for i, w in enumerate(words):
+            if w.lower() in forms:
+                for f in forms:
+                    if f != w.lower():
+                        v = " ".join(words[:i] + [f.capitalize()] + words[i + 1:])
+                        if v.lower() not in {x.lower() for x in out}:
+                            out.append(v)
+                break
+    return out
+
+
 def from_nppes(taxonomy: str, city: str, state: str, limit: int = 200, opener=None) -> list:
     """Organizations (NPI-2) only: practices, not individual clinicians."""
     op = opener or urllib.request.urlopen
