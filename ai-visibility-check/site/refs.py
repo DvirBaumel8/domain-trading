@@ -39,6 +39,9 @@ def record_page(target, path, data_dir, save_line):
         if not ref or not path or len(path) > MAX_PATH or not path.startswith("/"):
             return False
         at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        import sys
+        # durable copy: Render's free disk is wiped on sleep/redeploy, its log stream is not. Nothing but ref and path.
+        print(f"ref_hit ref={ref} path={path}", file=sys.stderr, flush=True)
         save_line(data_dir.rstrip("/\\") + "/" + HITS_FILE, {"at": at, "ref": ref, "path": path})
         return True
     except Exception as e:

@@ -6,7 +6,10 @@
       a.dataset.payReady = "1";
       const link = C[a.dataset.pay];
       if (link) {
-        a.href = link;
+        let ref = "";
+        try { ref = sessionStorage.getItem("aivis_ref") || ""; } catch (e) {}
+        a.href = ref && /^[a-z0-9._-]{1,32}$/.test(ref)
+          ? link + (link.indexOf("?") < 0 ? "?" : "&") + "reference_id=" + encodeURIComponent(ref) : link;
       } else {
         const email = C.contactEmail || "";
         a.textContent = "Contact us — coming soon";

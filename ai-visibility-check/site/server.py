@@ -722,6 +722,7 @@ def _process_paid(store, d, eid):
     ref = clean_ref(d.get("id")) or ("evt-" + eid)
     email = str((d.get("customer") or {}).get("email") or d.get("customer_email") or "").strip().lower()
     meta_oid = str((d.get("metadata") or {}).get("order_id", "")).strip()
+    attr_ref = refs.clean_ref((d.get("metadata") or {}).get("reference_id"))   # campaign tag from the checkout link
     ids = products.product_ids(d)
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
     bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
@@ -739,6 +740,8 @@ def _process_paid(store, d, eid):
                "type": info["type"] if info else "unknown", "status": status, "reason": why,
                "email_key": email_key(email) if email and status == "ok" else "",
                "paid_at": now().isoformat(timespec="seconds"), "order_id": "", "manual_orders": [], "done": False}
+        if attr_ref:
+            rec["attr_ref"] = attr_ref
         store.put(f"purchases/{ref}.json", rec)
         rec, _ = store.get(f"purchases/{ref}.json")
     if not info:
@@ -892,6 +895,8 @@ def handle_polar(headers, body):
         return 400, {"error": "missing id"}
     ev = json.loads(body or b"{}")
     d = ev.get("data") or {}
+    if isinstance(d, dict) and not d.get("metadata") and isinstance(ev.get("metadata"), dict):
+        d = dict(d, metadata=ev["metadata"])      # tolerate metadata on the envelope; Polar itself sends data.metadata
     etype = str(ev.get("type", ""))
     if not claim_event(store, eid, etype, d if etype in ("order.paid", "order.refunded") else None):
         return 200, {"status": "duplicate"}
