@@ -14,6 +14,7 @@ MATCH_UNKNOWN = "match not confirmed"
 NO_REGISTER_NOTE = "no official register available for this type, names not verified"
 UNAVAILABLE_NOTE = "could not verify names"
 EMPTY_NOTE = "The AI did not name any businesses in its answers."
+OWN_ONLY_NOTE = "The AI named only your business, no competitors."
 REGISTER_OK_NOTE = "Names are checked against the official register (NPI registry); a name that is not found there may still be real."
 TOP = 10
 
@@ -61,7 +62,7 @@ def aggregate(per_answer, target="", city="", register="none", top=TOP, asked=No
             "based_on": based_on, "register": register,
             "register_note": note, "names": rows[:top], "distinct": len(rows),
             "matched_count": sum(1 for r in rows if r["matched"] is True),
-            "empty_note": EMPTY_NOTE if not rows else ""}
+            "empty_note": "" if rows else OWN_ONLY_NOTE if named_in else EMPTY_NOTE}
 
 
 def from_records(records, target, city, register, asked=None, min_answers=0):
