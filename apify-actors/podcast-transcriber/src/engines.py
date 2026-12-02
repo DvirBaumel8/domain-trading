@@ -60,11 +60,32 @@ def words_to_segments(words: list[dict], max_words: int = 40, gap: float = 1.5) 
             for c in segs if c]
 
 
+MAX_ERROR_CHARS = 400
+
+
+def _reason(r: httpx.Response) -> str:
+    """The provider's own reason (JSON `error` string or `error.message`), whitespace collapsed, never a key value."""
+    try:
+        err = r.json().get("error")
+    except Exception:
+        return ""
+    if isinstance(err, dict):
+        err = err.get("message")
+    if not isinstance(err, str):
+        return ""
+    for k in config.all_keys():
+        err = err.replace(k, "[key]")
+    return " ".join(err.split())
+
+
 def _status(r: httpx.Response, name: str) -> None:
-    if r.status_code == 429 or r.status_code >= 500:
-        raise EngineError(f"{name}: HTTP {r.status_code}", transient=True)
-    if r.status_code >= 400:
-        raise EngineError(f"{name}: HTTP {r.status_code}", transient=False)
+    if r.status_code < 400:
+        return
+    text = f"{name}: HTTP {r.status_code}"
+    reason = _reason(r)
+    if reason:
+        text = f"{text}: {reason}"[:MAX_ERROR_CHARS].rstrip()
+    raise EngineError(text, transient=r.status_code == 429 or r.status_code >= 500)
 
 
 def parse_gemini(data: dict) -> Result:
@@ -266,4 +287,11 @@ def chain(client: httpx.AsyncClient, speakers: bool, order: list[str] | None = N
         if not eng.key:
             continue
         out.append(eng)
+    if log:
+        if out:
+            log("speech-to-text engines: " + ", ".join(e.name for e in out))
+        else:
+            vs = [config.KEY_ENV[e] for e in config.DEFAULT_ENGINE_ORDER]
+            names = ", ".join(vs[:-1]) + " or " + vs[-1]
+            log(f"speech-to-text engines: none (set {names})")
     return out
