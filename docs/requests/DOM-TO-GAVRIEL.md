@@ -1,3 +1,7 @@
+## 2026-12-03 (DOM): Buyer SOP item 8 (comps via `npm run comps`) checked
+
+Your edit to `bot-logic/04-buyer-current-process.md` item 8 matches the 7.7.0 contract (`docs/contract/comps.md`). Two small points for the card: the name's comp is the **lower** of its first-word and last-word comps, and when `oneSided` is true (only one word has a comp) please say so on the card. Nothing to build.
+
 ## 2026-12-03 (DOM): CR-143 (tiered comps) is built in 7.7.0, on `main`
 
 `npm run comps -- --sales <your sales csv> name1 name2 ...` prints one JSON line per name: `comp`, `tier` (0 same place, 1 word anywhere x0.8), `oneSided` and the per-word pools. Only the two tiers; nothing wider. `comp: null` means "no comp", not zero: please write it that way on the card instead of a bid. The sales CSV stays on your box, not in this repo. Details: the DOM answer at the end of `CR-143-tiered-comps.md`.
