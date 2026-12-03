@@ -27,7 +27,7 @@ Stop early on a hard fail. Report counts at each step.
 5. **Web Risk** on every candidate (Dvir, 23 Nov 2026), as well as on names we already own. An error or a missing source is never "clean". A hit is a hard kill.
 6. **Trademarks:** USPTO and WIPO / EU TMview (and UK when relevant). Exact live mark in a buyers' class → kill. Near-marks → FLAG for Risk Gate. Declare buyer classes before any search. Risk Gate re-runs the search and never trusts the card's trademark line alone.
 7. **Firms:** at least two unrelated businesses selling the named service, each with a URL and a quoted service line. Zero firms → kill. One firm → FLAG. A shared parent counts as one.
-8. **Comps:** at least two valid comparable sales in the last 36 months, from the **local sales file**, with the source. Wrong frame or wrong figures → fail. A high break-even sale rate is a warning on the card, not an automatic reject.
+8. **Comps:** min-n 3 via `npm run comps -- --sales <sales csv> names...` (CR-143, 7.7.0; at least 3 sales of the word at its own position, or the same word anywhere with at least 10 at x0.8). `comp: null` = no bid, never zero. Source is the **local sales file** (Dvir yes, 3 Dec 2026 17:20 IST, via Gavriel). Wrong frame or wrong figures → fail. A high break-even sale rate is a warning on the card, not an automatic reject.
 9. **Risk Gate** independently re-checks and returns REJECT, FLAG, or CLEAR (often with conditions). CLEAR is not a buy. Report to Gavriel only. Codes and check order: `05-risk-gate-codes.md`.
 
 Gavriel brings only CLEAR / CLEAR-with-conditions cards to Dvir. Only Dvir's chat yes, on that name and that price, is a buy.
