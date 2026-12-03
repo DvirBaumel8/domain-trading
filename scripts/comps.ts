@@ -1,5 +1,5 @@
 // npm run comps -- --sales <path.csv> name1 name2 ...
-// CR-143: the tiered comp of each name, one JSON line per name. It prints no bid and no price math, and writes no file.
+// CR-143/144: the tiered comp (one-sided capped) of each name, one JSON line per name. It prints no bid and no price math, and writes no file.
 import { readFileSync } from 'node:fs';
 import { parseSales, tieredComp } from '../src/prefilter/comps-tiers.js';
 
@@ -14,5 +14,5 @@ const names = args.filter((_, i) => i !== at && i !== at + 1).map((n) => n.toLow
 const sales = parseSales(readFileSync(path, 'utf8'));
 for (const name of names) {
   const r = tieredComp(name, sales);
-  console.log(JSON.stringify({ name, comp: r.comp, tier: r.tier, oneSided: r.oneSided, words: r.words }));
+  console.log(JSON.stringify({ name, comp: r.comp, tier: r.tier, oneSided: r.oneSided, cap: r.cap, capped: r.capped, words: r.words }));
 }

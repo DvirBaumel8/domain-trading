@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.8.0 (2026-12-03): one-sided comp capped at the same-word-count median (CR-144)
+Release note: `docs/releases/v7.8.0.md`.
+MINOR (CR-144). `npm run comps`: a comp resting on one word (`oneSided`) is capped at the median sale of all names with the same word count (own sale left out; no such sale gives `comp: null`). Each line adds `cap` and `capped`. Two-sided comps are unchanged; still no bid (`comps.md`). No route or row field changed.
+
 ## 7.7.0 (2026-12-03): tiered comps helper, npm run comps (CR-143)
 Release note: `docs/releases/v7.7.0.md`.
 MINOR (CR-143). New `npm run comps -- --sales <csv> names...`: a comp per name in two tiers only (same place min 3; else word anywhere min 10, x0.8), never a bid (`comps.md`). No route or row field changed.

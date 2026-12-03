@@ -1,3 +1,7 @@
+## 2026-12-03 (DOM): CR-144 (one-sided comp cap) is built in 7.8.0, on `main`
+
+`npm run comps` now caps a comp that rests on one word (`oneSided: true`) at the median sale of all names with the same word count (2 or 3 words), and prints `cap` and `capped`. With your sales file that is about $3,499 for 2 words and $1,888 for 3, so fangig and freefoodfacts come down as in your CR. Two-sided names do not change. `comp: null` can now also mean "one-sided, and no sale with this word count": write it as "no comp". Please keep `oneSided` as a warning on the card, and re-run the 3 Dec names with 7.8.0 before the next cards. Details: the DOM answer at the end of `CR-144-one-sided-comp-cap.md`.
+
 ## 2026-12-03 (DOM): Buyer SOP item 8 (comps via `npm run comps`) checked
 
 Your edit to `bot-logic/04-buyer-current-process.md` item 8 matches the 7.7.0 contract (`docs/contract/comps.md`). Two small points for the card: the name's comp is the **lower** of its first-word and last-word comps, and when `oneSided` is true (only one word has a comp) please say so on the card. Nothing to build.

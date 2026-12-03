@@ -1,4 +1,4 @@
-// CR-143: tiered comps for the max-bid helper. T0 exact position (min 3), else T1 same word anywhere (min 10, x0.8); nothing wider.
+// CR-143/144: tiered comps for the max-bid helper. T0 exact position (min 3), else T1 same word anywhere (min 10, x0.8); nothing wider. CR-144: one-sided comps capped at the same-word-count median.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSales, tieredComp, type SaleRow } from '../src/prefilter/comps-tiers.js';
@@ -6,7 +6,11 @@ import { parseSales, tieredComp, type SaleRow } from '../src/prefilter/comps-tie
 const csv = readFileSync('docs/requests/CR-143/comps-fixture-sales.csv', 'utf8');
 const sales = parseSales(csv);
 type Word = { word: string; n: number; tier: 0 | 1 | null; comp: number | null };
-const golden = JSON.parse(readFileSync('docs/requests/CR-143/comps-fixture-golden.json', 'utf8')) as Record<string, { comp: number | null; tier: 0 | 1 | null; words: Word[] }>;
+type Gold = { comp: number | null; tier: 0 | 1 | null; words: Word[]; oneSided: boolean; cap: number | null; capped: boolean };
+const golden = JSON.parse(readFileSync('docs/requests/CR-144/comps-fixture-golden.json', 'utf8')) as Record<string, Gold>;
+const csv2 = readFileSync('docs/requests/CR-144/comps-fixture2-sales.csv', 'utf8');
+const sales2 = parseSales(csv2);
+const golden2 = JSON.parse(readFileSync('docs/requests/CR-144/comps-fixture2-golden.json', 'utf8')) as Record<string, Gold>;
 
 const FILLERS = ['cloud', 'data', 'route', 'share', 'best', 'apps', 'soft', 'sleep', 'job', 'gear', 'father', 'relax', 'lab', 'scope'];
 /** Rows from "domain,price" pairs, through parseSales (so through split). */
@@ -21,6 +25,25 @@ function pool(word: string, own: number, any: number): [string, number][] {
     out.push([i < own ? word + other : other + word, 100 * (i + 1)]);
   }
   return out;
+}
+
+function expectGolden(gold: Record<string, Gold>, rows: SaleRow[]): void {
+  for (const [name, g] of Object.entries(gold)) {
+    const r = tieredComp(name, rows);
+    expect([r.oneSided, r.capped], name).toEqual([g.oneSided, g.capped]);
+    if (g.cap === null) expect(r.cap, name).toBeNull();
+    else expect(Math.abs(r.cap! - g.cap), name).toBeLessThan(1e-6);
+    expect(r.tier, name).toBe(g.tier);
+    if (g.comp === null) expect(r.comp, name).toBeNull();
+    else expect(Math.abs(r.comp! - g.comp), name).toBeLessThan(1e-6);
+    expect(r.words.map((w) => w.word), name).toEqual(g.words.map((w) => w.word));
+    r.words.forEach((w, i) => {
+      const e = g.words[i]!;
+      expect([w.n, w.tier], `${name} ${w.word}`).toEqual([e.n, e.tier]);
+      if (e.comp === null) expect(w.comp).toBeNull();
+      else expect(Math.abs(w.comp! - e.comp), `${name} ${w.word}`).toBeLessThan(1e-6);
+    });
+  }
 }
 
 describe('parseSales (CR-143)', () => {
@@ -45,24 +68,19 @@ describe('tieredComp golden (CR-143)', () => {
     expect(t.filter((x) => x === '1')).toHaveLength(13);
     expect(t.filter((x) => x === 'null')).toHaveLength(2);
   });
-  it('matches every golden comp, tier and per-word n, tier and comp', () => {
-    for (const [name, g] of Object.entries(golden)) {
-      const r = tieredComp(name, sales);
-      expect(r.tier, name).toBe(g.tier);
-      if (g.comp === null) expect(r.comp, name).toBeNull();
-      else expect(Math.abs(r.comp! - g.comp), name).toBeLessThan(1e-6);
-      expect(r.words.map((w) => w.word), name).toEqual(g.words.map((w) => w.word));
-      r.words.forEach((w, i) => {
-        const e = g.words[i]!;
-        expect([w.n, w.tier], `${name} ${w.word}`).toEqual([e.n, e.tier]);
-        if (e.comp === null) expect(w.comp).toBeNull();
-        else expect(Math.abs(w.comp! - e.comp), `${name} ${w.word}`).toBeLessThan(1e-6);
-      });
-    }
+  it('matches every golden comp, tier, oneSided, cap, capped and per-word n, tier and comp', () => {
+    expectGolden(golden, sales);
   });
-  it('no regression: every tier 0 golden comp is the plain lower median of the T0 pools', () => {
+  it('CR-144 golden counts: 136 two-sided, 44 one-sided (13 capped, 31 not), 2 null', () => {
+    const g = Object.values(golden);
+    expect(g.filter((x) => x.comp !== null && !x.oneSided)).toHaveLength(136);
+    expect(g.filter((x) => x.oneSided && x.capped)).toHaveLength(13);
+    expect(g.filter((x) => x.oneSided && !x.capped)).toHaveLength(31);
+    expect(g.filter((x) => x.comp === null)).toHaveLength(2);
+  });
+  it('no regression: every two-sided tier 0 golden comp is the plain lower median of the T0 pools', () => {
     for (const [name, g] of Object.entries(golden)) {
-      if (g.tier !== 0) continue;
+      if (g.tier !== 0 || g.oneSided) continue;
       const [first, last] = [g.words[0]!.word, g.words[1]!.word];
       const a: number[] = [], b: number[] = [];
       for (const s of sales) {
@@ -83,11 +101,17 @@ describe('tieredComp golden (CR-143)', () => {
     const withOwn = sales.filter((s) => s.words[s.words.length - 1] === 'father');
     expect(withOwn.map((s) => s.domain)).toEqual(['jobfather.com']);
   });
-  it('low-side rule: the result is never above the lower word comp', () => {
-    for (const name of Object.keys(golden)) {
-      const r = tieredComp(name, sales);
-      const c = r.words.flatMap((w) => (w.comp === null ? [] : [w.comp]));
-      if (c.length) expect(r.comp).toBe(Math.min(...c));
+  it('low-side rule: two-sided is the lower word comp; one-sided is at most its word comp and the cap', () => {
+    for (const [gold, rs] of [[golden, sales], [golden2, sales2]] as const) {
+      for (const name of Object.keys(gold)) {
+        const r = tieredComp(name, rs);
+        const c = r.words.flatMap((w) => (w.comp === null ? [] : [w.comp]));
+        if (c.length === 2) expect(r.comp, name).toBe(Math.min(...c));
+        if (r.oneSided && r.comp !== null) {
+          expect(r.comp, name).toBeLessThanOrEqual(c[0]!);
+          expect(r.comp, name).toBeLessThanOrEqual(r.cap!);
+        }
+      }
     }
   });
 });
@@ -139,5 +163,36 @@ describe('tieredComp one-sided and none (CR-143)', () => {
       const r = tieredComp(n, sales);
       expect([r.comp, r.tier, r.words]).toEqual([null, null, []]);
     }
+  });
+});
+
+describe('one-sided cap (CR-144)', () => {
+  it('golden fixture 2: fangig, freefoodfacts, fancloud capped; freecloud, datafoodlab two-sided and unchanged', () => {
+    expectGolden(golden2, sales2);
+    const pick = (n: string) => { const r = tieredComp(n, sales2); return [r.comp, r.oneSided, r.capped, r.cap]; };
+    expect(pick('fangig')).toEqual([3500, true, true, 3500]);
+    expect(pick('freefoodfacts')).toEqual([1700, true, true, 1700]);
+    expect(pick('fancloud')).toEqual([3500, true, true, 3500]);
+    expect(pick('freecloud')).toEqual([4500, false, false, null]);
+    expect(pick('datafoodlab')).toEqual([1500, false, false, null]);
+    const fangig = tieredComp('fangig', sales2).words;
+    expect(fangig.map((w) => [w.word, w.n, w.comp])).toEqual([['fan', 3, 5888], ['gig', 1, null]]);
+  });
+  it('the cap never raises a comp: a one-sided comp below the cap stays', () => {
+    // lab first x3 at 100..300 (comp 200); 2-word pool median is higher because of the scope-free fillers
+    const r = tieredComp('labscope', rows([...pool('lab', 3, 3), ['cloudsoft', 9000], ['datasoft', 9000], ['routesoft', 9000]]));
+    expect([r.comp, r.oneSided, r.capped]).toEqual([200, true, false]);
+    expect(r.cap).toBeGreaterThan(200);
+  });
+  it('empty pool: a one-sided 3-word name with no 3-word sale gives comp null', () => {
+    const r = tieredComp('labclouddata', rows(pool('lab', 3, 3)));
+    expect(r.words[0]!.comp).toBe(200);
+    expect([r.comp, r.oneSided, r.cap, r.capped]).toEqual([null, true, null, false]);
+  });
+  it('self exclusion in the cap pool: the own sale as the only 3-word sale gives comp null', () => {
+    const rs = rows([...pool('lab', 3, 3), ['labclouddata', 1000]]);
+    expect(rs.filter((s) => s.words.length === 3).map((s) => s.domain)).toEqual(['labclouddata.com']);
+    const r = tieredComp('labclouddata', rs);
+    expect([r.comp, r.cap]).toEqual([null, null]);
   });
 });

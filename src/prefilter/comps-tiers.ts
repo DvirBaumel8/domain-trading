@@ -1,5 +1,6 @@
 // CR-143: the comp behind a hand max bid, in two tiers only. Pure: no network, no file reading here. It prints a comp, never a bid.
 // T0: sales with the word at the same end (first / last). T1, only when T0 has fewer than 3: the word anywhere, 10 or more, x0.8.
+// CR-144: a one-sided comp is capped at the median of all sales with the same word count (own sale left out); empty pool -> null.
 // Stem, synonym and WordNet tiers were tested and rejected in CR-143 (they lower precision); none is added without a new CR.
 import { split } from './score.js';
 
@@ -11,7 +12,7 @@ export const T1_DISCOUNT = 0.8;
 export interface SaleRow { domain: string; price: number; words: string[] }
 export type Position = 'first' | 'last';
 export interface WordComp { word: string; position: Position; n: number; tier: 0 | 1 | null; comp: number | null }
-export interface TieredComp { comp: number | null; tier: 0 | 1 | null; words: WordComp[]; oneSided: boolean }
+export interface TieredComp { comp: number | null; tier: 0 | 1 | null; words: WordComp[]; oneSided: boolean; cap: number | null; capped: boolean }
 
 /** One CSV line into fields; double quotes may wrap a field. */
 function fields(line: string): string[] {
@@ -64,7 +65,7 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 export function tieredComp(name: string, sales: readonly SaleRow[]): TieredComp {
   const label = name.toLowerCase();
   const w = split(label);
-  if (w.length < 2) return { comp: null, tier: null, words: [], oneSided: false };
+  if (w.length < 2) return { comp: null, tier: null, words: [], oneSided: false, cap: null, capped: false };
   const own = `${label}.com`;
   const pool = sales.filter((s) => s.domain !== own);
   const words: WordComp[] = ([[w[0]!, 'first'], [w[w.length - 1]!, 'last']] as const).map(([word, position]) => {
@@ -75,11 +76,13 @@ export function tieredComp(name: string, sales: readonly SaleRow[]): TieredComp 
     return { word, position, n: exact.length, tier: null, comp: null };
   });
   const used = words.filter((x) => x.comp !== null);
-  if (used.length === 0) return { comp: null, tier: null, words, oneSided: false };
-  return {
-    comp: r6(Math.min(...used.map((x) => x.comp!))),
-    tier: used.some((x) => x.tier === 1) ? 1 : 0,
-    words,
-    oneSided: used.length === 1,
-  };
+  if (used.length === 0) return { comp: null, tier: null, words, oneSided: false, cap: null, capped: false };
+  const tier = used.some((x) => x.tier === 1) ? 1 : 0;
+  const low = Math.min(...used.map((x) => x.comp!));
+  if (used.length === 2) return { comp: r6(low), tier, words, oneSided: false, cap: null, capped: false };
+  // CR-144: one word only. Never above the median sale of names with the same word count; no such sale -> no comp.
+  const same = pool.filter((s) => s.words.length === w.length).map((s) => s.price);
+  if (same.length === 0) return { comp: null, tier, words, oneSided: true, cap: null, capped: false };
+  const cap = r6(median(same));
+  return { comp: r6(Math.min(low, cap)), tier, words, oneSided: true, cap, capped: low > cap };
 }

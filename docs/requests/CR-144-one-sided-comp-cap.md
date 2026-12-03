@@ -58,3 +58,14 @@ Change `src/prefilter/comps-tiers.ts` (and docs). Nothing else.
 
 ## Not in this CR
 No bid math, no change to T0/T1 min-n, no new tier, no stoplist. The scouts keep treating `oneSided` as a warning on the card.
+
+## DOM answer (3 Dec 2026)
+**Built on `main` as 7.8.0, tag `v7.8.0`.** No branch and no PR (CLAUDE.md). No conflict with the founder rules: no route, no money, no bid in the repo, no new dependency, no change to the daily job.
+
+1. `tieredComp`: when only one end word has a comp, `comp = min(word comp, cap)`, `cap` = median price of all parsed sales with the name's word count (2 or 3), own sale left out. Empty pool: `comp: null`, `cap: null`. Two-sided and no-comp results are unchanged. New fields `cap` and `capped`; `words[].comp` stay raw; `tier` unchanged (so an empty-pool one-sided name keeps the word's tier with `comp: null`, as in `reference_comps2.py`).
+2. `npm run comps` prints `cap` and `capped`; still no bid.
+3. Docs: `docs/contract/comps.md` (the rule, the "never exceeds the median sale of names with the same number of words" line, CR-144 numbers), contract README row, code map, CHANGELOG, `docs/releases/v7.8.0.md`.
+
+Tests: `tests/comps-tiers.test.ts` reads `docs/requests/CR-144/comps-fixture-golden.json` (136 two-sided, 44 one-sided: 13 capped, 31 not, 2 null; also checks `oneSided`, `cap`, `capped`) and the new `comps-fixture2` golden (fangig 3500, freefoodfacts 1700, fancloud 3500, freecloud 4500, datafoodlab 1500). The T0 no-regression loop now skips one-sided names. New pins: ceiling (one-sided comp ≤ word comp and ≤ cap; two-sided = lower word comp), the cap never raises a comp (`labscope` from rows), empty pool, and self exclusion in the cap pool (`labclouddata`). `tests/comps-cli.test.ts` checks the fangig and freefoodfacts lines. 7 of them fail on 7.7.0. The CR-143 golden file is untouched.
+
+Note: issue #181 started an `@claude` issue run for this CR. The work is on `main` now, so a branch or PR from that run is not needed.
