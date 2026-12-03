@@ -53,3 +53,30 @@ def record_page(target, path, data_dir, save_line):
 def record_hit(target, file_path, root, data_dir, save_line):
     """Static HTML file served from `root`: log a hit for its public path. Never raises."""
     return record_page(target, hit_path(file_path, root), data_dir, save_line)
+
+
+# Campaign tags the page-view line (PV) accepts. e01..e99 plus the named tags below.
+PV_TAGS = frozenset(("email-agency", "agency-x", "producthunt", "x", "x-agency", "x-pin", "yt-short", "video",
+                     "reddit", "reddit-smb", "dir-taaft"))
+_PV_E = re.compile(r"e(0[1-9]|[1-9][0-9])")
+_PV_PATH = re.compile(r"/[A-Za-z0-9/._~%-]{0,79}")
+
+
+def pv_ref(target):
+    """First ?ref= of a request target if it is on the PV allowlist (lowercase), else "-". No stripping or repair."""
+    try:
+        vals = urllib.parse.parse_qs(urllib.parse.urlsplit(target).query, keep_blank_values=True,
+                                     max_num_fields=50).get("ref")
+        v = vals[0].lower() if vals and vals[0].isascii() else ""
+        return v if (v in PV_TAGS or _PV_E.fullmatch(v)) else "-"
+    except Exception:
+        return "-"
+
+
+def pv_line(target, now=None):
+    """'PV <UTC time> <path> ref=<tag|->' for a request target, or "" if the path is not safe to print."""
+    path = urllib.parse.urlsplit(target).path
+    if not _PV_PATH.fullmatch(path):
+        return ""
+    at = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return f"PV {at} {path} ref={pv_ref(target)}"

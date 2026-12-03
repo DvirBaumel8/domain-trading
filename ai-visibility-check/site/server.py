@@ -1298,6 +1298,18 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body))); self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+        self._pv(code, ctype, private)
+
+    def _pv(self, code, ctype, private):
+        """One 'PV ...' stdout line per successful public HTML GET. Never raises, never changes the response."""
+        try:
+            if (code == 200 and self.command == "GET" and ctype.startswith("text/html") and not private
+                    and not urllib.parse.urlsplit(self.path).path.endswith("/agency-thanks.html")):
+                line = refs.pv_line(self.path)
+                if line:
+                    print(line, flush=True)
+        except Exception:
+            pass
 
     def _body(self, limit=MAX_BODY):
         raw = self.headers.get("Content-Length")
