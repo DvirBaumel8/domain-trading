@@ -1,0 +1,107 @@
+{
+ "fangig": {
+  "comp": 3500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "fan",
+    "n": 3,
+    "tier": 0,
+    "comp": 5888.0
+   },
+   {
+    "word": "gig",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 3500.0,
+  "capped": true
+ },
+ "freefoodfacts": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "free",
+    "n": 8,
+    "tier": 0,
+    "comp": 11247.5
+   },
+   {
+    "word": "facts",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 1700.0,
+  "capped": true
+ },
+ "fancloud": {
+  "comp": 3500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "fan",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "cloud",
+    "n": 6,
+    "tier": 0,
+    "comp": 6000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 3500.0,
+  "capped": true
+ },
+ "freecloud": {
+  "comp": 4500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "free",
+    "n": 7,
+    "tier": 0,
+    "comp": 11495.0
+   },
+   {
+    "word": "cloud",
+    "n": 6,
+    "tier": 0,
+    "comp": 4500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datafoodlab": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 5,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "lab",
+    "n": 12,
+    "tier": 0,
+    "comp": 2950.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ }
+}

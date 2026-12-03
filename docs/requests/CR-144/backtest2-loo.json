@@ -1,0 +1,74 @@
+{
+ "A today": {
+  "coverage": 0.7986236103758603,
+  "mdape": 0.737171464330413,
+  "calib": 1.0810810810810811,
+  "flagged": 4627,
+  "strict": 0.6587421655500324,
+  "loose": 0.7579425113464447,
+  "sale_precision": 0.5635750460365145,
+  "median_maxbid": 66.08000000000001,
+  "share_maxbid_250": 0.018104817363684488,
+  "onesided_n": 5000
+ },
+ "B both words": {
+  "coverage": 0.2692429857067231,
+  "mdape": 0.749310604161444,
+  "calib": 1.413,
+  "flagged": 1262,
+  "strict": 0.7036450079239303,
+  "loose": 0.7971473851030111,
+  "sale_precision": 0.6270422688846469,
+  "median_maxbid": 47.86400000000002,
+  "share_maxbid_250": 0.00010587612493382742,
+  "onesided_n": 0
+ },
+ "C1 cap at weak word n>=1, else overall median": {
+  "coverage": 0.7986236103758603,
+  "mdape": 0.749,
+  "calib": 1.3289511288939697,
+  "flagged": 3643,
+  "strict": 0.6760911336810321,
+  "loose": 0.7743617897337359,
+  "sale_precision": 0.6109036175183578,
+  "median_maxbid": 44.75936,
+  "share_maxbid_250": 0.002011646373742721,
+  "onesided_n": 5000
+ },
+ "C2 one-sided capped at overall median": {
+  "coverage": 0.7986236103758603,
+  "mdape": 0.7027472527472527,
+  "calib": 1.2661141804788214,
+  "flagged": 3786,
+  "strict": 0.6933438985736925,
+  "loose": 0.786582144743793,
+  "sale_precision": 0.6568170184370973,
+  "median_maxbid": 50.63600000000001,
+  "share_maxbid_250": 0.00010587612493382742,
+  "onesided_n": 5000
+ },
+ "D1 one-sided x0.5": {
+  "coverage": 0.7986236103758603,
+  "mdape": 0.7494987971130713,
+  "calib": 1.77,
+  "flagged": 2138,
+  "strict": 0.6913002806361085,
+  "loose": 0.7857811038353602,
+  "sale_precision": 0.57279775459003,
+  "median_maxbid": 30.432080000000013,
+  "share_maxbid_250": 0.0035997882477501325,
+  "onesided_n": 5000
+ },
+ "D2 one-sided needs n>=10, cap overall median": {
+  "coverage": 0.5077818951826363,
+  "mdape": 0.7085934027904919,
+  "calib": 1.3241525423728813,
+  "flagged": 2283,
+  "strict": 0.7222952255803767,
+  "loose": 0.8107752956636005,
+  "sale_precision": 0.6817362498971568,
+  "median_maxbid": 44.569280000000006,
+  "share_maxbid_250": 0.00010587612493382742,
+  "onesided_n": 2253
+ }
+}

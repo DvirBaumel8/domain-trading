@@ -1,0 +1,3824 @@
+{
+ "labcloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labdata": {
+  "comp": 2257.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2257.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labroute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2257.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 1750.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labbest": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labsoft": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labrelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labsleep": {
+  "comp": 1750.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 1750.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3224.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2007.0
+   },
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "labgear": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "labfather": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "cloudlab": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "clouddata": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudroute": {
+  "comp": 1016.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1016.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudshare": {
+  "comp": 1178.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1178.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudbest": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudapps": {
+  "comp": 1178.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1178.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudsoft": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudrelax": {
+  "comp": 1016.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1016.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudsleep": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudscope": {
+  "comp": 1097.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "cloudgear": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "cloudfather": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "datalab": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datacloud": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "dataroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datashare": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "databest": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 3250.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "dataapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datasoft": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datarelax": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datasleep": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 4232.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datajob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datascope": {
+  "comp": 1500.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "datagear": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "datafather": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "routelab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routecloud": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routedata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routeshare": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 3223.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routebest": {
+  "comp": 2833.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routeapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 2444.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routesoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routerelax": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 3223.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routesleep": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 2444.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3224.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routejob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routescope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "routegear": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "routefather": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "sharelab": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharecloud": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharedata": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "shareroute": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1613.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharebest": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "shareapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharesoft": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharerelax": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharesleep": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 4232.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharejob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharescope": {
+  "comp": 1471.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sharegear": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "sharefather": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "bestlab": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestcloud": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestdata": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestroute": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestshare": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestsoft": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestrelax": {
+  "comp": 1884.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1884.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestsleep": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestjob": {
+  "comp": 1884.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1884.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "bestscope": {
+  "comp": 1483.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "bestgear": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "bestfather": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "appslab": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appscloud": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsdata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsroute": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsbest": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 3250.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appssoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsrelax": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appssleep": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsjob": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2449.0,
+  "capped": false
+ },
+ "appsscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "appsgear": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "appsfather": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "softlab": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softcloud": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softdata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2449.0,
+  "capped": false
+ },
+ "softroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "softshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softbest": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "softrelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softsleep": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "softgear": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "softfather": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxlab": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxcloud": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxdata": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxroute": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxbest": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxsoft": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxsleep": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "relaxjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "relaxgear": {
+  "comp": null,
+  "tier": null,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "relaxfather": {
+  "comp": null,
+  "tier": null,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleeplab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepcloud": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepdata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleeproute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ],
+  "oneSided": true,
+  "cap": 2449.0,
+  "capped": false
+ },
+ "sleepshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2449.0,
+  "capped": false
+ },
+ "sleepbest": {
+  "comp": 3412.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "sleepsoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleeprelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "sleepgear": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "sleepfather": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "joblab": {
+  "comp": 885.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 885.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobcloud": {
+  "comp": 992.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 992.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobdata": {
+  "comp": 992.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 992.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobroute": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobshare": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobbest": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobsoft": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobrelax": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobsleep": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobscope": {
+  "comp": 938.5,
+  "tier": 1,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "jobgear": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ },
+ "jobfather": {
+  "comp": 885.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 885.0
+   },
+   {
+    "word": "father",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "scopelab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopecloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopedata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scoperoute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopeshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopebest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5766.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopeapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopesoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scoperelax": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopesleep": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3456.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "scopejob": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2500.0,
+  "capped": false
+ },
+ "scopegear": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "scopefather": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "gearlab": {
+  "comp": 2850.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearcloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "geardata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearbest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5016.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearsoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearrelax": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearsleep": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "gearfather": {
+  "comp": 2474.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": true
+ },
+ "fatherlab": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fathercloud": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherdata": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherroute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fathershare": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherbest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5766.5
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherapps": {
+  "comp": 1569.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1569.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fathersoft": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherrelax": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fathersleep": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fatherscope": {
+  "comp": 1700.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ],
+  "oneSided": false,
+  "cap": null,
+  "capped": false
+ },
+ "fathergear": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ],
+  "oneSided": true,
+  "cap": 2474.5,
+  "capped": false
+ }
+}
