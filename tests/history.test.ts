@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Feed, Listing } from '../src/prefilter/feed.js';
-import { BUDGET_MS, createHistory, historyCheck, reusable, type History } from '../src/prefilter/history.js';
+import { BUDGET_MS, createHistory, historyCheck, reusable, type History, type HistoryFn } from '../src/prefilter/history.js';
 import { runPrefilter } from '../src/prefilter/run.js';
 import { parseState } from '../src/state.js';
 
@@ -152,6 +152,20 @@ describe('throttle, breakers and the time budget', () => {
 });
 
 describe('npm run history-check', () => {
+  it('never drops a name: a throw on the second name prints not_checked and the run goes on', async () => {
+    const fn = (async (d: string) => {
+      if (d === 'b.com') throw new Error('ECONNRESET');
+      return { status: 'no_hits', pages: 0, partial: false, first_snapshot: null, evidence: [], reason: null, source: 'wayback_cdx' };
+    }) as HistoryFn;
+    const lines: string[] = [];
+    await expect(historyCheck(['a.com', 'b.com', 'c.com'], fn, (l) => lines.push(l))).resolves.toBeUndefined();
+    const out = lines.map((l) => JSON.parse(l) as { domain: string; status: string; reason: string | null; source: string });
+    expect(out).toHaveLength(3);
+    expect(out[0]).toMatchObject({ domain: 'a.com', status: 'no_hits' });
+    expect(out[1]).toMatchObject({ domain: 'b.com', status: 'not_checked', source: 'unavailable' });
+    expect(out[1]?.reason).toMatch(/ECONNRESET/);
+    expect(out[2]).toMatchObject({ domain: 'c.com', status: 'no_hits' });
+  });
   it('two names: two JSON lines in the History shape plus domain; the script writes nothing', async () => {
     const n = net({ cdx: ok(fx('cdx-rows.json')) });
     const lines: string[] = [];

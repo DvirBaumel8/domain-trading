@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { feedObjects, readFeed, type Feed, type Listing } from '../src/prefilter/feed.js';
 import { createHistory, historyMaxNames, readHistory, reusable, type History } from '../src/prefilter/history.js';
@@ -296,5 +296,20 @@ describe('where it writes', () => {
   it('the kill list is one .com name a line', () => {
     const lines = readFileSync('docs/requests/kills.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
     expect(lines.filter((l) => /^[a-z0-9-]+\.com$/.test(l)).length).toBeGreaterThan(0); // bots edit it; the job counts the lines it cannot read
+  });
+});
+
+describe('prefilter workflow (CR-142)', () => {
+  const wf = readFileSync('.github/workflows/prefilter.yml', 'utf8');
+  it('has the history_max_names input with default 40 and sets the env from it', () => {
+    expect(wf).toMatch(/workflow_dispatch:\n\s+inputs:\n\s+history_max_names:[\s\S]*?default: 40\b/);
+    const step = wf.slice(wf.indexOf('- name: Run the pre-filter'), wf.indexOf('- name: Push the shadow log'));
+    expect(step).toContain("HISTORY_MAX_NAMES: ${{ github.event.inputs.history_max_names || 40 }}");
+    expect(wf).toContain("- cron: '25 5-15 * * *'");
+  });
+  it('no other workflow sets HISTORY_MAX_NAMES', () => {
+    const dir = '.github/workflows';
+    const n = readdirSync(dir).reduce((a, f) => a + (readFileSync(`${dir}/${f}`, 'utf8').match(/HISTORY_MAX_NAMES/g) ?? []).length, 0);
+    expect(n).toBe(1);
   });
 });

@@ -266,5 +266,14 @@ export function createHistory(now: () => number, sleep: (ms: number) => Promise<
 /** `npm run history-check -- a.com b.com`: the same chain on the names given, one JSON line each. Writes nothing. */
 export async function historyCheck(domains: readonly string[], history: HistoryFn, print: (line: string) => void): Promise<void> {
   if (domains.length === 0 || domains.length > 25) throw new Error('usage: npm run history-check -- <1 to 25 names>');
-  for (const domain of domains) print(JSON.stringify({ domain, ...(await history(domain)) }));
+  for (const domain of domains) {
+    let answer: History;
+    try {
+      answer = await history(domain);
+    } catch (e) {
+      const reason = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+      answer = { status: 'not_checked', pages: null, partial: false, first_snapshot: null, evidence: [], reason, source: 'unavailable' };
+    }
+    print(JSON.stringify({ domain, ...answer }));
+  }
 }
