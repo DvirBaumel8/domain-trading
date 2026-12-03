@@ -1,4 +1,4 @@
-import datetime, io, json, os, shutil, sys, tempfile, unittest, contextlib
+import datetime, io, json, os, shutil, sys, tempfile, unittest, unittest.mock, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_server as ts          # sets env, fake network, imports server  # noqa: E402
@@ -242,7 +242,7 @@ class CountTests(unittest.TestCase):
 
     def test_cli(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), unittest.mock.patch.object(ref_counts, "_now", lambda: self.now):
             self.assertEqual(ref_counts.main(["--data-dir", self.d, "--store-dir", self.st]), 0)
         self.assertIn("ph", out.getvalue())
         for bad in (["--days", "0"], ["--days", "91"], ["--days", "x"], ["--orders-dir", "x"]):
