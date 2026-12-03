@@ -1,0 +1,232 @@
+{
+ "minn": 3,
+ "cut": "2026-03-01",
+ "n_test": 2895,
+ "cumulative_tiers": [
+  {
+   "n": 1982,
+   "mdape": 1.05372623175704,
+   "calib": 0.48691981931112366,
+   "flagged": 1359,
+   "prec_strict": 0.4540103016924209,
+   "prec_loose": 0.5688005886681383,
+   "coverage": 0.6846286701208981,
+   "tier": "T0 exact position",
+   "coverage_n1": 0.9136442141623489,
+   "mdape_n1": 0.9960110647851187
+  },
+  {
+   "n": 2444,
+   "mdape": 0.9858884760885083,
+   "calib": 0.5179739778737469,
+   "flagged": 1632,
+   "prec_strict": 0.4497549019607843,
+   "prec_loose": 0.5747549019607843,
+   "coverage": 0.8442141623488774,
+   "tier": "T1 +same word any position",
+   "coverage_n1": 0.965112262521589,
+   "mdape_n1": 0.9649207610571247
+  },
+  {
+   "n": 2556,
+   "mdape": 0.9842583333333333,
+   "calib": 0.5179957390322596,
+   "flagged": 1668,
+   "prec_strict": 0.44664268585131894,
+   "prec_loose": 0.5707434052757794,
+   "coverage": 0.8829015544041451,
+   "tier": "T2 +same stem",
+   "coverage_n1": 0.9810017271157168,
+   "mdape_n1": 0.9632368374363298
+  },
+  {
+   "n": 2765,
+   "mdape": 0.9924999062488281,
+   "calib": 0.5066666666666667,
+   "flagged": 1831,
+   "prec_strict": 0.4336428181321682,
+   "prec_loose": 0.5603495357728018,
+   "coverage": 0.9550949913644214,
+   "tier": "T3 +WordNet sibling group",
+   "coverage_n1": 0.9924006908462867,
+   "mdape_n1": 0.9683376687578714
+  },
+  {
+   "n": 2810,
+   "mdape": 1.0050188284782307,
+   "calib": 0.4987484335839599,
+   "flagged": 2002,
+   "prec_strict": 0.42157842157842157,
+   "prec_loose": 0.5514485514485514,
+   "coverage": 0.9706390328151986,
+   "tier": "T4 +WordNet parent group",
+   "coverage_n1": 0.9941278065630397,
+   "mdape_n1": 0.976410391971358
+  }
+ ],
+ "incremental": [
+  {
+   "n": 462,
+   "mdape": 1.0060728744939271,
+   "calib": 0.4984909456740443,
+   "flagged": 298,
+   "prec_strict": 0.40268456375838924,
+   "prec_loose": 0.5570469798657718,
+   "tier": "T1 +same word any position (newly covered only)"
+  },
+  {
+   "n": 112,
+   "mdape": 2.675,
+   "calib": 0.27222222222222225,
+   "flagged": 62,
+   "prec_strict": 0.25806451612903225,
+   "prec_loose": 0.41935483870967744,
+   "tier": "T2 +same stem (newly covered only)"
+  },
+  {
+   "n": 209,
+   "mdape": 1.592,
+   "calib": 0.38580246913580246,
+   "flagged": 151,
+   "prec_strict": 0.32450331125827814,
+   "prec_loose": 0.4768211920529801,
+   "tier": "T3 +WordNet sibling group (newly covered only)"
+  },
+  {
+   "n": 45,
+   "mdape": 4.99,
+   "calib": 0.1669449081803005,
+   "flagged": 38,
+   "prec_strict": 0.3684210526315789,
+   "prec_loose": 0.42105263157894735,
+   "tier": "T4 +WordNet parent group (newly covered only)"
+  }
+ ],
+ "discounts_by_fold": [
+  [
+   1.0,
+   0.7158841332401626,
+   0.3883939393939394,
+   0.4872377377377377,
+   0.870325484764543
+  ],
+  [
+   1.0,
+   0.5009676305360946,
+   0.5222222222222221,
+   0.5640630136109632,
+   0.5137804657974336
+  ]
+ ],
+ "current": {
+  "n": 1982,
+  "mdape": 1.05372623175704,
+  "calib": 0.48691981931112366,
+  "flagged": 1359,
+  "prec_strict": 0.4540103016924209,
+  "prec_loose": 0.5688005886681383,
+  "coverage": 0.6846286701208981
+ },
+ "chain": {
+  "n": 2810,
+  "mdape": 0.9112306891750684,
+  "calib": 0.6850016510441204,
+  "flagged": 1028,
+  "prec_strict": 0.41926070038910507,
+  "prec_loose": 0.5496108949416343,
+  "coverage": 0.9706390328151986
+ },
+ "added_flags": {
+  "n": 152,
+  "prec_strict": 0.32894736842105265,
+  "prec_loose": 0.4934210526315789
+ },
+ "maxbid_current": {
+  "share_ge25": 0.5920552677029361,
+  "share_ge50": 0.4694300518134715,
+  "median": 80.39936
+ },
+ "maxbid_chain": {
+  "share_ge25": 0.6183074265975821,
+  "share_ge50": 0.3550949913644214,
+  "median": 36.74432000000001
+ },
+ "tier_mix_chain": {
+  "T0 exact position": 1034,
+  "T1 +same word any position": 594,
+  "T2 +same stem": 240,
+  "T3 +WordNet sibling group": 616,
+  "T4 +WordNet parent group": 326
+ },
+ "nosale_lift": {
+  "current": {
+   "sold_n": 2895,
+   "nosale_n": 1531,
+   "flag_sold": 1359,
+   "flag_nosale": 589,
+   "sold_rate": 0.4694300518134715,
+   "nosale_rate": 0.3847158719790986,
+   "sale_precision_if_balanced": 0.549589992455988
+  },
+  "chain": {
+   "sold_n": 2895,
+   "nosale_n": 1531,
+   "flag_sold": 1010,
+   "flag_nosale": 579,
+   "sold_rate": 0.3488773747841105,
+   "nosale_rate": 0.37818419333768777,
+   "sale_precision_if_balanced": 0.4798457105707809
+  }
+ },
+ "discount_used_for_lift": [
+  1.0,
+  0.6084258818881286,
+  0.4553080808080808,
+  0.5256503756743505,
+  0.6920529752809883
+ ],
+ "tier_sale_lift": {
+  "-1": {
+   "sold": 85,
+   "unsold": 279,
+   "sold_share": 0.02936096718480138,
+   "unsold_share": 0.1822338340953625,
+   "lift": 0.16111699197107854
+  },
+  "0": {
+   "sold": 1034,
+   "unsold": 489,
+   "sold_share": 0.357167530224525,
+   "unsold_share": 0.3193990855649902,
+   "lift": 1.1182484433000979
+  },
+  "1": {
+   "sold": 594,
+   "unsold": 315,
+   "sold_share": 0.20518134715025907,
+   "unsold_share": 0.20574787720444154,
+   "lift": 0.9972464840858624
+  },
+  "2": {
+   "sold": 240,
+   "unsold": 103,
+   "sold_share": 0.08290155440414508,
+   "unsold_share": 0.06727629000653168,
+   "lift": 1.2322551436188944
+  },
+  "3": {
+   "sold": 616,
+   "unsold": 235,
+   "sold_share": 0.21278065630397236,
+   "unsold_share": 0.1534944480731548,
+   "lift": 1.3862433395803477
+  },
+  "4": {
+   "sold": 326,
+   "unsold": 110,
+   "sold_share": 0.11260794473229706,
+   "unsold_share": 0.07184846505551927,
+   "lift": 1.56729784895588
+  }
+ }
+}

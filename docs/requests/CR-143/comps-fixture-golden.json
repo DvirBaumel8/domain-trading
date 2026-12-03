@@ -1,0 +1,3278 @@
+{
+ "labcloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "labdata": {
+  "comp": 2257.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2257.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "labroute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2257.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ]
+ },
+ "labshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 1750.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "labbest": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "labapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ]
+ },
+ "labsoft": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "labrelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ]
+ },
+ "labsleep": {
+  "comp": 1750.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 1750.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3224.5
+   }
+  ]
+ },
+ "labjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "labscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "lab",
+    "n": 4,
+    "tier": 0,
+    "comp": 2007.0
+   },
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "labgear": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "labfather": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "lab",
+    "n": 5,
+    "tier": 0,
+    "comp": 2000.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "cloudlab": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "clouddata": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "cloudroute": {
+  "comp": 1016.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1016.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ]
+ },
+ "cloudshare": {
+  "comp": 1178.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1178.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "cloudbest": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "cloudapps": {
+  "comp": 1178.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1178.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ]
+ },
+ "cloudsoft": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "cloudrelax": {
+  "comp": 1016.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 3,
+    "tier": 0,
+    "comp": 1016.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "cloudsleep": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "cloudjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "cloudscope": {
+  "comp": 1097.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "cloudgear": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "cloudfather": {
+  "comp": 1097.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 1097.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "datalab": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "datacloud": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "dataroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ]
+ },
+ "datashare": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "databest": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 3250.0
+   }
+  ]
+ },
+ "dataapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ]
+ },
+ "datasoft": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "datarelax": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ]
+ },
+ "datasleep": {
+  "comp": 2350.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2350.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 4232.0
+   }
+  ]
+ },
+ "datajob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "datascope": {
+  "comp": 1500.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "datagear": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "datafather": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 1500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "routelab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "routecloud": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "routedata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "routeshare": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 3223.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "routebest": {
+  "comp": 2833.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "routeapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 2444.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ]
+ },
+ "routesoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "routerelax": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 3223.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "routesleep": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 3,
+    "tier": 0,
+    "comp": 2444.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3224.5
+   }
+  ]
+ },
+ "routejob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "routescope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "routegear": {
+  "comp": 2833.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "routefather": {
+  "comp": 2833.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "route",
+    "n": 4,
+    "tier": 0,
+    "comp": 2833.5
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "sharelab": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sharecloud": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sharedata": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "shareroute": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1613.5
+   }
+  ]
+ },
+ "sharebest": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "shareapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ]
+ },
+ "sharesoft": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1653.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sharerelax": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "sharesleep": {
+  "comp": 1289.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 5,
+    "tier": 0,
+    "comp": 1289.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 4232.0
+   }
+  ]
+ },
+ "sharejob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "sharescope": {
+  "comp": 1471.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "sharegear": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "sharefather": {
+  "comp": 1471.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "share",
+    "n": 6,
+    "tier": 0,
+    "comp": 1471.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "bestlab": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ]
+ },
+ "bestcloud": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "bestdata": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "bestroute": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ]
+ },
+ "bestshare": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "bestapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ]
+ },
+ "bestsoft": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "bestrelax": {
+  "comp": 1884.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1884.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ]
+ },
+ "bestsleep": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "bestjob": {
+  "comp": 1884.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 3,
+    "tier": 0,
+    "comp": 1884.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "bestscope": {
+  "comp": 1483.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "bestgear": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "bestfather": {
+  "comp": 1483.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 1483.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "appslab": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "appscloud": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "appsdata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "appsroute": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ]
+ },
+ "appsshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "appsbest": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 3250.0
+   }
+  ]
+ },
+ "appssoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "appsrelax": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 3483.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ]
+ },
+ "appssleep": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "appsjob": {
+  "comp": 518.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 5,
+    "tier": 0,
+    "comp": 518.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "appsscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "appsgear": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "appsfather": {
+  "comp": 2000.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "apps",
+    "n": 6,
+    "tier": 0,
+    "comp": 2000.5
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "softlab": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "softcloud": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "softdata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "softroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ]
+ },
+ "softshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "softbest": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "softapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ]
+ },
+ "softrelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ]
+ },
+ "softsleep": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "softjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "softscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "softgear": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "softfather": {
+  "comp": 2282.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "soft",
+    "n": 3,
+    "tier": 0,
+    "comp": 2282.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "relaxlab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "relaxcloud": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "relaxdata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "relaxroute": {
+  "comp": 1653.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ]
+ },
+ "relaxshare": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "relaxbest": {
+  "comp": 4000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "relaxapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ]
+ },
+ "relaxsoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "relaxsleep": {
+  "comp": 4000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "relaxjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "relaxscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "relaxgear": {
+  "comp": null,
+  "tier": null,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "relaxfather": {
+  "comp": null,
+  "tier": null,
+  "words": [
+   {
+    "word": "relax",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "sleeplab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "lab",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sleepcloud": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "cloud",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sleepdata": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "data",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sleeproute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ]
+ },
+ "sleepshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "sleepbest": {
+  "comp": 3412.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "sleepapps": {
+  "comp": 1591.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1591.0
+   }
+  ]
+ },
+ "sleepsoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "sleeprelax": {
+  "comp": 1972.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ]
+ },
+ "sleepjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "sleepscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "sleepgear": {
+  "comp": 3412.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "sleepfather": {
+  "comp": 3412.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "sleep",
+    "n": 3,
+    "tier": 0,
+    "comp": 3412.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "joblab": {
+  "comp": 885.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 885.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ]
+ },
+ "jobcloud": {
+  "comp": 992.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 992.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "jobdata": {
+  "comp": 992.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 992.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "jobroute": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "route",
+    "n": 9,
+    "tier": 0,
+    "comp": 1653.0
+   }
+  ]
+ },
+ "jobshare": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "share",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "jobbest": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "best",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "jobapps": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "apps",
+    "n": 9,
+    "tier": 0,
+    "comp": 900.0
+   }
+  ]
+ },
+ "jobsoft": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "soft",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "jobrelax": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ]
+ },
+ "jobsleep": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "jobscope": {
+  "comp": 938.5,
+  "tier": 1,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "jobgear": {
+  "comp": 938.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 4,
+    "tier": 0,
+    "comp": 938.5
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "jobfather": {
+  "comp": 885.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 885.0
+   },
+   {
+    "word": "father",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "scopelab": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "scopecloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "scopedata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "scoperoute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ]
+ },
+ "scopeshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "scopebest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5766.5
+   }
+  ]
+ },
+ "scopeapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ]
+ },
+ "scopesoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "scoperelax": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "scopesleep": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "sleep",
+    "n": 4,
+    "tier": 0,
+    "comp": 3456.5
+   }
+  ]
+ },
+ "scopejob": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 10,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "job",
+    "n": 2,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "scopegear": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "scopefather": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "scope",
+    "n": 11,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "gearlab": {
+  "comp": 2850.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ]
+ },
+ "gearcloud": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "geardata": {
+  "comp": 2000.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "gearroute": {
+  "comp": 1415.5,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1415.5
+   }
+  ]
+ },
+ "gearshare": {
+  "comp": 1500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 1500.0
+   }
+  ]
+ },
+ "gearbest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5016.5
+   }
+  ]
+ },
+ "gearapps": {
+  "comp": 878.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 878.0
+   }
+  ]
+ },
+ "gearsoft": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "gearrelax": {
+  "comp": 2444.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 8,
+    "tier": 0,
+    "comp": 3250.0
+   },
+   {
+    "word": "relax",
+    "n": 7,
+    "tier": 0,
+    "comp": 2444.0
+   }
+  ]
+ },
+ "gearsleep": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "gearjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "gearscope": {
+  "comp": 2000.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "gearfather": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "gear",
+    "n": 9,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "father",
+    "n": 1,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ },
+ "fatherlab": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "lab",
+    "n": 6,
+    "tier": 0,
+    "comp": 2850.0
+   }
+  ]
+ },
+ "fathercloud": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "cloud",
+    "n": 4,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "fatherdata": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "data",
+    "n": 8,
+    "tier": 0,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "fatherroute": {
+  "comp": 1851.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "route",
+    "n": 8,
+    "tier": 0,
+    "comp": 1851.0
+   }
+  ]
+ },
+ "fathershare": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "share",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "fatherbest": {
+  "comp": 2500.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "best",
+    "n": 4,
+    "tier": 0,
+    "comp": 5766.5
+   }
+  ]
+ },
+ "fatherapps": {
+  "comp": 1569.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 2500.0
+   },
+   {
+    "word": "apps",
+    "n": 8,
+    "tier": 0,
+    "comp": 1569.0
+   }
+  ]
+ },
+ "fathersoft": {
+  "comp": 900.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 7,
+    "tier": 0,
+    "comp": 900.0
+   },
+   {
+    "word": "soft",
+    "n": 5,
+    "tier": 0,
+    "comp": 2500.0
+   }
+  ]
+ },
+ "fatherrelax": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "relax",
+    "n": 8,
+    "tier": 0,
+    "comp": 1972.0
+   }
+  ]
+ },
+ "fathersleep": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "sleep",
+    "n": 5,
+    "tier": 0,
+    "comp": 4000.0
+   }
+  ]
+ },
+ "fatherjob": {
+  "comp": 1082.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "job",
+    "n": 3,
+    "tier": 0,
+    "comp": 1082.0
+   }
+  ]
+ },
+ "fatherscope": {
+  "comp": 1700.0,
+  "tier": 1,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "scope",
+    "n": 12,
+    "tier": 1,
+    "comp": 2000.0
+   }
+  ]
+ },
+ "fathergear": {
+  "comp": 1700.0,
+  "tier": 0,
+  "words": [
+   {
+    "word": "father",
+    "n": 8,
+    "tier": 0,
+    "comp": 1700.0
+   },
+   {
+    "word": "gear",
+    "n": 0,
+    "tier": null,
+    "comp": null
+   }
+  ]
+ }
+}

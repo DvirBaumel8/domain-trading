@@ -1,0 +1,188 @@
+{
+ "minn": 3,
+ "cut": null,
+ "n_test": 9445,
+ "cumulative_tiers": [
+  {
+   "n": 7353,
+   "mdape": 0.7391304347826086,
+   "calib": 1.0583690987124463,
+   "flagged": 4580,
+   "prec_strict": 0.6593886462882096,
+   "prec_loose": 0.758296943231441,
+   "coverage": 0.778507146638433,
+   "tier": "T0 exact position",
+   "coverage_n1": 0.9522498676548439,
+   "mdape_n1": 0.7851912876634451
+  },
+  {
+   "n": 8552,
+   "mdape": 0.7372083333333332,
+   "calib": 1.179523472517103,
+   "flagged": 4893,
+   "prec_strict": 0.6633966891477621,
+   "prec_loose": 0.7643572450439403,
+   "coverage": 0.9054526204340921,
+   "tier": "T1 +same word any position",
+   "coverage_n1": 0.979777660137639,
+   "mdape_n1": 0.7606973203629457
+  },
+  {
+   "n": 8839,
+   "mdape": 0.747168284789644,
+   "calib": 1.2000571591883396,
+   "flagged": 4822,
+   "prec_strict": 0.6545002073828287,
+   "prec_loose": 0.7617171298216507,
+   "coverage": 0.9358390682901006,
+   "tier": "T2 +same stem",
+   "coverage_n1": 0.9882477501323451,
+   "mdape_n1": 0.7625164907651715
+  },
+  {
+   "n": 9203,
+   "mdape": 0.7429305912596401,
+   "calib": 1.2298850574712643,
+   "flagged": 4870,
+   "prec_strict": 0.6501026694045174,
+   "prec_loose": 0.757905544147844,
+   "coverage": 0.9743779777660138,
+   "tier": "T3 +WordNet sibling group",
+   "coverage_n1": 0.9936474325039704,
+   "mdape_n1": 0.7515644555694618
+  },
+  {
+   "n": 9289,
+   "mdape": 0.72585,
+   "calib": 1.2227272727272727,
+   "flagged": 5258,
+   "prec_strict": 0.6306580448839864,
+   "prec_loose": 0.7424876378851274,
+   "coverage": 0.9834833245103229,
+   "tier": "T4 +WordNet parent group",
+   "coverage_n1": 0.9952355743779777,
+   "mdape_n1": 0.7399568638100749
+  }
+ ],
+ "incremental": [
+  {
+   "n": 1199,
+   "mdape": 0.7693076923076924,
+   "calib": 1.0101010101010102,
+   "flagged": 649,
+   "prec_strict": 0.5870570107858244,
+   "prec_loose": 0.7072419106317411,
+   "tier": "T1 +same word any position (newly covered only)"
+  },
+  {
+   "n": 287,
+   "mdape": 0.8673547400611621,
+   "calib": 0.7955182072829131,
+   "flagged": 143,
+   "prec_strict": 0.46153846153846156,
+   "prec_loose": 0.6293706293706294,
+   "tier": "T2 +same stem (newly covered only)"
+  },
+  {
+   "n": 364,
+   "mdape": 0.8083953857516821,
+   "calib": 0.9236677479147359,
+   "flagged": 198,
+   "prec_strict": 0.5252525252525253,
+   "prec_loose": 0.6767676767676768,
+   "tier": "T3 +WordNet sibling group (newly covered only)"
+  },
+  {
+   "n": 86,
+   "mdape": 0.7315196871628911,
+   "calib": 0.9790240970243309,
+   "flagged": 52,
+   "prec_strict": 0.5384615384615384,
+   "prec_loose": 0.5961538461538461,
+   "tier": "T4 +WordNet parent group (newly covered only)"
+  }
+ ],
+ "discounts_by_fold": [
+  [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ ],
+ "current": {
+  "n": 7353,
+  "mdape": 0.7391304347826086,
+  "calib": 1.0583690987124463,
+  "flagged": 4580,
+  "prec_strict": 0.6593886462882096,
+  "prec_loose": 0.758296943231441,
+  "coverage": 0.778507146638433
+ },
+ "chain": {
+  "n": 9289,
+  "mdape": 0.75325,
+  "calib": 1.2515644555694618,
+  "flagged": 4628,
+  "prec_strict": 0.6471477960242005,
+  "prec_loose": 0.7512964563526361,
+  "coverage": 0.9834833245103229
+ },
+ "added_flags": {
+  "n": 915,
+  "prec_strict": 0.5562841530054645,
+  "prec_loose": 0.6852459016393443
+ },
+ "maxbid_current": {
+  "share_ge25": 0.6021175224986766,
+  "share_ge50": 0.4849126521969296,
+  "median": 68.26592000000001
+ },
+ "maxbid_chain": {
+  "share_ge25": 0.6664902064584436,
+  "share_ge50": 0.4899947061937533,
+  "median": 49.44800000000001
+ },
+ "tier_mix_chain": {
+  "T0 exact position": 3791,
+  "T1 +same word any position": 2229,
+  "T2 +same stem": 784,
+  "T3 +WordNet sibling group": 1688,
+  "T4 +WordNet parent group": 797
+ },
+ "nosale_lift": {
+  "current": {
+   "sold_n": 9445,
+   "nosale_n": 4555,
+   "flag_sold": 4580,
+   "flag_nosale": 1703,
+   "sold_rate": 0.4849126521969296,
+   "nosale_rate": 0.3738748627881449,
+   "sale_precision_if_balanced": 0.5646479993428377
+  },
+  "chain": {
+   "sold_n": 9445,
+   "nosale_n": 4555,
+   "flag_sold": 4628,
+   "flag_nosale": 2290,
+   "sold_rate": 0.4899947061937533,
+   "nosale_rate": 0.5027442371020856,
+   "sale_precision_if_balanced": 0.4935786084577258
+  }
+ },
+ "discount_used_for_lift": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ]
+}
