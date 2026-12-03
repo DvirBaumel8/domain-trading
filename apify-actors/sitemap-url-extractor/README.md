@@ -1,6 +1,6 @@
-# Sitemap URL Extractor: Every URL of a Site for Audits
+# Sitemap URL Extractor for SEO and AI Audits
 
-Get every URL of a site for an SEO or AI audit, or to feed a crawler. Give a website or a sitemap address and get the list of page URLs it publishes.
+The Sitemap URL Extractor gets every URL of a site from its XML sitemap, for an SEO audit, an AI audit, or a crawler feed. Give a website or a sitemap address. It reads robots.txt, follows sitemap indexes and .gz files, and returns each URL with lastmod, priority and hreflang. You can also request an HTTP status. Export CSV, Excel or JSON, or call the API.
 
 **Returns** one row per URL: `url`, `lastmod`, `changefreq`, `priority`, `imageCount`, `hreflang`, `sitemapUrl` (the sitemap file it came from), `site`, and `statusCode` and `finalUrl` when **Check HTTP status** is on.
 

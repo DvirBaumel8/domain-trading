@@ -1,6 +1,6 @@
-# Check 1,000 Startup Name Ideas at Once (DNS + RDAP)
+# Bulk Domain Availability Checker (RDAP)
 
-Check 1,000 startup-name ideas at once: combine your name ideas with any TLDs, run a fast DNS pre-check, and confirm with the registry's RDAP server. The input allows up to 50,000 names per run.
+This bulk domain availability checker tests many name ideas at once. Combine your names with the TLDs you care about, run a fast DNS pre-check, and confirm with the registry's RDAP server. Each row says whether the domain is available or registered, plus registrar, creation and expiry dates, and a parked or for-sale flag. Unknown TLDs are rejected and are never reported as available.
 
 **Returns** one row per domain: `domain`, `status`, `available`, `method`, `registrar`, `createdDate`, `expiryDate`, `domainAgeYears`, `rdapStatus`, `nameservers`, `parkedOrForSale`, `keyword`, `tld`, `length`, `error`, `checkedAt`.
 
