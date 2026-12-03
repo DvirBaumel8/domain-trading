@@ -67,6 +67,7 @@ class Run:
         self.rows: list[dict] = []
         self.apple = feeds.AppleResolver(deps.net)
         self.free_capped = False
+        self._chains: dict[bool, list] = {}
 
     # ---------- sources ----------
     async def resolve(self, url: str) -> list[Episode]:
@@ -155,7 +156,9 @@ class Run:
     async def audio(self, ep: Episode, row: dict, n: int, deadline: float) -> tuple[int, bool]:
         """Download, measure, reserve, transcribe. Returns (billed minutes, speakers delivered)."""
         o, d, m = self.o, self.d, self.d.media
-        engines = d.engines(o.speakers)
+        if o.speakers not in self._chains:
+            self._chains[o.speakers] = d.engines(o.speakers)
+        engines = self._chains[o.speakers]
         if not engines:
             if o.speakers:
                 raise SourceError("speakers_unavailable", "Speaker labels need an engine that is not configured. Run without speakerLabels.")
