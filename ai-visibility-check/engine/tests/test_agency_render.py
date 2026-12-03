@@ -12,7 +12,7 @@ GOLDEN = os.path.join(os.path.dirname(__file__), "golden", "report_default.html"
 ROSTER = ["Austin Dental Clinic", "Capital Dental Group", "Lone Star Smiles", "Barton Springs Dentistry", "Zilker Family Dental"]
 DATE = "2026-11-26"
 LOGO = "data:image/png;base64,iVBORw0KGgo="
-HOST, SUPPORT = "ai-visibility-check-nrtl.onrender.com", "dvirbaumel9-mcbgx2@mail.grokbot.com"
+HOST, SUPPORT = "ai-visibility-check-nrtl.onrender.com", "dvir.domains@gmail.com"
 
 
 def run(niche="dentist", name="Austin Dental Spa", city="Austin, TX", roster=ROSTER):
