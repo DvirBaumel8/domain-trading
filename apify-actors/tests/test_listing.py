@@ -23,7 +23,10 @@ ALLOWED_ENV = {"PAGESPEED_API_KEY", "PAGESPEED_FALLBACK_ROW_CAP"}
 # switch, the model ids, and the local fake-provider switch (refused when APIFY_IS_AT_HOME is set). It still uses only the default
 # dataset and key-value store, never ApifyClient and never an Apify token.
 EXTRA_ACTOR_CALLS = {"ai-brand-mention-check": {"get_charging_manager"}, "podcast-transcriber": {"charge", "get_charging_manager"}}
-EXTRA_ENV = {"ai-brand-mention-check": {
+EXTRA_ENV = {
+    # CR-141: the platform's own run deadline (ACTOR_TIMEOUT_AT, an ISO date, not a secret), so the Actor can stop before it.
+    "broken-link-auditor": {"ACTOR_TIMEOUT_AT"},
+    "ai-brand-mention-check": {
     "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APIFY_USER_IS_PAYING", "ACTOR_MAX_TOTAL_CHARGE_USD", "FREE_PLAN_MAX_ROWS",
     "MAX_PROVIDER_COST_PER_RUN_USD", "DISABLED_ENGINES", "MODEL_CHATGPT", "MODEL_GEMINI", "MODEL_CLAUDE", "MODEL_EXTRACTOR",
     "USE_FAKE_PROVIDERS", "APIFY_IS_AT_HOME"},
