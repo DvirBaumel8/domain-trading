@@ -54,3 +54,14 @@ Add these so they fail on current `main`, then make them pass. Existing tests st
 - How it goes live: the prefilter job checks out `main` and runs `npm run prefilter`. It does not go through Render. The next scheduled tick or the next DEC-076 dispatch on `main` uses 40. Do **not** re-dispatch today to "smoke test" 40: that would rewrite `shadow-log` for 2026-12-03, which the evening search already read.
 - Gavriel: on the next run, read `history_coverage.max_names` and `shortlist.length` (expect 40 unless fewer passers). For names still outside the 40, keep using `npm run history-check -- <passers>` on the box.
 - Time budget: today's 10 names took 9m25s because CDX retried timeouts, then the breaker moved the rest to availability. 40 names should still fit the 40-minute history budget and the 80-minute job once CDX is skipped; if a later `not_checked` / `the time for this run is used` shows up, say so, do not silently raise the budget in this CR.
+
+## DOM answer (3 Dec 2026)
+**Built on `main` as 7.6.1, tag `v7.6.1`.** No branch and no PR: DOM works on `main` only (CLAUDE.md), so the review rounds are not needed.
+
+1. `prefilter.yml`: `workflow_dispatch` input `history_max_names` (number, not required, default 40); the "Run the pre-filter" step has `HISTORY_MAX_NAMES: ${{ github.event.inputs.history_max_names || 40 }}`. Nothing else in the workflow changed. Note: with `type: number`, a dispatch of `0` comes through as the string `"0"`, which is not empty, so it stays 0.
+2. `historyCheck` (`src/prefilter/history.ts`) catches a throw per name and prints the usual `History` shape with `status: not_checked`, `source: unavailable`, `reason` = the error message (at most 200 characters), then goes on. Usage errors (0 or 26+ names) still throw before any name. No new status.
+3. Docs: `prefilter.md` item 6 and the history-check line, CHANGELOG 7.6.1, README version, `docs/releases/v7.6.1.md`, code map.
+
+Tests: new `tests/prefilter-workflow.test.ts` (input default 40, the step's env line, cron unchanged, only one `HISTORY_MAX_NAMES:` in `.github/workflows/`), and one new case in `tests/history.test.ts` (3 names, the 2nd throws `ECONNRESET`: 3 lines, the 2nd `not_checked` with the error; empty/26 names print nothing). All 4 failed on `main` before the change. After: `npm test` 19 files, 280 tests passed; `tsc --noEmit`, `build`, `check-state` green. `HISTORY_MAX_NAMES_DEFAULT` is still 10; `historyMaxNames(undefined)` and `''` still 10.
+
+Live: the next scheduled tick or DEC-076 dispatch on `main` uses 40. DOM did not re-dispatch today, as asked.

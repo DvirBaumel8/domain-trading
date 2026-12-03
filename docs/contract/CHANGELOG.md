@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.6.1 (2026-12-03): prefilter history cap 40 in the workflow, history-check never drops a name (CR-142)
+Release note: `docs/releases/v7.6.1.md`.
+PATCH (CR-142). The prefilter workflow sets `HISTORY_MAX_NAMES` to 40 on the schedule and on a dispatch with no input; a dispatch can set `history_max_names` (0 to 100). The code default stays 10. `npm run history-check` prints a `not_checked` line for a name whose check throws and goes on. No route or row field changed.
+
 ## 7.6.0 (2026-12-01): pre-filter history on a shortlist, with retries and fallback sources (CR-139)
 Release note: `docs/releases/v7.6.0.md`.
 MINOR (CR-139). The pre-filter's history check runs on a shortlist (`HISTORY_MAX_NAMES`, default 10) with retries and fallback sources; other rows are `not_checked` / `out_of_scope`. `checks.history` adds `source`, `first_seen`, `last_seen`, `capture_count`, `sample`, `errors`; `history_coverage` adds `out_of_scope`, `shortlist`, `max_names` (`prefilter.md`). New `npm run history-check`. No route changed.

@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: '25 5-15 * * *'
   workflow_dispatch:
+    inputs:
+      history_max_names:
+        description: How many names get a new site-history read (0-100)
+        type: number
+        required: false
+        default: 40
 
 concurrency:
   group: prefilter
@@ -38,6 +44,7 @@ jobs:
       - name: Run the pre-filter
         env:
           GOOGLE_WEB_RISK_API_KEY: ${{ secrets.GOOGLE_WEB_RISK_API_KEY }}
+          HISTORY_MAX_NAMES: ${{ github.event.inputs.history_max_names || 40 }} # CR-142: 40 on the schedule and on a dispatch with no input
         run: npm run -s prefilter -- ../shadow-log
       - name: Push the shadow log
         env:

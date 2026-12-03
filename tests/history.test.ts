@@ -162,4 +162,20 @@ describe('npm run history-check', () => {
     const script = readFileSync('scripts/history-check.ts', 'utf8');
     expect(script).not.toMatch(/writeFileSync|createWriteStream|appendFileSync|['"]git['"]|node:fs/);
   });
+  it('CR-142: a name whose check throws still prints one not_checked line, and the rest go on', async () => {
+    const lines: string[] = [];
+    const answer = (): History => ({ status: 'no_hits', pages: 1, partial: false, first_snapshot: null, evidence: [], reason: null, source: 'wayback_cdx' });
+    const fn = async (d: string) => { if (d === 'b.com') throw new Error('ECONNRESET'); return answer(); };
+    await expect(historyCheck(['a.com', 'b.com', 'c.com'], fn, (l) => lines.push(l))).resolves.toBeUndefined();
+    const got = lines.map((l) => JSON.parse(l) as History & { domain: string });
+    expect(got.map((g) => g.domain)).toEqual(['a.com', 'b.com', 'c.com']);
+    expect(got[0]).toMatchObject({ status: 'no_hits', source: 'wayback_cdx' });
+    expect(got[1]).toMatchObject({ status: 'not_checked', source: 'unavailable' });
+    expect(got[1]?.reason).toMatch(/ECONNRESET/);
+    expect(got[2]).toMatchObject({ status: 'no_hits' });
+    const quiet: string[] = [];
+    await expect(historyCheck([], fn, (l) => quiet.push(l))).rejects.toThrow(/usage/);
+    await expect(historyCheck(Array(26).fill('a.com'), fn, (l) => quiet.push(l))).rejects.toThrow(/usage/);
+    expect(quiet).toEqual([]);
+  });
 });
