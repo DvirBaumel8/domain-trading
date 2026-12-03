@@ -14,4 +14,12 @@ describe('npm run comps (CR-143)', () => {
     expect(parsed[2]).toMatchObject({ comp: null, tier: null });
     for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
   }, 30_000);
+  it('CR-144: fangig and freefoodfacts are capped, with cap and capped, and no bid', () => {
+    const out = execFileSync('npm', ['run', '--silent', 'comps', '--', '--sales', 'docs/requests/CR-144/comps-fixture2-sales.csv', 'fangig', 'freefoodfacts'], { encoding: 'utf8' });
+    const lines = out.trim().split('\n');
+    const p = lines.map((l) => JSON.parse(l) as { name: string; comp: number; cap: number; capped: boolean; oneSided: boolean });
+    expect(p[0]).toMatchObject({ name: 'fangig', comp: 3500, cap: 3500, capped: true, oneSided: true });
+    expect(p[1]).toMatchObject({ name: 'freefoodfacts', comp: 1700, cap: 1700, capped: true, oneSided: true });
+    for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
+  }, 30_000);
 });

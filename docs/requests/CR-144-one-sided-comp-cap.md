@@ -58,3 +58,12 @@ Change `src/prefilter/comps-tiers.ts` (and docs). Nothing else.
 
 ## Not in this CR
 No bid math, no change to T0/T1 min-n, no new tier, no stoplist. The scouts keep treating `oneSided` as a warning on the card.
+
+## DOM answer (3 Dec 2026)
+**Built on `main` as 7.8.0** (tag `v7.8.0` after the push). No branch, no PR. No conflict with the founder rules: no route, no money, no bid, no new dependency.
+
+1. `src/prefilter/comps-tiers.ts`: when exactly one word has a comp, `comp = min(word comp, cap)`, `cap` = median of all parsed sales with the name's word count, own sale left out; empty pool gives `comp: null`. New fields `cap` and `capped`; `tier`, `words[].comp` and two-sided and no-comp results unchanged.
+2. `scripts/comps.ts` prints `cap` and `capped`; still no bid.
+3. Docs: `docs/contract/comps.md`, CHANGELOG, `docs/releases/v7.8.0.md`, code map, version 7.8.0 (package.json, lockfile, contract README, `endpoints.md` label, all moved by `npm run release`).
+
+Tests: `tests/comps-tiers.test.ts` now reads `docs/requests/CR-144/comps-fixture-golden.json` (136 two-sided, 44 one-sided of which 13 capped, 2 null) plus the fixture2 golden (fangig 3500, freefoodfacts 1700, fancloud, freecloud, datafoodlab), the ceiling pin, the below-cap case, the empty pool and the self-exclusion case; `tests/comps-cli.test.ts` adds the fangig / freefoodfacts line check. The CR-143 golden file is untouched. The T0 no-regression loop is limited to two-sided names.
