@@ -80,3 +80,12 @@ Add the comps helper. **Only these two tiers. No stem, synonym, group or WordNet
 
 ## Not in this CR
 No bid formula in code. P(sale), 0.8 and the $25 stay hand rules in Gavriel's notes. No change to rank, score or the daily log. The sales CSV is not added to the repo.
+
+## DOM answer (3 Dec 2026)
+**Built on `main` as 7.7.0, tag `v7.7.0`.** No branch and no PR (CLAUDE.md), so no review rounds are needed. No conflict with the founder rules: no route, no money, no bid in the repo, no new dependency.
+
+1. `src/prefilter/comps-tiers.ts`: `parseSales` and `tieredComp` exactly as asked, two tiers only. Each word in `words` also has its `position`. The CSV reader accepts double-quoted fields, so a real export with commas inside a field does not shift columns. A missing column header gives no rows, not a throw.
+2. `scripts/comps.ts`: `npm run comps -- --sales <path.csv> name1 name2 ...`; a trailing `.com` on a name is accepted and dropped. One JSON line per name, no bid, writes nothing.
+3. Docs: `docs/contract/comps.md` (rule, "no max bid in this repo", T2+ rejected with the numbers), contract README row, code map, CHANGELOG, `docs/releases/v7.7.0.md`. `score.ts`, `data/score-v1/`, the workflow and the log are unchanged.
+
+Tests: `tests/comps-tiers.test.ts` (14) and `tests/comps-cli.test.ts` (1), all as in the CR; they fail on the old `main` (no module). The golden file matches for all 182 names (167 / 13 / 2). The "scope vs scopes" case is built from `SaleRow` objects directly, because score-v1's word table has no `scopes`, so `split` never gives it; a `telescope` sibling is in the same case. After: `npm test` 21 files, 295 tests passed; `tsc --noEmit`, `build`, `check-state` green.

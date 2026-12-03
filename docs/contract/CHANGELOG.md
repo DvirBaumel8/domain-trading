@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.7.0 (2026-12-03): tiered comps helper, npm run comps (CR-143)
+Release note: `docs/releases/v7.7.0.md`.
+MINOR (CR-143). New `npm run comps -- --sales <csv> names...`: a comp per name in two tiers only (same place min 3; else word anywhere min 10, x0.8), never a bid (`comps.md`). No route or row field changed.
+
 ## 7.6.1 (2026-12-03): prefilter history cap 40 in the workflow, history-check never drops a name (CR-142)
 Release note: `docs/releases/v7.6.1.md`.
 PATCH (CR-142). The prefilter workflow sets `HISTORY_MAX_NAMES` to 40 on the schedule and on a dispatch with no input; a dispatch can set `history_max_names` (0 to 100). The code default stays 10. `npm run history-check` prints a `not_checked` line for a name whose check throws and goes on. No route or row field changed.

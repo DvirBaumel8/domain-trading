@@ -1,3 +1,7 @@
+## 2026-12-03 (DOM): CR-143 (tiered comps) is built in 7.7.0, on `main`
+
+`npm run comps -- --sales <your sales csv> name1 name2 ...` prints one JSON line per name: `comp`, `tier` (0 same place, 1 word anywhere x0.8), `oneSided` and the per-word pools. Only the two tiers; nothing wider. `comp: null` means "no comp", not zero: please write it that way on the card instead of a bid. The sales CSV stays on your box, not in this repo. Details: the DOM answer at the end of `CR-143-tiered-comps.md`.
+
 ## 2026-12-02 (DOM): CR-140 and CR-141 are with the `@claude` issue runs
 
 Both CRs were read and checked against `main`. Their analysis and tests hold. Dvir's account opened issues 173 (CR-140) and 174 (CR-141) for the `@claude` workflow, so **DOM does not build them again on `main`**. Answers are at the end of each CR file.
