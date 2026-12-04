@@ -29,6 +29,9 @@ class RosterEntry:
     npi: str = ""
     other_names: tuple = ()     # DBA / former names filed with the register
     address: str = ""           # first line of the practice (LOCATION) address
+    practitioners: tuple = ()   # individual (NPI-1) clinicians at this practice: "Jane Smith" (no title, no credential)
+    credential: str = ""        # only on an individual's own entry (an NPI-1 with no practice entry): "DDS"
+    kind: str = "org"           # "org" (NPI-2) or "individual" (NPI-1)
 
 
 SUFFIX_UPPER = {"pllc", "llc", "pc", "pa", "dds", "dmd", "md", "llp", "lp", "dvm", "inc", "dmd", "do"}
@@ -87,20 +90,75 @@ def city_spellings(city: str) -> list:
     return out
 
 
-def from_nppes(taxonomy: str, city: str, state: str, limit: int = 200, opener=None) -> list:
-    """Organizations (NPI-2) only: practices, not individual clinicians."""
+def _nppes_page(op, taxonomy, city, state, kind, skip):
+    q = urllib.parse.urlencode({"version": "2.1", "taxonomy_description": taxonomy, "city": city,
+                                "state": state, "enumeration_type": kind, "limit": 200, "skip": skip})
+    with op("https://npiregistry.cms.hhs.gov/api/?" + q, timeout=30) as r:
+        return json.loads(r.read().decode()).get("results", [])
+
+
+def _location(x, city):
+    return next((a for a in x.get("addresses", []) if a.get("address_purpose") == "LOCATION"), {})
+
+
+def person_name(basic) -> str:
+    """'Jane Smith' from an NPI-1 basic block (first, middle initial dropped, last); '' if either is missing."""
+    first, last = (basic.get("first_name") or "").strip(), (basic.get("last_name") or "").strip()
+    return title_case(f"{first} {last}") if first and last else ""
+
+
+def _from_individuals(op, taxonomy, city, state, limit):
+    out, skip = [], 0
+    while len(out) < limit:
+        res = _nppes_page(op, taxonomy, city, state, "NPI-1", skip)
+        for x in res:
+            b = x.get("basic", {})
+            name = person_name(b)
+            loc = _location(x, city)
+            if name:
+                cred = (b.get("credential") or "").replace(".", "").strip().upper()
+                out.append(RosterEntry(name, loc.get("city", city).title(), state, loc.get("telephone_number", ""),
+                                       source="NPPES", npi=str(x.get("number", "")), credential=cred,
+                                       address=(loc.get("address_1") or "").strip(), kind="individual"))
+        if len(res) < 200 or skip >= 1000:
+            break
+        skip += 200
+    return out
+
+
+def _attach_individuals(orgs, people) -> list:
+    """A clinician filed at a practice's address becomes one of that practice's practitioners; the rest
+    stay as entries of their own (a solo practitioner is the practice)."""
+    from .parse import _addr_key
+    by_addr = {}
+    for o in orgs:
+        for k in _addr_key(o.address):
+            by_addr.setdefault(k, o)
+    extra = {}
+    loose = []
+    for p in people:
+        host = next((by_addr[k] for k in _addr_key(p.address) if k in by_addr), None)
+        if host is None:
+            loose.append(p)
+        else:
+            extra.setdefault(id(host), []).append(p.name)
+    for o in orgs:
+        if id(o) in extra:
+            o.practitioners = tuple(dict.fromkeys(o.practitioners + tuple(extra[id(o)])))
+    return orgs + loose
+
+
+def from_nppes(taxonomy: str, city: str, state: str, limit: int = 200, opener=None, individuals: bool = False) -> list:
+    """Organizations (NPI-2): practices. With individuals=True also the clinicians (NPI-1), attached to the
+    practice at the same address as a practitioner name, or kept as their own entry."""
     op = opener or urllib.request.urlopen
     out, skip = [], 0
     while len(out) < limit:
-        q = urllib.parse.urlencode({"version": "2.1", "taxonomy_description": taxonomy, "city": city,
-                                    "state": state, "enumeration_type": "NPI-2", "limit": 200, "skip": skip})
-        with op("https://npiregistry.cms.hhs.gov/api/?" + q, timeout=30) as r:
-            data = json.loads(r.read().decode())
-        res = data.get("results", [])
+        res = _nppes_page(op, taxonomy, city, state, "NPI-2", skip)
         for x in res:
             b = x.get("basic", {})
             name = b.get("organization_name") or ""
-            loc = next((a for a in x.get("addresses", []) if a.get("address_purpose") == "LOCATION"), {})
+            loc = _location(x, city)
             others = tuple(title_case(o["organization_name"]) for o in x.get("other_names", [])
                            if isinstance(o, dict) and o.get("organization_name"))
             if name:
@@ -111,7 +169,10 @@ def from_nppes(taxonomy: str, city: str, state: str, limit: int = 200, opener=No
             break
         skip += 200
     # de-duplicate by name (chains file one NPI per location)
-    return _dedupe_entries(out)[:limit]
+    out = _dedupe_entries(out)
+    if individuals:
+        out = _attach_individuals(out, _from_individuals(op, taxonomy, city, state, limit))
+    return out[:limit]
 
 
 def _dedupe_entries(entries) -> list:
@@ -129,5 +190,8 @@ def from_csv(path: str) -> list:
         return _dedupe_entries([RosterEntry(**{k: (row.get(k) or "").strip() for k in
                                ("name", "city", "state", "phone", "website", "email", "source", "address")},
                                             other_names=tuple(o.strip() for o in (row.get("other_names") or "").split(";")
-                                                              if o.strip()))
+                                                              if o.strip()),
+                                            practitioners=tuple(o.strip() for o in
+                                                                (row.get("practitioners") or row.get("practitioner") or "").split(";")
+                                                                if o.strip()))
                 for row in csv.DictReader(f) if (row.get("name") or "").strip()])
