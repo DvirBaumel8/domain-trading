@@ -198,8 +198,9 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  (" Business names are hidden on this public sample." if anonymize else "") +
                  " A paid report runs the AI assistants you "
                  "choose, on more questions and repeats; its numbers will differ from this sample.</div>")
-    kpi3 = (f"<div class='kpi'><b>{total_named - len(unv)} / {total_named}</b><span>names matched the official register / "
-            f"names checked</span></div>" if reg else
+    unconfirmed = [n for n, _, _, ok in others if not ok]
+    kpi3 = (f"<div class='kpi'><b>{len(others) - len(unconfirmed)} of {len(others)}</b><span>practices AI named that we "
+            f"confirmed exist</span></div>" if reg else
             f"<div class='kpi'><b>{total_named}</b><span>mentions in total; names for this trade are not register-checked</span></div>")
     kpi2 = f"<div class='kpi'><b>{len(others)}</b><span>other businesses named (names AI gave instead)</span></div>"
     h.append(f"<div class='grid'><div class='gauge' style='--v:{max(s.score,1)};--c:{color}'><div><div>"
@@ -234,11 +235,13 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         line = (f"Asked <b>“{E(ex[0])}”</b>, {E(ex[1])} named: {', '.join(nm(n) for n in ex[2])}. "
                 f"<b>Not you.</b>")
         h.append("<h2>Example answer</h2><div class='q'>" + re.sub(r"\s+,", ",", line) + "</div>")
-    if unv and reg:
-        h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
-                 f"these answers were not found in the official register for {E(result.city)} under that name or address. "
-                 f"That is often a trade name, a different legal name or another town: the register is incomplete and these "
-                 f"may well be real businesses. Customers asking AI may be sent to them.</div>")
+    if unconfirmed and reg:
+        h.append(f"<h2>Could not confirm; check these yourself</h2><div class='q warn'>{len(unconfirmed)} of the "
+                 f"{len(others)} other practices AI named could not be found in the official register for {E(result.city)} "
+                 f"under that name, a listed other name, a practitioner or that address. That is often a trade name, a "
+                 f"different legal name or another town: the register is incomplete and these may well be real "
+                 f"businesses. Customers asking AI may be sent to them.<ul>"
+                 + "".join(f"<li>{nm(n)}</li>" for n in unconfirmed) + "</ul></div>")
     elif unv:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
                  f"these answers: we could not check these names against a register for this trade. Some may be real "
