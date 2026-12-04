@@ -1266,6 +1266,25 @@ def start_maintenance():
     threading.Thread(target=loop, daemon=True).start()
 
 
+_REDIRECT_RE = re.compile(r"https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::[0-9]{1,5})?/?")
+_redirect_bad_seen = set()
+
+
+def redirect_base():
+    """AIVIS_REDIRECT_TO as an https origin without a trailing slash, or "" (unset or invalid: no redirect).
+    Read per request; an invalid value is logged to stderr once and ignored."""
+    raw = (os.environ.get("AIVIS_REDIRECT_TO") or "").strip()
+    if not raw:
+        return ""
+    if _REDIRECT_RE.fullmatch(raw.lower()):
+        return raw.rstrip("/")
+    if raw not in _redirect_bad_seen:
+        _redirect_bad_seen.add(raw)
+        print("AIVIS_REDIRECT_TO ignored: need an https origin with no path, query or userinfo "
+              "(e.g. https://check.example.com)", file=sys.stderr, flush=True)
+    return ""
+
+
 class H(http.server.BaseHTTPRequestHandler):
     def _json(self, code, obj, no_store=False):
         b = json.dumps(obj).encode()
@@ -1284,6 +1303,18 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def _origin(self):
         return discovery.public_origin(self.headers.get("Host"), self.headers.get("X-Forwarded-Proto"))
+
+    def _redirect(self, base):
+        """301 to the same path and query on `base` (host and scheme from the env var only)."""
+        parts = urllib.parse.urlsplit(self.path)
+        tail = urllib.parse.quote(parts.path or "/", safe="/%:@!$&'()*+,;=-._~")
+        if not tail.startswith("/"):
+            tail = "/" + tail
+        if "?" in self.path.split("#", 1)[0]:
+            tail += "?" + urllib.parse.quote(parts.query, safe="%:@!$&'()*+,;=-._~/?[]")
+        self.send_response(301); self.send_header("Location", base + tail)
+        self.send_header("Content-Length", "0"); self.send_header("Cache-Control", "public, max-age=3600")
+        self.end_headers()
 
     def _send(self, code, ctype, body, private=False, robots="noindex, nofollow", no_store=False, cache=False):
         self.send_response(code); self.send_header("Content-Type", ctype)
@@ -1452,6 +1483,9 @@ class H(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path in ("/health", "/healthz"):
             return self._json(200, health())
+        base = redirect_base()
+        if base:                    # before any page render, so a redirected hit never logs a PV line
+            return self._redirect(base)
         if path == "/robots.txt":
             return self._send(200, "text/plain; charset=utf-8", discovery.robots_txt(self._origin()).encode(), cache=True)
         if path == "/sitemap.xml":
