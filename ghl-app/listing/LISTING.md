@@ -21,7 +21,7 @@ client's business, appears when people ask AI tools for a local recommendation.
 inside your CRM account, without asking each engine by hand.
 
 **Costs.** Two plans, billed through the platform you installed the app from. There are no other fees charged by the app.
-- **Free:** 1 business account per agency, ChatGPT and Gemini, 3 prompts, checked every 2 weeks.
+- **Free:** 1 business account per company, ChatGPT and Gemini, 3 prompts, checked every 2 weeks.
 - **Pro:** all four engines (ChatGPT, Gemini, Claude and Perplexity), up to 10 prompts, checked weekly.
 - Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is chosen.
 
