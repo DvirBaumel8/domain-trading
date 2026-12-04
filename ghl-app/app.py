@@ -19,7 +19,7 @@ class Req:
 
 
 def health(req):
-    return 200, {"ok": True, "version": config.VERSION}
+    return 200, {"ok": True, "version": config.VERSION, "features": config.all_status()}
 
 
 def build_routes():

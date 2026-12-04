@@ -1,6 +1,6 @@
 # ghl-app
 
-GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business every week (Free plan: every 2 weeks) and shows answers and trend on a page inside HighLevel. Python 3.12, stdlib only, no network in tests.
+GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business every week (Free plan: every 2 weeks) and shows answers and trend on a page inside HighLevel. Python 3.12, `cryptography` for webhook signatures, no network in tests.
 
 Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Test: `python -m unittest discover -s tests`.
 
@@ -53,6 +53,18 @@ The database is reached only via `DATABASE_URL` (sqlite file by default for loca
 Plans are set from the platform's webhooks: `INSTALL` (`planId`) and `PLAN_CHANGE` (`newPlanId`). An id listed in
 `GHL_PRO_PLAN_IDS` (comma-separated) gives `pro`, one in `GHL_FREE_PLAN_IDS` gives `free`; an unknown id changes
 nothing (an install stays `trial`). With both lists empty every install is `trial` for 14 days and then Free, and nobody is ever Pro.
+
+## Webhook signatures
+HighLevel signs webhooks with Ed25519 (`X-GHL-Signature`, base64, over the raw body). Both published public keys are
+built in (the new key signs from 21 Dec 2026 07:30 UTC, the current one until then) and a signature that verifies
+against either is accepted, so no env is required. `GHL_WEBHOOK_ED25519_KEYS` (comma-separated base64 SPKI or PEM)
+overrides the list. A bad `X-GHL-Signature` is a 401 and never falls back to RSA. Only when that header is absent, the
+legacy RSA `X-WH-Signature` is checked, and only if `GHL_WEBHOOK_PUBLIC_KEY` is set (no default).
+
+## Legal pages
+`/privacy`, `/terms` and `/support` print the publisher and support email from env; there are no code defaults. Set on
+the server: `GHL_PUBLISHER_NAME=AI Services Dvir` and `GHL_SUPPORT_EMAIL=dvir.domains@gmail.com`. Without them the
+pages return 503 and `/health` shows `features.legal: not_configured`. `GET /` redirects to `/support`.
 
 ## Schedule
 

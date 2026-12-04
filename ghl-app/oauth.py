@@ -1,4 +1,5 @@
-"""HighLevel Marketplace OAuth v2 install, token refresh and app lifecycle webhooks. Stdlib only.
+"""HighLevel Marketplace OAuth v2 install, token refresh and app lifecycle webhooks. Webhook signatures use the `cryptography` package (Ed25519);
+the legacy RSA fallback is pure stdlib.
 Plans: INSTALL (planId) and PLAN_CHANGE (newPlanId) set the stored plan when the id is listed in GHL_PRO_PLAN_IDS
 (pro) or GHL_FREE_PLAN_IDS (free); an unknown id changes nothing (an install stays "trial").
 
@@ -23,7 +24,8 @@ API = "https://services.leadconnectorhq.com"
 API_VERSION = "2021-07-28"
 SCOPES = ("locations.readonly",)
 REFRESH_MARGIN = 300            # refresh when under 5 minutes remain
-SIGNATURE_HEADERS = ("X-WH-Signature", "X-GHL-Signature")
+ED25519_HEADER = "X-GHL-Signature"
+RSA_HEADER = "X-WH-Signature"
 SUCCESS_PATH = "/oauth/success"
 
 
@@ -247,11 +249,33 @@ def verify_signature(body, signature_b64, public_key_pem):
         return False
 
 
-def _header(headers, name):
+def verify_ed25519(body, signature_b64, keys):
+    """Ed25519 over the raw body (HighLevel's X-GHL-Signature) against any of the public key objects."""
     try:
-        return headers.get(name) or ""
+        sig = base64.b64decode(signature_b64, validate=True)
+    except Exception:
+        return False
+    for key in keys:
+        try:
+            key.verify(sig, body)
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def _header(headers, name):
+    """Case-insensitive header lookup; '' for missing, empty or the literal N/A."""
+    try:
+        items = headers.items()
     except AttributeError:
         return ""
+    want = name.lower()
+    for k, v in items:
+        if str(k).lower() == want:
+            v = (v or "").strip()
+            return "" if v.upper() == "N/A" else v
+    return ""
 
 
 _seen = {}
@@ -317,9 +341,14 @@ def _on_plan_change(payload):
 
 
 def handle_webhook(req):
-    sig = next((s for s in (_header(req.headers, h) for h in SIGNATURE_HEADERS) if s), "")
-    key = config.get()["GHL_WEBHOOK_PUBLIC_KEY"]
-    if not sig or not key or not verify_signature(req.body, sig, key):
+    cfg = config.get()
+    ed_sig, rsa_sig = _header(req.headers, ED25519_HEADER), _header(req.headers, RSA_HEADER)
+    if ed_sig:                                  # Ed25519 wins; a bad one never falls through to RSA
+        ok = verify_ed25519(req.body, ed_sig, cfg["GHL_WEBHOOK_ED25519_KEYS"])
+    else:
+        key = cfg["GHL_WEBHOOK_PUBLIC_KEY"]
+        ok = bool(rsa_sig and key and verify_signature(req.body, rsa_sig, key))
+    if not ok:
         return 401, _err("bad_signature", "invalid webhook signature")
     try:
         payload = json.loads(req.body or b"{}")

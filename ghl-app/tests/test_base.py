@@ -7,7 +7,7 @@ ENV_KEYS = ("GHL_CLIENT_ID", "GHL_CLIENT_SECRET", "GHL_SHARED_SECRET", "GHL_WEBH
             "GHL_PRO_PLAN_IDS", "GHL_FREE_PLAN_IDS", "GHL_FREE_MAX_LOCATIONS", "GHL_FREE_MAX_PROMPTS", "GHL_FREE_EVERY_WEEKS",
             "GHL_FREE_LOCATION_CAP_USD", "GHL_FREE_POOL_USD", "GHL_PRICE_OPENAI_USD", "GHL_PRICE_GEMINI_USD",
             "GHL_PRICE_ANTHROPIC_USD", "GHL_PRICE_PERPLEXITY_USD", "GHL_TOKEN_KEY", "GHL_CRON_SECRET", "PORT", "GHL_APP_ENABLED",
-            "GHL_FRAME_ANCESTORS")
+            "GHL_FRAME_ANCESTORS", "GHL_WEBHOOK_ED25519_KEYS", "GHL_PUBLISHER_NAME", "GHL_SUPPORT_EMAIL")
 
 
 class Base(unittest.TestCase):
@@ -49,7 +49,9 @@ class TestConfig(Base):
 
     def test_missing_key_not_configured(self):
         import config
-        self.assertTrue(all(v == "not_configured" for v in config.all_status().values()))
+        st = config.all_status()
+        self.assertEqual(st["webhooks"], "configured")      # published Ed25519 keys are the default
+        self.assertTrue(all(v == "not_configured" for k, v in st.items() if k != "webhooks"))
         os.environ["OPENAI_API_KEY"] = "x"
         self.assertEqual(config.status("openai"), "configured")
         self.assertEqual(config.status("anthropic"), "not_configured")
@@ -114,5 +116,6 @@ class TestPortable(Base):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env.example")
         with open(path) as f:
             lines = [l.strip() for l in f if l.strip() and not l.startswith("#")]
-        self.assertTrue(all(l.endswith("=") for l in lines), "values must be empty")
-        self.assertEqual(sorted(l[:-1] for l in lines), sorted(list(config.get()) + ["POSTGRES_PASSWORD"]))
+        shown = ("GHL_PUBLISHER_NAME", "GHL_SUPPORT_EMAIL")      # example values are the intended production ones
+        self.assertTrue(all(l.endswith("=") or l.split("=")[0] in shown for l in lines), "values must be empty")
+        self.assertEqual(sorted(l.split("=")[0] for l in lines), sorted(list(config.get()) + ["POSTGRES_PASSWORD"]))

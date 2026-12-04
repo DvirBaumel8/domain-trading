@@ -5,36 +5,52 @@ Facts on the privacy page mirror store.py (schema, KEEP_RUNS, delete_location), 
 oauth.py (UNINSTALL webhook). Change them together. Wording rule: no internal words, see listing/LISTING.md."""
 import html
 
+import config
 import page
-
-PUBLISHER = "PUBLISHER_NAME_PLACEHOLDER"
-SUPPORT_EMAIL = "SUPPORT_EMAIL_PLACEHOLDER"
 APP_NAME = "AI Answer Tracker"
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
 UPDATED = "4 December 2026"
 
 
-def _shell(title, body):
+def _shell(title, body, publisher):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)} - {APP_NAME}</title>'
             f'<link rel="stylesheet" href="/page/static/page.css"></head><body><main>'
-            f'<h1>{html.escape(title)}</h1><p class="muted small">{APP_NAME}, published by {PUBLISHER}. '
+            f'<h1>{html.escape(title)}</h1><p class="muted small">{APP_NAME}, published by {html.escape(publisher)}. '
             f'Last updated {UPDATED}.</p>{body}'
             f'<hr><p class="muted small">{DISCLAIMER}</p>'
             f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
             f'<a href="/support">Support</a></p></main></body></html>')
 
 
+def _identity():
+    """(publisher, email_html) HTML-escaped, or None when not configured (never a placeholder)."""
+    c = config.get()
+    if not config.legal_usable(c["GHL_PUBLISHER_NAME"], c["GHL_SUPPORT_EMAIL"]):
+        return None
+    e = html.escape(c["GHL_SUPPORT_EMAIL"])
+    return html.escape(c["GHL_PUBLISHER_NAME"]), f'<b><a href="mailto:{e}">{e}</a></b>'
+
+
 def _html(title, body):
-    h = page.Html(_shell(title, body))
+    ident = _identity()
+    if ident is None:
+        h = page.Html("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Unavailable</title></head>"
+                      "<body><main><h1>Temporarily unavailable</h1><p>This page is not available yet.</p></main></body></html>")
+        h.headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; form-action 'none'"
+        h.headers["Cache-Control"] = "no-store"
+        return 503, h
+    publisher, email = ident
+    body = body.replace("{APP_NAME}", APP_NAME).replace("{publisher}", publisher).replace("{email}", email)
+    h = page.Html(_shell(title, body, publisher))
     h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
                                             "base-uri 'none'; form-action 'none'")
     h.headers["Cache-Control"] = "public, max-age=300"
-    return h
+    return 200, h
 
 
-PRIVACY = f"""
+PRIVACY = """
 <h2>What this app does</h2>
 <p>{APP_NAME} asks AI answer engines the questions your customers might ask, and shows whether your business is
 named in the answers. It works inside your CRM account and is installed per business account.</p>
@@ -74,20 +90,20 @@ automatically when a new run is saved.</li>
 details, prompts and run results (answer excerpts, mentions, competitors, sources) and run records for that
 business account. Cost figures are kept without any link to your business account, for our own accounting.
 Billing is handled by the platform you subscribed on and is cancelled separately where you subscribed. To ask for deletion in another case, write
-to <b>{SUPPORT_EMAIL}</b>.</p>
+to {email}.</p>
 
 <h2>Security</h2>
 <p>Pages and API calls use HTTPS. Tokens and keys are never shown in the app or written to logs. The app page
 only opens inside your CRM account and checks the identity the platform passes to it.</p>
 
 <h2>Contact</h2>
-<p>Questions about privacy: <b>{SUPPORT_EMAIL}</b>. We answer within 24 hours.</p>
+<p>Questions about privacy: {email}. We answer within 24 hours.</p>
 """
 
-TERMS = f"""
+TERMS = """
 <h2>Using the app</h2>
 <p>By installing {APP_NAME} you agree to these terms on behalf of your company. The app is provided by
-{PUBLISHER} ("we").</p>
+{publisher} ("we").</p>
 
 <h2>Your responsibilities</h2>
 <ul>
@@ -113,7 +129,7 @@ The Pro price is shown where you subscribe. Billing runs through the platform yo
 separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
-<p>The app, its design and its code belong to {PUBLISHER}. Your business details and prompts remain yours, and
+<p>The app, its design and its code belong to {publisher}. Your business details and prompts remain yours, and
 you give us the right to process them only to provide the service. Names of other companies belong to their
 owners and are used only to describe facts.</p>
 
@@ -124,12 +140,12 @@ fees you paid for the app in the 3 months before the claim. Nothing here limits 
 limited by law.</p>
 
 <h2>Changes and contact</h2>
-<p>We may update these terms and will change the date above. Questions: <b>{SUPPORT_EMAIL}</b>.</p>
+<p>We may update these terms and will change the date above. Questions: {email}.</p>
 """
 
-SUPPORT = f"""
+SUPPORT = """
 <h2>Get help</h2>
-<p>Email <b>{SUPPORT_EMAIL}</b>. The publisher, {PUBLISHER}, answers every message itself, and the first
+<p>Email {email}. The publisher, {publisher}, answers every message itself, and the first
 response comes within 24 hours.</p>
 <p>Please include your business name and what you saw on the screen. Never send passwords or access keys.</p>
 
@@ -146,18 +162,23 @@ every 24 hours.</li>
 
 
 def privacy(req):
-    return 200, _html("Privacy policy", PRIVACY)
+    return _html("Privacy policy", PRIVACY)
 
 
 def terms(req):
-    return 200, _html("Terms of service", TERMS)
+    return _html("Terms of service", TERMS)
 
 
 def support(req):
-    return 200, _html("Support", SUPPORT)
+    return _html("Support", SUPPORT)
+
+
+def root(req):
+    return 302, {"location": "/support"}
 
 
 def register(routes):
+    routes[("GET", "/")] = root
     routes[("GET", "/privacy")] = privacy
     routes[("GET", "/terms")] = terms
     routes[("GET", "/support")] = support

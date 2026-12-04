@@ -1,4 +1,4 @@
-import os, re, sys, unittest
+import json, os, re, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from tests.test_base import Base
 import app, legal
@@ -6,7 +6,7 @@ import app, legal
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTING = os.path.join(ROOT, "listing")
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
-PLACEHOLDER = "SUPPORT_EMAIL_PLACEHOLDER"
+NAME, EMAIL = "AI Services Dvir", "dvir.domains@gmail.com"
 PATHS = ("/privacy", "/terms", "/support")
 SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",
            "ANTHROPIC_API_KEY": "sk-ant-sek-4", "PERPLEXITY_API_KEY": "pplx-sek-5", "GHL_TOKEN_KEY": "sek-tokkey-6",
@@ -19,6 +19,12 @@ BRAND_FILES = re.compile(r"(highlevel|gohighlevel|ghl|leadconnector)[-_ ]?(logo|
 def get(path):
     status, payload = app.ROUTES[("GET", path)](None)
     return status, payload
+
+
+class Configured(Base):
+    def setUp(self):
+        super().setUp()
+        os.environ.update(GHL_PUBLISHER_NAME=NAME, GHL_SUPPORT_EMAIL=EMAIL)
 
 
 def read(*p):
@@ -41,7 +47,7 @@ def strip_allowed(t):
     return re.sub(r"/oauth/(installedLocations|locationToken)", "", t)
 
 
-class TestPages(Base):
+class TestPages(Configured):
     def test_routes_200_html(self):
         for p in PATHS:
             status, r = get(p)
@@ -62,12 +68,14 @@ class TestPages(Base):
             self.assertIsNone(BRAND_FILES.search(t), name)
         self.assertFalse([n for n in os.listdir(os.path.join(LISTING, "assets")) if BRAND_FILES.search(n)])
 
-    def test_disclaimer_and_placeholder(self):
+    def test_disclaimer_and_identity(self):
         self.assertIn(DISCLAIMER, read("LISTING.md"))
-        self.assertIn(PLACEHOLDER, read("LISTING.md"))
+        self.assertIn(NAME, read("LISTING.md"))
+        self.assertIn(EMAIL, read("LISTING.md"))
         body = get("/support")[1].body.decode()
         self.assertIn(DISCLAIMER, body)
-        self.assertIn(PLACEHOLDER, body)
+        self.assertIn(EMAIL, body)
+        self.assertIn(NAME, get("/privacy")[1].body.decode())
         for p in PATHS:
             self.assertIn(DISCLAIMER, get(p)[1].body.decode())
 
@@ -97,6 +105,77 @@ class TestPages(Base):
         body = get("/privacy")[1].body.decode()
         self.assertIn(f"latest {store.KEEP_RUNS} runs per engine", body)
         self.assertIn(f"{store.MAX_EXCERPT} characters", body)
+
+
+class TestEscaping(Configured):
+    def test_values_are_escaped(self):
+        os.environ["GHL_PUBLISHER_NAME"] = 'Tom & "Jerry" Co'
+        body = get("/terms")[1].body.decode()
+        self.assertIn("Tom &amp; &quot;Jerry&quot; Co", body)
+        self.assertNotIn('Tom & "Jerry"', body)
+
+    def test_unusable_values_are_503(self):
+        for name, email in (("<b>x", EMAIL), (NAME, "no-at.example"), (NAME, "a b@c.de"), (NAME, "a@b.c>"), ("", EMAIL), (NAME, "")):
+            os.environ.update(GHL_PUBLISHER_NAME=name, GHL_SUPPORT_EMAIL=email)
+            self.assertEqual(get("/support")[0], 503, (name, email))
+
+
+class TestFailClosed(Base):
+    def check(self, env):
+        import config
+        os.environ["GHL_APP_ENABLED"] = "1"
+        os.environ.update(env)
+        self.assertEqual(config.status("legal"), "not_configured")
+        for p in PATHS:
+            status, r = get(p)
+            body = r.body.decode()
+            self.assertEqual(status, 503, p)
+            self.assertNotIn("_PLACEHOLDER", body)
+            self.assertNotIn("<b>", body)
+        h = app.health(None)[1]
+        self.assertEqual(h["features"]["legal"], "not_configured")
+        self.assertTrue(h["ok"])
+
+    def test_both_missing(self):
+        self.check({})
+
+    def test_name_missing(self):
+        self.check({"GHL_SUPPORT_EMAIL": EMAIL})
+
+    def test_email_missing(self):
+        self.check({"GHL_PUBLISHER_NAME": NAME})
+
+    def test_configured_status(self):
+        import config
+        os.environ.update(GHL_PUBLISHER_NAME=NAME, GHL_SUPPORT_EMAIL=EMAIL)
+        self.assertEqual(config.status("legal"), "configured")
+        self.assertEqual(app.health(None)[1]["features"]["legal"], "configured")
+
+    def test_no_code_defaults(self):
+        import config
+        c = config.get()
+        self.assertEqual((c["GHL_PUBLISHER_NAME"], c["GHL_SUPPORT_EMAIL"]), ("", ""))
+
+
+class TestRoot(Configured):
+    def test_root_redirects_to_support(self):
+        status, payload = get("/")
+        self.assertEqual((status, payload["location"]), (302, "/support"))
+
+
+class TestNoPlaceholderLeak(Configured):
+    """Fails if `_PLACEHOLDER` can reach any public output."""
+
+    def test_public_output(self):
+        texts = user_facing_texts()
+        texts["/"] = json.dumps(get("/")[1])
+        for combo in ({}, {"GHL_PUBLISHER_NAME": ""}, {"GHL_SUPPORT_EMAIL": ""}):
+            os.environ.update(combo)
+            for p in PATHS:
+                status, r = get(p)
+                texts[f"{p} {combo}"] = r.body.decode() + repr(r.headers)
+        for name, t in texts.items():
+            self.assertNotIn("_PLACEHOLDER", t, name)
 
 
 class TestChecklist(unittest.TestCase):

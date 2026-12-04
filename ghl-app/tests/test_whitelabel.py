@@ -59,7 +59,7 @@ class LiveCase(PageBase):
 
 class TestRenderedOutput(LiveCase):
     def test_public_routes(self):
-        for path in ("/page", "/page?context=garbage", "/privacy", "/terms", "/support", "/oauth/success", "/health",
+        for path in ("/", "/page", "/page?context=garbage", "/privacy", "/terms", "/support", "/oauth/success", "/health",
                      "/page/static/page.js", "/page/static/page.css"):
             self.assertClean("GET " + path, self.call("GET", path))
         self.assertClean("404", self.call("GET", "/nope"))

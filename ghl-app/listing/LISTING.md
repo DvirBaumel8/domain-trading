@@ -1,7 +1,7 @@
 # Marketplace listing: AI Answer Tracker
 
 **App name:** AI Answer Tracker
-**Publisher:** PUBLISHER_NAME_PLACEHOLDER
+**Publisher:** AI Services Dvir
 **Type:** White-label app
 **Tagline:** See whether AI answer engines name your business.
 
@@ -55,7 +55,7 @@ Free plan and Pro plan, 14-day trial of Pro features (see Costs above; the price
 No contacts, conversations, opportunities, calendars or write scopes are requested.
 
 ## Support
-Email: SUPPORT_EMAIL_PLACEHOLDER. Provided by the publisher. First response within 24 hours.
+Email: dvir.domains@gmail.com. Provided by the publisher. First response within 24 hours.
 Support page: `/support` on the app domain.
 
 ## Legal pages

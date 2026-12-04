@@ -9,7 +9,8 @@ CONFIGURED = "configured"
 FEATURES = {
     "oauth": ("GHL_CLIENT_ID", "GHL_CLIENT_SECRET"),
     "sso": ("GHL_SHARED_SECRET",),
-    "webhooks": ("GHL_WEBHOOK_PUBLIC_KEY",),
+    "webhooks": ("GHL_WEBHOOK_PUBLIC_KEY",),     # special-cased in status(): a usable Ed25519 key also counts
+    "legal": ("GHL_PUBLISHER_NAME", "GHL_SUPPORT_EMAIL"),   # special-cased in status(): values must be usable
     "openai": ("OPENAI_API_KEY",),
     "anthropic": ("ANTHROPIC_API_KEY",),
     "gemini": ("GEMINI_API_KEY",),
@@ -17,6 +18,14 @@ FEATURES = {
     "token_key": ("GHL_TOKEN_KEY",),
     "cron": ("GHL_CRON_SECRET",),
 }
+
+
+# HighLevel's published Ed25519 webhook keys (SPKI DER, base64), new first, then current.
+# New: signs from 21 Dec 2026 07:30 UTC. Current: signs until then. Source: marketplace.gohighlevel.com/docs/webhook/WebhookIntegrationGuide
+PUBLISHED_ED25519_KEYS = (
+    "MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=",
+    "MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=",
+)
 
 
 def _str(name, default=""):
@@ -65,6 +74,40 @@ def _count(name, default, maximum=None):
 PRICE_DEFAULTS = {"openai": 0.012, "gemini": 0.002, "anthropic": 0.011, "perplexity": 0.006}
 
 
+def _ed25519_keys():
+    """Usable Ed25519 public key objects from GHL_WEBHOOK_ED25519_KEYS (bare base64 SPKI or PEM, comma separated);
+    both published keys when the var is blank. Invalid entries are skipped."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from cryptography.hazmat.primitives.serialization import load_der_public_key, load_pem_public_key
+    import base64, re
+    raw = _str("GHL_WEBHOOK_ED25519_KEYS")
+    entries = []
+    if not raw:
+        entries = list(PUBLISHED_ED25519_KEYS)
+    else:
+        for pem in re.findall(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", raw, re.S):
+            entries.append(pem)
+        raw = re.sub(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", "", raw, flags=re.S)
+        entries += [e.strip() for e in raw.split(",") if e.strip()]
+    keys = []
+    for e in entries:
+        try:
+            k = load_pem_public_key(e.encode()) if e.startswith("-----BEGIN") else \
+                load_der_public_key(base64.b64decode("".join(e.split()), validate=True))
+        except Exception:
+            continue
+        if isinstance(k, Ed25519PublicKey):
+            keys.append(k)
+    return keys
+
+
+def legal_usable(name, email):
+    """Publisher name and support email are set and safe to print."""
+    if not name or "<" in name or ">" in name or any(ord(c) < 32 for c in name):
+        return False
+    return bool(email) and "@" in email and "." in email.split("@")[-1] and not any(c.isspace() or c in "<>" for c in email)
+
+
 def get():
     """Snapshot of every setting. Secrets are returned as given ('' when unset); never log or return this dict."""
     return {
@@ -72,6 +115,9 @@ def get():
         "GHL_CLIENT_SECRET": _str("GHL_CLIENT_SECRET"),
         "GHL_SHARED_SECRET": _str("GHL_SHARED_SECRET"),
         "GHL_WEBHOOK_PUBLIC_KEY": _str("GHL_WEBHOOK_PUBLIC_KEY"),
+        "GHL_WEBHOOK_ED25519_KEYS": _ed25519_keys(),
+        "GHL_PUBLISHER_NAME": _str("GHL_PUBLISHER_NAME"),
+        "GHL_SUPPORT_EMAIL": _str("GHL_SUPPORT_EMAIL"),
         "DATABASE_URL": _str("DATABASE_URL", "sqlite:///ghl-app.db"),
         "GHL_TOKEN_KEY": _str("GHL_TOKEN_KEY"),
         "GHL_CRON_SECRET": _str("GHL_CRON_SECRET"),
@@ -104,6 +150,10 @@ def get():
 def status(feature):
     """'configured' or 'not_configured' for one feature in FEATURES."""
     cfg = get()
+    if feature == "webhooks":
+        return CONFIGURED if cfg["GHL_WEBHOOK_ED25519_KEYS"] or cfg["GHL_WEBHOOK_PUBLIC_KEY"] else NOT_CONFIGURED
+    if feature == "legal":
+        return CONFIGURED if legal_usable(cfg["GHL_PUBLISHER_NAME"], cfg["GHL_SUPPORT_EMAIL"]) else NOT_CONFIGURED
     return CONFIGURED if all(cfg[k] for k in FEATURES[feature]) else NOT_CONFIGURED
 
 
