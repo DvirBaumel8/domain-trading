@@ -21,9 +21,9 @@ def _roster(args, niche):
         if not niche.npi_taxonomy:
             sys.exit(f"niche {niche.key} has no NPPES taxonomy; pass --roster file.csv")
         city, state = [s.strip() for s in args.city.split(",")]
-        return [e.name for e in from_nppes(niche.npi_taxonomy, city, state, limit=args.roster_limit)]
+        return from_nppes(niche.npi_taxonomy, city, state, limit=args.roster_limit, individuals=True)
     if args.roster and os.path.exists(args.roster):
-        return [e.name for e in from_csv(args.roster)]
+        return from_csv(args.roster)
     return []
 
 
@@ -51,7 +51,8 @@ def cmd_cost(a):
 
 def cmd_audit(a):
     niche = get_niche(a.niche)
-    names = _roster(a, niche)
+    entries = _roster(a, niche)
+    names = [e.name for e in entries]
     providers = []
     for name in a.providers.split(","):
         if name == "mock":
@@ -65,7 +66,7 @@ def cmd_audit(a):
         else:
             sys.exit(f"provider {name!r} is paid and disabled in this prototype (needs Dvir's yes).")
     signals = fetch_and_analyze(a.website, a.city) if a.website else None
-    res = run_audit(niche, a.city, a.target, names, providers, a.prompts, a.repeats, a.seed, signals)
+    res = run_audit(niche, a.city, a.target, entries, providers, a.prompts, a.repeats, a.seed, signals)
     os.makedirs(a.out, exist_ok=True)
     slug = a.target.lower().replace(" ", "-")[:40]
     md, ht = to_markdown(res), to_html(res)
@@ -92,8 +93,8 @@ def cmd_rescore(a):
     from .audit import AuditResult
     from .prompts import Prompt
     niche = get_niche(a.niche)
-    names = _roster(a, niche)
-    if a.target not in names:
+    names = _roster(a, niche)       # RosterEntry objects: aliases, addresses and practitioners match too
+    if a.target not in [e.name for e in names]:
         names.append(a.target)
     raw = json.load(open(a.answers))
     records = []
@@ -117,7 +118,7 @@ def cmd_rescore(a):
 
 def cmd_roster_cache(a):
     niche = get_niche(a.niche)
-    names = _roster(a, niche)
+    names = [e.name for e in _roster(a, niche)]
     _write(a.out, "name\n" + "\n".join('"' + n.replace('"', "'") + '"' for n in names) + "\n")
     print(f"saved {len(names)} names to {a.out}")
 
@@ -127,7 +128,7 @@ def cmd_sample(a):
     from .audit import result_from_saved
     from .report_pro import render
     niche = get_niche(a.niche)
-    names = [e.name for e in from_csv(a.roster)]
+    names = from_csv(a.roster)
     res = result_from_saved(niche, a.city, a.target, json.load(open(a.answers)), names)
     note = a.note or "Made from a saved run; names checked against the official register where one exists."
     html_ = render(res, sample=True, anonymize=True, target_label=a.label, run_note=note, date=a.date)
@@ -153,10 +154,10 @@ def cmd_order(a):
     niche = get_niche(o.niche)
     names = []
     if a.roster:
-        names = [e.name for e in from_csv(a.roster)]
+        names = from_csv(a.roster)
     elif niche.npi_taxonomy and not a.dry_run:
         city, state = [x.strip() for x in o.city.split(",")]
-        names = [e.name for e in from_nppes(niche.npi_taxonomy, city, state, limit=1000)]
+        names = from_nppes(niche.npi_taxonomy, city, state, limit=1000, individuals=True)
     cap = a.cap          # explicit only: an operator run has a $0 cap unless --approve-fresh-paid comes with --cap
     if a.pilot:
         try:
@@ -169,6 +170,7 @@ def cmd_order(a):
             sys.exit(f"order refused: {e}")
         print(format_pilot(o, verdict, spent))
         sys.exit(0 if verdict["go"] else 2)
+
     try:
         res, log = run_order(o, mode=a.mode, cap_usd=cap, roster=names, out_dir=a.out, dry_run=a.dry_run, fresh=a.fresh,
                              approved_fresh_paid=a.approve_fresh_paid,

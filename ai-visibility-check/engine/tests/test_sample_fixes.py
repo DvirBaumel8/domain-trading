@@ -199,12 +199,18 @@ class RegisterMatch(unittest.TestCase):
             (e,) = roster_mod.from_csv(p)
             self.assertEqual((e.name, e.other_names, e.address), ("Alpha Dental", (), ""))
 
-    def test_headline_is_matched_over_checked(self):
-        page = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x")
-        self.assertRegex(page, r"<b>\d+ / \d+</b><span>names matched the official register / names checked</span>")
+    def test_headline_is_x_of_y_unique_others(self):
+        res = result()
+        others = other_businesses(res.records, TARGET)
+        x = sum(1 for o in others if o[3])
+        page = render(res, sample=True, anonymize=True, target_label=LABEL, run_note="x")
+        self.assertIn(f"<b>{x} of {len(others)}</b><span>practices AI named that we confirmed exist</span>", page)
+        kpis = page.split("<div class='kpis'>", 1)[1].split("</p>", 1)[0]
+        self.assertNotRegex(kpis, r"\d+ / \d+")
+        self.assertNotIn("names matched the official register", page)
+        self.assertNotIn("not found", kpis)
         self.assertNotIn("may not exist", page)
-        self.assertIn("not found in the official register", page)
-        self.assertIn("under that name or address", page)
+        self.assertIn("Could not confirm; check these yourself", page)
 
 
 class OneCount(unittest.TestCase):

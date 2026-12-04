@@ -63,6 +63,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     errors, cost, real, outcomes = [], 0.0, 0.0, []
     stopped_info, reused, calls = None, 0, 0
     seeded = seeded or {}
+    done = set()
     for prov in providers:
         prov_errors, stopped, permanent = 0, False, 0
         for pi, p in enumerate(prompts, 1):
@@ -109,6 +110,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                 if mentions is not None:
                     outcomes.append({"provider": prov.name, "prompt_no": pi, "run": r, "ok": True, "reason": ""})
                     records.append((ans, mentions, p.intent))
+                    done.add((prov.name, p.text, r))
                 if real_cap_usd is not None and real > real_cap_usd + 1e-9:   # backstop: the guard should stop first
                     stopped_info = {"reason": "spend_cap", "engine": prov.name, "spent_usd": round(real, 6),
                                     "cap_usd": real_cap_usd, "next_call_usd": None, "answers_kept": len(records),
@@ -118,6 +120,16 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                 break
         if stopped_info:
             break
+    if stopped_info:
+        # a stop before an engine was reached: its pilot answer (paid for, valid) still counts toward the partial report's N
+        intents = {q.text: q.intent for q in prompts}
+        for (eng, text, r), ans in seeded.items():
+            if (eng, text, r) in done or text not in intents or (ans.usage or {}).get("reused") or not (ans.text or "").strip():
+                continue
+            try:
+                records.append((ans, find_mentions(ans.text, roster_names, city=city), intents[text]))
+            except Exception:
+                errors.append(f"{eng}: parse_error")
     sc = score_audit(target, records)
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
                               others=other_businesses(records, target))

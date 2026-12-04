@@ -58,7 +58,7 @@ BYPASS_HEADER = "X-AVC-Test-Token"
 BYPASS_MIN_LEN = 24
 ROSTER_TTL = 4 * 3600       # seconds a fetched register list is reused
 ROSTER_TIMEOUT = 8          # seconds per register request
-ROSTER_CACHE = {}           # (niche, city) -> (time, names)
+ROSTER_CACHE = {}           # (niche, city) -> (time, entries)
 ROSTER_OPENER = None        # tests inject a fake
 JOB_KEEP_SECONDS = 3600     # finished JOBS entries are dropped after this
 JOB_META = {}               # job id -> {"ip", "started", "finished"}; never sent to the browser
@@ -1109,7 +1109,7 @@ def instant(req):
 
 
 def fetch_roster(niche, city):
-    """-> (register status, names). Cached in memory for ROSTER_TTL. Never raises: any failure is 'unavailable'."""
+    """-> (register status, RosterEntry list, de-duplicated by name). Cached in memory for ROSTER_TTL. Never raises: any failure is 'unavailable'."""
     if not niche.npi_taxonomy:
         return "none", []
     key = (niche.key if hasattr(niche, "key") else niche.label, city)
@@ -1123,13 +1123,18 @@ def fetch_roster(niche, city):
         entries, failed = [], 0
         for spelling in _roster.city_spellings(town):      # NPPES files a city under the registrant's spelling
             try:
-                entries += _roster.from_nppes(niche.npi_taxonomy, spelling, st, opener=op)
+                entries += _roster.from_nppes(niche.npi_taxonomy, spelling, st, opener=op, individuals=True)
             except Exception as e:
                 failed += 1
                 log("roster fetch failed: " + type(e).__name__)
         if failed and not entries:
             return "unavailable", []
-        names = _roster.dedupe_names(e.name for e in entries)
+        keep = set(_roster.dedupe_names(e.name for e in entries))
+        names, seen = [], set()
+        for e in entries:
+            if e.name in keep and e.name not in seen:
+                seen.add(e.name)
+                names.append(e)
     except Exception as e:
         log("roster fetch failed: " + type(e).__name__)
         return "unavailable", []

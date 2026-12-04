@@ -153,7 +153,7 @@ def _distinctive_tokens(n: str, extra_stop=frozenset()) -> frozenset:
 
 
 def _name_pairs(roster) -> list:
-    """[(name, primary name)]: strings map to themselves; a RosterEntry also offers its other names."""
+    """[(name, primary name)]: strings map to themselves; a RosterEntry also offers its other names and practitioners."""
     out = []
     for r in roster:
         if isinstance(r, str):
@@ -161,6 +161,7 @@ def _name_pairs(roster) -> list:
         else:
             out.append((r.name, r.name))
             out.extend((o, r.name) for o in getattr(r, "other_names", ()) if o)
+            out.extend((o, r.name) for o in getattr(r, "practitioners", ()) if o)
     return out
 
 

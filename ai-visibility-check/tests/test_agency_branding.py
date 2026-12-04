@@ -77,6 +77,18 @@ class Branding(ab.AgencyBase):
             self.assertNotIn(gone, t)
         self.assertIn(f"{CLIENT_C['business']}", t)
 
+    def test_5b_pdf_carries_the_partial_note(self):
+        note = "Partial report: we stopped after 7 of 12 answers because the spending limit for this report was reached."
+        self.assertNotIn("Partial report", self.pdf_text())                    # a complete report has no note
+        o, _ = self.store().get(f"orders/{self.oid}.json")
+        self.store().put(f"orders/{self.oid}.json", {**o, "partial_note": note, "partial": True}, overwrite=True)
+        for mode in ("branded", "unbranded"):
+            self.rebrand(mode)
+            t = " ".join(self.pdf_text().split())
+            self.assertIn("Partial report: we stopped after 7 of 12 answers", t, mode)
+            self.assertIn("spending limit for this report was reached", t, mode)
+            self.assertIn("Partial report", self.report(), mode)               # the HTML path agrees
+
     def test_7_sample_preview_is_labelled_and_costs_nothing(self):
         calls, slots = len(ab.fake_apis.CALLS), self.files(f"bundle_runs/{self.bid}")
         for mode in ("branded", "unbranded"):

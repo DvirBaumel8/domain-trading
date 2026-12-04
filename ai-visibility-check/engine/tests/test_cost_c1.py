@@ -550,6 +550,19 @@ class TestPartial(Base):
         self.assertEqual(len(self.read("P-1", "answers.json")), n)                   # artifacts of the stopped run
         self.assertEqual(self.read("P-1", "order-log.json")["stopped"]["reason"], "spend_cap")
 
+    def test_an_unreached_engines_pilot_answer_counts_toward_the_partial_n(self):
+        g = BudgetGuard(6.0)       # the pilot projects 120 x 0.05 = 6.0 (goes), then calls cost 0.20 and openai hits the cap
+        es = [FakeEngine(n, g, est=0.05, real=lambda k: 0.05 if k == 0 else 0.20) for n in ("openai", "claude")]
+        with env(AIVIS_ORDER_CAP_USD=6.0, AIVIS_HOLD_RATIO=1.0):
+            res, log = self.run_paid(_order("P-6", engines=("openai", "claude")), es, purpose="customer_order")
+        self.assertEqual(res.stopped["engine"], "openai")                           # the cap hit before claude was reached
+        by = {p_.provider: p_.answers for p_ in res.score.providers}
+        self.assertEqual(by.get("claude"), 1)                                       # its paid pilot answer is in the report
+        n = res.score.total_answers
+        self.assertEqual((log["partial"]["answers"], len(self.read("P-6", "answers.json"))), (n, n))
+        self.assertIn(f"stopped after {n} of 120 answers", open(os.path.join(self.tmp.name, "P-6", "report.html"),
+                                                               encoding="utf-8").read())
+
     def test_zero_valid_answers_still_fails_and_saves_the_log(self):
         g = BudgetGuard(0.04)
         e = FakeEngine("openai", g, est=0.05, real=0.05)

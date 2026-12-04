@@ -40,13 +40,12 @@ PAID_COST_PER_CALL = {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503}
 
 # What one answer is made of (tokens in, tokens out, searches), priced by usage_cost() like a real call, so a dropped
 # search or grounding fee shows up in the estimate. They must price back to PAID_COST_PER_CALL within 1% (tested).
-# SOURCE: the Gemini search count (7.6) and the three totals are measured (Raleigh, 4 Dec 2026). The token counts and
-# the openai / claude search counts are RECONSTRUCTED to fit those totals: the run's answers.json (usage fields) was not
-# available to this build. Replace them with the measured numbers from that file when DOM has it.
+# SOURCE: measured per-answer averages from the 4 Dec 2026 Raleigh run (usage fields of the answers); they price back
+# to the three totals above within 0.1%.
 COST_PROFILE = {
-    "openai": {"in": 6000, "out": 2170, "searches": 3.0},
-    "gemini": {"in": 3000, "out": 1840, "searches": 7.6},
-    "claude": {"in": 5000, "out": 2030, "searches": 2.0},
+    "openai": {"in": 17374, "out": 496, "searches": 2.4},
+    "gemini": {"in": 230, "out": 2392, "searches": 7.6},
+    "claude": {"in": 14888, "out": 1050, "searches": 1.0},
 }
 
 # USD per 1M input tokens, per 1M output tokens, per 1,000 searches.
