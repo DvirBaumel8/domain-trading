@@ -125,7 +125,7 @@ wrong.</li>
 <h2>Subscription and cancellation</h2>
 <p>The app has a Free plan (one business account per company, ChatGPT and Gemini, a few prompts, checked every 2
 weeks) and a Pro plan (all four engines, up to 10 prompts, checked weekly), with a 14-day trial of Pro features.
-The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from. Billing runs through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
+The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
 separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
