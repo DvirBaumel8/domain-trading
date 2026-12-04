@@ -27,6 +27,8 @@ class RosterEntry:
     email: str = ""
     source: str = ""
     npi: str = ""
+    other_names: tuple = ()     # DBA / former names filed with the register
+    address: str = ""           # first line of the practice (LOCATION) address
 
 
 SUFFIX_UPPER = {"pllc", "llc", "pc", "pa", "dds", "dmd", "md", "llp", "lp", "dvm", "inc", "dmd", "do"}
@@ -99,9 +101,12 @@ def from_nppes(taxonomy: str, city: str, state: str, limit: int = 200, opener=No
             b = x.get("basic", {})
             name = b.get("organization_name") or ""
             loc = next((a for a in x.get("addresses", []) if a.get("address_purpose") == "LOCATION"), {})
+            others = tuple(title_case(o["organization_name"]) for o in x.get("other_names", [])
+                           if isinstance(o, dict) and o.get("organization_name"))
             if name:
                 out.append(RosterEntry(title_case(name), loc.get("city", city).title(), state,
-                                       loc.get("telephone_number", ""), source="NPPES", npi=str(x.get("number", ""))))
+                                       loc.get("telephone_number", ""), source="NPPES", npi=str(x.get("number", "")),
+                                       other_names=others, address=(loc.get("address_1") or "").strip()))
         if len(res) < 200 or skip >= 1000:
             break
         skip += 200
@@ -122,5 +127,7 @@ def _dedupe_entries(entries) -> list:
 def from_csv(path: str) -> list:
     with open(path, newline="", encoding="utf-8") as f:
         return _dedupe_entries([RosterEntry(**{k: (row.get(k) or "").strip() for k in
-                               ("name", "city", "state", "phone", "website", "email", "source")})
+                               ("name", "city", "state", "phone", "website", "email", "source", "address")},
+                                            other_names=tuple(o.strip() for o in (row.get("other_names") or "").split(";")
+                                                              if o.strip()))
                 for row in csv.DictReader(f) if (row.get("name") or "").strip()])

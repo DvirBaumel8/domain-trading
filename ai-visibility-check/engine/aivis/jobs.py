@@ -60,7 +60,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None):
     if niche.npi_taxonomy:
         city, state = [x.strip() for x in order.city.split(",")]
         try:
-            names = (roster_fn or (lambda t, c, s: [e.name for e in from_nppes(t, c, s, limit=1000)]))(
+            names = (roster_fn or (lambda t, c, s: from_nppes(t, c, s, limit=1000)))(
                 niche.npi_taxonomy, city, state)
         except Exception as e:
             raise JobFailed("roster lookup failed: " + type(e).__name__) from None

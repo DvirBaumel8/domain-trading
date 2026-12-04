@@ -18,11 +18,15 @@ class Finding:
     effort: str        # 'low' | 'medium' | 'high'
 
 
-def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None) -> list:
+def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None, others=None) -> list:
+    """others: score.other_businesses(records, target), the one list of other businesses; without it the
+    verified competitors of `score` are used."""
     f = []
-    top = [c for c in score.competitors[:5]]
+    if others is None:
+        others = [(n, c, sh, True) for n, c, sh in score.competitors]
+    top = others
     if score.score < 20:
-        names = ", ".join(n for n, _, _ in top[:3]) or "other businesses"
+        names = ", ".join(o[0] for o in top[:3]) or "other businesses"
         f.append(Finding(
             "AI tools rarely name you for the questions your customers ask.",
             "Start with the sources AI reads for your trade (below); re-check monthly with the same prompts.",

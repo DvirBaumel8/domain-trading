@@ -14,6 +14,7 @@ import string
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import names as names_mod
+from .score import other_businesses
 
 E = html.escape
 
@@ -43,6 +44,10 @@ th{color:#6b7280;font-weight:600;font-size:11.5px}
 ol{padding-left:18px;font-size:12.8px}ol li{margin-bottom:8px}.tag{display:inline-block;font-size:10.5px;border-radius:999px;
 padding:1px 8px;margin-left:6px;background:#eef2ff;color:#3730a3}.tag.e{background:#ecfdf5;color:#065f46}
 .foot{margin-top:22px;font-size:11px;color:#6b7280;border-top:1px solid #eef0f4;padding-top:10px}
+@media(max-width:640px){.page{margin:0;border-radius:0;padding:18px 16px}.ribbon{position:static;transform:none;display:block;margin:-18px -16px 12px;padding:4px 0;text-align:center}\
+.grid{grid-template-columns:1fr;justify-items:center}.grid>div{min-width:0;max-width:100%}.kpis{grid-template-columns:1fr;width:100%}\
+.kpi b,.kpi span{overflow-wrap:anywhere}h1{font-size:22px}table{font-size:12px;table-layout:fixed;width:100%}\
+th,td{word-break:break-word;overflow-wrap:anywhere}}
 @page{size:Letter;margin:10mm}@media print{body{background:#fff}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
 """
 
@@ -63,6 +68,49 @@ def _alias_map(names, keep):
         out[n] = f"Practice {letters[i]}"
         i += 1
     return out
+
+
+def _known_names(result, others):
+    """Every business name the report knows (other than the target), in report order: the other-businesses list,
+    then every mention's register name and raw text. -> [(label, [variants])], one entry per business."""
+    target = result.target
+    groups, index = [], {}
+
+    def add(label, *variants):
+        key = label.lower()
+        if key not in index:
+            index[key] = len(groups)
+            groups.append((label, []))
+        v = groups[index[key]][1]
+        v.extend(x for x in (label, *variants) if x and x not in v)
+    for n, _, _, _ in others:
+        add(n)
+    for _, ms, _ in result.records:
+        for m in ms:
+            if m.roster_name == target:
+                continue
+            add((m.roster_name or m.raw).strip(), m.raw.strip(), (m.roster_name or "").strip())
+    for n, _, _ in result.score.competitors:
+        if n != target:
+            add(n)
+    return groups
+
+
+def _guard(page, secret):
+    """Last line of defence of an anonymized report: no known business name may be left in the HTML."""
+    low = page.lower()
+    for n in secret:
+        if n.lower() in low or E(n).lower() in low:
+            raise ValueError("anonymized report still contains a business name")
+    return page
+
+
+def _scrubber(amap):
+    """text -> text with every known name replaced by its alias: longest names first, case-insensitive, whole words."""
+    if not amap:
+        return lambda t: t
+    rx = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(amap, key=len, reverse=True)) + r")(?!\w)", re.I)
+    return lambda t: rx.sub(lambda m: amap[m.group(0).lower()], t)
 
 
 FREE_MODEL = "a free AI model"
@@ -102,7 +150,6 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     s = result.score
     target = result.target
     tlabel = target_label or target
-    comp_names = [n for n, _, _ in s.competitors]
     unv = []
     for ans, ms, _ in result.records:
         for m in ms:
@@ -110,22 +157,21 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                 unv.append(m.raw)
     total_named = sum(len(ms) for _, ms, _ in result.records)
     reg = getattr(result, "has_register", False)
-    cnt, label = {}, {}           # every distinct name AI gave instead of the business (verified or not)
-    for ans, ms, _ in result.records:
-        seen = set()
-        for m in ms:
-            if m.roster_name == target:
-                continue
-            label_name = (m.roster_name or m.raw).strip()
-            seen.add(label_name.lower())
-            label.setdefault(label_name.lower(), label_name)
-        for k in seen:
-            cnt[k] = cnt.get(k, 0) + 1
-    named = [(label[k], c, c / s.total_answers if s.total_answers else 0.0)      # no-register trades' table rows
-             for k, c in sorted(cnt.items(), key=lambda kv: -kv[1])]
-    distinct = len(cnt)
-    alias = _alias_map(comp_names + [n for n, _, _ in named] + unv, target) if anonymize else {}
-    nm = lambda n: E(alias.get(n, tlabel if n == target else n))
+    others = other_businesses(result.records, target)     # the one list: KPI, findings and table
+    amap, secret = {}, []           # lower-case name -> alias (anonymize only)
+    if anonymize:
+        groups = _known_names(result, others)
+        aliases = _alias_map([g[0] for g in groups], target)
+        for label, variants in groups:
+            alias = aliases.get(label, tlabel)
+            for v in variants:
+                if len(v) >= 3:
+                    amap.setdefault(v.lower(), alias)
+            if len(re.sub(r"[^A-Za-z]", "", label)) >= 4 and label.lower() != tlabel.lower():
+                secret.extend(v for v in variants if len(re.sub(r"[^A-Za-z]", "", v)) >= 4)
+    scrub = _scrubber(amap)
+    nm = lambda n: E(tlabel if n == target else scrub(n))
+    ftext = lambda t: E(scrub(t))
     date = date or _dt.date.today().isoformat()
     color = "#ef4444" if s.score < 20 else "#f59e0b" if s.score < 50 else "#10b981"
     engines = ", ".join(sorted({f"{_vendor(p.provider)} ({p.mode})" for p in s.providers}))
@@ -152,10 +198,10 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  (" Business names are hidden on this public sample." if anonymize else "") +
                  " A paid report runs the AI assistants you "
                  "choose, on more questions and repeats; its numbers will differ from this sample.</div>")
-    vr = 1 - (len(unv) / total_named) if total_named else 0
-    kpi3 = (f"<div class='kpi'><b>{vr:.0%}</b><span>of the {total_named} mentions matched an official register</span></div>" if reg else
+    kpi3 = (f"<div class='kpi'><b>{total_named - len(unv)} / {total_named}</b><span>names matched the official register / "
+            f"names checked</span></div>" if reg else
             f"<div class='kpi'><b>{total_named}</b><span>mentions in total; names for this trade are not register-checked</span></div>")
-    kpi2 = f"<div class='kpi'><b>{distinct}</b><span>names AI gave instead (distinct names)</span></div>"
+    kpi2 = f"<div class='kpi'><b>{len(others)}</b><span>other businesses named (names AI gave instead)</span></div>"
     h.append(f"<div class='grid'><div class='gauge' style='--v:{max(s.score,1)};--c:{color}'><div><div>"
              f"<b>{s.score}</b><span>out of 100<br>AI visibility</span></div></div></div><div><div class='kpis'>"
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
@@ -167,13 +213,15 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append(f"<tr><td>{E(_vendor(p.provider))}</td><td>{E(p.mode)}</td><td>{p.target_hits}/{p.answers} ({p.rate:.0%})</td>"
                  f"<td>{p.ci[0]:.0%}–{p.ci[1]:.0%}</td></tr>")
     h.append("</table>")
-    rows = s.competitors if reg else named
     h.append("<h2>Who AI recommends instead</h2>" if reg else
              "<h2>Business names AI gave instead (named by AI, not verified)</h2>")
-    if rows:
+    if others:
+        h.append(f"<p class='sub'>Top {min(6, len(others))} of {len(others)}"
+                 f"{'; register-matched names marked ✓' if reg else ''}</p>")
         h.append("<table><tr><th>Business</th><th style='width:45%'>Share of answers</th><th></th></tr>")
-        for n, c, share in rows[:6]:
-            h.append(f"<tr><td>{nm(n)}</td><td><div class='bar'><i style='width:{share*100:.0f}%'></i></div></td><td>{share:.0%}</td></tr>")
+        for n, c, share, ok in others[:6]:
+            mark = " <span class='tag e'>✓ register</span>" if reg and ok else ""
+            h.append(f"<tr><td>{nm(n)}{mark}</td><td><div class='bar'><i style='width:{share*100:.0f}%'></i></div></td><td>{share:.0%}</td></tr>")
         h.append("</table>")
     else:
         h.append("<p class='sub'>none found</p>")
@@ -188,9 +236,9 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("<h2>Example answer</h2><div class='q'>" + re.sub(r"\s+,", ",", line) + "</div>")
     if unv and reg:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
-                 f"these answers did not match any practice in the official register for {E(result.city)}. Some may be "
-                 f"real businesses listed under another legal name; others may not exist. Customers asking AI may be "
-                 f"sent to them.</div>")
+                 f"these answers were not found in the official register for {E(result.city)} under that name or address. "
+                 f"That is often a trade name, a different legal name or another town: the register is incomplete and these "
+                 f"may well be real businesses. Customers asking AI may be sent to them.</div>")
     elif unv:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
                  f"these answers: we could not check these names against a register for this trade. Some may be real "
@@ -198,18 +246,18 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     h.append("<h2>Likely reasons and what to fix</h2><ol>")
     for f in result.findings:
         cls = "tag e" if f.grade == "strong-correlation" else "tag"
-        h.append(f"<li><b>{E(f.reason)}</b><br>{E(f.fix)}<br><span class='sub'>Evidence: {E(f.evidence)}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
+        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>Evidence: {ftext(f.evidence)}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
                  f"<span class='tag'>effort: {E(f.effort)}</span></li>")
     h.append("</ol>")
     if agency:
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
         h.append(f"<div class='foot'>{E(footer or method_footer(result, date))}</div></div></body></html>")
-        return "".join(h)
+        return _guard("".join(h), secret)
     h.append("<div class='foot'><b>Method.</b> Fixed set of real customer questions for this trade and city, asked to each "
              "assistant; " + ("every business name is checked against official registers (e.g. the US NPI registry). " if reg else
              "business names are listed as named by the AI and are not verified for this trade. ") + "Identical AI "
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "
              "ranking and never use fake reviews. " + models_txt + "Not affiliated with OpenAI, Google or Anthropic.</div>")
     h.append("</div></body></html>")
-    return "".join(h)
+    return _guard("".join(h), secret)

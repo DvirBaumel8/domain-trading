@@ -4,6 +4,8 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
+from .parse import normalize
+
 
 def wilson(k: int, n: int, z: float = 1.96):
     if n == 0:
@@ -79,3 +81,29 @@ def score_audit(target: str, records) -> AuditScore:
     sov = target_mentions / total_mentions if total_mentions else 0.0
     by_intent = {k: (v[0] / v[1] if v[1] else 0.0) for k, v in intent_stats.items()}
     return AuditScore(target, score, providers, competitors, sov, total, by_intent)
+
+
+def other_businesses(records, target) -> list:
+    """The one definition of "other businesses" for the KPI, the findings text and the competitor table.
+
+    Every distinct business named in the answers other than the target (after the parser's name filter),
+    verified or not, de-duplicated by register name if matched else normalize(raw).
+    -> [(label, answers_naming_it, share_of_answers, verified)], most-named first, ties by name.
+    """
+    cnt, label, verified = Counter(), {}, {}
+    total = 0
+    for _, mentions, _ in records:
+        total += 1
+        seen = set()
+        for m in mentions:
+            if m.roster_name == target:
+                continue
+            key = m.roster_name or normalize(m.raw) or m.raw.strip().lower()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            label.setdefault(key, (m.roster_name or m.raw).strip())
+            verified[key] = verified.get(key, False) or m.verified
+        cnt.update(seen)
+    order = sorted(cnt, key=lambda k: (-cnt[k], label[k].lower()))
+    return [(label[k], cnt[k], cnt[k] / total if total else 0.0, verified[k]) for k in order]

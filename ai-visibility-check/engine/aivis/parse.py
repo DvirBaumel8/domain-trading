@@ -50,27 +50,85 @@ def _clean_candidate(s: str) -> str:
     return s
 
 
-def extract_candidates(text: str) -> list:
-    """Ordered, de-duplicated business-name candidates from list/bold structure."""
+def _extract(text: str) -> list:
+    """[(candidate, context)]: candidates in order, de-duplicated; context = the list item / paragraph lines."""
     out = []
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
         if not line.strip():
             continue
         bolds = BOLD.findall(line)
+        ctx = line
+        if bolds or LEAD.match(line):
+            nxt = lines[i + 1] if i + 1 < len(lines) else ""
+            if nxt.strip() and not LEAD.match(nxt) and not BOLD.search(nxt):
+                ctx = line + " " + nxt          # an address on the continuation line belongs to this item
         if bolds:
-            out.extend(_clean_candidate(b) for b in bolds if not NOT_SURE.search(b))
+            out.extend((_clean_candidate(b), ctx) for b in bolds if not NOT_SURE.search(b))
         elif LEAD.match(line) and not NOT_SURE.search(line):
-            out.append(_clean_candidate(LEAD.sub("", line)))
+            out.append((_clean_candidate(LEAD.sub("", line)), ctx))
     seen, res = set(), []
-    for c in out:
+    for c, ctx in out:
         n = normalize(c)
         if not n or n in GENERIC or len(n) < 3 or len(c) > 80 or n in seen:
             continue
         if len(n.split()) > 9:      # a sentence, not a name
             continue
         seen.add(n)
-        res.append(c)
+        res.append((c, ctx))
     return res
+
+
+def extract_candidates(text: str) -> list:
+    """Ordered, de-duplicated business-name candidates from list/bold structure."""
+    return [c for c, _ in _extract(text)]
+
+
+# ---- filter: headings, labels, ratings, phones, addresses, prices, advice are not business names ----
+NUM_LEAD = re.compile(r"^\d+[.)]\s+")
+PHONE = re.compile(r"\(?\b\d{3}\)?[\s.-]*\d{3}[\s.-]\d{4}\b")
+STREET = re.compile(r"\b\d+\s+(?:[\w.'#-]+\s+){0,4}?(?:rd|st|ave|blvd|dr|ct|pkwy|suite|ste|road|street|lane|ln|way)\b\.?", re.I)
+ADVICE_START = {"ask", "check", "confirm", "verify", "read", "get", "take", "go", "look", "call", "tell", "if", "for",
+                "with", "it", "it's", "when", "while", "because", "and", "or", "led", "known", "see", "make", "find"}
+ADVICE_WORD = re.compile(r"\b(tips?|how to|why|when|caveats?|best for|top pick|vs\.?|options?|quick|stands? out)\b", re.I)
+SENTENCE_WORDS = {"is", "are", "was", "were", "has", "have", "offers", "offer", "include", "includes", "led", "known",
+                  "recommended", "accepting", "accepts", "or", "you", "your", "they", "them", "that", "this"}
+CERT_WORDS = {"provider", "providers", "preferred", "elite", "tier", "certified", "plus"}
+TRADE_ONLY = {"general", "prosthodontist", "prosthodontics", "periodontist", "endodontist", "specialist", "specialists",
+              "restorative", "emergency"}
+PLURAL_ROLE = {"practices", "providers", "options", "reviews", "ratings", "consultations", "estimates", "offices",
+               "clinics", "dentists", "specialists", "orthodontists", "extras", "results", "chains", "trays",
+               "retainers", "locals", "patients"}
+HOURS = re.compile(r"\d\s?(?:a|p)\.?m\b|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b[\s\w–—-]*\d", re.I)
+RATING = re.compile(r"\d(?:\.\d)?[\s-]*(?:stars?|rating)\b|\brating\b", re.I)
+PERSON_AT = re.compile(r"^(?:dr\.?|doctor)\s+[^,]{2,60}?\s+at\s+(?=\S)", re.I)
+
+
+def tidy_candidate(c: str):
+    """The business name inside a candidate, or None when the candidate is not a business name
+    (heading, label, phone, rating, price, address, hours, advice, trade/role word, certification, fragment)."""
+    c = NUM_LEAD.sub("", c.strip())
+    c = PERSON_AT.sub("", c).strip()        # 'Dr. X at Y Dental' -> 'Y Dental'
+    if not c or c.endswith(":"):
+        return None
+    if c[0] in "($#" or re.match(r"^\d[\d.,/:-]*(?:\s|$)", c):
+        return None                         # phone, price, rating, house number, '24/7'
+    if PHONE.search(c) or "$" in c or STREET.search(c) or HOURS.search(c) or RATING.search(c):
+        return None
+    if c[0].islower():
+        return None                         # sentence fragment ('with a fever', 'written estimate')
+    words = re.findall(r"[A-Za-z][A-Za-z'.&-]*", c)
+    low = [w.lower().strip(".'") for w in words]
+    if not low or low[0] in ADVICE_START or ADVICE_WORD.search(c):
+        return None
+    if any(w in SENTENCE_WORDS or w in PLURAL_ROLE for w in low) or low[-1] in CERT_WORDS:
+        return None
+    if any(w in CERT_WORDS for w in low) and any(w in {"invisalign", "provider", "tier"} for w in low):
+        return None
+    caps = [w for w in re.findall(r"[A-Za-z][A-Za-z']*", c) if w[0].isupper() and len(w) > 1]
+    if caps and all(w.lower() in GENERIC_WORDS or w.lower() in TRADE_ONLY for w in caps):
+        return None                         # only generic trade words ('Orthodontist', 'General Dentist')
+    return c
 
 
 GENERIC_WORDS = {
@@ -94,6 +152,18 @@ def _distinctive_tokens(n: str, extra_stop=frozenset()) -> frozenset:
     return frozenset(t for t in n.split() if t not in GENERIC_WORDS and t not in extra_stop and len(t) > 1)
 
 
+def _name_pairs(roster) -> list:
+    """[(name, primary name)]: strings map to themselves; a RosterEntry also offers its other names."""
+    out = []
+    for r in roster:
+        if isinstance(r, str):
+            out.append((r, r))
+        else:
+            out.append((r.name, r.name))
+            out.extend((o, r.name) for o in getattr(r, "other_names", ()) if o)
+    return out
+
+
 def match_name(candidate: str, roster_names, threshold: float = 0.9, city: str = ""):
     """Return the roster name that candidate refers to, or None.
 
@@ -108,21 +178,22 @@ def match_name(candidate: str, roster_names, threshold: float = 0.9, city: str =
     c = normalize(candidate)
     if not c:
         return None
+    pairs = _name_pairs(roster_names)
     city_stop = frozenset(normalize(city.split(",")[0]).split()) if city else frozenset()
     cd = _distinctive_tokens(c, city_stop)
     best, best_score = None, 0.0
-    for r in roster_names:
+    for r, primary in pairs:
         n = normalize(r)
         if not n:
             continue
         if c == n:
-            return r
+            return primary
         nd = _distinctive_tokens(n, city_stop)
         if cd and n.startswith(c + " "):
             # register legal names often append an owner surname ('Crestwood Dental Group Maxwell'):
             # the whole candidate is a leading prefix and carries a distinctive token
             if best_score < 0.9:
-                best, best_score = r, 0.9
+                best, best_score = primary, 0.9
             continue
         if not cd or not nd or cd != nd:
             continue
@@ -131,15 +202,53 @@ def match_name(candidate: str, roster_names, threshold: float = 0.9, city: str =
         score = max(SequenceMatcher(None, c, n).ratio(), 0.9 if (c in n or n in c) else 0.0)
         score = max(score, 0.9)  # same distinctive tokens is strong evidence
         if score > best_score:
-            best, best_score = r, score
+            best, best_score = primary, score
     return best if best_score >= threshold else None
 
 
+_ADDR = re.compile(r"\b(\d{1,6})\s+(?:[NSEW]\.?\s+)?([A-Za-z]+)")
+_STREET_ALIAS = {"road": "rd", "street": "st", "suite": "ste", "avenue": "ave", "boulevard": "blvd",
+                 "drive": "dr", "court": "ct", "parkway": "pkwy"}
+
+
+def _addr_key(text: str):
+    """(house number, first street word) pairs found in text, lower-case; Rd/Road, St/Street, Ste/Suite are equal."""
+    out = set()
+    for num, word in _ADDR.findall(text or ""):
+        w = word.lower()
+        out.add((num, _STREET_ALIAS.get(w, w)))
+    return out
+
+
+def _match_address(context: str, entries):
+    found = _addr_key(context)
+    if not found:
+        return None
+    for e in entries:
+        a = getattr(e, "address", "")
+        if a and _addr_key(a) & found:
+            return e.name
+    return None
+
+
 def find_mentions(text: str, roster_names=(), city: str = "") -> list:
-    """Structured candidates first; then roster names that appear in prose."""
+    """Structured candidates first; then roster names that appear in prose.
+
+    roster_names: names (str) or RosterEntry objects. An entry also matches by its other names, and by its
+    street address when the same list item gives one. Candidates that are not business names are dropped
+    (see tidy_candidate) unless they match the register."""
     mentions, used = [], set()
-    for i, cand in enumerate(extract_candidates(text), 1):
+    roster_names = list(roster_names)
+    entries = [r for r in roster_names if not isinstance(r, str)]
+    for i, (cand, ctx) in enumerate(_extract(text), 1):
         r = match_name(cand, roster_names, city=city) if roster_names else None
+        if r is None and entries:
+            r = _match_address(ctx, entries)
+        if r is None:
+            cand = tidy_candidate(cand)
+            if cand is None:
+                continue
+            r = match_name(cand, roster_names, city=city) if roster_names else None
         if r and r in used:
             continue
         if r:
@@ -147,12 +256,12 @@ def find_mentions(text: str, roster_names=(), city: str = "") -> list:
         mentions.append(Mention(cand, i, r))
     low = " " + normalize(text) + " "
     pos = len(mentions)
-    for r in roster_names:
-        if r in used:
+    for r, primary in _name_pairs(roster_names):
+        if primary in used:
             continue
         n = normalize(r)
         if len(n) >= 5 and f" {n} " in low:
             pos += 1
-            used.add(r)
-            mentions.append(Mention(r, pos, r))
+            used.add(primary)
+            mentions.append(Mention(primary, pos, primary))
     return mentions

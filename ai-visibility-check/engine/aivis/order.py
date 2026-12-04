@@ -169,7 +169,7 @@ def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0
     if mode == "free":
         return [build_free_provider()], None
     if mode == "mock":
-        names = roster or [order.business_name]
+        names = [getattr(r, "name", r) for r in roster] if roster else [order.business_name]
         strength = {n: 1.0 + (zlib.crc32(n.encode()) % 7) for n in names}
         strength[order.business_name] = 0.5
         return [MockProvider([Business(n, strength.get(n, 1.0)) for n in names], seed=seed,
