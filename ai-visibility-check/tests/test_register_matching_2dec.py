@@ -60,8 +60,41 @@ class RosterCitySpelling(tfc.Base):
         server.ROSTER_OPENER = op
         reg, names = server.fetch_roster(get_niche("dentist"), "St. Louis, MO")
         self.assertEqual(reg, "ok")
-        self.assertIn(CRESTWOOD, names)
+        self.assertIn(CRESTWOOD, [e.name for e in names])
         self.assertTrue({"saint louis", "st louis"} <= {c.lower().replace(".", "") for c in asked}, asked)
+
+
+class RosterEntries(tfc.Base):
+    """CR-avc-c5-register-r2: the free check loads individuals and caches entries de-duplicated by name."""
+    ORG = {"number": 1, "basic": {"organization_name": "SMITH FAMILY DENTISTRY PLLC"},
+           "addresses": [{"address_purpose": "LOCATION", "address_1": "10 OAK ST", "city": "RALEIGH"}]}
+    DOC = {"number": 2, "basic": {"first_name": "JANE", "last_name": "SMITH", "credential": "DDS"},
+           "addresses": [{"address_purpose": "LOCATION", "address_1": "10 Oak Street", "city": "RALEIGH"}]}
+
+    def fake(self, seen):
+        def op(url, timeout=8):
+            seen.append(url)
+            return Resp(json.dumps({"results": [self.DOC] if "NPI-1" in url else [self.ORG]}))
+        return op
+
+    def test_free_check_roster_is_deduplicated_entries_with_practitioners(self):
+        seen = []
+        server.ROSTER_OPENER = self.fake(seen)
+        reg, entries = server.fetch_roster(get_niche("dentist"), "Raleigh, NC")
+        self.assertEqual(reg, "ok")
+        self.assertTrue(any("NPI-1" in u for u in seen))
+        self.assertEqual([e.name for e in entries], ["Smith Family Dentistry PLLC"])   # same org from every spelling, once
+        self.assertEqual(entries[0].practitioners, ("Jane Smith",))
+        again = server.fetch_roster(get_niche("dentist"), "Raleigh, NC")               # cached: no new request
+        n = len(seen)
+        self.assertEqual(again[1], entries)
+        self.assertEqual(len(seen), n)
+
+    def test_free_check_unavailable_fallback_unchanged(self):
+        def boom(url, timeout=8):
+            raise OSError("down")
+        server.ROSTER_OPENER = boom
+        self.assertEqual(server.fetch_roster(get_niche("dentist"), "Raleigh, NC"), ("unavailable", []))
 
 
 if __name__ == "__main__":
