@@ -46,6 +46,7 @@ def get():
         "GHL_PER_LOCATION_CAP_USD": _num("GHL_PER_LOCATION_CAP_USD", "2"),
         "GHL_TRIAL_MAX_LOCATIONS": _num("GHL_TRIAL_MAX_LOCATIONS", "3", int),
         "PORT": _num("PORT", "8080", int),
+        "GHL_FRAME_ANCESTORS": _str("GHL_FRAME_ANCESTORS"),
         "GHL_APP_ENABLED": _str("GHL_APP_ENABLED", "0") in ("1", "true", "yes"),
     }
 
@@ -58,3 +59,19 @@ def status(feature):
 
 def all_status():
     return {f: status(f) for f in FEATURES}
+
+
+DEFAULT_FRAME_ANCESTORS = "https:"
+
+
+def frame_ancestors():
+    """CSP frame-ancestors source list from GHL_FRAME_ANCESTORS. A value that could weaken or break the header
+    (';', a newline or other control character, 'unsafe-*', a bare '*') is ignored and the default is used."""
+    v = _str("GHL_FRAME_ANCESTORS")
+    if not v:
+        return DEFAULT_FRAME_ANCESTORS
+    low = v.lower()
+    if ";" in v or any(ord(c) < 32 or ord(c) == 127 for c in v) or "'unsafe-" in low \
+            or "*" in v.split():
+        return DEFAULT_FRAME_ANCESTORS
+    return " ".join(v.split())

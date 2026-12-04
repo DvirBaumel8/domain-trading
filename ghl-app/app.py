@@ -37,7 +37,7 @@ def err(code, message, details=None):
 
 
 class H(http.server.BaseHTTPRequestHandler):
-    server_version = "ghl-app"
+    server_version = "answer-tracker"
 
     def log_message(self, *a):
         pass

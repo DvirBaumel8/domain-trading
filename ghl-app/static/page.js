@@ -24,6 +24,7 @@
   }
   window.addEventListener("message", function (e) {
     var d = e.data;
+    if (e.source !== window.parent) return;
     if (d && d.message === "REQUEST_USER_DATA_RESPONSE" && d.payload) { ctx = d.payload; load(); }
   });
   if (window.parent !== window) window.parent.postMessage({message: "REQUEST_USER_DATA"}, "*");

@@ -2,7 +2,7 @@
 
 **App name:** AI Answer Tracker
 **Publisher:** PUBLISHER_NAME_PLACEHOLDER
-**Type:** Standard app (no white label)
+**Type:** White-label app
 **Tagline:** See whether AI answer engines name your business.
 
 ## Short description
@@ -14,17 +14,17 @@ questions such as "best plumber in Austin", then reads each answer. For every qu
 whether your business was named, at which position in the list, which competitors were named and which sources
 were cited. A trend chart shows the mention rate over time.
 
-**Who it is for.** Companies that run client accounts in HighLevel and want to know how their own business, or a
+**Who it is for.** Companies that run client accounts in a CRM and want to know how their own business, or a
 client's business, appears when people ask AI tools for a local recommendation.
 
 **The value.** You see where you are missing from AI answers and which competitors take your place, in one page
-inside your HighLevel account, without asking each engine by hand.
+inside your CRM account, without asking each engine by hand.
 
-**Costs.** $49 per business account per month, 14-day free trial. Billing runs through HighLevel. There are no
+**Costs.** $49 per business account per month, 14-day free trial. Billing runs through the platform you installed the app from. There are no
 other fees charged by the app.
 
 **Setup requirements.**
-- A HighLevel account with a business account that has a business name, website and city filled in.
+- A CRM account with a business account that has a business name, website and city filled in.
 - Permission to install apps in that account.
 - Nothing else: no API keys or third-party accounts are needed from you.
 
@@ -45,7 +45,7 @@ $49 per business account per month, 14-day free trial
 ## Scopes and why
 | Scope | Why |
 |---|---|
-| `locations.readonly` | Reads the business name, website and city of the business account where the app is installed. These are the only HighLevel fields the app needs, to know which business to ask the AI engines about. Read-only: the app never changes anything in the account. |
+| `locations.readonly` | Reads the business name, website and city of the business account where the app is installed. These are the only account fields the app needs, to know which business to ask the AI engines about. Read-only: the app never changes anything in the account. |
 
 No contacts, conversations, opportunities, calendars or write scopes are requested.
 
@@ -57,19 +57,19 @@ Support page: `/support` on the app domain.
 Privacy: `/privacy`. Terms: `/terms`. (On the app domain.)
 
 ## Setup steps
-1. Install the app from the HighLevel Marketplace into your business account.
+1. Install the app from the marketplace into your business account.
 2. Approve the read-only access to business details.
 3. Open the app from the menu of the business account.
 4. Check the questions shown, or edit them (one per line, up to 10).
 5. The first check starts right after install. Press Run now for another one (once every 24 hours).
 
 ## Uninstall and disconnect
-Remove the app from your HighLevel account at any time. HighLevel then notifies the app, and:
+Remove the app from your CRM account at any time. The platform then notifies the app, and:
 - Access is removed: the stored install tokens for that business account are deleted.
 - Data is deleted: business details, questions, answers, mentions, competitors, sources and run records of that
   business account are deleted. Only cost figures are kept, with no link to your business account.
-- Billing is cancelled separately in HighLevel where applicable. Removing the app does not by itself stop a
-  charge made by HighLevel.
+- Billing is cancelled separately where you subscribed, where applicable. Removing the app does not by itself stop a
+  charge made by the platform.
 
 ## Disclaimer
-This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity.
+This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity.
