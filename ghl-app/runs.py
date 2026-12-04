@@ -1,31 +1,38 @@
-"""The run engine: twice-a-month AI visibility runs per location, with spend caps.
+"""The run engine: weekly AI visibility runs per location, by plan, with scaling spend caps.
 
-Trigger: POST /cron/tick with header X-Cron-Secret (env GHL_CRON_SECRET). A tick does due work only and is
-safe to repeat: every run has a unique (location, key) claimed before any call is made.
-Run keys: "install" (right after install) and "YYYY-MM-01" / "YYYY-MM-15" (UTC). Never a double run.
+Trigger: POST /cron/tick with header X-Cron-Secret (env GHL_CRON_SECRET), called by an outside scheduler (nothing
+in this process calls it). A tick does due work only and is safe to repeat: every run has a unique (location, key)
+claimed before any call is made.
+Run keys: "install" (right after install) and "YYYY-Www" (ISO week, UTC; the week starts Monday 00:00 UTC).
+Pro and trial locations run every week; Free locations only on weeks where (Monday ordinal // 7) % every_weeks == 0
+(default every 2 weeks). A location only gets a weekly run if it was installed before that week started.
+Never a double run. Old claims such as "2026-12-01" stay in run_claims and never collide with the new keys.
 
+What a run covers comes from tiers.py (engines and prompt count per plan); this is the only place it is enforced.
 Storage: the shared Store (store.get_store()). Its run_claims table makes the (location, key) claim atomic;
 every call's cost is written to the spend table, and the caps read spend back from there. Locations are dicts:
-  {id, agency_id, name, category, city, plan: "trial"|"paid", installed_at: ISO UTC, active: bool}
+  {id, agency_id, name, category, city, plan: "free"|"pro"|"trial"|"paid", installed_at: ISO UTC, active: bool}
 
 AI calls go through CALLERS[engine](prompt, location) -> {"text": str, "sources": [url]}; tests replace them.
 Ideas reused from ai-visibility-check/engine/aivis (not imported, files untouched): list/bold candidate
 extraction (parse.py), 'best X in Y' prompt phrasing (prompts.py), per-call price table (config.py).
 """
-import hmac, json, re, threading, urllib.request
-from datetime import datetime, timezone
+import hmac, json, re, threading, urllib.parse, urllib.request
+from datetime import datetime, timedelta, timezone
 
 import config
 import store
+import tiers
 
 MAX_PROMPTS = 10
 EXCERPT_CHARS = 300
-ENGINES = ("openai", "anthropic", "perplexity")
+ENGINES = tiers.ALL_ENGINES          # global order: openai, gemini, anthropic, perplexity
 
-# Flat USD per call, search included (sources: AVC config.py, 26 Nov 2026: web search about $10 per 1,000 calls,
-# plus a few hundred tokens at small-model rates). Check against real billing after the first live run.
-PRICE_PER_CALL_USD = {"openai": 0.0095, "anthropic": 0.0098, "perplexity": 0.0060}
-MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-haiku-5-5", "perplexity": "sonar"}
+# Flat USD per call, search included. Defaults, sources and arithmetic: config.PRICE_DEFAULTS (public list prices
+# checked 4 Dec 2026). Each is overridable with GHL_PRICE_<ENGINE>_USD; read them through price_of().
+# Reconcile with each provider's billing after the first live week.
+PRICE_PER_CALL_USD = dict(config.PRICE_DEFAULTS)
+MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5", "perplexity": "sonar"}
 
 _lock = threading.RLock()
 
@@ -146,7 +153,28 @@ def _call_perplexity(prompt, loc):
     return {"text": text, "sources": list(d.get("citations") or [])}
 
 
-CALLERS = {"openai": _call_openai, "anthropic": _call_anthropic, "perplexity": _call_perplexity}
+def gemini_request(prompt):
+    """The request body for Gemini. Plain generateContent: NO tools, never Google Search or Maps grounding
+    (grounded results may not be stored or tracked, see store.BLOCKED_ENGINES). Thinking is left at the model's
+    default, which for gemini-3.5-flash-lite is minimal."""
+    return {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"maxOutputTokens": 700}}
+
+
+def _call_gemini(prompt, loc):
+    cfg = config.get()
+    model = urllib.parse.quote(cfg["GHL_GEMINI_MODEL"], safe="-._")
+    d = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+              gemini_request(prompt), {"x-goog-api-key": cfg["GEMINI_API_KEY"], "Content-Type": "application/json"})
+    text = ""
+    for cand in (d.get("candidates") or [])[:1]:
+        for part in (cand.get("content") or {}).get("parts") or []:
+            if not part.get("thought"):
+                text += part.get("text", "")
+    return {"text": text, "sources": []}
+
+
+CALLERS = {"openai": _call_openai, "gemini": _call_gemini, "anthropic": _call_anthropic, "perplexity": _call_perplexity}
 
 
 # ---------- time, caps ----------
@@ -159,11 +187,26 @@ def _parse_ts(s):
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
-def period_key(now):
-    """Latest scheduled slot (day 1 or 15, UTC) at or before now -> (key, start)."""
-    day = 15 if now.day >= 15 else 1
-    start = now.replace(day=day, hour=0, minute=0, second=0, microsecond=0)
-    return start.strftime("%Y-%m-%d"), start
+def week_key(now):
+    """The ISO week containing now (UTC) -> ("YYYY-Www", Monday 00:00 UTC of that week)."""
+    start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    iso = start.isocalendar()
+    return f"{iso[0]}-W{iso[1]:02d}", start
+
+
+def week_runs(start, every_weeks):
+    """True if a location that runs every `every_weeks` weeks gets the week starting at `start`."""
+    return (start.toordinal() // 7) % max(1, every_weeks) == 0
+
+
+def next_run_date(now, every_weeks):
+    """Monday (YYYY-MM-DD) of the next eligible week after now's week."""
+    _, start = week_key(now)
+    for _ in range(max(1, every_weeks)):
+        start += timedelta(days=7)
+        if week_runs(start, every_weeks):
+            break
+    return start.strftime("%Y-%m-%d")
 
 
 def month_spend(now, location_id=None):
@@ -171,34 +214,61 @@ def month_spend(now, location_id=None):
     return round(store.get_store().spend_total(now.strftime("%Y-%m"), location_id), 6)
 
 
-def _over_cap(loc, now, cost):
-    cfg = config.get()
-    return (month_spend(now, loc["id"]) + cost > cfg["GHL_PER_LOCATION_CAP_USD"] + 1e-9
-            or month_spend(now) + cost > cfg["GHL_MONTHLY_CAP_USD"] + 1e-9)
+def price_of(engine):
+    return config.get()["GHL_PRICE_" + engine.upper() + "_USD"]
+
+
+def caps(loc, now):
+    """Budget picture for one location this UTC month, computed fresh from the Store:
+    app_cap = min(GHL_MONTHLY_CAP_USD, GHL_FREE_POOL_USD + GHL_PER_LOCATION_CAP_USD x active paid locations)
+    where paid = effective plan pro or trial. Free locations also have their own cap and a shared pool."""
+    cfg, st = config.get(), store.get_store()
+    month = now.strftime("%Y-%m")
+    active = [l for l in st.list_locations() if l["active"]]
+    plans = {l["id"]: tiers.effective_plan(l, now) for l in active}
+    paid = sum(1 for p in plans.values() if p != "free")
+    by_loc = st.spend_by_location(month)
+    free = tiers.effective_plan(loc, now) == "free"
+    return {"plan": "free" if free else "paid",
+            "location_cap": cfg["GHL_FREE_LOCATION_CAP_USD" if free else "GHL_PER_LOCATION_CAP_USD"],
+            "location_spend": by_loc.get(loc["id"], 0.0),
+            "pool_cap": cfg["GHL_FREE_POOL_USD"] if free else None,
+            "pool_spend": sum(v for k, v in by_loc.items() if plans.get(k) == "free"),
+            "app_cap": min(cfg["GHL_MONTHLY_CAP_USD"], cfg["GHL_FREE_POOL_USD"] + cfg["GHL_PER_LOCATION_CAP_USD"] * paid),
+            "app_spend": st.spend_total(month)}
+
+
+def over_cap(loc, now, cost):
+    """True if one more call costing `cost` would cross the location cap, the Free pool (Free only) or the app cap."""
+    c, eps = caps(loc, now), 1e-9
+    return (c["location_spend"] + cost > c["location_cap"] + eps
+            or (c["pool_cap"] is not None and c["pool_spend"] + cost > c["pool_cap"] + eps)
+            or c["app_spend"] + cost > c["app_cap"] + eps)
 
 
 def cost_of_full_run(n_prompts, engine):
-    return round(n_prompts * PRICE_PER_CALL_USD[engine], 6)
+    return round(n_prompts * price_of(engine), 6)
 
 
 # ---------- the run ----------
 def execute_run(loc, key, now):
     """Claim (location, key) atomically, then call each configured engine. None if nothing was started."""
     st = store.get_store()
-    items = prompt_items(loc)
+    ent = tiers.entitlements(tiers.effective_plan(loc, now))
+    items = prompt_items(loc)[:ent["max_prompts"]]          # the rest stay saved for an upgrade
     if not items or not st.claim_run(loc["id"], key):
         return None
     cfg = config.get()
     run = {"location_id": loc["id"], "key": key, "started_at": now.isoformat(), "status": "running", "engines": {}}
     day, capped, total = now.strftime("%Y-%m-%d"), False, 0.0
-    for eng in ENGINES:
+    for eng in ent["engines"]:
         if not cfg[eng.upper() + "_API_KEY"]:
             run["engines"][eng] = {"status": config.NOT_CONFIGURED}
             continue
         status, answers, cost = "ok", [], 0.0
         for pid, p in items:
-            price = PRICE_PER_CALL_USD[eng]
-            if _over_cap(loc, now, price):              # checked BEFORE the call
+            price = price_of(eng)
+            if over_cap(loc, now, price):              # checked BEFORE the call
                 capped = True
                 status = "cap_reached"
                 break
@@ -224,16 +294,36 @@ def execute_run(loc, key, now):
     return run
 
 
-def _trial_allowed(locs):
-    """Ids of trial locations inside the per-agency trial limit (oldest installs first)."""
+def _allowed(locs, now, plan, limit):
+    """Ids of locations with this effective plan inside the per-agency limit (oldest installs first)."""
     allowed, per_agency = set(), {}
     for l in sorted(locs, key=lambda x: (str(x.get("installed_at", "")), str(x["id"]))):
-        if l.get("plan") == "trial":
+        if tiers.effective_plan(l, now) == plan:
             n = per_agency.get(l.get("agency_id"), 0)
-            if n < config.get()["GHL_TRIAL_MAX_LOCATIONS"]:
+            if n < limit:
                 per_agency[l.get("agency_id")] = n + 1
                 allowed.add(l["id"])
     return allowed
+
+
+def _trial_allowed(locs, now=None):
+    """Ids of effective-trial locations inside GHL_TRIAL_MAX_LOCATIONS per agency (oldest installs first)."""
+    return _allowed(locs, _utc(now), "trial", config.get()["GHL_TRIAL_MAX_LOCATIONS"])
+
+
+def _free_allowed(locs, now=None):
+    """Ids of effective-free locations inside GHL_FREE_MAX_LOCATIONS per agency (oldest installs first)."""
+    return _allowed(locs, _utc(now), "free", config.get()["GHL_FREE_MAX_LOCATIONS"])
+
+
+def limit_reason(loc, locs, now):
+    """"trial_limit" / "free_limit" if this location is outside its plan's per-agency limit, else None."""
+    plan = tiers.effective_plan(loc, now)
+    if plan == "trial" and loc["id"] not in _trial_allowed(locs, now):
+        return "trial_limit"
+    if plan == "free" and loc["id"] not in _free_allowed(locs, now):
+        return "free_limit"
+    return None
 
 
 def run_now(location_id, now=None):
@@ -244,8 +334,9 @@ def run_now(location_id, now=None):
     if not loc or not loc["active"]:
         return {"started": False, "reason": "not_installed"}
     with _lock:
-        if loc["plan"] == "trial" and loc["id"] not in _trial_allowed([l for l in st.list_locations() if l["active"]]):
-            return {"started": False, "reason": "trial_limit"}
+        reason = limit_reason(loc, [l for l in st.list_locations() if l["active"]], now)
+        if reason:
+            return {"started": False, "reason": reason}
         if not prompt_items(loc):
             return {"started": False, "reason": "no_prompts"}
         run = execute_run(loc, "manual-" + now.strftime("%Y-%m-%d"), now)
@@ -255,24 +346,26 @@ def run_now(location_id, now=None):
 
 
 def tick(now=None):
-    """Do due work only. Returns a summary; repeating it the same day starts nothing new."""
+    """Do due work only. Returns a summary; repeating it within the same week starts nothing new.
+    Each active location gets one "install" run, then one run per ISO week (Free: only its weeks), as its plan allows."""
     now = _utc(now)
-    out = {"enabled": config.get()["GHL_APP_ENABLED"], "started": [], "skipped_trial": []}
+    out = {"enabled": config.get()["GHL_APP_ENABLED"], "started": [], "skipped_trial": [], "skipped_free": []}
     if not out["enabled"]:
         return out
     st = store.get_store()
     with _lock:
         locs = [l for l in st.list_locations() if l["active"]]
-        allowed = _trial_allowed(locs)
-        pkey, pstart = period_key(now)
+        wkey, wstart = week_key(now)
         for l in locs:
-            if l.get("plan") == "trial" and l["id"] not in allowed:
-                out["skipped_trial"].append(l["id"])
+            reason = limit_reason(l, locs, now)
+            if reason:
+                out["skipped_trial" if reason == "trial_limit" else "skipped_free"].append(l["id"])
                 continue
             if not st.has_run(l["id"], "install"):
                 key = "install"
-            elif _parse_ts(l["installed_at"]) < pstart and not st.has_run(l["id"], pkey):
-                key = pkey
+            elif (_parse_ts(l["installed_at"]) < wstart and week_runs(wstart, tiers.entitlements(tiers.effective_plan(l, now))["every_weeks"])
+                  and not st.has_run(l["id"], wkey)):
+                key = wkey
             else:
                 continue
             run = execute_run(l, key, now)

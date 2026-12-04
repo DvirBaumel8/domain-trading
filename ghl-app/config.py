@@ -12,6 +12,7 @@ FEATURES = {
     "webhooks": ("GHL_WEBHOOK_PUBLIC_KEY",),
     "openai": ("OPENAI_API_KEY",),
     "anthropic": ("ANTHROPIC_API_KEY",),
+    "gemini": ("GEMINI_API_KEY",),
     "perplexity": ("PERPLEXITY_API_KEY",),
     "token_key": ("GHL_TOKEN_KEY",),
     "cron": ("GHL_CRON_SECRET",),
@@ -29,6 +30,41 @@ def _num(name, default, cast=float):
         return cast(default)
 
 
+def _money(name, default, positive=False):
+    """A finite USD amount from env (>= 0, or > 0 when positive); anything else falls back to the default."""
+    try:
+        v = float(_str(name) or default)
+    except ValueError:
+        return float(default)
+    if v != v or v in (float("inf"), float("-inf")) or v < 0 or (positive and v == 0):
+        return float(default)
+    return v
+
+
+def _count(name, default, maximum=None):
+    """An integer >= 1 from env (<= maximum when given); anything else falls back to the default."""
+    try:
+        v = int(_str(name) or default)
+    except ValueError:
+        return int(default)
+    return int(default) if v < 1 or (maximum is not None and v > maximum) else v
+
+
+# Default USD per call, search included. Public list prices checked 4 Dec 2026; reconcile with each provider's
+# billing after the first live week. Override with GHL_PRICE_<ENGINE>_USD.
+#   openai: https://platform.openai.com/docs/pricing  gpt-4o-mini + web_search (low context): search $10 / 1,000 calls
+#     = 0.0100, a fixed 8,000 input tokens at $0.15 / 1M = 0.0012, ~450 output tokens at $0.60 / 1M = 0.0003 -> 0.012
+#   gemini: https://ai.google.dev/gemini-api/docs/pricing  gemini-3.5-flash-lite, NO grounding: $0.30 / 1M in,
+#     $2.50 / 1M out (thinking counts as output); ~50 in + at most 700 out = 0.000015 + 0.00175 -> 0.002
+#   anthropic: https://platform.claude.com/docs/en/about-claude/pricing  claude-haiku-5-5, 1 web search: search $10 / 1,000
+#     = 0.0100, ~6,000 result tokens at $0.10 / 1M = 0.0006, ~450 out at $0.50 / 1M = 0.0002 -> 0.011
+#   perplexity: UNVERIFIED. Sonar Chat Completions support ended 27 Sep 2026 (requests keep working while re-routed,
+#     https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview.md); no current per-request price is
+#     published for it (Agent API web search tool: $0.0025 per call plus tokens, https://docs.perplexity.ai/guides/pricing).
+#     0.006 is kept as a conservative estimate.
+PRICE_DEFAULTS = {"openai": 0.012, "gemini": 0.002, "anthropic": 0.011, "perplexity": 0.006}
+
+
 def get():
     """Snapshot of every setting. Secrets are returned as given ('' when unset); never log or return this dict."""
     return {
@@ -41,9 +77,23 @@ def get():
         "GHL_CRON_SECRET": _str("GHL_CRON_SECRET"),
         "OPENAI_API_KEY": _str("OPENAI_API_KEY"),
         "ANTHROPIC_API_KEY": _str("ANTHROPIC_API_KEY"),
+        "GEMINI_API_KEY": _str("GEMINI_API_KEY"),
         "PERPLEXITY_API_KEY": _str("PERPLEXITY_API_KEY"),
-        "GHL_MONTHLY_CAP_USD": _num("GHL_MONTHLY_CAP_USD", "20"),
-        "GHL_PER_LOCATION_CAP_USD": _num("GHL_PER_LOCATION_CAP_USD", "2"),
+        "GHL_GEMINI_MODEL": _str("GHL_GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        "GHL_PRO_PLAN_IDS": _str("GHL_PRO_PLAN_IDS"),
+        "GHL_FREE_PLAN_IDS": _str("GHL_FREE_PLAN_IDS"),
+        "GHL_FREE_MAX_LOCATIONS": _count("GHL_FREE_MAX_LOCATIONS", 1),
+        "GHL_FREE_MAX_PROMPTS": _count("GHL_FREE_MAX_PROMPTS", 3, 10),
+        "GHL_FREE_EVERY_WEEKS": _count("GHL_FREE_EVERY_WEEKS", 2),
+        # Spend caps (USD per UTC month). GHL_MONTHLY_CAP_USD is the hard global ceiling.
+        "GHL_MONTHLY_CAP_USD": _money("GHL_MONTHLY_CAP_USD", 20),
+        "GHL_PER_LOCATION_CAP_USD": _money("GHL_PER_LOCATION_CAP_USD", 2.5),
+        "GHL_FREE_LOCATION_CAP_USD": _money("GHL_FREE_LOCATION_CAP_USD", 0.3),
+        "GHL_FREE_POOL_USD": _money("GHL_FREE_POOL_USD", 3),
+        "GHL_PRICE_OPENAI_USD": _money("GHL_PRICE_OPENAI_USD", PRICE_DEFAULTS["openai"], True),
+        "GHL_PRICE_GEMINI_USD": _money("GHL_PRICE_GEMINI_USD", PRICE_DEFAULTS["gemini"], True),
+        "GHL_PRICE_ANTHROPIC_USD": _money("GHL_PRICE_ANTHROPIC_USD", PRICE_DEFAULTS["anthropic"], True),
+        "GHL_PRICE_PERPLEXITY_USD": _money("GHL_PRICE_PERPLEXITY_USD", PRICE_DEFAULTS["perplexity"], True),
         "GHL_TRIAL_MAX_LOCATIONS": _num("GHL_TRIAL_MAX_LOCATIONS", "3", int),
         "PORT": _num("PORT", "8080", int),
         "GHL_FRAME_ANCESTORS": _str("GHL_FRAME_ANCESTORS"),

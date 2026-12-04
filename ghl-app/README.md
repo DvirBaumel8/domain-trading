@@ -1,6 +1,6 @@
 # ghl-app
 
-GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business twice a month and shows answers and trend on a page inside HighLevel. Python 3.12, stdlib only, no network in tests.
+GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business every week (Free plan: every 2 weeks) and shows answers and trend on a page inside HighLevel. Python 3.12, stdlib only, no network in tests.
 
 Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Test: `python -m unittest discover -s tests`.
 
@@ -10,7 +10,8 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `config.py` | Every setting from env with safe defaults; `status(feature)` gives `configured` or `not_configured` |
 | `oauth.py` | Install, token refresh and lifecycle webhooks, saved through the shared Store |
 | `store.py` | The one shared Store (`get_store()`): installs, encrypted tokens, prompts, runs, spend, run claims; numbered migrations |
-| `runs.py` | Twice-a-month runs; claims, spend and caps all live in the shared Store |
+| `tiers.py` | Plans: `effective_plan`, `entitlements` (engines, prompts, cadence, locations per agency) |
+| `runs.py` | Weekly runs (`YYYY-Www`), the four engine callers, scaling spend caps; claims and spend live in the shared Store |
 | `page.py` | Page data (`page_view`, `save_prompts`, `run_now`) from the Store; routes still a stub |
 | `tests/test_base.py` | Health, config, stubs register |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
@@ -27,3 +28,46 @@ New tests go in new files under `tests/`.  Hosting is undecided: the app is port
 3. `curl localhost:8080/health`.
 
 The database is reached only via `DATABASE_URL` (sqlite file by default for local runs and tests; compose points it at `db`). The later scheduler runs inside the app process: no host cron, disks or services.
+
+## Plans (`tiers.py`)
+
+| stored `plan` | effective |
+|---|---|
+| `pro` | `pro` |
+| `paid` (legacy value) | `pro` |
+| `free` | `free` |
+| `trial`, installed less than 14 days ago | `trial` (Pro features) |
+| `trial`, 14 days or more | `free` (downgrade, never an error) |
+| anything else or empty | `free` (fail closed: unknown never gets Pro) |
+
+| | Free | Pro and trial |
+|---|---|---|
+| engines | ChatGPT (`openai`), Gemini | + Claude (`anthropic`), Perplexity |
+| prompts per run | `GHL_FREE_MAX_PROMPTS` (3) | 10 |
+| checks | every `GHL_FREE_EVERY_WEEKS` weeks (2) | weekly |
+| locations per agency | `GHL_FREE_MAX_LOCATIONS` (1), oldest installs first | no limit (trial: `GHL_TRIAL_MAX_LOCATIONS`, 3) |
+
+Plans are set from the platform's webhooks: `INSTALL` (`planId`) and `PLAN_CHANGE` (`newPlanId`). An id listed in
+`GHL_PRO_PLAN_IDS` (comma-separated) gives `pro`, one in `GHL_FREE_PLAN_IDS` gives `free`; an unknown id changes
+nothing (an install stays `trial`). With both lists empty every install is `trial` for 14 days and then Free, and nobody is ever Pro.
+
+## Schedule
+
+Runs: once at install (key `install`), then once per ISO week (key `YYYY-Www`, week starts Monday 00:00 UTC) for Pro and trial,
+and on weeks where `(Monday ordinal // 7) % GHL_FREE_EVERY_WEEKS == 0` for Free. A scheduler outside the app calls
+`POST /cron/tick`; repeating it within a week starts nothing new. A location installed mid-week waits for the next week.
+
+## Spend caps (USD per UTC month)
+
+`app_cap = min(GHL_MONTHLY_CAP_USD, GHL_FREE_POOL_USD + GHL_PER_LOCATION_CAP_USD x active paid locations)`, paid = effective `pro` or `trial`.
+Checked before every call: the location's own cap (`GHL_PER_LOCATION_CAP_USD` 2.50 for Pro/trial, `GHL_FREE_LOCATION_CAP_USD` 0.30 for Free),
+for Free also the shared `GHL_FREE_POOL_USD` (3.00), and the app cap. `GHL_MONTHLY_CAP_USD` (20.00) is the hard ceiling.
+With the defaults the scaling stops at 7 paid locations (3.00 + 2.50 x 7 = 20.50 > 20). Spend only grows with customers if the
+owner raises `GHL_MONTHLY_CAP_USD` (for example 60 covers about 20 paid locations: 3.00 + 2.50 x 20 = 53).
+Per-call prices (`GHL_PRICE_OPENAI_USD`, `_GEMINI_`, `_ANTHROPIC_`, `_PERPLEXITY_`) and their sources are in `config.py`; reconcile with each provider's billing after the first live week.
+
+## Gemini
+
+`GEMINI_API_KEY` must be a **paid-tier** key: free-tier Gemini keys let Google train on prompts and are not allowed for EEA/UK users.
+The app calls plain `generateContent` with no tools: never Google Search or Maps grounding (grounded results may not be stored or tracked).
+Answers reflect the model's own knowledge (no live web search). Model: `GHL_GEMINI_MODEL` (default `gemini-3.5-flash-lite`).

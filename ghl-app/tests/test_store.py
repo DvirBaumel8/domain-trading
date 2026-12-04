@@ -79,12 +79,14 @@ class StoreContract:
         self.assertEqual(len(self.s.list_prompts(self.LOC)), 10)
 
     def test_gemini_rejected(self):
-        for eng in ("gemini", "Gemini"):
+        for eng in ("gemini_grounded", "Gemini_Grounded"):
             with self.assertRaises(StoreError):
                 self.s.add_run(self.LOC, eng)
         with self.assertRaises(StoreError):
-            self.s.add_run(self.LOC, "openai", answers=[self.ans(1, True, engine="gemini")])
+            self.s.add_run(self.LOC, "openai", answers=[self.ans(1, True, engine="gemini_grounded")])
         self.assertEqual(self.s.history(self.LOC, 5), {})
+        self.s.add_run(self.LOC, "gemini", answers=[self.ans(1, True)])      # ungrounded Gemini is storable
+        self.assertEqual(list(self.s.history(self.LOC, 5)), ["gemini"])
 
     def test_trend_fixture(self):
         self.s.add_run(self.LOC, "openai", started_at="2026-01-01T00:00:00", answers=[

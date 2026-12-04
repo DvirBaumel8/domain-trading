@@ -15,12 +15,13 @@ from datetime import datetime, timedelta, timezone
 import config
 import store
 import runs
+import tiers
 
 MAX_PROMPT_CHARS = 200
-TRIAL_DAYS = 14
+TRIAL_DAYS = tiers.TRIAL_DAYS
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-ENGINES = (("openai", "OpenAI"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
+ENGINES = (("openai", "OpenAI"), ("gemini", "Gemini"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
 MAX_PROMPTS, MAX_PROMPT_LEN = 10, 300
 NOT_IN_HL = "Open this page from inside your CRM account."
 NOT_SET_UP = "This account is not set up yet. Install the app for this business account from the platform you installed it from, then reopen this page."
@@ -152,16 +153,8 @@ def _utc_now():
     return datetime.fromtimestamp(now(), timezone.utc)
 
 
-def _next_run(t):
-    """Next scheduled slot (day 1 or 15, UTC) after t, as YYYY-MM-DD."""
-    if t.day < 15:
-        return t.replace(day=15).strftime("%Y-%m-%d")
-    first = t.replace(day=1)
-    return (first.replace(year=first.year + 1, month=1) if first.month == 12 else first.replace(month=first.month + 1)).strftime("%Y-%m-%d")
-
-
-def _trial_ends(loc):
-    if loc["plan"] != "trial":
+def _trial_ends(loc, plan):
+    if plan != "trial":
         return None
     try:
         return (runs._parse_ts(loc["installed_at"]) + timedelta(days=TRIAL_DAYS)).isoformat()
@@ -216,11 +209,16 @@ def page_view(location_id):
     t = _utc_now()
     latest = {eng: rs[0] for eng, rs in st.history(location_id, 1).items() if rs}
     started = sorted(r["started_at"] for r in latest.values())
-    trial_limited = loc["plan"] == "trial" and loc["id"] not in runs._trial_allowed([l for l in st.list_locations() if l["active"]])
+    plan = tiers.effective_plan(loc, t)
+    ent = tiers.entitlements(plan)
+    reason = runs.limit_reason(loc, [l for l in st.list_locations() if l["active"]], t)
+    trial_limited, free_limited = reason == "trial_limit", reason == "free_limit"
     return {
         "location_id": location_id,
         "business": {"name": loc["name"], "website": loc["website"], "category": loc["category"], "city": loc["city"]},
-        "plan": loc["plan"],
+        "plan": plan,
+        "entitlements": ent,
+        "upgrade": plan == "free",
         "prompts": [p["text"] for p in custom] if custom else runs.default_prompts(loc),
         "custom_prompts": bool(custom),
         "trend": _trend(st, location_id),
@@ -228,9 +226,10 @@ def page_view(location_id):
         "engines": _engine_stats(latest),
         "rows": _rows(loc, latest),
         "last_run": started[-1][:10] if started else None,
-        "next_run": None if trial_limited else _next_run(t),
-        "trial_ends": _trial_ends(loc),
+        "next_run": None if trial_limited or free_limited else runs.next_run_date(t, ent["every_weeks"]),
+        "trial_ends": _trial_ends(loc, plan),
         "trial_limited": trial_limited,
+        "free_limited": free_limited,
         "spend_month_usd": round(st.spend_total(t.strftime("%Y-%m"), location_id), 6),
     }
 
@@ -283,14 +282,21 @@ def _chart(trend, enabled):
     pts = [t for t in trend if isinstance(t, dict)]
     if len(pts) < 2:
         return '<p class="muted">Not enough runs yet for a trend.</p>'
-    w, h, colors, out = 320, 120, ("#2563eb", "#b45309", "#047857"), []
+    w, h, colors, out = 320, 120, ("#2563eb", "#7c3aed", "#b45309", "#047857"), []
     for n, (key, label) in enumerate(e for e in ENGINES if e[0] in enabled):
         xy = [(10 + i * (w - 20) / (len(pts) - 1), h - 10 - max(0, min(1, float((p.get("rates") or {}).get(key) or 0))) * (h - 20))
               for i, p in enumerate(pts)]
         out.append(f'<polyline fill="none" stroke="{colors[n]}" stroke-width="2" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in xy)}"/>'
-                   f'<text x="{10 + n * 100}" y="{h + 14}" font-size="11" fill="{colors[n]}">{_e(label)}</text>')
+                   f'<text x="{10 + n * 80}" y="{h + 14}" font-size="11" fill="{colors[n]}">{_e(label)}</text>')
     return (f'<svg viewBox="0 0 {w} {h + 20}" role="img" aria-label="Mention rate over time" class="chart">'
             f'<rect x="0" y="0" width="{w}" height="{h}" fill="none" stroke="#d1d5db"/>{"".join(out)}</svg>')
+
+
+def _upgrade_copy(ent):
+    n, w = ent.get("max_prompts"), ent.get("every_weeks")
+    return (f"Free plan: ChatGPT and Gemini, {n} prompts, checked every {w} week{'' if w == 1 else 's'}. "
+            f"Pro adds Claude and Perplexity, up to {tiers.MAX_PROMPTS} prompts and weekly checks. "
+            "To upgrade, change this app's plan in your account's app settings.")
 
 
 def _yn(v):
@@ -305,21 +311,32 @@ def render_body(loc):
     h = []
     left = _days_left(v.get("trial_ends"))
     if left is not None:
-        h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left.</div>')
+        h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left, then the Free plan.</div>')
     if v.get("trial_limited"):
         h.append('<div class="banner">The free-trial limit for your agency is reached, so runs are paused for this account.</div>')
+    if v.get("free_limited"):
+        h.append(f'<div class="banner">{_e(RUN_MESSAGES["free_limit"][1])}</div>')
     h.append(f'<p>Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
     h.append('<div class="cards">')
+    ent = v.get("entitlements") or {}
     for k, label in ENGINES:
+        if k not in (ent.get("engines") or ()):
+            h.append(f'<div class="card"><h3>{_e(label)}</h3><p class="muted">Pro only</p></div>')
+            continue
         if k not in on:
             h.append(f'<div class="card"><h3>{_e(label)}</h3><p class="muted">not enabled</p></div>')
             continue
         s = (v.get("engines") or {}).get(k) or {}
         rate, pos = s.get("mention_rate"), s.get("avg_position")
         h.append(f'<div class="card"><h3>{_e(label)}</h3><p>Mention rate: <b>{"-" if rate is None else f"{float(rate) * 100:.0f}%"}</b></p>'
-                 f'<p>Average position: <b>{"-" if pos is None else f"{float(pos):.1f}"}</b></p></div>')
-    h.append('</div><h2>Trend</h2>' + _chart(v.get("trend") or [], on))
-    cols = [(k, l) for k, l in ENGINES if k in on]
+                 f'<p>Average position: <b>{"-" if pos is None else f"{float(pos):.1f}"}</b></p>'
+                 + ('<p class="muted small">Gemini answers without live web search.</p>' if k == "gemini" else "") + '</div>')
+    h.append('</div>')
+    if v.get("upgrade"):
+        h.append(f'<p class="banner">{_e(_upgrade_copy(ent))}</p>')
+    shown = {k for k in on if k in (ent.get("engines") or ())}
+    h.append('<h2>Trend</h2>' + _chart(v.get("trend") or [], shown))
+    cols = [(k, l) for k, l in ENGINES if k in shown]
     h.append('<h2>Prompts</h2><div class="scroll"><table><tr><th>Prompt</th>' + "".join(f"<th>{_e(l)}</th>" for _, l in cols)
              + '<th>Top competitors</th><th>Sources</th></tr>')
     for r in v.get("rows") or []:
@@ -333,7 +350,7 @@ def render_body(loc):
              '<p><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button">Run now</button> <span id="status" role="status"></span></p>'
              f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p>'
-             '<p class="muted small">This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity.</p>')
+             '<p class="muted small">This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity.</p>')
     return "".join(h)
 
 
@@ -395,6 +412,7 @@ RUN_MESSAGES = {
     "not_installed": ("not_set_up", NOT_SET_UP, 404),
     "trial_limit": ("trial_limit", "The free-trial limit for your agency is reached, so runs are paused.", 403),
     "no_prompts": ("no_prompts", "Save at least one prompt first.", 409),
+    "free_limit": ("free_limit", "The Free plan covers one business account per agency, so runs are paused for this account.", 403),
     "already_ran_today": ("run_limit", "Already ran today. Run now is available once per day (UTC).", 429),
 }
 
@@ -406,10 +424,12 @@ def handle_run(req):
     v = page_view(loc)
     if v is None:
         return _msg(*RUN_MESSAGES["not_installed"])
-    if not any(config.status(k) == config.CONFIGURED for k, _ in ENGINES):
+    engines = v["entitlements"]["engines"]
+    if not any(config.status(k) == config.CONFIGURED for k in engines):
         return _msg("no_engines", "No engine is enabled.", 409)
-    cfg, t = config.get(), _utc_now()
-    if v["spend_month_usd"] >= cfg["GHL_PER_LOCATION_CAP_USD"] or runs.month_spend(t) >= cfg["GHL_MONTHLY_CAP_USD"]:
+    t = _utc_now()
+    cheapest = min(runs.price_of(k) for k in engines if config.status(k) == config.CONFIGURED)
+    if runs.over_cap(store.get_store().get_location(loc), t, cheapest):
         return _msg("cap_reached", "The usage limit is reached; try again next month.", 429)
     r = run_now(loc, t)
     if not r["started"]:

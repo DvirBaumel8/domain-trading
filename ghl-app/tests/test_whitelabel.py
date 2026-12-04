@@ -134,7 +134,7 @@ class TestFiles(unittest.TestCase):
         with open(os.path.join(ROOT, "listing", "LISTING.md"), encoding="utf-8") as f:
             self.assertIn("**Type:** White-label app", f.read())
         import legal
-        self.assertEqual(legal.DISCLAIMER, "This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity.")
+        self.assertEqual(legal.DISCLAIMER, "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity.")
 
 
 class TestFrameAncestors(LiveCase):
