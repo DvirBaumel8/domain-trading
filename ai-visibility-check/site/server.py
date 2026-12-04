@@ -28,6 +28,7 @@ from aivis import free_caps             # noqa: E402
 from aivis.uscities import is_us_place  # noqa: E402
 from site_config import BUSINESS_ADDRESS, SUPPORT_EMAIL    # noqa: E402
 import delivery                             # noqa: E402
+import testmode                             # noqa: E402
 import products                             # noqa: E402
 import polar_adapter                        # noqa: E402
 import agency                               # noqa: E402
@@ -561,6 +562,7 @@ def retry_pending_alerts(store):
 
 
 delivery.EVENT = notify_event
+testmode.install(lambda text: alert(text))     # MAILER is the test transport; it sends nothing while test mode is off
 delivery.CHANNEL = alerts_configured
 agency.install(lambda text: alert(text))
 
@@ -896,11 +898,11 @@ def retry_events(store):
             run_event(store, rec["data"], eid, rec.get("type", ""))
 
 
-def handle_polar(headers, body):
+def handle_polar(headers, body, secret=None):
     """-> (http status, json). Verifies, claims the webhook id, answers 200 at once and does the work in the
     background worker (inline when delivery.SYNC, for tests)."""
     global _eworker
-    if not verify_polar(os.environ.get("POLAR_WEBHOOK_SECRET", ""), headers, body):
+    if not verify_polar(os.environ.get("POLAR_WEBHOOK_SECRET", "") if secret is None else secret, headers, body):
         return 401, {"error": "bad signature"}
     store, eid = Store(), clean_ref(headers.get("webhook-id", ""), 80)
     if not eid:
@@ -1299,7 +1301,35 @@ def health():
     except Exception:
         autorun = "blocked"
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
-            "alerts": alerts_configured(), "orders_store": "remote" if Store().remote else "local"}
+            "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local"}
+
+
+def test_order_endpoint(headers, body, origin):
+    """POST /api/test/order: the same walk as scripts/testmode_order.py, inside the running server. -> (code, json)."""
+    if not testmode.token_ok(headers):
+        return 404, {"error": "not found"}
+    if not testmode.inbox():
+        return 409, {"error": "AVC_TEST_INBOX is not set"}
+    try:
+        req = json.loads(body.decode("utf-8")) if body.strip() else {}
+        case = str(req.get("case") or testmode.DEFAULT_CASE) if isinstance(req, dict) else ""
+        testmode.get_case(case)
+    except ValueError as e:
+        return 400, {"error": str(e)[:100] if str(e).startswith("unknown case") else BAD_FORM_MSG}
+    store, secret = Store(), testmode.new_secret()
+    delivery.LOCAL_ORIGIN = origin
+
+    def post_intake(d):
+        oid, token = new_order(d, clean(d))
+        return {"order_id": oid, "status_url": "/status/" + token}
+
+    def fetch(path):
+        token = path[len("/r/"):]
+        return (delivery.report_pdf(store, token[:-4]) if token.endswith(".pdf")
+                else (delivery.report_html(store, token) or "").encode()) or None
+    res = testmode.run_flow(store, case, origin, post_intake, lambda b, h: handle_polar(h, b, secret=secret), fetch,
+                            secret, os.path.join(testmode.outbox_dir(), "reports", uuid.uuid4().hex[:12]))
+    return 200, res
 
 
 def agency_heal(store):
@@ -1661,6 +1691,11 @@ class H(http.server.BaseHTTPRequestHandler):
                 hdr = {k.lower(): v for k, v in self.headers.items()}
                 code, obj = handle_polar(hdr, self._body(MAX_HOOK_BODY))
                 return self._json(code, obj)
+            if self.path == "/api/test/order":
+                if not testmode.token_ok(self.headers):      # before the body is read: nothing is learned without the token
+                    return self._json(404, {"error": "not found"})
+                code, obj = test_order_endpoint(self.headers, self._body(), self._origin())
+                return self._json(code, obj, no_store=True)
             if self.path == "/api/check":
                 body = self._form()
                 req = clean(body)

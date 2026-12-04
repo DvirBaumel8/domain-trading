@@ -13,7 +13,7 @@ import tempfile
 
 from . import config
 from .niches import get_niche
-from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed, run_order
+from .order import TIERS, tier, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed, run_order
 from . import stored
 from .report_pro import render
 from .roster import from_nppes
@@ -96,6 +96,8 @@ def hold_message(order_dict, cap_usd, answers_json=None):
     earlier run are not asked again) over hold_ratio x cap. Same arithmetic as order.run_order's gate."""
     try:
         order = Order.from_dict(order_dict)
+        if order.test_plan:         # test mode: every answer is stored, nothing is projected
+            return ""
         n, r = TIERS[order.plan]
         reused = {}
         for x in json.loads(answers_json or "[]"):
@@ -130,6 +132,8 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
     when the report is held for review because of empty answers."""
     if order_dict.get("paid") is not True:
         raise JobFailed("order is not paid", retryable=False)
+    if order_dict.get("test") is not True and order_dict.get("test_plan"):
+        order_dict = {k: v for k, v in order_dict.items() if k != "test_plan"}      # a test plan is honoured on a test order only
     try:
         order = Order.from_dict(order_dict)
     except (OrderError, TypeError) as e:
@@ -143,7 +147,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                 niche.npi_taxonomy, city, state)
         except Exception as e:
             raise JobFailed("roster lookup failed: " + type(e).__name__) from None
-    n, r = TIERS[order.plan]
+    n, r = tier(order) if order.test_plan else TIERS[order.plan]
     rk = order_dict.get("_render")      # agency bundle run: brand options of the report (render keywords)
     seen = []
 

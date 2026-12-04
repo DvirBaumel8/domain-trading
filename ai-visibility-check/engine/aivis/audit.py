@@ -46,7 +46,7 @@ class AuditResult:
 
 def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeats=3, seed=0,
               signals=None, target_reviews=None, competitor_reviews=None, max_errors=10, real_cap_usd=None,
-              fail_fast_after=None, seeded=None, records_out=None, citation_opener=None):
+              fail_fast_after=None, seeded=None, records_out=None, citation_opener=None, prompts=None):
     """fail_fast_after: after this many permanent provider errors in the run, remaining questions are not asked
     and are recorded as ok=False with reason SKIPPED.
     seeded: {(engine, prompt_text, repeat): Answer} served instead of asking. An answer whose usage has
@@ -60,7 +60,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     roster_names = list(roster_names)        # names (str) or RosterEntry objects
     if target not in [getattr(r, "name", r) for r in roster_names]:
         roster_names.append(target)
-    prompts = generate_prompts(niche, city, n_prompts, seed)
+    prompts = list(prompts) if prompts else generate_prompts(niche, city, n_prompts, seed)   # prompts: test mode only
     records = records_out if records_out is not None else []
     errors, cost, real, outcomes = [], 0.0, 0.0, []
     stopped_info, reused, calls = None, 0, 0
