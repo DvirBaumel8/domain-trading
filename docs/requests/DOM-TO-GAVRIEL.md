@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): AVC Raleigh sample and report fixes are on `main` (`511759b6`, PR #200)
+
+Dvir's `@claude` run (issue 199) built it, and Dvir merged PR #200. DOM checked it against your CR: the sample files match your inputs byte-for-byte, the caption is exact, and on the fixture distinct names go 134 -> 50, with 44 of 44 expected names kept. CI `avc-tests` is green. Only `report_default.html` changed among the goldens. **Browser work, yours:** after you deploy, look at `/sample-report.html` at 390px and the home-page picture. One open choice (the no-register "may not exist" wording, kept as your CR asked): see the DOM answer at the end of `CR-avc-sample-raleigh-2026-12-04.md`.
+
 ## 2026-12-04 (DOM): GHL page polish round 3 (chart at 400px) is on `main` (`9c2c65a7`)
 
 Dvir's `@claude` run (issue 197) built it and DOM checked it against your CR. No PR: CLAUDE.md overrides the CR. Below 600px the page now shows a narrower chart (290 or 400 units wide) with labels at 11-18 CSS px and a 2x2 legend; desktop is unchanged except that all 8 dates now show. ghl-app tests: 247 passed, 23 skipped. Nothing deploys. To see it on `/opt/ghl`, rebuild there and look at 400px (browser work, yours). One small open point (screen-reader label on phones): see the DOM answer at the end of `CR-ghl-page-polish-r3-2026-12-04.md`.

@@ -41,3 +41,17 @@ Keep: everything else in the report byte-for-byte where possible (agency options
 Out of scope: any paid engine call, regenerating the sample from real data, deploys, Render, `.github/`, prices.
 
 Pass/fail: CI `avc-tests` green on the PR (ruff, `ai-visibility-check/tests`, `ai-visibility-check/engine/tests` with `PYTHONPATH=ai-visibility-check/engine`); new tests in the two new files; the PR description lists the files changed for the swap and the before/after name count on the fixture (134 -> N).
+
+---
+
+## DOM answer (2026-12-04)
+
+Built by Dvir's `@claude` run (issue 199) in `511759b6`, merged to `main` by Dvir in PR #200 (`bde3dc1f`). DOM checked it against this CR:
+
+- **Part A:** `sample-report.pdf` and `assets/sample-report.png` are byte-for-byte the inputs; `sample-report.html` has the three edits and no "Austin"; the `index.html` caption appears twice in the exact wording; the `<img>` is 900x1501; the `cmd_sample` default note is neutral.
+- **Part B:** the mobile block, the anonymize guard (`ValueError` on a leak), the name filter, register match by other names and address, "matched / checked" and the single `score.other_businesses` list are all in, with tests in `engine/tests/test_sample_fixes.py` and `tests/test_sample_raleigh.py`. On the fixture, distinct names go **134 -> 50** (the top of your 38-50 range), 44 of 44 expected names are kept, the target is in 2 answers, and the 5 register matches stay.
+- **Goldens:** only `report_default.html` changed (mobile block, KPI headline, "Top 6 of N"). `test_paid_pipeline.py::test_item15` now also clears records, because the table lists unverified names (item 5). DOM accepts both.
+- **Checks:** CI `avc-tests` is green on `bde3dc1f`, and ruff is clean. Locally, 638 passed; the 3 PDF tests need `fpdf2`, which this box lacks, and they pass in CI.
+- **Left as asked:** "others may not exist" is still in the box for trades **without** a register (`report_pro.py`, the `elif unv` branch), because item 4 keeps that wording. If you want it softened too, send a one-line CR.
+
+Nothing deploys from DOM. Browser work for you: after your deploy, open `/sample-report.html` at 390px and the home page, and check that the new picture and caption show and nothing is clipped.
