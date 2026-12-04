@@ -9,7 +9,10 @@ import page
 TEXT = re.compile(r'<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"[^>]*?(?:text-anchor="(\w+)")?[^>]*>([^<]*)</text>')
 
 
-def card_inner(vw, css):
+SCROLLBAR = 15     # classic scrollbar (headless Chrome); phones overlay it (0). Both ends are checked.
+
+
+def card_inner(vw, css, bar=0):
     """Card inner width in CSS px for a viewport width, from the numbers in page.css."""
     base = css.split("@media")[0]
     main_pad = int(re.search(r"main\{padding:\d+px (\d+)px", base).group(1))
@@ -18,7 +21,7 @@ def card_inner(vw, css):
     if vw <= 480:
         main_pad_s = int(re.search(r"@media\(max-width:480px\)\{main\{padding:(\d+)px\}", css).group(1))
         panel_pad_s = int(re.search(r"@media\(max-width:480px\)\{.*?\.panel\{padding:(\d+)px\}", css).group(1))
-    return vw - 2 * main_pad_s - 2 * panel_pad_s - 2          # 1px border each side
+    return vw - bar - 2 * main_pad_s - 2 * panel_pad_s - 2          # 1px border each side
 
 
 def variants(html):
@@ -28,17 +31,19 @@ def variants(html):
 def visible(vw, svgs):
     """Which variant the stylesheet shows at this width (the media queries in page.css)."""
     css = _css()
-    want = "chart-d" if vw > 600 else "chart-m" if vw <= 480 else "chart-t"
-    assert f".{want}" in css or want == "chart-d"
+    m_max = int(re.search(r"@media\(max-width:(\d+)px\)\{\.chart-d\{display:none\}\.chart-m\{display:block\}", css).group(1))
+    t_min, t_max = map(int, re.search(r"@media\(min-width:(\d+)px\) and \(max-width:(\d+)px\)\{\.chart-d\{display:none\}\.chart-t\{display:block\}", css).groups())
+    assert t_min == m_max + 1
+    want = "chart-d" if vw > t_max else "chart-m" if vw <= m_max else "chart-t"
     shown = [s for s in svgs if f"chart {want}" in s]
     assert len(shown) == 1
     return shown[0]
 
 
-def boxes(svg, vw):
+def boxes(svg, vw, bar=0):
     """Each text: kind, text, effective size and estimated box (CSS px, SVG origin)."""
     vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
-    scale = card_inner(vw, _css()) / vb[2] if vw <= 600 else min(card_inner(vw, _css()), 1040 - 32 - 38) / vb[2]
+    scale = card_inner(vw, _css(), bar) / vb[2] if vw <= 600 else min(card_inner(vw, _css(), bar), 1040 - 32 - 38) / vb[2]
     out = []
     for m in re.finditer(r'<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)" fill="#\w+"(?: text-anchor="(\w+)")?>([^<]*)</text>', svg):
         x, y, fs, anchor, t = float(m[1]), float(m[2]), float(m[3]), m[4], m[5]
@@ -57,23 +62,30 @@ class TestChartR3(Sample):
     def test_three_variants_one_visible(self):
         for svgs in self.pages().values():
             self.assertEqual(len(svgs), 3)
-            self.assertEqual(sum('role="img"' in s for s in svgs), 1)
-            self.assertEqual(sum('aria-hidden="true"' in s for s in svgs), 2)
+            self.assertEqual(sum('aria-hidden="true"' in s for s in svgs), 3)
+            self.assertEqual(sum('role="img"' in s for s in svgs), 0)
         css = _css()
-        self.assertRegex(css, r"@media\(max-width:480px\)\{\.chart-d\{display:none\}")
-        self.assertRegex(css, r"@media\(min-width:481px\) and \(max-width:600px\)\{\.chart-d\{display:none\}")
+
+    def test_wrapper_carries_the_label(self):
+        for who, tok in (("pro", None), ("free", self.meta["token_free"])):
+            html = self.page_html(tok) if tok else self.page_html()
+            m = re.search(r'<div class="chart-wrap" role="img" aria-label="([^"]+)">(.*?)</div>', html, re.S)
+            self.assertTrue(m, who)
+            self.assertTrue(m[1].startswith("Mention rate over time for "))
+            self.assertEqual(len(re.findall(r"<svg ", m[2])), 3)
+            self.assertEqual(html.count('role="img"'), 1)
 
     def test_narrow_widths(self):
         for who, svgs in self.pages().items():
             engines = 4 if who == "pro" else 2
-            for vw in (320, 360, 400, 480, 481, 540, 600):
-                with self.subTest(who=who, vw=vw):
+            for vw, bar in ((v, b) for v in range(320, 601) for b in (0, SCROLLBAR)):
+                if True:
                     svg = visible(vw, svgs)
-                    texts, vb, scale = boxes(svg, vw)
+                    texts, vb, scale = boxes(svg, vw, bar)
                     self.assertTrue(texts)
                     for t in texts:
-                        self.assertGreaterEqual(t["size"], 11, t)
-                        self.assertLessEqual(t["size"], 18, t)
+                        self.assertGreaterEqual(t["size"], 11.3, (vw, bar, t))
+                        self.assertLessEqual(t["size"], 18, (vw, bar, t))
                         self.assertGreaterEqual(t["x0"], 0, t)
                         self.assertLessEqual(t["x1"], vb[2] * scale, t)
                         self.assertGreaterEqual(t["y0"], 0, t)

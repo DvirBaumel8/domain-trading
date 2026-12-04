@@ -98,8 +98,7 @@ class TestEqualSeries(unittest.TestCase):
         tags = {c: set(re.findall(rf'<(circle|rect|polygon) class="mk" fill="#fff" stroke="{c}"', s)) for c in (c1, c2)}
         self.assertNotEqual(tags[c1], tags[c2])
         self.assertEqual(s.count('class="mk"'), 2 * 3)
-        self.assertIn('role="img"', s)
-        self.assertIn("aria-label=", s)
+        self.assertIn('role="img"', page._chart(self.TREND, {"openai", "gemini"}))    # on the wrapper (r3)
 
     def test_legend_matches(self):
         s = page._chart(self.TREND, {"openai", "gemini", "anthropic", "perplexity"})

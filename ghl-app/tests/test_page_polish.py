@@ -60,9 +60,9 @@ class Sample(Base):
 # ---------------------------------------------------------------- 1. trend chart
 class TestTrendChart(Sample):
     def test_axes_markers_legend(self):
-        s = self.svg(self.page_html())
-        self.assertIn('role="img"', s)
-        self.assertIn("aria-label=", s)
+        html = self.page_html()
+        s = self.svg(html)
+        self.assertIn('<div class="chart-wrap" role="img" aria-label=', html)   # label lives on the wrapper (r3)
         self.assertRegex(s, r'viewBox="0 0 7\d\d 2\d\d"')
         for q in ("0%", "25%", "50%", "75%", "100%"):
             self.assertIn(f">{q}</text>", s)
