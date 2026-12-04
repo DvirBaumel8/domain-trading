@@ -190,7 +190,7 @@ class ManualDeliveryTests(Base):
             self.assertNotIn(EMAIL, txt); self.assertNotIn("@", txt)
             self.assertEqual(self.get("/r/" + token)[0], 404)
             st, page = self.get("/status/" + token)
-            self.assertIn("by hand", page); self.assertIn("2026-12-02", page); self.assertNotIn("/r/", page)
+            self.assertIn("being prepared, due by", page); self.assertIn("2026-12-02", page); self.assertNotIn("/r/", page)
             self.assertNotIn("Waiting for your payment", page)
 
     def test_business_day_helper(self):
@@ -236,7 +236,7 @@ class ManualDeliveryTests(Base):
         o = self.store().get(f"orders/{oid}.json")[0]
         self.assertEqual((o["paid"], o["status"], o["order_type"]), (True, "ready", "bundle"))
         self.assertTrue(all(not m["intake_missing"] for m in self.manual_orders()))
-        self.assertEqual(self.get("/status/" + token)[1].count("being prepared by hand"), 3)
+        self.assertEqual(self.get("/status/" + token)[1].count("being prepared, due by"), 3)
 
     def test_addon_and_base_same_email_do_not_cross_mark(self):
         self.hook(event("maps", "pol_x1"), "evt-x1")
@@ -358,11 +358,12 @@ class BuyButtonTests(unittest.TestCase):
             self.assertEqual(cfg[k], url)
         self.assertEqual(cfg["payLinkCheck"], "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv")
         self.assertNotIn("payLinkMonthly", cfg)
-        for url in re.findall(r"https://buy\.polar\.sh/\S+", open(os.path.join(self.SITE, "index.html"), encoding="utf-8").read()):
-            self.fail("hard-coded checkout URL in index.html: " + url)
+        for page in ("index.html", "more.html", "faq.html"):
+            for url in re.findall(r"https://buy\.polar\.sh/\S+", open(os.path.join(self.SITE, page), encoding="utf-8").read()):
+                self.fail("hard-coded checkout URL in %s: %s" % (page, url))
 
     def test_every_button_belongs_to_a_working_delivery_path(self):
-        html = open(os.path.join(self.SITE, "index.html"), encoding="utf-8").read()
+        html = open(os.path.join(self.SITE, "more.html"), encoding="utf-8").read()     # the product table lives on /more.html
         keys = set(re.findall(r'data-pay="(\w+)"', html)) - {"payLinkMonthly"}
         self.assertEqual(keys, set(products.PAY_KEYS))
         cfg = self.config()
@@ -380,13 +381,17 @@ class BuyButtonTests(unittest.TestCase):
                           "payLinkContent": "manual", "payLinkBundle": "auto+manual"})
 
     def test_site_names_match_polar_products_and_honest_timing(self):
-        html = open(os.path.join(self.SITE, "index.html"), encoding="utf-8").read()
+        html = open(os.path.join(self.SITE, "more.html"), encoding="utf-8").read()     # the product table lives on /more.html
         for name in ("Google Maps Visibility Check", "Listings Consistency Check", "Listings with fix pack", "AI Content Pack", "AI Visibility Bundle"):
             self.assertIn(name, html)
         self.assertEqual(html.count("within 3 business days"), 5)
         for banned in ("we claim and fix", "re-check after 30 days"):
             self.assertNotIn(banned, html)
         self.assertIn("3 business days", open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read())
+        home = server.render_page(open(os.path.join(self.SITE, "index.html"), "rb").read()).decode()
+        self.assertEqual(len(set(re.findall(r'data-pay="(\w+)"', home))), 1)         # the home page sells one product
+        for page in (html, home, open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read()):
+            self.assertNotRegex(page, r"(?i)done by hand|hand-done|done-for-you|we fix (it|your)")
 
 
 if __name__ == "__main__":

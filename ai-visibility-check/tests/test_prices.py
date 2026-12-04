@@ -19,7 +19,7 @@ def by_type():
 
 def table_rows(html):
     """Rows of the one-time pricing table: (name, description, amount cell text)."""
-    table = html.split('<h3 class="price-head">One-time</h3>')[1].split("</table>")[0]
+    table = html.split('<table class="sheet">')[1].split("</table>")[0]
     return [tuple(re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S))
             for r in re.findall(r"<tr>(.*?)</tr>", table, re.S) if "<td" in r]
 
@@ -32,7 +32,7 @@ class PriceTests(unittest.TestCase):
                          {"base": 149, "maps": 149, "listings_check": 99, "listings": 249, "content": 249, "bundle": 397})
 
     def test_table_has_each_product_with_exact_price(self):
-        rows = {r[0]: r for r in table_rows(read("index.html"))}
+        rows = {r[0]: r for r in table_rows(read("more.html"))}
         self.assertEqual(set(rows), {products.site_name(p) for p in products.PRODUCTS.values()})
         for p in products.PRODUCTS.values():
             amount = rows[products.site_name(p)][2]
@@ -42,13 +42,13 @@ class PriceTests(unittest.TestCase):
         t = by_type()
         parts = sum(t[k]["price_usd"] for k in ("base", "maps", "listings", "content"))
         saving = parts - t["bundle"]["price_usd"]
-        row = next(r for r in table_rows(read("index.html")) if r[0] == products.site_name(t["bundle"]))
+        row = next(r for r in table_rows(read("more.html")) if r[0] == products.site_name(t["bundle"]))
         self.assertIn("would be $%d separately" % parts, row[1])
         self.assertIn("save $%d" % saving, row[2])
         self.assertEqual((parts, saving), (796, 399))
 
     def test_buttons_and_ctas_carry_mapped_price(self):
-        html, js = read("index.html"), read("assets", "app.js")
+        html, js = read("index.html") + read("more.html"), read("assets", "app.js")
         t = by_type()
         for key, typ in products.PAY_KEYS.items():
             for m in re.finditer(r'<a[^>]*data-pay="%s"[^>]*>(.*?)</a>' % key, html, re.S):
@@ -59,7 +59,7 @@ class PriceTests(unittest.TestCase):
             self.assertEqual(amt, str(t["base"]["price_usd"]))
 
     def test_any_price_next_to_a_product_name_matches_map(self):
-        for page in ("index.html", "thanks.html", "refunds.html", "terms.html", "sample-report.html"):
+        for page in ("index.html", "more.html", "faq.html", "thanks.html", "refunds.html", "terms.html", "sample-report.html"):
             text = re.sub(r"\(the four would be[^)]*\)", "", re.sub(r"<[^>]+>", " ", read(page)))
             for p in products.PRODUCTS.values():
                 for m in re.finditer(re.escape(products.site_name(p)) + r"[^$.;|<]{0,40}\$([\d,]+)", text):
@@ -75,29 +75,23 @@ class PriceTests(unittest.TestCase):
 
 
 class MonthlyTests(unittest.TestCase):
-    def cards(self):
-        html = read("index.html")
-        section = html.split('<h3 class="price-head">Monthly</h3>')[1].split('<h3 class="price-head">For agencies')[0]
-        return re.findall(r'<div class="price[^"]*"><b>(\w+)</b>.*?(<a [^>]*>.*?</a>)\s*</div>', section, re.S)
+    """Monthly plans are one plain 'coming soon' line on /more.html: no prices, no buttons, no checkout."""
 
-    def test_monthly_buttons_are_waitlist_mailto_only(self):
-        cards = self.cards()
-        self.assertEqual([c[0] for c in cards], ["Visibility", "Growth", "Dominate"])
-        for name, a in cards:
-            self.assertNotIn("data-pay", a)
-            self.assertNotIn("polar.sh", a)
-            self.assertIn("Coming soon - join waitlist", a)
-            self.assertRegex(a, r'href="mailto:[^"?]+\?subject=AVC%20waitlist%3A%20' + name + '"')
-            self.assertNotIn("Start ", a)
+    def test_one_plain_line_with_an_email_link(self):
+        html = read("more.html")
+        self.assertEqual(html.count("Monthly plans: coming soon"), 1)
+        self.assertRegex(html, r'Monthly plans: coming soon\. <a href="mailto:\{\{SUPPORT_EMAIL\}\}[^"]*">')
+        self.assertNotIn("/ month", html)
+        self.assertNotIn("join waitlist", html)
+
+    def test_no_monthly_prices_on_home_or_more(self):
+        for page in ("index.html", "more.html", "faq.html"):
+            text = read(page)
+            for amt in ("$249 <span>/ month</span>", "$449", "$699", "/ month"):
+                self.assertNotIn(amt, text, page)
 
     def test_no_monthly_checkout_key_or_link(self):
-        self.assertNotIn("payLinkMonthly", read("assets", "app.js") + read("index.html"))
-        self.assertNotIn("data-pay=\"payLinkMonthly", read("index.html"))
-
-    def test_monthly_prices_unchanged(self):
-        html = read("index.html")
-        for amt in ("$249", "$449", "$699"):
-            self.assertIn(amt + ' <span>/ month</span>', html)
+        self.assertNotIn("payLinkMonthly", read("assets", "app.js") + read("index.html") + read("more.html"))
 
     def test_thanks_full_stop(self):
         self.assertIn("your private status page</a>. Bookmark it.", read("thanks.html"))

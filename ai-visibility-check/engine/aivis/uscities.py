@@ -77,7 +77,13 @@ def _load():
 
 def is_us_place(city: str, state: str) -> bool:
     """True if `city` is a Census place in `state` (2-letter code, case-insensitive)."""
-    return norm(city) in _load().get(str(state).upper(), ())
+    places = _load().get(str(state).upper(), ())
+    n = norm(city)
+    if n in places:
+        return True
+    # The Gazetteer build strips every trailing "city" ("Salt Lake City city" -> "salt lake"), so a real
+    # "<name> City" is stored as "<name>". Accept it when the stored form is there.
+    return n.endswith(" city") and n[:-5] in places
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import test_addons as ta  # noqa: E402  (Base, event, URLS; sets sys.path and en
 import server, products   # noqa: E402
 
 CHECK_URL = "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv"
-PAGES = ["/", "/index.html", "/agency.html", "/privacy.html", "/refunds.html", "/sample-report.html",
+PAGES = ["/", "/index.html", "/more.html", "/faq.html", "/agency.html", "/privacy.html", "/refunds.html", "/sample-report.html",
          "/terms.html", "/thanks.html", "/assets/config.js", "/assets/app.js", "/assets/style.css", "/assets/legal.css"]
 NAMES = {"payLinkMaps": "Google Maps Visibility Check", "payLinkListingsCheck": "Listings Consistency Check",
          "payLinkListings": "Listings with fix pack",
@@ -36,8 +36,9 @@ class FlagTests(ta.Base):
             self.assertNotIn("payLinkMaps", pages["/assets/config.js"])
             self.assertIn(CHECK_URL, pages["/assets/config.js"], flag)
             self.assertIn("payLinkCheck", pages["/assets/config.js"])
-            html = pages["/"]
+            html = pages["/more.html"]
             self.assertIn('data-pay="payLinkCheck"', html)
+            self.assertIn('data-pay="payLinkCheck"', pages["/"])
             for pk, name in NAMES.items():
                 self.assertNotIn(f'data-pay="{pk}"', html, (flag, pk))
                 m = re.search(r'<a [^>]*href="(mailto:[^"]+)"[^>]*>' + re.escape(name) + r": Coming soon - join waitlist</a>", html)
@@ -45,9 +46,7 @@ class FlagTests(ta.Base):
                 self.assertIn("mailto:" + server.SUPPORT_EMAIL + "?subject=AVC%20waitlist%3A%20", m.group(1))
                 self.assertIn(name.replace(" ", "%20"), m.group(1))
                 self.assertIn(name, html)                        # product rows stay
-            self.assertEqual(html.count("Coming soon - join waitlist</a>"), 8)    # 5 add-ons + 3 monthly
-            for plan in ("Visibility", "Growth", "Dominate"):
-                self.assertIn("subject=AVC%20waitlist%3A%20" + plan + '">Coming soon - join waitlist', html)
+            self.assertEqual(html.count("Coming soon - join waitlist</a>"), 5)    # the 5 add-ons; monthly plans are a plain line
 
     def test_on_values_show_exact_urls_and_buttons(self):
         for flag in (None, "", "on", "ON", "true", "1", "OFF", "off ", " off", "Off"):
@@ -59,10 +58,10 @@ class FlagTests(ta.Base):
         for key, url in ta.URLS.items():
             self.assertIn(f'"{key}": "{url}"', cfg, flag)
         self.assertIn(CHECK_URL, cfg)
-        html = pages["/"]
+        html = pages["/more.html"]
         for pk, name in NAMES.items():
             self.assertRegex(html, r'<a class="btn ghost" data-pay="' + pk + r'" href="#pricing">Buy the ' + re.escape(name) + " — \\$")
-        self.assertEqual(html.count("Coming soon - join waitlist</a>"), 3)       # monthly only
+        self.assertEqual(html.count("Coming soon - join waitlist</a>"), 0)       # monthly plans are a plain line
         self.assertIn('data-pay="payLinkCheck"', html)
 
     def test_flag_read_per_request(self):

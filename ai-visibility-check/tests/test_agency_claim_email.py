@@ -126,10 +126,9 @@ class SmallCopy(ab.AgencyBase):
             st, body, _ = self.call("GET", "/agency.html")
             self.assertNotIn("n automated", body.decode().lower())
         home = pathlib.Path(SITE, "index.html").read_text(encoding="utf-8")
-        i = home.index("for your agency's own client work")
-        line = home[i - 60:i + 300]
-        self.assertNotIn("monthly plans", line)
-        self.assertNotIn("$39", line)
+        self.assertIn('href="agency.html">For agencies</a>', home)     # the home page only links to the agency page
+        self.assertNotIn("$39", home)
+        self.assertNotIn("for your agency's own client work", home)
 
 
 if __name__ == "__main__":

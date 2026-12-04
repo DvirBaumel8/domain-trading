@@ -277,15 +277,15 @@ class OrderAndPolarTests(Base):
                      "ft. worth, tx", "Fort  Worth, TX"):
             self.assertEqual(self.post("/api/intake", {**ORDER, "city": city})[0], 200, city)
 
-    def test_html_pattern_matches_whitelist(self):
+    def test_city_field_has_no_html_pattern(self):
+        """The server's parse_city() is the one parser; a browser pattern would reject 'Austin TX' or 'austin, texas'."""
         import re as _re
-        from aivis.order import US_STATES
         for page in ("index.html", "thanks.html"):
             t = open(os.path.join(server.HERE, page), encoding="utf-8").read()
-            pat = _re.search(r'name="city"[^>]*pattern="([^"]+)"', t).group(1)
-            self.assertEqual(set(_re.search(r"\(([A-Z|]+)\)", pat).group(1).split("|")), set(US_STATES), page)
-            self.assertIn("maxlength", t)
-            self.assertIn("US businesses only", t)   # visible on the form; 'Tel Aviv, IL' reads as Illinois, US
+            tag = _re.search(r'<input[^>]*name="city"[^>]*>', t).group(0)
+            self.assertNotIn("pattern=", tag, page)
+            self.assertIn("maxlength", tag)
+            self.assertIn("US", t)   # visible on the form; 'Tel Aviv, IL' reads as Illinois, US
 
     def test_website_normalised_at_intake(self):
         oid = self.order_with(website="drainmasterohio.com")
