@@ -11,6 +11,7 @@ import datetime, hashlib, hmac, html as _html, os, queue, re, secrets, sys, thre
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
+sys.path.insert(0, HERE)
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{22,100}")
 import products                   # noqa: E402
@@ -101,6 +102,8 @@ def _pdf_of(store, oid, o):
 # The buyer email. OFF unless AIVIS_BUYER_EMAIL is exactly "1" (any other value, or unset, is off). No mail transport
 # ships in this code: MAILER is a no-op until a person installs one, so turning the flag on alone sends nothing real.
 MAILER = lambda **kw: False        # MAILER(to=, subject=, text=, attachments=[(name, bytes, type)]) -> bool sent
+MAIL_STATUS = lambda: {}           # testmode.install: the status of the last MAILER call ({"delivery_status": ...}) or {}
+LOCAL_ORIGIN = ""                  # test mode only: the link base when AIVIS_PUBLIC_BASE_URL is unset
 
 
 def buyer_email_on():
@@ -124,18 +127,19 @@ def send_buyer_email(store, oid, alert=None):
     PDF attached. Never twice for one order. Returns True if the mailer reported a send. A send that cannot happen
     (default mailer, False, an exception, no address) is never silent: one operator alert per order, buyer_emailed
     stays unset, the report stays on its private page."""
-    if not buyer_email_on():
-        return False
     o, _ = store.get(f"orders/{oid}.json")
+    if not buyer_email_on() and not _test_order(o):      # a test order while test mode is on sends without the flag
+        return False
     if not o or o.get("buyer_emailed") or o.get("bundle_id") or o.get("status") == "refunded":
         return False
     to = str(o.get("email") or "").strip()
     if not to:
         _email_not_sent(store, oid, alert)
         return False
-    base = (os.environ.get("AIVIS_PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    base = (os.environ.get("AIVIS_PUBLIC_BASE_URL") or LOCAL_ORIGIN or "").strip().rstrip("/")
     link = f"{base}/r/{o.get('token', '')}"
     ok = False
+    MAIL_STATUS()                                  # forget any earlier call's status
     try:
         pdf = _pdf_of(store, oid, o)
         ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
@@ -143,11 +147,18 @@ def send_buyer_email(store, oid, alert=None):
                          attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
     except Exception as e:
         log(f"buyer email for {oid} failed: {type(e).__name__}")
-    if ok:
+    st = MAIL_STATUS()
+    if ok or st:
         fresh, _ = store.get(f"orders/{oid}.json")
-        fresh["buyer_emailed"] = True
+        if ok:
+            fresh["buyer_emailed"] = True
+        if st:      # status word, a sha256 of the recipient and the outbox file name; never the address or credentials
+            fresh["delivery_status"] = st.get("delivery_status", "")
+            fresh["delivery_recipient_sha256"] = st.get("recipient_sha256", "")
+            if st.get("outbox_file"):
+                fresh["delivery_outbox"] = st["outbox_file"]
         store.put(f"orders/{oid}.json", fresh, overwrite=True)
-    else:
+    if not ok and (st or {}).get("delivery_status") != "refused":    # "refused": the test transport already alerted once
         _email_not_sent(store, oid, alert)
     return ok
 
@@ -178,7 +189,7 @@ def open_refund_task(store, oid, reason):
     """Open the one refund task of an order that failed for good or is held for review. Idempotent: a second call
     changes nothing. Returns the due date (ISO), or "" when the order is unknown. Sends nothing itself."""
     o, _ = store.get(f"orders/{oid}.json")
-    if o is None:
+    if o is None or _test_order(o):         # a test order has no payment: never a refund task
         return ""
     cur, _ = store.get(f"refund_tasks/{oid}.json")
     if cur:
@@ -204,6 +215,11 @@ def set_refund_task_state(store, oid, state):
     if o is not None:
         o["refund_task_open"] = False
         store.put(f"orders/{oid}.json", o, overwrite=True)
+
+
+def _test_order(o):
+    import testmode
+    return testmode.is_test(o)
 
 
 def set_status(store, oid, status, alert, note="", **extra):
@@ -291,6 +307,10 @@ def on_paid(store, oid, alert, lead=""):
             alert(lead)
         return
     send = (lambda m: alert(lead + "; " + m)) if lead else alert
+    if _test_order(o):      # test mode: no paid provider is ever built for it, so the paid gate does not apply
+        set_status(store, oid, "queued", send, status_note="")
+        enqueue(store, oid, alert)
+        return
     if os.environ.get("AIVIS_AUTORUN") != "1":
         set_status(store, oid, "queued", send, "AIVIS_AUTORUN is off; build the report by hand")
         return
@@ -369,6 +389,12 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     o, _ = store.get(f"orders/{oid}.json")
     if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
         return
+    if o.get("test_plan") and not _test_order(o):     # a test plan runs only for a test order in test mode
+        set_status(store, oid, "failed", alert, "test order outside test mode")
+        return
+    if _test_order(o):
+        import testmode
+        roster_fn, providers_fn = testmode.roster_for(o), (lambda: testmode.providers_for(o))
     spent = float(o.get("spent_usd") or 0)
     done = int(o.get("attempts") or 0)
     if may_run(o) and not (done >= MAX_ATTEMPTS):
