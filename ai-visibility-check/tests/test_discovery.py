@@ -78,7 +78,7 @@ class SitemapRobotsLlms(Base):
         self.assertTrue(all(l.startswith("https://example.org/") for l in locs))
         for p in discovery.PUBLIC_PAGES + tuple(discovery.trade_paths()):
             self.assertIn(p, paths)
-        self.assertEqual(len(locs), 7 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
+        self.assertEqual(len(locs), 9 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
         for p in cities.public_paths():
             self.assertIn(p, paths)
         for bad in PRIVATE:
@@ -170,8 +170,8 @@ class HomeStructuredData(Base):
         self.assertIn(org["contactPoint"]["email"], self.body.split("</script>", 1)[1])   # already public in the footer
 
     def test_product_prices_match_polar(self):
-        # ADDONS_CHECKOUT is on by default: every product carries its products.py price (flag off: tests/test_combined.py)
-        want = {products.site_name(p): str(p["price_usd"]) for p in products.PRODUCTS.values()}
+        # the home page sells ONE product: the $149 check, with its products.py price (the others: /more.html below)
+        want = {products.site_name(products.TYPES["base"]): str(products.TYPES["base"]["price_usd"])}
         got = {p["name"]: p["offers"] for p in self.by_type("Product") if "offers" in p}
         self.assertEqual({k: v["price"] for k, v in got.items()}, want)
         self.assertEqual(want["AI Visibility Check"], "149")
@@ -198,16 +198,23 @@ class HomeStructuredData(Base):
         self.assertFalse({t for t in types if "Rating" in t or "Review" in t})
         for plan in discovery.COMING_SOON_PLANS:
             self.assertFalse([p for p in self.by_type("Product") if p["name"] in (plan, plan + " plan")])
-        self.assertEqual(raw.count("InStock"), len(products.PRODUCTS))   # one offer per product, none for monthly plans
+        self.assertEqual(len(self.by_type("Product")), 1)
+        self.assertEqual(raw.count("InStock"), 1)   # one offer, none for monthly plans
 
     def test_faq_matches_visible(self):
         faq = self.by_type("FAQPage")[0]["mainEntity"]
-        self.assertTrue(5 <= len(faq) <= 12)      # the merged "Honest answers" block (was 7 + 7 before the merge)
+        self.assertEqual(len(faq), 6)      # the six questions of the home page
         self.assertEqual(self.body.count("<details>"), len(faq))      # exactly one FAQ block on the page
         sec = re.search(r'<section id="faq">(.*?)</section>', self.body, re.S).group(1)
         visible = [(htmllib.unescape(q), htmllib.unescape(re.sub(r"<[^>]+>", "", a)))
                    for q, a in re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", sec, re.S)]
         self.assertEqual(visible, [(x["name"], x["acceptedAnswer"]["text"]) for x in faq])
+
+    def test_more_page_has_every_product_with_its_price(self):
+        _, body, _ = self.get("/more.html", {"Host": "example.org"})
+        graph = [x for b in self.ld(body) for x in b["@graph"]]
+        got = {p["name"]: p["offers"]["price"] for p in graph if p["@type"] == "Product" and "offers" in p}
+        self.assertEqual(got, {products.site_name(p): str(p["price_usd"]) for p in products.PRODUCTS.values()})
 
     def test_trades_linked_from_home(self):
         for p in discovery.trade_paths():

@@ -79,6 +79,10 @@ class Base(ServerCase):
         return r.status, data.decode("utf-8", "replace")
 
     def graph(self):
+        """JSON-LD graph of /more.html: the full product table (the home page carries only the $149 check)."""
+        return self.ld(self.get("/more.html")[1])[0]["@graph"]
+
+    def home_graph(self):
         return self.ld(self.get("/")[1])[0]["@graph"]
 
     def ld(self, text):
@@ -88,7 +92,7 @@ class Base(ServerCase):
 # ---- (a) product map, names, one FAQ, Maps wording ------------------------------------------------
 class ProductMapTests(Base):
     def visible_table(self):
-        rows = re.findall(r"<tr><td><b>(.*?)</b></td><td>(.*?)</td><td class=\"amt\">\$(\d+)", read("index.html"))
+        rows = re.findall(r"<tr><td><b>(.*?)</b></td><td>(.*?)</td><td class=\"amt\">\$(\d+)", read("more.html"))
         return {n: (d, int(p)) for n, d, p in rows}
 
     def test_no_second_price_table(self):
@@ -129,20 +133,37 @@ class ProductMapTests(Base):
 
     def test_one_faq_block_matching_json_ld(self):
         body = self.get("/")[1]
-        self.assertEqual(body.count("<details>"), len(discovery.FAQ))
         self.assertEqual(len(re.findall(r'<section id="faq">', body)), 1)
         self.assertEqual(body.count("Honest answers"), 1)
         self.assertNotIn("Common questions", body)
-        faq = [x for x in self.graph() if x["@type"] == "FAQPage"][0]["mainEntity"]
+        section = body.split('<section id="faq">')[1].split("</section>")[0]
+        self.assertEqual(section.count("<details>"), len(discovery.HOME_FAQ))
+        self.assertEqual(len(discovery.HOME_FAQ), 6)
+        faq = [x for x in self.home_graph() if x["@type"] == "FAQPage"][0]["mainEntity"]
+        visible = [(htmllib.unescape(q), htmllib.unescape(re.sub(r"<[^>]+>", "", a)))
+                   for q, a in re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", section, re.S)]
+        self.assertEqual(visible, [(x["name"], x["acceptedAnswer"]["text"]) for x in faq])
+
+    def test_faq_page_shows_the_full_list_with_its_own_json_ld(self):
+        body = self.get("/faq.html")[1]
+        self.assertEqual(body.count("<details>"), len(discovery.FAQ))
+        faq = [x for b in self.ld(body) for x in b["@graph"] if x["@type"] == "FAQPage"][0]["mainEntity"]
         visible = [(htmllib.unescape(q), htmllib.unescape(re.sub(r"<[^>]+>", "", a)))
                    for q, a in re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", body, re.S)]
         self.assertEqual(visible, [(x["name"], x["acceptedAnswer"]["text"]) for x in faq])
+        self.assertTrue(set(discovery.HOME_FAQ) <= set(discovery.FAQ))
+
+    def test_home_json_ld_has_organization_one_product_and_faq(self):
+        g = self.home_graph()
+        self.assertEqual(sorted(x["@type"] for x in g), ["FAQPage", "Organization", "Product"])
+        prod = [x for x in g if x["@type"] == "Product"][0]
+        self.assertEqual(prod["name"], products.site_name(products.TYPES["base"]))
+        self.assertEqual(prod["offers"]["price"], "149")
 
     def test_faq_claims_are_ones_the_pages_already_make(self):
         text = " ".join(a for _, a in discovery.FAQ)
-        home, refunds = read("index.html"), read("refunds.html")
-        for claim, page in (("2 business days", home), ("5 business days", refunds), ("US businesses only", None),
-                            ("coming soon", home)):
+        home, refunds = self.get("/")[1], read("refunds.html")
+        for claim, page in (("2 business days", home), ("5 business days", refunds), ("US businesses only", None)):
             self.assertIn(claim, text)
             if page:
                 self.assertIn(claim, page)

@@ -63,7 +63,7 @@ ROSTER_OPENER = None        # tests inject a fake
 JOB_KEEP_SECONDS = 3600     # finished JOBS entries are dropped after this
 JOB_META = {}               # job id -> {"ip", "started", "finished"}; never sent to the browser
 CHECK_LOG = {}              # client address -> start times of recent checks
-PUBLIC_FILES = {"index.html", "agency.html", "reserve.html", "agency-terms.html", "agency-thanks.html", "privacy.html", "refunds.html", "sample-report.html",
+PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.html", "agency-terms.html", "agency-thanks.html", "privacy.html", "refunds.html", "sample-report.html",
                 "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico"}
 AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
@@ -74,7 +74,19 @@ def render_page(raw, origin=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
-    return raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    return preview_page(raw) if discovery.preview_on() else raw
+
+
+PREVIEW_STRIP = ('<div class="preview-strip" role="note">PREVIEW \u2014 not the live site. '
+                 'Checkout buttons are real: do not pay.</div>').encode()
+PREVIEW_META = b'<meta name="robots" content="noindex, nofollow">'
+
+
+def preview_page(raw):
+    """AIVIS_PREVIEW=1 only: a thin strip at the top of the body and noindex, nofollow in the head."""
+    raw = re.sub(rb"(<body[^>]*>)", lambda m: m.group(1) + PREVIEW_STRIP, raw, count=1)
+    return raw.replace(b"</head>", PREVIEW_META + b"</head>", 1)
 
 
 ADDON_BUTTON = re.compile(r'<a class="btn ghost" data-pay="(payLinkMaps|payLinkListingsCheck|payLinkListings|payLinkContent|payLinkBundle)" href="#pricing">[^<]*</a>')
@@ -1000,6 +1012,56 @@ def save_line(path, obj):
         f.write(json.dumps(obj) + "\n")
 
 
+STATE_NAMES = {n.lower(): c for n, c in (
+    ("Alabama", "AL"), ("Alaska", "AK"), ("Arizona", "AZ"), ("Arkansas", "AR"), ("California", "CA"), ("Colorado", "CO"),
+    ("Connecticut", "CT"), ("Delaware", "DE"), ("Florida", "FL"), ("Georgia", "GA"), ("Hawaii", "HI"), ("Idaho", "ID"),
+    ("Illinois", "IL"), ("Indiana", "IN"), ("Iowa", "IA"), ("Kansas", "KS"), ("Kentucky", "KY"), ("Louisiana", "LA"),
+    ("Maine", "ME"), ("Maryland", "MD"), ("Massachusetts", "MA"), ("Michigan", "MI"), ("Minnesota", "MN"),
+    ("Mississippi", "MS"), ("Missouri", "MO"), ("Montana", "MT"), ("Nebraska", "NE"), ("Nevada", "NV"),
+    ("New Hampshire", "NH"), ("New Jersey", "NJ"), ("New Mexico", "NM"), ("New York", "NY"), ("North Carolina", "NC"),
+    ("North Dakota", "ND"), ("Ohio", "OH"), ("Oklahoma", "OK"), ("Oregon", "OR"), ("Pennsylvania", "PA"),
+    ("Rhode Island", "RI"), ("South Carolina", "SC"), ("South Dakota", "SD"), ("Tennessee", "TN"), ("Texas", "TX"),
+    ("Utah", "UT"), ("Vermont", "VT"), ("Virginia", "VA"), ("Washington", "WA"), ("West Virginia", "WV"),
+    ("Wisconsin", "WI"), ("Wyoming", "WY"), ("District of Columbia", "DC"))}
+CITY_FORMAT_MSG = "Please enter a city and state, like Austin, TX. This check covers US businesses only."
+
+
+def _state_code(text):
+    """'TX', 'tx', 'Texas', 'district of columbia' -> the 2-letter code; None if it is not a US state or DC."""
+    t = " ".join(text.replace(".", " ").split()).lower()
+    if t.upper() in US_STATES:
+        return t.upper()
+    return STATE_NAMES.get(t)
+
+
+def parse_city(raw):
+    """'Austin, TX' | 'austin tx' | 'Austin Texas' | 'Salt Lake City Utah' | 'Washington DC' -> 'City, ST'.
+    Raises ValueError with a plain message when it is not a US city and state. The one parser for the free check and intake."""
+    s = " ".join(str(raw or "").split())
+    if "," in s:
+        city, _, st = s.rpartition(",")
+        city = city.strip(" ,")
+        code = _state_code(st)
+        if not city or not st.strip():
+            raise ValueError(CITY_FORMAT_MSG)
+        if code is None:
+            raise ValueError(US_ONLY_MSG)           # 'Toronto, ON', 'London, UK'
+    else:
+        words = s.split(" ")
+        code, city = None, ""
+        for n in (3, 2, 1):                          # longest state name first: 'District of Columbia', 'New York'
+            if len(words) > n and _state_code(" ".join(words[-n:])):
+                code, city = _state_code(" ".join(words[-n:])), " ".join(words[:-n])
+                break
+        if code is None:
+            raise ValueError(CITY_FORMAT_MSG)
+    if not 2 <= len(city) <= 40 or not re.fullmatch(r"[^<>{}\[\]\\|@$%^*=+~`;:\"?!#_0-9]+", city):
+        raise ValueError(CITY_FORMAT_MSG)
+    if not is_us_place(city, code):
+        raise ValueError(US_ONLY_MSG)
+    return city.title() + ", " + code
+
+
 def clean(d):
     if not isinstance(d, dict):
         raise ValueError(BAD_FORM_MSG)
@@ -1008,13 +1070,10 @@ def clean(d):
     niche = str(d.get("niche", "")).strip()
     email = str(d.get("email", "")).strip()[:160]
     if not biz or niche not in NICHES:
-        raise ValueError("Please enter a business name, a US city like 'Austin, TX', and a business type.")
-    m = re.fullmatch(r"([^,]{2,40}),\s*([A-Za-z]{2})", city)
-    if not m or m.group(2).upper() not in US_STATES or not is_us_place(m.group(1), m.group(2)):
-        raise ValueError(US_ONLY_MSG)
+        raise ValueError("Please enter a business name, a city and state like Austin, TX, and a business type.")
+    city = parse_city(city)
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("That email doesn't look right.")
-    city = m.group(1).strip().title() + ", " + m.group(2).upper()
     return {"business": biz, "city": city, "niche": niche, "email": email, "consent": bool(d.get("consent")),
             "website": normalize_website(d.get("website", ""))}
 

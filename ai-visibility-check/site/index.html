@@ -5,114 +5,80 @@
 <link rel="stylesheet" href="assets/style.css">
 {{HOME_JSONLD}}</head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#"><i></i>AI Visibility Check</a>
-<div class="links"><a href="#how">How it works</a><a href="#sample">Sample report</a><a href="#pricing">Pricing</a><a href="agency.html">For agencies</a><a href="#faq">FAQ</a><a class="btn" href="#check">Free check</a></div></div></nav>
-
-<header class="hero"><div class="wrap">
+{{NAV}}
+<main>
+<section class="hero"><div class="wrap herogrid">
  <div>
-  <span class="eyebrow">For dentists, law firms and local service businesses in the US</span>
-  <h1>When customers ask AI for a recommendation, <em>are you on the list?</em></h1>
-  <p class="lead">More people now ask ChatGPT, Gemini or Claude “who's the best dentist near me?”. They answer with 3–5 names. We check, question by question, whether yours is one of them — and who gets named instead.</p>
-  <p><a class="btn" href="#check">Run a free quick check</a> &nbsp; <a class="btn ghost" href="sample-report.pdf" target="_blank">See a sample report</a></p>
-  <p class="small">No guarantees, no fake reviews, no spam. Just measured answers and a clear fix list.</p>
+  <p class="eyebrow">For US local service businesses</p>
+  <h1>When customers ask AI who to hire, <em>is it you?</em></h1>
+  <p class="lead">We ask AI assistants the questions your customers ask, show who gets named, and give you a fix list.</p>
+  {{PRICE_CARD}}
  </div>
- <div class="chat" aria-label="Illustration of a customer asking an AI assistant">
+ <div class="chat" aria-hidden="true">
   <div class="bubble me">I just moved to Austin. Which dentist should I go to?</div>
   <div class="bubble ai">Here are some well-reviewed options:<ol><li>Practice A</li><li>Practice B</li><li>Practice C</li></ol></div>
   <div class="miss">✕ Your practice: not mentioned</div>
   <p class="small" style="margin:8px 0 0">Illustration. Names hidden.</p>
  </div>
-</div></header>
-
-<section id="how"><div class="wrap">
- <h2>How it works</h2><p class="sub">AI answers change from one ask to the next, so a single screenshot proves nothing. We measure.</p>
- <div class="steps">
-  <div class="card"><div class="num">1</div><h3>We ask what your customers ask</h3><p>Dozens of real questions for your trade and city — “emergency dentist near downtown”, “best implant dentist in Austin” — asked to each AI assistant, several times.</p></div>
-  <div class="card"><div class="num">2</div><h3>We check the names</h3><p>Where an official register exists (dentists, orthodontists, chiropractors), every business the AI names is checked against it, so you see real competitors — and names that don't match any registered business. For other trades the names are listed as the AI gave them and are not register-checked.</p></div>
-  <div class="card"><div class="num">3</div><h3>You get the why and the fixes</h3><p>A one-page report: how often you're named, who's named instead, the likely reasons, and a prioritized fix list rated by how strong the evidence is.</p></div>
- </div>
 </div></section>
 
 <section id="check"><div class="wrap"><div class="check">
- <h2>Free quick check</h2><p class="sub">Tell us your business and city. If we already have data for your trade and city you'll see a result right away; otherwise we run a short free test.</p>
+ <h2>Free quick check</h2>
  <form id="checkform">
-  <div class="row"><div><label for="business">Business name</label><input id="business" name="business" required maxlength="120" placeholder="Example Family Dental"></div>
-  <div><label for="city">City, State (US businesses only)</label><input id="city" name="city" required pattern="[^,]+,\s*(AK|AL|AR|AZ|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)" maxlength="60" title="US businesses only. Use City, XX with a US state code in capitals (or DC), e.g. Austin, TX." placeholder="Austin, TX"></div></div>
-  <div class="row"><div><label for="niche">Type of business</label><select id="niche" name="niche">
+  <label for="business">Business name</label><input id="business" name="business" required maxlength="120" autocomplete="organization" placeholder="Example Family Dental">
+  <label for="city">City and state (US only)</label><input id="city" name="city" required maxlength="60" autocomplete="off" placeholder="Austin, TX">
+  <label for="niche">Type of business</label><select id="niche" name="niche">
    <option value="dentist">Dentist</option><option value="orthodontist">Orthodontist</option><option value="cosmetic_dentist">Cosmetic dentist</option>
    <option value="personal_injury_lawyer">Personal injury lawyer</option><option value="criminal_defense_lawyer">Criminal defense lawyer</option><option value="family_law_attorney">Family law attorney</option>
    <option value="med_spa">Med spa</option><option value="chiropractor">Chiropractor</option><option value="veterinarian">Veterinarian</option>
-   <option value="hvac">HVAC</option><option value="roofing">Roofing</option><option value="plumber">Plumber</option><option value="electrician">Electrician</option><option value="garage_door">Garage door</option><option value="real_estate_agent">Real estate agent</option></select></div>
-  <div><label for="email">Email (optional)</label><input id="email" name="email" type="email" maxlength="160" placeholder="you@yourpractice.com"></div></div>
-  <p class="small">Your free result appears on this page and at its own link. We use your email only for this request. No newsletters unless you ask.</p>
-  <p><button class="btn" type="submit">Check my business</button></p>
-  <p class="small">The free quick check is AI output: one AI model with web search is asked once for the businesses it would name, so it can differ from what you see in your own searches. The paid report uses the assistants listed below.</p>
+   <option value="hvac">HVAC</option><option value="roofing">Roofing</option><option value="plumber">Plumber</option><option value="electrician">Electrician</option><option value="garage_door">Garage door</option><option value="real_estate_agent">Real estate agent</option></select>
+  <details class="opt"><summary>Add your email (optional)</summary><div><label for="email">Email</label><input id="email" name="email" type="email" maxlength="160" autocomplete="email" placeholder="you@yourpractice.com"></div></details>
+  <button class="btn" type="submit">Check my business</button>
+  <p class="small">One AI model with web search is asked once, so this is a preview, not the paid report.</p>
+  <details class="opt"><summary>How the free check works</summary><div><p class="small">The free quick check is AI output. One AI model with web search is asked once for the businesses it would name, so it can differ from what you see in your own searches. The paid report uses ChatGPT, Gemini and Claude. Your free result appears on this page and at its own link. We use your email only for this request. No newsletters unless you ask. US businesses only.</p></div></details>
  </form>
  <div id="result" class="result"></div>
 </div></div></section>
 
 <section id="sample"><div class="wrap sample">
- <div><h2>What the report looks like</h2><p class="sub">This sample comes from a free test on Austin dentists: 20 customer questions, names checked against 479 practices in the US NPI registry. Names are hidden.</p>
- <ul><li>Your score and how often each assistant named you</li><li>Who gets recommended instead, and how often</li><li>Names that match no registered business (where a register exists)</li><li>Likely reasons, with the strength of evidence behind each fix</li></ul>
- <p><a class="btn ghost" href="sample-report.pdf" target="_blank">Open sample (PDF)</a></p></div>
- <a href="sample-report.html" target="_blank"><img src="assets/sample-report.png" alt="Sample AI visibility report"></a>
+ <a href="sample-report.html" target="_blank"><img src="assets/sample-report.png" width="900" height="1900" loading="lazy" alt="Sample AI visibility report with business names hidden"></a>
+ <div><p>Real run: Austin dentists, 20 questions, names checked against 479 practices in the US NPI registry. Names hidden.</p>
+ <p><a href="sample-report.html" target="_blank">See the sample report</a></p></div>
 </div></section>
 
-<section id="pricing"><div class="wrap">
- <h2>Simple pricing</h2>
- <p class="sub">One-time work, or a monthly plan you can cancel anytime. Prices in US dollars. Payment is collected before we run any paid AI checks.</p>
+<section id="how"><div class="wrap">
+ <h2>What you get</h2>
+ <ol class="gets">
+  <li>We ask the questions your customers ask.</li>
+  <li>We check who gets named, against official registers where one exists.</li>
+  <li>You get the why and a ranked fix list.</li>
+ </ol>
+</div></section>
 
- <h3 class="price-head">One-time</h3>
- <table class="sheet">
-  <tr><th>Product</th><th>What's in it</th><th>Price</th></tr>
-  <tr><td><b>AI Visibility Check</b></td><td>Whether ChatGPT, Gemini or Claude name you; who they name instead; a prioritized fix list. Names checked against official registers where one exists (dentists, orthodontists, chiropractors); for other trades names are not register-checked. Delivered in 2 business days.</td><td class="amt">$149</td></tr>
-  <tr><td><b>Google Maps Visibility Check</b></td><td>Name, address, phone, categories, services and description checked; 4 posts; a map-visibility baseline once we have access. Done by hand, delivered within 3 business days of payment and your details.</td><td class="amt">$149</td></tr>
-  <tr><td><b>Listings Consistency Check</b></td><td>The audit only: 17 directories AI assistants read, listed, wrong or missing, plus an ordered checklist, delivered as a report. Done by hand, delivered within 3 business days of payment and your details.</td><td class="amt">$99</td></tr>
-  <tr><td><b>Listings with fix pack</b></td><td>The audit plus a ready-to-paste corrected-listing pack: fixed name, address, phone, hours and description texts for each directory, and a step list you follow to apply them. Done by hand, delivered within 3 business days of payment and your details.</td><td class="amt">$249</td></tr>
-  <tr><td><b>AI Content Pack</b></td><td>Full-site crawl, a priority table, rewrites for 5 pages, and ready-to-paste structured data. Done by hand, delivered within 3 business days of payment and your details.</td><td class="amt">$249</td></tr>
-  <tr><td><b>AI Visibility Bundle</b></td><td>AI Visibility Check + Google Maps Visibility Check + Listings with fix pack + AI Content Pack (the four would be $796 separately). The check follows its own timing above; the three hand-done parts are delivered within 3 business days of payment and your details.</td><td class="amt">$397 <span class="save">save $399</span></td></tr>
- </table>
-
- <p style="margin-top:14px"><a class="btn" data-pay="payLinkCheck" href="#pricing">Buy the AI Visibility Check — $149</a></p>
- <p class="small" style="margin-top:10px"><a class="btn ghost" data-pay="payLinkMaps" href="#pricing">Buy the Google Maps Visibility Check — $149</a>
-  <a class="btn ghost" data-pay="payLinkListingsCheck" href="#pricing">Buy the Listings Consistency Check — $99</a>
-  <a class="btn ghost" data-pay="payLinkListings" href="#pricing">Buy the Listings with fix pack — $249</a>
-  <a class="btn ghost" data-pay="payLinkContent" href="#pricing">Buy the AI Content Pack — $249</a>
-  <a class="btn ghost" data-pay="payLinkBundle" href="#pricing">Buy the AI Visibility Bundle — $397</a></p>
-
- <h3 class="price-head">Monthly</h3>
- <p class="small">The first month of Growth or Dominate includes the AI Visibility Bundle at no extra cost.</p>
- <div class="prices">
-  <div class="price"><b>Visibility</b><div class="amt">$249 <span>/ month</span></div>
-   <ul><li>Monthly AI re-check on the same questions, across three assistants (ChatGPT, Gemini and Claude)</li><li>Small fixes and listings sync</li><li>Cancel anytime</li></ul>
-   <a class="btn ghost" href="mailto:dvir.domains@gmail.com?subject=AVC%20waitlist%3A%20Visibility">Coming soon - join waitlist</a></div>
-  <div class="price hot"><b>Growth</b><div class="amt">$449 <span>/ month</span></div>
-   <ul><li>Everything in Visibility</li><li>Maps: weekly map check, 1 post a week, profile upkeep</li><li>Honest Reviews: requests to every customer (not only happy ones), reply drafts, alerts</li><li>Cancel anytime</li></ul>
-   <a class="btn ghost" href="mailto:dvir.domains@gmail.com?subject=AVC%20waitlist%3A%20Growth">Coming soon - join waitlist</a></div>
-  <div class="price"><b>Dominate</b><div class="amt">$699 <span>/ month</span></div>
-   <ul><li>Everything in Growth</li><li>Content refresh: 4–8 pages or Q&amp;A pages a month, published only after your OK</li><li>Cancel anytime</li></ul>
-   <a class="btn ghost" href="mailto:dvir.domains@gmail.com?subject=AVC%20waitlist%3A%20Dominate">Coming soon - join waitlist</a></div>
- </div>
- <p class="small" style="margin-top:14px">Single monthly add-ons, if you already have a plan: Maps $199 · Reviews $129 · Content Refresh $299 · Listings sync $49.</p>
-
- <h3 class="price-head">For agencies</h3>
- <p>Automated reports for your agency's own client work, delivered as a PDF you can put under your own logo. <a href="agency.html">See agency pricing</a>.</p>
-
- <ul class="rules">
-  <li>No ranking guarantees. AI answers change every time, so we report how often you're named, with a range.</li>
-  <li>No fake, bought, filtered or incentivized reviews, and no review gating. Fake reviews are illegal under the FTC rule.</li>
-  <li>Every change to your site, profiles or listings goes live only after your OK.</li>
-  <li>The service is for US businesses. We do not send marketing email to Israeli businesses without prior opt-in.</li>
+<section><div class="wrap">
+ <ul class="trust">
+  <li><a href="sample-report.html" target="_blank">Real sample report: Austin dentists, 20 questions, 479 registered practices checked</a></li>
+  <li>Names checked against official registers where one exists (dentists, orthodontists, chiropractors)</li>
+  <li><a href="refunds.html">Pay via Polar. Refund if we don't deliver within 5 business days</a></li>
+  <li>Operated by Dvir Baumel, Tel Aviv · <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a></li>
  </ul>
- <p class="small" style="margin-top:14px">See the <a href="refunds.html">refund policy</a>. The $149 AI Visibility Check can be paid at checkout. Monthly plans are coming soon: use “Coming soon - join waitlist” under a plan and we will tell you when it opens.</p>
+</div></section>
+
+<section><div class="wrap">
+ <p>45% of US adults used AI for local business recommendations in the past year (<a href="https://www.brightlocal.com/research/lcrs-ai-trust/" rel="noopener">BrightLocal survey of 1,002 US adults, 10 March 2026</a>).</p>
+</div></section>
+
+<section id="buy"><div class="wrap">
+ {{PRICE_CARD}}
 </div></section>
 
 {{FAQ_SECTION}}
-{{TRADES_SECTION}}
-
+</main>
 <footer><div class="wrap">
- <p>© 2026 Dvir Baumel · <a href="mailto:dvir.domains@gmail.com">dvir.domains@gmail.com</a> · <span class="addr">{{BUSINESS_ADDRESS}}</span></p>
+ <p>© 2026 Dvir Baumel · <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a> · <span class="addr">{{BUSINESS_ADDRESS}}</span></p>
  <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a> · Not affiliated with OpenAI, Google or Anthropic.</p>
+ <p><a href="more.html">Other services</a> · <a href="faq.html">All questions</a> · <a href="agency.html">For agencies</a></p>
+ <p>By trade: {{TRADE_LINKS}}</p>
 </div></footer>
 <script src="assets/ref.js"></script><script src="assets/config.js"></script><script src="assets/app.js"></script>
 </body></html>

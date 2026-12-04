@@ -88,12 +88,9 @@ FAQ = (
      "See the privacy policy."),
     ("What do I get, and when?",
      "A one-page report: how often you're named, who's named instead, the likely reasons, and a prioritized fix list. "
-     "The AI Visibility Check is delivered in 2 business days."),
+     "The AI Visibility Check is delivered within 2 business days after payment and completed intake."),
     ("What does it cost?",
      f"The AI Visibility Check is ${CHECK_PRICE}, one time, in US dollars, paid at checkout."),
-    ("Are the monthly plans available?",
-     "Not yet. The Visibility, Growth and Dominate monthly plans are coming soon: use \u201cComing soon - join "
-     "waitlist\u201d under a plan and we will tell you when it opens."),
     ("Which businesses is it for?",
      "US businesses only. Enter a US city and state, such as Austin, TX."),
     ("What is the refund policy?",
@@ -101,9 +98,13 @@ FAQ = (
      "you get a full refund. We do not refund a delivered report solely because an AI assistant still does not name "
      "your business. See the refund policy."),
 )
+# The six questions the home page shows (visible block and FAQPage both come from this one constant).
+HOME_FAQ_QUESTIONS = ("Can you guarantee", "Is this what I'd see", "Which AI assistants", "What do I get, and when?",
+                      "What do you do with my data?", "What is the refund policy?")
+HOME_FAQ = tuple(next(x for x in FAQ if x[0].startswith(s)) for s in HOME_FAQ_QUESTIONS)
 _FAQ_LINKS = (("privacy policy", "/privacy.html"), ("refund policy", "/refunds.html"))
 
-PUBLIC_PAGES = ("/", "/agency.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
+PUBLIC_PAGES = ("/", "/more.html", "/faq.html", "/agency.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
 
 # ---- origin helper -------------------------------------------------------------------------------
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -191,29 +192,49 @@ def _ld_script(obj):
     return f'<script type="application/ld+json">{s}</script>'
 
 
-def faq_ld():
+def faq_ld(items=None):
     return {"@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": q,
-                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in (FAQ if items is None else items)]}
+
+
+def _org_ld():
+    cfg = site_config()
+    org = {"@type": "Organization", "name": cfg["brand"]}
+    if cfg["contactEmail"]:
+        org["contactPoint"] = {"@type": "ContactPoint", "contactType": "customer support", "email": cfg["contactEmail"]}
+    return org
+
+
+def _product_ld(p, priced):
+    item = {"@type": "Product", "name": p["name"], "description": p["description"],
+            "brand": {"@type": "Brand", "name": site_config()["brand"]}}
+    if p["type"] in priced:           # add-ons carry no offer or price while the add-on switch is off
+        item["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "USD",
+                          "availability": "https://schema.org/InStock"}
+    return item
 
 
 def home_jsonld(origin=""):
-    cfg = site_config()
-    org = {"@type": "Organization", "name": cfg["brand"]}
+    """Home page: Organization, ONE Product (the check, with its offer) and the FAQPage of the six visible questions."""
+    org = _org_ld()
     if origin:
         org["url"] = origin + "/"
-    if cfg["contactEmail"]:
-        org["contactPoint"] = {"@type": "ContactPoint", "contactType": "customer support", "email": cfg["contactEmail"]}
+    base = [p for p in product_list() if p["type"] == "base"][0]
+    return _ld_script({"@context": "https://schema.org", "@graph": [org, _product_ld(base, offer_types()), faq_ld(HOME_FAQ)]})
+
+
+def more_jsonld(origin=""):
+    """/more.html: every product of the table (offers follow the add-on switch)."""
+    org = _org_ld()
+    if origin:
+        org["url"] = origin + "/"
     priced = offer_types()
-    items = []
-    for p in product_list():
-        item = {"@type": "Product", "name": p["name"], "description": p["description"],
-                "brand": {"@type": "Brand", "name": cfg["brand"]}}
-        if p["type"] in priced:           # add-ons carry no offer or price while the add-on switch is off
-            item["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "USD",
-                              "availability": "https://schema.org/InStock"}
-        items.append(item)
-    return _ld_script({"@context": "https://schema.org", "@graph": [org, *items, faq_ld()]})
+    return _ld_script({"@context": "https://schema.org", "@graph": [org, *[_product_ld(p, priced) for p in product_list()]]})
+
+
+def faq_page_jsonld(origin=""):
+    return _ld_script({"@context": "https://schema.org", "@graph": [faq_ld()]})
 
 
 def _faq_answer_html(a):
@@ -223,13 +244,50 @@ def _faq_answer_html(a):
     return out
 
 
-def faq_items_html():
-    return "".join(f"<details><summary>{_html.escape(q)}</summary><p>{_faq_answer_html(a)}</p></details>" for q, a in FAQ)
+def faq_items_html(items=None):
+    return "".join(f"<details><summary>{_html.escape(q)}</summary><p>{_faq_answer_html(a)}</p></details>"
+                   for q, a in (FAQ if items is None else items))
 
 
 def faq_section_html():
-    """The one FAQ block of the home page ("Honest answers"); FAQPage JSON-LD is built from the same FAQ."""
+    """The one FAQ block of the home page; the FAQPage JSON-LD is built from the same HOME_FAQ."""
+    return (f'<section id="faq"><div class="wrap"><h2>Honest answers</h2>{faq_items_html(HOME_FAQ)}'
+            f'<p><a href="/faq.html">See all questions</a></p></div></section>')
+
+
+def faq_full_html():
     return f'<section id="faq"><div class="wrap"><h2>Honest answers</h2>{faq_items_html()}</div></section>'
+
+
+PAY_URL = lambda: _html.escape(products.PAY_LINKS["payLinkCheck"], quote=True)   # noqa: E731
+
+
+def logo_html(href="/"):
+    return (f'<a class="logo" href="{href}" aria-label="AI Visibility Check"><i></i>'
+            '<span class="wl">AI Visibility Check</span><span class="wm">AI Visibility</span><span class="ws">AVC</span></a>')
+
+
+def nav_html():
+    """Slim sticky nav: logo, the $149 button (static href), and a menu that works without JavaScript."""
+    return (f'<nav><div class="wrap">{logo_html()}<div class="navr">'
+            f'<a class="btn" data-pay="payLinkCheck" href="{PAY_URL()}">Get the report \u2014 $149</a>'
+            '<details class="menu"><summary aria-label="Menu"></summary><div class="menu-links">'
+            '<a href="/#check">Free quick check</a><a href="/#sample">Sample report</a><a href="/faq.html">FAQ</a>'
+            '<a href="/more.html">Other services</a><a href="/agency.html">For agencies</a></div></details></div></div></nav>')
+
+
+def price_card_html():
+    """The price card: used by the hero and the repeat block, one copy and one link."""
+    return (f'<div class="pricecard"><p class="priceline"><b>$149</b> one-time</p>'
+            '<p class="small">Delivered within 2 business days after payment and completed intake.</p>'
+            f'<a class="btn" data-pay="payLinkCheck" href="{PAY_URL()}">Get the full report \u2014 $149</a>'
+            '<a class="btn ghost" href="/#check">Try the free quick check</a>'
+            '<p class="small"><a href="/refunds.html">Refund policy</a> \u00b7 Secure checkout by Polar</p>'
+            '<p class="small"><b>No ranking guarantees.</b> Measured answers and a fix list.</p></div>')
+
+
+def trade_links_html():
+    return " \u00b7 ".join(f'<a href="/for/{s}">{_html.escape(n.plural[:1].upper() + n.plural[1:])}</a>' for s, n in trades())
 
 
 def trades_section_html(prefix="/"):
@@ -240,8 +298,14 @@ def trades_section_html(prefix="/"):
 
 TOKENS = {
     b"{{HOME_JSONLD}}": lambda origin: home_jsonld(origin),
+    b"{{MORE_JSONLD}}": lambda origin: more_jsonld(origin),
+    b"{{FAQ_JSONLD}}": lambda origin: faq_page_jsonld(origin),
     b"{{FAQ_SECTION}}": lambda origin: faq_section_html(),
+    b"{{FAQ_FULL}}": lambda origin: faq_full_html(),
     b"{{TRADES_SECTION}}": lambda origin: trades_section_html(),
+    b"{{NAV}}": lambda origin: nav_html(),
+    b"{{PRICE_CARD}}": lambda origin: price_card_html(),
+    b"{{TRADE_LINKS}}": lambda origin: trade_links_html(),
 }
 
 
@@ -271,7 +335,14 @@ def sitemap_xml(origin=""):
             + urls + "</urlset>\n")
 
 
+def preview_on():
+    """AIVIS_PREVIEW, read at request time: only the exact string '1' turns preview mode on (the live site never sets it)."""
+    return os.environ.get("AIVIS_PREVIEW") == "1"
+
+
 def robots_txt(origin=""):
+    if preview_on():
+        return "User-agent: *\nDisallow: /\n"
     lines = ["User-agent: *", "Allow: /"] + [f"Disallow: /{d}/" for d in ("data", "api", "r", "status", "free")]
     if origin:
         lines.append(f"Sitemap: {origin}/sitemap.xml")
@@ -286,7 +357,7 @@ def llms_txt(origin=""):
              "recommendation, who they name instead, and what to fix.", "",
              "## Product",
              f"- [{cfg['brand']}]({o}/): what the check does and the free quick check",
-             f"- [Pricing]({o}/#pricing): one-time products; the monthly plans are coming soon",
+             f"- [Other services]({o}/more.html): the one-time add-on products; monthly plans are coming soon",
              f"- [Sample report]({o}/sample-report.html): an example report with business names hidden",
              f"- [For agencies]({o}/agency.html): reports under your own logo", "",
              "## Trades"]
@@ -299,7 +370,7 @@ def llms_txt(origin=""):
         import answer_index
         lines += ["", "## AI answer index"] + [f"- [{t}]({o}{p})" for p, t in answer_index.public_entries()]
     lines += ["", "## Help",
-              f"- [Honest answers (FAQ)]({o}/#faq)",
+              f"- [Honest answers (FAQ)]({o}/faq.html)",
               f"- [Refund policy]({o}/refunds.html)",
               f"- [Terms]({o}/terms.html)",
               f"- [Privacy]({o}/privacy.html)", ""]
@@ -340,12 +411,11 @@ def trade_page(slug, origin=""):
 <link rel="stylesheet" href="/assets/style.css">
 {_ld_script(ld)}</head>
 <body>
-<nav><div class="wrap"><a class="logo" href="/"><i></i>{e(brand)}</a>
-<div class="links"><a href="/#how">How it works</a><a href="/sample-report.html">Sample report</a><a href="/#pricing">Pricing</a><a class="btn" href="/#check">Free check</a></div></div></nav>
-<header class="hero"><div class="wrap"><div>
+{nav_html()}
+<main><header class="hero"><div class="wrap"><div>
 <h1>{e(title)}</h1>
 <p class="lead">When customers ask ChatGPT, Gemini or Claude for {cap} in their city, the assistant names a few businesses. The AI Visibility Check measures whether yours is one of them, and who is named instead.</p>
-<p><a class="btn" data-pay="payLinkCheck" href="{e(pay, quote=True)}">Buy the {e(BASE_NAME)} — ${CHECK_PRICE}</a> &nbsp; <a class="btn ghost" href="/#check">Run a free quick check</a></p>
+<p><a class="btn" data-pay="payLinkCheck" href="{e(pay, quote=True)}">Buy the {e(BASE_NAME)} — ${CHECK_PRICE}</a></p><p><a class="btn ghost" href="/#check">Run a free quick check</a></p>
 </div></div></header>
 <section><div class="wrap">
 <h2>What the check does for {cap}</h2>
@@ -355,12 +425,12 @@ def trade_page(slug, origin=""):
 <ul>{prompts}</ul>
 <h3>What you get</h3>
 <ul><li>How often each assistant names your business, with a range</li><li>Who is named instead, and how often</li><li>Names that match no registered business</li><li>Likely reasons and a prioritized fix list, with the strength of evidence behind each fix</li></ul>
-<p>The report is delivered in 2 business days. It is a measurement, not a ranking promise. <a href="/sample-report.html">See the sample report</a>.</p>
+<p>The report is delivered within 2 business days after payment and completed intake. It is a measurement, not a ranking promise. <a href="/sample-report.html">See the sample report</a>.</p>
 <h3>Price</h3>
 <p>${CHECK_PRICE}, one time, in US dollars. <a class="btn" data-pay="payLinkCheck" href="{e(pay, quote=True)}">Buy the {e(BASE_NAME)}</a> &nbsp; <a href="/#check">or run the free quick check first</a>.</p>
 <p class="small">US businesses only. See the <a href="/refunds.html">refund policy</a>.</p>
 </div></section>
-<section id="faq"><div class="wrap"><h2>Honest answers</h2>{faq}</div></section>
+<section id="faq"><div class="wrap"><h2>Honest answers</h2>{faq}</div></section></main>
 <footer><div class="wrap">
 <p>© 2026 Dvir Baumel · {e(cfg['contactEmail'])} · <span class="addr">{{{{BUSINESS_ADDRESS}}}}</span></p>
 <p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refunds.html">Refunds</a> · <a href="/">Home</a> · Not affiliated with OpenAI, Google or Anthropic.</p>
