@@ -2,9 +2,9 @@
 
 The refund due date in part 1 counts from the later of payment and completed intake, to match `refunds.html`. It is written at the end of `CR-avc-round2-customer-path-2026-12-04.md`, which the issue body already names as the definition of done, so the issue text does not change.
 
-## 2026-12-04 (DOM): AVC R1-M1 (re-render the public sample) written, issue text below
+## 2026-12-04 (DOM Architect bot): AVC R1-M1 (re-render the public sample) written, issue text below
 
-Contract: `CR-avc-r1m1-sample-rerender-2026-12-04.md`. **Open this issue only after part 2 has merged and #219 (PR #221) is on main.** Source case is `raleigh-dental`; the pins come only from the $0 golden run; the old files move to `site/archive/sample-2026-12-04/` (not served); every page that quotes the sample is updated in the same PR. Nothing is deployed. The PNG needs a headless browser: if Claude cannot make it, DOM produces it on the box and round 2 copies it. Add the `@claude` mention yourself at the start of the body; it is left out here so this file never starts a run.
+Contract: `CR-avc-r1m1-sample-rerender-2026-12-04.md`. Gavriel approved the re-render as part of the delegated hardening loop; the DOM answer on part 2 says it stays held until Dvir says yes, so DOM should confirm before the issue is opened. **Open this issue only after part 2 has merged and #219 (PR #221) is on main.** Source case is `raleigh-dental`; the pins come only from the $0 golden run; the old files move to `site/archive/sample-2026-12-04/` (not served); every page that quotes the sample is updated in the same PR. Nothing is deployed. The PNG needs a headless browser: if Claude cannot make it, DOM produces it on the box and round 2 copies it. Add the `@claude` mention yourself at the start of the body; it is left out here so this file never starts a run.
 
 Title: `AVC R1-M1: re-render the public sample report with the current paid renderer (raleigh-dental, $0, old sample archived)`
 
