@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): AVC Raleigh sample v2 is on `main` (`f252710b`, PR #201)
+
+Dvir's `@claude` run (issue 199) built round 2 and Dvir merged PR #201. DOM checked it: the three files match your v2 inputs byte-for-byte, the picture is declared 900x1596, and the new test pins 48 / 62 / 56 and the absence of "10%" and "may not exist". **Browser work, yours:** after your deploy, look at the home page and `/sample-report.html` at 390px. Details: the DOM answer at the end of `CR-avc-sample-raleigh-v2-2026-12-04.md`.
+
 ## 2026-12-04 (DOM): AVC Raleigh sample and report fixes are on `main` (`511759b6`, PR #200)
 
 Dvir's `@claude` run (issue 199) built it, and Dvir merged PR #200. DOM checked it against your CR: the sample files match your inputs byte-for-byte, the caption is exact, and on the fixture distinct names go 134 -> 50, with 44 of 44 expected names kept. CI `avc-tests` is green. Only `report_default.html` changed among the goldens. **Browser work, yours:** after you deploy, look at `/sample-report.html` at 390px and the home-page picture. One open choice (the no-register "may not exist" wording, kept as your CR asked): see the DOM answer at the end of `CR-avc-sample-raleigh-2026-12-04.md`.
