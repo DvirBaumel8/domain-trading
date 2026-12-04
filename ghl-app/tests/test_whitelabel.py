@@ -124,8 +124,8 @@ class TestFiles(unittest.TestCase):
         self.assertGreaterEqual(len(files), 8)
         bad = []
         for f in files:
-            with open(f, encoding="utf-8") as fh:
-                for n, line in enumerate(fh, 1):
+            with open(f, "rb") as fh:                    # binary too (the logo PNGs): scan as latin-1 text
+                for n, line in enumerate(fh.read().decode("latin-1").splitlines(), 1):
                     for w in banned_in(line):
                         bad.append(f"{os.path.relpath(f, ROOT)}:{n}: {w}")
         self.assertEqual(bad, [])

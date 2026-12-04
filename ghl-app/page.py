@@ -1,7 +1,7 @@
 """The page HighLevel shows in an iframe (Custom Page).
 
 Routes: GET /page (shell, or full page when ?context=<encrypted> is given), POST /page/view (fragment),
-POST /page/prompts, POST /page/run, GET /page/static/page.css|page.js.
+POST /page/prompts, POST /page/run, GET /page/static/page.css|page.js|logo-64.png|logo-512.png.
 
 Identity comes only from HighLevel's encrypted user context, decrypted here with GHL_SHARED_SECRET
 (CryptoJS passphrase format: base64("Salted__" + salt + AES-256-CBC), key/iv by MD5 EVP_BytesToKey).
@@ -10,7 +10,7 @@ A location_id in the query string is never read.
 Handlers return (status, Html). Html is a dict subclass carrying body/content_type/headers, which
 app.py sends directly.
 """
-import base64, hashlib, html, json, os, time
+import base64, hashlib, html, json, math, os, time, urllib.parse
 from datetime import datetime, timedelta, timezone
 import config
 import store
@@ -21,7 +21,10 @@ MAX_PROMPT_CHARS = 200
 TRIAL_DAYS = tiers.TRIAL_DAYS
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-ENGINES = (("openai", "OpenAI"), ("gemini", "Gemini"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
+# User-facing labels match the listing copy; the keys stay as stored (openai, anthropic, ...).
+ENGINES = (("openai", "ChatGPT"), ("gemini", "Gemini"), ("anthropic", "Claude"), ("perplexity", "Perplexity"))
+COLORS = {"openai": "#0f766e", "gemini": "#2563eb", "anthropic": "#c2410c", "perplexity": "#7c3aed"}
+PRODUCT = "AI Answer Tracker"
 MAX_PROMPTS, MAX_PROMPT_LEN = 10, 300
 NOT_IN_HL = "Open this page from inside your CRM account."
 NOT_SET_UP = "This account is not set up yet. Install the app for this business account from the platform you installed it from, then reopen this page."
@@ -186,7 +189,9 @@ def _rows(loc, latest):
         for a in by.values():
             comps += [c for c in a["competitors"] if c not in comps]
             srcs += [u for u in a["sources"] if u not in srcs]
-        rows.append({"prompt": text, "mentioned": {e: a["mentioned"] for e, a in by.items()},
+        rows.append({"prompt": text,
+                     "mentioned": {e: {"mentioned": bool(a["mentioned"]), "position": a.get("position"),
+                                       "list_size": a.get("list_size")} for e, a in by.items()},
                      "competitors": comps[:5], "sources": srcs[:3]})
     return rows
 
@@ -278,18 +283,46 @@ def _days_left(ts):
     return None if end is None else max(0, -(-int((end.timestamp() - now())) // 86400))
 
 
+def _date_label(ts):
+    try:
+        d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+    except ValueError:
+        return str(ts)[:10]
+    return f"{d.day} {d.strftime('%b')}"
+
+
 def _chart(trend, enabled):
+    """Mention rate per engine over runs: % y-axis with grid, date x-axis, a marker per point, a legend."""
     pts = [t for t in trend if isinstance(t, dict)]
     if len(pts) < 2:
         return '<p class="muted">Not enough runs yet for a trend.</p>'
-    w, h, colors, out = 320, 120, ("#2563eb", "#7c3aed", "#b45309", "#047857"), []
-    for n, (key, label) in enumerate(e for e in ENGINES if e[0] in enabled):
-        xy = [(10 + i * (w - 20) / (len(pts) - 1), h - 10 - max(0, min(1, float((p.get("rates") or {}).get(key) or 0))) * (h - 20))
-              for i, p in enumerate(pts)]
-        out.append(f'<polyline fill="none" stroke="{colors[n]}" stroke-width="2" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in xy)}"/>'
-                   f'<text x="{10 + n * 80}" y="{h + 14}" font-size="11" fill="{colors[n]}">{_e(label)}</text>')
-    return (f'<svg viewBox="0 0 {w} {h + 20}" role="img" aria-label="Mention rate over time" class="chart">'
-            f'<rect x="0" y="0" width="{w}" height="{h}" fill="none" stroke="#d1d5db"/>{"".join(out)}</svg>')
+    w, h, left, right, top, bottom = 720, 260, 48, 704, 44, 220
+    n = len(pts)
+    x = lambda i: left + i * (right - left) / (n - 1)
+    y = lambda r: bottom - r * (bottom - top)
+    out = []
+    for q in (0, 25, 50, 75, 100):
+        yy = y(q / 100)
+        out.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{right}" y2="{yy:.1f}" stroke="#e5e7eb" stroke-width="1"/>'
+                   f'<text x="{left - 8}" y="{yy + 4:.1f}" font-size="12" fill="#6b7280" text-anchor="end">{q}%</text>')
+    m = min(n, 6)
+    for i in sorted({round(j * (n - 1) / (m - 1)) for j in range(m)}):
+        out.append(f'<text x="{x(i):.1f}" y="{bottom + 22}" font-size="12" fill="#6b7280" text-anchor="middle">'
+                   f'{_e(_date_label(pts[i].get("started_at")))}</text>')
+    shown = [(k, l) for k, l in ENGINES if k in enabled]
+    for n_eng, (key, label) in enumerate(shown):
+        c = COLORS[key]
+        rates = [max(0.0, min(1.0, float((p.get("rates") or {}).get(key) or 0))) for p in pts]
+        out.append(f'<polyline fill="none" stroke="{c}" stroke-width="2.5" stroke-linejoin="round" '
+                   f'points="{" ".join(f"{x(i):.1f},{y(r):.1f}" for i, r in enumerate(rates))}"/>')
+        for i, r in enumerate(rates):
+            out.append(f'<circle cx="{x(i):.1f}" cy="{y(r):.1f}" r="4" fill="#fff" stroke="{c}" stroke-width="2">'
+                       f'<title>{_e(label)}, {_e(_date_label(pts[i].get("started_at")))}: {r * 100:.0f}%</title></circle>')
+        lx = left + n_eng * 140
+        out.append(f'<rect x="{lx}" y="10" width="12" height="12" rx="3" fill="{c}"/>'
+                   f'<text x="{lx + 18}" y="20" font-size="13" fill="#374151">{_e(label)}</text>')
+    return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Mention rate over time for '
+            f'{_e(", ".join(l for _, l in shown))}" class="chart">{"".join(out)}</svg>')
 
 
 def _upgrade_copy(ent):
@@ -299,16 +332,46 @@ def _upgrade_copy(ent):
             "To upgrade, change this app's plan in your account's app settings.")
 
 
-def _yn(v):
-    return "Yes" if v else "No"
+def _cell(d):
+    """Engine cell in the prompts table: '#2 of 5', '#2', 'Mentioned' or 'Not mentioned'."""
+    d = d if isinstance(d, dict) else {"mentioned": bool(d)}
+    pos, size = d.get("position"), d.get("list_size")
+    if d.get("mentioned") and pos:
+        txt = f"#{int(pos)} of {int(size)}" if size and int(size) >= int(pos) else f"#{int(pos)}"
+        return f'<td class="pos">{txt}</td>'
+    if d.get("mentioned"):
+        return '<td class="pos">Mentioned</td>'
+    return '<td class="pos none">Not mentioned</td>'
+
+
+def _source(u):
+    """A source as a link showing only its domain; anything not http(s) is escaped text."""
+    u = str(u)
+    try:
+        parts = urllib.parse.urlsplit(u)
+        host = (parts.hostname or "") if parts.scheme.lower() in ("http", "https") else ""
+    except ValueError:
+        host = ""
+    if not host:
+        return f'<span class="src">{_e(u)}</span>'
+    host = host[4:] if host.startswith("www.") else host
+    return f'<a class="src" href="{_e(u)}" title="{_e(u)}" target="_blank" rel="noopener noreferrer">{_e(host)}</a>'
+
+
+def _business_line(b):
+    b = b or {}
+    name = str(b.get("name") or "").strip() or "Your business"
+    city = str(b.get("city") or "").strip()
+    return f'<p class="business" id="business">{_e(name)}{" &middot; " + _e(city) if city else ""}</p>'
 
 
 def render_body(loc):
+    import legal                                    # legal imports page; import here to avoid a cycle
     v = page_view(loc)
     if v is None:
         return f'<p class="notice" id="notice">{_e(NOT_SET_UP)}</p>'
     on = {k for k, _ in ENGINES if config.status(k) == config.CONFIGURED}
-    h = []
+    h = [_business_line(v.get("business"))]
     left = _days_left(v.get("trial_ends"))
     if left is not None:
         h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left, then the Free plan.</div>')
@@ -316,48 +379,52 @@ def render_body(loc):
         h.append('<div class="banner">The free-trial limit for your agency is reached, so runs are paused for this account.</div>')
     if v.get("free_limited"):
         h.append(f'<div class="banner">{_e(RUN_MESSAGES["free_limit"][1])}</div>')
-    h.append(f'<p>Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
+    h.append(f'<p class="runs">Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
     h.append('<div class="cards">')
     ent = v.get("entitlements") or {}
     for k, label in ENGINES:
         if k not in (ent.get("engines") or ()):
-            h.append(f'<div class="card"><h3>{_e(label)}</h3><p class="muted">Pro only</p></div>')
+            h.append(f'<div class="card off"><h3>{_e(label)}</h3><p class="muted">Pro only</p></div>')
             continue
         if k not in on:
-            h.append(f'<div class="card"><h3>{_e(label)}</h3><p class="muted">not enabled</p></div>')
+            h.append(f'<div class="card off"><h3>{_e(label)}</h3><p class="muted">not enabled</p></div>')
             continue
         s = (v.get("engines") or {}).get(k) or {}
         rate, pos = s.get("mention_rate"), s.get("avg_position")
-        h.append(f'<div class="card"><h3>{_e(label)}</h3><p>Mention rate: <b>{"-" if rate is None else f"{float(rate) * 100:.0f}%"}</b></p>'
-                 f'<p>Average position: <b>{"-" if pos is None else f"{float(pos):.1f}"}</b></p>'
-                 + ('<p class="muted small">Gemini answers without live web search.</p>' if k == "gemini" else "") + '</div>')
+        h.append(f'<div class="card"><h3>{_e(label)}</h3>'
+                 f'<p class="big">{"-" if rate is None else f"{float(rate) * 100:.0f}%"}</p><p class="muted small">Mention rate</p>'
+                 f'<p class="avg">Average position: <b>{"-" if pos is None else f"{float(pos):.1f}"}</b></p>'
+                 + ('<p class="muted small note">Gemini answers without live web search.</p>' if k == "gemini" else "") + '</div>')
     h.append('</div>')
     if v.get("upgrade"):
-        h.append(f'<p class="banner">{_e(_upgrade_copy(ent))}</p>')
+        h.append(f'<p class="banner upgrade">{_e(_upgrade_copy(ent))}</p>')
     shown = {k for k in on if k in (ent.get("engines") or ())}
-    h.append('<h2>Trend</h2>' + _chart(v.get("trend") or [], shown))
+    h.append('<section class="panel"><h2>Trend</h2>' + _chart(v.get("trend") or [], shown) + '</section>')
     cols = [(k, l) for k, l in ENGINES if k in shown]
-    h.append('<h2>Prompts</h2><div class="scroll"><table><tr><th>Prompt</th>' + "".join(f"<th>{_e(l)}</th>" for _, l in cols)
-             + '<th>Top competitors</th><th>Sources</th></tr>')
+    h.append('<section class="panel"><h2>Prompts</h2><div class="scroll"><table><thead><tr><th>Prompt</th>'
+             + "".join(f"<th>{_e(l)}</th>" for _, l in cols) + '<th>Top competitors</th><th>Sources</th></tr></thead><tbody>')
     for r in v.get("rows") or []:
         m = r.get("mentioned") or {}
-        h.append(f'<tr><td>{_e(r.get("prompt", ""))}</td>' + "".join(f"<td>{_yn(m.get(k))}</td>" for k, _ in cols)
-                 + f'<td>{_e(", ".join(map(str, r.get("competitors") or [])) or "-")}</td>'
-                 f'<td>{_e(", ".join(map(str, r.get("sources") or [])) or "-")}</td></tr>')
-    h.append('</table></div>')
-    h.append(f'<h2>Edit prompts</h2><p class="muted">One per line, up to {MAX_PROMPTS}.</p>'
+        comps = "".join(f'<span class="chip">{_e(c)}</span>' for c in r.get("competitors") or []) or "-"
+        srcs = "".join(_source(u) for u in r.get("sources") or []) or "-"
+        h.append(f'<tr><td>{_e(r.get("prompt", ""))}</td>' + "".join(_cell(m.get(k)) for k, _ in cols)
+                 + f'<td class="comps">{comps}</td><td class="srcs">{srcs}</td></tr>')
+    h.append('</tbody></table></div></section>')
+    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {MAX_PROMPTS}.</p>'
              f'<textarea id="prompts" rows="6" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
-             '<p><button id="save" type="button">Save prompts</button> '
-             '<button id="run" type="button">Run now</button> <span id="status" role="status"></span></p>'
-             f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p>'
-             '<p class="muted small">This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity.</p>')
+             '<p class="actions"><button id="save" type="button">Save prompts</button> '
+             '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
+             f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p></section>'
+             f'<p class="muted small footer">{_e(legal.DISCLAIMER)}</p>')
     return "".join(h)
 
 
 def _shell(inner):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>AI assistant visibility</title><link rel="stylesheet" href="/page/static/page.css"></head><body>'
-            f'<main><h1>How AI assistants mention your business</h1><div id="app">{inner}</div></main>'
+            f'<main><header class="top"><img class="logo" src="/page/static/logo-64.png" width="40" height="40" alt="{PRODUCT}">'
+            f'<div><p class="product">{PRODUCT}</p><h1>How AI assistants mention your business</h1></div></header>'
+            f'<div id="app">{inner}</div></main>'
             '<script src="/page/static/page.js"></script></body></html>')
 
 
@@ -454,3 +521,5 @@ def register(routes):
     routes[("POST", "/page/run")] = handle_run
     routes[("GET", "/page/static/page.css")] = _static("page.css", "text/css; charset=utf-8")
     routes[("GET", "/page/static/page.js")] = _static("page.js", "application/javascript; charset=utf-8")
+    routes[("GET", "/page/static/logo-64.png")] = _static("logo-64.png", "image/png")
+    routes[("GET", "/page/static/logo-512.png")] = _static("logo-512.png", "image/png")

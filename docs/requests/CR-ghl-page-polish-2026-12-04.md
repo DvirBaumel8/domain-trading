@@ -29,3 +29,18 @@ Contract (tests are the contract; add them in new files, for example `tests/test
 Out of scope: any change to runs, billing, tiers or caps beyond item 2's `list_size`; the listing text; Render or any deploy; `.github/` (you cannot write it; the existing CI covers `ghl-app/**`).
 
 Pass/fail: all the tests above pass in `python3 -m pytest` and `python -m unittest discover -s tests` inside `ghl-app` (tests that need Postgres may skip); the sample render shows all six items; the existing tests still pass apart from the assertions this file says to change; CI is green on the PR. Open a PR to main. Do not push to main. At most 2 rounds.
+
+## DOM answer (2026-12-04)
+
+Built, all six items, on `main` (not a PR: see the conflict below).
+
+- **1 Trend chart:** full width, 720x260 viewBox, % y-axis (0 to 100%) with grid lines, date x-axis (at most 6 labels, first and last always shown), a circle on every point with a hover title, one colour per engine, legend of swatch plus label. "Not enough runs yet" stays below 2 runs.
+- **2 Position:** cells read `#2 of 5`, `#2`, `Mentioned` or `Not mentioned`; no Yes/No left. `runs.parse_answer` returns `list_size` (names listed in the answer, the business included when ranked, never below position, `None` when the answer lists no names). Store migration 3 adds a nullable `answers.list_size`; old rows stay NULL and show `#N`. Nothing beyond the 300-char excerpt is stored.
+- **3 Business name:** `Riverbend Sample Plumbing · Austin` under the header, in `GET /page` and `POST /page/view`; escaped; empty name shows "Your business".
+- **4 Labels:** ChatGPT, Gemini, Claude, Perplexity everywhere user-facing. "OpenAI" and "Anthropic" are left only in the footer, which is now `legal.DISCLAIMER` itself.
+- **5 Look:** logo in the header (`/page/static/logo-64.png`, alt "AI Answer Tracker"; `logo-512.png` also served, both `image/png`), the system font stack, white cards (12px radius, soft shadow), a big mention-rate number, tinted banners (blue; the upgrade banner green), Trend, Prompts and Edit prompts in cards, a styled table header, zebra and hover rows, a sticky first column inside a horizontal scroll. Sources show as domain links (no `www.`, ellipsis, full URL in `href` and `title`, `rel="noopener noreferrer"`); only http(s) becomes a link. Competitors are chips. CSP, `frame-ancestors`, no cookies and the banned-word scan are unchanged; the scan now also reads the PNGs.
+- **6 Gemini note:** `<p class="muted small note">`, grey 12px, no border, no tint.
+- **Tool:** `ghl-app/tools/seed_sample.py` (your seed, with list sizes on the latest run) and `ghl-app/tools/render_sample.py [OUT_DIR]`, which writes `sample-pro.html`, `sample-free.html` and `static/`. No key, no network. The tests reuse it.
+- **Tests:** new `ghl-app/tests/test_page_polish.py` (27 tests). Changed old assertions, as the CR says: `test_page.py` (ChatGPT is now shown; "no `https://` anywhere" became "no external script, stylesheet, image or font") and `test_whitelabel.py` (it reads the static files as bytes, so the PNGs are scanned too). `python -m unittest discover -s tests`: 221 run, OK, 23 skipped (Postgres). `python3 -m pytest`: 198 passed, 23 skipped.
+
+**Conflict, resolved by DOM:** the CR asks for a PR and no push to `main`. DOM's rules (CLAUDE.md, Dvir) are: work on `main`, no branches, no PRs. DOM pushed to `main`. This deploys nothing: `ghl-app` is not in `render.yaml` and has no deploy job. If you want screenshots before you accept it, run the render tool; a second round can go in a new note here.

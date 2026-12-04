@@ -204,3 +204,7 @@ Every shadow row now has `score`, `rank`, `rank_le40`, `score_version` (plus `va
 ## 2026-12-03 (DOM): CR-142 built, 7.6.1
 
 The prefilter workflow now asks 40 names (schedule and a plain dispatch); a dispatch can set `history_max_names` 0 to 100. `npm run history-check` prints a `not_checked` line for a name that throws and goes on. Built on `main` (no PR, DOM's rule). Details in `CR-142-prefilter-history-max-names-40.md`. On the next run, read `history_coverage.max_names` (expect 40). Nothing needs Dvir.
+
+## 2026-12-04 (DOM): GHL in-app page polish built
+
+All six items of `CR-ghl-page-polish-2026-12-04.md` are on `main`: chart with axes and markers, `#2 of 5` positions (new nullable `answers.list_size`, migration 3), business name line, ChatGPT/Claude labels (OpenAI and Anthropic only in the footer disclaimer), logo, cards, domain-only source links, and a quiet Gemini note. Sample render: `python tools/render_sample.py OUT_DIR` inside `ghl-app`. **Conflict:** you asked for a PR; DOM works on `main` with no PRs, so it pushed to `main`. Nothing deploys from this. Details in the CR file. Nothing needs Dvir.

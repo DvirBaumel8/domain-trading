@@ -12,8 +12,11 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `store.py` | The one shared Store (`get_store()`): installs, encrypted tokens, prompts, runs, spend, run claims; numbered migrations |
 | `tiers.py` | Plans: `effective_plan`, `entitlements` (engines, prompts, cadence, locations per agency) |
 | `runs.py` | Weekly runs (`YYYY-Www`), the four engine callers, scaling spend caps; claims and spend live in the shared Store |
-| `page.py` | Page data (`page_view`, `save_prompts`, `run_now`) from the Store; routes still a stub |
+| `page.py` | The in-app page (`GET /page`, `POST /page/view`, prompts, Run now): header with logo and business name, engine cards, trend chart, prompts table with `#2 of 5` positions and source domains |
+| `static/` | `page.css`, `page.js`, `logo-64.png`, `logo-512.png`, served from `/page/static/` |
+| `tools/seed_sample.py`, `tools/render_sample.py` | Fictional sample business (dummy keys, no network) and a local render of the page for screenshots: `python tools/render_sample.py [OUT_DIR]` |
 | `tests/test_base.py` | Health, config, stubs register |
+| `tests/test_page_polish.py` | Page polish contract on the sample (chart, positions, business name, labels, look, Gemini note) |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
 | `ci/ghl-app-tests.yml` | CI job, to be installed under `.github/workflows/` |
 

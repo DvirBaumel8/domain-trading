@@ -89,7 +89,10 @@ def _candidates(text):
 
 
 def parse_answer(text, business_name, sources=()):
-    """-> {mentioned, position, competitors, sources, excerpt}. Only a 300-char excerpt is kept."""
+    """-> {mentioned, position, list_size, competitors, sources, excerpt}. Only a 300-char excerpt is kept.
+
+    list_size: how many candidate names the answer lists (the business included when ranked), never below
+    position; None when the answer lists no names."""
     text = text or ""
     me = _norm(business_name or "")
     cands = _candidates(text)
@@ -105,7 +108,8 @@ def parse_answer(text, business_name, sources=()):
     low = text.lower()
     idx = low.find((business_name or "").lower()) if mentioned and business_name else -1
     start = max(0, idx - 100) if idx >= 0 else 0
-    return {"mentioned": mentioned, "position": position, "competitors": comps[:10], "sources": urls,
+    list_size = max(len(cands), position or 0) or None
+    return {"mentioned": mentioned, "position": position, "list_size": list_size, "competitors": comps[:10], "sources": urls,
             "excerpt": text[start:start + EXCERPT_CHARS]}
 
 

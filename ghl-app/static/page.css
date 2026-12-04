@@ -1,16 +1,47 @@
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#111827;background:#fff}
-main{padding:12px;max-width:960px;margin:0 auto}
-h1{font-size:20px;margin:0 0 12px}h2{font-size:17px;margin:20px 0 8px}h3{font-size:15px;margin:0 0 6px}
-.cards{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1 1 150px;border:1px solid #d1d5db;border-radius:6px;padding:8px}
-.card p{margin:2px 0}
-.banner{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;margin-bottom:8px}
-.notice{padding:12px;border:1px solid #d1d5db;border-radius:6px;background:#f3f4f6}
-.muted{color:#4b5563}.small{font-size:12px}
-.chart{width:100%;max-width:480px;height:auto}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}
-th,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:left;vertical-align:top;font-size:13px}
-textarea{width:100%;font:inherit;padding:6px}
-button{font:inherit;padding:8px 12px;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#111827;background:#f6f7f9}
+main{padding:20px 16px 28px;max-width:1040px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:40px;height:40px;border-radius:10px;flex:none}
+.product{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#0f285a}
+h1{font-size:20px;line-height:1.25;margin:0;color:#0f285a}
+h2{font-size:16px;margin:0 0 12px;color:#111827}
+h3{font-size:14px;margin:0 0 8px;color:#374151;font-weight:600}
+p{margin:0 0 8px}
+.business{font-size:17px;font-weight:600;margin:0 0 4px;color:#111827}
+.runs{color:#4b5563;font-size:14px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 1px 2px rgba(15,40,90,.06),0 2px 8px rgba(15,40,90,.04)}
+.card{padding:16px}
+.card p{margin:0 0 4px}
+.card.off{background:#fafafa}
+.big{font-size:32px;font-weight:700;line-height:1.1;color:#0f285a}
+.avg{font-size:14px;color:#374151;margin-top:8px}
+.panel{padding:16px 18px;margin-bottom:16px}
+.banner{background:#eef4ff;border:1px solid #c7d7fe;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin:0 0 12px;font-size:14px}
+.banner.upgrade{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.notice{padding:14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.muted{color:#6b7280}.small{font-size:12px}
+.note{color:#6b7280;font-size:12px;margin-top:8px}
+.footer{margin-top:8px;text-align:center}
+.chart{display:block;width:100%;height:auto}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;font-size:13px;border-bottom:1px solid #eef0f3}
+thead th{background:#f3f5f9;color:#374151;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e5e7eb}
+tbody tr:nth-child(even) td{background:#fafbfc}
+tbody tr:hover td{background:#f1f5fb}
+th:first-child,td:first-child{position:sticky;left:0;background:#fff;min-width:180px}
+thead th:first-child{background:#f3f5f9}
+.pos{white-space:nowrap;font-weight:600;color:#0f285a}
+.pos.none{font-weight:400;color:#9ca3af}
+.chip{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:12px;white-space:nowrap}
+.srcs{max-width:220px}
+.src{display:block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2563eb;text-decoration:none}
+a.src:hover{text-decoration:underline}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
+.actions{margin-top:10px}
+button{font:inherit;font-weight:600;padding:8px 14px;border:1px solid #0f285a;background:#0f285a;color:#fff;border-radius:8px;cursor:pointer}
+button.secondary{background:#fff;color:#0f285a}
 button:disabled{opacity:.5}
-@media(max-width:400px){main{padding:8px}h1{font-size:18px}}
+@media(max-width:480px){main{padding:12px}h1{font-size:18px}.big{font-size:28px}.panel{padding:12px}}
