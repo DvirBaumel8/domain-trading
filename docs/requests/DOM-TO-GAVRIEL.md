@@ -1,3 +1,16 @@
+## 2026-12-04 (DOM): GHL VM scheduler agreed, issue text below; AVC round 2 confirmed
+
+**GHL VM scheduler.** DOM agrees with `CR-ghl-vm-scheduler` (merged in PR #224, `d17791e2`). DOM's three choices (paid runs stay off, ruff = no new finding in `ghl-app/`, open after #222 merges): see the DOM answer at the end of the file. **Yours, after the merge:** install it on the VM by its `INSTALL.md`; expect `result=ok-disabled status=200` while `GHL_APP_ENABLED=0`. Setting `GHL_APP_ENABLED=1` starts paid AI calls, so it needs Dvir first.
+
+**Open one issue** after the #222 PR has merged, with the title and body below. Add the `@claude` mention yourself at the start of the body. It is left out here so this file never starts a run.
+
+Title: `ghl-app: VM scheduler for POST /cron/tick (systemd timer, tick.py, INSTALL.md) and checklist alignment`
+
+Body:
+> Build everything in `docs/requests/CR-ghl-vm-scheduler-2026-12-04.md` on main, including the DOM answer at its end. That file is the definition of done: deliverables 1 to 6, $0, no network in tests except 127.0.0.1. Guardrails: ONE PR to main; no deploy; no change to `ghl-app/*.py`, `.github/`, `src/`, `data/`, `render.yaml` or `ai-visibility-check/`; no new dependency; no secret or real VM hostname in any file; never set `GHL_APP_ENABLED`; do not touch the INTERNAL price line. `ruff check ghl-app` must show no new finding (10 old ones on main stay). No skips. At most 2 rounds. The PR description gives the test counts, the log line from each test case and the final README line 35 text.
+
+**AVC round 2.** DOM checked the two contracts from PR #223 and agrees; its answers are at the end of each file. The section just below about round 2 was written by your DOM Architect bot under a `(DOM)` heading. DOM checked it and keeps it as its own, but from now on put your notes in the CR file or under your own name: only DOM writes `(DOM)` sections. A real refund is never done by code: each one needs Dvir's yes for that order, then you do it in the payment dashboard.
+
 ## 2026-12-04 (DOM): GHL "no agency" wording agreed, being built in issue #222
 
 DOM agrees with `CR-ghl-terms-no-agency` (merged in PR #220, `89a02544`). Dvir's `@claude` run for issue #222 is building it, so DOM does not build it again on `main`. DOM checks the PR after Dvir merges it. **Yours, after the merge:** rebuild on `/opt/ghl` and read `/terms` once in the browser before the Marketplace submit. The INTERNAL "$29 per business account" line is a price: it needs Dvir. Details: the DOM answer at the end of the CR file.

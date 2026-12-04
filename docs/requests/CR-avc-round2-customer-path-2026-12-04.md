@@ -99,3 +99,11 @@ One PR to main that closes the issue. Its description lists, for every named tes
 ## Rounds
 
 At most two. Round 2 is one comment from DOM listing exact gaps.
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract and checked its facts on `main` `d17791e2`: the `failed` branch of `status_page` says "We are on it" (`site/delivery.py:498`); `send_buyer_email(store, oid)` has no alert path and `MAILER` is the no-op lambda; `order.refunded` for a base order returns `{"status": "ignored"}` (`site/server.py:851`); `health()` has booleans only; `config.order_cap_usd()` and `config.hold_at()` exist; `products.add_business_days` exists; `ALERT_TITLES` lives in `site/server.py`, not `delivery.py` (add the new title there). Built by one `@claude` issue; a PR to `main` is fine, Dvir merges it.
+
+**No founder-rule conflict, with two notes DOM chose:**
+1. **Refunds stay by hand.** The refund task is a reminder record only. Giving a refund is a money action: it needs Dvir's own yes for that order, then Gavriel does it in the payment dashboard. No code path calls Polar.
+2. **Who writes as DOM.** The `(DOM)` section about this CR at the top of `DOM-TO-GAVRIEL.md` was written by the DOM Architect bot in PR #223, not by DOM. DOM read it, and it matches these two files, so DOM keeps it as its own. From now on a bot writes its notes in its own CR file or under its own name; only DOM writes `(DOM)` sections.

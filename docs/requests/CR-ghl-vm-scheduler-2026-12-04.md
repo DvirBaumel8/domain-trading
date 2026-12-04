@@ -59,3 +59,12 @@ Deliverables, all under `ghl-app/deploy/scheduler/` (new folder; the app code in
 Out of scope: installing anything on the VM, reading `/opt/ghl/.env`, setting `GHL_APP_ENABLED`, `GHL_BIND_HOST` (from #160), the Mac mini wrappers (stay as an alternative), and the no-agency text change (issue #222).
 
 Pass/fail: `python -m unittest discover -s tests` in `ghl-app/` passes (Postgres-only tests may skip) and shows the new scheduler tests; `ruff check` with the repo `ruff.toml` is green; CI green on the PR. PR description: test counts, the log lines produced in each test case, the final README line 35 text.
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract and checked its facts on `main` `d17791e2`: `runs.handle_tick` is at `ghl-app/runs.py:411`; README line 35 still says "The later scheduler runs inside the app process"; `REVIEW-CHECKLIST.md` line 3 says "App type: **Standard**", line 11 and line 25 still name the placeholders; `ghl-app/deploy/` does not exist yet. Built by one `@claude` issue; a PR to `main` is fine, Dvir merges it.
+
+**No founder-rule conflict, with three choices DOM made:**
+1. **Paid runs stay off.** The scheduler never sets `GHL_APP_ENABLED`. Switching it to `1` makes every tick spend money on the AI APIs, so only Dvir turns it on. The optional alert hook stays unset by default; connecting a real sender (and any paid one) needs Dvir first.
+2. **Ruff.** `ruff check ghl-app` with the repo `ruff.toml` shows 10 old findings on `main` today (CI does not lint `ghl-app/`). Pass = the PR adds no new finding and every new file is clean. Do not fix the old ones in this PR.
+3. **Order.** Open it after the #222 PR (no-agency wording) has merged: both touch `ghl-app/tests/test_legal.py` and `listing/`.

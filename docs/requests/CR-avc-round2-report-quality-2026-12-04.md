@@ -88,3 +88,9 @@ One PR to main. The description lists, for every named test above, the file and 
 ## Rounds
 
 At most two. Round 2 is one comment from DOM listing exact gaps.
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract and checked its facts on `main` `d17791e2`: `site/discovery.py:68` has "Then we re-measure with the same questions."; `jobs.build_report` raises `JobFailed("roster lookup failed: ...")` (`engine/aivis/jobs.py:145`); `audit.run_audit` loops engine by engine (`engine/aivis/audit.py:69`). DOM also agrees with the Section 6 decision: no website fetcher, only the injectable `site_probe` with default `None`.
+
+No founder-rule conflict. Order: open after part 1 has merged (and after #219 if possible). R1-M1 (re-render the public sample) stays held until Dvir says yes.
