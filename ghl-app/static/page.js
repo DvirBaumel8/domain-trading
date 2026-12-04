@@ -8,7 +8,15 @@
   function load() {
     post("/page/view", {}).then(function (r) { return r.text(); }).then(function (h) { app.innerHTML = h; bind(); });
   }
+  function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+  function autogrow() {
+    var t = document.getElementById("prompts");
+    if (!t) return;
+    t.addEventListener("input", function () { grow(t); });
+    grow(t);
+  }
   function bind() {
+    autogrow();
     var save = document.getElementById("save"), run = document.getElementById("run");
     if (!save) return;
     save.onclick = function () {
@@ -27,5 +35,6 @@
     if (e.source !== window.parent) return;
     if (d && d.message === "REQUEST_USER_DATA_RESPONSE" && d.payload) { ctx = d.payload; load(); }
   });
+  autogrow();
   if (window.parent !== window) window.parent.postMessage({message: "REQUEST_USER_DATA"}, "*");
 })();

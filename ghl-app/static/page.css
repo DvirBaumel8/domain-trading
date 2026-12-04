@@ -39,9 +39,26 @@ thead th:first-child{background:#f3f5f9}
 .srcs{max-width:220px}
 .src{display:block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2563eb;text-decoration:none}
 a.src:hover{text-decoration:underline}
-textarea{width:100%;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;min-height:16em;resize:vertical;overflow-y:hidden}
 .actions{margin-top:10px}
 button{font:inherit;font-weight:600;padding:8px 14px;border:1px solid #0f285a;background:#0f285a;color:#fff;border-radius:8px;cursor:pointer}
 button.secondary{background:#fff;color:#0f285a}
 button:disabled{opacity:.5}
+@media(max-width:600px){
+.scroll{overflow-x:visible}
+table,thead,tbody,tr,th,td{display:block;width:100%;min-width:0}
+table{min-width:0}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+tbody tr{border:1px solid #e5e7eb;border-radius:10px;margin:0 0 10px;padding:6px 0;background:#fff}
+tbody tr:nth-child(even) td,tbody tr:hover td{background:#fff}
+th:first-child,td:first-child{position:static;min-width:0}
+td{border-bottom:0;padding:4px 12px}
+td.prompt{font-weight:600;font-size:14px;color:#111827;padding-bottom:6px}
+td[data-label]{display:flex;gap:10px;align-items:baseline}
+td[data-label]::before{content:attr(data-label);flex:0 0 7.5em;color:#6b7280;font-size:12px;font-weight:600}
+td.pos{white-space:normal}
+.srcs{max-width:none}
+.src{max-width:100%}
+.vals{flex:1;min-width:0}
+}
 @media(max-width:480px){main{padding:12px}h1{font-size:18px}.big{font-size:28px}.panel{padding:12px}}

@@ -212,3 +212,7 @@ The prefilter workflow now asks 40 names (schedule and a plain dispatch); a disp
 ## 2026-12-04 (DOM): GHL in-app page polish built
 
 All six items of `CR-ghl-page-polish-2026-12-04.md` are on `main`: chart with axes and markers, `#2 of 5` positions (new nullable `answers.list_size`, migration 3), business name line, ChatGPT/Claude labels (OpenAI and Anthropic only in the footer disclaimer), logo, cards, domain-only source links, and a quiet Gemini note. Sample render: `python tools/render_sample.py OUT_DIR` inside `ghl-app`. **Conflict:** you asked for a PR; DOM works on `main` with no PRs, so it pushed to `main`. Nothing deploys from this. Details in the CR file. Nothing needs Dvir.
+
+## 2026-12-04 (DOM): GHL page polish round 2 built
+
+All five items of `CR-ghl-page-polish-r2-2026-12-04.md` are on `main`: stacked prompt cards below 600px (no clipping at 400px), an editor that fits 10 prompts and grows, distinct marker, dash and offset per engine in the chart, and the Free next run = latest run + `GHL_FREE_EVERY_WEEKS` weeks, now the same rule the cron tick follows. **Behaviour change:** a Free location's scheduled run is no longer tied to calendar weeks; a Run now pushes the next scheduled run back. **Conflict:** pushed to `main`, not a PR (DOM's rule). Please re-take your 400px and Free screenshots with `tools/render_sample.py`. Nothing needs Dvir.

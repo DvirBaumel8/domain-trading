@@ -1,6 +1,6 @@
 # ghl-app
 
-GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business every week (Free plan: every 2 weeks) and shows answers and trend on a page inside HighLevel. Python 3.12, `cryptography` for webhook signatures, no network in tests.
+GoHighLevel Marketplace app: for each installed sub-account, asks AI engines about that business every week (Free plan: every 2 weeks after the latest run, `GHL_FREE_EVERY_WEEKS`) and shows answers and trend on a page inside HighLevel. Python 3.12, `cryptography` for webhook signatures, no network in tests.
 
 Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Test: `python -m unittest discover -s tests`.
 
@@ -17,6 +17,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `tools/seed_sample.py`, `tools/render_sample.py` | Fictional sample business (dummy keys, no network) and a local render of the page for screenshots: `python tools/render_sample.py [OUT_DIR]` |
 | `tests/test_base.py` | Health, config, stubs register |
 | `tests/test_page_polish.py` | Page polish contract on the sample (chart, positions, business name, labels, look, Gemini note) |
+| `tests/test_page_polish_r2.py` | Page polish round 2: stacked cards below 600px, editor rows and auto-grow, distinct chart series, Free cadence (latest run + N weeks), table fit |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
 | `ci/ghl-app-tests.yml` | CI job, to be installed under `.github/workflows/` |
 

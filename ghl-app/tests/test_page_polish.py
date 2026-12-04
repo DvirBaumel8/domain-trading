@@ -68,7 +68,7 @@ class TestTrendChart(Sample):
             self.assertIn(f">{q}</text>", s)
         self.assertIn(">1 Dec</text>", s)
         self.assertIn(">12 Oct</text>", s)
-        self.assertEqual(s.count("<circle"), 4 * 8)                 # every (engine, run) point
+        self.assertEqual(s.count('class="mk"'), 4 * 8)             # every (engine, run) point, one marker each (r2: shapes differ)
         for label in ("ChatGPT", "Gemini", "Claude", "Perplexity"):
             self.assertIn(f">{label}</text>", s)
         self.assertEqual(len(set(re.findall(r'<polyline[^>]*stroke="(#[0-9a-f]{6})"', s))), 4)   # one colour per engine
@@ -81,7 +81,7 @@ class TestTrendChart(Sample):
 
     def test_free_twin_chart_and_few_runs(self):
         s = self.svg(self.page_html(self.meta["token_free"]))
-        self.assertEqual(s.count("<circle"), 2 * 2)
+        self.assertEqual(s.count('class="mk"'), 2 * 2)
         self.assertNotIn(">Claude</text>", s)
         self.assertIn("Not enough runs yet for a trend.", page._chart([{"started_at": "2026-12-01", "rates": {}}], {"openai"}))
 

@@ -4,8 +4,9 @@ Trigger: POST /cron/tick with header X-Cron-Secret (env GHL_CRON_SECRET), called
 in this process calls it). A tick does due work only and is safe to repeat: every run has a unique (location, key)
 claimed before any call is made.
 Run keys: "install" (right after install) and "YYYY-Www" (ISO week, UTC; the week starts Monday 00:00 UTC).
-Pro and trial locations run every week; Free locations only on weeks where (Monday ordinal // 7) % every_weeks == 0
-(default every 2 weeks). A location only gets a weekly run if it was installed before that week started.
+Pro and trial locations run every week (only if installed before that week started). Free locations run once
+the UTC date reaches (date of the latest run, manual or scheduled) + 7 x every_weeks days (GHL_FREE_EVERY_WEEKS,
+default 2); a Free location with no run yet keeps the calendar rule (Monday ordinal // 7) % every_weeks == 0.
 Never a double run. Old claims such as "2026-12-01" stay in run_claims and never collide with the new keys.
 
 What a run covers comes from tiers.py (engines and prompt count per plan); this is the only place it is enforced.
@@ -213,6 +214,27 @@ def next_run_date(now, every_weeks):
     return start.strftime("%Y-%m-%d")
 
 
+def last_run_at(location_id):
+    """Start time (UTC) of the location's latest stored run, manual or scheduled, any engine; None if none."""
+    ts = [rs[0]["started_at"] for rs in store.get_store().history(location_id, 1).values() if rs]
+    return max(_parse_ts(t) for t in ts) if ts else None
+
+
+def free_due_date(last, every_weeks):
+    """Free cadence: the UTC date of the latest run + 7 x every_weeks days."""
+    return _utc(last).date() + timedelta(days=7 * max(1, every_weeks))
+
+
+def next_run(loc, now):
+    """The date (YYYY-MM-DD) the scheduler next runs this location, by the same rule tick() uses."""
+    now = _utc(now)
+    ent = tiers.entitlements(tiers.effective_plan(loc, now))
+    last = last_run_at(loc["id"]) if ent["plan"] == "free" else None
+    if last is None:
+        return next_run_date(now, ent["every_weeks"])
+    return max(free_due_date(last, ent["every_weeks"]), now.date()).strftime("%Y-%m-%d")
+
+
 def month_spend(now, location_id=None):
     """Spend so far in now's UTC month, read from the Store (one location, or the whole app)."""
     return round(store.get_store().spend_total(now.strftime("%Y-%m"), location_id), 6)
@@ -351,7 +373,7 @@ def run_now(location_id, now=None):
 
 def tick(now=None):
     """Do due work only. Returns a summary; repeating it within the same week starts nothing new.
-    Each active location gets one "install" run, then one run per ISO week (Free: only its weeks), as its plan allows."""
+    Each active location gets one "install" run, then one run per ISO week (Free: when free_due_date is reached), as its plan allows."""
     now = _utc(now)
     out = {"enabled": config.get()["GHL_APP_ENABLED"], "started": [], "skipped_trial": [], "skipped_free": []}
     if not out["enabled"]:
@@ -365,9 +387,15 @@ def tick(now=None):
             if reason:
                 out["skipped_trial" if reason == "trial_limit" else "skipped_free"].append(l["id"])
                 continue
+            ent = tiers.entitlements(tiers.effective_plan(l, now))
+            last = last_run_at(l["id"]) if ent["plan"] == "free" else None
             if not st.has_run(l["id"], "install"):
                 key = "install"
-            elif (_parse_ts(l["installed_at"]) < wstart and week_runs(wstart, tiers.entitlements(tiers.effective_plan(l, now))["every_weeks"])
+            elif last is not None:                     # Free: latest run + every_weeks weeks
+                if now.date() < free_due_date(last, ent["every_weeks"]) or st.has_run(l["id"], wkey):
+                    continue
+                key = wkey
+            elif (_parse_ts(l["installed_at"]) < wstart and week_runs(wstart, ent["every_weeks"])
                   and not st.has_run(l["id"], wkey)):
                 key = wkey
             else:

@@ -19,3 +19,16 @@ Keep: white-label banned-word test, CSP exactly as it is, `frame-ancestors` beha
 Out of scope: pricing, caps, entitlements, the listing text, `.github/`, any deploy or Render change.
 
 Pass/fail: all tests pass in `python3 -m pytest` and `python -m unittest discover -s tests` inside `ghl-app` (Postgres-only tests may skip); CI green on the PR; `ghl-app/tools/render_sample.py` still renders Pro and Free; the README and `docs/internal/code-map.md` rows mention any new test file. Open a PR to main.
+
+## DOM answer (2026-12-04)
+
+Built, all five items, on `main` (not a PR: same conflict as round one, see below). Nothing deploys from this.
+
+- **1 Narrow table:** below 600px every prompt is a stacked card: the prompt as the heading, then one labelled line per engine (`ChatGPT  #2 of 5`), then Top competitors and Sources. Labels come from `data-label` attributes that DOM sets (engine names and two fixed words), never from user data. No horizontal scroll at 400px (page width 400 in a headless check). Desktop stays a table (`min-width:640px`, inside `.scroll`).
+- **2 Editor:** `rows` = the largest of 10, the plan's max prompts and the saved prompt count; `min-height:16em`; `page.js` grows the box to its `scrollHeight` on load and on input (no libraries, no storage, no cookies).
+- **3 Equal series:** ChatGPT circle and solid line, Gemini square and `6 3`, Claude diamond and `2 3`, Perplexity triangle and `8 3 2 3`; each line is offset by 1.5px per engine (centred). The legend shows a short line in the same dash with the same marker. Every point still has one marker with a hover title.
+- **4 Free cadence:** on Free, the cron tick starts a run once the UTC date reaches (latest run date, manual or scheduled) + 7 x `GHL_FREE_EVERY_WEEKS` days; the page's next run is the same date (`runs.next_run`), or today if it is overdue. The banner still reads `ent["every_weeks"]`. A Free location with no run yet keeps the old calendar rule. Pro and trial unchanged (next Monday). The install run and "Run now once per UTC day" are unchanged.
+- **5 TestPromptsTableFit:** restored from `7a8714c8` into the new file, adapted (attributes on `<td class="srcs">`, domain-only text check), plus the 400px check.
+- **Tests:** new `ghl-app/tests/test_page_polish_r2.py` (16 tests). Changed old assertions: `test_page_polish.py` counts markers by `class="mk"` instead of `<circle` (the shapes differ now, which item 3 asks for); `test_tiers.py::test_free_runs_only_its_weeks` now expects the new Free rule (install 1 Dec, then 15 Dec and 29 Dec) instead of calendar parity. `python3 -m pytest`: 241 passed, 23 skipped; `python -m unittest discover -s tests`: 264 run, OK (23 skipped, Postgres). `tools/render_sample.py` renders Pro and Free.
+
+**Conflict, resolved by DOM:** the CR asks for a PR and no push to `main`; DOM's rules are `main`, no branches, no PRs. DOM pushed to `main`.
