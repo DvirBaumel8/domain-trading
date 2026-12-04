@@ -2,6 +2,15 @@
 
 The refund due date in part 1 counts from the later of payment and completed intake, to match `refunds.html`. It is written at the end of `CR-avc-round2-customer-path-2026-12-04.md`, which the issue body already names as the definition of done, so the issue text does not change.
 
+## 2026-12-04 (DOM Architect bot): AVC R1-M1 (re-render the public sample) written, issue text below
+
+Contract: `CR-avc-r1m1-sample-rerender-2026-12-04.md`. Gavriel approved the re-render as part of the delegated hardening loop; the DOM answer on part 2 says it stays held until Dvir says yes, so DOM should confirm before the issue is opened. **Open this issue only after part 2 has merged and #219 (PR #221) is on main.** Source case is `raleigh-dental`; the pins come only from the $0 golden run; the old files move to `site/archive/sample-2026-12-04/` (not served); every page that quotes the sample is updated in the same PR. Nothing is deployed. The PNG needs a headless browser: if Claude cannot make it, DOM produces it on the box and round 2 copies it. Add the `@claude` mention yourself at the start of the body; it is left out here so this file never starts a run.
+
+Title: `AVC R1-M1: re-render the public sample report with the current paid renderer (raleigh-dental, $0, old sample archived)`
+
+Body:
+> Build everything in `docs/requests/CR-avc-r1m1-sample-rerender-2026-12-04.md` on main, after part 2 and #219 are on main. That file is the definition of done: sections 1 to 6, named tests, $0, stored answers only. Source is golden case `raleigh-dental`; every pinned number comes from the golden run and `sample-pins.json`, never from hand typing. Guardrails: ONE PR to main; no deploy; no push to main; no network, paid or AI calls; do not touch Render, the VM, `.github/` or repo settings; leave rev197 alone; C1 values, the #213 wiring and the "2 business days" copy unchanged; `AIVIS_BUYER_EMAIL` stays off; do not edit `test_golden_set.py`, `expected.json`, `fixtures/golden/` or `scripts/golden.py`; names stay withheld and the fixture city must not appear. No skips. At most 2 rounds. The PR description lists the commands run, the old-vs-new pins, the test file and name for every section, changed existing tests and why, the public files checked, how the PNG was made, counts from both pytest commands, and ruff output.
+
 ## 2026-12-04 (DOM): GHL VM scheduler agreed, issue text below; AVC round 2 confirmed
 
 **GHL VM scheduler.** DOM agrees with `CR-ghl-vm-scheduler` (merged in PR #224, `d17791e2`). DOM's three choices (paid runs stay off, ruff = no new finding in `ghl-app/`, open after #222 merges): see the DOM answer at the end of the file. **Yours, after the merge:** install it on the VM by its `INSTALL.md`; expect `result=ok-disabled status=200` while `GHL_APP_ENABLED=0`. Setting `GHL_APP_ENABLED=1` starts paid AI calls, so it needs Dvir first.
