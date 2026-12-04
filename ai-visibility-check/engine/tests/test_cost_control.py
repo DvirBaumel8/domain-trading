@@ -116,8 +116,8 @@ class HardCap(Base):
         g = BudgetGuard(0.30)
         a, b = FakeEngine("openai", g, real=0.1), FakeEngine("claude", g, real=0.1)
         res = run_audit(get_niche(NICHE), CITY, "DrainMaster", ROSTER, [a, b], n_prompts=6, repeats=2)
-        self.assertEqual((len(a.calls), len(b.calls)), (3, 0))        # claude and the remaining prompts/repeats are not asked
-        self.assertEqual(res.stopped["engine"], "openai")
+        self.assertEqual((len(a.calls), len(b.calls)), (2, 1))        # round-robin: openai, claude, openai; the 4th call (claude) is refused
+        self.assertEqual(res.stopped["engine"], "claude")
         self.assertEqual(res.stopped["answers_kept"], 3)
 
     def test_response_without_usage_still_counts_and_the_cap_holds(self):
@@ -179,9 +179,9 @@ class HardCap(Base):
         g = BudgetGuard(0.50)
         a, b = FakeEngine("openai", g, real=0.0625), FakeEngine("claude", g, real=0.1)
         res = run_audit(get_niche(NICHE), CITY, "DrainMaster", ROSTER, [a, b], n_prompts=6, repeats=1)
-        self.assertEqual((len(a.calls), len(b.calls)), (6, 1))        # 0.375 + 0.1 = 0.475; the next 0.1 would pass 0.50
+        self.assertEqual((len(a.calls), len(b.calls)), (3, 3))        # round-robin: 3 x (0.0625 + 0.1) = 0.4875; the next 0.0625 would pass 0.50
         self.assertLessEqual(g.spent, 0.50)
-        self.assertEqual(res.stopped["engine"], "claude")
+        self.assertEqual(res.stopped["engine"], "openai")
         self.assertAlmostEqual(g.by_engine["openai"] + g.by_engine["claude"], g.spent, places=6)
 
     def test_old_charge_and_refund_still_work(self):

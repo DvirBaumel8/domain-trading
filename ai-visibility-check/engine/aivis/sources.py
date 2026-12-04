@@ -106,44 +106,118 @@ def _own_site(host: str, target: str) -> bool:
     return bool(base) and any(t.replace("'", "") in base for t in toks)
 
 
-def _clean_quote(text: str) -> str:
-    """One readable phrase from a list item: links, phones, street addresses and table pipes removed."""
-    t = re.sub(r"\[([^\]]*)\]\([^)]*\)", "", text)                 # markdown links
-    t = re.sub(r"https?://\S+|\bwww\.\S+", "", t)
-    t = PHONE.sub("", t)
-    t = STREET.sub("", t)
-    t = re.sub(r"\*\*|__|`", "", re.sub(r"^\s*(?:\d+[.)]|[-*•–]|#{1,4})\s+", "", t.strip()))
-    cells = [c.strip(" :;,·–—-") for c in t.split("|")]
-    t = max(cells, key=lambda c: len(re.findall(r"[A-Za-z]{3,}", c)), default="")
-    t = re.sub(r"\s+", " ", t).strip(" :;,·–—-")
-    m = re.match(r"(.{25,200}?[.!?])(?:\s|$)", t)
-    return (m.group(1) if m else t[:200]).strip(" :;,·–—-*(")
+# --- quotes -----------------------------------------------------------------------------------------------------
+# One documented light clean, applied to a whole stored answer (clean_text) and to the line a quote comes from:
+# `**`, `*`, `__` and backticks removed; list and heading markers removed from the start of a line; markdown links
+# removed together with the label inside them and the bracket round them (a source label); runs of spaces made one.
+# It never adds a word and never touches a digit. A published quote is a contiguous piece of clean_text(answer).
+# Beyond the clean, a quote is never patched: a sentence that carries a phone, street, link, host name or an
+# unbalanced bracket, or that does not end in . ! or ?, is dropped, not cut. The line then says no reason was given.
+_LINK = re.compile(r"\(\s*\[[^\]]*\]\([^)]*\)\s*\)|\[[^\]]*\]\([^)]*\)")
+_MARKER = re.compile(r"^\s*(?:\d+[.)]|[-*•–]|#{1,4})\s+")
+_HOSTLIKE = re.compile(r"\b[\w-]+\.(?:com|org|net|gov|edu|io|co|us|example)\b", re.I)
+_ABBREV = frozenset("dr mr mrs ms st jr sr vs inc co ltd no ste rd ave blvd dds dmd md ph".split())
+_SOURCE_LABEL = re.compile(r"^\s*(?:sources?|via|according to|phone|tel|address|hours|website|located at)\b", re.I)
+MAX_QUOTE = 260
+
+
+def _clean_line(line: str) -> str:
+    t = _LINK.sub("", line)
+    t = re.sub(r"\*+|__|`", "", t)
+    t = _MARKER.sub("", t, count=1)
+    return re.sub(r"[ \t]+", " ", t).strip()
+
+
+def clean_text(text: str) -> str:
+    """The light clean of a whole answer, line by line. A quote must be a contiguous piece of this."""
+    return "\n".join(_clean_line(l) for l in (text or "").splitlines())
+
+
+def _sentences(t: str) -> list:
+    """Split at . ! ? followed by a space or the end; not after a known abbreviation (Dr. Ste. Rd.); not inside 5.0."""
+    out, start = [], 0
+    for m in re.finditer(r"[.!?]+(?=\s|$)", t):
+        word = re.search(r"([A-Za-z]+)$", t[:m.start()])
+        if word and word.group(1).lower() in _ABBREV and m.group(0) == ".":
+            continue
+        out.append(t[start:m.end()].strip())
+        start = m.end()
+    if t[start:].strip():
+        out.append(t[start:].strip())
+    return out
+
+
+def _balanced(q: str) -> bool:
+    for o, c in ("()", "[]"):
+        depth = 0
+        for ch in q:
+            depth += ch == o
+            depth -= ch == c
+            if depth < 0:
+                return False
+        if depth:
+            return False
+    return True
+
+
+def _whole(q: str) -> str:
+    """The sentence as a quote, or "" when it cannot be published whole."""
+    q = q.strip(" :;,·–—-|")
+    if not q or len(q) > MAX_QUOTE or q[-1] not in ".!?" or not _balanced(q):
+        return ""
+    if PHONE.search(q) or STREET.search(q) or "|" in q or "@" in q or re.search(r"https?://|\bwww\.", q, re.I) \
+            or _HOSTLIKE.search(q) or _SOURCE_LABEL.match(q):
+        return ""
+    return q if len(re.findall(r"[A-Za-z]{3,}", q)) >= 3 else ""
+
+
+def _after_name(rest: str) -> str:
+    """Drop the separators and one short bracketed aside (an address or area) that follow a name."""
+    rest = rest.lstrip(" :;,·–—-|.")
+    m = re.match(r"[(\[][^()\[\]]{0,80}[)\]]", rest)
+    if m:
+        rest = rest[m.end():].lstrip(" :;,·–—-|.")
+    return rest
+
+
+def _line_candidates(line: str, name: str) -> list:
+    """Sentences that can carry a reason from one clean line that names `name`: what follows the name when the name
+    leads the line (or a table cell), else the sentence the name is in. Always whole pieces of the line."""
+    m = re.search(re.escape(name), line, re.I)
+    if m is None:
+        return _sentences(line)
+    if not re.search(r"[A-Za-z]", line[:m.start()]):
+        out = []
+        for cell in line[m.end():].split("|"):
+            out.extend(_sentences(_after_name(cell)))
+        return out
+    return [x for x in _sentences(line) if re.search(re.escape(name), x, re.I)]
 
 
 def quotes_for(records, name: str, others=(), limit=2) -> list:
-    """Short phrases the AI gave about `name`, from the line that names it (or the line after it). A line that
-    names several businesses is a list, not a reason, and is skipped. Nothing is invented: [] when no answer
-    gave anything beyond the name."""
+    """Short phrases the AI gave about `name`, each a whole sentence that is a contiguous piece of clean_text() of a
+    stored answer naming `name`; at most one per answer. A sentence that names another business is a comparison, not a
+    reason, and is skipped. Nothing is invented or cut: [] when no answer gave a whole reason."""
     key = normalize(name)
     rivals = [normalize(o) for o in others if normalize(o) and normalize(o) != key]
     out = []
     for ans, _, _ in records:
         if is_blank(ans):
             continue
-        lines = (ans.text or "").splitlines()
+        lines = clean_text(ans.text).splitlines()
         for i, line in enumerate(lines):
-            nl = normalize(line)
-            if not key or key not in nl:
+            if not key or key not in normalize(line):
                 continue
-            cands = [line] + ([lines[i + 1]] if i + 1 < len(lines) and not re.match(r"\s*(?:\d+[.)]|[-*•#]|\*\*)", lines[i + 1]) else [])
+            cands = _line_candidates(line, name)
+            nxt = lines[i + 1] if i + 1 < len(lines) else ""
+            raw_next = (ans.text or "").splitlines()[i + 1] if i + 1 < len(lines) else ""
+            if nxt and not re.match(r"\s*(?:\d+[.)]|[-*•#]|\*\*)", raw_next):
+                cands += _sentences(nxt)
             for c in cands:
-                nc = normalize(c)
-                if sum(1 for r in rivals if r in nc) >= 1 and c is not line:
+                if any(r in normalize(c) for r in rivals):
                     continue
-                if sum(1 for r in rivals if r in nc) >= 2:
-                    continue
-                q = _clean_quote(re.sub(re.escape(name), "", c, flags=re.I) if c is line else c)
-                if len(re.findall(r"[A-Za-z]{3,}", q)) >= 4 and q not in out:
+                q = _whole(c)
+                if q and q not in out:
                     out.append(q)
                     break
             break

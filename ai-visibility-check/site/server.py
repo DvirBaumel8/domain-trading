@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 from aivis.parse import match_name          # noqa: E402
 from aivis.niches import NICHES, get_niche  # noqa: E402
-from aivis.order import US_STATES, US_ONLY_MSG, normalize_website, FREE_MIN_ANSWERS
+from aivis.order import US_STATES, US_ONLY_MSG, normalize_website, FREE_MIN_ANSWERS, NAME_MIN, NAME_MAX, NAME_LENGTH_MSG
 from aivis import names as names_mod
 from aivis import free_caps             # noqa: E402
 from aivis.uscities import is_us_place  # noqa: E402
@@ -1073,12 +1073,14 @@ def parse_city(raw):
 def clean(d):
     if not isinstance(d, dict):
         raise ValueError(BAD_FORM_MSG)
-    biz = str(d.get("business", "")).strip()[:120]
+    biz = str(d.get("business", "")).strip()
     city = str(d.get("city", "")).strip()[:60]
     niche = str(d.get("niche", "")).strip()
     email = str(d.get("email", "")).strip()[:160]
     if not biz or niche not in NICHES:
         raise ValueError("Please enter a business name, a city and state like Austin, TX, and a business type.")
+    if not NAME_MIN <= len(biz) <= NAME_MAX:
+        raise ValueError(NAME_LENGTH_MSG)
     city = parse_city(city)
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("That email doesn't look right.")

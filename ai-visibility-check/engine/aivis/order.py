@@ -30,6 +30,7 @@ from .prompts import generate_prompts
 from .providers.base import Provider, ProviderError
 from . import signals as _signals
 from . import sources as _sources
+from . import report_parts
 from .niches import NICHES, get_niche
 from .parse import match_name
 from . import config
@@ -144,6 +145,8 @@ class Order:
             raise OrderError("order_id must be 3-40 letters, digits, - or _")
         if not self.business_name.strip():
             raise OrderError("business_name is required")
+        if not NAME_MIN <= len(self.business_name.strip()) <= NAME_MAX:
+            raise OrderError(NAME_LENGTH_MSG)
         if not city_is_us(self.city):
             raise OrderError("city must be a real US place written like 'Austin, TX' (US only; "
                              f"'{self.city}' is not a US city in that state)")
@@ -164,6 +167,10 @@ def estimate_cost(order: Order, engines=None) -> float:
     """The projection of the whole order from the measured per-call prices (config.project_cost)."""
     n, r = TIERS[order.plan]
     return config.project_cost(engines or order.engines, n, r)
+
+
+NAME_MIN, NAME_MAX = 2, 120
+NAME_LENGTH_MSG = f"business_name must be {NAME_MIN} to {NAME_MAX} characters"
 
 
 class OrderHeld(OrderError):
@@ -403,6 +410,16 @@ def _kept_records(records, seeded, prompts, names, city):
     return out
 
 
+def _probe_read(site_probe, url) -> bool:
+    """True only when the injected probe says it read the website; no probe, a False or an error all mean not read."""
+    if site_probe is None:
+        return False
+    try:
+        return site_probe(url) is True
+    except Exception:
+        return False
+
+
 def _tracked_names(order, roster):
     names = list(roster or [])
     for c in order.competitors:         # competitors the buyer watches are tracked by name
@@ -470,8 +487,11 @@ def _held_log(log, err, folder, order):
 
 def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=None,
               out_dir="orders", seed=0, render=None, dry_run=False, providers=None,
-              unpaid_override=False, fresh=False, pilot=True, purpose="operator", approved_fresh_paid=False):
-    """Run one order. Returns (result, log dict). `providers` lets tests inject fakes.
+              unpaid_override=False, fresh=False, pilot=True, purpose="operator", approved_fresh_paid=False,
+              register_unavailable=False, site_probe=None):
+    """Run one order. register_unavailable: the official register could not be checked, the report says so and shows no
+    register data (the order log records it). site_probe(url) -> bool: True when a caller has read the buyer's website;
+    with none (the default) the report says the website was not read unless the signals check below did read it. Returns (result, log dict). `providers` lets tests inject fakes.
     Paid mode, in this order: (1) the cap: a paid customer order (purpose="customer_order", needs order.paid) takes
     cap_usd or config.order_cap_usd(); any other run has a $0 cap unless approved_fresh_paid=True with an explicit
     cap_usd, and needs that approval for any fresh call (FreshPaidNotApproved); (2) stored answers of this order
@@ -491,6 +511,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
            "engines": order.engines if mode == "paid" else [mode], "estimated_usd": est, "cap_usd": cap_usd,
            "started": _dt.datetime.now().isoformat(timespec="seconds"), "dry_run": dry_run,
            "paid": bool(order.paid), "unpaid_override": bool(unpaid_override)}
+    if register_unavailable:
+        log["register_unavailable"] = True
     if mode == "paid":
         log["purpose"] = purpose
         try:
@@ -610,7 +632,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                         real_cap_usd=cap_usd if mode == "paid" else None,
                         fail_fast_after=FREE_FAIL_FAST_AFTER if mode == "free" else None,
                         seeded=seeded or None, records_out=sink,
-                        citation_opener=_sources.default_opener if mode == "paid" else None)
+                        citation_opener=_sources.default_opener if mode == "paid" else None,
+                        register_unavailable=register_unavailable)
     except BaseException as e:      # any unexpected failure: the answers paid for so far are saved first
         if mode == "paid":
             save_early({"error": type(e).__name__})
@@ -618,6 +641,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     finally:
         for p in providers:             # free check: write the monthly counters once per check
             getattr(p, "finish", lambda: None)()
+    if order.website.strip() and not (getattr(site, "fetched", False) or _probe_read(site_probe, order.website)):
+        res.website_line = report_parts.WEBSITE_NOT_READ
     log["usage"] = usage_report(res.records)
     _cost_fields(log, order, mode, log["usage"])
     log["reasons"], log["expected"] = res.reason_counts(), n * r

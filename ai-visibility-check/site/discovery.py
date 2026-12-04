@@ -64,8 +64,7 @@ def pay_keys():
 FAQ = (
     ("Can you guarantee that ChatGPT will recommend my business?",
      "No, and nobody honestly can. AI assistants change their answers constantly. We measure how often you're named, "
-     "show you what the businesses being named have in common, and help you fix what's in your control. "
-     "Then we re-measure with the same questions."),
+     "show you what the businesses being named have in common, and help you fix what's in your control."),
     ("Is this what I'd see if I asked ChatGPT myself?",
      "Close, but not identical. Answers vary by person, location and time \u2014 identical lists repeat in under 1% of "
      "runs (SparkToro, January 2026). That's why we ask many questions several times and report a rate with a range, "
