@@ -20,7 +20,7 @@ try:
 except ValueError:
     ap.error("--data-date must be a real date like 2026-11-25")
 niche = get_niche(a.niche)
-roster = [e.name for e in from_csv(a.roster)]
+roster = from_csv(a.roster)
 res = result_from_saved(niche, a.city, "__none__", json.load(open(a.answers)), roster)
 answers = [{"names": [m.roster_name or m.raw for m in ms], "raw": [m.raw for m in ms],
             "matched": [m.verified for m in ms]} for _, ms, _ in res.records]

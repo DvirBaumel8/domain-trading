@@ -167,8 +167,10 @@ class NamesShown(Base):
     def test_roster_cached_per_niche_and_city(self):
         calls = self.roster()
         self.free([NAMES] * 8, niche="dentist", jid="abcdef10-0000")
+        first = len(calls)              # organisations and individuals, once
+        self.assertEqual(sum("NPI-2" in u for u in calls), 1)
         self.free([NAMES] * 8, niche="dentist", jid="abcdef11-0000")
-        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(calls), first)
 
     def test_no_register_niche(self):
         calls = self.roster()
