@@ -3,6 +3,8 @@
 build(result, brand=..., logo_png=..., accent=..., prepared_for=..., contact_line=..., footer=...) -> bytes.
 The numbers come from the same result object as the HTML; only the header and the footer differ per brand.
 Text is limited to the PDF core font (Latin-1); `<` and `>` are dropped so no markup can ride along.
+Body text is BODY_PT or larger; a long line is cut only at a word boundary, with "..."; every page carries the report
+ID and "Page n of N". The PDF shows every headline number of the HTML report.
 """
 import io
 import re
@@ -10,7 +12,7 @@ import re
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import report_parts as rp
-from .report_pro import ACCENT_RE, _evidence_text, method_footer
+from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer
 from .score import other_businesses
 from .sources import TYPE_LABEL
 
@@ -18,11 +20,28 @@ _FIXES = {"–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"'
           "…": "..."}
 
 
-def _t(v, limit=400):
+BODY_PT = 11            # body text size; headings are larger
+HEAD_PT = 13
+LINE = 5.6              # mm per body line
+MAX_LISTED = 60         # names listed in "could not confirm"; the rest is "and M more"
+
+
+def _cut(s, limit):
+    """At most `limit` characters; a longer text is cut at a word boundary and ends in "..." (never mid-word)."""
+    if len(s) <= limit:
+        return s
+    cut = s[:max(limit - 3, 1)]
+    sp = cut.rfind(" ")
+    if sp > limit // 2:
+        cut = cut[:sp]
+    return cut.rstrip(" ,;:-") + "..."
+
+
+def _t(v, limit=1200):
     s = "".join(_FIXES.get(c, c) for c in str(v))
     s = re.sub(r"[<>\x00-\x1f]", " ", s)
     s = s.encode("latin-1", "replace").decode("latin-1")
-    return re.sub(r"\s+", " ", s).strip()[:limit]
+    return _cut(re.sub(r"\s+", " ", s).strip(), limit)
 
 
 def _rgb(accent):
@@ -31,128 +50,180 @@ def _rgb(accent):
 
 
 def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None, partial_note="",
-          report_id=None, support_email=None):
+          report_id=None, support_email=None, anonymize=False, target_label=None):
     from fpdf import FPDF
     s = result.score
-    pdf = FPDF(format="Letter", unit="mm")
-    pdf.set_auto_page_break(True, margin=18)
+    rid = report_id or rp.report_id(result, date)
+    support = support_email or rp.SUPPORT_EMAIL
+    tl = target_label or result.target
+    others = other_businesses(result.records, result.target)     # the same list as the HTML table
+    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tl) if anonymize
+                                              else (lambda t, words=False: t, [], [], ""))
+    drawn = []
+
+    def T(v, limit=1200, words=False):
+        out = _t(scrub(str(v), words=words), limit)
+        drawn.append(out)
+        return out
+
+    class Doc(FPDF):
+        def footer(self):
+            self.set_y(-14)
+            self.set_font("Helvetica", "", BODY_PT)
+            self.set_text_color(107, 114, 128)
+            self.cell(0, 6, _t(f"Report ID: {rid}   |   Page {self.page_no()} of {{nb}}"), align="C")
+
+    pdf = Doc(format="Letter", unit="mm")
+    pdf.alias_nb_pages()
+    pdf.set_auto_page_break(True, margin=20)
     pdf.set_margin(16)
     pdf.set_title(_t(brand, 120))
     pdf.add_page()
     r, g, b = _rgb(accent)
+    ink = (17, 24, 39)
+
+    def body(text, bold=False, grey=False, lh=LINE):
+        pdf.set_font("Helvetica", "B" if bold else "", BODY_PT)
+        pdf.set_text_color(*((107, 114, 128) if grey else ink))
+        pdf.multi_cell(0, lh, text, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_text_color(*ink)
+
+    def heading(text):
+        pdf.ln(4)
+        pdf.set_text_color(r, g, b)
+        pdf.set_font("Helvetica", "B", HEAD_PT)
+        pdf.cell(0, 8, T(text), new_x="LMARGIN", new_y="NEXT")
+        pdf.set_text_color(*ink)
+
     y0 = pdf.get_y()
     if logo_png:
         pdf.image(io.BytesIO(logo_png), x=16, y=y0, h=14)
         pdf.set_xy(16, y0 + 16)
     pdf.set_text_color(r, g, b)
-    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_font("Helvetica", "B", HEAD_PT)
     pdf.cell(0, 8, _t(brand, 120), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_text_color(17, 24, 39)
+    pdf.set_text_color(*ink)
     if prepared_for:
-        pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 6, _t("Prepared for " + prepared_for, 160), new_x="LMARGIN", new_y="NEXT")
+        body(T("Prepared for " + prepared_for, 160))
     pdf.set_font("Helvetica", "B", 20)
-    pdf.multi_cell(0, 10, _t(result.target, 160), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 10)
-    pdf.set_text_color(107, 114, 128)
-    pdf.multi_cell(0, 5, _t(f"{niche_label(result.niche.label)} - {result.city} - {len(result.prompts)} customer questions - "
-                            f"{s.total_answers} AI answers - {date}"), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_text_color(17, 24, 39)
+    pdf.multi_cell(0, 10, T(tl, 160), new_x="LMARGIN", new_y="NEXT")
+    body(T(f"{niche_label(result.niche.label)} - {result.city} - {len(result.prompts)} customer questions - "
+           f"{s.total_answers} AI answers - {date}"), grey=True)
     blank_line = rp.blank_sentence(s.blank_answers)
     if blank_line:
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.multi_cell(0, 5, _t(blank_line), new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 10)
+        body(T(blank_line), bold=True)
     if not (logo_png or accent or prepared_for or contact_line or footer):
-        pdf.set_font("Helvetica", "", 9)
-        pdf.multi_cell(0, 4.5, _t(f"Business: {result.target} | Report date: {date} | Report ID: "
-                                  f"{report_id or rp.report_id(result, date)} | Support: {support_email or rp.SUPPORT_EMAIL}"),
-                       new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 10)
+        body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid} | Support: {support}"))
+    outage = getattr(result, "register_unavailable", False)
+    if outage:
+        body(T(rp.register_outage_line(support)), bold=True)
+    if getattr(result, "website_line", ""):
+        body(T(result.website_line))
     pdf.ln(1)
-    pdf.multi_cell(0, 5, _t(rp.summary(result, result.target), 700), new_x="LMARGIN", new_y="NEXT")
+    body(T(rp.summary(result, tl), 900))
     if partial_note:
         pdf.ln(2)
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.multi_cell(0, 5, _t(partial_note, 400), new_x="LMARGIN", new_y="NEXT")
+        body(T(partial_note, 600), bold=True)
     pdf.ln(3)
     pdf.set_font("Helvetica", "B", 26)
     pdf.cell(0, 12, f"{s.score} / 100", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 10)
     hits = sum(p.target_hits for p in s.providers)
-    pdf.multi_cell(0, 5, f"AI visibility. {hits} of {s.total_answers} answers named this business. {rp.SCORE_DEFINITION}",
-                   new_x="LMARGIN", new_y="NEXT")
-
-    def heading(text):
-        pdf.ln(4)
-        pdf.set_text_color(r, g, b)
-        pdf.set_font("Helvetica", "B", 11)
-        pdf.cell(0, 7, _t(text), new_x="LMARGIN", new_y="NEXT")
-        pdf.set_text_color(17, 24, 39)
-        pdf.set_font("Helvetica", "", 10)
-
+    body(f"AI visibility. {hits} of {s.total_answers} answers named this business. {rp.SCORE_DEFINITION}")
+    unconfirmed = [n for n, _, _, ok in others if not ok]
+    total_named = sum(len(ms) for _, ms, _ in result.records)
+    reg = bool(result.has_register)
+    body(f"Answers that named this business: {hits}/{s.total_answers}", bold=True)
+    body(f"Other businesses named (names AI gave instead): {len(others)}", bold=True)
+    body((f"Practices AI named that we confirmed exist: {len(others) - len(unconfirmed)} of {len(others)}" if reg else
+          f"Mentions in total: {total_named} (" + ("names were not confirmed today" if outage else
+                                                   "names for this trade are not register-checked") + ")"), bold=True)
     one_mode = rp.uniform_mode(s.providers)
+    body(T(f"Engines: {rp.engines_line(s.providers)}." + ("" if one_mode else " " + rp.MODE_NOTE)))
     heading("By AI assistant")
     for p in s.providers:
-        pdf.multi_cell(0, 5.5, _t(f"{rp.engine_name(p.provider)}{'' if one_mode else ' (' + p.mode + ')'}: named you "
-                                  f"{p.target_hits}/{p.answers} ({p.rate:.0%}), 95% range {p.ci[0]:.0%}-{p.ci[1]:.0%}"),
-                       new_x="LMARGIN", new_y="NEXT")
+        body(T(f"{rp.engine_name(p.provider)}{'' if one_mode else ' (' + p.mode + ')'}: named you "
+               f"{p.target_hits}/{p.answers} ({p.rate:.0%}), 95% range {p.ci[0]:.0%}-{p.ci[1]:.0%}"))
     if one_mode:
-        pdf.multi_cell(0, 5, _t(f"All answers used {one_mode}."), new_x="LMARGIN", new_y="NEXT")
+        body(T(f"Every answer used {one_mode.replace('-', ' ')}."))
     rows = rp.question_view(result)
     if rows:
         heading("What was asked, question by question")
-        pdf.multi_cell(0, 5, _t(rp.appear_line(rows), 700), new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 9)
+        body(T(rp.appear_line(rows), 1500))
+        pdf.ln(1)
         for rw in rows:
             marks = []
             for e, (n, a) in sorted(rw["engines"].items()):
                 marks.append(f"{rp.engine_name(e)}: " + ("no answer" if not a else "named" if n == a else
                                                          "not named" if not n else f"named {n} of {a}"))
             inst = ", ".join(rw["others"]) or "-"
-            pdf.multi_cell(0, 4.6, _t(f"{rw['label']}: {rw['prompt']} | {'; '.join(marks)} | AI named instead: {inst}", 500),
-                           new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 10)
-    others = other_businesses(result.records, result.target)     # the same list as the HTML table
-    heading("Who AI recommends instead" if result.has_register else
-            "Business names AI gave instead (named by AI, not verified)")
+            body(T(f"{rw['prompt']} | {'; '.join(marks)} | AI named instead: {inst}", 700))
+            pdf.ln(1)
+    heading("Who AI recommends instead" if reg else "Business names AI gave instead (named by AI, not verified)")
     if others:
         for n, c, share, ok in others[:6]:
-            pdf.multi_cell(0, 5.5, _t(f"{n}: {share:.0%} of answers"), new_x="LMARGIN", new_y="NEXT")
+            body(T(f"{n}: {share:.0%} of answers"))
     else:
-        pdf.cell(0, 5.5, "none found", new_x="LMARGIN", new_y="NEXT")
+        body("none found")
     ev = result.evidence or {}
-    if ev.get("domains"):
+    if ev.get("domains") or ev.get("unresolved"):
         heading("Where AI got its picks")
-        for d in ev["domains"][:6]:
-            pdf.multi_cell(0, 5, _t(f"{d['host']} ({TYPE_LABEL.get(d['type'], d['type'])}): cited {d['count']} times"),
-                           new_x="LMARGIN", new_y="NEXT")
+        doms = ev.get("domains", [])
+        if anonymize:
+            prac = [d for d in doms if d["type"] == "practice"]
+            doms = [d for d in doms if d["type"] != "practice"]
+            if prac:
+                doms = [{"host": f"{len(prac)} practice websites", "count": sum(d["count"] for d in prac), "type": "practice"}] + doms
+        for d in doms[:8]:
+            body(T(f"{d['host']} ({TYPE_LABEL.get(d['type'], d['type'])}): cited {d['count']} times"))
         you = ev.get("you_cited", 0)
-        pdf.multi_cell(0, 5, _t("Your own site or listing looks to be among the cited pages." if you else
-                                "No cited page looked like your own site or listing."), new_x="LMARGIN", new_y="NEXT")
-    for n, qs in ev.get("quotes", []):
-        if n != result.target:
-            pdf.multi_cell(0, 5, _t(f"{n}: " + ("; ".join(f'"{q}"' for q in qs) if qs else "no reason was given in the answers"), 400),
-                           new_x="LMARGIN", new_y="NEXT")
+        body(T((f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
+                "No cited page looked like your own site or listing.")
+               + (f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")))
+    quotes = [(n, q) for n, q in ev.get("quotes", []) if n != result.target]
+    if quotes:
+        heading("Why AI picked the top names")
+        for n, qs in quotes:
+            body(T(f"{n}: " + ("; ".join(f'"{scrub(q, words=True)}"' for q in qs) if qs else "no reason was given in the answers"), 2000))
+            pdf.ln(1)
+    ex = rp.example_answer(result)
+    if ex:
+        heading("Example answer")
+        body(T(f"Asked \"{ex[0]}\", {ex[1]} named: {', '.join(ex[2])}. Not you.", 900))
+    unv = [m.raw for _, ms, _ in result.records for m in ms if not m.verified]
+    if unconfirmed and reg:
+        heading("Could not confirm; check these yourself")
+        body(T(f"{len(unconfirmed)} of the {len(others)} other practices AI named could not be found in the official register "
+               f"for {result.city} under that name, a listed other name, a practitioner or that address. That is often a "
+               f"trade name, a different legal name or another town: the register is incomplete and these may well be real "
+               f"businesses. Customers asking AI may be sent to them.", 1500))
+        shown = unconfirmed[:MAX_LISTED]
+        more = len(unconfirmed) - len(shown)
+        body(T("; ".join(shown) + (f"; and {more} more" if more else ""), 6000))
+    elif unv:
+        heading("Names we could not verify")
+        body(T(f"{len(unv)} of {total_named} business-name mentions in these answers. "
+               f"{'Named by AI, not verified: the official register could not be checked today.' if outage else rp.NO_REGISTER_NOTE}", 900))
+    if rp.all_named(result):
+        head, intro, bullets = rp.keep_it_up(result, tl)
+        heading(head)
+        body(T(intro, 900))
+        for b_ in bullets:
+            body(T("- " + b_, 900))
     if result.findings:
         heading("Likely reasons and what to fix")
-        pdf.multi_cell(0, 5, _t(rp.NO_PROOF), new_x="LMARGIN", new_y="NEXT")
+        body(T(rp.NO_PROOF))
     for i, f in enumerate(result.findings, 1):
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.multi_cell(0, 5.5, _t(f"{i}. {f.reason}"), new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 10)
-        pdf.multi_cell(0, 5, _t(f.fix), new_x="LMARGIN", new_y="NEXT")
-        pdf.set_text_color(107, 114, 128)
-        pdf.multi_cell(0, 5, _t(f"{_evidence_text(f.evidence)} ({GRADE_LABEL[f.grade]}; effort: {f.effort})"),
-                       new_x="LMARGIN", new_y="NEXT")
-        pdf.set_text_color(17, 24, 39)
-        pdf.ln(1.5)
+        pdf.ln(1)
+        body(T(f"{i}. {f.reason}"), bold=True)
+        body(T(f.fix))
+        body(T(f"{_evidence_text(f.evidence)} ({GRADE_LABEL[f.grade]}; effort: {f.effort})"), grey=True)
     if result.niche.key in rp.HEALTH_NICHES:
-        pdf.multi_cell(0, 5, _t(rp.NOT_MEDICAL), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(2)
+        body(T(rp.NOT_MEDICAL))
     pdf.ln(3)
-    pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_text_color(107, 114, 128)
     if contact_line:
-        pdf.multi_cell(0, 4.5, _t(contact_line, 200), new_x="LMARGIN", new_y="NEXT")
-    pdf.multi_cell(0, 4.5, _t(footer or method_footer(result, date), 900), new_x="LMARGIN", new_y="NEXT")
+        body(T(contact_line, 300), grey=True)
+    body(T(footer or method_footer(result, date), 1500), grey=True)
+    if anonymize:           # the same last line of defence as the HTML
+        _guard(" ".join(drawn), secret, city_name, secret_words)
     return bytes(pdf.output())

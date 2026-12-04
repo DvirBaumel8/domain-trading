@@ -127,9 +127,11 @@ def check_blanks(res, planned, order_id="", alert=None):
         raise JobBlank(msg, retryable=False)
 
 
-def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None, alert=None):
+def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None, alert=None, site_probe=None):
     """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests. `alert` (optional) is told
-    when the report is held for review because of empty answers."""
+    when the report is held for review because of empty answers. A roster_fn failure is not a failure of the order: the
+    report is built without register data and says so (order log: register_unavailable). site_probe(url) -> bool is
+    for a later change that reads websites; with none the report says the website was not read."""
     if order_dict.get("paid") is not True:
         raise JobFailed("order is not paid", retryable=False)
     if order_dict.get("test") is not True and order_dict.get("test_plan"):
@@ -139,14 +141,14 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
     except (OrderError, TypeError) as e:
         raise JobFailed("invalid order: " + type(e).__name__, retryable=False) from None
     niche = get_niche(order.niche)
-    names = []
+    names, register_down = [], False
     if niche.npi_taxonomy:
         city, state = [x.strip() for x in order.city.split(",")]
         try:
             names = (roster_fn or (lambda t, c, s: from_nppes(t, c, s, limit=1000, individuals=True)))(
                 niche.npi_taxonomy, city, state)
-        except Exception as e:
-            raise JobFailed("roster lookup failed: " + type(e).__name__) from None
+        except Exception:           # a free public registry being down must not fail a paid order
+            names, register_down = [], True
     n, r = tier(order) if order.test_plan else TIERS[order.plan]
     rk = order_dict.get("_render")      # agency bundle run: brand options of the report (render keywords)
     seen = []
@@ -163,8 +165,9 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
             with open(os.path.join(tmp, order.order_id, "answers.json"), "w", encoding="utf-8") as fh:
                 fh.write(answers_json)
         try:
+            extra = {k: v for k, v in (("register_unavailable", register_down), ("site_probe", site_probe)) if v}
             res, log = run_order(order, mode="paid", cap_usd=cap_usd, roster=names, out_dir=tmp,
-                                 providers=providers, render=paint, purpose="customer_order")
+                                 providers=providers, render=paint, purpose="customer_order", **extra)
         except AnswerShortfall as e:     # vendors answered too little: retryable, and it cost money
             raise JobFailed("engines under-answered: " + str(e)[:100], spent=e.spent,
                             retryable=e.spent < cap_usd - 1e-9, answers_json=_stored_answers(tmp, order.order_id)) from None

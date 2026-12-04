@@ -84,6 +84,13 @@ class Anonymize(unittest.TestCase):
         for n in names:
             self.assertNotIn(n.lower(), page, n)
         self.assertNotIn(TARGET.lower(), page)
+        # round 2: the city, and the words of a name (half a name inside a quote), not only the whole names
+        self.assertNotIn(CITY.split(",")[0].lower(), page)
+        from aivis.report_pro import _distinctive
+        words = {w.lower() for n in names for w in _distinctive(n)}
+        self.assertGreater(len(words), 40)
+        for w in words:
+            self.assertIsNone(re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", page), w)
 
     def test_evidence_line_uses_aliases(self):
         page = self.html()

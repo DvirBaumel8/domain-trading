@@ -236,8 +236,10 @@ class DeliveryTests(ServerCase):
     def test_reviews_reach_the_fix_list(self):
         niche = get_niche("plumber")
         sc = SimpleNamespace(score=60, competitors=[])
-        fs = build_findings(sc, niche, None, 10, [50, 80, 120])
+        ev = {"domains": [{"host": "yelp.com", "count": 2, "type": "review"}]}     # round 2: needs a review site cited in the run
+        fs = build_findings(sc, niche, None, 10, [50, 80, 120], evidence=ev)
         self.assertTrue(any("reviews" in f.reason for f in fs))
+        self.assertFalse(any("reviews" in f.reason for f in build_findings(sc, niche, None, 10, [50, 80, 120])))
 
 
 if __name__ == "__main__":

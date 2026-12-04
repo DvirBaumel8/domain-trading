@@ -22,7 +22,8 @@ def to_dict(res, date):
     s = res.score
     return {
         "version": 1, "date": date, "niche": res.niche.key, "city": res.city, "target": res.target,
-        "has_register": bool(res.has_register),
+        "has_register": bool(res.has_register), "register_unavailable": bool(res.register_unavailable),
+        "website_line": res.website_line,
         "prompts": [[p.text, p.intent] for p in res.prompts],
         "score": {"target": s.target, "score": s.score, "total_answers": s.total_answers,
                   "share_of_voice": s.share_of_voice, "by_intent": s.by_intent,
@@ -58,4 +59,5 @@ def from_dict(d):
                 [Mention(r, pos, rn) for r, pos, rn in ms], intent) for a, ms, intent in d["records"]]
     return AuditResult(get_niche(d["niche"]), d["city"], d["target"], [Prompt(t, i) for t, i in d["prompts"]],
                        records, score, [Finding(**f) for f in d["findings"]], [], 0.0, bool(d["has_register"]),
-                       evidence=d.get("evidence"))
+                       evidence=d.get("evidence"), register_unavailable=bool(d.get("register_unavailable")),
+                       website_line=d.get("website_line", ""))

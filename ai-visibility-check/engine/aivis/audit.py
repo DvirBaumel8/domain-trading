@@ -38,6 +38,8 @@ class AuditResult:
     reused: int = 0          # answers served from `seeded` that were stored by an earlier run (cost $0 now)
     calls: int = 0           # engine calls attempted by this run (ok or not)
     evidence: dict = None    # sources.build_evidence: cited hosts, quotes for the top other businesses
+    register_unavailable: bool = False   # the official register could not be checked for this report (has_register is False)
+    website_line: str = ""   # the plain line about the buyer's website ("" when none was given or it was read)
 
     def reason_counts(self) -> dict:
         """{'ok': n, '<reason>': n, ...}: reason codes only, no text."""
@@ -46,7 +48,8 @@ class AuditResult:
 
 def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeats=3, seed=0,
               signals=None, target_reviews=None, competitor_reviews=None, max_errors=10, real_cap_usd=None,
-              fail_fast_after=None, seeded=None, records_out=None, citation_opener=None, prompts=None):
+              fail_fast_after=None, seeded=None, records_out=None, citation_opener=None, prompts=None,
+              register_unavailable=False):
     """fail_fast_after: after this many permanent provider errors in the run, remaining questions are not asked
     and are recorded as ok=False with reason SKIPPED.
     seeded: {(engine, prompt_text, repeat): Answer} served instead of asking. An answer whose usage has
@@ -56,7 +59,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     run at once and sets result.stopped; the answers so far are kept.
     records_out: a list that receives every record as it is made, so a caller still has the answers collected so far
     when an unexpected exception ends the run."""
-    has_register = bool(niche.npi_taxonomy)
+    has_register = bool(niche.npi_taxonomy) and not register_unavailable
     roster_names = list(roster_names)        # names (str) or RosterEntry objects
     if target not in [getattr(r, "name", r) for r in roster_names]:
         roster_names.append(target)
@@ -66,11 +69,16 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     stopped_info, reused, calls = None, 0, 0
     seeded = seeded or {}
     done = set()
-    for prov in providers:
-        prov_errors, stopped, permanent = 0, False, 0
+    # Round-robin: for each repeat, for each question, for each engine. A spend-cap stop then leaves every engine with
+    # about the same number of answers instead of the later engines with only their pilot answer.
+    st = {prov.name: {"errors": 0, "stopped": False, "permanent": 0} for prov in providers}
+    for r in range(repeats):
         for pi, p in enumerate(prompts, 1):
-            for r in range(repeats):
-                if fail_fast_after and permanent >= fail_fast_after:
+            for prov in providers:
+                ps = st[prov.name]
+                if ps["stopped"]:
+                    continue
+                if fail_fast_after and ps["permanent"] >= fail_fast_after:
                     outcomes.append({"provider": prov.name, "prompt_no": pi, "run": r, "ok": False,
                                      "reason": SKIPPED, "category": SKIPPED})
                     continue
@@ -91,11 +99,10 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                         outcomes.append({"provider": prov.name, "prompt_no": pi, "run": r, "ok": False,
                                          "reason": getattr(e, "reason", "error"),
                                          "category": getattr(e, "category", getattr(e, "reason", "error"))})
-                        permanent += bool(getattr(e, "permanent", False))
-                        prov_errors += 1
-                        if prov_errors >= max_errors:    # stop this provider entirely
-                            stopped = True
-                            break
+                        ps["permanent"] += bool(getattr(e, "permanent", False))
+                        ps["errors"] += 1
+                        if ps["errors"] >= max_errors:    # stop this provider entirely
+                            ps["stopped"] = True
                         continue
                 if (ans.usage or {}).get("reused"):
                     reused += 1
@@ -118,7 +125,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                                     "cap_usd": real_cap_usd, "next_call_usd": None, "answers_kept": len(records),
                                     "backstop": True}
                     break
-            if stopped or stopped_info:
+            if stopped_info:
                 break
         if stopped_info:
             break
@@ -137,7 +144,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
                               others=other_businesses(records, target), evidence=evidence)
     return AuditResult(niche, city, target, prompts, records, sc, findings, errors, cost, has_register, outcomes,
-                       stopped_info, reused, calls, evidence)
+                       stopped_info, reused, calls, evidence, register_unavailable)
 
 
 def saved_answer(x, model="", usage=None):

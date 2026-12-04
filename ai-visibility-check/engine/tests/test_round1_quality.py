@@ -190,7 +190,7 @@ class C3Questions(unittest.TestCase):
         from pypdf import PdfReader
         pdf = report_pdf.build(result(), DATE, "AI Visibility Check")
         self.assertTrue(pdf.startswith(b"%PDF"))
-        self.assertLessEqual(len(PdfReader(io.BytesIO(pdf)).pages), 3)
+        self.assertLessEqual(len(PdfReader(io.BytesIO(pdf)).pages), 4)       # round 2: 11 pt body text, every number of the HTML
 
 
 class C4Sources(unittest.TestCase):

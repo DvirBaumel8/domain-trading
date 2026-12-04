@@ -551,11 +551,11 @@ class TestPartial(Base):
         self.assertEqual(self.read("P-1", "order-log.json")["stopped"]["reason"], "spend_cap")
 
     def test_an_unreached_engines_pilot_answer_counts_toward_the_partial_n(self):
-        g = BudgetGuard(6.0)       # the pilot projects 120 x 0.05 = 6.0 (goes), then calls cost 0.20 and openai hits the cap
-        es = [FakeEngine(n, g, est=0.05, real=lambda k: 0.05 if k == 0 else 0.20) for n in ("openai", "claude")]
+        g = BudgetGuard(6.0)       # the pilot projects 120 x 0.05 = 6.0 (goes), then one call costs 5.90: the cap hits in round-robin right after it
+        es = [FakeEngine(n, g, est=0.05, real=lambda k: 0.05 if k == 0 else 5.90) for n in ("openai", "claude")]
         with env(AIVIS_ORDER_CAP_USD=6.0, AIVIS_HOLD_RATIO=1.0):
             res, log = self.run_paid(_order("P-6", engines=("openai", "claude")), es, purpose="customer_order")
-        self.assertEqual(res.stopped["engine"], "openai")                           # the cap hit before claude was reached
+        self.assertEqual(res.stopped["engine"], "claude")                           # round-robin: openai's first call used the room, claude is refused at its second question
         by = {p_.provider: p_.answers for p_ in res.score.providers}
         self.assertEqual(by.get("claude"), 1)                                       # its paid pilot answer is in the report
         n = res.score.total_answers

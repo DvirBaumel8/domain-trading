@@ -67,13 +67,16 @@ def build_findings(score, niche, signals=None, target_reviews=None, competitor_r
     top = others
     if score.score < 50:
         f.extend(_source_fixes(evidence, niche))
-    if target_reviews is not None and competitor_reviews:
+    review_cites = sum(d["count"] for d in (evidence or {}).get("domains") or [] if d["type"] == "review")
+    if target_reviews is not None and competitor_reviews and review_cites:
+        # only with both counts supplied, a clear gap, and review sites cited in this run: never a claim from nothing
         med = sorted(competitor_reviews)[len(competitor_reviews) // 2]
-        if target_reviews < med:
+        if target_reviews < 0.75 * med:
             f.append(Finding(
                 "Fewer Google reviews than the businesses AI names.",
                 "Ask every real customer for a review (no incentives, no fake reviews; FTC rule bans them).",
-                f"Observed: you have {target_reviews} reviews; named competitors' median is {med}.",
+                f"Observed: you have {target_reviews} reviews; named competitors' median is {med}; "
+                f"review sites were cited {review_cites} times in this run.",
                 "strong-correlation", "medium"))
     if signals is not None and signals.fetched:
         if signals.blocked_bots:

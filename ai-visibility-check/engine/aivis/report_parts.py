@@ -18,6 +18,16 @@ NO_REGISTER_NOTE = ("Named by AI, not verified: we could not check these names a
                     "Some may be real businesses you should know about.")
 
 
+WEBSITE_NOT_READ = "We did not read your website for this report, so it has no website findings."
+MODE_NOTE = ("Mode shows how an assistant answered: web-search means it searched the web, "
+             "model-memory means it answered from the AI model alone.")
+
+
+def register_outage_line(support_email: str = "") -> str:
+    return ("The official register could not be checked today, so business names were not confirmed. "
+            f"Email {support_email or SUPPORT_EMAIL} and we will re-check them for you.")
+
+
 def engine_name(provider: str) -> str:
     if provider == "pollinations":
         return FREE_MODEL
@@ -28,6 +38,21 @@ def uniform_mode(providers) -> str:
     """The one mode every engine used, else ''."""
     modes = {p.mode for p in providers}
     return next(iter(modes)) if len(modes) == 1 else ""
+
+
+def engines_line(providers) -> str:
+    """The engines of a report by display name; a mode in brackets only when the engines used different modes (then
+    MODE_NOTE explains it). One mode for all: no mode text at all."""
+    one = uniform_mode(providers)
+    return ", ".join(sorted({engine_name(p.provider) + ("" if one else f" ({p.mode})") for p in providers}))
+
+
+def example_answer(result):
+    """-> (question, engine display name, [names]) of the first answer that named businesses but not the target, or None."""
+    for a, ms, _ in result.records:
+        if ms and result.target not in [m.roster_name for m in ms]:
+            return a.prompt, engine_name(a.provider), [(m.roster_name or m.raw).strip() for m in ms][:5]
+    return None
 
 
 def blank_sentence(n: int) -> str:
@@ -57,8 +82,8 @@ def _short(q: str) -> str:
 
 
 def appear_line(rows) -> str:
-    yes = [f"{r['label'].lower()} (“{_short(r['prompt'])}”)" for r in rows if r["appears"]]
-    no = [f"{r['label'].lower()} (“{_short(r['prompt'])}”)" for r in rows if r["appears"] is False]
+    yes = [f"“{_short(r['prompt'])}”" for r in rows if r["appears"]]
+    no = [f"“{_short(r['prompt'])}”" for r in rows if r["appears"] is False]
     return (f"You appear for: {'; '.join(yes) if yes else 'none of the questions'}. "
             f"You never appear for: {'; '.join(no) if no else 'none of the questions'}.")
 
@@ -83,3 +108,25 @@ def summary(result, tlabel: str) -> str:
     else:
         s3 = f"The standout miss: none of the {len(rows)} customer questions led an AI assistant to name you."
     return " ".join((s1, s2, s3))
+
+
+def all_named(result) -> bool:
+    """Score 100 in the strict sense: at least one counted answer, and every counted answer named the business."""
+    s = result.score
+    return bool(s.total_answers) and all(p.target_hits == p.answers for p in s.providers)
+
+
+def keep_it_up(result, tlabel: str):
+    """-> (heading, intro, [bullets]) for a report where every counted answer named the business. Written from this
+    run only: the questions asked and the engines that named the business. General advice is marked as advice."""
+    s = result.score
+    rows = [r for r in question_view(result) if r["appears"]]
+    engines = ", ".join(engine_name(p.provider) for p in s.providers)
+    intro = (f"Every one of the {s.total_answers} answers we counted named {tlabel}, on {engines}. "
+             f"Nothing in this run needs fixing.")
+    bullets = [f"“{_short(r['prompt'])}”: named by {', '.join(engine_name(e) for e, (n, _) in sorted(r['engines'].items()) if n)}."
+               for r in rows]
+    bullets.append("To keep it: keep your business name, address, phone and hours the same on your website and on the "
+                   "sites you are listed on, and re-check monthly with the same questions. This is advice, not a promise "
+                   "that AI will keep naming you.")
+    return "What is working, and how to keep it", intro, bullets

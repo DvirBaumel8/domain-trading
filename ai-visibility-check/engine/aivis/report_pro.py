@@ -12,6 +12,7 @@ import re
 import string
 
 from .niches import niche_label
+from .parse import GENERIC_WORDS
 from .report import GRADE_LABEL
 from . import names as names_mod
 from .score import other_businesses
@@ -102,41 +103,111 @@ def _known_names(result, others):
     return groups
 
 
-def _guard(page, secret):
-    """Last line of defence of an anonymized report: no known business name may be left in the HTML."""
+# Words that may stay in an anonymized page even when a business name contains them: they are plain trade or
+# question wording (the generic words of parse.GENERIC_WORDS and these), never a way to find one business.
+COMMON_WORDS = frozenset("emergency urgent general gentle sedation trusted highly rated best top local quality "
+                         "nearby affordable same-day prosthodontics prosthodontist implants dentistry".split())
+CITY_LABEL = "your city"
+
+
+def _words(text):
+    return re.findall(r"[A-Za-z][A-Za-z'-]*[A-Za-z]|[A-Za-z]", text)
+
+
+def _distinctive(text, skip=()):
+    """The words of a business name that identify it: four letters or more, not generic trade wording."""
+    return [w for w in _words(text) if len(w) >= 4 and w.lower() not in GENERIC_WORDS
+            and w.lower() not in COMMON_WORDS and w.lower() not in skip]
+
+
+def _city_name(city):
+    return (city or "").split(",")[0].strip()
+
+
+def _guard(page, secret, city="", tokens=()):
+    """Last line of defence of an anonymized report: no known business name may be left in the HTML (as it is, or as a
+    whole word of a name, e.g. inside a quote), and neither may the city the run was made for."""
     low = page.lower()
     for n in secret:
         if n.lower() in low or E(n).lower() in low:
             raise ValueError("anonymized report still contains a business name")
+    words = [w for w in tokens if w] + ([_city_name(city)] if _city_name(city) else [])
+    for w in words:
+        if re.search(r"(?<![a-z0-9])" + re.escape(w.lower()) + r"(?![a-z0-9])", low):
+            raise ValueError("anonymized report still contains a business name or the city")
     return page
 
 
-def _scrubber(amap):
-    """text -> text with every known name replaced by its alias: longest names first, case-insensitive, whole words."""
-    if not amap:
-        return lambda t: t
-    rx = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(amap, key=len, reverse=True)) + r")(?!\w)", re.I)
-    return lambda t: rx.sub(lambda m: amap[m.group(0).lower()], t)
+def _word_rx(words):
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(words, key=len, reverse=True)) + r")(?!\w)",
+                      re.I) if words else None
+
+
+def _scrubber(amap, city="", wmap=None):
+    """text -> text with every known name replaced by its alias (longest names first, case-insensitive, whole words)
+    and the city of the run replaced by CITY_LABEL. Stable: one name, one alias, everywhere. wmap ({word: alias}):
+    the distinctive words of the names, replaced too (used for quotes, where an answer may give half a name)."""
+    names_rx, words_rx = _word_rx(amap), _word_rx(wmap)
+    cname = _city_name(city)
+    state = (city or "").split(",")[1].strip() if "," in (city or "") else ""
+    city_rx = re.compile(r"(?<!\w)" + re.escape(cname) + (r"(?:\s*,\s*" + re.escape(state) + r")?" if state else "") + r"(?!\w)",
+                         re.I) if cname else None
+
+    def scrub(t, words=False):
+        if names_rx:
+            t = names_rx.sub(lambda m: amap[m.group(0).lower()], t)
+        if words and words_rx:
+            t = words_rx.sub(lambda m: wmap[m.group(0).lower()], t)
+        return city_rx.sub(CITY_LABEL, t) if city_rx else t
+    return scrub
+
+
+def _anonymizer(result, others, tlabel):
+    """-> (scrub, secret names, secret words, city name). scrub(text) replaces every known name by its alias, the
+    city by CITY_LABEL; scrub(text, words=True) also replaces each distinctive word of a name (the target's own words
+    by its label). Used by the HTML and the PDF alike, so an alias is the same in both."""
+    target = result.target
+    groups = _known_names(result, others)
+    aliases = _alias_map([g[0] for g in groups], target)
+    city_words = {w.lower() for w in _words(_city_name(result.city))}
+    amap, secret, words = {}, [], {}
+    for label, variants in groups:
+        alias = aliases.get(label, tlabel)
+        for v in variants:
+            if len(v) >= 3:
+                amap.setdefault(v.lower(), alias)
+        if len(re.sub(r"[^A-Za-z]", "", label)) >= 4 and label.lower() != tlabel.lower():
+            secret.extend(v for v in variants if len(re.sub(r"[^A-Za-z]", "", v)) >= 4)
+            for v in variants:
+                for w in _distinctive(v, city_words):
+                    words.setdefault(w.lower(), alias)
+    for w in _distinctive(target, city_words):          # the target's own words: its label
+        words.setdefault(w.lower(), tlabel)
+    amap.setdefault(target.lower(), tlabel)
+    keep = {w.lower() for w in _distinctive(tlabel)}
+    return (_scrubber(amap, result.city, words), secret, [w for w in words if w not in keep],
+            _city_name(result.city))
 
 
 FREE_MODEL = rp.FREE_MODEL
-
-
-def _vendor(provider):   # agency footer and free self-check wording
-    """The free self-check shows 'a free AI model', not the vendor behind it."""
-    return FREE_MODEL if provider == "pollinations" else provider
 
 
 ACCENT_RE = re.compile(r"#[0-9a-fA-F]{6}")
 HEALTH_NICHES = rp.HEALTH_NICHES
 NOT_MEDICAL = "This report measures how AI assistants name businesses. It is not medical advice."   # agency footer
 UNBRANDED_NAME = "AI Visibility Report"
+OUTAGE_NOTE = "Named by AI, not verified: the official register could not be checked today."
 
 
 def method_footer(result, date):
     """The fixed method footer of every agency report (branded or not): engines used, answers counted,
     run date, and the honest limits. Health niches add the not-medical-advice line."""
-    engines = ", ".join(sorted({f"{_vendor(p.provider)} ({p.mode})" for p in result.score.providers}))
+    one = rp.uniform_mode(result.score.providers)
+    engines = rp.engines_line(result.score.providers)
+    if one:
+        engines += f"; every answer used {one.replace('-', ' ')}"
+    elif result.score.providers:
+        engines += ". " + rp.MODE_NOTE.rstrip(".")
     text = (f"Method: engines used: {engines}. Answers counted: {result.score.total_answers}. Run date: {date}. "
             "Results vary from run to run; no ranking is promised.")
     if result.niche.key in HEALTH_NICHES:
@@ -165,25 +236,15 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     total_named = sum(len(ms) for _, ms, _ in result.records)
     reg = getattr(result, "has_register", False)
     others = other_businesses(result.records, target)     # the one list: KPI, findings and table
-    amap, secret = {}, []           # lower-case name -> alias (anonymize only)
-    if anonymize:
-        groups = _known_names(result, others)
-        aliases = _alias_map([g[0] for g in groups], target)
-        for label, variants in groups:
-            alias = aliases.get(label, tlabel)
-            for v in variants:
-                if len(v) >= 3:
-                    amap.setdefault(v.lower(), alias)
-            if len(re.sub(r"[^A-Za-z]", "", label)) >= 4 and label.lower() != tlabel.lower():
-                secret.extend(v for v in variants if len(re.sub(r"[^A-Za-z]", "", v)) >= 4)
-    scrub = _scrubber(amap)
+    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tlabel) if anonymize
+                                              else (lambda t, words=False: t, [], [], ""))
     nm = lambda n: E(tlabel if n == target else scrub(n))
     ftext = lambda t: E(scrub(t))
+    qtext = lambda t: E(scrub(t, words=True)) if anonymize else E(t)
     date = date or _dt.date.today().isoformat()
     color = "#ef4444" if s.score < 20 else "#f59e0b" if s.score < 50 else "#10b981"
     one_mode = rp.uniform_mode(s.providers)
-    engines = ", ".join(sorted({rp.engine_name(p.provider) + ("" if one_mode else f" ({p.mode})") for p in s.providers})) \
-        + (f" (all {one_mode})" if one_mode else "")
+    engines = rp.engines_line(s.providers)
     models = sorted({(rp.engine_name(a.provider), a.model) for a, _, _ in result.records if a.model and a.provider != "pollinations"})
     models_txt = ("Engines and exact models: " + "; ".join(f"{E(p)} {E(m)}" for p, m in models) +
                   f"; run date {E(date)}. ") if models else ""
@@ -198,11 +259,16 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
             h.append(f"<div class='sub'>Prepared for {E(prepared_for)}</div>")
     else:
         h.append(f"<div class='brand'><i></i>{E(brand.upper())}</div>")
-    h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(result.city)} · "
+    h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(scrub(result.city))} · "
              f"{len(result.prompts)} customer questions · {s.total_answers} AI answers · {E(date)}</div>")
     blank_line = rp.blank_sentence(s.blank_answers)
     if blank_line:
         h.append(f"<div class='notice'><b>{E(blank_line)}</b> Every rate below uses only the answers that came back with text.</div>")
+    support = support_email or rp.SUPPORT_EMAIL
+    if getattr(result, "register_unavailable", False):
+        h.append(f"<div class='notice'><b>{E(rp.register_outage_line(support))}</b></div>")
+    if getattr(result, "website_line", ""):
+        h.append(f"<div class='notice'>{E(result.website_line)}</div>")
     if not agency:
         h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
                  f"{E(report_id or rp.report_id(result, date))} · Support: "
@@ -217,15 +283,17 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  " A paid report runs the AI assistants you "
                  "choose, on more questions and repeats; its numbers will differ from this sample.</div>")
     unconfirmed = [n for n, _, _, ok in others if not ok]
+    outage = getattr(result, "register_unavailable", False)
     kpi3 = (f"<div class='kpi'><b>{len(others) - len(unconfirmed)} of {len(others)}</b><span>practices AI named that we "
             f"confirmed exist</span></div>" if reg else
-            f"<div class='kpi'><b>{total_named}</b><span>mentions in total; names for this trade are not register-checked</span></div>")
+            f"<div class='kpi'><b>{total_named}</b><span>mentions in total; "
+            f"{'names were not confirmed today' if outage else 'names for this trade are not register-checked'}</span></div>")
     kpi2 = f"<div class='kpi'><b>{len(others)}</b><span>other businesses named (names AI gave instead)</span></div>"
     h.append(f"<div class='grid'><div class='gauge' style='--v:{max(s.score,1)};--c:{color}'><div><div>"
              f"<b>{s.score}</b><span>out of 100<br>AI visibility</span></div></div></div><div><div class='kpis'>"
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
              f"{kpi2}{kpi3}</div>"
-             f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}. We report how often you are named across many "
+             f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}.{' ' + E(rp.MODE_NOTE) if not one_mode else ''} We report how often you are named across many "
              f"questions, with a 95% range, because AI answers change every time.</p>"
              f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>")
     mode_th = "" if one_mode else "<th>Mode</th>"
@@ -248,7 +316,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                 n, a = r["engines"].get(e, (0, 0))
                 cells += ("<td>no answer</td>" if not a else f"<td>{'✓ named' if n == a else '✗ not named' if not n else f'✓ named {n} of {a}'}</td>")
             inst = ", ".join(nm(o) for o in r["others"]) or "—"
-            h.append(f"<tr><td>{E(scrub(r['label'] + ': ' + r['prompt']))}</td>{cells}<td>{inst}</td></tr>")
+            h.append(f"<tr><td>{E(scrub(r['prompt']))}</td>{cells}<td>{inst}</td></tr>")
         h.append("</table>")
     h.append("<h2>Who AI recommends instead</h2>" if reg else
              "<h2>Business names AI gave instead (named by AI, not verified)</h2>")
@@ -286,28 +354,30 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     if quotes:
         h.append("<h2>Why AI picked the top names</h2><ul>")
         for n, qs in quotes:
-            body = "; ".join(f"“{ftext(q)}”" for q in qs) if qs else "no reason was given in the answers"
+            body = "; ".join(f"“{qtext(q)}”" for q in qs) if qs else "no reason was given in the answers"
             h.append(f"<li><b>{nm(n)}</b>: {body}</li>")
         h.append("</ul>")
     if register:                     # the free check lists the names the AI gave (never as competitors)
         h.append(names_mod.to_html(names_mod.from_records(result.records, target, result.city, register, names_asked, names_min)))
-    ex = next(((a.prompt, FREE_MODEL if a.provider == "pollinations" else a.provider,
-                [(m.roster_name or m.raw).strip() for m in ms][:5]) for a, ms, _ in result.records
-               if ms and target not in [m.roster_name for m in ms]), None)
+    ex = rp.example_answer(result)
     if ex:
-        line = (f"Asked <b>“{E(ex[0])}”</b>, {E(ex[1])} named: {', '.join(nm(n) for n in ex[2])}. "
+        line = (f"Asked <b>“{E(scrub(ex[0]))}”</b>, {E(ex[1])} named: {', '.join(nm(n) for n in ex[2])}. "
                 f"<b>Not you.</b>")
         h.append("<h2>Example answer</h2><div class='q'>" + re.sub(r"\s+,", ",", line) + "</div>")
     if unconfirmed and reg:
         h.append(f"<h2>Could not confirm; check these yourself</h2><div class='q warn'>{len(unconfirmed)} of the "
-                 f"{len(others)} other practices AI named could not be found in the official register for {E(result.city)} "
+                 f"{len(others)} other practices AI named could not be found in the official register for {E(scrub(result.city))} "
                  f"under that name, a listed other name, a practitioner or that address. That is often a trade name, a "
                  f"different legal name or another town: the register is incomplete and these may well be real "
                  f"businesses. Customers asking AI may be sent to them.<ul>"
                  + "".join(f"<li>{nm(n)}</li>" for n in unconfirmed) + "</ul></div>")
     elif unv:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
-                 f"these answers. {E(rp.NO_REGISTER_NOTE)}</div>")
+                 f"these answers. {E(OUTAGE_NOTE if outage else rp.NO_REGISTER_NOTE)}</div>")
+    if rp.all_named(result):
+        head, intro, bullets = rp.keep_it_up(result, tlabel)
+        h.append(f"<h2>{E(head)}</h2><div class='q'>{E(intro)}<ul>"
+                 + "".join(f"<li>{E(scrub(b))}</li>" for b in bullets) + "</ul></div>")
     if result.findings:
         h.append("<h2>Likely reasons and what to fix</h2>")
         h.append(f"<p class='sub'>{E(rp.NO_PROOF)}</p><ol>")
@@ -323,11 +393,12 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
         h.append(f"<div class='foot'>{E(footer or method_footer(result, date))}</div></div></body></html>")
-        return _guard("".join(h), secret)
+        return _guard("".join(h), secret, city_name, secret_words)
     h.append("<div class='foot'><b>Method" + (" (partial)" if partial_note else "") + ".</b> Fixed set of real customer questions for this trade and city, asked to each "
              "assistant; " + ("every business name is checked against official registers (e.g. the US NPI registry). " if reg else
-             "business names are listed as named by the AI and are not verified for this trade. ") + "Identical AI "
+             ("business names are listed as named by the AI; the official register could not be checked today. " if outage else
+             "business names are listed as named by the AI and are not verified for this trade. ")) + "Identical AI "
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "
              "ranking and never use fake reviews. " + models_txt + "Not affiliated with OpenAI, Google or Anthropic.</div>")
     h.append("</div></body></html>")
-    return _guard("".join(h), secret)
+    return _guard("".join(h), secret, city_name, secret_words)
