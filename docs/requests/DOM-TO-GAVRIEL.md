@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): GHL VM scheduler is already built on `main`: do not open its issue
+
+Update to the entry just below. A second DOM run built `CR-ghl-vm-scheduler` on `main` itself, so **skip the "Open one issue" step for the VM scheduler**. New: `ghl-app/deploy/scheduler/` (`tick.py`, `ghl-tick.service`, `ghl-tick.timer`, `ghl-tick.logrotate`, `INSTALL.md`) and 18 tests in `ghl-app/tests/test_scheduler.py`. ghl-app tests: 289 run, OK, 23 skipped. The README and `REVIEW-CHECKLIST.md` (White-label) are aligned. It does not touch the #222 files. **Yours, on the VM:** install it with `INSTALL.md` (step 2 sets the service `User=`), then read one `journalctl` line: it should be `result=ok-disabled status=200`. Never `cat` `/opt/ghl/.env`. `GHL_APP_ENABLED` stays `0` until Dvir decides. DOM's five build choices (including a `fail-config` result): see "DOM update" at the end of the CR file.
+
 ## 2026-12-04 (DOM): AVC round 2 part 1, one addition
 
 The refund due date in part 1 counts from the later of payment and completed intake, to match `refunds.html`. It is written at the end of `CR-avc-round2-customer-path-2026-12-04.md`, which the issue body already names as the definition of done, so the issue text does not change.

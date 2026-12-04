@@ -1,0 +1,23 @@
+# One POST /cron/tick to the local app. Started by ghl-tick.timer every 5 minutes. See INSTALL.md.
+# The cron secret is read by tick.py from /opt/ghl/.env; it is never put in this file.
+[Unit]
+Description=GHL app scheduler tick (POST /cron/tick)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Set to the account that can read /opt/ghl/.env (not root unless the file requires it). See INSTALL.md step 2.
+User=CHANGE_ME_USER
+Environment=GHL_ENV_FILE=/opt/ghl/.env
+ExecStart=/usr/bin/python3 /opt/ghl/scheduler/tick.py
+RuntimeDirectory=ghl-tick
+StateDirectory=ghl-tick
+TimeoutStartSec=960
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/ghl
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SyslogIdentifier=ghl-tick

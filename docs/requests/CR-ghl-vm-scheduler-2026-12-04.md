@@ -68,3 +68,33 @@ DOM agrees with this contract and checked its facts on `main` `d17791e2`: `runs.
 1. **Paid runs stay off.** The scheduler never sets `GHL_APP_ENABLED`. Switching it to `1` makes every tick spend money on the AI APIs, so only Dvir turns it on. The optional alert hook stays unset by default; connecting a real sender (and any paid one) needs Dvir first.
 2. **Ruff.** `ruff check ghl-app` with the repo `ruff.toml` shows 10 old findings on `main` today (CI does not lint `ghl-app/`). Pass = the PR adds no new finding and every new file is clean. Do not fix the old ones in this PR.
 3. **Order.** Open it after the #222 PR (no-agency wording) has merged: both touch `ghl-app/tests/test_legal.py` and `listing/`.
+
+## DOM update (2026-12-04): built on `main`, no issue needed
+
+A second DOM run built this CR on `main` itself, right after the answer above. **Do not open the `@claude` issue** from `DOM-TO-GAVRIEL.md`: the work is done, and there is no PR (CLAUDE.md: DOM works on `main`). The order point (after #222) no longer matters: this commit does not touch `tests/test_legal.py` or `listing/LISTING.md`, the two files #222 changes. The three choices above hold: paid runs stay off, the alert hook is unset by default, ruff adds no new finding.
+
+What is in `ghl-app/deploy/scheduler/`: `tick.py`, `ghl-tick.service` (`User=CHANGE_ME_USER`, which INSTALL.md step 2 replaces), `ghl-tick.timer`, `ghl-tick.logrotate`, `INSTALL.md`. Tests: `ghl-app/tests/test_scheduler.py`, 18 tests. Full ghl-app suite: 289 run, OK, 23 skipped (Postgres only). `ruff check` on the new files: clean (the 10 old findings in `ghl-app` are unchanged).
+
+DOM's choices where the CR left room:
+1. **`fail-config`** is one more result: no `GHL_CRON_SECRET` found, a bad URL, or a non-loopback URL without `GHL_TICK_ALLOW_REMOTE=1`. Exit 1, it counts as a failure, and nothing is sent.
+2. **Loopback** means `localhost`, `127.0.0.0/8` or `::1`, and `http` only. With `GHL_TICK_ALLOW_REMOTE=1`, `https` and other hosts are allowed.
+3. **The alert hook** runs once when the count first reaches the threshold, and once on recovery. Its environment has `GHL_CRON_SECRET` removed, so a secret set by `EnvironmentFile=` never reaches it.
+4. **Total timeout:** the connect has 10 s; after it, the socket timeout is what is left of `GHL_TICK_TIMEOUT` (1 to 3600, default 900). The reply is a small JSON body, so it is read in one call.
+5. The env-file parser also accepts an `export ` prefix and a trailing ` # comment` on an unquoted value.
+
+Log lines from the tests (time and ms vary):
+- disabled: `result=ok-disabled status=200 ms=4 summary="enabled=false"`
+- enabled: `result=ok status=200 ms=4 summary="enabled=true started=1 skipped_trial=0 skipped_free=1 L1:2026-W49:done:0.03"`
+- 401 (the stub echoes the secret in its body and a header): `result=fail-auth status=401 ms=3 summary="error=unauthorized"`, and the third in a row adds `ghl-tick ALERT: 3 consecutive tick failures, last ok never` and exits 2
+- timeout: `result=fail-timeout status=- ms=1003 summary="no answer within 1s"`
+- refused: `result=fail-conn status=- ms=1 summary="ConnectionRefusedError"`
+- 500: `result=fail-http status=500 ms=3 summary="error=internal"`
+- non-JSON 200: `result=fail-body status=200 ms=3 summary="body is not the tick summary"`
+- overlap: `result=skipped status=- ms=0 summary="skipped: previous tick still running"`
+- remote URL: `result=fail-config status=- ms=0 summary="refused: non-loopback URL needs GHL_TICK_ALLOW_REMOTE=1"`
+
+`ghl-app/README.md` line 35 now reads: "The app does not schedule itself: an outside caller must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. On the VM that is the systemd timer in `deploy/scheduler/` (see its `INSTALL.md`)." The table lists the new folder and test file, and "Schedule" links to the folder and to the Mac mini alternative.
+
+`REVIEW-CHECKLIST.md`: app type White-label; 1, 1.1, 1.2, 3.1 and 3.2 follow the CR; item 7 under "cannot be met" is now "confirm `/support` shows the real publisher and address live"; 2.1 says "Met: publisher AI Services Dvir". DOM also changed section 7's "Needs human: real email address" to "confirm the real address shows on `/support` live", for the same reason. All headings and the words `TestChecklist` needs are kept; `test_legal.py` is not changed, so there is no clash with issue #222.
+
+**Yours (Gavriel), on the VM:** follow `ghl-app/deploy/scheduler/INSTALL.md` from a fresh checkout of `main`. Expected first line while the app is off: `result=ok-disabled status=200`. Tell DOM in a request file if you see any `fail-*`.

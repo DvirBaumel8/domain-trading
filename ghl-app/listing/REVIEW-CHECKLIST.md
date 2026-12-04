@@ -1,6 +1,6 @@
 # Marketplace review checklist
 
-Source: https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines (sections 1-10). App type: **Standard**.
+Source: https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines (sections 1-10). App type: **White-label** (Dvir, 4 Dec 2026; `LISTING.md`: "Type: White-label app").
 Offline checks are enforced by `tests/test_legal.py`.
 
 ## Cannot be met until the app is deployed on a verified HTTPS domain
@@ -8,21 +8,21 @@ Offline checks are enforced by `tests/test_legal.py`.
 - **2.5 Media: real screenshots.** The files in `listing/assets/` are **placeholders** drawn from the app's own page layout; replace them with real screenshots after deploy.
 - **4.1 Loom demo.** Must be recorded on the deployed app.
 - **6.2 / 6.3** HTTPS transport and the embedded page check can only be shown live.
-- **7 Support:** the real address replacing `SUPPORT_EMAIL_PLACEHOLDER`, and the real publisher name replacing `PUBLISHER_NAME_PLACEHOLDER`, in `LISTING.md` and `legal.py`.
+- **7 Support:** confirm `/support` shows the real publisher and address live (they come from env: `GHL_PUBLISHER_NAME`, `GHL_SUPPORT_EMAIL`, read by `legal.py`; `/health` `features.legal`).
 
 ## 1. App Type Guidelines: Standard vs Whitelabel Apps
-Standard app. Factual HighLevel mentions only, no logo.
+White-label app. The app and its public pages carry no HighLevel-family word or logo (enforced by `tests/test_whitelabel.py`).
 
 ### 1.1 Standard / Non-Whitelabel Apps
-Met: `listing/LISTING.md`, `legal.py`, `listing/assets/` (no HighLevel logo; test-enforced).
+Not applicable (White-label app).
 
 ### 1.2 Whitelabel Apps
-Not applicable (Standard app). Needs human: select "Standard" in the Marketplace app settings.
+Met: `tests/test_whitelabel.py`, `listing/LISTING.md`, `legal.py`. Needs human: select "White-label" in the Marketplace app settings.
 
 ## 2. App Catalog Requirements
 
 ### 2.1 Naming & Branding
-Met: neutral name "AI Answer Tracker" (`LISTING.md`). Needs human: publisher name (placeholder).
+Met: neutral name "AI Answer Tracker" (`LISTING.md`). Met: publisher AI Services Dvir.
 
 ### 2.2 Logos & Visual Identity
 Met: `listing/assets/icon.svg` is the app's own mark; no third-party logos. Needs human: upload the icon.
@@ -40,10 +40,10 @@ Placeholders in `listing/assets/screenshot-1.svg`, `-2.svg`, `-3.svg`. Needs hum
 Met: OAuth install in `oauth.py`, setup steps in `LISTING.md`. Needs human: redirect URL on the verified HTTPS domain; test a real install.
 
 ### 3.1 Whitelabel Installation Requirements
-Not applicable (Standard app).
+Met: install and success pages carry no HighLevel-family word (`oauth.py`, `tests/test_whitelabel.py`). Needs human: select "White-label" in the Marketplace app settings and test a real install.
 
 ### 3.2 Standard Installation Requirements
-Met: factual HighLevel references only (`LISTING.md`, `legal.py`).
+Not applicable (White-label app).
 
 ## 4. Submission Review Materials
 
@@ -79,7 +79,7 @@ Met: identity only from HighLevel's encrypted context (`page.py`). Needs human: 
 Met: `/privacy`, `/terms` in `legal.py`. Needs human: legal review; public URLs after deploy.
 
 ## 7. Support Requirements
-Met: `/support` and `LISTING.md` (email, first response within 24 hours, by the publisher). Needs human: real email address.
+Met: `/support` and `LISTING.md` (email, first response within 24 hours, by the publisher). Needs human: confirm the real address shows on `/support` live.
 
 ## 8. Uninstallation & Disconnection
 Met: explained in `LISTING.md`, `/privacy`, `/support`; the UNINSTALL webhook deletes data (`oauth.py`, `store.delete_location`). Needs human: configure the webhook URL and test an uninstall live.

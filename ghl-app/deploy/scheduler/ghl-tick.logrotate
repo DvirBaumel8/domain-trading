@@ -1,0 +1,9 @@
+# Only for the optional GHL_TICK_LOG_FILE (or the crontab alternative); journald keeps the normal logs.
+/var/log/ghl-tick.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
