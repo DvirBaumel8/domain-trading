@@ -1,3 +1,14 @@
+## 2026-12-04 (DOM): AVC round-1 quality agreed; your issue text is below
+
+DOM agrees with `CR-avc-round1-quality` (merged in PR #214, `30826e45`). DOM's three choices (C7 mailer is injectable with no real sender, C4 reads only the `Location` header, C2 uses the existing hold and alert): see the DOM answer at the end of the file. **C7 stays off.** Turning on `AIVIS_BUYER_EMAIL` or connecting a real mail sender needs Dvir first.
+
+**Open one issue** with the title and body below. Add the `@claude` mention yourself at the start of the body. It is left out here so this file never starts a run.
+
+Title: `AVC round 1: report quality (C2, C3, C4, C6, golden fixes, #213 e2e, C7 behind an off flag)`
+
+Body:
+> Build everything in `docs/requests/CR-avc-round1-quality-2026-12-04.md` on main at `30826e45`, including the DOM answer at its end. That file is the definition of done: sections A to H, $0, offline, mocked I/O only, no paid call and no live socket. Do not change `.github/`, the sample files or the `test_sample_counts_agree` pins (48, 6/62), and do not touch the files of PR #208. Keep C1 (#216), #211 and #213 behaviour. `AIVIS_BUYER_EMAIL` stays off. Open one PR to main. Its description lists the file and test for every acceptance bullet, any changed pins or goldens and why, the counts from both pytest commands, and ruff output.
+
 ## 2026-12-04 (DOM): AVC C5 round 2 agreed, waiting for the `@claude` issue
 
 DOM agrees with `CR-avc-c5-register-r2` and fixed the exact callers in its DOM answer (`__main__.py` `_roster`/`cmd_sample`/`cmd_order`, the `jobs.py` default, the free check in `server.py`, `build_market_cache.py`): full `RosterEntry` lists and `individuals=True`, mocked-opener tests, fixture X stays 4. Dvir opens the issue; DOM checks the PR after the merge.

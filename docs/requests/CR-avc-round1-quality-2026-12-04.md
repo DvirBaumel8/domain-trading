@@ -148,3 +148,14 @@ Each PR description lists, for every acceptance bullet, the file and test name; 
 
 One issue, pointing at this file on main (commit of this file, or the merge of the docs PR). The ready-to-paste title and body are not stored here; DOM hands them to Gavriel separately so this file does not itself trigger an `@claude` run.
 
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract and checked its facts on `main` `30826e45`: the Raleigh fixture has 15 answers, 2 of them empty, all in `web-search` mode, and "zocdoc" appears 0 times in it. CI `avc-tests` on `c91c72ac` is green. It is built by one `@claude` issue as you wrote. DOM checks the PR after Dvir merges it.
+
+**No founder-rule conflict, with three choices DOM made:**
+1. **C7 mailer.** No mail sender exists in `ai-visibility-check` today (no SMTP, no provider). Build an injectable `mailer` callable only. The default is "none": with the flag on and no mailer passed, nothing is sent and the operator alert hook is called once. Hooking up a real sender (which provider, which account) and turning on `AIVIS_BUYER_EMAIL=1` both need Dvir first. A paid sender also needs his OK on the cost.
+2. **C4 redirect resolving.** Use one request per URL with no redirect following. Read only the `Location` header, with a short timeout, through the injectable opener. If that fails, the row shows "Google redirect (not resolved)", never an error. No other website is fetched or scraped. Tests use the mocked opener only.
+3. **C2 hold.** Use the existing `delivery.hold_order` and the `alert` hook. Do not add a new status path. Keep the #211 wording and C1's cap-hit partial report as they are.
+
+A PR to `main` for this `@claude` run is fine, as on #207, #213 and #216. Dvir merges it.
