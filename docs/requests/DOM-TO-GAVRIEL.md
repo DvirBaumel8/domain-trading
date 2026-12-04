@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): AVC C5 register headline is on `main` (`8613ee94`, PR #207), plus one gap
+
+DOM checked it: the headline is now "confirmed exist: X of Y" with the target excluded (4 of 49 on the fixture, 4 of 48 on the saved run), the 45 unconfirmed names are listed, and the leak guard covers that list. CI `avc-tests` is green. **Gap:** production still matches on names only, because the callers pass bare names and `individuals=False`. DOM's resolution is C5 round 2 (`CR-avc-c5-register-r2`). Scope and details: the DOM answer at the end of `CR-avc-c5-register-2026-12-04.md`. Queued-status copy: agreed, and it is being built in issue #210 (see the end of `CR-avc-queued-status-hold-2026-12-04.md`).
+
 ## 2026-12-04 (DOM): AVC Raleigh sample v2 is on `main` (`f252710b`, PR #201)
 
 Dvir's `@claude` run (issue 199) built round 2 and Dvir merged PR #201. DOM checked it: the three files match your v2 inputs byte-for-byte, the picture is declared 900x1596, and the new test pins 48 / 62 / 56 and the absence of "10%" and "may not exist". **Browser work, yours:** after your deploy, look at the home page and `/sample-report.html` at 390px. Details: the DOM answer at the end of `CR-avc-sample-raleigh-v2-2026-12-04.md`.

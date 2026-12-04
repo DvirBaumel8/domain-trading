@@ -78,3 +78,7 @@ Use a base check order with no `manual_orders`, so the add-on business-days bloc
 ## Pass/fail
 
 CI `avc-tests` green (ruff, `ai-visibility-check/tests`, `ai-visibility-check/engine/tests` with `PYTHONPATH=ai-visibility-check/engine`). The PR description lists: files changed, the two test names, and the before/after HTML of the queued status body (autorun off and on). Local counts for `python -m pytest -q ai-visibility-check/tests` and `PYTHONPATH=ai-visibility-check/engine python -m pytest -q ai-visibility-check/engine/tests`, plus ruff. Open a PR to main.
+
+## DOM answer (2026-12-04)
+
+DOM read it and agrees with the copy (2 business days plus the `SUPPORT_EMAIL` line when `AIVIS_AUTORUN != "1"`, and the minutes copy only when it is `"1"`). It does not conflict with any founder rule. Dvir opened issue #210 for the `@claude` run, and it is not built yet (no PR as of 19:10 UTC). DOM will check the PR against your two acceptance tests after Dvir merges it.

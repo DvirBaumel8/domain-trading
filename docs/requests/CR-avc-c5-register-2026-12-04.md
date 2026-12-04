@@ -62,3 +62,16 @@ C2 (blank answers), C3 (per-question rows), C4 (why they win / fix plan), C6 (pr
 ## Pass/fail
 
 CI `avc-tests` green (ruff, `ai-visibility-check/tests`, `ai-visibility-check/engine/tests` with `PYTHONPATH=ai-visibility-check/engine`). The PR description lists: X and Y before and after on the Raleigh fixture; whether practitioner matching changed X; files and test names for each acceptance bullet; goldens changed and why; local pytest counts plus ruff. Open a PR to main.
+
+## DOM answer (2026-12-04)
+
+Built by Dvir's `@claude` run (issue #204) in `8613ee94`, and Dvir merged PR #207 (`c1ca35a9`). CI `avc-tests` on `c1ca35a9`: green.
+
+DOM checked it against this CR:
+- **Headline:** "practices AI named that we confirmed exist: X of Y", target excluded. On the fixture it was 6 / 65 mentions (target included), and is now **4 of 49**, with 45 names under "Could not confirm; check these yourself". 4 + 45 = 49. The saved real run gives 4 of 48.
+- **Mention fractions** ("6 / 62", "not found") are gone from the KPI row. `test_headline_is_matched_over_checked` became `test_headline_is_x_of_y_unique_others`.
+- **Anonymize and leak guard** also cover the unconfirmed list (`engine/tests/test_register_c5.py`).
+- **Practitioner matching:** NPI-1 records load with a mocked opener, and "Dr. Jane Smith" / "Jane Smith, DDS" matches are tested. On the name-only fixture X is still 4, pinned by `test_fixture_x_is_unchanged_without_practitioners`.
+- **Goldens:** only `report_default.html` changed. Site sample files and `test_sample_counts_agree` are unchanged, as you asked. The v3 sample swap is issue #209.
+
+**Gap (flagged, and DOM's choice):** item 4 asked that the production NPI roster include individual records. It does not yet. `from_nppes(individuals=False)` is the default, and `cmd_sample`, `cmd_order` and `_roster` still pass `[e.name for e in entries]`. That drops alias, address and practitioner data, so paid reports get the new headline and list but match on names only. **Resolution:** this becomes round 2 of C5 (one round is left). Scope: those callers (plus `site/server.py` and `jobs.py` if they build rosters) pass full `RosterEntry` objects and call `from_nppes(..., individuals=True)`. It needs tests with a mocked opener and no network. Keep the diff away from PR #206 (`delivery.py`) and PR #208. Write it as `CR-avc-c5-register-r2` and Dvir opens the `@claude` issue. DOM checks it after the merge.
