@@ -309,12 +309,13 @@ def _marker(shape, cx, cy, c, cls, title=""):
 
 
 # One spec per chart variant; all three come from _svg(), so they cannot drift. Desktop is the original 720x260.
-# The card inner width is 270-430px up to 480px screens and 411-530px for 481-600px, so the narrow viewBoxes
-# (290 and 400 wide) keep the effective glyph size inside 11-18 CSS px (see tests/test_page_polish_r3.py).
+# Card inner width = viewport - 50 (<=480) or - 70 (481-600), minus up to 15px of classic scrollbar. Narrow
+# variant (268 wide) up to 440px, mid variant (390 wide) from 441px: 12px labels stay 11.3-18 CSS px at every
+# width 320-600 (see tests/test_page_polish_r3.py, which loops over all of them).
 CHART_VARIANTS = (
     dict(cls="chart-d", w=720, h=260, left=48, right=704, top=44, bottom=220, fs=12, lfs=13, legend=None),
-    dict(cls="chart-m", w=290, h=236, left=40, right=266, top=62, bottom=198, fs=12, lfs=12, legend=(8, 148, 20)),
-    dict(cls="chart-t", w=400, h=240, left=44, right=372, top=62, bottom=200, fs=11, lfs=11, legend=(8, 208, 20)),
+    dict(cls="chart-m", w=268, h=236, left=40, right=244, top=62, bottom=198, fs=12, lfs=12, legend=(8, 136, 20)),
+    dict(cls="chart-t", w=390, h=240, left=44, right=366, top=62, bottom=200, fs=12, lfs=12, legend=(8, 200, 20)),
 )
 LABEL_GAP = 12      # viewBox units between two x labels, on top of the estimated label width
 
@@ -335,7 +336,7 @@ def _label_idx(labels, step, fs):
     return [0, n - 1]
 
 
-def _svg(pts, shown, v, visible):
+def _svg(pts, shown, v):
     w, h, left, right, top, bottom, fs = v["w"], v["h"], v["left"], v["right"], v["top"], v["bottom"], v["fs"]
     n = len(pts)
     x = lambda i: left + i * (right - left) / (n - 1)
@@ -366,20 +367,20 @@ def _svg(pts, shown, v, visible):
         out.append(f'<line class="lg-line" x1="{lx}" y1="{ly}" x2="{lx + 28}" y2="{ly}" stroke="{c}" stroke-width="2.5" '
                    f'stroke-dasharray="{dash}"/>' + _marker(shape, lx + 14, ly, c, "lg")
                    + f'<text x="{lx + 36}" y="{ly + 4}" font-size="{v["lfs"]}" fill="#374151">{_e(label)}</text>')
-    acc = (f'role="img" aria-label="Mention rate over time for {_e(", ".join(l for _, l in shown))}"'
-           if visible else 'aria-hidden="true"')
-    return f'<svg viewBox="0 0 {w} {h}" {acc} class="chart {v["cls"]}">{"".join(out)}</svg>'
+    return f'<svg viewBox="0 0 {w} {h}" aria-hidden="true" class="chart {v["cls"]}">{"".join(out)}</svg>'
 
 
 def _chart(trend, enabled):
     """Mention rate per engine over runs: % y-axis with grid, date x-axis, a marker per point, a legend.
     Each engine has its own marker shape and dash, and a small vertical offset, so equal series stay visible.
-    Three SVG variants (desktop, <=480px, 481-600px) are printed; the stylesheet shows exactly one."""
+    Three SVG variants (desktop, <=440px, 441-600px) are printed; the stylesheet shows exactly one."""
     pts = [t for t in trend if isinstance(t, dict)]
     if len(pts) < 2:
         return '<p class="muted">Not enough runs yet for a trend.</p>'
     shown = [(k, l) for k, l in ENGINES if k in enabled]
-    return "".join(_svg(pts, shown, v, i == 0) for i, v in enumerate(CHART_VARIANTS))
+    label = f'Mention rate over time for {_e(", ".join(l for _, l in shown))}'
+    return (f'<div class="chart-wrap" role="img" aria-label="{label}">'
+            + "".join(_svg(pts, shown, v) for v in CHART_VARIANTS) + '</div>')
 
 
 def _upgrade_copy(ent):

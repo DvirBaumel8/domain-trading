@@ -18,7 +18,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `tests/test_base.py` | Health, config, stubs register |
 | `tests/test_page_polish.py` | Page polish contract on the sample (chart, positions, business name, labels, look, Gemini note) |
 | `tests/test_page_polish_r2.py` | Page polish round 2: stacked cards below 600px, editor rows and auto-grow, distinct chart series, Free cadence (latest run + N weeks), table fit |
-| `tests/test_page_polish_r3.py` | Page polish round 3: trend chart readable at 320-600px (three SVG variants from one function, one is shown by the stylesheet; effective label size 11-18 CSS px, x-label thinning rule, 400px fixture) |
+| `tests/test_page_polish_r3.py` | Page polish round 3: trend chart readable at 320-600px (three SVG variants from one function under one role="img" wrapper, one shown by the stylesheet; effective label size 11.3-18 CSS px at every width 320-600, with and without a 15px scrollbar; x-label thinning rule) |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
 | `ci/ghl-app-tests.yml` | CI job, to be installed under `.github/workflows/` |
 

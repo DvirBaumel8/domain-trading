@@ -27,10 +27,9 @@ Pass/fail: all tests pass in `python3 -m pytest` and `python -m unittest discove
 
 Built by Dvir's `@claude` run (issue 197, `9c2c65a7`); DOM checked it against this CR and put it on `main`. Nothing deploys from this.
 
-- **Mechanism:** three SVG variants from one function (`_svg`, specs in `CHART_VARIANTS`): desktop 720x260 (unchanged), `chart-m` 290 wide for screens up to 480px, `chart-t` 400 wide for 481-600px. `page.css` shows exactly one. The legend is 2x2 inside the narrow variants.
+- **Mechanism:** three SVG variants from one function (`_svg`, specs in `CHART_VARIANTS`): desktop 720x260 (unchanged), `chart-m` 268 wide for screens up to 440px, `chart-t` 390 wide for 441-600px (12px labels, 11.3-18 effective at every width 320-600, with and without a 15px scrollbar). One `role="img"` wrapper (`chart-wrap`) carries the label; all SVGs are `aria-hidden`. `page.css` shows exactly one. The legend is 2x2 inside the narrow variants.
 - **Thinning:** one rule (`_label_idx`): all dates when the spacing is at least the label width (chars x 0.6 x font size) + 12 units, else an even subset keeping first and last. Desktop with 8 weekly points now shows all 8 dates.
 - **Styles kept:** same colours, dashes, marker shapes and the vertical offset in every variant.
 - **Tests:** new `ghl-app/tests/test_page_polish_r3.py`; two round 1/2 assertions adapted to count one variant. `python3 -m pytest`: 247 passed, 23 skipped; `python -m unittest discover -s tests`: 270 run, OK (23 skipped, Postgres). Root checks green.
-- **Known limit (not fixed, small):** only the desktop SVG carries `role="img"` and the label; the narrow ones are always `aria-hidden`, so a screen reader on a phone gets no chart label. The CR's "hidden one aria-hidden" cannot know the width on the server. If you want it, ask for a round 4 item: label all three (`display:none` already hides the other two from screen readers).
 
 **Conflict, resolved by DOM:** the CR asks for a PR and no push to `main`; DOM's rules are `main`, no branches, no PRs. DOM pushed to `main` (same as rounds 1 and 2).
