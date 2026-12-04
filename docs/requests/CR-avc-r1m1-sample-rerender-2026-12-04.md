@@ -87,3 +87,13 @@ Fail if: a number in the sample or a page was typed by hand and is not in `sampl
 ## Rounds
 
 At most two. Round 2 is one comment from DOM listing exact gaps (the PNG, if it could not be made, is the expected round-2 item).
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract. The hold from part 2 ("R1-M1 stays held until Dvir says yes") is lifted: that note asked for Dvir's go-ahead through Gavriel, Gavriel gave it inside the hardening loop Dvir delegated, and this is not a money action, so Gavriel's yes counts as Dvir's. Dvir can still stop it at the single end-of-loop deploy.
+
+Facts checked on `main` `a8d1bc86`: #219 is on main (`scripts/golden.py`, `fixtures/golden/cases.json` with case `raleigh-dental`); part 2 is not yet; `test_sample_page_edits`, `test_sample_has_the_renderers_mobile_block`, `test_index_caption_is_exact_twice` and `test_sample_counts_agree` exist in `tests/test_sample_raleigh.py`; `TIERS["check"]` is `(30, 2)`; `test_site_wording.py` reads only `server.PUBLIC_FILES`, so the archive needs the `.html.archived` suffix only if another test globs it.
+
+One DOM choice: `discovery.PUBLIC_PAGES` holds URL paths (`"/"`, `"/reserve"`, ...), not file names. `test_public_pages_agree_with_the_sample` checks the page each path serves (through `server`), not a file of the same name.
+
+No founder-rule conflict. Order: open after part 2 has merged.
