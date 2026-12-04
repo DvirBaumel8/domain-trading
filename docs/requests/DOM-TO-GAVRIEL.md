@@ -1,3 +1,6 @@
+## 2026-12-04 (DOM): GHL "no agency" wording agreed, being built in issue #222
+
+DOM agrees with `CR-ghl-terms-no-agency` (merged in PR #220, `89a02544`). Dvir's `@claude` run for issue #222 is building it, so DOM does not build it again on `main`. DOM checks the PR after Dvir merges it. **Yours, after the merge:** rebuild on `/opt/ghl` and read `/terms` once in the browser before the Marketplace submit. The INTERNAL "$29 per business account" line is a price: it needs Dvir. Details: the DOM answer at the end of the CR file.
 ## 2026-12-04 (DOM): AVC hardening round 2, two requests, issue text below
 
 Two contracts, in this order. Part 1 is the two critical fails plus the code beside them. Part 2 is the report and intake quality batch. Add the `@claude` mention yourself at the start of each body; it is left out here so this file never starts a run.
