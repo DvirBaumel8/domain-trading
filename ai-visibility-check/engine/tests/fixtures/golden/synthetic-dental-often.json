@@ -1,0 +1,189 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC: invented answers written for the golden test set, not real AI output. City 'Dusanun, NC' and the roster are the anonymized Raleigh ones; the target is named in 12 of 15 answers, first in 9.",
+ "city": "Dusanun, NC",
+ "target": "Pemodan Dental",
+ "niche": "dentist",
+ "answers": [
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "synthetic-model-a",
+   "prompt": "Who is the best dentist in Dusanun, NC?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1001 or see site001.example\n2. **Foramin Sifukan, D.D.S., P.A.** - call (919) 555-1002 or see site002.example\n3. **Sapovan & Tozazan DDS., P.A.** - call (919) 555-1003 or see site003.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site001.example/"
+   ]
+  },
+  {
+   "provider": "gemini",
+   "mode": "web-search",
+   "model": "synthetic-model-b",
+   "prompt": "Who is the best dentist in Dusanun, NC?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Kiruzin & Associates, P.C.** - call (919) 555-1011 or see site011.example\n2. **Pemodan Dental** - call (919) 555-1012 or see site012.example\n3. **Kurifun Kanunon Regukin, DMD PA** - call (919) 555-1013 or see site013.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site011.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "synthetic-model-c",
+   "prompt": "Who is the best dentist in Dusanun, NC?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1021 or see site021.example\n2. **Nelamon Bitanon, DMD, PA** - call (919) 555-1022 or see site022.example\n3. **Zuzitan C. Konokun,dds, PA** - call (919) 555-1023 or see site023.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site021.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "synthetic-model-a",
+   "prompt": "Who is a gentle dentist in Dusanun, NC?",
+   "intent": "attribute",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1031 or see site031.example\n2. **Zofoten Remuven, DDS, Ms, PLLC** - call (919) 555-1032 or see site032.example\n3. **Tokeben Sebevon DDS PLLC** - call (919) 555-1033 or see site033.example\n4. **Tasolen S Mazoran DMD PA** - call (919) 555-1034 or see site034.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site031.example/"
+   ]
+  },
+  {
+   "provider": "gemini",
+   "mode": "web-search",
+   "model": "synthetic-model-b",
+   "prompt": "Who is a gentle dentist in Dusanun, NC?",
+   "intent": "attribute",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Levizun D. Depeben, D.D.S., PLLC** - call (919) 555-1041 or see site041.example\n2. **Bapitin & Bapitin DDS PA** - call (919) 555-1042 or see site042.example\n3. **Nudeman J. Vepotun, Pozatan, PA** - call (919) 555-1043 or see site043.example\n4. **Fafapin A Govuben DMD Tavesan** - call (919) 555-1044 or see site044.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site041.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "synthetic-model-c",
+   "prompt": "Who is a gentle dentist in Dusanun, NC?",
+   "intent": "attribute",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1051 or see site051.example\n2. **C Riledan DDS PA** - call (919) 555-1052 or see site052.example\n3. **Mugupan H. Pokefin, DDS, PLLC** - call (919) 555-1053 or see site053.example\n4. **Feraden Kunimon, DDS & Associates, PA** - call (919) 555-1054 or see site054.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site051.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "synthetic-model-a",
+   "prompt": "Recommend a dentist in Dusanun, NC for Invisalign.",
+   "intent": "service",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Porofon R. Govuben DMD PLLC** - call (919) 555-1061 or see site061.example\n2. **Pemodan Dental** - call (919) 555-1062 or see site062.example\n3. **Feraden J Lifenun DDS PLLC** - call (919) 555-1063 or see site063.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site061.example/"
+   ]
+  },
+  {
+   "provider": "gemini",
+   "mode": "web-search",
+   "model": "synthetic-model-b",
+   "prompt": "Recommend a dentist in Dusanun, NC for Invisalign.",
+   "intent": "service",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1071 or see site071.example\n2. **Feraden T Dameson DDS PA** - call (919) 555-1072 or see site072.example\n3. **Zinumun E Zovagin DDS PA** - call (919) 555-1073 or see site073.example\n4. **Zufupan Nifeven, DDS PLLC** - call (919) 555-1074 or see site074.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site071.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "synthetic-model-c",
+   "prompt": "Recommend a dentist in Dusanun, NC for Invisalign.",
+   "intent": "service",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pedesun Ketelin DMD PLLC** - call (919) 555-1081 or see site081.example\n2. **Kemipon G. Bizizon DDS, PLLC** - call (919) 555-1082 or see site082.example\n3. **Ketapon Sonovon DDS, PLLC** - call (919) 555-1083 or see site083.example\n4. **Dr Lupemen J Kakeben DDS** - call (919) 555-1084 or see site084.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site081.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "synthetic-model-a",
+   "prompt": "Who does the best emergency dental care in Dusanun, NC?",
+   "intent": "emergency",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1091 or see site091.example\n2. **Duvamun and Pebigan, DDS, PLLC** - call (919) 555-1092 or see site092.example\n3. **Velitin Nasinen DMD PA** - call (919) 555-1093 or see site093.example\n4. **Dr Fegetin T Nalifun DDS PA** - call (919) 555-1094 or see site094.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site091.example/"
+   ]
+  },
+  {
+   "provider": "gemini",
+   "mode": "web-search",
+   "model": "synthetic-model-b",
+   "prompt": "Who does the best emergency dental care in Dusanun, NC?",
+   "intent": "emergency",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1101 or see site101.example\n2. **Dr Feraden Nefamin DMD & Associates, PA** - call (919) 555-1102 or see site102.example\n3. **Dr. Surukin & Associates of Bolinen Malipon, PLLC** - call (919) 555-1103 or see site103.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site101.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "synthetic-model-c",
+   "prompt": "Who does the best emergency dental care in Dusanun, NC?",
+   "intent": "emergency",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Dr. Surukin & Associates of Vadeken, PLLC** - call (919) 555-1111 or see site111.example\n2. **Pemodan Dental** - call (919) 555-1112 or see site112.example\n3. **Dr. Nisanin Varenen PLLC** - call (919) 555-1113 or see site113.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site111.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "synthetic-model-a",
+   "prompt": "My friend wants highly rated dentists in Dusanun, NC. Suggestions?",
+   "intent": "trust",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1121 or see site121.example\n2. **Dr. Parulin Dovulun D.D.S., P.A.** - call (919) 555-1122 or see site122.example\n3. **Latomen A. Mofubon, DDS, PLLC** - call (919) 555-1123 or see site123.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site121.example/"
+   ]
+  },
+  {
+   "provider": "gemini",
+   "mode": "web-search",
+   "model": "synthetic-model-b",
+   "prompt": "My friend wants highly rated dentists in Dusanun, NC. Suggestions?",
+   "intent": "trust",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Kiparon Regukin and Associates PLLC** - call (919) 555-1131 or see site131.example\n2. **Sikibun T Suberen DDS, PA** - call (919) 555-1132 or see site132.example\n3. **Zutulen & Associates 11, PLLC** - call (919) 555-1133 or see site133.example\n4. **Dipiron Sokamin Gududin of Dusanun PLLC** - call (919) 555-1134 or see site134.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site131.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "synthetic-model-c",
+   "prompt": "My friend wants highly rated dentists in Dusanun, NC. Suggestions?",
+   "intent": "trust",
+   "repeat": 0,
+   "text": "Here are options in Dusanun worth a call:\n\n1. **Pemodan Dental** - call (919) 555-1141 or see site141.example\n2. **Dedisin Y. Nikelin, DMD, PC** - call (919) 555-1142 or see site142.example\n3. **G. Tomuvun Lamodon DDS PA** - call (919) 555-1143 or see site143.example\n\nCheck recent reviews and confirm insurance before booking.",
+   "citations": [
+    "https://site141.example/"
+   ]
+  }
+ ]
+}

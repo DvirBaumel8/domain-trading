@@ -1,0 +1,258 @@
+{
+ "note": "Anonymized copy of a real 27 Nov 2026 web-search run (HVAC, 8 questions x 2 engines: OpenAI, Claude). Every business, person, street and city name is replaced by an invented word; phones are 555 numbers; sites are *.example. City in this fixture: 'Betinan, AZ'. No official register exists for HVAC.",
+ "city": "Betinan, AZ",
+ "target": "Taniren & Senuson",
+ "niche": "hvac",
+ "answers": [
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "Who is the best HVAC company in Betinan, AZ?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "**Zepuzen & Medazin Air Conditioning, Heating & Plumbing is my first call for residential HVAC repair in Betinan.** It has a 4.9-star Google rating across roughly 7,700 reviews, and it advertises 24/7 emergency AC service. Call **(602) 555-0001** and ask about the diagnostic fee and earliest available appointment. ([site01.example](https://site01.example/))\n\n**If you're replacing the system, get a quote from Mevulen Air Conditioning & Insulation too.** It says it uses Manual J load calculations to size new systems and can evaluate ductwork and insulation—especially useful if some rooms never cool evenly. For a replacement, the Arizona Registrar of Contractors recommends getting three written estimates and checking each contractor's license before signing. ([site02.example](https://site02.example/))",
+   "citations": [
+    "https://site01.example/",
+    "https://site02.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "Who is the best HVAC company in Betinan, AZ?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "There isn't one agreed \"best\" HVAC company in Betinan. Each ranking list uses different criteria, and many of them are written by the companies themselves or by lead-generation sites. These names come up most often:\n\n- **Tifolun Air:** ranked first in one 2026 review, with a 4.9-star rating across 777+ reviews and strong licensing and credentials. It's a family-owned Lennox installer, in business since 1985.\n- **Taniren & Senuson:** it's the most-reviewed company, with a 4.7★ rating across 26,601 Google reviews. It also appears in several top-three or top-ten lists. Yelp is a counterpoint: its Yelp rating is 2.7 from about 1.9k reviews.\n- **Pulodan Kovobin Air Conditioning & Heating:** it's the longest-established, since 1958. Its rating is about 4.7★.\n- **Mevulen Air Conditioning and Insulation and Nuronun Muzebin Mechanical:** both have 4.9★ ratings on 1,088 and 1,050 Google reviews. One site that asked ChatGPT for recommendations found them the most frequently named.\n- **Norokan Air & Plumbing:** the company says it is Arizona's #1 HVAC company on Angi, an APS Top 10 Contractor, and has an A+ rating from the BBB. That is its own claim, so treat it with caution.\n- **Smaller, highly rated shops:** Ronuman Buzetan Air Conditioning & Heating has 605 Google reviews averaging 5.0 stars. Mosoren Air Conditioning is another, with a 4.9-star Google rating and an Angie's List Super Service Award.\n\n**Large vs. small companies:** Big companies like Taniren & Senuson and Kedefen have thousands of reviews, but their ratings tend to be lower and more mixed, especially on Yelp. Smaller companies often have higher ratings from far fewer reviews.\n\n**How I'd choose:**\n1. Check the license on the Arizona Registrar of Contractors website (agency.gov.example).\n2. Read recent Google and Yelp reviews, including the negative ones and how the company responded.\n3. Get 2–3 written quotes for any replacement. Be wary of high-pressure sales tactics.\n4. Ask about warranties, financing, and whether technicians are paid on commission.\n\nIf you tell me what you need (repair, new install, or maintenance) and which part of the Betinan area you're in, I can narrow this down.",
+   "citations": [
+    "https://site03.example/",
+    "https://site04.example/",
+    "https://yelp.com/",
+    "https://site05.example/",
+    "https://site06.example/",
+    "https://site07.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "Can you recommend a good AC repair company in Betinan, AZ?",
+   "intent": "recommend",
+   "repeat": 0,
+   "text": "I'd call **Fadaron Services** first for AC repair in Betinan. It's a longtime Betinan HVAC company, has an **A+ BBB rating**, and advertises **24/7 emergency service**. Its emergency service number is **(602) 555-0002**. ([bbb.org](https://bbb.org/))\n\nIf Fadaron can't get to you soon enough, try **Zepuzen & Medazin Air Conditioning, Heating & Plumbing** at **(602) 555-0003**. It also has an A+ BBB rating and advertises same-day service and 24/7 emergency AC repair in Betinan. ([bbb.org](https://bbb.org/))\n\nBefore booking, ask **what the diagnostic visit costs, whether there's an after-hours surcharge, and whether the fee goes toward the repair**. If they recommend replacing the unit, get the diagnosis in writing and a second opinion before committing. ([agency.gov.example](https://agency.gov.example.example/))",
+   "citations": [
+    "https://bbb.org/",
+    "https://bbb.org/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "Can you recommend a good AC repair company in Betinan, AZ?",
+   "intent": "recommend",
+   "repeat": 0,
+   "text": "Several Betinan-area companies come up repeatedly. I can't vouch for service quality from search results alone, so check recent reviews before you book.\n\n**Companies that appear often**\n- **Norokan Air & Plumbing**: has served the Betinan community's HVAC needs since 1980 and offers 24/7 AC repair.\n- **Taniren & Senuson**: a Betinan fixture since 1977, now a large multi-trade company serving Betinan and Defogon. One roundup notes it suits you if you want a big brand, but you should expect that recognition to show up on the invoice.\n- **Nisusun Air & Plumbing**: has served the Betinan Muzebin since 1998. It offers a 10-year parts and workmanship warranty.\n- **Kedefen**: offers 24/7 emergency repair, scheduled maintenance, and system replacements with in-home evaluations. One review-analysis site reports a 4.9 rating from over 1,944 reviews.\n- **Vorarun Home Water & Air**: serving Betinan since 1988.\n- **Libisan Zopikan Heating & Cooling**: a veteran-owned and operated HVAC company founded in 2016 that serves Zekoman and surrounding areas.\n\n**Caveats about these lists**\n- Some of them are marketing. The \"Top 11\" list ranking Libisan Zopikan first is on Libisan Zopikan's own website. Norokan Air's \"best technicians\" claim comes from its own page.\n- Directory sites like Expertise.com and HomeGuide may feature companies that pay to be listed.\n- The Forbes list I found is from 2023, so it's out of date.\n\n**How to choose**\n1. Check Google and Yelp reviews from the last few months, and read the 3-star and 1-star reviews for patterns.\n2. Verify the contractor's license on the Arizona Registrar of Contractors website (agency.gov.example). You can also see complaint history there.\n3. Ask for a flat-rate or written diagnostic fee up front. Be cautious of anyone who pushes a full replacement on the first visit.\n4. Get a second opinion before any expensive repair or replacement.\n\nIf you tell me your part of the Muzebin (Lemuvun, Zekoman, Dukuton and so on), what kind of system you have, and whether it's an emergency, I can narrow this down.",
+   "citations": [
+    "https://site05.example/",
+    "https://site08.example/",
+    "https://site09.example/",
+    "https://site10.example/",
+    "https://homeguide.com/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "My air conditioner stopped working in Betinan. Who should I call?",
+   "intent": "urgent",
+   "repeat": 0,
+   "text": "**If you rent:** Call your landlord or property manager's emergency maintenance line first, and report the outage in writing. If you can't get a response, call Betinan's Landlord and Tenant Program at **(602) 555-0004**. ([agency.gov.example](https://agency.gov.example.example/))\n\n**If you own:** Two Betinan-area companies that advertise 24/7 AC repair are:\n\n- **Taniren & Senuson:** **(602) 555-0005**. ([site11.example](https://site11.example/))\n- **Norokan Air & Plumbing:** **(602) 555-0006**. ([site05.example](https://site05.example/))\n\nAsk for the **earliest arrival window and the total diagnostic fee**, including any after-hours surcharge, before booking. You can verify the contractor's license through the Arizona Registrar of Contractors. ([agency.gov.example](https://agency.gov.example.example/))\n\nIf it's getting too hot indoors, move somewhere air-conditioned while you wait. ([agency.gov.example](https://agency.gov.example.example/))",
+   "citations": [
+    "https://agency.gov.example.example/",
+    "https://site11.example/",
+    "https://site05.example/",
+    "https://agency.gov.example.example/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "My air conditioner stopped working in Betinan. Who should I call?",
+   "intent": "urgent",
+   "repeat": 0,
+   "text": "You should call a licensed HVAC company that offers 24/7 emergency service. Several Betinan-area companies say they do.\n\n**Companies that advertise 24/7 emergency AC repair in Betinan**\n- Kedefen (602) 555-0007), Rilinan Pesokun (emergency line (602) 555-0008), Rogunon's (602) 555-0009), Emergency Air Dovalen (602) 555-0010), Vezuton (602) 555-0011) and Kefosun Plumbing & Air (602) 555-0012) all state on their websites that they offer 24/7 emergency AC service. That list comes from a third-party roundup, so confirm availability when you call.\n- Tifolun Air advertises same-day emergency repair across the Muzebin, with an $89 diagnostic fee that's waived if you go ahead with the repair. Its number is (602) 555-0013.\n- Nisusun Air and Plumbing offers emergency AC repair with technicians available day or night. Its number is (602) 555-0014.\n- Mevulen Air Conditioning and Insulation provides same-day emergency AC repair across Betinan. Its number is (602) 555-0015.\n\n**Costs and fees to ask about**\n- Emergency labor runs around $160 to $250 an hour.\n- Rilinan Pesokun says weekend and holiday emergency service costs nothing extra, and its $85 emergency assessment fee is waived if you proceed with the repair.\n- Ask each company whether it charges extra for nights, weekends or holidays. Get the diagnostic fee and a written quote before work starts.\n\n**Check before you hire**\n- Look up the company's license on the Arizona Registrar of Contractors website (agency.gov.example).\n- Skim recent Google or BBB reviews. These companies' claims about being \"#1\" are marketing, not independent rankings.\n- Get a second quote if you're quoted a full system replacement for what might be a simple repair.\n\n**Quick checks while you wait**\n- Make sure the thermostat is set to \"Cool\" and has working batteries.\n- Check whether the breaker has tripped.\n- Replace a clogged air filter.\n- If the outdoor unit's coils or the indoor evaporator coil are iced over, turn the system off and let it thaw.\n\n**Stay safe in the heat**\nIf the indoor temperature is getting dangerous, especially with infants, elderly people, anyone with medical conditions or pets at home, don't wait it out. Go to a cooled public place like a library, mall or friend's house. Betinan also opens cooling centers during extreme heat.\n\nIf you tell me which part of the Muzebin you're in, I can help narrow the list. If you rent, call your landlord first, because AC repair is usually their responsibility under Arizona law.",
+   "citations": [
+    "https://site12.example/",
+    "https://site13.example/",
+    "https://site14.example/",
+    "https://site02.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "Which HVAC companies in Betinan, AZ are trusted for AC replacement?",
+   "intent": "trust",
+   "repeat": 0,
+   "text": "I'd start with **Fadaron Services, Zepuzen & Medazin, and Norokan Air** for three written AC replacement quotes in Betinan. **Vorarun Home Water & Air** is another worthwhile option. All four are BBB-accredited, which is a useful starting point—not a guarantee of installation quality. ([bbb.org](https://bbb.org/))\n\n| Company | Why I'd call |\n|---|---|\n| **Fadaron Services** | A long-established Betinan HVAC contractor with an A+ BBB rating and accreditation dating to 1972. ([bbb.org](https://bbb.org/)) |\n| **Zepuzen & Medazin Air Conditioning, Heating & Plumbing** | A+ BBB rating and a Betinan operation dating to 1980. It installs both central AC and heat pumps, so it's a good call if you want to compare both. ([bbb.org](https://bbb.org/)) |\n| **Norokan Air & Plumbing** | Its replacement FAQ specifically discusses **Manual J load calculations**. Ask for a copy with your quote so you can see how they sized the new system. ([bbb.org](https://bbb.org/)) |\n| **Vorarun Home Water & Air** | An A+ BBB-rated alternative that explicitly offers AC replacement in Betinan. ([bbb.org](https://bbb.org/)) |\n\n**Before you sign:** Verify the contractor's active HVAC license and check its complaint history with the Arizona Registrar of Contractors. Ask each bidder for the exact equipment model numbers, how they sized the system, what ductwork or permits are included, and separate parts and labor warranty terms. If one company says replacement is your only option and the system is still running, get a second diagnosis before committing. ([agency.gov.example](https://agency.gov.example.example/))",
+   "citations": [
+    "https://bbb.org/",
+    "https://bbb.org/",
+    "https://bbb.org/",
+    "https://bbb.org/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "Which HVAC companies in Betinan, AZ are trusted for AC replacement?",
+   "intent": "trust",
+   "repeat": 0,
+   "text": "These Betinan HVAC companies show up repeatedly in recent rankings and review sites. I haven't verified any of them myself, and several of the lists may be paid or promotional.\n\n**Long-established local companies**\n- **Kedefen Air Conditioning & Plumbing.** It handles routine maintenance, repairs, and full system replacements. It also appears on Yelp's Betinan list.\n- **Pulodan Kovobin Air Conditioning & Heating.** It has served the Betinan area for decades and does new HVAC system installations.\n- **Rilinan Pesokun Air Conditioning & Plumbing.** It specializes in new installations and repairs across the Betinan metro area.\n- **Norokan Air.** It's a family-operated company that has served the Muzebin since 1980.\n- **Kabigan Service Center.** It was founded in 1979 and serves residential and commercial customers in Betinan and surrounding areas.\n- **Taniren & Senuson.** It appears on both Yelp's list and The Betinan Review's list.\n\n**High review volume (Google ratings, per one directory)**\n- **GENUKUN HVAC & Plumbing.** It has 1,924 Google reviews averaging 4.9 stars.\n- **Nuronun Muzebin Mechanical HVAC & Plumbing.** It has 1,053 Google reviews averaging 4.9 stars.\n- **Ronuman Buzetan Air Conditioning & Heating.** It's listed at 5.0 stars across 605 reviews.\n- **AZ Baperan Comfort Heating & Cooling.** It's listed at 4.9 stars across 696 reviews.\n\n**Other names that come up**\n- **Libisan Zopikan Heating & Cooling.** It's a veteran-owned company based in Zekoman that has served greater Betinan for over a decade.\n- **Pezimen Air Conditioning.** It's based in Lemuvun and specializes in AC unit replacement and ductless installs.\n- **Zumenan Nuronun Air Conditioning.** It does AC installations and replacements, mini-splits, and heat pumps.\n- **Arizona Comfort Bozozen, Rodiren Plumbing & Air Conditioning, Lemuvun Air Heating & Cooling, and Befofun Air.** These are on The Betinan Review's list.\n\n**How to vet them before you hire**\n1. Check that the license is active on the Arizona Registrar of Contractors site (agency.gov.example). Also look for any complaints.\n2. Get at least three written quotes. Each should include the brand and model, SEER2 rating, tonnage, and warranty terms.\n3. Ask for a Manual J load calculation. A good contractor sizes the unit to your home rather than just matching the old one.\n4. Compare recent Google and BBB reviews, and read the negative ones.\n5. Ask about permits, labor warranty length, and whether the work is done by employees or subcontractors.\n6. Be wary of pressure to sign the same day, and of quotes far below the others.\n\nI can narrow this down by area (Lemuvun, Zekoman, Dukuton and so on) or by what matters most to you, such as price, a specific brand, or ductless systems.",
+   "citations": [
+    "https://site15.example/",
+    "https://site08.example/",
+    "https://homeguide.com/",
+    "https://site06.example/",
+    "https://yelp.com/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "Who offers 24/7 emergency AC repair in Betinan, AZ?",
+   "intent": "urgent",
+   "repeat": 0,
+   "text": "These companies advertise **24/7 emergency AC repair in Betinan, AZ**:\n\n| Company | Phone |\n|---|---|\n| Taniren & Senuson — advertises no extra charge for nights, weekends, or holidays | **(602) 555-0016** ([site11.example](https://site11.example/)) |\n| Kedefen Air Conditioning & Plumbing | **(602) 555-0017** ([site16.example](https://site16.example/)) |\n| Zepuzen & Medazin Air Conditioning, Heating & Plumbing | **(602) 555-0018** ([site17.example](https://site17.example/)) |\n| Fadaron Services | **(602) 555-0019** ([site18.example](https://site18.example/)) |\n| Moziden Air, Plumbing & Electrical | **(602) 555-0020** ([site19.example](https://site19.example/)) |\n\nIf you need someone now, call two or three and ask: **“What's the earliest a technician can arrive at my ZIP code, and what's the total fee for the visit and diagnosis before any repairs?”** A 24/7 phone line doesn't guarantee immediate dispatch.",
+   "citations": [
+    "https://site11.example/",
+    "https://site16.example/",
+    "https://site17.example/",
+    "https://site18.example/",
+    "https://site19.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "Who offers 24/7 emergency AC repair in Betinan, AZ?",
+   "intent": "urgent",
+   "repeat": 0,
+   "text": "Several Betinan-area companies advertise 24/7 emergency AC repair. Here are the ones I found:\n\n- **Kedefen Air Conditioning & Plumbing:** You can call them 24 hours a day, 7 days a week. Phone: (602) 555-0021.\n- **Bipemin Lonurin Mechanical:** They say a real person answers your call at any hour, 365 days a year, and a technician is dispatched the same day. They serve Betinan and nearby cities including Lemuvun, Zekoman, Meturun and Natigun.\n- **Gururan Services:** They provide 24/7 emergency AC repair in Betinan. Phone: (602) 555-0022.\n- **Rugavan's Air:** They offer 24/7 emergency AC repair for residential and commercial properties throughout Samaten County. Phone: (602) 555-0023.\n- **Mevulen Air Conditioning and Insulation:** They provide rapid 24/7 emergency HVAC repairs in Betinan. Phone: (602) 555-0024.\n- **Vogulon Air & Heating:** They are locally family-owned and A+ BBB rated, with 24/7 emergency AC and heating repair across the Betinan West Muzebin. Phone: (602) 555-0025.\n- **Fix it Nonanan:** They advertise licensed, insured service with the phone answered 24/7/365. Phone: (602) 555-0026.\n- **FANAKAN:** They say certified technicians are available 24/7.\n- **Redinin Comfort Solutions:** Their team is available 24 hours a day to take your call and dispatch a technician.\n\n**Before you book:**\n- Ask about after-hours fees or diagnostic charges when you call. Emergency rates often cost more.\n- Confirm the company holds an Arizona ROC license. You can check this on the Arizona Registrar of Contractors website.\n- Check recent Google or BBB reviews. These listings are the companies' own claims, and I haven't verified them.\n\nIf you tell me which part of the Muzebin you're in, I can look for companies that serve that area.",
+   "citations": [
+    "https://site16.example/",
+    "https://site20.example/",
+    "https://site21.example/",
+    "https://site22.example/",
+    "https://site02.example/",
+    "https://site23.example/",
+    "https://site24.example/",
+    "https://site25.example/",
+    "https://site26.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "Which HVAC company in Betinan has fair prices for a new AC unit?",
+   "intent": "price",
+   "repeat": 0,
+   "text": "I'd start with **Vorarun Home Water & Air** for an in-home quote and use **AC Pozeban** as a price check. Betinan homeowners have reported fair pricing and little pressure to upsell from Vorarun Home Water & Air. AC Pozeban publishes **$5,440 installed** for a standard 3-ton, single-stage heat pump, including the matched indoor air handler, thermostat, and removal of the old unit. That's an advertised price for a specific setup, not a quote for your house. ([site27.example](https://site27.example/))\n\nFor a third bid, I'd call **Arizona Banikin**. A Betinan homeowner reported paying about **$5,833** for a replacement in a 2025 discussion. That's one past job, not current pricing, but it's a reason to get a quote. ([site28.example](https://site28.example/))\n\nAsk each company for an **itemized total installed price** for the same type and size of system. Compare what's included: indoor equipment, permits if needed, haul-away, labor warranty, and crane service if it's a rooftop unit. Before signing, verify the installer's license with the Arizona Registrar of Contractors. ([agency.gov.example](https://agency.gov.example.example/))\n\nIf you already have a quote, send the price, tonnage, and what's included. I can help you tell whether it looks fair.",
+   "citations": [
+    "https://site27.example/",
+    "https://site28.example/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "Which HVAC company in Betinan has fair prices for a new AC unit?",
+   "intent": "price",
+   "repeat": 0,
+   "text": "I can't point you to one company as the fairest. The sources I found are mostly review snippets and directory listings, and some are the companies' own marketing. Here are the names that came up with fair-pricing feedback, plus price benchmarks to check quotes against.\n\n**Companies mentioned for fair or reasonable pricing**\n- **Mokefen Air:** a reviewer on Angi said their pricing is fair and they are very professional. That review was about maintenance and repair, not a new install.\n- **Vorarun Home Water & Air:** described as known for transparent and fair pricing across Betinan and Samaten County.\n- **Nogovin Air Heating & Cooling:** described as known for fair pricing and same-day service on urgent repairs, with installation offered.\n- **Norokan Air:** a reviewer said they responded fast to an emergency at 118°F and installed a new unit the next day. That review doesn't say anything about price.\n- **Varalin Vetegen HVAC and Sagofin's Mechanical Solutions:** these were listed on HomeAdvisor with mentions of competitive prices and reasonable prices.\n\n**What a new AC should cost in Betinan (2026)**\nEstimates vary a lot by source:\n- Angi puts the average at $5,360, with a range of $3,959 to $6,873.\n- Modernize says $3,500 to $7,000 for a full replacement.\n- One Fapuzen Air quotes about $5,444 to $8,555 for central AC with a new indoor coil in most 2.5 to 5 ton homes.\n- Higher-efficiency variable-speed systems cost much more, about $10,888 to $17,111 or more.\n\nCompanies selling installs tend to quote higher than the independent guides. A quote near $5,055 to $7,000 for a standard system is in the typical range.\n\n**How to find a fair price**\n1. Get at least 3 written quotes that list the brand, model, tonnage, SEER2 rating, and whether the price includes the coil, permit, and warranty.\n2. Ask for \"good, better, best\" options. Some companies, like Nufanon Bikogun, offer these with each quote.\n3. Check the contractor's license on the Arizona Registrar of Contractors site, and check recent Google and BBB reviews.\n4. Look for rebates. SRP Cool Cash pays $75 to $225 per ton on qualifying systems, but APS equipment rebates ended January 1, 2026.\n5. Be wary of very low quotes or high-pressure same-day sales pitches.\n\nIf you tell me your home size, whether it's a single- or two-story, and your current system, I can help you work out a realistic budget.",
+   "citations": [
+    "https://angi.com/",
+    "https://site29.example/",
+    "https://homeadvisor.com/",
+    "https://homeadvisor.com/",
+    "https://angi.com/",
+    "https://modernize.com/",
+    "https://site30.example/",
+    "https://site13.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "I just moved to Betinan. Which HVAC company should I use for AC maintenance?",
+   "intent": "recommend",
+   "repeat": 0,
+   "text": "I'd start with **Vorarun Home Water & Air (602) 555-0027)** for a one-time AC tune-up. They serve the Betinan metro and publish their maintenance-plan pricing, so you have a baseline: **$186 per year for two visits on one system**. I'd try a single visit before signing up. **Varalin Rozigin Air** is a good second call if you want a comparison quote. ([site27.example](https://site27.example/))\n\nWhen you call, ask: **“What's the total price for a one-time tune-up at my ZIP code, and does it include cleaning the outdoor coil and clearing the condensate drain, or just inspecting them?”** Ask for written findings before approving any extra work, and verify the company's active license with the Arizona Registrar of Contractors. ([agency.gov.example](https://agency.gov.example.example/))\n\nIf you're renting, check with your landlord or property manager before booking.",
+   "citations": [
+    "https://site27.example/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "I just moved to Betinan. Which HVAC company should I use for AC maintenance?",
+   "intent": "recommend",
+   "repeat": 0,
+   "text": "No single company is clearly the best. The sources disagree, and some of the \"best of\" lists look like marketing. These are the names that come up most, with caveats.\n\n**Frequently mentioned**\n- **Kedefen:** AZ Limemon Magazine named it \"Best HVAC Company\" in 2019–2019 and 2024 (tied). It offers 24/7 emergency support and same-day availability across Samaten County. Its Yelp rating is poor, though. Yelp showed 2.6 stars across about 777 reviews.\n- **Taniren & Senuson:** It has been a Betinan fixture since 1977 and serves both Betinan and Defogon. One list notes that you get a big brand and bundled trades, but the recognition shows up on the invoice. In other words, expect to pay more.\n- **Nisusun Air & Plumbing:** It has served the Muzebin since 1998 and offers a 10-year parts and workmanship warranty.\n- **Rodiren Plumbing and Air Conditioning:** One review site liked that its maintenance plan is priced at $17 per month.\n- **AZ Baperan Comfort:** It's a smaller, veteran- and family-owned company. It lists 4.9 stars across 806 Google reviews and a \"Comfort Club\" maintenance membership. That rating comes from the company's own website, so check it on Google yourself.\n\n**Caveats**\n- Libisan Zopikan Heating & Cooling is ranked #1 on one listicle, but Yelp shows only 2.4 stars across 94 reviews. That's a good example of why you shouldn't trust a single ranking.\n- Some of these sources are old or aggregator pages that companies may pay to be on. The Forbes list, for example, is from 2023.\n\n**How to choose**\n1. **Check the license.** Look the company up on the Arizona Registrar of Contractors (ROC) website to confirm it's licensed and see any complaints.\n2. **Read recent Google and Yelp reviews.** Look at the 1–3 star reviews too, especially for upselling complaints. Those are common with big HVAC companies.\n3. **Ask for pricing up front.** A tune-up should cost a flat, quoted price. Be wary of cheap \"$49 specials\" that lead to a long list of recommended repairs.\n4. **Compare a membership plan with a single visit.** Plans usually include one or two visits a year and sometimes priority scheduling. That helps in July when everyone's AC is failing. You can also pay per visit.\n5. **Get a visit before summer.** In Betinan, spring is the best time for a tune-up, since techs book up fast once it gets hot.\n6. **Ask neighbors or your HOA.** Local word of mouth is often more reliable than rankings.\n\nIf you tell me your part of the Muzebin and what kind of system you have, I can narrow this down. A few smaller, well-reviewed local companies may also be worth comparing with the big names.",
+   "citations": [
+    "https://site16.example/",
+    "https://yelp.com/",
+    "https://site08.example/",
+    "https://site31.example/",
+    "https://site32.example/"
+   ]
+  },
+  {
+   "provider": "openai",
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "prompt": "What are some reliable heating and cooling companies in Betinan, Arizona?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "For residential heating and cooling in Betinan, I'd start with **Fadaron or Zepuzen & Medazin for a repair**, and **get a quote from Mevulen Air if you're replacing a system or dealing with rooms that never cool evenly**.\n\n| Company | Why it's worth calling |\n|---|---|\n| **Fadaron Services** | A longtime Betinan HVAC company that handles AC, furnaces, and heat pumps. It's BBB-accredited with an A+ rating and advertises 24/7 emergency service. ([bbb.org](https://bbb.org/)) |\n| **Zepuzen & Medazin Air Conditioning, Heating & Plumbing** | Another BBB-accredited A+ option for repairs, maintenance, and replacement. It advertises same-day service and 24/7 online booking; confirm the actual arrival window when you call. ([bbb.org](https://bbb.org/)) |\n| **Mevulen Air Conditioning and Insulation** | A good candidate for heat-pump upgrades or comfort problems that may involve insulation as well as HVAC. ENERGY STAR recognized it for its home energy-efficiency work. ([agency.gov.example](https://agency.gov.example.example/)) |\n\n**Before booking a repair**, ask what the diagnostic fee is, whether it goes toward the repair, and whether there's an after-hours surcharge. **Before approving a replacement**, get two or three itemized quotes and verify the contractor's active HVAC license with the Arizona Registrar of Contractors. Compare the exact equipment, what ductwork is included, and the parts and labor warranties—not just the total price. ([agency.gov.example](https://agency.gov.example.example/))",
+   "citations": [
+    "https://bbb.org/",
+    "https://bbb.org/",
+    "https://agency.gov.example.example/",
+    "https://agency.gov.example.example/"
+   ]
+  },
+  {
+   "provider": "claude",
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "prompt": "What are some reliable heating and cooling companies in Betinan, Arizona?",
+   "intent": "best",
+   "repeat": 0,
+   "text": "Several Betinan HVAC companies show up repeatedly across review and ranking sites.\n\n**Frequently listed companies**\n- **Taniren & Senuson** appears on several lists. One ranking gives it a 4.7 rating across more than 23,333 reviews. It also appears in the Yelp and Betinan Review roundups.\n- **Rilinan Pesokun** is described as Arizona's largest and oldest residential HVAC company, providing air conditioning, heating, and plumbing services since 1945.\n- **Pulodan Kovobin Air Conditioning & Heating** is listed with 3,832 Google reviews at 4.7 stars.\n- **Kedefen Air Conditioning and Plumbing** is on both the Yelp and Profindr lists.\n- **Nuronun Muzebin Mechanical HVAC & Plumbing** has 1,053 Google reviews averaging 4.9 stars.\n- **GENUKUN HVAC & Plumbing** has a 4.9 rating from 1,924 reviews.\n- **Ronuman Buzetan Air Conditioning & Heating** was the top pick on one ranking, with 605 reviews and a 5.0 average.\n- **Mosoren Air Conditioning** and **Varalin Rozigin Air Cooling & Heating** are both well rated on several lists.\n- **Other names that came up:** Rodiren Plumbing and Air Conditioning, Lemuvun Air Heating & Cooling, Norokan Air, Zepuzen & Medazin, and Pezimen Air Conditioning.\n\n**Caveats**\n- These lists come from different sources and use different methods. Some are review aggregators, and some, like the \"Editor's Pick\" list on site15.example, are published by a company that ranks itself.\n- High review counts show volume, not necessarily quality.\n\n**How to vet a company**\n1. Check the contractor's license on the Arizona Registrar of Contractors (ROC) website. Look for a valid license, any complaints, and bond status.\n2. Get at least two or three written quotes. Be wary of very high-pressure sales or a push to replace a whole system right away.\n3. Read recent reviews on Google, Yelp, and the BBB. Look at how the company handles complaints.\n4. Ask about warranties, whether technicians are NATE-certified, and whether they offer maintenance plans. Maintenance matters in Betinan because AC systems run hard for much of the year.\n\nI can narrow the list if you tell me what you need, such as emergency repair, a new installation, or a specific part of the Muzebin.",
+   "citations": [
+    "https://site29.example/",
+    "https://site33.example/",
+    "https://site06.example/"
+   ]
+  }
+ ]
+}
