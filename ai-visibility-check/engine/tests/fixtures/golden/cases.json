@@ -1,0 +1,21 @@
+{
+ "schema": "avc-golden-cases/1",
+ "cases": [
+  {"id": "raleigh-dental", "kind": "real", "niche": "dentist",
+   "provenance": "Anonymized copy of the real public Raleigh sample run (3 engines, 15 answers, 2 real blank Claude answers).",
+   "fixture": "raleigh/raleigh-run-anon.json", "roster": "raleigh/roster-anon.csv", "target": "Kizeban Dental"},
+  {"id": "raleigh-zero-mentions", "kind": "real", "niche": "dentist",
+   "provenance": "The real anonymized Raleigh answers with a register practice as the target that no answer ever names.",
+   "fixture": "raleigh/raleigh-run-anon.json", "roster": "raleigh/roster-anon.csv", "target": "Gomopin Dental Implant Center PLLC"},
+  {"id": "raleigh-blank-engine", "kind": "derived", "niche": "dentist",
+   "provenance": "The real anonymized Raleigh answers with all 5 gemini answers blanked at load time, a synthetic change to real answers (7 of 15 blank).",
+   "fixture": "raleigh/raleigh-run-anon.json", "roster": "raleigh/roster-anon.csv", "target": "Kizeban Dental",
+   "blank": {"provider": "gemini"}},
+  {"id": "phoenix-hvac-often", "kind": "real", "niche": "hvac",
+   "provenance": "Anonymized copy of a real 27 Nov 2026 web-search HVAC run (8 questions, OpenAI and Claude, no official register).",
+   "fixture": "golden/phoenix-hvac-run-anon.json", "roster": null, "target": "Taniren & Senuson"},
+  {"id": "synthetic-dental-often", "kind": "synthetic", "niche": "dentist",
+   "provenance": "Invented answers (not real AI output) in which the target is named in 12 of 15 answers, first in 9.",
+   "fixture": "golden/synthetic-dental-often.json", "roster": "raleigh/roster-anon.csv", "target": "Pemodan Dental"}
+ ]
+}

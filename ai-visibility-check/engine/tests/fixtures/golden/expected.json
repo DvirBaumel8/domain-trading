@@ -1,0 +1,193 @@
+{
+ "phoenix-hvac-often": {
+  "answers_blank": 0,
+  "answers_counted": 16,
+  "answers_total": 16,
+  "city": "Betinan, AZ",
+  "engines": {
+   "claude": {
+    "answers": 8,
+    "blank": 0,
+    "rate": 0.625,
+    "target_hits": 5
+   },
+   "openai": {
+    "answers": 8,
+    "blank": 0,
+    "rate": 0.25,
+    "target_hits": 2
+   }
+  },
+  "findings": 0,
+  "has_register": false,
+  "kind": "real",
+  "niche": "hvac",
+  "other_businesses": 57,
+  "questions": 8,
+  "register": null,
+  "score": 44,
+  "status": "rendered",
+  "target": "Taniren & Senuson",
+  "target_hits": 7
+ },
+ "raleigh-blank-engine": {
+  "answers_blank": 7,
+  "answers_counted": 15,
+  "answers_total": 15,
+  "city": "Dusanun, NC",
+  "engines": {
+   "claude": {
+    "answers": 5,
+    "blank": 2,
+    "rate": 0.2,
+    "target_hits": 1
+   },
+   "gemini": {
+    "answers": 5,
+    "blank": 5,
+    "rate": 0.0,
+    "target_hits": 0
+   },
+   "openai": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.0,
+    "target_hits": 0
+   }
+  },
+  "findings": 3,
+  "has_register": true,
+  "kind": "derived",
+  "niche": "dentist",
+  "other_businesses": 22,
+  "questions": 5,
+  "register": {
+   "confirmed": 1,
+   "named": 22
+  },
+  "score": 7,
+  "status": "rendered",
+  "target": "Kizeban Dental",
+  "target_hits": 1
+ },
+ "raleigh-dental": {
+  "answers_blank": 2,
+  "answers_counted": 15,
+  "answers_total": 15,
+  "city": "Dusanun, NC",
+  "engines": {
+   "claude": {
+    "answers": 5,
+    "blank": 2,
+    "rate": 0.2,
+    "target_hits": 1
+   },
+   "gemini": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.2,
+    "target_hits": 1
+   },
+   "openai": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.0,
+    "target_hits": 0
+   }
+  },
+  "findings": 3,
+  "has_register": true,
+  "kind": "real",
+  "niche": "dentist",
+  "other_businesses": 49,
+  "questions": 5,
+  "register": {
+   "confirmed": 4,
+   "named": 49
+  },
+  "score": 13,
+  "status": "rendered",
+  "target": "Kizeban Dental",
+  "target_hits": 2
+ },
+ "raleigh-zero-mentions": {
+  "answers_blank": 2,
+  "answers_counted": 15,
+  "answers_total": 15,
+  "city": "Dusanun, NC",
+  "engines": {
+   "claude": {
+    "answers": 5,
+    "blank": 2,
+    "rate": 0.0,
+    "target_hits": 0
+   },
+   "gemini": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.0,
+    "target_hits": 0
+   },
+   "openai": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.0,
+    "target_hits": 0
+   }
+  },
+  "findings": 3,
+  "has_register": true,
+  "kind": "real",
+  "niche": "dentist",
+  "other_businesses": 50,
+  "questions": 5,
+  "register": {
+   "confirmed": 5,
+   "named": 50
+  },
+  "score": 0,
+  "status": "rendered",
+  "target": "Gomopin Dental Implant Center PLLC",
+  "target_hits": 0
+ },
+ "synthetic-dental-often": {
+  "answers_blank": 0,
+  "answers_counted": 15,
+  "answers_total": 15,
+  "city": "Dusanun, NC",
+  "engines": {
+   "claude": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.8,
+    "target_hits": 4
+   },
+   "gemini": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 0.6,
+    "target_hits": 3
+   },
+   "openai": {
+    "answers": 5,
+    "blank": 0,
+    "rate": 1.0,
+    "target_hits": 5
+   }
+  },
+  "findings": 0,
+  "has_register": true,
+  "kind": "synthetic",
+  "niche": "dentist",
+  "other_businesses": 40,
+  "questions": 5,
+  "register": {
+   "confirmed": 40,
+   "named": 40
+  },
+  "score": 80,
+  "status": "rendered",
+  "target": "Pemodan Dental",
+  "target_hits": 12
+ }
+}
