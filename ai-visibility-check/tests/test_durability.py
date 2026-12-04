@@ -219,7 +219,8 @@ class Durability(ServerCase):
                 self.assertEqual(h["allow_paid"], missing != "AIVIS_ALLOW_PAID")
                 self.assertEqual(h["alerts"], missing != "alert channel")
                 self.assertEqual(h["orders_store"], "local" if missing == "alert channel" else "remote")
-                self.assertTrue(all(isinstance(v, (bool, str)) for v in h.values()))
+                self.assertTrue(all(isinstance(v, (bool, str)) for k, v in h.items() if k not in ("cap_usd", "hold_at")))
+                self.assertTrue(all(isinstance(h[k], float) for k in ("cap_usd", "hold_at")))     # round 2 E: the two numbers
                 text = json.dumps(h)
                 for secret in (*td.KEYS.values(), "tok-secret", REPO, HOOK, oid):
                     self.assertNotIn(secret, text)
@@ -387,10 +388,11 @@ class Durability(ServerCase):
     # 6. failed page
     def test_failed_page_has_support_email_and_refund_line_and_no_report_link(self):
         oid, token = self.paid()
-        self.edit(oid, status="failed")
+        self.edit(oid, status="failed", refund_task_open=True)      # round 2: the refund sentence needs an open task
         st, page = self.get("/status/" + token)
         self.assertEqual(st, 200)
-        self.assertIn("We are on it", page); self.assertIn(SUPPORT_EMAIL, page)
+        self.assertIn("We could not build your report automatically", page); self.assertNotIn("We are on it", page)
+        self.assertIn(SUPPORT_EMAIL, page)
         self.assertIn("full refund", page); self.assertIn("refund policy", page)
         self.assertNotIn("/r/", page)
         self.assertEqual(self.get("/r/" + token)[0], 404)

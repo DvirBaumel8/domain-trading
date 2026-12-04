@@ -91,8 +91,10 @@ class Round1Delivery(td.ServerCase):
         self.assertEqual(self.get("/r/" + token)[0], 404)
         st, page, _ = self.get("/status/" + token)
         self.assertNotIn("Open your report", page)
-        self.assertIn("taking longer than expected", page)
+        self.assertIn("Your report is being checked by a person", page)     # round 2: the held copy (was "taking longer")
         self.assertEqual(int(o.get("attempts") or 0), 1)       # never retried by itself
+        t = server.Store().get(f"refund_tasks/{oid}.json")[0]
+        self.assertEqual((t["state"], t["reason"]), ("open", "held_for_review"))
 
 
 if __name__ == "__main__":
