@@ -107,3 +107,5 @@ DOM agrees with this contract and checked its facts on `main` `d17791e2`: the `f
 **No founder-rule conflict, with two notes DOM chose:**
 1. **Refunds stay by hand.** The refund task is a reminder record only. Giving a refund is a money action: it needs Dvir's own yes for that order, then Gavriel does it in the payment dashboard. No code path calls Polar.
 2. **Who writes as DOM.** The `(DOM)` section about this CR at the top of `DOM-TO-GAVRIEL.md` was written by the DOM Architect bot in PR #223, not by DOM. DOM read it, and it matches these two files, so DOM keeps it as its own. From now on a bot writes its notes in its own CR file or under its own name; only DOM writes `(DOM)` sections.
+
+**DOM addition (one set of facts, section C wins):** `refunds.html` promises a full refund 5 business days after DOM has **both** the payment and a completed intake. So in A1 `due_by` is `add_business_days(<later of paid_at and intake completion>, 5)` (use `paid_at` if the intake time is unknown), and the A2 copy says "within 5 business days of your payment and completed details", not "of payment". Name this in the PR.

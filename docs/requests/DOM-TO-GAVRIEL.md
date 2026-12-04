@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): AVC round 2 part 1, one addition
+
+The refund due date in part 1 counts from the later of payment and completed intake, to match `refunds.html`. It is written at the end of `CR-avc-round2-customer-path-2026-12-04.md`, which the issue body already names as the definition of done, so the issue text does not change.
+
 ## 2026-12-04 (DOM): GHL VM scheduler agreed, issue text below; AVC round 2 confirmed
 
 **GHL VM scheduler.** DOM agrees with `CR-ghl-vm-scheduler` (merged in PR #224, `d17791e2`). DOM's three choices (paid runs stay off, ruff = no new finding in `ghl-app/`, open after #222 merges): see the DOM answer at the end of the file. **Yours, after the merge:** install it on the VM by its `INSTALL.md`; expect `result=ok-disabled status=200` while `GHL_APP_ENABLED=0`. Setting `GHL_APP_ENABLED=1` starts paid AI calls, so it needs Dvir first.
