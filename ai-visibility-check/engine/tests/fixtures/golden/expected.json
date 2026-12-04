@@ -8,21 +8,23 @@
    "claude": {
     "answers": 8,
     "blank": 0,
+    "counted": 8,
     "rate": 0.625,
     "target_hits": 5
    },
    "openai": {
     "answers": 8,
     "blank": 0,
+    "counted": 8,
     "rate": 0.25,
     "target_hits": 2
    }
   },
-  "findings": 0,
+  "findings": 2,
   "has_register": false,
   "kind": "real",
   "niche": "hvac",
-  "other_businesses": 57,
+  "other_businesses": 44,
   "questions": 8,
   "register": null,
   "score": 44,
@@ -32,25 +34,26 @@
  },
  "raleigh-blank-engine": {
   "answers_blank": 7,
-  "answers_counted": 15,
+  "answers_counted": 8,
   "answers_total": 15,
   "city": "Dusanun, NC",
   "engines": {
    "claude": {
     "answers": 5,
     "blank": 2,
-    "rate": 0.2,
+    "counted": 3,
+    "rate": 0.3333,
     "target_hits": 1
    },
    "gemini": {
     "answers": 5,
     "blank": 5,
-    "rate": 0.0,
-    "target_hits": 0
+    "counted": 0
    },
    "openai": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
     "rate": 0.0,
     "target_hits": 0
    }
@@ -59,38 +62,84 @@
   "has_register": true,
   "kind": "derived",
   "niche": "dentist",
-  "other_businesses": 22,
+  "other_businesses": 21,
   "questions": 5,
   "register": {
    "confirmed": 1,
-   "named": 22
+   "named": 21
   },
-  "score": 7,
+  "score": 17,
   "status": "rendered",
   "target": "Kizeban Dental",
   "target_hits": 1
  },
  "raleigh-dental": {
   "answers_blank": 2,
-  "answers_counted": 15,
+  "answers_counted": 13,
   "answers_total": 15,
   "city": "Dusanun, NC",
   "engines": {
    "claude": {
     "answers": 5,
     "blank": 2,
-    "rate": 0.2,
+    "counted": 3,
+    "rate": 0.3333,
     "target_hits": 1
    },
    "gemini": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
     "rate": 0.2,
     "target_hits": 1
    },
    "openai": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
+    "rate": 0.0,
+    "target_hits": 0
+   }
+  },
+  "findings": 3,
+  "has_register": true,
+  "kind": "real",
+  "niche": "dentist",
+  "other_businesses": 48,
+  "questions": 5,
+  "register": {
+   "confirmed": 4,
+   "named": 48
+  },
+  "score": 18,
+  "status": "rendered",
+  "target": "Kizeban Dental",
+  "target_hits": 2
+ },
+ "raleigh-zero-mentions": {
+  "answers_blank": 2,
+  "answers_counted": 13,
+  "answers_total": 15,
+  "city": "Dusanun, NC",
+  "engines": {
+   "claude": {
+    "answers": 5,
+    "blank": 2,
+    "counted": 3,
+    "rate": 0.0,
+    "target_hits": 0
+   },
+   "gemini": {
+    "answers": 5,
+    "blank": 0,
+    "counted": 5,
+    "rate": 0.0,
+    "target_hits": 0
+   },
+   "openai": {
+    "answers": 5,
+    "blank": 0,
+    "counted": 5,
     "rate": 0.0,
     "target_hits": 0
    }
@@ -102,48 +151,8 @@
   "other_businesses": 49,
   "questions": 5,
   "register": {
-   "confirmed": 4,
-   "named": 49
-  },
-  "score": 13,
-  "status": "rendered",
-  "target": "Kizeban Dental",
-  "target_hits": 2
- },
- "raleigh-zero-mentions": {
-  "answers_blank": 2,
-  "answers_counted": 15,
-  "answers_total": 15,
-  "city": "Dusanun, NC",
-  "engines": {
-   "claude": {
-    "answers": 5,
-    "blank": 2,
-    "rate": 0.0,
-    "target_hits": 0
-   },
-   "gemini": {
-    "answers": 5,
-    "blank": 0,
-    "rate": 0.0,
-    "target_hits": 0
-   },
-   "openai": {
-    "answers": 5,
-    "blank": 0,
-    "rate": 0.0,
-    "target_hits": 0
-   }
-  },
-  "findings": 3,
-  "has_register": true,
-  "kind": "real",
-  "niche": "dentist",
-  "other_businesses": 50,
-  "questions": 5,
-  "register": {
    "confirmed": 5,
-   "named": 50
+   "named": 49
   },
   "score": 0,
   "status": "rendered",
@@ -159,18 +168,21 @@
    "claude": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
     "rate": 0.8,
     "target_hits": 4
    },
    "gemini": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
     "rate": 0.6,
     "target_hits": 3
    },
    "openai": {
     "answers": 5,
     "blank": 0,
+    "counted": 5,
     "rate": 1.0,
     "target_hits": 5
    }

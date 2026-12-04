@@ -71,6 +71,8 @@ def numbers(case, fx, answers, result):
     for p in s.providers:
         e = engines[p.provider]
         e["target_hits"], e["rate"] = p.target_hits, round(p.rate, 4)
+    for e in engines.values():
+        e["counted"] = e["answers"] - e["blank"]  # the denominator the report shows for this engine
     others = other_businesses(result.records, result.target)  # the report's own list (C5): target excluded
     return {
         "case": case["id"], "kind": case["kind"], "provenance": case["provenance"], "niche": case["niche"],

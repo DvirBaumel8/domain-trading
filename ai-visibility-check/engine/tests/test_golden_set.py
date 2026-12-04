@@ -76,7 +76,7 @@ class Golden(unittest.TestCase):
                 self.assertTrue(os.path.getsize(os.path.join(out, cid, name)) > 0, cid + "/" + name)
 
     def test_2_summary_numbers_are_what_the_report_shows(self):
-        from aivis.report_pro import _vendor
+        from aivis.report_parts import engine_name
         out = generate()
         for cid in CASE_KINDS:
             s = summary(out, cid)
@@ -84,7 +84,7 @@ class Golden(unittest.TestCase):
                 html = f.read()
             pdf = _pdf_text(os.path.join(out, cid, "report.pdf"))
             hits, total = s["target_hits"], s["answers_counted"]
-            self.assertEqual(s["answers_counted"], s["answers_total"], cid)
+            self.assertEqual(s["answers_counted"], s["answers_total"] - s["answers_blank"], cid)
             self.assertIn(f"<b>{s['score']}</b><span>out of 100", html, cid + " score")
             self.assertIn(f"<b>{hits}/{total}</b><span>answers that named this business", html, cid + " hits")
             self.assertIn(f"<b>{s['other_businesses']}</b><span>other businesses named", html, cid + " others")
@@ -94,15 +94,24 @@ class Golden(unittest.TestCase):
             else:
                 self.assertIn("names for this trade are not register-checked", html, cid)
             for prov, e in s["engines"].items():
-                self.assertRegex(html, rf"<td>{_vendor(prov)}</td><td>[^<]*</td><td>{e['target_hits']}/{e['answers']} \(",
-                                 cid + " engine " + prov)
-            self.assertEqual(sum(e["target_hits"] for e in s["engines"].values()), hits, cid)
+                name = engine_name(prov)
+                if not e["counted"]:  # an all-blank engine has no row
+                    self.assertNotIn(f"<td>{name}</td>", html, cid + " blank engine " + prov)
+                    continue
+                self.assertEqual(e["counted"], e["answers"] - e["blank"], cid)
+                rate = round(100 * e["target_hits"] / e["counted"])
+                self.assertIn(f"<td>{name}</td><td>{e['target_hits']}/{e['counted']} ({rate}%)</td>", html,
+                              cid + " engine " + prov)
+            self.assertEqual(sum(e.get("target_hits", 0) for e in s["engines"].values()), hits, cid)
             self.assertEqual(sum(e["answers"] for e in s["engines"].values()), s["answers_total"], cid)
             self.assertEqual(sum(e["blank"] for e in s["engines"].values()), s["answers_blank"], cid)
             self.assertIn(f"{s['score']} / 100", pdf, cid + " pdf score")
             self.assertIn(f"{hits} of {total} answers named this business", pdf, cid + " pdf hits")
             for prov, e in s["engines"].items():
-                self.assertIn(f"named you {e['target_hits']}/{e['answers']}", pdf, cid + " pdf engine " + prov)
+                if not e["counted"]:
+                    self.assertNotIn(f"{engine_name(prov)}: named you", pdf, cid + " pdf blank engine " + prov)
+                    continue
+                self.assertIn(f"{engine_name(prov)}: named you {e['target_hits']}/{e['counted']}", pdf, cid + " pdf engine " + prov)
             self.assertEqual(s["sha256"]["report.html"],
                              __import__("hashlib").sha256(html.encode("utf-8")).hexdigest(), cid)
 
