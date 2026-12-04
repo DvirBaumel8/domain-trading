@@ -26,7 +26,8 @@ p{margin:0 0 8px}
 .footer{margin-top:8px;text-align:center}
 .chart{display:block;width:100%;height:auto}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
+.lg{pointer-events:none}
+table{border-collapse:separate;border-spacing:0;width:100%}
 th,td{padding:8px 10px;text-align:left;vertical-align:top;font-size:13px;border-bottom:1px solid #eef0f3}
 thead th{background:#f3f5f9;color:#374151;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid #e5e7eb}
 tbody tr:nth-child(even) td{background:#fafbfc}
@@ -39,9 +40,24 @@ thead th:first-child{background:#f3f5f9}
 .srcs{max-width:220px}
 .src{display:block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2563eb;text-decoration:none}
 a.src:hover{text-decoration:underline}
-textarea{width:100%;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
+textarea{width:100%;min-height:15em;resize:vertical;overflow:hidden;font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
 .actions{margin-top:10px}
 button{font:inherit;font-weight:600;padding:8px 14px;border:1px solid #0f285a;background:#0f285a;color:#fff;border-radius:8px;cursor:pointer}
 button.secondary{background:#fff;color:#0f285a}
 button:disabled{opacity:.5}
 @media(max-width:480px){main{padding:12px}h1{font-size:18px}.big{font-size:28px}.panel{padding:12px}}
+@media(max-width:600px){
+.scroll{overflow-x:visible}
+table,thead,tbody,tr,th,td{display:block;width:auto;max-width:100%}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+tbody tr{margin:0 0 12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+td,th:first-child,td:first-child{position:static;min-width:0;padding:4px 0;border-bottom:0;background:none}
+tbody tr:nth-child(even) td,tbody tr:hover td{background:none}
+td.prompt{font-size:15px;font-weight:600;color:#111827;padding-bottom:6px;overflow-wrap:anywhere}
+td[data-label]:not(.prompt)::before{content:attr(data-label);display:inline-block;min-width:110px;margin-right:8px;font-size:12px;font-weight:600;color:#6b7280}
+td.comps::before,td.srcs::before{display:block;margin-bottom:2px}
+.pos{white-space:normal}
+.chip{white-space:normal}
+.srcs{max-width:none}
+.src{max-width:100%}
+}

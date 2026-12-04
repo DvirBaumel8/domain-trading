@@ -231,7 +231,7 @@ def page_view(location_id):
         "engines": _engine_stats(latest),
         "rows": _rows(loc, latest),
         "last_run": started[-1][:10] if started else None,
-        "next_run": None if trial_limited or free_limited else runs.next_run_date(t, ent["every_weeks"]),
+        "next_run": None if trial_limited or free_limited else runs.next_run_for(loc, t, st.last_run_at(location_id), plan),
         "trial_ends": _trial_ends(loc, plan),
         "trial_limited": trial_limited,
         "free_limited": free_limited,
@@ -291,6 +291,22 @@ def _date_label(ts):
     return f"{d.day} {d.strftime('%b')}"
 
 
+DASHES = ("none", "6 3", "2 3", "8 3 2 3")        # solid, dashed, dotted, dash-dot: one per engine slot
+MARKERS = ("circle", "square", "diamond", "triangle")
+
+
+def _marker(idx, cx, cy, c, tip, legend=False):
+    """The point marker for engine slot idx: circle, square, diamond or triangle (same shape in the legend)."""
+    shape, a = MARKERS[idx % len(MARKERS)], 'class="lg" ' if legend else ""
+    st = f'fill="#fff" stroke="{c}" stroke-width="2"'
+    if shape == "circle":
+        return f'<circle {a}cx="{cx:.1f}" cy="{cy:.1f}" r="4" {st}>{tip}</circle>'
+    if shape == "square":
+        return f'<rect {a}x="{cx - 3.5:.1f}" y="{cy - 3.5:.1f}" width="7" height="7" {st}>{tip}</rect>'
+    pts = ([(0, -5.5), (5.5, 0), (0, 5.5), (-5.5, 0)] if shape == "diamond" else [(0, -5), (5, 4), (-5, 4)])
+    return f'<polygon {a}points="{" ".join(f"{cx + dx:.1f},{cy + dy:.1f}" for dx, dy in pts)}" {st}>{tip}</polygon>'
+
+
 def _chart(trend, enabled):
     """Mention rate per engine over runs: % y-axis with grid, date x-axis, a marker per point, a legend."""
     pts = [t for t in trend if isinstance(t, dict)]
@@ -311,16 +327,18 @@ def _chart(trend, enabled):
                    f'{_e(_date_label(pts[i].get("started_at")))}</text>')
     shown = [(k, l) for k, l in ENGINES if k in enabled]
     for n_eng, (key, label) in enumerate(shown):
-        c = COLORS[key]
+        c, dash = COLORS[key], DASHES[n_eng % len(DASHES)]
+        dy = (n_eng - (len(shown) - 1) / 2) * 1.5          # small fixed offset so equal series show side by side
         rates = [max(0.0, min(1.0, float((p.get("rates") or {}).get(key) or 0))) for p in pts]
-        out.append(f'<polyline fill="none" stroke="{c}" stroke-width="2.5" stroke-linejoin="round" '
-                   f'points="{" ".join(f"{x(i):.1f},{y(r):.1f}" for i, r in enumerate(rates))}"/>')
+        out.append(f'<polyline fill="none" stroke="{c}" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="{dash}" '
+                   f'points="{" ".join(f"{x(i):.1f},{y(r) + dy:.1f}" for i, r in enumerate(rates))}"/>')
         for i, r in enumerate(rates):
-            out.append(f'<circle cx="{x(i):.1f}" cy="{y(r):.1f}" r="4" fill="#fff" stroke="{c}" stroke-width="2">'
-                       f'<title>{_e(label)}, {_e(_date_label(pts[i].get("started_at")))}: {r * 100:.0f}%</title></circle>')
-        lx = left + n_eng * 140
-        out.append(f'<rect x="{lx}" y="10" width="12" height="12" rx="3" fill="{c}"/>'
-                   f'<text x="{lx + 18}" y="20" font-size="13" fill="#374151">{_e(label)}</text>')
+            tip = f'<title>{_e(label)}, {_e(_date_label(pts[i].get("started_at")))}: {r * 100:.0f}%</title>'
+            out.append(_marker(n_eng, x(i), y(r) + dy, c, tip))
+        lx = left + n_eng * 150
+        out.append(f'<line x1="{lx}" y1="16" x2="{lx + 26}" y2="16" stroke="{c}" stroke-width="2.5" stroke-dasharray="{dash}"/>'
+                   + _marker(n_eng, lx + 13, 16, c, "", legend=True)
+                   + f'<text x="{lx + 32}" y="20" font-size="13" fill="#374151">{_e(label)}</text>')
     return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Mention rate over time for '
             f'{_e(", ".join(l for _, l in shown))}" class="chart">{"".join(out)}</svg>')
 
@@ -332,16 +350,16 @@ def _upgrade_copy(ent):
             "To upgrade, change this app's plan in your account's app settings.")
 
 
-def _cell(d):
+def _cell(d, label=""):
     """Engine cell in the prompts table: '#2 of 5', '#2', 'Mentioned' or 'Not mentioned'."""
     d = d if isinstance(d, dict) else {"mentioned": bool(d)}
     pos, size = d.get("position"), d.get("list_size")
     if d.get("mentioned") and pos:
         txt = f"#{int(pos)} of {int(size)}" if size and int(size) >= int(pos) else f"#{int(pos)}"
-        return f'<td class="pos">{txt}</td>'
+        return f'<td class="pos" data-label="{_e(label)}">{txt}</td>'
     if d.get("mentioned"):
-        return '<td class="pos">Mentioned</td>'
-    return '<td class="pos none">Not mentioned</td>'
+        return f'<td class="pos" data-label="{_e(label)}">Mentioned</td>'
+    return f'<td class="pos none" data-label="{_e(label)}">Not mentioned</td>'
 
 
 def _source(u):
@@ -407,11 +425,12 @@ def render_body(loc):
         m = r.get("mentioned") or {}
         comps = "".join(f'<span class="chip">{_e(c)}</span>' for c in r.get("competitors") or []) or "-"
         srcs = "".join(_source(u) for u in r.get("sources") or []) or "-"
-        h.append(f'<tr><td>{_e(r.get("prompt", ""))}</td>' + "".join(_cell(m.get(k)) for k, _ in cols)
-                 + f'<td class="comps">{comps}</td><td class="srcs">{srcs}</td></tr>')
+        h.append(f'<tr><td class="prompt" data-label="Prompt">{_e(r.get("prompt", ""))}</td>' + "".join(_cell(m.get(k), l) for k, l in cols)
+                 + f'<td class="comps" data-label="Top competitors">{comps}</td><td class="srcs" data-label="Sources">{srcs}</td></tr>')
     h.append('</tbody></table></div></section>')
+    rows = max(MAX_PROMPTS, int(ent.get("max_prompts") or 0), len(v.get("prompts") or []))
     h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {MAX_PROMPTS}.</p>'
-             f'<textarea id="prompts" rows="6" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
+             f'<textarea id="prompts" rows="{rows}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
              f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p></section>'

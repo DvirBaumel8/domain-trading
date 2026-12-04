@@ -8,7 +8,15 @@
   function load() {
     post("/page/view", {}).then(function (r) { return r.text(); }).then(function (h) { app.innerHTML = h; bind(); });
   }
+  function grow() {
+    var t = document.getElementById("prompts");
+    if (!t) return;
+    t.style.height = "auto";
+    t.style.height = Math.max(t.scrollHeight, 0) + "px";
+  }
   function bind() {
+    var ta = document.getElementById("prompts");
+    if (ta) { ta.addEventListener("input", grow); grow(); }
     var save = document.getElementById("save"), run = document.getElementById("run");
     if (!save) return;
     save.onclick = function () {

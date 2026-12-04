@@ -182,17 +182,8 @@ class TestWeeklySchedule(RunsBase):
         self.loc("F1", plan="free", installed="2026-11-01T00:00:00+00:00")
         keys = self.keys("F1", D(2026, 12, 1, 0), 42)               # 1 Dec .. 11 Jan
         self.assertEqual(keys[0], "install")
-        got = keys[1:]
-        want = []
-        for w in range(49, 54):
-            start = D(2026, 11, 30) + timedelta(days=7 * (w - 49))
-            if (start.toordinal() // 7) % 2 == 0:
-                want.append(f"2026-W{w}")
-        for k, start in (("2027-W01", D(2027, 1, 4)), ("2027-W02", D(2027, 1, 11))):
-            if (start.toordinal() // 7) % 2 == 0:
-                want.append(k)
-        self.assertEqual(got, want)
-        self.assertEqual(len(want), 3)                              # 6 weeks, every second one
+        # latest run + 14 days: install 1 Dec -> Tue 15 Dec (W51) -> Tue 29 Dec (W53) -> 12 Jan is past the window
+        self.assertEqual(keys[1:], ["2026-W51", "2026-W53"])
 
     def test_free_every_weeks_env(self):
         self.loc("F1", plan="free", installed="2026-10-01T00:00:00+00:00")

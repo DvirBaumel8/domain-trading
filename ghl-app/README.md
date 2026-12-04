@@ -17,6 +17,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `tools/seed_sample.py`, `tools/render_sample.py` | Fictional sample business (dummy keys, no network) and a local render of the page for screenshots: `python tools/render_sample.py [OUT_DIR]` |
 | `tests/test_base.py` | Health, config, stubs register |
 | `tests/test_page_polish.py` | Page polish contract on the sample (chart, positions, business name, labels, look, Gemini note) |
+| `tests/test_page_polish_r2.py` | Round 2: stacked cards at 400px, editor rows and auto-grow, equal series (markers, dashes, offset), Free next run = latest run + 7 x `GHL_FREE_EVERY_WEEKS` days, table fit |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
 | `ci/ghl-app-tests.yml` | CI job, to be installed under `.github/workflows/` |
 
@@ -69,7 +70,7 @@ pages return 503 and `/health` shows `features.legal: not_configured`. `GET /` r
 ## Schedule
 
 Runs: once at install (key `install`), then once per ISO week (key `YYYY-Www`, week starts Monday 00:00 UTC) for Pro and trial,
-and on weeks where `(Monday ordinal // 7) % GHL_FREE_EVERY_WEEKS == 0` for Free. A scheduler outside the app calls
+and for Free once its latest run (manual or scheduled) is 7 x `GHL_FREE_EVERY_WEEKS` days old (the page shows that date as Next run). A scheduler outside the app calls
 `POST /cron/tick`; repeating it within a week starts nothing new. A location installed mid-week waits for the next week.
 
 ## Spend caps (USD per UTC month)

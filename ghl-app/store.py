@@ -411,6 +411,12 @@ class Store:
                              "answers": self._answers(i)} for i, s, st, c in rows]
         return out
 
+    def last_run_at(self, location_id):
+        """started_at of the newest stored run of this location (any engine, manual or scheduled), or None."""
+        with self._lock:
+            r = self._exec("SELECT MAX(started_at) FROM runs WHERE location_id=?", (location_id,)).fetchone()
+        return r[0] if r else None
+
     def trend(self, location_id):
         """Mention rate per run, oldest first: [{run_id, started_at, engine, rate, answered}]. Runs with no answers are skipped."""
         with self._lock:
