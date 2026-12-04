@@ -150,12 +150,18 @@ class NewPages(PageBase):
         self.assertIn('data-pay="payLinkMaps"', self.get("/more.html")[1])
 
     def test_page_view_line_is_printed_for_the_new_pages(self):
-        import io, contextlib
+        # The handler prints the PV line after it writes the response, on the server thread, so the client can
+        # return first. Keep stdout captured until the line shows up (bounded wait) instead of reading it at once.
+        import io, contextlib, time
         for page in ("/more.html", "/faq.html"):
             buf = io.StringIO()
+            want = re.compile(r"PV \d{4}-\d\d-\d\dT[\d:]+Z %s ref=-" % re.escape(page))
             with contextlib.redirect_stdout(buf):
                 self.get(page)
-            self.assertRegex(buf.getvalue(), r"PV \d{4}-\d\d-\d\dT[\d:]+Z %s ref=-" % re.escape(page))
+                deadline = time.monotonic() + 5
+                while not want.search(buf.getvalue()) and time.monotonic() < deadline:
+                    time.sleep(0.01)
+            self.assertRegex(buf.getvalue(), want)
 
     def test_delivery_wording_one_number(self):
         for page in ("/", "/more.html", "/faq.html", "/for/dentists", "/thanks.html"):
