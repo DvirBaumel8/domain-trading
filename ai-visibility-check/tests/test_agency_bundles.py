@@ -235,7 +235,6 @@ class CountTests(ab.AgencyBase):
         self.assertEqual(sorted(o["status"] for o in self.orders_of(bid)), ["queued", "ready", "ready"])
 
     def test_10_rebrand_five_times_costs_nothing(self):
-        os.environ["AIVIS_ORDER_CAP_USD"] = "12"
         fake_apis = ab.fake_apis
         fake_apis.TARGET["name"] = CLIENT_C["business"]
         token, bid = self.new_bundle()

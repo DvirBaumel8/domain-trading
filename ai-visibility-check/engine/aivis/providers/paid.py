@@ -29,22 +29,32 @@ class _PaidBase(Provider):
         self.model = model or config.model_for(self.name)
         self._open = opener or urllib.request.urlopen
         self.est_cost_per_call = config.cost_per_call(self.name)
+        budget.set_estimate(self.name, self.est_cost_per_call)
 
     def _answer(self, prompt, text, cites, run, input_tokens, output_tokens, searches):
         """Build the Answer with real usage from the vendor response (counts only, never headers/keys)."""
         usage = {"input_tokens": int(input_tokens or 0), "output_tokens": int(output_tokens or 0),
                  "searches": int(searches or 0)}
-        usage["cost_usd"] = config.usage_cost(self.name, usage["input_tokens"], usage["output_tokens"], usage["searches"])
+        if usage["input_tokens"] == 0 and usage["output_tokens"] == 0:
+            # no usable usage: the cost cannot be measured; the guard counts the engine's largest call so the cap holds
+            usage["cost_usd"] = round(self.budget.projected(self.name), 6)
+            usage["measured"] = False
+            self.budget.settle(self.name, usage["cost_usd"], measured=False)
+        else:
+            usage["cost_usd"] = config.usage_cost(self.name, usage["input_tokens"], usage["output_tokens"],
+                                                  usage["searches"], self.model)
+            usage["measured"] = True
+            self.budget.settle(self.name, usage["cost_usd"], measured=True)
         return Answer(self.name, self.model, prompt, text, cites, self.mode, self.est_cost_per_call, run, usage)
 
     def _post(self, url, payload, headers):
-        self.budget.charge(self.est_cost_per_call)
+        self.budget.reserve(self.name)       # refuses BEFORE the call when the next call could pass the cap
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
         try:
             with self._open(req, timeout=90) as r:
                 return json.loads(r.read().decode())
         except Exception as e:
-            self.budget.refund(self.est_cost_per_call)    # failed calls do not count toward the cap
+            # a failed call settles nothing
             code = getattr(e, "code", None)
             raise ProviderError(f"{self.name} call failed: {type(e).__name__}"
                                 + (f" HTTP {code}" if isinstance(code, int) else "")) from None  # never echo headers

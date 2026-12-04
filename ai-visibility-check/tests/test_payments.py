@@ -237,7 +237,8 @@ class RunGuardTests(PaymentBase):
         old = datetime.datetime.now() - datetime.timedelta(hours=3)
         o.update({"status": "running", "status_at": old.isoformat(timespec="seconds")})
         self.store().put(f"orders/{oid}.json", o, overwrite=True)
-        delivery.run_job(self.store(), oid, server.alert)
+        with mock.patch.dict(os.environ, {"AIVIS_ORDER_CAP_USD": "30"}):    # the first run spent $4.16; what is left must take 14.32
+            delivery.run_job(self.store(), oid, server.alert)
         self.assertEqual(self.runs(), 180)
 
 

@@ -569,7 +569,7 @@ def rebrand(store, b, oid, new):
             snap["logo"] = bool(b.get("logo")) and not new.get("remove_logo")
             snap["prepared_for"] = clean_text(new.get("prepared_for", snap.get("prepared_for", "")), 120)
         o2 = {**o, "brand": snap}
-        html = render(res, **render_args(store, o2))
+        html = render(res, **render_args(store, o2), **({"partial_note": o["partial_note"]} if o.get("partial_note") else {}))
         store.put_text(f"reports/{oid}/report.html", html)
         o2["rebrands"] = int(o.get("rebrands") or 0) + 1
         store.put(f"orders/{oid}.json", o2, overwrite=True)
@@ -588,10 +588,11 @@ def pdf_for_token(store, token):
     from aivis.report_pro import UNBRANDED_NAME
     br = o.get("brand") or {}
     if br.get("mode") == "unbranded":
-        return report_pdf.build(res, date, UNBRANDED_NAME)
+        return report_pdf.build(res, date, UNBRANDED_NAME, partial_note=o.get("partial_note", ""))
     png = logo_png(store, o["bundle_id"]) if br.get("logo") else None
     return report_pdf.build(res, date, br.get("name") or UNBRANDED_NAME, png, br.get("accent") or None,
-                            br.get("prepared_for") or None, br.get("contact_line") or None)
+                            br.get("prepared_for") or None, br.get("contact_line") or None,
+                            partial_note=o.get("partial_note", ""))
 
 
 _SAMPLE = {}

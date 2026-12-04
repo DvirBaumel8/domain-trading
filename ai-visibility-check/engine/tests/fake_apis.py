@@ -44,17 +44,20 @@ def fake_urlopen(req, timeout=None, *a, **kw):
     if host == "api.openai.com":
         prompt = body["input"]; text, cites = _answer("openai", prompt, pool, target); v = "openai"
         out = {"output": [{"type": "web_search_call"}, {"type": "message", "content": [
-            {"type": "output_text", "text": text, "annotations": [{"type": "url_citation", "url": c} for c in cites]}]}]}
+            {"type": "output_text", "text": text, "annotations": [{"type": "url_citation", "url": c} for c in cites]}]}],
+               "usage": {"input_tokens": 1000, "output_tokens": 500}}
     elif host == "api.perplexity.ai":
         prompt = body["messages"][0]["content"]; text, cites = _answer("perplexity", prompt, pool, target); v = "perplexity"
         out = {"choices": [{"message": {"content": text}}], "citations": cites}
     elif host == "generativelanguage.googleapis.com":
         prompt = body["contents"][0]["parts"][0]["text"]; text, cites = _answer("gemini", prompt, pool, target); v = "gemini"
         out = {"candidates": [{"content": {"parts": [{"text": text}]},
-                               "groundingMetadata": {"groundingChunks": [{"web": {"uri": c}} for c in cites]}}]}
+                               "groundingMetadata": {"groundingChunks": [{"web": {"uri": c}} for c in cites]}}],
+               "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 500}}
     else:
         prompt = body["messages"][0]["content"]; text, cites = _answer("claude", prompt, pool, target); v = "claude"
         out = {"content": [{"type": "server_tool_use"}, {"type": "text", "text": text,
-                                                          "citations": [{"url": c} for c in cites]}]}
+                                                          "citations": [{"url": c} for c in cites]}],
+               "usage": {"input_tokens": 1000, "output_tokens": 500}}
     CALLS.append((v, prompt))
     return _Resp(json.dumps(out).encode())

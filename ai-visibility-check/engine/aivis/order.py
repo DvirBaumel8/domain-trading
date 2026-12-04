@@ -7,9 +7,11 @@ Modes
             no key) is an explicit option of the CLI only and is never run or used as a fallback here.
 - 'paid'  : OpenAI / Gemini / Claude with live web search.
             NEVER runs unless ALL hold: env AIVIS_ALLOW_PAID=1, the engine's
-            API key is in env, and the estimated cost <= the order's cap.
+            API key is in env, and the projected cost <= hold_ratio x the order's cap (else OrderHeld, no call).
             Every call is charged against a BudgetGuard set to the cap, so a
-            run can never spend more than the cap. Untested live (no keys yet).
+            run can never spend more than the cap. Two cap modes: a paid customer order (purpose="customer_order")
+            takes config.order_cap_usd() (AIVIS_ORDER_CAP_USD, else the config default); every other run has a $0 cap and makes no fresh paid call
+            unless approved_fresh_paid=True with an explicit cap_usd.
 - 'mock'  : simulated answers for tests and demos.
 
 No secret is ever printed: errors carry only the exception type.
@@ -23,7 +25,9 @@ import sys
 import zlib
 from dataclasses import dataclass, field, asdict
 
-from .audit import run_audit, SpendCapExceeded
+from .audit import run_audit, saved_answer
+from .prompts import generate_prompts
+from .providers.base import Provider, ProviderError
 from . import signals as _signals
 from .niches import NICHES, get_niche
 from .parse import match_name
@@ -34,8 +38,9 @@ from .providers import REGISTRY, BudgetGuard, Business, MockProvider
 from .providers.free_search import FreeSearchProvider
 
 PAID_ENGINES = config.PAID_ENGINES
+PILOT_MAX_RATIO = 1.2           # a pilot call over this x the engine's estimate aborts the order
+PILOT_FILE = "pilot-answers.json"
 ENV_KEYS = config.ENV_KEYS
-DEFAULT_CAP_USD = config.order_cap_usd()    # 12.00; AIVIS_ORDER_CAP_USD overrides
 
 FREE_FAIL_FAST_AFTER = 3        # permanent HTTP errors in one free job before the remaining questions are skipped
 FREE_MIN_ANSWERS = 1            # the free check is one structured call; one good answer is a complete check
@@ -155,8 +160,28 @@ class Order:
 
 
 def estimate_cost(order: Order, engines=None) -> float:
+    """The projection of the whole order from the measured per-call prices (config.project_cost)."""
     n, r = TIERS[order.plan]
-    return round(sum(config.cost_per_call(e) * n * r for e in (engines or order.engines)), 4)
+    return config.project_cost(engines or order.engines, n, r)
+
+
+class OrderHeld(OrderError):
+    """The projected cost is over hold_ratio x the cap: nothing was called, nothing was spent. The order waits for a
+    bigger cap (AIVIS_ORDER_CAP_USD) or a bigger AIVIS_HOLD_RATIO. after_pilot: the projection used the pilot's prices."""
+    def __init__(self, projected, cap, ratio, engines, after_pilot=False, spent=0.0):
+        self.projected, self.cap, self.ratio, self.engines = projected, cap, ratio, list(engines)
+        self.after_pilot, self.spent = after_pilot, spent
+        msg = f"held: projected ${projected:.2f} is over {ratio:.0%} of the ${cap:.2f} cap"
+        if after_pilot:
+            msg += f" (after pilot; the pilot cost ${spent:.4f}, nothing else was asked)"
+        else:
+            msg += "; nothing was called"
+        super().__init__(msg)
+
+
+class FreshPaidNotApproved(OrderError):
+    """A run outside a paid customer order asked for fresh paid calls without approval. Nothing was called."""
+    reason = "fresh_paid_not_approved"
 
 
 def paid_readiness(engines) -> dict:
@@ -165,7 +190,7 @@ def paid_readiness(engines) -> dict:
     return {e: {"allow_paid": allow, "key_present": bool(os.environ.get(ENV_KEYS[e]))} for e in engines}
 
 
-def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0):
+def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0, precheck=True):
     if mode == "free":
         return [build_free_provider()], None
     if mode == "mock":
@@ -182,18 +207,19 @@ def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0
     if missing:
         raise OrderError("missing API keys for: " + ", ".join(missing) + " (names only; values never shown)")
     est = estimate_cost(order)
-    if est > cap_usd + 1e-9:
-        raise OrderError(f"estimated cost ${est:.2f} exceeds the order cap ${cap_usd:.2f}; nothing was called")
+    if precheck and est > cap_usd + 1e-9:       # backstop: run_order holds earlier, at hold_ratio x cap
+        raise OrderHeld(est, cap_usd, 1.0, order.engines)
     guard = BudgetGuard(cap_usd)
     return [REGISTRY[e](budget=guard, allow_paid=True) for e in order.engines], guard
 
 
-def usage_report(records) -> dict:
-    """Real vendor usage per call plus totals (per engine and overall). Counts and USD only."""
+def usage_report(records, include_reused=False) -> dict:
+    """Real vendor usage per call plus totals (per engine and overall). Counts and USD only.
+    Answers reused from an earlier run cost nothing now and are left out unless include_reused."""
     calls, per = [], {}
     for a, _, _ in records:
         u = a.usage
-        if not u:
+        if not u or (u.get("reused") and not include_reused):
             continue
         calls.append({"engine": a.provider, "model": a.model, "repeat": a.run, **u})
         t = per.setdefault(a.provider, {"model": a.model, "calls": 0, "input_tokens": 0, "output_tokens": 0,
@@ -215,8 +241,76 @@ class AnswerShortfall(OrderError):
 
 
 class CapExceeded(OrderError):
-    """Real usage went over the order cap mid-run; no report; spent = real usage so far."""
+    """The order cap ended the run (the guard refused the next call, or real usage passed it); no report;
+    spent = measured spend so far; the paid answers are kept in answers.json."""
     spent = 0.0
+
+
+class PilotFailed(OrderError):
+    """The pilot (one real question per engine) said no-go; nothing else was asked.
+    spent = pilot cost; details = {"engines": {engine: ok/measured/estimate/ratio/reason}, ...}."""
+    spent = 0.0
+    details: dict = {}
+
+
+def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=None, max_ratio=PILOT_MAX_RATIO,
+              hold_at=None, sink=None):
+    """Ask ONE real question (`prompt`, repeat 0) on each engine that has no stored answer for it.
+    -> (verdict dict, {(engine, prompt_text, 0): Answer}, spent_usd, calls). Never raises for a bad pilot: the
+    caller reads verdict["go"]. planned = {engine: new calls the full run would make}. `sink` (a dict) receives each
+    answer as it arrives, so an unexpected exception cannot lose a paid one. hold_at: the projection after the pilot
+    (its measured prices) over this is verdict["held"] (checked only when every engine measured its call)."""
+    reused, known = reused or {}, known or {}
+    hold_at = cap_usd if hold_at is None else hold_at
+    rows, answers, spent, calls = {}, ({} if sink is None else sink), 0.0, 0
+    for p in providers:
+        est = getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
+        if (p.name, prompt.text, 0) in reused:
+            continue
+        row = rows[p.name] = {"ok": False, "measured": None, "estimate": est, "ratio": None, "reason": ""}
+        calls += 1
+        try:
+            ans = p.ask(prompt.text, city=order.city, run=0)
+        except ProviderError as e:
+            row["reason"], row["transient"] = "call failed: " + str(getattr(e, "reason", "error")), True
+            continue
+        u = ans.usage or {}
+        spent += u.get("cost_usd", 0.0)
+        if (ans.text or "").strip():
+            answers[(p.name, prompt.text, 0)] = ans
+        if not (ans.text or "").strip():
+            row["reason"], row["transient"] = "empty answer", True
+        elif not u or u.get("measured") is False or not (u.get("input_tokens") or u.get("output_tokens")):
+            row["reason"] = "no usage data: the cost cannot be measured"
+        else:
+            row["measured"] = u.get("cost_usd", 0.0)
+            row["ratio"] = round(row["measured"] / est, 3) if est else None
+            if est and row["measured"] > max_ratio * est + 1e-9:
+                row["reason"] = f"measured ${row['measured']:.4f} is {row['ratio']}x the estimate ${est:.4f} (max {max_ratio}x)"
+            else:
+                row["ok"] = True
+    projected = 0.0
+    for p in providers:
+        est = getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
+        row = rows.get(p.name)
+        per = row["measured"] if row and row["measured"] is not None else known.get(p.name, est)
+        projected += per * planned.get(p.name, 0)
+    verdict = {"engines": rows, "projected_total_usd": round(projected, 4), "cap_usd": cap_usd, "hold_at_usd": round(hold_at, 4),
+               "max_ratio": max_ratio, "spent_usd": round(spent, 6), "reason": "", "held": False}
+    over = projected > hold_at + 1e-9
+    bad = [e for e, r in rows.items() if not r["ok"]]
+    if rows and all(r["measured"] is not None for r in rows.values()) and over:
+        verdict["held"] = True          # the prices are known and the run does not fit: a hold, whatever else is wrong
+        verdict["reason"] = (f"projected full run ${projected:.2f} after pilot is over {hold_at / cap_usd:.0%} of the "
+                             f"${cap_usd:.2f} cap" if cap_usd else "projected full run is over the cap")
+    elif bad:
+        verdict["reason"] = "; ".join(f"{e}: {rows[e]['reason']}" for e in bad)
+    elif over:
+        verdict["reason"] = f"projected full run ${projected:.2f} is over {hold_at / cap_usd:.0%} of the cap ${cap_usd:.2f}"
+    verdict["go"] = not verdict["reason"]
+    # a failed or empty pilot call proves nothing about price: a retry may help. Over-ratio, no usage, over cap: never.
+    verdict["retryable"] = bool(bad) and all(rows[e].get("transient") for e in bad) and not over
+    return verdict, answers, round(spent, 6), calls
 
 
 def _check_answers(res, order, expected, log):
@@ -234,25 +328,215 @@ def _check_answers(res, order, expected, log):
                              f"answers (minimum {MIN_ANSWER_SHARE:.0%}); no report written")
 
 
-def run_order(order: Order, mode: str = "free", cap_usd: float = DEFAULT_CAP_USD, roster=None,
+def _raw_answers(records):
+    """answers.json items: the paid answers themselves plus counts and USD. No keys, headers or response bodies."""
+    return [{"provider": a.provider, "model": a.model, "mode": a.mode, "prompt": a.prompt, "intent": i,
+             "repeat": a.run, "text": a.text, "citations": a.citations,
+             "usage": {k: v for k, v in (a.usage or {}).items() if k != "reused"},
+             "mentions": [[m.raw, m.position, m.roster_name] for m in ms]} for a, ms, i in records]
+
+
+def _cost_fields(log, order, mode, usage):
+    """Per-engine money in every artifact: spent, the estimate, and the measured cost of one call."""
+    by = usage["by_engine"]
+    log["spent_by_engine"] = {e: round(t["cost_usd"], 6) for e, t in by.items()}
+    log["measured_per_call_by_engine"] = {e: round(t["cost_usd"] / t["calls"], 6) for e, t in by.items() if t["calls"]}
+    log["estimate_by_engine"] = {e: config.cost_per_call(e) for e in order.engines} if mode == "paid" else {}
+
+
+def _write_artifacts(folder, order, log, records, report_html=None):
+    """records None = leave answers.json alone (a hold before any call must not wipe stored answers)."""
+    os.makedirs(folder, exist_ok=True)
+    if report_html is not None:
+        with open(os.path.join(folder, "report.html"), "w", encoding="utf-8") as f:
+            f.write(report_html)
+    if records is not None:
+        with open(os.path.join(folder, "answers.json"), "w", encoding="utf-8") as f:
+            json.dump(_raw_answers(records), f, indent=1)
+    with open(os.path.join(folder, "order-log.json"), "w", encoding="utf-8") as f:
+        json.dump({**log, "order": {k: v for k, v in asdict(order).items() if k != "email"}}, f, indent=1)
+
+
+def _models_of(order, providers):
+    return {p.name: getattr(p, "model", "") for p in providers} if providers else \
+        {e: config.model_for(e) for e in order.engines}
+
+
+def _load_stored(folder, models):
+    """Answers stored by an earlier run of this order -> {(engine, prompt_text, repeat): Answer} marked reused.
+    models = {engine: model id}: same engine and model only. Mentions are NOT taken from the file: run_audit
+    re-parses with the current parser."""
+    seeded = {}
+    for fname in ("answers.json", PILOT_FILE):
+        try:
+            with open(os.path.join(folder, fname), encoding="utf-8") as f:
+                raw = json.load(f)
+            items = [(x["provider"], x["prompt"], int(x.get("repeat", 0)), x) for x in raw]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        for eng, prompt, rep, x in items:
+            if eng not in models or x.get("model", "") != models[eng] or not str(x.get("text", "")).strip():
+                continue
+            try:
+                seeded.setdefault((eng, prompt, rep), saved_answer(x, x.get("model", ""),
+                                                                   {**(x.get("usage") or {}), "reused": True}))
+            except KeyError:
+                continue
+    return seeded
+
+
+def _pilot_records(answers, prompt, names, city):
+    from .parse import find_mentions
+    return [(a, find_mentions(a.text, names, city=city), prompt.intent) for a in answers.values()]
+
+
+def _kept_records(records, seeded, prompts, names, city):
+    """What answers.json must hold after a run that ended early: the records made so far plus every stored or pilot
+    answer the run had not reached yet. A paid answer is never dropped from the file."""
+    from .parse import find_mentions
+    intent = {p.text: p.intent for p in prompts}
+    out, have = list(records), {(a.provider, a.prompt, a.run) for a, _, _ in records}
+    for (eng, text, rep), a in seeded.items():
+        if (eng, text, rep) not in have and (a.text or "").strip():
+            out.append((a, find_mentions(a.text, names, city=city), intent.get(text, "")))
+    return out
+
+
+def _tracked_names(order, roster):
+    names = list(roster or [])
+    for c in order.competitors:         # competitors the buyer watches are tracked by name
+        c = c.strip()
+        if not c or match_name(c, [order.business_name], city=order.city) or match_name(c, names, city=order.city):
+            continue                    # empty, the target itself, or already tracked
+        names.append(c)
+    return names
+
+
+def _known_per_call(seeded):
+    known = {}
+    for (eng, _, _), a in seeded.items():
+        u = a.usage or {}
+        if u.get("measured") is not False:
+            known[eng] = max(known.get(eng, 0.0), u.get("cost_usd", 0.0))
+    return known
+
+
+class _StoredOnly(Provider):
+    """Stands in for an engine when every answer of the run is stored: no key, no call. Asking is a bug."""
+    paid = True
+    mode = "web-search"
+
+    def __init__(self, name, model):
+        self.name, self.model = name, model
+
+    def ask(self, prompt, city="", run=0):
+        raise FreshPaidNotApproved("a stored-answer run asked for a fresh paid call; refused")
+
+
+def _per_call(p):
+    return getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
+
+
+def _resolve_cap(mode, purpose, cap_usd, approved, dry_run):
+    """The cap of this run. Paid customer order: the explicit cap, else config.order_cap_usd().
+    Anything else: $0, unless the run is approved (approved_fresh_paid=True) with an explicit cap > 0.
+    Raises OrderError for an invalid cap or for an approval without a cap (fails closed)."""
+    if mode != "paid":
+        return cap_usd
+    if purpose not in ("customer_order", "operator"):
+        raise OrderError("purpose must be customer_order or operator")
+    if purpose == "customer_order":
+        try:
+            cap = config.order_cap_usd() if cap_usd is None else float(cap_usd)
+        except ValueError:
+            cap = 0.0
+        if cap <= 0:
+            raise OrderError("the order cap is not a positive number (AIVIS_ORDER_CAP_USD); nothing was called")
+        return cap
+    if approved:
+        if cap_usd is None or not float(cap_usd) > 0:
+            raise OrderError("--approve-fresh-paid needs an explicit --cap above 0 (cap_usd); there is no default for it; "
+                             "nothing was called")
+        return float(cap_usd)
+    return float(cap_usd) if (dry_run and cap_usd is not None) else 0.0
+
+
+def _held_log(log, err, folder, order):
+    log["held"] = {"projected_usd": err.projected, "cap_usd": err.cap, "hold_at_usd": round(err.cap * err.ratio, 4),
+                   "ratio": err.ratio, "reason": str(err), "after_pilot": err.after_pilot}
+    return log
+
+
+def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=None,
               out_dir="orders", seed=0, render=None, dry_run=False, providers=None,
-              unpaid_override=False):
-    """Run one order. Returns (result, log dict). `providers` lets tests inject fakes."""
+              unpaid_override=False, fresh=False, pilot=True, purpose="operator", approved_fresh_paid=False):
+    """Run one order. Returns (result, log dict). `providers` lets tests inject fakes.
+    Paid mode, in this order: (1) the cap: a paid customer order (purpose="customer_order", needs order.paid) takes
+    cap_usd or config.order_cap_usd(); any other run has a $0 cap unless approved_fresh_paid=True with an explicit
+    cap_usd, and needs that approval for any fresh call (FreshPaidNotApproved); (2) stored answers of this order
+    (<out_dir>/<order_id>/answers.json) are reused unless fresh=True; (3) the hold gate: projected cost of the calls
+    still to make over hold_ratio x cap raises OrderHeld before any call; (4) one real question per engine is asked
+    (the pilot); a bad pilot raises PilotFailed, a projection over the hold line after it raises OrderHeld; (5) the
+    run, under a hard cap. Paid answers are written to answers.json whatever happens (cap stop, pilot abort,
+    shortfall, any exception). A run that hits the cap with at least one valid answer returns a partial report."""
     order.validate()
-    if mode == "paid" and not dry_run and order.paid is not True and not unpaid_override:
+    customer = purpose == "customer_order"
+    if mode == "paid" and not dry_run and order.paid is not True and (customer or not unpaid_override):
         raise OrderError(f"order {order.order_id} is not marked paid (paid:true); paid mode refuses it")
+    cap_usd = _resolve_cap(mode, purpose, cap_usd, approved_fresh_paid, dry_run)
     n, r = TIERS["free"] if mode == "free" else TIERS[order.plan]
     est = 0.0 if mode in ("free", "mock") else estimate_cost(order)
     log = {"order_id": order.order_id, "mode": mode, "plan": order.plan, "prompts": n, "repeats": r,
            "engines": order.engines if mode == "paid" else [mode], "estimated_usd": est, "cap_usd": cap_usd,
            "started": _dt.datetime.now().isoformat(timespec="seconds"), "dry_run": dry_run,
            "paid": bool(order.paid), "unpaid_override": bool(unpaid_override)}
+    if mode == "paid":
+        log["purpose"] = purpose
+        try:
+            ratio = config.hold_ratio()
+        except ValueError as e:
+            raise OrderError(str(e))
+        log.update(projected_usd=est, hold_ratio=ratio, hold_at_usd=round(cap_usd * ratio, 4))
     if dry_run:
         log["readiness"] = paid_readiness(order.engines)
+        if mode == "paid":
+            log["hold"] = est > log["hold_at_usd"] + 1e-9
         return None, log
     guard = None
+    names = _tracked_names(order, roster)
+    folder = os.path.join(out_dir, order.order_id)
+    seeded, pilot_calls, prompts = {}, 0, []
+    if mode == "paid":
+        niche = get_niche(order.niche)
+        prompts = generate_prompts(niche, order.city, n, seed)
+        texts = {p.text for p in prompts}
+        if not fresh:
+            seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers)).items()
+                      if k[1] in texts and k[2] < r}
+        engines = [p.name for p in providers] if providers else list(order.engines)
+        planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
+        projected = config.project_cost(engines, len(prompts), r, {e: len(prompts) * r - planned[e] for e in engines},
+                                        {p.name: _per_call(p) for p in providers} if providers else None)
+        log["projected_usd"] = projected
+        if sum(planned.values()) > 0:
+            if not customer and not approved_fresh_paid:
+                raise FreshPaidNotApproved(
+                    f"order {order.order_id}: fresh paid calls are not approved for this run (cap $0.00; "
+                    f"{sum(planned.values())} calls would be needed, none was made). Re-run with --approve-fresh-paid "
+                    "and an explicit --cap, or reuse stored answers.")
+            hold_at = log["hold_at_usd"]
+            if projected > hold_at + 1e-9:
+                err = OrderHeld(projected, cap_usd, ratio, engines)
+                log.update(spent_usd=0.0, new_calls=0, finished=_dt.datetime.now().isoformat(timespec="seconds"))
+                _held_log(log, err, folder, order)
+                _write_artifacts(folder, order, log, None)
+                print(f"[operator] ALERT order {order.order_id}: {err}", file=sys.stderr)
+                raise err
     if providers is None:
-        providers, guard = build_providers(order, mode, cap_usd, roster, seed)
+        if mode == "paid" and sum(planned.values()) == 0:      # all stored: no key, no call
+            providers = [_StoredOnly(e, config.model_for(e)) for e in order.engines]
+        else:
+            providers, guard = build_providers(order, mode, cap_usd, roster, seed, precheck=False)
     site = None
     if order.website.strip():
         url = order.website.strip()
@@ -268,30 +552,75 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = DEFAULT_CAP_USD
             why = getattr(p, "preflight", lambda: None)()
             if why:
                 raise FreeUnavailable(why)
-    names = list(roster or [])
-    for c in order.competitors:         # competitors the buyer watches are tracked by name
-        c = c.strip()
-        if not c or match_name(c, [order.business_name], city=order.city) or match_name(c, names, city=order.city):
-            continue                    # empty, the target itself, or already tracked
-        names.append(c)
-    try:
+    sink, psink = [], {}
+
+    def save_early(extra):
+        """Write what the run has paid for so far (best effort; never hides the real error)."""
         try:
-            res = run_audit(get_niche(order.niche), order.city, order.business_name, names, providers,
-                            n_prompts=n, repeats=r, seed=seed, signals=site,
-                            target_reviews=order.target_reviews, competitor_reviews=order.competitor_reviews,
-                            real_cap_usd=cap_usd if mode == "paid" else None,
-                            fail_fast_after=FREE_FAIL_FAST_AFTER if mode == "free" else None)
-        finally:
-            for p in providers:             # free check: write the monthly counters once per check
-                getattr(p, "finish", lambda: None)()
-    except SpendCapExceeded as e:       # same no-partial path as engine failures: nothing is written
-        print(f"[operator] ALERT order {order.order_id}: real usage ${e.spent:.4f} went over the order cap "
-              f"${e.cap:.2f}; run stopped, no report", file=sys.stderr)
-        err = CapExceeded(f"order {order.order_id}: {e}; run stopped, no report written")
-        err.spent = e.spent
-        raise err from None
+            recs = _kept_records(sink, {**seeded, **psink}, prompts, names, order.city)
+            usage = usage_report(recs)
+            log.update(extra, usage=usage, spent_usd=round(usage["total"]["cost_usd"], 4),
+                       finished=_dt.datetime.now().isoformat(timespec="seconds"))
+            _cost_fields(log, order, mode, usage)
+            if recs:
+                _write_artifacts(folder, order, log, recs)
+        except Exception:
+            pass
+
+    if mode == "paid":
+        planned_total = sum(planned.values())
+        if pilot and prompts and planned_total > 0:
+            try:
+                verdict, pans, pspent, pilot_calls = run_pilot(order, providers, prompts[0], cap_usd, planned,
+                                                               reused=seeded, known=_known_per_call(seeded),
+                                                               hold_at=log["hold_at_usd"], sink=psink)
+            except BaseException as e:
+                save_early({"error": type(e).__name__})
+                raise
+            log["pilot"] = verdict
+            if not verdict["go"]:
+                recs = _kept_records([], {**seeded, **pans}, prompts, names, order.city)
+                usage = usage_report(recs)
+                log.update(usage=usage, spent_usd=round(pspent, 4), new_calls=pilot_calls, reused_answers=0,
+                           finished=_dt.datetime.now().isoformat(timespec="seconds"))
+                _cost_fields(log, order, mode, usage)
+                if verdict["held"]:
+                    err = OrderHeld(verdict["projected_total_usd"], cap_usd, ratio, engines, after_pilot=True, spent=pspent)
+                    _held_log(log, err, folder, order)
+                    if recs:
+                        _write_artifacts(folder, order, log, recs)
+                    else:
+                        _write_artifacts(folder, order, log, None)
+                    print(f"[operator] ALERT order {order.order_id}: {err}", file=sys.stderr)
+                    raise err
+                if recs:
+                    _write_artifacts(folder, order, log, recs)
+                print(f"[operator] ALERT order {order.order_id}: pilot failed ({verdict['reason']}); "
+                      f"nothing else was asked, ${pspent:.4f} spent", file=sys.stderr)
+                err = PilotFailed(f"order {order.order_id}: pilot failed: {verdict['reason']}; "
+                                  f"nothing else was asked; pilot cost ${pspent:.4f}")
+                err.spent, err.details = pspent, verdict
+                raise err
+            seeded.update(pans)
+    try:
+        res = run_audit(get_niche(order.niche), order.city, order.business_name, names, providers,
+                        n_prompts=n, repeats=r, seed=seed, signals=site,
+                        target_reviews=order.target_reviews, competitor_reviews=order.competitor_reviews,
+                        real_cap_usd=cap_usd if mode == "paid" else None,
+                        fail_fast_after=FREE_FAIL_FAST_AFTER if mode == "free" else None,
+                        seeded=seeded or None, records_out=sink)
+    except BaseException as e:      # any unexpected failure: the answers paid for so far are saved first
+        if mode == "paid":
+            save_early({"error": type(e).__name__})
+        raise
+    finally:
+        for p in providers:             # free check: write the monthly counters once per check
+            getattr(p, "finish", lambda: None)()
     log["usage"] = usage_report(res.records)
+    _cost_fields(log, order, mode, log["usage"])
     log["reasons"], log["expected"] = res.reason_counts(), n * r
+    if mode == "paid":
+        log["reused_answers"], log["new_calls"] = res.reused, res.calls + pilot_calls
     masked = {}
     for p in providers:
         for vendor, rs in (getattr(p, "failures", None) or {}).items():
@@ -299,29 +628,98 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = DEFAULT_CAP_USD
     if masked:
         log["provider_failures"] = masked      # reason codes per provider, including ones a fallback hid
     real_spent = log["usage"]["total"]["cost_usd"] if log["usage"]["calls"] else (guard.spent if guard else res.cost_usd)
+    if res.stopped:
+        st = res.stopped
+        kept = _kept_records(res.records, seeded, prompts, names, order.city)
+        log.update(stopped=st, finished=_dt.datetime.now().isoformat(timespec="seconds"),
+                   answers=res.score.total_answers, errors=len(res.errors), spent_usd=round(real_spent, 4))
+        nxt = st.get("next_call_usd")
+        valid = sum(1 for a, _, _ in res.records if (a.text or "").strip())
+        if mode == "paid" and valid >= 1:
+            # a cap stop with at least one valid answer still delivers: a partial report from what was collected
+            expected_all = n * r * len(order.engines)
+            note = (f"Partial report: we stopped after {res.score.total_answers} of {expected_all} answers because the "
+                    f"spending limit for this report was reached. Numbers below use only those "
+                    f"{res.score.total_answers} answers.")
+            log["partial"] = {"reason": "spend_cap", "engine": st["engine"], "answers": res.score.total_answers,
+                              "expected": expected_all, "spent_usd": round(real_spent, 4), "cap_usd": cap_usd}
+            html = render(res, partial_note=note) if render else None
+            _write_artifacts(folder, order, log, kept, html)
+            print(f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
+                  f"(spent ${real_spent:.4f}); PARTIAL report from {res.score.total_answers} of {expected_all} answers",
+                  file=sys.stderr)
+            return res, log
+        _write_artifacts(folder, order, log, kept or None)       # the log is always saved; answers.json only if there are some
+        print(f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
+              f"(spent ${real_spent:.4f}); run stopped, {len(res.records)} answers kept, no report", file=sys.stderr)
+        err = CapExceeded(f"order {order.order_id}: engine {st['engine']} stopped at the spend cap "
+                          f"(spent ${real_spent:.4f} of ${st['cap_usd']:.2f}"
+                          + (f", next call ~${nxt:.4f}" if nxt else "") + f"); {len(res.records)} answers kept; "
+                          "run stopped, no report written")
+        err.spent = real_spent
+        raise err
     try:
         _check_answers(res, order, n * r, log)
     except AnswerShortfall as e:
         e.spent = real_spent
         e.reasons, e.expected = res.reason_counts(), n * r
+        if mode == "paid" and res.records:      # paid answers are never thrown away
+            log.update(shortfall=str(e)[:200], spent_usd=round(real_spent, 4), answers=res.score.total_answers,
+                       errors=len(res.errors), finished=_dt.datetime.now().isoformat(timespec="seconds"))
+            _write_artifacts(folder, order, log, _kept_records(res.records, seeded, prompts, names, order.city))
         raise
     log.update({"finished": _dt.datetime.now().isoformat(timespec="seconds"),
                 "answers": res.score.total_answers, "errors": len(res.errors),
                 "spent_usd": round(real_spent, 4), "score": res.score.score})
-    folder = os.path.join(out_dir, order.order_id)
-    os.makedirs(folder, exist_ok=True)
-    if render:
-        with open(os.path.join(folder, "report.html"), "w", encoding="utf-8") as f:
-            f.write(render(res))
     if mode == "free":      # grounded text and citations are never written, not even to the scratch folder
+        os.makedirs(folder, exist_ok=True)
+        if render:
+            with open(os.path.join(folder, "report.html"), "w", encoding="utf-8") as f:
+                f.write(render(res))
         with open(os.path.join(folder, "order-log.json"), "w", encoding="utf-8") as f:
             json.dump({k: v for k, v in log.items() if k != "usage"}, f, indent=1)
         return res, log
-    raw = [{"provider": a.provider, "mode": a.mode, "prompt": a.prompt, "intent": i, "repeat": a.run,
-            "text": a.text, "citations": a.citations,
-            "usage": a.usage, "mentions": [[m.raw, m.position, m.roster_name] for m in ms]} for a, ms, i in res.records]
-    with open(os.path.join(folder, "answers.json"), "w", encoding="utf-8") as f:
-        json.dump(raw, f, indent=1)
-    with open(os.path.join(folder, "order-log.json"), "w", encoding="utf-8") as f:
-        json.dump({**log, "order": {k: v for k, v in asdict(order).items() if k != "email"}}, f, indent=1)
+    _write_artifacts(folder, order, log, res.records, render(res) if render else None)
     return res, log
+
+
+def run_pilot_only(order: Order, cap_usd: float = None, roster=None, out_dir="orders", seed=0,
+                   providers=None, fresh=False, approved_fresh_paid=False):
+    """`order --dry-run --pilot`: ONE real question per engine, nothing else. A fresh paid call, so it needs
+    approved_fresh_paid=True and an explicit cap_usd. Writes <out>/<order_id>/pilot-answers.json (a later full run in
+    that folder reuses it). -> (verdict, spent_usd, calls). Costs about one call per engine."""
+    order.validate()
+    if not approved_fresh_paid:
+        raise FreshPaidNotApproved("the pilot is a fresh paid call: it needs --approve-fresh-paid and an explicit --cap; "
+                                   "nothing was called")
+    cap_usd = _resolve_cap("paid", "operator", cap_usd, True, False)
+    n, r = TIERS[order.plan]
+    ratio = config.hold_ratio()
+    if providers is None:
+        providers, _ = build_providers(order, "paid", cap_usd, roster, seed, precheck=False)
+    prompts = generate_prompts(get_niche(order.niche), order.city, n, seed)
+    folder = os.path.join(out_dir, order.order_id)
+    seeded = {} if fresh else {k: a for k, a in _load_stored(folder, _models_of(order, providers)).items()
+                               if k[1] in {p.text for p in prompts} and k[2] < r}
+    planned = {p.name: len(prompts) * r - sum(1 for k in seeded if k[0] == p.name) for p in providers}
+    verdict, pans, spent, calls = run_pilot(order, providers, prompts[0], cap_usd, planned, reused=seeded,
+                                            known=_known_per_call(seeded), hold_at=cap_usd * ratio)
+    if pans:
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, PILOT_FILE), "w", encoding="utf-8") as f:
+            json.dump(_raw_answers(_pilot_records(pans, prompts[0], _tracked_names(order, roster), order.city)), f, indent=1)
+    return verdict, spent, calls
+
+
+def format_pilot(order, verdict, spent) -> str:
+    out = [f"pilot for order {order.order_id}: one real question per engine"]
+    for e, row in verdict["engines"].items():
+        m = "-" if row["measured"] is None else f"${row['measured']:.4f}"
+        ratio = "-" if row["ratio"] is None else f"{row['ratio']}x"
+        out.append(f"  {e:8s} estimate ${row['estimate']:.4f}  measured {m:9s} ratio {ratio:6s} "
+                   + ("go" if row["ok"] else "NO-GO: " + row["reason"]))
+    out.append(f"projected full run ${verdict['projected_total_usd']:.2f} vs cap ${verdict['cap_usd']:.2f} "
+               f"(hold at ${verdict['hold_at_usd']:.2f})")
+    out.append("verdict: " + ("GO" if verdict["go"] else "NO-GO (" + verdict["reason"] + ")"))
+    out.append(f"pilot spent ${spent:.4f}; the full run was NOT started")
+    return "\n".join(out)

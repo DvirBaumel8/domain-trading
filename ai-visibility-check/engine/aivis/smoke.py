@@ -1,6 +1,6 @@
 """Smoke test: one minimal call per paid engine. Real money (cents): run by hand, never in CI or tests.
 
-Needs AIVIS_ALLOW_PAID=1 and the engine's key in env. Prints model, ok/error and usage; never keys."""
+Needs --approve-fresh-paid (default cap $0), AIVIS_ALLOW_PAID=1 and the engine's key in env. Prints model, ok/error and usage; never keys."""
 import os
 
 from . import config
@@ -10,7 +10,7 @@ SMOKE_PROMPT = "Name one well-known plumber in Columbus, OH."
 SMOKE_CAP_USD = 0.50
 
 
-def run_smoke(engines=None, opener=None):
+def run_smoke(engines=None, opener=None, approved_fresh_paid=False):
     engines = list(engines or config.PAID_ENGINES)
     allow = os.environ.get("AIVIS_ALLOW_PAID") == "1"
     rows = []
@@ -21,6 +21,9 @@ def run_smoke(engines=None, opener=None):
             row["error"] = "not a paid engine"
             continue
         row["model"] = config.model_for(e)
+        if not approved_fresh_paid:       # outside a paid customer order the default cap is $0: no fresh paid call
+            row["error"] = "fresh paid calls not approved: run with --approve-fresh-paid (cap $%.2f)" % SMOKE_CAP_USD
+            continue
         if not allow:
             row["error"] = "AIVIS_ALLOW_PAID=1 not set"
             continue

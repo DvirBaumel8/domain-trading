@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT.parent / "docs" / "requests" / "avc-mock-run"))
 import fake_apis  # noqa: E402
 from aivis import config  # noqa: E402
-from aivis.order import DEFAULT_CAP_USD, PAID_ENGINES, Order, OrderError, run_order  # noqa: E402
+from aivis.order import PAID_ENGINES, Order, OrderError, run_order  # noqa: E402
 from aivis.providers import REGISTRY, BudgetGuard, ProviderError  # noqa: E402
 from aivis.report_pro import render  # noqa: E402
 from aivis.smoke import run_smoke  # noqa: E402
@@ -101,16 +101,16 @@ class Providers(unittest.TestCase):
                 config.gemini_thinking()
 
     def test_cap_default_and_env(self):
-        self.assertEqual(DEFAULT_CAP_USD, 12.00)
+        self.assertFalse(hasattr(config, "DEFAULT_CAP_USD"))
         with mock.patch.dict(os.environ, {"AIVIS_ORDER_CAP_USD": "20"}):
             self.assertEqual(config.order_cap_usd(), 20.0)
         env = {k: v for k, v in os.environ.items() if k != "AIVIS_ORDER_CAP_USD"}
         with mock.patch.dict(os.environ, env, clear=True):
-            self.assertEqual(config.order_cap_usd(), 12.0)
+            self.assertEqual(config.order_cap_usd(), 18.0)        # the paid customer order default (Dvir, 4 Dec 2026)
 
     def test_smoke_uses_fakes(self):
         with mock.patch.dict(os.environ, {"AIVIS_ALLOW_PAID": "1"}):
-            rows = run_smoke(opener=fake_apis.fake_urlopen)
+            rows = run_smoke(opener=fake_apis.fake_urlopen, approved_fresh_paid=True)
         self.assertEqual([r["engine"] for r in rows], ["openai", "gemini", "claude"])
         self.assertTrue(all(r["ok"] and r["usage"] for r in rows))
         self.assertEqual(rows[0]["model"], "gpt-6.2-sol")
@@ -122,7 +122,7 @@ class OrderRun(unittest.TestCase):
         o = Order("t-100", "Target Plumbing", "Columbus, OH", "plumber", plan="lean", paid=True)
         providers = [make(e) for e in o.engines]
         d = tempfile.mkdtemp()
-        res, log = run_order(o, mode="paid", roster=POOL, out_dir=d, render=render, providers=providers)
+        res, log = run_order(o, mode="paid", cap_usd=20.0, approved_fresh_paid=True, roster=POOL, out_dir=d, render=render, providers=providers)
         return res, log, d
 
     def test_usage_logged_per_call_and_totalled(self):

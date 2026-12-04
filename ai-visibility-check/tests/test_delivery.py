@@ -46,7 +46,7 @@ class DeliveryTests(ServerCase):
         server.http_call = fake_http
         delivery.SYNC = True
         os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "ORDER_ALERT_WEBHOOK_URL": "http://alert.invalid/x",
-                           "AIVIS_ALLOW_PAID": "1", "AIVIS_ORDER_CAP_USD": "6", **KEYS})
+                           "AIVIS_ALLOW_PAID": "1", **KEYS})
         os.environ.pop("AIVIS_AUTORUN", None)
         fake_apis.CALLS.clear()
         fake_apis.POOLS["cur"] = [f"Plumber {i} LLC" for i in range(40)]
@@ -130,7 +130,6 @@ class DeliveryTests(ServerCase):
 
     def test_engine_failure_leaves_no_report(self):
         os.environ["AIVIS_AUTORUN"] = "1"
-        os.environ["AIVIS_ORDER_CAP_USD"] = "12"       # room for the one retry
         self.fail_vendors = {"api.openai.com"}
         oid, token = self.paid_order()
         o = self.order(oid)
@@ -139,17 +138,37 @@ class DeliveryTests(ServerCase):
         self.assertEqual(self.get("/r/" + token)[0], 404)
         self.assertIn("failed", " ".join(m["text"] for m in self.sent))
 
-    def test_cap_hit_fails_job(self):
+    def test_cap_too_small_holds_the_job_instead_of_failing_it(self):
         os.environ["AIVIS_AUTORUN"] = "1"; os.environ["AIVIS_ORDER_CAP_USD"] = "1"
         oid, token = self.paid_order()
-        self.assertEqual(self.order(oid)["status"], "failed")
-        self.assertEqual(fake_apis.CALLS, []); self.assertEqual(self.order(oid)["attempts"], 1)
+        o = self.order(oid)         # was "failed"; a projection over the hold line is now a hold: queued, no call, no attempt used
+        self.assertEqual(o["status"], "queued"); self.assertTrue(o["status_note"].startswith("held"))
+        self.assertEqual(fake_apis.CALLS, []); self.assertEqual(int(o.get("attempts") or 0), 0)
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports")))
 
-    def test_missing_cap_uses_default_12(self):
+    def test_failed_run_keeps_paid_answers_privately_and_the_retry_gets_them_back(self):
+        from aivis.jobs import JobFailed
+        os.environ["AIVIS_AUTORUN"] = "1"
+        seen = []
+
+        def build(order_dict, cap, roster_fn=None, providers=None, answers_json=None):
+            seen.append(answers_json)
+            if len(seen) == 1:
+                raise JobFailed("engines under-answered", spent=0.5, retryable=True, answers_json='[{"x": 1}]')
+            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "answers", order_dict["order_id"] + ".json")))      # kept until the order is ready
+            return {"report.html": "<html>R</html>", "answers.json": "[]", "order-log.json": "{}", "spent_usd": 0.1}
+        with mock.patch("aivis.jobs.build_report", build):
+            oid, token = self.paid_order()
+        self.assertEqual(seen, [None, '[{"x": 1}]'])          # the retry reuses what the first attempt paid for
+        self.assertEqual(self.order(oid)["status"], "ready")
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "answers", oid + ".json")))      # deleted when ready
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports", oid, "answers.json.kept")))
+        self.assertEqual(self.get("/r/" + token)[0], 200)
+
+    def test_missing_cap_uses_the_config_default(self):
         from aivis.jobs import order_cap_usd
         os.environ.pop("AIVIS_ORDER_CAP_USD", None)
-        self.assertEqual(order_cap_usd(), 12.0)
+        self.assertEqual(order_cap_usd(), 18.0)
 
     def test_invalid_cap_fails_job(self):
         os.environ["AIVIS_AUTORUN"] = "1"; os.environ["AIVIS_ORDER_CAP_USD"] = "0"
@@ -166,7 +185,7 @@ class DeliveryTests(ServerCase):
         self.assertEqual(fake_apis.CALLS, [])
 
     def test_unpaid_order_enqueued_fails_with_alert_and_no_calls(self):
-        os.environ["AIVIS_AUTORUN"] = "1"; os.environ["AIVIS_ORDER_CAP_USD"] = "12"
+        os.environ["AIVIS_AUTORUN"] = "1"
         oid, _ = server.new_order(dict(ORDER), dict(ORDER, consent=True))
         delivery.run_job(server.Store(), oid, server.alert)
         self.assertEqual(self.order(oid)["status"], "failed")

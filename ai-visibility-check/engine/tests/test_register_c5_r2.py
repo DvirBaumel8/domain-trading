@@ -74,7 +74,7 @@ class Cli(unittest.TestCase):
                        paid_ref="x", paid=True), open(intake, "w"))
         import argparse
         a = argparse.Namespace(intake=intake, mode="paid", dry_run=False, allow_unpaid=False, cap=None,
-                               out=d, roster="", **kw)
+                               out=d, roster="", pilot=False, fresh=False, approve_fresh_paid=False, **kw)
         with mock.patch("aivis.order.run_order", side_effect=OrderError("stop")) as m:
             with self.assertRaises(SystemExit):
                 cli.cmd_order(a)
@@ -96,7 +96,7 @@ class Cli(unittest.TestCase):
             json.dump(dict(order_id="ORD-1", business_name="Zed Dental", city=CITY, niche="dentist", plan="check",
                            paid_ref="x", paid=True), open(intake, "w"))
             a = argparse.Namespace(intake=intake, mode="paid", dry_run=False, allow_unpaid=False, cap=None,
-                                   out=d, roster=r)
+                                   out=d, roster=r, pilot=False, fresh=False, approve_fresh_paid=False)
             with mock.patch("aivis.order.run_order", side_effect=OrderError("stop")) as m:
                 with self.assertRaises(SystemExit):
                     cli.cmd_order(a)

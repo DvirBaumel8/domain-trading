@@ -68,7 +68,7 @@ class Durability(ServerCase):
         self.saved = (server.http_call, delivery.SYNC, dict(os.environ))
         self.gh = FakeGitHub(); server.http_call = self.gh
         delivery.SYNC = True
-        os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "AIVIS_ALLOW_PAID": "1", "AIVIS_ORDER_CAP_USD": "6",
+        os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "AIVIS_ALLOW_PAID": "1",
                            "ORDERS_REPO": REPO, "ORDERS_GITHUB_TOKEN": "tok-secret", **td.KEYS})
         os.environ.pop("ORDER_ALERT_WEBHOOK_URL", None); os.environ.pop("AIVIS_AUTORUN", None)
         fake_apis.CALLS.clear()
@@ -145,7 +145,8 @@ class Durability(ServerCase):
             fake_apis.CALLS.clear()
             self.edit(oid, status="running", status_at=ago(hours=1), attempts=1, spent_usd=spent)
             delivery.resume_orders(self.store(), server.alert)
-            self.assertEqual(self.order(oid)["status"], "failed", spent)
+            o = self.order(oid)     # what is left of the cap cannot take the order: held (was failed), no call
+            self.assertEqual((o["status"], o["status_note"].startswith("held")), ("queued", True), spent)
             self.assertEqual(fake_apis.CALLS, [], spent)
             os.environ["ORDER_ALERT_WEBHOOK_URL"] = HOOK
             self.gh.files.clear()
@@ -200,7 +201,7 @@ class Durability(ServerCase):
         for missing, breaker in cases.items():
             with self.subTest(missing):
                 self.gh.files.clear(); self.gh.issues.clear(); self.gh.webhooks.clear(); fake_apis.CALLS.clear()
-                os.environ.update(AIVIS_ALLOW_PAID="1", AIVIS_ORDER_CAP_USD="6", AIVIS_AUTORUN="1", ORDER_ALERT_WEBHOOK_URL=HOOK, **td.KEYS)
+                os.environ.update(AIVIS_ALLOW_PAID="1", AIVIS_ORDER_CAP_USD="20", AIVIS_AUTORUN="1", ORDER_ALERT_WEBHOOK_URL=HOOK, **td.KEYS)
                 if missing == "alert channel":
                     os.environ.pop("ORDERS_REPO")                    # a local store, no GitHub, no webhook
                 else:
