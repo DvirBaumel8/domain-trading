@@ -352,8 +352,13 @@ def status_page(store, token):
     elif st == "awaiting payment":
         if not manual:
             body = "<h2>Waiting for your payment</h2><p>This page updates once the payment is received.</p>"
-    else:
+    elif os.environ.get("AIVIS_AUTORUN") == "1":
         body = "<h2>Your report is being prepared</h2><p>Refresh this page in a few minutes.</p>"
+    else:       # order-hold: a person builds the report, so promise the stated 2 business days, not minutes
+        mail = _html.escape(SUPPORT_EMAIL)
+        body = ("<h2>Your report is being prepared</h2><p>Your report will be ready within 2 business days. "
+                "We'll publish it on this page.</p>"
+                f'<p>Questions? Email <a href="mailto:{mail}">{mail}</a>.</p>')
     if manual:      # prepared by a person; there is never a link here until a human publishes the result
         items = "".join(f"<li><b>{_html.escape(m.get('product_name', ''))}</b>: being prepared, due by "
                         f"{_html.escape(m.get('due_at', ''))}</li>" for m in manual)

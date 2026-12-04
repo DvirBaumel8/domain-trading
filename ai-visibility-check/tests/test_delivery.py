@@ -1,4 +1,5 @@
 """Automatic report build + private link. Fake vendor APIs from docs/requests/avc-mock-run, no network, no keys."""
+import html as _html
 import base64, hashlib, hmac, http.client, importlib.util, json, os, sys, tempfile, time, unittest, urllib.error
 from types import SimpleNamespace
 from unittest import mock
@@ -85,6 +86,28 @@ class DeliveryTests(ServerCase):
         st, body, _ = self.get("/status/" + token)
         self.assertIn("being prepared", body); self.assertNotIn("/r/", body)
         self.assertEqual(self.get("/r/" + token)[0], 404)
+
+    def test_queued_status_page_autorun_off(self):
+        oid, token = self.paid_order()
+        self.assertEqual(self.order(oid)["status"], "queued")
+        mail = _html.escape(delivery.SUPPORT_EMAIL)
+        for page in (delivery.status_page(server.Store(), token), self.get("/status/" + token)[1]):
+            self.assertIn("<h2>Your report is being prepared</h2><p>Your report will be ready within 2 business days. "
+                          "We'll publish it on this page.</p>", page)
+            self.assertIn(f'<p>Questions? Email <a href="mailto:{mail}">{mail}</a>.</p>', page)
+            self.assertNotIn("few minutes", page); self.assertNotIn("Refresh this page", page)
+            self.assertNotIn("/r/", page)
+
+    def test_queued_status_page_autorun_on(self):
+        oid, token = self.paid_order()          # created with autorun off: stays queued
+        self.assertEqual(self.order(oid)["status"], "queued")
+        os.environ["AIVIS_AUTORUN"] = "1"       # flipped afterwards; no job is started
+        mail = _html.escape(delivery.SUPPORT_EMAIL)
+        for page in (delivery.status_page(server.Store(), token), self.get("/status/" + token)[1]):
+            self.assertIn("<h2>Your report is being prepared</h2><p>Refresh this page in a few minutes.</p>", page)
+            self.assertNotIn("Your report will be ready within 2 business days", page)
+            self.assertNotIn(f"mailto:{mail}", page)
+            self.assertNotIn("/r/", page)
 
     def test_autorun_success_publishes_and_serves(self):
         os.environ["AIVIS_AUTORUN"] = "1"
