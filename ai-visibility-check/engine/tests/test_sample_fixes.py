@@ -87,7 +87,7 @@ class Anonymize(unittest.TestCase):
 
     def test_evidence_line_uses_aliases(self):
         page = self.html()
-        self.assertRegex(page, r"Evidence: Named in \d+% of answers on average; instead they named Practice A, Practice B, Practice C\.")
+        self.assertRegex(page, r"Observed: \d+ of \d+ cited pages")
 
     def test_a_finding_that_still_carries_a_name_makes_render_raise(self):
         res = result()
@@ -218,7 +218,7 @@ class OneCount(unittest.TestCase):
         res = result()
         others = other_businesses(res.records, TARGET)
         n = len(others)
-        self.assertEqual(n, len(distinct()) - 1)
+        self.assertEqual(n, len(distinct()) - 2)    # 49 before one name's short and long forms were merged (round-1 E)
         page = render(res, sample=True, run_note="x")
         self.assertIn(f"<b>{n}</b><span>other businesses named", page)
         self.assertIn(f"while {n} other businesses were named", page)
@@ -229,13 +229,14 @@ class OneCount(unittest.TestCase):
 
     def test_findings_name_the_first_three(self):
         res = result()
-        top3 = ", ".join(o[0] for o in other_businesses(res.records, TARGET)[:3])
-        self.assertIn(f"instead they named {top3}.", res.findings[0].evidence)
+        n = len(other_businesses(res.records, TARGET))
+        self.assertTrue(any(f"while {n} other businesses were named" in f.evidence for f in res.findings))
+        self.assertTrue(all(f.evidence.startswith("Observed:") for f in res.findings))
 
     def test_definition(self):
         for label, answers, share, verified in other_businesses(result().records, TARGET):
             self.assertNotEqual(label, TARGET)
-            self.assertAlmostEqual(share, answers / 15)
+            self.assertAlmostEqual(share, answers / 13)    # 15 stored answers, 2 empty ones are not counted (C2)
             self.assertIsInstance(verified, bool)
 
 

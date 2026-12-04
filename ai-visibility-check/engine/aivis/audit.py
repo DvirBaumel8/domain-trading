@@ -8,6 +8,7 @@ from .prompts import generate_prompts
 from .providers.base import ProviderError
 from .reasons import build_findings
 from .score import other_businesses, score_audit
+from .sources import build_evidence
 
 
 SKIPPED = "skipped_after_permanent_errors"
@@ -36,6 +37,7 @@ class AuditResult:
     stopped: dict = None     # set when the spend cap ended the run early: reason, engine, spent_usd, cap_usd, ...
     reused: int = 0          # answers served from `seeded` that were stored by an earlier run (cost $0 now)
     calls: int = 0           # engine calls attempted by this run (ok or not)
+    evidence: dict = None    # sources.build_evidence: cited hosts, quotes for the top other businesses
 
     def reason_counts(self) -> dict:
         """{'ok': n, '<reason>': n, ...}: reason codes only, no text."""
@@ -44,7 +46,7 @@ class AuditResult:
 
 def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeats=3, seed=0,
               signals=None, target_reviews=None, competitor_reviews=None, max_errors=10, real_cap_usd=None,
-              fail_fast_after=None, seeded=None, records_out=None):
+              fail_fast_after=None, seeded=None, records_out=None, citation_opener=None):
     """fail_fast_after: after this many permanent provider errors in the run, remaining questions are not asked
     and are recorded as ok=False with reason SKIPPED.
     seeded: {(engine, prompt_text, repeat): Answer} served instead of asking. An answer whose usage has
@@ -131,10 +133,11 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
             except Exception:
                 errors.append(f"{eng}: parse_error")
     sc = score_audit(target, records)
+    evidence = build_evidence(records, target, citation_opener)
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
-                              others=other_businesses(records, target))
+                              others=other_businesses(records, target), evidence=evidence)
     return AuditResult(niche, city, target, prompts, records, sc, findings, errors, cost, has_register, outcomes,
-                       stopped_info, reused, calls)
+                       stopped_info, reused, calls, evidence)
 
 
 def saved_answer(x, model="", usage=None):
@@ -144,8 +147,9 @@ def saved_answer(x, model="", usage=None):
                   x.get("repeat", 0), usage or {})
 
 
-def result_from_saved(niche, city, target, raw_answers, roster_names):
-    """Rebuild an AuditResult from saved answers (no new queries)."""
+def result_from_saved(niche, city, target, raw_answers, roster_names, citation_opener=None):
+    """Rebuild an AuditResult from saved answers (no new queries). Blank answers stay in `records` (they are
+    disclosed) and are left out of every count."""
     from .prompts import Prompt
     names = list(roster_names)               # names (str) or RosterEntry objects
     has_register = bool(niche.npi_taxonomy)
@@ -161,5 +165,7 @@ def result_from_saved(niche, city, target, raw_answers, roster_names):
         p = Prompt(x["prompt"], x["intent"])
         if p not in prompts:
             prompts.append(p)
-    return AuditResult(niche, city, target, prompts, records, sc, build_findings(sc, niche, others=other_businesses(records, target)), [], 0.0,
-                       has_register)
+    evidence = build_evidence(records, target, citation_opener)
+    return AuditResult(niche, city, target, prompts, records, sc,
+                       build_findings(sc, niche, others=other_businesses(records, target), evidence=evidence), [], 0.0,
+                       has_register, evidence=evidence)

@@ -4,7 +4,7 @@ Order status: queued -> running -> ready | failed (one retry at most). The job r
 AIVIS_AUTORUN=1; the per-order cap is read from config at run time (AIVIS_ORDER_CAP_USD overrides its default).
 An order whose projected cost is over AIVIS_HOLD_RATIO x the cap is HELD: it stays queued, one alert, no call, and is
 released by a change of the cap or the ratio. A run that hits the cap with answers in hand is delivered as PARTIAL. Storage, alerts and
-logging are passed in by server.py. Nothing here emails anyone; alerts carry order id, status and
+logging are passed in by server.py. Nothing here emails anyone unless AIVIS_BUYER_EMAIL is exactly "1" (off, and no mail transport is installed); alerts carry order id, status and
 cost only (never email, keys or report content).
 """
 import datetime, hashlib, hmac, html as _html, os, queue, re, secrets, sys, threading
@@ -63,11 +63,71 @@ def order_for_token(store, token):
 
 
 def report_html(store, token):
-    """The ready report for this token, else None."""
+    """The ready report for this token, else None. A one-order report (not an agency bundle report) gets a PDF
+    download button; the stored file itself is not changed."""
     oid, o = order_for_token(store, token)
     if not o or o.get("status") != "ready":
         return None
-    return store.get_text(f"reports/{oid}/report.html")
+    page = store.get_text(f"reports/{oid}/report.html")
+    if page and not o.get("bundle_id") and "<div class='page'>" in page:
+        btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
+               "style='font-weight:700'>Download this report as a PDF</a></p>")
+        page = page.replace("<div class='page'>", "<div class='page'>" + btn, 1)
+    return page
+
+
+def report_pdf(store, token):
+    """PDF bytes of a ready one-order report, built from its stored result (no engine call), else None."""
+    oid, o = order_for_token(store, token)
+    if not o or o.get("status") != "ready" or o.get("bundle_id"):
+        return None
+    return _pdf_of(store, oid, o)
+
+
+def _pdf_of(store, oid, o):
+    import json
+    from aivis import report_pdf as rpdf, stored
+    text = store.get_text(f"reports/{oid}/result.json")
+    if not text:
+        return None
+    d = json.loads(text)
+    return rpdf.build(stored.from_dict(d), d.get("date") or "", "AI Visibility Check",
+                      partial_note=o.get("partial_note", ""), report_id=oid)
+
+
+# The buyer email. OFF unless AIVIS_BUYER_EMAIL is exactly "1" (any other value, or unset, is off). No mail transport
+# ships in this code: MAILER is a no-op until a person installs one, so turning the flag on alone sends nothing real.
+MAILER = lambda **kw: False        # MAILER(to=, subject=, text=, attachments=[(name, bytes, type)]) -> bool sent
+
+
+def buyer_email_on():
+    return os.environ.get("AIVIS_BUYER_EMAIL") == "1"
+
+
+def send_buyer_email(store, oid):
+    """Flag on and the order ready: exactly one email to the order's buyer address with the private report link and the
+    PDF attached. Never twice for one order. Returns True if the mailer reported a send."""
+    if not buyer_email_on():
+        return False
+    o, _ = store.get(f"orders/{oid}.json")
+    to = str((o or {}).get("email") or "").strip()
+    if not o or not to or o.get("buyer_emailed") or o.get("bundle_id"):
+        return False
+    base = (os.environ.get("AIVIS_PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    link = f"{base}/r/{o.get('token', '')}"
+    try:
+        pdf = _pdf_of(store, oid, o)
+        ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
+                         text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
+                         attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
+    except Exception as e:
+        log(f"buyer email for {oid} failed: {type(e).__name__}")
+        return False
+    if ok:
+        fresh, _ = store.get(f"orders/{oid}.json")
+        fresh["buyer_emailed"] = True
+        store.put(f"orders/{oid}.json", fresh, overwrite=True)
+    return ok
 
 
 def set_status(store, oid, status, alert, note="", **extra):
@@ -204,7 +264,7 @@ def _drop_answers(store, oid):
 
 def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
-    from aivis.jobs import JobFailed, JobHeld, build_report, order_cap_usd
+    from aivis.jobs import JobBlank, JobFailed, JobHeld, build_report, order_cap_usd
     o, _ = store.get(f"orders/{oid}.json")
     if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
         return
@@ -249,6 +309,11 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
             hold_order(store, oid, alert, str(e))
             return
+        except JobBlank as e:        # empty vendor answers: not delivered, held for an operator, never retried by itself
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            set_status(store, oid, "failed", alert, str(e)[:120], spent_usd=round(spent, 4), held_for_review=True)
+            return
         except JobFailed as e:
             spent += e.spent
             _keep_answers(store, oid, e.answers_json)
@@ -266,9 +331,11 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             why = partial.get("reason", "spend_cap")
             set_status(store, oid, "ready", alert, f"PARTIAL, {why}", spent_usd=round(spent, 4), partial=True,
                        partial_reason=why, partial_note=_partial_note(partial))
+            send_buyer_email(store, oid)
             return
         _drop_answers(store, oid)
         set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
+        send_buyer_email(store, oid)
         return
 
 

@@ -15,6 +15,8 @@ from .niches import niche_label
 from .report import GRADE_LABEL
 from . import names as names_mod
 from .score import other_businesses
+from . import report_parts as rp
+from .sources import TYPE_LABEL
 
 E = html.escape
 
@@ -50,6 +52,10 @@ padding:1px 8px;margin-left:6px;background:#eef2ff;color:#3730a3}.tag.e{backgrou
 th,td{word-break:break-word;overflow-wrap:anywhere}}
 @page{size:Letter;margin:10mm}@media print{body{background:#fff}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
 """
+
+
+def _evidence_text(e):
+    return e if e.startswith("Observed:") else "Evidence: " + e
 
 
 def _agency_css(accent):
@@ -113,17 +119,17 @@ def _scrubber(amap):
     return lambda t: rx.sub(lambda m: amap[m.group(0).lower()], t)
 
 
-FREE_MODEL = "a free AI model"
+FREE_MODEL = rp.FREE_MODEL
 
 
-def _vendor(provider):
+def _vendor(provider):   # agency footer and free self-check wording
     """The free self-check shows 'a free AI model', not the vendor behind it."""
     return FREE_MODEL if provider == "pollinations" else provider
 
 
 ACCENT_RE = re.compile(r"#[0-9a-fA-F]{6}")
-HEALTH_NICHES = frozenset({"dentist", "cosmetic_dentist", "orthodontist", "chiropractor", "med_spa", "veterinarian"})
-NOT_MEDICAL = "This report measures how AI assistants name businesses. It is not medical advice."
+HEALTH_NICHES = rp.HEALTH_NICHES
+NOT_MEDICAL = "This report measures how AI assistants name businesses. It is not medical advice."   # agency footer
 UNBRANDED_NAME = "AI Visibility Report"
 
 
@@ -140,7 +146,8 @@ def method_footer(result, date):
 
 def render(result, sample=False, anonymize=False, brand="AI Visibility Check", target_label=None,
            run_note="", date=None, register=None, partial_note="", names_asked=None, names_min=0,
-           logo=None, accent=None, hide_vendor=False, footer=None, prepared_for=None, contact_line=None) -> str:
+           logo=None, accent=None, hide_vendor=False, footer=None, prepared_for=None, contact_line=None,
+           report_id=None, support_email=None) -> str:
     """logo (a data: URI), accent (#rrggbb), hide_vendor, footer, prepared_for and contact_line are the agency
     options: with none of them the output is byte-for-byte the same as before they existed."""
     agency = bool(logo or accent or hide_vendor or footer or prepared_for or contact_line)
@@ -174,8 +181,10 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     ftext = lambda t: E(scrub(t))
     date = date or _dt.date.today().isoformat()
     color = "#ef4444" if s.score < 20 else "#f59e0b" if s.score < 50 else "#10b981"
-    engines = ", ".join(sorted({f"{_vendor(p.provider)} ({p.mode})" for p in s.providers}))
-    models = sorted({(_vendor(a.provider), a.model) for a, _, _ in result.records if a.model and a.provider != "pollinations"})
+    one_mode = rp.uniform_mode(s.providers)
+    engines = ", ".join(sorted({rp.engine_name(p.provider) + ("" if one_mode else f" ({p.mode})") for p in s.providers})) \
+        + (f" (all {one_mode})" if one_mode else "")
+    models = sorted({(rp.engine_name(a.provider), a.model) for a, _, _ in result.records if a.model and a.provider != "pollinations"})
     models_txt = ("Engines and exact models: " + "; ".join(f"{E(p)} {E(m)}" for p, m in models) +
                   f"; run date {E(date)}. ") if models else ""
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -191,6 +200,14 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append(f"<div class='brand'><i></i>{E(brand.upper())}</div>")
     h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(result.city)} · "
              f"{len(result.prompts)} customer questions · {s.total_answers} AI answers · {E(date)}</div>")
+    blank_line = rp.blank_sentence(s.blank_answers)
+    if blank_line:
+        h.append(f"<div class='notice'><b>{E(blank_line)}</b> Every rate below uses only the answers that came back with text.</div>")
+    if not agency:
+        h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
+                 f"{E(report_id or rp.report_id(result, date))} · Support: "
+                 f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a></div>")
+    h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
     if partial_note:
         h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
                  + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers.") + "</div>")
@@ -209,17 +226,36 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
              f"{kpi2}{kpi3}</div>"
              f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}. We report how often you are named across many "
-             f"questions, with a 95% range, because AI answers change every time.</p></div></div>")
-    h.append("<h2>By AI assistant</h2><table><tr><th>Assistant</th><th>Mode</th><th>Named you</th><th>95% range</th></tr>")
+             f"questions, with a 95% range, because AI answers change every time.</p>"
+             f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>")
+    mode_th = "" if one_mode else "<th>Mode</th>"
+    h.append(f"<h2>By AI assistant</h2><table><tr><th>Assistant</th>{mode_th}<th>Named you</th><th>95% range</th></tr>")
     for p in s.providers:
-        h.append(f"<tr><td>{E(_vendor(p.provider))}</td><td>{E(p.mode)}</td><td>{p.target_hits}/{p.answers} ({p.rate:.0%})</td>"
+        mode_td = "" if one_mode else f"<td>{E(p.mode)}</td>"
+        h.append(f"<tr><td>{E(rp.engine_name(p.provider))}</td>{mode_td}<td>{p.target_hits}/{p.answers} ({p.rate:.0%})</td>"
                  f"<td>{p.ci[0]:.0%}–{p.ci[1]:.0%}</td></tr>")
     h.append("</table>")
+    rows = rp.question_view(result)
+    if rows:
+        h.append("<h2>What was asked, question by question</h2>")
+        h.append(f"<p class='sub'>{E(scrub(rp.appear_line(rows)))}</p>")
+        engs = [p.provider for p in s.providers] or sorted({e for r in rows for e in r["engines"]})
+        h.append("<table><tr><th>Question</th>" + "".join(f"<th>{E(rp.engine_name(e))}</th>" for e in engs)
+                 + "<th>AI named instead</th></tr>")
+        for r in rows:
+            cells = ""
+            for e in engs:
+                n, a = r["engines"].get(e, (0, 0))
+                cells += ("<td>no answer</td>" if not a else f"<td>{'✓ named' if n == a else '✗ not named' if not n else f'✓ named {n} of {a}'}</td>")
+            inst = ", ".join(nm(o) for o in r["others"]) or "—"
+            h.append(f"<tr><td>{E(scrub(r['label'] + ': ' + r['prompt']))}</td>{cells}<td>{inst}</td></tr>")
+        h.append("</table>")
     h.append("<h2>Who AI recommends instead</h2>" if reg else
              "<h2>Business names AI gave instead (named by AI, not verified)</h2>")
     if others:
+        ticks = reg and any(ok for _, _, _, ok in others[:6])
         h.append(f"<p class='sub'>Top {min(6, len(others))} of {len(others)}"
-                 f"{'; register-matched names marked ✓' if reg else ''}</p>")
+                 f"{'; register-matched names marked ✓' if ticks else ''}</p>")
         h.append("<table><tr><th>Business</th><th style='width:45%'>Share of answers</th><th></th></tr>")
         for n, c, share, ok in others[:6]:
             mark = " <span class='tag e'>✓ register</span>" if reg and ok else ""
@@ -227,6 +263,32 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("</table>")
     else:
         h.append("<p class='sub'>none found</p>")
+    ev = result.evidence or {}
+    if ev.get("domains") or ev.get("unresolved"):
+        h.append("<h2>Where AI got its picks</h2>")
+        doms = ev.get("domains", [])
+        if anonymize:         # a practice's own site would give its name away: one row for all of them
+            prac = [d for d in doms if d["type"] == "practice"]
+            doms = [d for d in doms if d["type"] != "practice"]
+            if prac:
+                doms = [{"host": f"{len(prac)} practice websites", "count": sum(d["count"] for d in prac), "type": "practice"}] + doms
+        if doms:
+            h.append("<table><tr><th>Source</th><th>Type</th><th>Times cited</th></tr>")
+            for d in doms[:8]:
+                h.append(f"<tr><td>{E(d['host'])}</td><td>{E(TYPE_LABEL.get(d['type'], d['type']))}</td><td>{d['count']}</td></tr>")
+            h.append("</table>")
+        you = ev.get("you_cited", 0)
+        h.append("<p class='sub'>" + (f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
+                 "No cited page looked like your own site or listing.")
+                 + (f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")
+                 + "</p>")
+    quotes = [(n, q) for n, q in ev.get("quotes", []) if n != target]
+    if quotes:
+        h.append("<h2>Why AI picked the top names</h2><ul>")
+        for n, qs in quotes:
+            body = "; ".join(f"“{ftext(q)}”" for q in qs) if qs else "no reason was given in the answers"
+            h.append(f"<li><b>{nm(n)}</b>: {body}</li>")
+        h.append("</ul>")
     if register:                     # the free check lists the names the AI gave (never as competitors)
         h.append(names_mod.to_html(names_mod.from_records(result.records, target, result.city, register, names_asked, names_min)))
     ex = next(((a.prompt, FREE_MODEL if a.provider == "pollinations" else a.provider,
@@ -245,14 +307,18 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  + "".join(f"<li>{nm(n)}</li>" for n in unconfirmed) + "</ul></div>")
     elif unv:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
-                 f"these answers: we could not check these names against a register for this trade. Some may be real "
-                 f"businesses, others may not exist.</div>")
-    h.append("<h2>Likely reasons and what to fix</h2><ol>")
+                 f"these answers. {E(rp.NO_REGISTER_NOTE)}</div>")
+    if result.findings:
+        h.append("<h2>Likely reasons and what to fix</h2>")
+        h.append(f"<p class='sub'>{E(rp.NO_PROOF)}</p><ol>")
     for f in result.findings:
         cls = "tag e" if f.grade == "strong-correlation" else "tag"
-        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>Evidence: {ftext(f.evidence)}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
+        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>{ftext(_evidence_text(f.evidence))}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
                  f"<span class='tag'>effort: {E(f.effort)}</span></li>")
-    h.append("</ol>")
+    if result.findings:
+        h.append("</ol>")
+    if not agency and result.niche.key in HEALTH_NICHES:
+        h.append(f"<div class='foot'>{E(rp.NOT_MEDICAL)}</div>")
     if agency:
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
