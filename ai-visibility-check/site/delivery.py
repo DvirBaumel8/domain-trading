@@ -170,6 +170,35 @@ def _loop():
             _PENDING.discard(oid)
 
 
+# Paid answers of a failed run are kept here (same private store as orders/, never under reports/, never served), so a
+# retry asks only what is missing. Deleted once the order is ready. A store error never fails the job.
+def _answers_path(oid):
+    return f"answers/{oid}.json"
+
+
+def _kept_answers(store, oid):
+    try:
+        return store.get_text(_answers_path(oid))
+    except Exception:
+        return None
+
+
+def _keep_answers(store, oid, text):
+    if not text:
+        return
+    try:
+        store.put_text(_answers_path(oid), text)
+    except Exception as e:
+        log(f"answers of {oid} not kept: {type(e).__name__}")
+
+
+def _drop_answers(store, oid):
+    try:
+        store.delete(_answers_path(oid))
+    except Exception:
+        pass
+
+
 def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
     from aivis.jobs import JobFailed, build_report, order_cap_usd
@@ -200,13 +229,15 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             if spent >= cap - 1e-9:
                 raise JobFailed("spend cap reached", retryable=False)
             args = RENDER_ARGS(store, o)
+            kept = _kept_answers(store, oid)
             files = build_report({**o, "_render": args} if args else o, cap - spent, roster_fn,
-                                 providers_fn() if providers_fn else None)
+                                 providers_fn() if providers_fn else None, **({"answers_json": kept} if kept else {}))
             spent += files.pop("spent_usd")
             for name, text in files.items():           # publish only after the whole run passed
                 store.put_text(f"reports/{oid}/{name}", text)
         except JobFailed as e:
             spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
             retry = e.retryable and attempt < MAX_ATTEMPTS and spent < cap_or_zero() - 1e-9
             set_status(store, oid, "failed", alert, str(e)[:120] + ("; retrying" if retry else ""),
                        spent_usd=round(spent, 4))
@@ -216,6 +247,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         except Exception as e:
             set_status(store, oid, "failed", alert, "publish/run error " + type(e).__name__, spent_usd=round(spent, 4))
             return
+        _drop_answers(store, oid)
         set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
         return
 

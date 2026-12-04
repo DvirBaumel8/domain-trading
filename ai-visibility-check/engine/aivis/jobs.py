@@ -9,7 +9,7 @@ import tempfile
 
 from . import config
 from .niches import get_niche
-from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, run_order
+from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, PilotFailed, run_order
 from . import stored
 from .report_pro import render
 from .roster import from_nppes
@@ -19,9 +19,11 @@ FILES = ("report.html", "answers.json", "order-log.json")
 
 
 class JobFailed(RuntimeError):
-    def __init__(self, reason, spent=0.0, retryable=True):
+    """answers_json: text of the paid answers kept by the failed run (None when there are none). The caller keeps it
+    privately and passes it back on a retry, so the retry asks only what is missing."""
+    def __init__(self, reason, spent=0.0, retryable=True, answers_json=None):
         super().__init__(reason)
-        self.spent, self.retryable = spent, retryable
+        self.spent, self.retryable, self.answers_json = spent, retryable, answers_json
 
 
 def order_cap_usd():
@@ -47,7 +49,15 @@ def check_quality(res, order, plan_calls):
         raise JobFailed("engines under-answered: " + ", ".join(low))
 
 
-def build_report(order_dict, cap_usd, roster_fn=None, providers=None):
+def _stored_answers(tmp, oid):
+    try:
+        with open(os.path.join(tmp, oid, "answers.json"), encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None):
     """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests."""
     if order_dict.get("paid") is not True:
         raise JobFailed("order is not paid", retryable=False)
@@ -72,14 +82,23 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None):
         seen.append(x)
         return render(x, sample=False, **rk) if rk else render(x, sample=False)
     with tempfile.TemporaryDirectory(prefix="aivis-job-") as tmp:
+        if answers_json:        # a retry: answers paid for earlier are reused, only the missing ones are asked
+            os.makedirs(os.path.join(tmp, order.order_id))
+            with open(os.path.join(tmp, order.order_id, "answers.json"), "w", encoding="utf-8") as fh:
+                fh.write(answers_json)
         try:
             res, log = run_order(order, mode="paid", cap_usd=cap_usd, roster=names, out_dir=tmp,
                                  providers=providers, render=paint)
         except AnswerShortfall as e:     # vendors answered too little: retryable, and it cost money
             raise JobFailed("engines under-answered: " + str(e)[:100], spent=e.spent,
-                            retryable=e.spent < cap_usd - 1e-9) from None
-        except CapExceeded as e:         # real usage passed the cap mid-run: it cost money, never retried
-            raise JobFailed("spend cap exceeded: " + str(e)[:100], spent=e.spent, retryable=False) from None
+                            retryable=e.spent < cap_usd - 1e-9, answers_json=_stored_answers(tmp, order.order_id)) from None
+        except CapExceeded as e:         # the cap ended the run: it cost money, never retried
+            raise JobFailed("spend cap exceeded: " + str(e)[:100], spent=e.spent, retryable=False,
+                            answers_json=_stored_answers(tmp, order.order_id)) from None
+        except PilotFailed as e:         # the pilot said no-go: one call per engine was paid, never retried
+            raise JobFailed("pilot failed: " + str(e)[:140], spent=e.spent,
+                            retryable=bool(e.details.get("retryable")) and e.spent < cap_usd - 1e-9,
+                            answers_json=_stored_answers(tmp, order.order_id)) from None
         except OrderError as e:          # locked / missing keys / estimate over cap: nothing was called
             raise JobFailed("refused: " + str(e), retryable=False) from None
         except JobFailed:
@@ -93,6 +112,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None):
             e.spent = spent
             if spent >= cap_usd - 1e-9:
                 e.retryable = False
+            e.answers_json = _stored_answers(tmp, order.order_id)
             raise
         out = {"spent_usd": spent}
         if rk and seen:         # kept so a re-brand can re-render without any new engine call

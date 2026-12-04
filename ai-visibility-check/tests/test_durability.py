@@ -68,7 +68,7 @@ class Durability(ServerCase):
         self.saved = (server.http_call, delivery.SYNC, dict(os.environ))
         self.gh = FakeGitHub(); server.http_call = self.gh
         delivery.SYNC = True
-        os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "AIVIS_ALLOW_PAID": "1", "AIVIS_ORDER_CAP_USD": "6",
+        os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "AIVIS_ALLOW_PAID": "1", "AIVIS_ORDER_CAP_USD": "20",
                            "ORDERS_REPO": REPO, "ORDERS_GITHUB_TOKEN": "tok-secret", **td.KEYS})
         os.environ.pop("ORDER_ALERT_WEBHOOK_URL", None); os.environ.pop("AIVIS_AUTORUN", None)
         fake_apis.CALLS.clear()
@@ -200,7 +200,7 @@ class Durability(ServerCase):
         for missing, breaker in cases.items():
             with self.subTest(missing):
                 self.gh.files.clear(); self.gh.issues.clear(); self.gh.webhooks.clear(); fake_apis.CALLS.clear()
-                os.environ.update(AIVIS_ALLOW_PAID="1", AIVIS_ORDER_CAP_USD="6", AIVIS_AUTORUN="1", ORDER_ALERT_WEBHOOK_URL=HOOK, **td.KEYS)
+                os.environ.update(AIVIS_ALLOW_PAID="1", AIVIS_ORDER_CAP_USD="20", AIVIS_AUTORUN="1", ORDER_ALERT_WEBHOOK_URL=HOOK, **td.KEYS)
                 if missing == "alert channel":
                     os.environ.pop("ORDERS_REPO")                    # a local store, no GitHub, no webhook
                 else:

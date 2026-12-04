@@ -44,7 +44,7 @@ def cmd_cost(a):
         c = config.cost_per_call(prov) * calls
         total += c
         print(f"{prov:11s} {calls} calls x ${config.cost_per_call(prov):.3f} = ${c:.2f}")
-    print(f"TOTAL per audit: ${total:.2f}")
+    print(f"TOTAL per audit: ${total:.2f}  (cap ${config.order_cap_usd():.2f}; per-call numbers are measured, see config.py)")
 
 
 def cmd_audit(a):
@@ -135,8 +135,12 @@ def cmd_sample(a):
 
 
 def cmd_order(a):
-    from .order import Order, run_order, DEFAULT_CAP_USD, OrderError
+    from .order import Order, run_order, run_pilot_only, format_pilot, DEFAULT_CAP_USD, OrderError
     from .report_pro import render
+    if a.pilot and not a.dry_run:
+        sys.exit("order refused: --pilot is only valid with --dry-run (it asks one real question per engine and stops)")
+    if a.pilot and a.mode != "paid":
+        sys.exit("order refused: --pilot needs --mode paid")
     o = Order.from_dict(json.load(open(a.intake)))
     if a.mode == "paid" and not a.dry_run and not o.paid:
         if not a.allow_unpaid:
@@ -151,8 +155,16 @@ def cmd_order(a):
     elif niche.npi_taxonomy and not a.dry_run:
         city, state = [x.strip() for x in o.city.split(",")]
         names = [e.name for e in from_nppes(niche.npi_taxonomy, city, state, limit=1000)]
+    cap = DEFAULT_CAP_USD if a.cap is None else a.cap
+    if a.pilot:
+        try:
+            verdict, spent, _ = run_pilot_only(o, cap_usd=cap, roster=names, out_dir=a.out, fresh=a.fresh)
+        except OrderError as e:
+            sys.exit(f"order refused: {e}")
+        print(format_pilot(o, verdict, spent))
+        sys.exit(0 if verdict["go"] else 2)
     try:
-        res, log = run_order(o, mode=a.mode, cap_usd=DEFAULT_CAP_USD if a.cap is None else a.cap, roster=names, out_dir=a.out, dry_run=a.dry_run,
+        res, log = run_order(o, mode=a.mode, cap_usd=cap, roster=names, out_dir=a.out, dry_run=a.dry_run, fresh=a.fresh,
                              unpaid_override=bool(a.allow_unpaid and not o.paid),
                              render=None if a.mode == "free" else      # free check: no report page (names are live-only)
                              (lambda r: render(r, sample=(a.mode != "paid"), run_note="Simulated data.")))
@@ -211,6 +223,12 @@ def main(argv=None):
     od.add_argument("--cap", type=float, default=None, help="max USD this order may spend (paid mode; default 12, AIVIS_ORDER_CAP_USD overrides)")
     od.add_argument("--roster", default="", help="CSV of local business names (else NPPES if the niche has one)")
     od.add_argument("--dry-run", action="store_true", help="show plan, cost and key readiness; call nothing")
+    od.add_argument("--pilot", action="store_true",
+                    help="with --dry-run only: ask ONE real question per engine (needs AIVIS_ALLOW_PAID=1 and the keys; costs "
+                         "about one call per engine, roughly $0.24 ESTIMATE), print estimate/measured/ratio/verdict, and stop; "
+                         "exit 0 = go, 2 = the pilot would abort. Plain --dry-run makes no call.")
+    od.add_argument("--fresh", action="store_true",
+                    help="paid mode: ask every question again; without it answers already stored for this order are reused")
     od.add_argument("--allow-unpaid", action="store_true",
                     help="operator override: run paid mode although the order is not marked paid (logged)")
     od.add_argument("--out", default="orders"); od.set_defaults(fn=cmd_order)

@@ -22,7 +22,7 @@ class Branding(ab.AgencyBase):
     def setUp(self):
         super().setUp()
         import os
-        os.environ["AIVIS_ORDER_CAP_USD"] = "12"
+        os.environ["AIVIS_ORDER_CAP_USD"] = "20"
         ab.fake_apis.TARGET["name"] = CLIENT_C["business"]
         self.token, self.bid = self.new_bundle()
         self.assertEqual(self.jcall("POST", f"/agency/p/{self.token}/brand", ab.AGENCY)[0], 200)

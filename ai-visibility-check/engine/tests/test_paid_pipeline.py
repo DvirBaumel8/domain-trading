@@ -50,7 +50,7 @@ class FakeVendors(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def run_paid(self, order, fail=None, cap=8.0, roster=None):
+    def run_paid(self, order, fail=None, cap=20.0, roster=None, **kw):
         fail = fail or {}
 
         def op(req, timeout=None, *a, **k):
@@ -65,7 +65,7 @@ class FakeVendors(unittest.TestCase):
         # providers capture urlopen at construction, so patch before run_order builds them
         with mock.patch.object(urllib.request, "urlopen", op), \
                 mock.patch.object(signals, "fetch_and_analyze", wraps=lambda u, c, **kw: signals.SiteSignals(url=u)):
-            return run_order(order, mode="paid", cap_usd=cap, roster=roster or [], out_dir=self.tmp.name, render=render)
+            return run_order(order, mode="paid", cap_usd=cap, roster=roster or [], out_dir=self.tmp.name, render=render, **kw)
 
     def folder(self, oid):
         return os.path.join(self.tmp.name, oid)
@@ -100,13 +100,13 @@ class FakeVendors(unittest.TestCase):
         with self.assertRaises(OrderError) as cm:
             self.run_paid(_order("F-B"), fail={"openai": 401})
         self.assertIn("openai", str(cm.exception))
-        self.assertFalse(os.path.exists(self.folder("F-B")))
+        self.assertFalse(os.path.exists(os.path.join(self.folder("F-B"), "report.html")))   # answers are kept, no report
 
     def test_D_gemini_garbage_json_stops_naming_engine(self):
         with self.assertRaises(OrderError) as cm:
             self.run_paid(_order("F-D"), fail={"gemini": "garbage"})
         self.assertIn("gemini", str(cm.exception))
-        self.assertFalse(os.path.exists(self.folder("F-D")))
+        self.assertFalse(os.path.exists(os.path.join(self.folder("F-D"), "report.html")))   # answers are kept, no report
 
     def test_item5_engine_below_80_percent_stops(self):
         n = {"k": 0}
@@ -122,7 +122,7 @@ class FakeVendors(unittest.TestCase):
         with mock.patch.object(urllib.request, "urlopen", flaky), \
                 mock.patch.object(signals, "fetch_and_analyze"):
             with self.assertRaises(OrderError) as cm:
-                run_order(_order("F-5"), mode="paid", out_dir=self.tmp.name, render=render)
+                run_order(_order("F-5"), mode="paid", cap_usd=20.0, out_dir=self.tmp.name, render=render)
         self.assertIn("openai", str(cm.exception))
 
     def test_healthy_run_still_produces_report(self):
@@ -164,10 +164,11 @@ class FakeVendors(unittest.TestCase):
         with mock.patch("aivis.order.estimate_cost", return_value=0.5), \
                 mock.patch("aivis.order.BudgetGuard", lambda cap: BudgetGuard(1000)), \
                 self.assertRaises(CapExceeded) as cm:
-            self.run_paid(_order("F-CAP"), cap=1.0)
+            self.run_paid(_order("F-CAP"), cap=1.0, pilot=False)    # no pilot: the after-the-fact backstop is under test
         self.assertGreater(cm.exception.spent, 1.0)
         self.assertLess(cm.exception.spent, 1.44)       # stopped mid-run, not at the end
-        self.assertFalse(os.path.exists(self.folder("F-CAP")))
+        self.assertFalse(os.path.exists(os.path.join(self.folder("F-CAP"), "report.html")))   # paid answers kept, no report
+        self.assertTrue(os.path.exists(os.path.join(self.folder("F-CAP"), "answers.json")))
 
     def test_precheck_still_refuses_when_estimate_over_cap(self):
         from aivis.order import CapExceeded
@@ -228,7 +229,7 @@ class FakeVendors(unittest.TestCase):
 
         with mock.patch.object(urllib.request, "urlopen", op), \
                 mock.patch.object(signals, "fetch_and_analyze", fetch):
-            _, log = run_order(_order("F-A", website="drainmasterohio.com"), mode="paid",
+            _, log = run_order(_order("F-A", website="drainmasterohio.com"), mode="paid", cap_usd=20.0,
                                out_dir=self.tmp.name, render=render)
         self.assertEqual(seen, ["https://drainmasterohio.com"])
         self.assertEqual(log["site_error"], "fetch failed: URLError")
