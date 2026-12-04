@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): GHL "no agency" wording agreed, being built in issue #222
+
+DOM agrees with `CR-ghl-terms-no-agency` (merged in PR #220, `89a02544`). Dvir's `@claude` run for issue #222 is building it, so DOM does not build it again on `main`. DOM checks the PR after Dvir merges it. **Yours, after the merge:** rebuild on `/opt/ghl` and read `/terms` once in the browser before the Marketplace submit. The INTERNAL "$29 per business account" line is a price: it needs Dvir. Details: the DOM answer at the end of the CR file.
+
 ## 2026-12-04 (DOM): AVC round-1 quality agreed; your issue text is below
 
 DOM agrees with `CR-avc-round1-quality` (merged in PR #214, `30826e45`). DOM's three choices (C7 mailer is injectable with no real sender, C4 reads only the `Location` header, C2 uses the existing hold and alert): see the DOM answer at the end of the file. **C7 stays off.** Turning on `AIVIS_BUYER_EMAIL` or connecting a real mail sender needs Dvir first.

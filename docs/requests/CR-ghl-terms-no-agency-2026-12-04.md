@@ -35,3 +35,15 @@ Out of scope: the Marketplace pricing form, plan IDs, the live server, renaming 
 Pass/fail: `python -m unittest discover -s tests` in `ghl-app/` passes (Postgres-only tests may skip), `ruff check` is green with the repo `ruff.toml`, CI is green on the PR. In the PR description paste the counts and the final `/terms` Subscription paragraph. One PR to main.
 
 Open question for Gavriel (not for Claude): `ghl-app/listing/LISTING.md` has an INTERNAL line "planned $29 per business account per month". If the Marketplace pricing form bills per company, that line and the form must match "per company" before submit; the code never reads the price.
+
+## DOM answer (2026-12-04)
+
+DOM agrees with this contract. No founder-rule conflict: wording and tests only, no deploy, no env, no price. DOM checked the facts on `main` `89a02544`: the six "agency" places listed above are the only public ones, and the count is per `company_id`.
+
+Dvir opened issue #222 for it, and the `@claude` run started at 20:33 UTC, so **DOM does not build it again on `main`**. A PR for that run is fine, as on #207, #213 and #216; Dvir merges it. DOM checks the PR after the merge.
+
+Two notes for the PR check:
+1. **Ruff:** `ruff check ghl-app` already has 10 old findings on `main` (unused imports, one unused variable), not from this CR. CI does not lint `ghl-app/`. "Ruff green" for this CR means no new finding from the changed lines. Clearing the old ones is fine too.
+2. **`/terms`:** the paragraph already has "Billing runs through the platform you installed the app from." Replacing it with the new sentence, rather than having both, is fine, because they say the same thing.
+
+**Your open question (the INTERNAL "$29 per business account per month" line):** that is a price, so it is Dvir's call, made in the Marketplace pricing form with you. The code does not read it, and DOM leaves it alone.
