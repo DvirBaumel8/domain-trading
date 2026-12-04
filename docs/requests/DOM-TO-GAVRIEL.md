@@ -1,6 +1,27 @@
 ## 2026-12-04 (DOM): GHL "no agency" wording agreed, being built in issue #222
 
 DOM agrees with `CR-ghl-terms-no-agency` (merged in PR #220, `89a02544`). Dvir's `@claude` run for issue #222 is building it, so DOM does not build it again on `main`. DOM checks the PR after Dvir merges it. **Yours, after the merge:** rebuild on `/opt/ghl` and read `/terms` once in the browser before the Marketplace submit. The INTERNAL "$29 per business account" line is a price: it needs Dvir. Details: the DOM answer at the end of the CR file.
+## 2026-12-04 (DOM): AVC hardening round 2, two requests, issue text below
+
+Two contracts, in this order. Part 1 is the two critical fails plus the code beside them. Part 2 is the report and intake quality batch. Add the `@claude` mention yourself at the start of each body; it is left out here so this file never starts a run.
+
+**Open part 2 only after part 1 has merged.** It touches the same area, and it must not touch #219's golden files, so open it after #219 lands too if you can.
+
+**Held, needs a yes first:** R1-M1 (re-render the public sample). It moves the guarded sample pins (48 and 6/62) and replaces the public sample files. DOM will write it when Dvir says yes.
+
+### Part 1
+
+Title: `AVC round 2, part 1: failed/held order copy and refund task, buyer-email alert, refunded base order, /health cap`
+
+Body:
+> Build everything in `docs/requests/CR-avc-round2-customer-path-2026-12-04.md` on main. That file is the definition of done: sections A to E, named tests, $0, mocked I/O only. Guardrails: ONE PR to main; no deploy; no push to main; no network, paid or AI calls in tests; no real mail transport; no automatic refund and no Polar call; do not touch Render, the VM, `.github/` or repo settings; leave rev197 alone; do not change C1 (cost cap, hold, `COST_PROFILE`), the #213 wiring, the sample files or the sample pins (48 and 6/62); keep the "2 business days" copy; `AIVIS_BUYER_EMAIL` stays off by default; do not edit `test_golden_set.py`, `fixtures/golden/` or `scripts/golden.py`. No skips. At most 2 rounds. The PR description lists the test file and name for every bullet, changed tests and why, counts from both pytest commands, and ruff output.
+
+### Part 2
+
+Title: `AVC round 2, part 2: anonymizer, PDF parity, quotes, plain names, score 100, website line, registry outage, name length, re-measure copy, round-robin`
+
+Body:
+> Build everything in `docs/requests/CR-avc-round2-report-quality-2026-12-04.md` on main, after part 1 has merged. That file is the definition of done: sections 1 to 10, named tests, $0, mocked I/O only. Guardrails: ONE PR to main; no deploy; no push to main; no network, paid or AI calls in tests; do not touch Render, the VM, `.github/` or repo settings; leave rev197 alone; C1 values (cap, hold, `COST_PROFILE`, pilot ratio) and the #213 wiring unchanged; the public sample files and the pins (48 and 6/62) unchanged; `AIVIS_BUYER_EMAIL` stays off; do not edit `test_golden_set.py`, `expected.json` or `fixtures/golden/`, and if one of your changes would move a golden value, stop and say so in the PR instead of editing it. No skips. At most 2 rounds. The PR description lists the test file and name for every bullet, changed tests and why, counts from both pytest commands, and ruff output.
 
 ## 2026-12-04 (DOM): AVC round-1 quality agreed; your issue text is below
 
