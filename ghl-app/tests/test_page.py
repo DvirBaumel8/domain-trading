@@ -117,8 +117,8 @@ class TestStoreBacked(PageBase):
         self.assertIn("100%", body)
         self.assertIn("Rival One", body)
         self.assertIn("1970-01-12", body)                 # last run
-        self.assertIn("1970-01-15", body)                 # next run
-        self.assertEqual(body.count("not enabled"), 2)
+        self.assertIn("1970-01-19", body)                 # next run: Monday of next week (Pro, weekly)
+        self.assertEqual(body.count("not enabled"), 3)
 
     def test_footer_has_listing_disclaimer(self):
         import legal
@@ -187,7 +187,7 @@ class TestHeadersAndCopy(PageBase):
     def test_not_enabled_label(self):
         st, r = page.handle_page(Req({"context": self.tok()}))
         body = r.body.decode()
-        self.assertEqual(body.count("not enabled"), 2)    # anthropic + perplexity
+        self.assertEqual(body.count("not enabled"), 3)    # gemini + anthropic + perplexity
         self.assertIn("OpenAI", body)
 
     def test_neutral_copy_and_no_external_scripts(self):

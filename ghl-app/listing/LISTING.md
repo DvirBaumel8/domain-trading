@@ -6,10 +6,10 @@
 **Tagline:** See whether AI answer engines name your business.
 
 ## Short description
-Asks OpenAI, Anthropic and Perplexity the questions your customers ask, and shows if your business is named.
+Asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, and shows if your business is named. Free plan available.
 
 ## Long description
-**What it does.** AI Answer Tracker asks AI answer engines (OpenAI, Anthropic and, when enabled, Perplexity) local
+**What it does.** AI Answer Tracker asks AI answer engines (ChatGPT, Gemini, Claude and Perplexity) local
 questions such as "best plumber in Austin", then reads each answer. For every question and engine it shows
 whether your business was named, at which position in the list, which competitors were named and which sources
 were cited. A trend chart shows the mention rate over time.
@@ -20,19 +20,24 @@ client's business, appears when people ask AI tools for a local recommendation.
 **The value.** You see where you are missing from AI answers and which competitors take your place, in one page
 inside your CRM account, without asking each engine by hand.
 
-**Costs.** $49 per business account per month, 14-day free trial. Billing runs through the platform you installed the app from. There are no
-other fees charged by the app.
+**Costs.** Two plans, billed through the platform you installed the app from. There are no other fees charged by the app.
+- **Free:** 1 business account per agency, ChatGPT and Gemini, 3 prompts, checked every 2 weeks.
+- **Pro:** all four engines (ChatGPT, Gemini, Claude and Perplexity), up to 10 prompts, checked weekly.
+- Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is chosen.
+
+INTERNAL, delete before pasting: Pro price: set in the Marketplace pricing form (planned $29 per business account per month)
 
 **Setup requirements.**
 - A CRM account with a business account that has a business name, website and city filled in.
 - Permission to install apps in that account.
 - Nothing else: no API keys or third-party accounts are needed from you.
 
-**Limits.** Results are a sample of AI answers at a point in time and can change. Runs happen twice a month and
-once after install; Run now is available once every 24 hours.
+**Limits.** Results are a sample of AI answers at a point in time and can change. Gemini answers without live web search. Pro runs weekly and Free every 2 weeks, plus once after install;
+Run now is available once every 24 hours.
 
 ## Features
-- Mention check on up to 10 questions per business account (your own, or defaults built from your category and city)
+- Free plan and Pro plan, with a 14-day trial of Pro features
+- Mention check on up to 10 questions per business account (Free: 3) (your own, or defaults built from your category and city)
 - Results per AI engine: named or not, position, competitors, cited sources
 - Mention-rate trend over time
 - Edit your questions at any time
@@ -40,7 +45,7 @@ once after install; Run now is available once every 24 hours.
 - Read-only access to your business details
 
 ## Pricing
-$49 per business account per month, 14-day free trial
+Free plan and Pro plan, 14-day trial of Pro features (see Costs above; the price itself is set in the Marketplace pricing form).
 
 ## Scopes and why
 | Scope | Why |
@@ -72,4 +77,4 @@ Remove the app from your CRM account at any time. The platform then notifies the
   charge made by the platform.
 
 ## Disclaimer
-This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity.
+This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity.

@@ -1,4 +1,4 @@
-"""Data layer: one Store interface, SQLite (default) or Postgres (DATABASE_URL). Never stores Gemini output.
+"""Data layer: one Store interface, SQLite (default) or Postgres (DATABASE_URL). Never stores Google-Search-grounded Gemini output.
 
 Retention: the newest 12 runs per location and engine are kept (a run is one engine's pass over the prompts).
 Spend rows keep the global totals after an uninstall: delete_location only unlinks their location id.
@@ -13,7 +13,10 @@ import config
 MAX_PROMPTS = 10
 KEEP_RUNS = 12
 MAX_EXCERPT = 300
-BLOCKED_ENGINES = ("gemini",)
+# Google Search grounded Gemini output may not be stored or tracked (Gemini API terms). The Gemini caller is
+# ungrounded and stores as "gemini"; "gemini_grounded" is a name no caller uses, so a future grounded call is refused.
+BLOCKED_ENGINES = ("gemini_grounded",)
+PLANS = ("free", "pro", "trial")
 KEY_ENV = "GHL_TOKEN_KEY"
 
 
@@ -241,6 +244,18 @@ class Store:
             d["access_token"], d["refresh_token"] = decrypt(a), decrypt(r)
         return d
 
+    def set_plan(self, location_id, plan):
+        """Set the stored plan (free|pro|trial). False if the location is not installed. Idempotent."""
+        if plan not in PLANS:
+            raise StoreError("bad_plan", f"plan must be one of {PLANS}")
+
+        def go():
+            if not self._exec("SELECT 1 FROM installs WHERE location_id=?", (location_id,)).fetchone():
+                return False
+            self._exec("UPDATE installs SET plan=? WHERE location_id=?", (plan, location_id))
+            return True
+        return self._tx(go)
+
     def update_location(self, location_id, name=None, website=None, city=None, category=None):
         """Update business fields of an installed location; None leaves a field as is. False if not installed."""
         sets = {k: v for k, v in (("business_name", name), ("business_website", website), ("business_city", city),
@@ -420,6 +435,13 @@ class Store:
         with self._lock:
             r = self._exec(q + (" WHERE " + " AND ".join(where) if where else ""), tuple(args))
             return float(r.fetchone()[0])
+
+    def spend_by_location(self, month_prefix):
+        """{location_id: usd} for the month (rows without a location id are left out)."""
+        with self._lock:
+            rows = self._exec("SELECT location_id, SUM(usd) FROM spend WHERE date LIKE ? AND location_id IS NOT NULL "
+                              "GROUP BY location_id", (month_prefix + "%",)).fetchall()
+        return {r[0]: float(r[1]) for r in rows}
 
     # -- uninstall
     def delete_location(self, location_id):

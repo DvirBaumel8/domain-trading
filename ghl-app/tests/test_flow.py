@@ -177,9 +177,9 @@ class TestTick(Flow):
     def test_caps_read_spend_from_store(self):
         self.callback()
         self.profile("locA")
-        self.store.add_spend("2026-12-01", "openai", 1.99, "locA")     # earlier spend, already in the Store
+        self.store.add_spend("2026-12-01", "openai", 2.48, "locA")     # earlier spend, already in the Store
         res = runs.tick(T(2))
-        self.assertEqual(len(self.ai_calls), 1)                         # 1.99 + 0.0095 fits under 2.00; the next does not
+        self.assertEqual(len(self.ai_calls), 1)                         # 2.48 + 0.012 fits under 2.50; the next does not
         self.assertEqual(res["started"][0]["status"], "cap_reached")
         os.environ["GHL_PER_LOCATION_CAP_USD"] = "50"
         os.environ["GHL_MONTHLY_CAP_USD"] = "1.995"

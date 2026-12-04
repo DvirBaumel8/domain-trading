@@ -1,4 +1,6 @@
 """HighLevel Marketplace OAuth v2 install, token refresh and app lifecycle webhooks. Stdlib only.
+Plans: INSTALL (planId) and PLAN_CHANGE (newPlanId) set the stored plan when the id is listed in GHL_PRO_PLAN_IDS
+(pro) or GHL_FREE_PLAN_IDS (free); an unknown id changes nothing (an install stays "trial").
 
 Routes: GET /oauth/callback?code=, GET /oauth/success, POST /webhooks/ghl.
 
@@ -68,11 +70,38 @@ def _expires_at(data):
     return int(_now() + int(data.get("expires_in") or 0))
 
 
+_pending_plan = {}              # plan seen in a webhook before the install row existed (in memory; applied at save)
+
+
+def _ids(name):
+    return {x.strip() for x in config.get()[name].split(",") if x.strip()}
+
+
+def _plan_for(plan_id):
+    """"pro" / "free" for a plan id the owner listed in env, else None (unknown ids never change a plan)."""
+    if not isinstance(plan_id, str) or not plan_id:
+        return None
+    if plan_id in _ids("GHL_PRO_PLAN_IDS"):
+        return "pro"
+    if plan_id in _ids("GHL_FREE_PLAN_IDS"):
+        return "free"
+    return None
+
+
+def _apply_plan(location_id, plan):
+    if not store.get_store().set_plan(location_id, plan):
+        _pending_plan[location_id] = plan
+        if len(_pending_plan) > MAX_SEEN:
+            _pending_plan.pop(next(iter(_pending_plan)))
+
+
 def _save_location(data, location_id, company_id, user_type="Location"):
     store.get_store().save_install(location_id=location_id, company_id=company_id or data.get("companyId"),
                        access_token=data["access_token"], refresh_token=data["refresh_token"],
                        expires_at=_expires_at(data), user_type=user_type,
                        scopes=data.get("scope") or " ".join(SCOPES))
+    if location_id in _pending_plan:
+        store.get_store().set_plan(location_id, _pending_plan.pop(location_id))
 
 
 def _app_id():
@@ -261,13 +290,30 @@ def _refresh_location_info(location_id, payload):
 
 def _on_install(payload):
     location_id, company_id = payload.get("locationId"), payload.get("companyId")
-    if not location_id or store.get_store().get_install(location_id):
+    if not location_id:
+        return
+    plan = _plan_for(payload.get("planId"))          # pro / free if listed; on trial or unknown: stay "trial"
+    if plan:
+        _apply_plan(location_id, plan)
+    if store.get_store().get_install(location_id):
         return
     token = _fresh_company_token(company_id) if company_id else None
     if not token:
         log.warning("install webhook for %s: no company token on file", location_id)
         return
     _location_token_from_company(token, company_id, location_id)
+
+
+def _on_plan_change(payload):
+    location_id, new_id = payload.get("locationId"), payload.get("newPlanId")
+    if not location_id:
+        return False
+    plan = _plan_for(new_id)
+    if plan is None:
+        log.warning("plan change for %s: unknown plan id %r, plan left as is", location_id, str(new_id)[:64])
+        return True
+    _apply_plan(location_id, plan)
+    return True
 
 
 def handle_webhook(req):
@@ -288,6 +334,8 @@ def handle_webhook(req):
         location_id = payload.get("locationId") or payload.get("id")
         if kind == "INSTALL":
             _on_install(payload)
+        elif kind == "PLAN_CHANGE" and _on_plan_change(payload):
+            pass
         elif kind == "UNINSTALL" and location_id:
             store.get_store().delete_location(location_id)
             log.info("uninstalled location %s", location_id)

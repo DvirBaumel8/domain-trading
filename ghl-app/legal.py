@@ -10,7 +10,7 @@ import page
 PUBLISHER = "PUBLISHER_NAME_PLACEHOLDER"
 SUPPORT_EMAIL = "SUPPORT_EMAIL_PLACEHOLDER"
 APP_NAME = "AI Answer Tracker"
-DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity."
+DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
 UPDATED = "4 December 2026"
 
 
@@ -48,7 +48,7 @@ category and city and are not stored.</li>
 mentioned, competitor names found in the answer, and source links.</li>
 <li>Run records and spend: which engine ran, when, its status and its cost in US dollars.</li>
 <li>Install data: the identifiers the platform gives us for your business account and company, the granted
-access scope, the plan (trial or paid) and the install date.</li>
+access scope, the plan (free, pro or trial) and the install date.</li>
 <li>Install access tokens (access and refresh), stored encrypted with a key kept only as a server secret.</li>
 </ul>
 <p>We do not store payment card details (billing runs through the platform you subscribed on), your contacts, conversations,
@@ -56,7 +56,7 @@ calendars or opportunities, and we do not request access to them.</p>
 
 <h2>Who receives data</h2>
 <p>To run a check we send each prompt (and the city of the business, to localise the search) to the AI engines
-that are switched on: OpenAI, Anthropic and Perplexity (when enabled). They return the answer, which we read to
+that are switched on: OpenAI, Google (Gemini), Anthropic and Perplexity (which of them run depends on your plan). They return the answer, which we read to
 find mentions. Your business name is used on our side to find mentions and is not part of the default prompts;
 do not put personal data into your own prompts. These providers handle prompts under their own terms. We also
 call the platform's API to read your business details and to keep the install valid. We do not sell data and we
@@ -107,8 +107,9 @@ wrong.</li>
 <p>We may suspend access that breaks these rules.</p>
 
 <h2>Subscription and cancellation</h2>
-<p>The price is $49 per business account per month, with a 14-day free trial. Billing runs through
-the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
+<p>The app has a Free plan (one business account per agency, ChatGPT and Gemini, a few prompts, checked every 2
+weeks) and a Pro plan (all four engines, up to 10 prompts, checked weekly), with a 14-day trial of Pro features.
+The Pro price is shown where you subscribe. Billing runs through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
 separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
@@ -136,7 +137,7 @@ response comes within 24 hours.</p>
 <ul>
 <li><b>Setup:</b> install the app from the marketplace, open it from your business account menu,
 check your prompts and press Run now.</li>
-<li><b>How often does it run?</b> Twice a month, plus once right after install. Run now is available once
+<li><b>How often does it run?</b> Pro: weekly. Free: every 2 weeks. Plus once right after install. Run now is available once
 every 24 hours.</li>
 <li><b>Uninstall:</b> remove the app from your CRM account. Access is removed and your stored data is deleted; see the
 <a href="/privacy">privacy page</a>. Billing is cancelled separately where you subscribed.</li>

@@ -96,7 +96,7 @@ Needs human: identity and domain verification by the publisher.
 1. **Intro (10 s):** name, publisher, one sentence on what the app does. Say the disclaimer.
 2. **Install:** open the Marketplace listing, press install on a test business account, approve the read-only access, show the success page.
 3. **Setup:** open the app from the menu; show the default questions; edit them; save.
-4. **Main flow:** press Run now; explain that each question goes to OpenAI, Anthropic and Perplexity (when enabled).
+4. **Main flow:** press Run now; explain that each question goes to OpenAI, Google (Gemini), Anthropic and Perplexity (depending on the plan).
 5. **Result:** show mention rates, the table (named or not, position, competitors, sources), the trend chart. Say how often it runs and the data flow (read business details; send questions to the engines; store short excerpts).
 6. **Error case:** open the app page outside HighLevel (shows "Open this page from inside HighLevel."); press Run now twice to show the once-every-24-hours message.
 7. **Uninstall:** remove the app in HighLevel; explain that access is removed and stored data deleted, and that billing is cancelled separately in HighLevel. Show `/privacy` and `/support`.
