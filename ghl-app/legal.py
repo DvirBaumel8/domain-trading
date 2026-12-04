@@ -10,8 +10,8 @@ import page
 PUBLISHER = "PUBLISHER_NAME_PLACEHOLDER"
 SUPPORT_EMAIL = "SUPPORT_EMAIL_PLACEHOLDER"
 APP_NAME = "AI Answer Tracker"
-DISCLAIMER = "This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity."
-UPDATED = "28 November 2026"
+DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity."
+UPDATED = "4 December 2026"
 
 
 def _shell(title, body):
@@ -37,21 +37,21 @@ def _html(title, body):
 PRIVACY = f"""
 <h2>What this app does</h2>
 <p>{APP_NAME} asks AI answer engines the questions your customers might ask, and shows whether your business is
-named in the answers. It works inside your HighLevel account and is installed per business account.</p>
+named in the answers. It works inside your CRM account and is installed per business account.</p>
 
 <h2>What we store</h2>
 <ul>
-<li>Business details read from HighLevel: business name, website, category and city.</li>
+<li>Business details read from your CRM account: business name, website, category and city.</li>
 <li>Your prompts: the questions you save in the app. If you save none, default questions are built from your
 category and city and are not stored.</li>
 <li>Results of each run: short answer excerpts (at most 300 characters), whether and where your business was
 mentioned, competitor names found in the answer, and source links.</li>
 <li>Run records and spend: which engine ran, when, its status and its cost in US dollars.</li>
-<li>Install data: the identifiers HighLevel gives us for your business account and company, the granted
+<li>Install data: the identifiers the platform gives us for your business account and company, the granted
 access scope, the plan (trial or paid) and the install date.</li>
 <li>Install access tokens (access and refresh), stored encrypted with a key kept only as a server secret.</li>
 </ul>
-<p>We do not store payment card details (billing runs through HighLevel), your contacts, conversations,
+<p>We do not store payment card details (billing runs through the platform you subscribed on), your contacts, conversations,
 calendars or opportunities, and we do not request access to them.</p>
 
 <h2>Who receives data</h2>
@@ -59,7 +59,7 @@ calendars or opportunities, and we do not request access to them.</p>
 that are switched on: OpenAI, Anthropic and Perplexity (when enabled). They return the answer, which we read to
 find mentions. Your business name is used on our side to find mentions and is not part of the default prompts;
 do not put personal data into your own prompts. These providers handle prompts under their own terms. We also
-call HighLevel's API to read your business details and to keep the install valid. We do not sell data and we
+call the platform's API to read your business details and to keep the install valid. We do not sell data and we
 use no advertising or tracking cookies.</p>
 
 <h2>How long we keep it</h2>
@@ -70,15 +70,15 @@ automatically when a new run is saved.</li>
 </ul>
 
 <h2>Uninstall and deletion</h2>
-<p>When you uninstall the app, HighLevel sends us an uninstall notice. We then delete the stored tokens, business
+<p>When you uninstall the app, the platform sends us an uninstall notice. We then delete the stored tokens, business
 details, prompts and run results (answer excerpts, mentions, competitors, sources) and run records for that
 business account. Cost figures are kept without any link to your business account, for our own accounting.
-Billing is handled by HighLevel and is cancelled separately there. To ask for deletion in another case, write
+Billing is handled by the platform you subscribed on and is cancelled separately where you subscribed. To ask for deletion in another case, write
 to <b>{SUPPORT_EMAIL}</b>.</p>
 
 <h2>Security</h2>
 <p>Pages and API calls use HTTPS. Tokens and keys are never shown in the app or written to logs. The app page
-only opens inside HighLevel and checks the identity HighLevel passes to it.</p>
+only opens inside your CRM account and checks the identity the platform passes to it.</p>
 
 <h2>Contact</h2>
 <p>Questions about privacy: <b>{SUPPORT_EMAIL}</b>. We answer within 24 hours.</p>
@@ -93,7 +93,7 @@ TERMS = f"""
 <ul>
 <li>You have the right to install the app for the business account and to enter the business details and
 prompts you use.</li>
-<li>You keep your HighLevel account secure and you are responsible for activity in it.</li>
+<li>You keep your CRM account secure and you are responsible for activity in it.</li>
 <li>You check the results before relying on them. AI answers change over time and may be incomplete or
 wrong.</li>
 </ul>
@@ -108,8 +108,8 @@ wrong.</li>
 
 <h2>Subscription and cancellation</h2>
 <p>The price is $49 per business account per month, with a 14-day free trial. Billing runs through
-HighLevel. You can cancel at any time by uninstalling the app in HighLevel; billing is cancelled separately in
-HighLevel where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
+the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
+separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
 <p>The app, its design and its code belong to {PUBLISHER}. Your business details and prompts remain yours, and
@@ -134,12 +134,12 @@ response comes within 24 hours.</p>
 
 <h2>Common questions</h2>
 <ul>
-<li><b>Setup:</b> install the app from the HighLevel Marketplace, open it from your business account menu,
+<li><b>Setup:</b> install the app from the marketplace, open it from your business account menu,
 check your prompts and press Run now.</li>
 <li><b>How often does it run?</b> Twice a month, plus once right after install. Run now is available once
 every 24 hours.</li>
-<li><b>Uninstall:</b> remove the app in HighLevel. Access is removed and your stored data is deleted; see the
-<a href="/privacy">privacy page</a>. Billing is cancelled separately in HighLevel.</li>
+<li><b>Uninstall:</b> remove the app from your CRM account. Access is removed and your stored data is deleted; see the
+<a href="/privacy">privacy page</a>. Billing is cancelled separately where you subscribed.</li>
 </ul>
 """
 

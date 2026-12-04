@@ -159,7 +159,7 @@ def handle_callback(req):
             return 400, _err("bad_user_type", "unsupported user type")
     except OAuthError as e:
         log.warning("install failed: %s", e)
-        return 502, _err("oauth_failed", "HighLevel rejected the install")
+        return 502, _err("oauth_failed", "The platform rejected the install")
     return 302, {"location": SUCCESS_PATH, "installed": count}
 
 

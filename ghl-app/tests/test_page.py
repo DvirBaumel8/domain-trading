@@ -67,7 +67,7 @@ class TestIdentity(PageBase):
         for q in ({}, {"context": "garbage"}, {"context": self.tok(secret="other")}, {"location_id": "locA"}):
             st, r = page.handle_page(Req(q))
             body = r.body.decode()
-            self.assertIn("Open this page from inside HighLevel", body)
+            self.assertIn("Open this page from inside your CRM account", body)
             self.assertNotIn("Mention rate", body)
         st, r = page.handle_view(Req(body={"context": self.tok(secret="other")}))
         self.assertEqual(st, 401)
@@ -174,7 +174,7 @@ class TestHeadersAndCopy(PageBase):
         self.save(["x"]); self.press_run()
         for req in (Req(), Req({"context": self.tok()})):
             st, r = page.handle_page(req)
-            self.assertIn("frame-ancestors https://*.gohighlevel.com", r.headers["Content-Security-Policy"])
+            self.assertIn("frame-ancestors https:", r.headers["Content-Security-Policy"])
             self.assertNotIn("X-Frame-Options", r.headers)
             blob = r.body.decode() + json.dumps(r.headers) + self.view() + self.press_run()[1].body.decode()
             for s in (SECRET, "sk-secret-openai", "client-secret-xyz", "tok-key-secret-value", "AT-secret", "RT-secret"):

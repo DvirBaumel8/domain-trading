@@ -5,7 +5,7 @@ import app, legal
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTING = os.path.join(ROOT, "listing")
-DISCLAIMER = "This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity."
+DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity."
 PLACEHOLDER = "SUPPORT_EMAIL_PLACEHOLDER"
 PATHS = ("/privacy", "/terms", "/support")
 SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",

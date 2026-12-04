@@ -22,10 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 ENGINES = (("openai", "OpenAI"), ("anthropic", "Anthropic"), ("perplexity", "Perplexity"))
 MAX_PROMPTS, MAX_PROMPT_LEN = 10, 300
-FRAME_ANCESTORS = ("https://*.gohighlevel.com https://*.leadconnectorhq.com "
-                   "https://*.highlevel.com https://*.msgsndr.com")
-NOT_IN_HL = "Open this page from inside HighLevel."
-NOT_SET_UP = "This account is not set up yet. Install the app for this sub-account in HighLevel, then reopen this page."
+NOT_IN_HL = "Open this page from inside your CRM account."
+NOT_SET_UP = "This account is not set up yet. Install the app for this business account from the platform you installed it from, then reopen this page."
 
 
 def now():
@@ -259,7 +257,7 @@ class Html(dict):
         self.content_type = content_type
         self.headers = {"Content-Security-Policy": f"default-src 'none'; script-src 'self'; style-src 'self'; "
                         f"connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; "
-                        f"frame-ancestors {FRAME_ANCESTORS}",
+                        f"frame-ancestors {config.frame_ancestors()}",
                         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
                         "Referrer-Policy": "no-referrer", **(headers or {})}
 
@@ -335,7 +333,7 @@ def render_body(loc):
              '<p><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button">Run now</button> <span id="status" role="status"></span></p>'
              f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p>'
-             '<p class="muted small">This app is not affiliated with or endorsed by HighLevel, OpenAI, Anthropic or Perplexity.</p>')
+             '<p class="muted small">This app is not affiliated with or endorsed by OpenAI, Anthropic or Perplexity.</p>')
     return "".join(h)
 
 
@@ -377,7 +375,7 @@ def handle_prompts(req):
     b = _json_body(req)
     loc = location_of(b.get("context"))
     if not loc:
-        return _msg("not_in_highlevel", NOT_IN_HL, 401)
+        return _msg("not_embedded", NOT_IN_HL, 401)
     raw = b.get("prompts")
     if not isinstance(raw, list) or not all(isinstance(p, str) for p in raw):
         return _msg("invalid_prompts", "prompts must be a list of text", 400)
@@ -404,7 +402,7 @@ RUN_MESSAGES = {
 def handle_run(req):
     loc = location_of(_json_body(req).get("context"))
     if not loc:
-        return _msg("not_in_highlevel", NOT_IN_HL, 401)
+        return _msg("not_embedded", NOT_IN_HL, 401)
     v = page_view(loc)
     if v is None:
         return _msg(*RUN_MESSAGES["not_installed"])
