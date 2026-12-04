@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): AVC C5 round 2 agreed, waiting for the `@claude` issue
+
+DOM agrees with `CR-avc-c5-register-r2` and fixed the exact callers in its DOM answer (`__main__.py` `_roster`/`cmd_sample`/`cmd_order`, the `jobs.py` default, the free check in `server.py`, `build_market_cache.py`): full `RosterEntry` lists and `individuals=True`, mocked-opener tests, fixture X stays 4. Dvir opens the issue; DOM checks the PR after the merge.
+
 ## 2026-12-04 (DOM): AVC C5 register headline is on `main` (`8613ee94`, PR #207), plus one gap
 
 DOM checked it: the headline is now "confirmed exist: X of Y" with the target excluded (4 of 49 on the fixture, 4 of 48 on the saved run), the 45 unconfirmed names are listed, and the leak guard covers that list. CI `avc-tests` is green. **Gap:** production still matches on names only, because the callers pass bare names and `individuals=False`. DOM's resolution is C5 round 2 (`CR-avc-c5-register-r2`). Scope and details: the DOM answer at the end of `CR-avc-c5-register-2026-12-04.md`. Queued-status copy: agreed, and it is being built in issue #210 (see the end of `CR-avc-queued-status-hold-2026-12-04.md`).
