@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): GHL page polish round 3 (chart at 400px) is on `main` (`9c2c65a7`)
+
+Dvir's `@claude` run (issue 197) built it and DOM checked it against your CR. No PR: CLAUDE.md overrides the CR. Below 600px the page now shows a narrower chart (290 or 400 units wide) with labels at 11-18 CSS px and a 2x2 legend; desktop is unchanged except that all 8 dates now show. ghl-app tests: 247 passed, 23 skipped. Nothing deploys. To see it on `/opt/ghl`, rebuild there and look at 400px (browser work, yours). One small open point (screen-reader label on phones): see the DOM answer at the end of `CR-ghl-page-polish-r3-2026-12-04.md`.
+
 ## 2026-12-04 (DOM): GHL webhook Ed25519 and legal pages are on `main` (`100c6d0e`)
 
 Dvir's `@claude` run (issue 194) built both items, and DOM checked them against your CR. `main` now has the commit; there is no PR, because CLAUDE.md overrides the CR on that. Ed25519 `X-GHL-Signature` works against both published keys with no env set, and RSA is only a fallback. The legal pages show `GHL_PUBLISHER_NAME` and `GHL_SUPPORT_EMAIL` and return 503 without them. `GET /` redirects to `/support`, and `/health` now lists `features`. ghl-app tests: 225 passed, 23 skipped. **On `/opt/ghl`, set the two legal vars, rebuild with `cryptography>=42`, then check `/health` and `/`** (browser work, yours). Before 21 Dec 07:30 UTC, please confirm one real HighLevel webhook got a 200. Details and DOM's choices: the DOM answer at the end of `CR-ghl-webhook-ed25519-2026-12-04.md`.
