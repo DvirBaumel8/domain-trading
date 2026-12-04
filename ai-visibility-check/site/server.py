@@ -458,7 +458,8 @@ def alert(text):
 ALERT_LOCK = threading.RLock()
 ALERT_TITLES = {"free_check": "free check degraded", "free_cap": "free check monthly cap reached", "new": "new order", "failed": "failed run", "blocked": "blocked run", "stuck": "stuck order",
                 "overdue": "overdue manual order", "unmatched": "unmatched payment", "held": "held payment",
-                "unknown_product": "unknown product payment", "reservation": "new reservation", "webhook_failed": "webhook event failed"}
+                "unknown_product": "unknown product payment", "reservation": "new reservation", "webhook_failed": "webhook event failed",
+                "email_failed": "ready email not sent", "refunded": "order refunded"}
 
 
 def github_alert_token():
@@ -495,6 +496,8 @@ def alert_text(kind, oid="", status="", ptype="", ref="", detail=""):
         return title, "\n".join(([f"Status: {status}"] if status else []) + [f"Reason: {kind}"])
     lines = [f"Order: {oid}"] if oid else [f"Payment (opaque id): {ref}"]
     lines += ([f"Status: {status}"] if status else []) + [f"Product type: {ptype}", f"Reason: {kind}"]
+    if kind == "failed" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", detail or ""):
+        lines.append(f"Refund task: open, due by {detail}")
     return title, "\n".join(lines)
 
 
@@ -846,7 +849,12 @@ def run_event(store, d, eid, etype, reraise=False):
     """Order matching, status changes and delivery start for one claimed event. A failure marks the event
     `failed` (payload kept) and alerts, so a retry or a human can pick it up."""
     try:
-        res = (process_paid(store, d, eid) if etype == "order.paid" else
+        base_oid = delivery.refund_base_order(store, clean_ref(d.get("id"))) if etype == "order.refunded" and isinstance(d, dict) and clean_ref(d.get("id")) else ""
+        if base_oid:
+            alert(f"Order {base_oid}: refunded")
+            notify_event("refunded", oid=base_oid, status="refunded", ptype="base")
+        res = ({"status": "refunded", "order_id": base_oid} if base_oid else
+               process_paid(store, d, eid) if etype == "order.paid" else
                agency.handle_refund(store, polar_adapter.parse(etype, d), clean_ref(d.get("id")) or "x", alert)
                if etype == "order.refunded" and isinstance(d, dict) else {"status": "ignored"})
     except BaseException as e:
@@ -1298,8 +1306,16 @@ def health():
         autorun = delivery.autorun_state()
     except Exception:
         autorun = "blocked"
+    from aivis import config
+    try:
+        cap = float(config.order_cap_usd())
+        hold = float(config.hold_at(cap))
+    except Exception:           # an invalid env value must not break /health, and is never echoed
+        cap = float(config.DEFAULT_ORDER_CAP_USD)
+        hold = round(cap * config.DEFAULT_HOLD_RATIO, 6)
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
-            "alerts": alerts_configured(), "orders_store": "remote" if Store().remote else "local"}
+            "alerts": alerts_configured(), "orders_store": "remote" if Store().remote else "local",
+            "cap_usd": cap, "hold_at": hold}
 
 
 def agency_heal(store):

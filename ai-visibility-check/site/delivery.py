@@ -66,6 +66,9 @@ def report_html(store, token):
     """The ready report for this token, else None. A one-order report (not an agency bundle report) gets a PDF
     download button; the stored file itself is not changed."""
     oid, o = order_for_token(store, token)
+    if o and o.get("status") == "refunded":
+        return _page("<h2>This order was refunded</h2><p>The report for this order is no longer available.</p>"
+                     f'<p>Questions? Email {_mail()}.</p>')
     if not o or o.get("status") != "ready":
         return None
     page = store.get_text(f"reports/{oid}/report.html")
@@ -104,17 +107,35 @@ def buyer_email_on():
     return os.environ.get("AIVIS_BUYER_EMAIL") == "1"
 
 
-def send_buyer_email(store, oid):
+def _email_not_sent(store, oid, alert):
+    """Flag on but nothing was sent: ONE operator alert per order (fixed words, order id only), then it is recorded."""
+    fresh, _ = store.get(f"orders/{oid}.json")
+    if fresh is None or fresh.get("buyer_email_alerted"):
+        return
+    fresh["buyer_email_alerted"] = True
+    store.put(f"orders/{oid}.json", fresh, overwrite=True)
+    if alert:
+        alert(f"Order {oid}: ready email not sent; the report is on its private page")
+    EVENT(kind="email_failed", oid=oid, status="ready", ptype=fresh.get("order_type", "base"))
+
+
+def send_buyer_email(store, oid, alert=None):
     """Flag on and the order ready: exactly one email to the order's buyer address with the private report link and the
-    PDF attached. Never twice for one order. Returns True if the mailer reported a send."""
+    PDF attached. Never twice for one order. Returns True if the mailer reported a send. A send that cannot happen
+    (default mailer, False, an exception, no address) is never silent: one operator alert per order, buyer_emailed
+    stays unset, the report stays on its private page."""
     if not buyer_email_on():
         return False
     o, _ = store.get(f"orders/{oid}.json")
-    to = str((o or {}).get("email") or "").strip()
-    if not o or not to or o.get("buyer_emailed") or o.get("bundle_id"):
+    if not o or o.get("buyer_emailed") or o.get("bundle_id") or o.get("status") == "refunded":
+        return False
+    to = str(o.get("email") or "").strip()
+    if not to:
+        _email_not_sent(store, oid, alert)
         return False
     base = (os.environ.get("AIVIS_PUBLIC_BASE_URL") or "").strip().rstrip("/")
     link = f"{base}/r/{o.get('token', '')}"
+    ok = False
     try:
         pdf = _pdf_of(store, oid, o)
         ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
@@ -122,28 +143,108 @@ def send_buyer_email(store, oid):
                          attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
     except Exception as e:
         log(f"buyer email for {oid} failed: {type(e).__name__}")
-        return False
     if ok:
         fresh, _ = store.get(f"orders/{oid}.json")
         fresh["buyer_emailed"] = True
         store.put(f"orders/{oid}.json", fresh, overwrite=True)
+    else:
+        _email_not_sent(store, oid, alert)
     return ok
+
+
+# ---- the refund task: an operator task, never a refund. No payment call is made anywhere in this file.
+def _paid_moment(o):
+    try:
+        return datetime.datetime.fromisoformat(o.get("paid_at") or "")
+    except (TypeError, ValueError):
+        return datetime.datetime.now()
+
+
+def _refund_clock_start(o):
+    """The later of payment and intake (the base order's `created_at`). A missing or unparseable `created_at`
+    falls back to payment alone; an unusable `paid_at` keeps `_paid_moment`'s fallback."""
+    paid = _paid_moment(o)
+    try:
+        intake = datetime.datetime.fromisoformat(o.get("created_at") or "")
+    except (TypeError, ValueError):
+        return paid
+    try:
+        return max(paid, intake)
+    except TypeError:                       # naive vs aware
+        return paid
+
+
+def open_refund_task(store, oid, reason):
+    """Open the one refund task of an order that failed for good or is held for review. Idempotent: a second call
+    changes nothing. Returns the due date (ISO), or "" when the order is unknown. Sends nothing itself."""
+    o, _ = store.get(f"orders/{oid}.json")
+    if o is None:
+        return ""
+    cur, _ = store.get(f"refund_tasks/{oid}.json")
+    if cur:
+        return cur.get("due_by", "")
+    due = products.add_business_days(_refund_clock_start(o), 5).isoformat()
+    rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed") else "failed",
+           "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
+    if not store.put(f"refund_tasks/{oid}.json", rec):
+        return (store.get(f"refund_tasks/{oid}.json")[0] or {}).get("due_by", due)
+    o["refund_task_open"], o["refund_due_by"] = True, due
+    store.put(f"orders/{oid}.json", o, overwrite=True)
+    return due
+
+
+def set_refund_task_state(store, oid, state):
+    """closed (the order became ready) or refunded. Only an open task changes."""
+    cur, _ = store.get(f"refund_tasks/{oid}.json")
+    if not cur or cur.get("state") != "open":
+        return
+    cur["state"] = state
+    store.put(f"refund_tasks/{oid}.json", cur, overwrite=True)
+    o, _ = store.get(f"orders/{oid}.json")
+    if o is not None:
+        o["refund_task_open"] = False
+        store.put(f"orders/{oid}.json", o, overwrite=True)
 
 
 def set_status(store, oid, status, alert, note="", **extra):
     o, _ = store.get(f"orders/{oid}.json")
     if o is None:
         return None
+    if o.get("status") == "refunded":        # a refunded order is never moved, re-run or published
+        return o
+    final_fail = status == "failed" and not note.endswith("retrying")
     o.update({"status": status, "status_at": datetime.datetime.now().isoformat(timespec="seconds"), **extra})
+    if status == "failed":
+        o["retrying"] = not final_fail
     store.put(f"orders/{oid}.json", o, overwrite=True)
     msg = f"Order {oid}: {status}" + (f" ({note})" if note else "") + f", spent ${float(o.get('spent_usd', 0)):.2f}"
     log("order status: " + msg)
     alert(msg)
+    if status == "ready":
+        set_refund_task_state(store, oid, "closed")
     if status == "failed":
-        EVENT(kind="failed", oid=oid, status=status, ptype=o.get("order_type", "base"))
-    if status == "ready" or (status == "failed" and not note.endswith("retrying")):
+        due = open_refund_task(store, oid, "held_for_review" if o.get("held_for_review") else "failed") if final_fail else ""
+        EVENT(kind="failed", oid=oid, status=status, ptype=o.get("order_type", "base"), detail=due)
+    if status == "ready" or final_fail:
         SETTLE(store, o)
     return o
+
+
+def refund_base_order(store, ref):
+    """order.refunded for a stored paid BASE order matched by its payment ref. Returns the order id when this call
+    marked it refunded, "" when it is unknown, not a base order, or already refunded (a replay changes nothing)."""
+    for o in list_orders(store):
+        if (o.get("paid") is True and o.get("paid_ref") == ref and o.get("order_type", "base") == "base"
+                and not o.get("bundle_id")):
+            if o.get("status") == "refunded":
+                return ""
+            oid = o["order_id"]
+            o.update({"status": "refunded", "refunded_at": datetime.datetime.now().isoformat(timespec="seconds"),
+                      "status_at": datetime.datetime.now().isoformat(timespec="seconds")})
+            store.put(f"orders/{oid}.json", o, overwrite=True)
+            set_refund_task_state(store, oid, "refunded")
+            return oid
+    return ""
 
 
 def autorun_missing():
@@ -331,11 +432,11 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             why = partial.get("reason", "spend_cap")
             set_status(store, oid, "ready", alert, f"PARTIAL, {why}", spent_usd=round(spent, 4), partial=True,
                        partial_reason=why, partial_note=_partial_note(partial))
-            send_buyer_email(store, oid)
+            send_buyer_email(store, oid, alert)
             return
         _drop_answers(store, oid)
         set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
-        send_buyer_email(store, oid)
+        send_buyer_email(store, oid, alert)
         return
 
 
@@ -365,8 +466,8 @@ def hold_order(store, oid, alert, note):
 
 
 def may_run(o):
-    """No second run: never for a ready order, nor for one still running with a fresh status time."""
-    if o.get("status") == "ready":
+    """No second run: never for a ready or refunded order, nor for one still running with a fresh status time."""
+    if o.get("status") in ("ready", "refunded"):
         return False
     if o.get("status") == "running":
         try:
@@ -448,7 +549,7 @@ def sweep_orders(store, notify):
     sent = []
     for o in list_orders(store):
         oid, st = o["order_id"], o.get("status") or ("queued" if o.get("paid") else "")
-        if o.get("paid") is not True or st in ("ready", "held", "done", "delivered", "completed"):
+        if o.get("paid") is not True or st in ("ready", "held", "done", "delivered", "completed", "refunded"):
             continue
         manual = o.get("order_type", "base") not in products.AUTORUN_TYPES
         if manual:
@@ -492,16 +593,28 @@ def status_page(store, token):
         if o.get("partial"):
             body += ("<p><b>This is a partial report.</b> " + _html.escape(o.get("partial_note") or "") +
                      " Questions? Email " + f'<a href="mailto:{_html.escape(SUPPORT_EMAIL)}">{_html.escape(SUPPORT_EMAIL)}</a>.</p>')
+    elif st == "refunded":
+        body = f"<h2>This order was refunded</h2><p>The report for this order is no longer available. Questions? Email {_mail()}.</p>"
     elif st == "failed":
-        # Refund sentence: wording to be confirmed by the owner (keep it consistent with refunds.html).
-        mail = _html.escape(SUPPORT_EMAIL)
-        body = ("<h2>Your report is taking longer than expected</h2><p>We are on it. This page updates when it is ready.</p>"
-                f'<p>Questions? Email <a href="mailto:{mail}">{mail}</a>.</p>'
-                '<p>If we cannot make your report within the time stated in our <a href="/refunds.html">refund policy</a>, '
-                "you get a full refund.</p>")
+        refund = ('<p>If we cannot deliver it within 5 business days of your payment and completed details, you get a full refund '
+                  '(see our <a href="/refunds.html">refund policy</a>).</p>' if o.get("refund_task_open") else
+                  '<p>See our <a href="/refunds.html">refund policy</a>.</p>')
+        support = f"<p>Questions? Email {_mail()}.</p>"
+        if o.get("held_for_review"):
+            body = ("<h2>Your report is being checked by a person</h2><p>Some of the answers we collected came back empty, "
+                    "so we are checking your report before sending it. It will appear on this page, normally within "
+                    "2 business days of your payment and details.</p>" + refund + support)
+        elif o.get("retrying"):
+            body = ("<h2>Your report is taking longer than expected</h2><p>We are trying again. This page updates when "
+                    "it is ready.</p>" + support)
+        else:
+            body = ("<h2>We could not build your report automatically</h2><p>A person will look at your order. It will "
+                    "appear on this page, normally within 2 business days of your payment and details.</p>" + refund + support)
     elif st == "awaiting payment":
         if not manual:
-            body = "<h2>Waiting for your payment</h2><p>This page updates once the payment is received.</p>"
+            body = ("<h2>Waiting for your payment</h2><p>This page updates once the payment is received.</p>"
+                    "<p>If you already paid, check that the email on your payment receipt matches the one you gave in "
+                    f"your details. If it does not, email {_mail()} with your order number and we will match them by hand.</p>")
     elif os.environ.get("AIVIS_AUTORUN") == "1":
         body = "<h2>Your report is being prepared</h2><p>Refresh this page in a few minutes.</p>"
     else:       # order-hold: a person builds the report, so promise the stated 2 business days, not minutes
@@ -515,6 +628,15 @@ def status_page(store, token):
         body += ("<h2>Your add-on items</h2><p>These items are delivered as ready-to-paste packs and reports "
                  f"within the number of business days shown ({products.MANUAL_DELIVERY_BUSINESS_DAYS}), counted from "
                  f"your payment and your details.</p><ul>{items}</ul>")
+    return _page(body)
+
+
+def _mail():
+    m = _html.escape(SUPPORT_EMAIL)
+    return f'<a href="mailto:{m}">{m}</a>'
+
+
+def _page(body):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
             '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Your report</title>'
             '<link rel="stylesheet" href="/assets/style.css"></head><body><section><div class="wrap" style="max-width:720px">'
