@@ -71,3 +71,7 @@ Per-call prices (`GHL_PRICE_OPENAI_USD`, `_GEMINI_`, `_ANTHROPIC_`, `_PERPLEXITY
 `GEMINI_API_KEY` must be a **paid-tier** key: free-tier Gemini keys let Google train on prompts and are not allowed for EEA/UK users.
 The app calls plain `generateContent` with no tools: never Google Search or Maps grounding (grounded results may not be stored or tracked).
 Answers reflect the model's own knowledge (no live web search). Model: `GHL_GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
+
+## Sample page preview
+
+`python3 tools/render_sample.py [out_dir]` seeds a temp sqlite store with a fictional business (dummy keys, no network) and writes `page-pro.html` / `page-free.html` plus the CSS and logos to open locally.

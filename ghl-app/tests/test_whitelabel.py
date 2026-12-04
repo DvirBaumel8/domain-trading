@@ -121,9 +121,14 @@ class TestFiles(unittest.TestCase):
     def test_static_and_listing_files(self):
         files = (glob.glob(os.path.join(ROOT, "static", "*")) + glob.glob(os.path.join(ROOT, "listing", "assets", "*.svg"))
                  + [os.path.join(ROOT, "listing", "LISTING.md"), os.path.join(ROOT, "SCOPES.md")])
-        self.assertGreaterEqual(len(files), 8)
+        self.assertGreaterEqual(len(files), 10)
         bad = []
         for f in files:
+            if f.endswith(".png"):
+                with open(f, "rb") as fh:
+                    bad += [f"{os.path.relpath(f, ROOT)}: {w}" for w in banned_in(fh.read().decode("latin-1"))]
+                    bad += [f"{os.path.relpath(f, ROOT)}: file name"] if banned_in(os.path.basename(f)) else []
+                continue
             with open(f, encoding="utf-8") as fh:
                 for n, line in enumerate(fh, 1):
                     for w in banned_in(line):

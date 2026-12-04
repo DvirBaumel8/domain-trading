@@ -89,7 +89,7 @@ def _candidates(text):
 
 
 def parse_answer(text, business_name, sources=()):
-    """-> {mentioned, position, competitors, sources, excerpt}. Only a 300-char excerpt is kept."""
+    """-> {mentioned, position, list_size, competitors, sources, excerpt}. Only a 300-char excerpt is kept."""
     text = text or ""
     me = _norm(business_name or "")
     cands = _candidates(text)
@@ -100,12 +100,15 @@ def parse_answer(text, business_name, sources=()):
             position = position or i
         else:
             comps.append(c)
+    list_size = None
+    if cands:
+        list_size = max(len(comps) + (1 if position else 0), position or 0) or None
     mentioned = position is not None or bool(me and len(me) >= 3 and f" {me} " in f" {_norm(text)} ")
     urls = list(dict.fromkeys(list(sources or []) + _URL.findall(text)))[:10]
     low = text.lower()
     idx = low.find((business_name or "").lower()) if mentioned and business_name else -1
     start = max(0, idx - 100) if idx >= 0 else 0
-    return {"mentioned": mentioned, "position": position, "competitors": comps[:10], "sources": urls,
+    return {"mentioned": mentioned, "position": position, "list_size": list_size, "competitors": comps[:10], "sources": urls,
             "excerpt": text[start:start + EXCERPT_CHARS]}
 
 

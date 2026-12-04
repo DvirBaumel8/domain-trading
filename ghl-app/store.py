@@ -125,6 +125,9 @@ MIGRATIONS = [
         "ALTER TABLE spend ADD COLUMN location_id TEXT",
         "CREATE INDEX spend_date ON spend(date)",
     ]),
+    (3, [
+        "ALTER TABLE answers ADD COLUMN list_size INTEGER",
+    ]),
 ]
 
 INSTALL_FIELDS = ("company_id", "business_name", "business_website", "business_category", "business_city",
@@ -363,7 +366,7 @@ class Store:
             raise StoreError("engine_blocked", f"{engine} output is never stored")
 
     def add_run(self, location_id, engine, status="done", cost_usd=0.0, started_at=None, answers=()):
-        """Insert a run with its answers (dicts: prompt_id, mentioned, position, competitors, excerpt, sources), then prune."""
+        """Insert a run with its answers (dicts: prompt_id, mentioned, position, list_size, competitors, excerpt, sources), then prune."""
         self._check_engine(engine)
         for a in answers:
             self._check_engine(a.get("engine", engine))
@@ -373,9 +376,9 @@ class Store:
                                 "VALUES (?, ?, ?, ?, ?) RETURNING id",
                                 (location_id, started_at or _now(), engine, status, float(cost_usd))).fetchone()[0]
             for a in answers:
-                self._exec("INSERT INTO answers (run_id, prompt_id, engine, mentioned, position, competitors, excerpt, sources) "
-                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                           (run_id, a["prompt_id"], engine, bool(a["mentioned"]), a.get("position"),
+                self._exec("INSERT INTO answers (run_id, prompt_id, engine, mentioned, position, list_size, competitors, excerpt, sources) "
+                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                           (run_id, a["prompt_id"], engine, bool(a["mentioned"]), a.get("position"), a.get("list_size"),
                             json.dumps(list(a.get("competitors") or [])), (a.get("excerpt") or "")[:MAX_EXCERPT],
                             json.dumps(list(a.get("sources") or []))))
             self._prune(location_id, engine)
@@ -390,10 +393,10 @@ class Store:
             self._exec("DELETE FROM runs WHERE id=?", (rid,))
 
     def _answers(self, run_id):
-        rows = self._exec("SELECT prompt_id, mentioned, position, competitors, excerpt, sources FROM answers "
+        rows = self._exec("SELECT prompt_id, mentioned, position, list_size, competitors, excerpt, sources FROM answers "
                           "WHERE run_id=? ORDER BY prompt_id", (run_id,)).fetchall()
-        return [{"prompt_id": p, "mentioned": bool(m), "position": pos, "competitors": json.loads(c),
-                 "excerpt": e, "sources": json.loads(s)} for p, m, pos, c, e, s in rows]
+        return [{"prompt_id": p, "mentioned": bool(m), "position": pos, "list_size": ls, "competitors": json.loads(c),
+                 "excerpt": e, "sources": json.loads(s)} for p, m, pos, ls, c, e, s in rows]
 
     def history(self, location_id, n):
         """{engine: [run, ...]} with the last n runs per engine, newest first, each with its answers."""

@@ -188,14 +188,13 @@ class TestHeadersAndCopy(PageBase):
         st, r = page.handle_page(Req({"context": self.tok()}))
         body = r.body.decode()
         self.assertEqual(body.count("not enabled"), 3)    # gemini + anthropic + perplexity
-        self.assertIn("OpenAI", body)
+        self.assertIn("ChatGPT", body)
 
     def test_neutral_copy_and_no_external_scripts(self):
         st, r = page.handle_page(Req({"context": self.tok()}))
         body = r.body.decode()
-        self.assertNotIn("ChatGPT", body)
         self.assertIn("AI assistants", body)
-        self.assertNotIn("http://", body); self.assertNotIn("https://", body)
+        self.assertNotIn("http://", body); self.assertNotIn("https://", body)   # no links at all without sources
         self.assertIn("viewport", body)
 
     def test_html_escaped(self):
