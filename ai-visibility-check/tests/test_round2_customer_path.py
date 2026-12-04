@@ -129,7 +129,7 @@ class StatusPages(Base):
         self.assertIn("Your report is being checked by a person", page)
         self.assertIn("came back empty", page)
         self.assertIn("2 business days of your payment and details", page)
-        self.assertIn("5 business days of your payment", page)
+        self.assertIn("5 business days of your payment and completed details", page)
         self.assertIn('href="/refunds.html"', page)
         self.assertIn(delivery.SUPPORT_EMAIL, page)
 
@@ -163,7 +163,8 @@ class RefundTask(Base):
             oid, _ = self.held_order()
         o = self.order(oid)
         t = self.task(oid)
-        due = products.add_business_days(delivery._paid_moment(o), 5).isoformat()
+        start = max(delivery._paid_moment(o), delivery.datetime.datetime.fromisoformat(o["created_at"]))
+        due = products.add_business_days(start, 5).isoformat()
         self.assertEqual((t["order_id"], t["state"], t["reason"], t["due_by"]), (oid, "open", "held_for_review", due))
         self.assertTrue(t["opened_at"])
         self.assertTrue(o["refund_task_open"]); self.assertEqual(o["refund_due_by"], due)
@@ -173,6 +174,34 @@ class RefundTask(Base):
         title, body = server.alert_text("failed", oid, "failed", "base", detail=due)
         self.assertIn(f"Refund task: open, due by {due}", body)
         self.assertNotIn("Refund task", server.alert_text("failed", oid, "failed", "base")[1])
+
+    def test_due_date_counts_from_the_later_of_payment_and_intake(self):
+        cases = (("2026-12-07T10:00:00", "2026-12-10T10:00:00", "2026-12-17"),     # intake after payment
+                 ("2026-12-10T10:00:00", "2026-12-07T10:00:00", "2026-12-17"),     # payment after intake
+                 ("2026-12-07T10:00:00", None, "2026-12-14"),                      # created_at missing
+                 ("2026-12-07T10:00:00", "not a time", "2026-12-14"))              # created_at unparseable
+        for paid, created, want in cases:
+            oid, _ = self.queued_order()
+            o = self.order(oid)
+            o["paid_at"] = paid
+            if created is None:
+                o.pop("created_at", None)
+            else:
+                o["created_at"] = created
+            self.store().put(f"orders/{oid}.json", o, overwrite=True)
+            self.assertEqual(delivery.open_refund_task(self.store(), oid, "failed"), want, (paid, created))
+            self.assertEqual(self.task(oid)["due_by"], want)
+            self.assertEqual(self.order(oid)["refund_due_by"], want)
+
+    def test_refund_copy_says_payment_and_completed_details(self):
+        phrase = "within 5 business days of your payment and completed details"
+        for make in (self.held_order, self.final_failed_order):
+            _, token = make()
+            self.assertIn(phrase, self.page(token))
+        oid, token = self.held_order()
+        o = self.order(oid); o["refund_task_open"] = False
+        self.store().put(f"orders/{oid}.json", o, overwrite=True)
+        self.assertNotIn("completed details", self.page(token).split("2 business days")[1])
 
     def test_second_call_is_a_no_op(self):
         oid, _ = self.held_order()

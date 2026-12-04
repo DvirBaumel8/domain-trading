@@ -160,6 +160,20 @@ def _paid_moment(o):
         return datetime.datetime.now()
 
 
+def _refund_clock_start(o):
+    """The later of payment and intake (the base order's `created_at`). A missing or unparseable `created_at`
+    falls back to payment alone; an unusable `paid_at` keeps `_paid_moment`'s fallback."""
+    paid = _paid_moment(o)
+    try:
+        intake = datetime.datetime.fromisoformat(o.get("created_at") or "")
+    except (TypeError, ValueError):
+        return paid
+    try:
+        return max(paid, intake)
+    except TypeError:                       # naive vs aware
+        return paid
+
+
 def open_refund_task(store, oid, reason):
     """Open the one refund task of an order that failed for good or is held for review. Idempotent: a second call
     changes nothing. Returns the due date (ISO), or "" when the order is unknown. Sends nothing itself."""
@@ -169,7 +183,7 @@ def open_refund_task(store, oid, reason):
     cur, _ = store.get(f"refund_tasks/{oid}.json")
     if cur:
         return cur.get("due_by", "")
-    due = products.add_business_days(_paid_moment(o), 5).isoformat()
+    due = products.add_business_days(_refund_clock_start(o), 5).isoformat()
     rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed") else "failed",
            "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
     if not store.put(f"refund_tasks/{oid}.json", rec):
@@ -582,7 +596,7 @@ def status_page(store, token):
     elif st == "refunded":
         body = f"<h2>This order was refunded</h2><p>The report for this order is no longer available. Questions? Email {_mail()}.</p>"
     elif st == "failed":
-        refund = ('<p>If we cannot deliver it within 5 business days of your payment, you get a full refund '
+        refund = ('<p>If we cannot deliver it within 5 business days of your payment and completed details, you get a full refund '
                   '(see our <a href="/refunds.html">refund policy</a>).</p>' if o.get("refund_task_open") else
                   '<p>See our <a href="/refunds.html">refund policy</a>.</p>')
         support = f"<p>Questions? Email {_mail()}.</p>"
