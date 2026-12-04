@@ -62,3 +62,6 @@ td.pos{white-space:normal}
 .vals{flex:1;min-width:0}
 }
 @media(max-width:480px){main{padding:12px}h1{font-size:18px}.big{font-size:28px}.panel{padding:12px}}
+.chart-m,.chart-t{display:none}
+@media(max-width:480px){.chart-d{display:none}.chart-m{display:block}}
+@media(min-width:481px) and (max-width:600px){.chart-d{display:none}.chart-t{display:block}}

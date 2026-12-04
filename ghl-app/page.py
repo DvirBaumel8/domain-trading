@@ -308,13 +308,35 @@ def _marker(shape, cx, cy, c, cls, title=""):
     return f'<circle {a} cx="{cx:.1f}" cy="{cy:.1f}" r="4">{t}</circle>'
 
 
-def _chart(trend, enabled):
-    """Mention rate per engine over runs: % y-axis with grid, date x-axis, a marker per point, a legend.
-    Each engine has its own marker shape and dash, and a small vertical offset, so equal series stay visible."""
-    pts = [t for t in trend if isinstance(t, dict)]
-    if len(pts) < 2:
-        return '<p class="muted">Not enough runs yet for a trend.</p>'
-    w, h, left, right, top, bottom = 720, 260, 48, 704, 44, 220
+# One spec per chart variant; all three come from _svg(), so they cannot drift. Desktop is the original 720x260.
+# The card inner width is 270-430px up to 480px screens and 411-530px for 481-600px, so the narrow viewBoxes
+# (290 and 400 wide) keep the effective glyph size inside 11-18 CSS px (see tests/test_page_polish_r3.py).
+CHART_VARIANTS = (
+    dict(cls="chart-d", w=720, h=260, left=48, right=704, top=44, bottom=220, fs=12, lfs=13, legend=None),
+    dict(cls="chart-m", w=290, h=236, left=40, right=266, top=62, bottom=198, fs=12, lfs=12, legend=(8, 148, 20)),
+    dict(cls="chart-t", w=400, h=240, left=44, right=372, top=62, bottom=200, fs=11, lfs=11, legend=(8, 208, 20)),
+)
+LABEL_GAP = 12      # viewBox units between two x labels, on top of the estimated label width
+
+
+def _label_w(text, fs):
+    return len(text) * 0.6 * fs
+
+
+def _label_idx(labels, step, fs):
+    """Indices of the x labels to print: all when they fit, else an even subset with first and last kept and
+    every neighbouring pair at least (widest label + LABEL_GAP) apart."""
+    n = len(labels)
+    need = max(_label_w(t, fs) for t in labels) + LABEL_GAP
+    for m in range(n, 1, -1):
+        idx = sorted({round(j * (n - 1) / (m - 1)) for j in range(m)})
+        if all((b - a) * step >= need for a, b in zip(idx, idx[1:])):
+            return idx
+    return [0, n - 1]
+
+
+def _svg(pts, shown, v, visible):
+    w, h, left, right, top, bottom, fs = v["w"], v["h"], v["left"], v["right"], v["top"], v["bottom"], v["fs"]
     n = len(pts)
     x = lambda i: left + i * (right - left) / (n - 1)
     y = lambda r: bottom - r * (bottom - top)
@@ -322,12 +344,11 @@ def _chart(trend, enabled):
     for q in (0, 25, 50, 75, 100):
         yy = y(q / 100)
         out.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{right}" y2="{yy:.1f}" stroke="#e5e7eb" stroke-width="1"/>'
-                   f'<text x="{left - 8}" y="{yy + 4:.1f}" font-size="12" fill="#6b7280" text-anchor="end">{q}%</text>')
-    m = min(n, 6)
-    for i in sorted({round(j * (n - 1) / (m - 1)) for j in range(m)}):
-        out.append(f'<text x="{x(i):.1f}" y="{bottom + 22}" font-size="12" fill="#6b7280" text-anchor="middle">'
-                   f'{_e(_date_label(pts[i].get("started_at")))}</text>')
-    shown = [(k, l) for k, l in ENGINES if k in enabled]
+                   f'<text x="{left - 8}" y="{yy + fs / 3:.1f}" font-size="{fs}" fill="#6b7280" text-anchor="end">{q}%</text>')
+    labels = [_date_label(p.get("started_at")) for p in pts]
+    for i in _label_idx(labels, (right - left) / (n - 1), fs):
+        out.append(f'<text x="{x(i):.1f}" y="{bottom + fs + 10}" font-size="{fs}" fill="#6b7280" text-anchor="middle">'
+                   f'{_e(labels[i])}</text>')
     for n_eng, (key, label) in enumerate(shown):
         c, (shape, dash) = COLORS[key], STYLES[key]
         off = (n_eng - (len(shown) - 1) / 2) * OFFSET_PX
@@ -336,13 +357,29 @@ def _chart(trend, enabled):
                    f'points="{" ".join(f"{x(i):.1f},{y(r) + off:.1f}" for i, r in enumerate(rates))}"/>')
         for i, r in enumerate(rates):
             out.append(_marker(shape, x(i), y(r) + off, c, "mk",
-                               f'{_e(label)}, {_e(_date_label(pts[i].get("started_at")))}: {r * 100:.0f}%'))
-        lx = left + n_eng * 150
-        out.append(f'<line class="lg-line" x1="{lx}" y1="16" x2="{lx + 28}" y2="16" stroke="{c}" stroke-width="2.5" '
-                   f'stroke-dasharray="{dash}"/>' + _marker(shape, lx + 14, 16, c, "lg")
-                   + f'<text x="{lx + 36}" y="20" font-size="13" fill="#374151">{_e(label)}</text>')
-    return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Mention rate over time for '
-            f'{_e(", ".join(l for _, l in shown))}" class="chart">{"".join(out)}</svg>')
+                               f'{_e(label)}, {_e(labels[i])}: {r * 100:.0f}%'))
+        if v["legend"] is None:
+            lx, ly = left + n_eng * 150, 16
+        else:                                    # 2 x 2, wraps instead of overflowing
+            c0, c1, dy = v["legend"]
+            lx, ly = (c0, c1)[n_eng % 2], 16 + (n_eng // 2) * (dy + 4)
+        out.append(f'<line class="lg-line" x1="{lx}" y1="{ly}" x2="{lx + 28}" y2="{ly}" stroke="{c}" stroke-width="2.5" '
+                   f'stroke-dasharray="{dash}"/>' + _marker(shape, lx + 14, ly, c, "lg")
+                   + f'<text x="{lx + 36}" y="{ly + 4}" font-size="{v["lfs"]}" fill="#374151">{_e(label)}</text>')
+    acc = (f'role="img" aria-label="Mention rate over time for {_e(", ".join(l for _, l in shown))}"'
+           if visible else 'aria-hidden="true"')
+    return f'<svg viewBox="0 0 {w} {h}" {acc} class="chart {v["cls"]}">{"".join(out)}</svg>'
+
+
+def _chart(trend, enabled):
+    """Mention rate per engine over runs: % y-axis with grid, date x-axis, a marker per point, a legend.
+    Each engine has its own marker shape and dash, and a small vertical offset, so equal series stay visible.
+    Three SVG variants (desktop, <=480px, 481-600px) are printed; the stylesheet shows exactly one."""
+    pts = [t for t in trend if isinstance(t, dict)]
+    if len(pts) < 2:
+        return '<p class="muted">Not enough runs yet for a trend.</p>'
+    shown = [(k, l) for k, l in ENGINES if k in enabled]
+    return "".join(_svg(pts, shown, v, i == 0) for i, v in enumerate(CHART_VARIANTS))
 
 
 def _upgrade_copy(ent):

@@ -86,7 +86,7 @@ class TestEqualSeries(unittest.TestCase):
         return re.findall(r'<polyline [^>]*stroke="(#[0-9a-f]{6})"[^>]*stroke-dasharray="([^"]+)"[^>]*points="([^"]+)"', s)
 
     def test_identical_rates_both_visible(self):
-        s = page._chart(self.TREND, {"openai", "gemini"})
+        s = re.search(r"<svg .*?</svg>", page._chart(self.TREND, {"openai", "gemini"}), re.S).group(0)   # desktop variant
         lines = self.series(s)
         self.assertEqual(len(lines), 2)
         (c1, d1, p1), (c2, d2, p2) = lines

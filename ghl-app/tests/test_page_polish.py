@@ -76,7 +76,7 @@ class TestTrendChart(Sample):
     def test_date_labels_thinned(self):
         s = self.svg(self.page_html())
         dates = re.findall(r'text-anchor="middle">([^<]+)</text>', s)
-        self.assertLessEqual(len(dates), 6)
+        self.assertLessEqual(len(dates), 8)                          # r3: one thinning rule, all 8 fit on desktop
         self.assertGreaterEqual(len(dates), 2)
 
     def test_free_twin_chart_and_few_runs(self):
