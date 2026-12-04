@@ -137,6 +137,74 @@ class TestFiles(unittest.TestCase):
         self.assertEqual(legal.DISCLAIMER, "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity.")
 
 
+AGENCY_RE = re.compile(r"\bagenc(y|ies)\b", re.I)
+
+
+def agency_in(text):
+    return [m.group(0) for m in AGENCY_RE.finditer(text)]
+
+
+class TestNoAgencyWording(LiveCase):
+    def test_matcher(self):
+        for s in ("agency", "Agency", "AGENCY", "agencies", "per agency."):
+            self.assertTrue(agency_in(s), s)
+        for s in ("agent", "agenda", "emergency"):
+            self.assertEqual(agency_in(s), [], s)
+
+    def check(self, label, resp):
+        status, body, headers = resp
+        self.assertEqual(agency_in(body), [], f"{label} body")
+        self.assertEqual(banned_in(body), [], f"{label} banned body")
+        for k, v in headers:
+            self.assertEqual(agency_in(k + ": " + v), [], f"{label} header {k}")
+        return status, body
+
+    def test_public_routes(self):
+        for path in ("/", "/page", "/page?context=garbage", "/privacy", "/terms", "/support", "/oauth/success", "/health",
+                     "/page/static/page.js", "/page/static/page.css", "/nope"):
+            self.check("GET " + path, self.call("GET", path))
+        self.check("405", self.call("GET", "/page/run"))
+        self.check("405 post", self.call("POST", "/health"))
+
+    def test_limit_fragments_and_errors(self):
+        seen = set()
+        for i in range(5):                                  # same agency: the oldest fit, the rest are over the limit
+            self.install(f"free{i}", plan="free")
+            self.install(f"trial{i}", plan="trial")
+        for loc in [f"free{i}" for i in range(5)] + [f"trial{i}" for i in range(5)]:
+            body = {"context": self.tok(loc)}
+            _, html_ = self.check("view " + loc, self.call("POST", "/page/view", body))
+            for marker in ("free-trial limit", "Free plan covers"):
+                if marker in html_:
+                    seen.add(marker)
+            st, raw = self.check("run " + loc, self.call("POST", "/page/run", body))
+            if st == 403:
+                seen.add(json.loads(raw)["error"]["code"])
+        self.assertEqual(seen, {"free-trial limit", "Free plan covers", "free_limit", "trial_limit"})
+        for key in ("trial_limit", "free_limit"):
+            self.assertEqual(agency_in(page.RUN_MESSAGES[key][1]), [], key)
+
+    def test_trial_and_pro_fragments(self):
+        self.install("trialLoc", plan="trial")
+        body = {"context": self.tok("trialLoc")}
+        self.check("trial, no results", self.call("POST", "/page/view", body))
+        self.call("POST", "/page/prompts", {"context": self.tok("trialLoc"), "prompts": ["best plumber"]})
+        self.call("POST", "/page/run", body)
+        self.check("trial, results", self.call("POST", "/page/view", body))
+        self.install("proLoc", plan="paid")
+        pro = {"context": self.tok("proLoc")}
+        self.call("POST", "/page/prompts", {**pro, "prompts": ["best plumber"]})
+        self.call("POST", "/page/run", pro)
+        self.check("pro, results", self.call("POST", "/page/view", pro))
+
+    def test_listing_files(self):
+        files = glob.glob(os.path.join(ROOT, "listing", "assets", "*")) + [os.path.join(ROOT, "listing", "LISTING.md")]
+        self.assertGreaterEqual(len(files), 5)
+        for f in files:
+            with open(f, "rb") as fh:
+                self.assertEqual(agency_in(fh.read().decode("latin-1")), [], os.path.relpath(f, ROOT))
+
+
 class TestFrameAncestors(LiveCase):
     def csp(self, path="/page"):
         _, _, headers = self.call("GET", path)

@@ -11,7 +11,7 @@ PATHS = ("/privacy", "/terms", "/support")
 SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",
            "ANTHROPIC_API_KEY": "sk-ant-sek-4", "PERPLEXITY_API_KEY": "pplx-sek-5", "GHL_TOKEN_KEY": "sek-tokkey-6",
            "GHL_CRON_SECRET": "sek-cron-7", "DATABASE_URL": "postgres://u:sek-db-8@h/d"}
-# "agency" and "chatgpt" are allowed since issue B: the plans are per agency and the listing names ChatGPT.
+# "chatgpt" is allowed since issue B: the listing names ChatGPT. "agency" is not (plans are per company).
 BANNED = ("sub-account", "subaccount", "location", "partner", "official", "endorsed")
 BRAND_FILES = re.compile(r"(highlevel|gohighlevel|ghl|leadconnector)[-_ ]?(logo|icon|brand)", re.I)
 
@@ -79,9 +79,15 @@ class TestPages(Configured):
         for p in PATHS:
             self.assertIn(DISCLAIMER, get(p)[1].body.decode())
 
+    def test_terms_billing_unit_is_company(self):
+        body = get("/terms")[1].body.decode()
+        self.assertIn("per company", body)
+        self.assertNotIn("per agency", body)
+        self.assertIn("Plans are billed per company, through the platform you installed the app from.", body)
+
     def test_pricing_line_and_no_founding(self):
         t = read("LISTING.md")
-        for w in ("Free:** 1 business account per agency", "**Pro:** all four engines", "14-day trial of Pro features",
+        for w in ("Free:** 1 business account per company", "**Pro:** all four engines", "14-day trial of Pro features",
                   "INTERNAL, delete before pasting: Pro price: set in the Marketplace pricing form (planned $29 per business account per month)"):
             self.assertIn(w, t)
         self.assertNotIn("$49", t)

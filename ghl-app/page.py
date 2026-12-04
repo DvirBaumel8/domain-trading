@@ -442,7 +442,7 @@ def render_body(loc):
     if left is not None:
         h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left, then the Free plan.</div>')
     if v.get("trial_limited"):
-        h.append('<div class="banner">The free-trial limit for your agency is reached, so runs are paused for this account.</div>')
+        h.append('<div class="banner">The free-trial limit for your company is reached, so runs are paused for this account.</div>')
     if v.get("free_limited"):
         h.append(f'<div class="banner">{_e(RUN_MESSAGES["free_limit"][1])}</div>')
     h.append(f'<p class="runs">Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
@@ -544,9 +544,9 @@ def handle_prompts(req):
 
 RUN_MESSAGES = {
     "not_installed": ("not_set_up", NOT_SET_UP, 404),
-    "trial_limit": ("trial_limit", "The free-trial limit for your agency is reached, so runs are paused.", 403),
+    "trial_limit": ("trial_limit", "The free-trial limit for your company is reached, so runs are paused.", 403),
     "no_prompts": ("no_prompts", "Save at least one prompt first.", 409),
-    "free_limit": ("free_limit", "The Free plan covers one business account per agency, so runs are paused for this account.", 403),
+    "free_limit": ("free_limit", "The Free plan covers one business account per company, so runs are paused for this account.", 403),
     "already_ran_today": ("run_limit", "Already ran today. Run now is available once per day (UTC).", 429),
 }
 
