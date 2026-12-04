@@ -60,3 +60,27 @@ The home page sells one product, the $149 AI Visibility Check, and offers the fr
 `AIVIS_PREVIEW=1` (exact value; off by default, never set on the live site) puts a "PREVIEW" strip on every public HTML page, adds `noindex, nofollow` and makes `robots.txt` disallow everything. It is for reviewing a branch on a phone.
 
 Cost control (paid engines). **Two cap modes.** A paid customer order (`delivery.run_job` -> `jobs.build_report` -> `run_order(purpose="customer_order")`, `paid: true` required) takes its cap from config at call time: `AIVIS_ORDER_CAP_USD`, else `config.DEFAULT_ORDER_CAP_USD` ($18.00). Everything else (samples, re-renders, tests, `order` and `smoke` by hand) has a **$0 cap**: a fresh paid call is refused (`FreshPaidNotApproved`, `fresh_paid_not_approved`, exit 2) unless that run is approved: `run_order(approved_fresh_paid=True, cap_usd=X)`, CLI `order --approve-fresh-paid --cap X` (and `smoke --approve-fresh-paid`, own $0.50 cap). No env var approves it and the cap is never taken from `AIVIS_ORDER_CAP_USD`. Reusing stored answers works at $0 with no key. (1) **Hold gate, before any call and before the pilot:** projected cost of the calls still to make (measured per-call prices, `config.project_cost`) over `AIVIS_HOLD_RATIO` (default 0.85) x the cap raises `OrderHeld`: nothing is called, `order-log.json` gets `held`. In delivery that is a **hold**, not a failure: the order stays `queued` with a `held: ...` note, one alert naming the order and the two env names, no attempt counted; it is released on its own when the cap or the ratio changes (`resume_orders` re-checks every 10 minutes). `order --dry-run` prints `projected`, `cap`, `hold_at` and `HOLD` or `GO`; `python -m aivis cost` prints the same table. (2) The spend cap is checked **before** every call against measured spend: a call that could pass the cap is not made and the run stops at once. Answers already paid for are saved (`answers.json`, `order-log.json` with `stopped`), also on any unexpected exception. A cap stop with at least one valid answer is delivered as a **partial report** ("Partial report: we stopped after N of M answers ..."; `partial: true` on the order, one alert "ready (PARTIAL, spend cap)"); with none it fails. (3) A paid order starts with a **pilot**: one real question per engine; it aborts (`PilotFailed`) when a call fails, is empty, has no usage data or costs more than 1.2x the engine's estimate, and holds (`OrderHeld`, "after pilot") when the pilot's measured prices project over the hold line. Pilot answers are reused by the full run. (4) `config.PAID_COST_PER_CALL` are the measured 4 Dec 2026 Raleigh numbers (0.0637 / 0.1247 / 0.0503; a 30 x 2 x 3 order projects to $14.32); `config.COST_PROFILE` (tokens and searches per answer, priced like a real call) must agree with them within 1% (tested). (5) Stored answers of an order are reused (same engine, model, prompt, repeat), so a stopped run resumes and a finished run costs $0; `order --fresh` asks everything again. (6) `python -m aivis order --intake FILE --mode paid --dry-run --pilot --approve-fresh-paid --cap X` runs ONLY the pilot (needs `AIVIS_ALLOW_PAID=1` and the keys; **it spends real money**, about one call per engine, roughly $0.24 ESTIMATE), prints estimate / measured / ratio / verdict and the projected total versus the cap, and exits 0 (go) or 2 (no-go). Plain `--dry-run` makes no call.
+
+## Test mode ($0, the whole customer path)
+
+One command walks an order the way a customer does: a simulated Polar `order.paid` webhook (signed with a random
+per-run `whsec_` secret, posted to the real `/api/polar/webhook`), intake, run, report, email. A golden case's stored
+answers are replayed through the real `delivery.on_paid` -> `jobs.build_report` path: no network, no paid provider is
+ever constructed, `engine_calls` 0 and `spent_usd` 0. The report's numbers equal the case's golden `summary.json`.
+
+    AIVIS_TEST_MODE=1 AVC_TEST_INBOX=test-inbox@example.com \
+      python3 ai-visibility-check/scripts/testmode_order.py --out DIR [--case synthetic-dental-often]
+
+Writes `DIR/result.json` (`order_id, status, report_url, report_path, pdf_path, delivery_status, outbox_file,
+polar_event_id, case, engine_calls, spent_usd`), `DIR/report.html`, `DIR/report.pdf`, the `.eml` in `DIR/outbox`, a local
+store in `DIR/store` and `DIR/alerts.log`. Exit 0 only if the status is `ready` and delivery is `outbox` or `sent`.
+`--case raleigh-dental` is `held` (2 of 15 answers blank, over the 10% hold): no report email, `delivery_status: "none"`,
+non-zero exit.
+
+Env: `AIVIS_TEST_MODE` (exactly `1`; **never set it on the production server**), `AVC_TEST_INBOX` (the only address test
+mode ever emails), `AVC_TEST_TOKEN` (optional, 24+ characters; enables `POST /api/test/order`, Bearer, 404 otherwise),
+`AVC_OUTBOX_DIR`, and for a real send `AVC_SMTP_HOST`, `AVC_SMTP_PORT`, `AVC_SMTP_USER`, `AVC_SMTP_PASSWORD`,
+`AVC_MAIL_FROM`. `/health` shows `test_mode`. Delivery status: test mode off `disabled`; recipient not `AVC_TEST_INBOX`
+`refused` (nothing sent or written, one alert); SMTP vars complete `sent`; else `outbox`. Only a sha256 of the recipient
+is stored. Production keeps `AIVIS_AUTORUN=0` and `AIVIS_ALLOW_PAID=0`; test mode changes neither, and a normal order
+follows the same gate with test mode on.

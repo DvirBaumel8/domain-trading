@@ -26,7 +26,7 @@ import zlib
 from dataclasses import dataclass, field, asdict
 
 from .audit import run_audit, saved_answer
-from .prompts import generate_prompts
+from .prompts import Prompt, generate_prompts
 from .providers.base import Provider, ProviderError
 from . import signals as _signals
 from . import sources as _sources
@@ -133,6 +133,7 @@ class Order:
     paid_at: str = ""
     target_reviews: int = None         # Google review counts, when the buyer gave them
     competitor_reviews: list = None
+    test_plan: dict = None       # TEST MODE ONLY: {"questions": [{"text","intent"}]}; set by site/testmode.py, never from input
 
     @staticmethod
     def from_dict(d):
@@ -147,7 +148,7 @@ class Order:
             raise OrderError("business_name is required")
         if not NAME_MIN <= len(self.business_name.strip()) <= NAME_MAX:
             raise OrderError(NAME_LENGTH_MSG)
-        if not city_is_us(self.city):
+        if not self.test_plan and not city_is_us(self.city):     # a test order carries a golden case's anonymized city
             raise OrderError("city must be a real US place written like 'Austin, TX' (US only; "
                              f"'{self.city}' is not a US city in that state)")
         try:
@@ -163,9 +164,23 @@ class Order:
             raise OrderError(f"unknown engines {bad}")
 
 
+def tier(order: Order):
+    """(questions, repeats) of the order. A test order takes its questions from its test plan, 1 repeat each."""
+    if order.test_plan:
+        return len(order.test_plan["questions"]), 1
+    return TIERS[order.plan]
+
+
+def plan_prompts(order: Order, n, seed=0):
+    """The questions of a paid run: the test plan's own, else the generated ones."""
+    if order.test_plan:
+        return [Prompt(q["text"], q["intent"]) for q in order.test_plan["questions"]]
+    return generate_prompts(get_niche(order.niche), order.city, n, seed)
+
+
 def estimate_cost(order: Order, engines=None) -> float:
     """The projection of the whole order from the measured per-call prices (config.project_cost)."""
-    n, r = TIERS[order.plan]
+    n, r = tier(order)
     return config.project_cost(engines or order.engines, n, r)
 
 
@@ -370,7 +385,7 @@ def _models_of(order, providers):
         {e: config.model_for(e) for e in order.engines}
 
 
-def _load_stored(folder, models):
+def _load_stored(folder, models, keep_blank=False):
     """Answers stored by an earlier run of this order -> {(engine, prompt_text, repeat): Answer} marked reused.
     models = {engine: model id}: same engine and model only. Mentions are NOT taken from the file: run_audit
     re-parses with the current parser."""
@@ -383,7 +398,7 @@ def _load_stored(folder, models):
         except (OSError, ValueError, KeyError, TypeError):
             continue
         for eng, prompt, rep, x in items:
-            if eng not in models or x.get("model", "") != models[eng] or not str(x.get("text", "")).strip():
+            if eng not in models or x.get("model", "") != models[eng] or (not keep_blank and not str(x.get("text", "")).strip()):
                 continue
             try:
                 seeded.setdefault((eng, prompt, rep), saved_answer(x, x.get("model", ""),
@@ -505,7 +520,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if mode == "paid" and not dry_run and order.paid is not True and (customer or not unpaid_override):
         raise OrderError(f"order {order.order_id} is not marked paid (paid:true); paid mode refuses it")
     cap_usd = _resolve_cap(mode, purpose, cap_usd, approved_fresh_paid, dry_run)
-    n, r = TIERS["free"] if mode == "free" else TIERS[order.plan]
+    n, r = TIERS["free"] if mode == "free" else tier(order)
     est = 0.0 if mode in ("free", "mock") else estimate_cost(order)
     log = {"order_id": order.order_id, "mode": mode, "plan": order.plan, "prompts": n, "repeats": r,
            "engines": order.engines if mode == "paid" else [mode], "estimated_usd": est, "cap_usd": cap_usd,
@@ -530,11 +545,10 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     folder = os.path.join(out_dir, order.order_id)
     seeded, pilot_calls, prompts = {}, 0, []
     if mode == "paid":
-        niche = get_niche(order.niche)
-        prompts = generate_prompts(niche, order.city, n, seed)
+        prompts = plan_prompts(order, n, seed)
         texts = {p.text for p in prompts}
         if not fresh:
-            seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers)).items()
+            seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers), keep_blank=bool(order.test_plan)).items()
                       if k[1] in texts and k[2] < r}
         engines = [p.name for p in providers] if providers else list(order.engines)
         planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
@@ -628,11 +642,12 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     try:
         res = run_audit(get_niche(order.niche), order.city, order.business_name, names, providers,
                         n_prompts=n, repeats=r, seed=seed, signals=site,
+                        prompts=prompts if order.test_plan else None,
                         target_reviews=order.target_reviews, competitor_reviews=order.competitor_reviews,
                         real_cap_usd=cap_usd if mode == "paid" else None,
                         fail_fast_after=FREE_FAIL_FAST_AFTER if mode == "free" else None,
                         seeded=seeded or None, records_out=sink,
-                        citation_opener=_sources.default_opener if mode == "paid" else None,
+                        citation_opener=_sources.default_opener if mode == "paid" and not order.test_plan else None,
                         register_unavailable=register_unavailable)
     except BaseException as e:      # any unexpected failure: the answers paid for so far are saved first
         if mode == "paid":
