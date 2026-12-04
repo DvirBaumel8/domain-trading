@@ -420,7 +420,7 @@ def render_body(loc):
         comps = "".join(f'<span class="chip">{_e(c)}</span>' for c in r.get("competitors") or []) or "-"
         srcs = "".join(_source(u) for u in r.get("sources") or []) or "-"
         h.append(f'<tr><td>{_e(r.get("prompt", ""))}</td>' + "".join(f"<td>{_position_cell(m.get(k))}</td>" for k, _ in cols)
-                 + f'<td>{comps}</td><td class="srcs">{srcs}</td></tr>')
+                 + f'<td class="comps">{comps}</td><td class="srcs">{srcs}</td></tr>')
     h.append('</table></div></section>')
     h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {MAX_PROMPTS}.</p>'
              f'<textarea id="prompts" rows="6" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'

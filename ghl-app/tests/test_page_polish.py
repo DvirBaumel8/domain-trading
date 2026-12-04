@@ -220,6 +220,29 @@ class TestLook(SampleBase):
         self.assertIn('href="https://reviews.example.com/austin-plumbing"', self.html)
 
 
+class TestPromptsTableFit(SampleBase):
+    def test_sources_one_per_line(self):
+        css = open(os.path.join(page.STATIC, "page.css")).read()
+        self.assertRegex(css, r"\.src\{[^}]*display:block")
+        self.assertRegex(css, r"\.src\{[^}]*text-overflow:ellipsis")
+        cells = re.findall(r'<td class="srcs">(.*?)</td>', self.html, re.S)
+        self.assertTrue(cells)
+        self.assertTrue(any(c.count("<a ") >= 2 for c in cells))   # sample has multi-source rows
+        for c in cells:
+            for a in re.findall(r"<a [^>]*>", c):
+                self.assertIn("title=", a)
+
+    def test_no_wide_min_width(self):
+        css = open(os.path.join(page.STATIC, "page.css")).read()
+        for m in re.finditer(r"min-width:(\d+)px", css):
+            sel = css[:m.start()].rsplit("}", 1)[-1]
+            if "table" in sel.split("{")[0]:
+                self.assertLessEqual(int(m.group(1)), 700)
+        self.assertNotRegex(css, r"table\{[^}]*min-width:(?:[7-9]\d\d|\d{4,})px")
+        self.assertIn(".scroll{overflow-x:auto}", css)
+        self.assertIn('<div class="scroll"><table>', self.html)
+
+
 class TestGeminiNote(SampleBase):
     def test_quiet_note(self):
         m = re.search(r'<[^>]*class="([^"]*)"[^>]*>Gemini answers without live web search\.<', self.html)
