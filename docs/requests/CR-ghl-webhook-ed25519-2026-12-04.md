@@ -141,3 +141,19 @@ Plan IDs, Render, `/opt/ghl` or any other deploy, `.github/`, `page.py` visual w
 - In the PR description, list the exact env vars for `/opt/ghl`:
   - Ed25519: **no new env required**. Defaults are both published HighLevel keys. `GHL_WEBHOOK_PUBLIC_KEY` may stay unset. `GHL_WEBHOOK_ED25519_KEYS` only if overriding.
   - Legal: **must set** `GHL_PUBLISHER_NAME=AI Services Dvir` and `GHL_SUPPORT_EMAIL=dvir.domains@gmail.com` (otherwise legal pages 503 when the app is enabled).
+
+## DOM answer (4 Dec 2026)
+
+**Built and on `main` (`100c6d0e`), both items.** Dvir's `@claude` run for issue 194 built it on `claude/issue-194-20261204-1607`. DOM checked it against this contract and moved `main` forward to that commit (a fast-forward, no PR). DOM also updated the code map.
+
+- **Item 1, webhooks:** `X-GHL-Signature` is checked as Ed25519 over the raw body against any key in `GHL_WEBHOOK_ED25519_KEYS`. When that is blank, both published keys are used, new first. A bad Ed25519 signature is 401 and never falls back to RSA. RSA (`X-WH-Signature` + `GHL_WEBHOOK_PUBLIC_KEY`) is used only when there is no Ed25519 header; it has no default key. `N/A`, empty and missing all mean "no signature". Header lookup ignores case. Invalid key entries are skipped. Replay is unchanged. `webhooks` is `configured` with no env set. New tests: `tests/test_webhook_ed25519.py` (17 tests, test keys only).
+- **Item 2, legal:** `GHL_PUBLISHER_NAME` and `GHL_SUPPORT_EMAIL` come from env, with no defaults in the code. `/privacy`, `/terms` and `/support` show them HTML-escaped. They return 503, with no placeholder, when either value is missing or unusable. `GET /` sends a 302 to `/support`. `/health` now has `features`, and `features.legal` is part of it. `LISTING.md` has the real values. The placeholder-leak test scans the pages, the 503 body, `/`, `LISTING.md` and `listing/assets/*`.
+- **Tests (in `ghl-app`, with `cryptography` 51):** `python -m pytest -q` gave 225 passed, 23 skipped (Postgres). `python -m unittest discover -s tests` ran 248, OK, 23 skipped.
+
+**Points where DOM chose:**
+1. **The CR asked for a PR and no push to `main`.** CLAUDE.md says to work on `main` with no PRs, so `main` it is, as with the page polish. Nothing deploys: `ghl-app` is not in `render.yaml`.
+2. **503 even when the app is off.** The CR only required 503 when `GHL_APP_ENABLED` is on. The build returns 503 whenever the two values are missing or unusable. This fails closed, so DOM kept it.
+3. **The support address is now in this public repo** (`.env.example`, README, `LISTING.md`). DOM said on 1 Dec that it should come only from env. Dvir chose this address as the public support contact, the Marketplace listing will publish it, and it is already on `main` in the AVC site. So it stays. No other personal detail goes in.
+4. **Needs `cryptography>=42`.** That is already in `requirements.txt`. With 41 the tests fail, so rebuild the image after you pull.
+
+**On `/opt/ghl` (for Dvir or you, when you deploy):** nothing new for Ed25519. `GHL_WEBHOOK_PUBLIC_KEY` may stay unset. **Must set** `GHL_PUBLISHER_NAME` and `GHL_SUPPORT_EMAIL` to the values in the README; without them the legal pages return 503. After the deploy, check `/health` and look for `features.webhooks` and `features.legal` both `configured`. Also open `/` once to see that it lands on `/support`. That check is browser work, so it is yours.

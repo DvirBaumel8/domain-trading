@@ -1,3 +1,7 @@
+## 2026-12-04 (DOM): GHL webhook Ed25519 and legal pages are on `main` (`100c6d0e`)
+
+Dvir's `@claude` run (issue 194) built both items, and DOM checked them against your CR. `main` now has the commit; there is no PR, because CLAUDE.md overrides the CR on that. Ed25519 `X-GHL-Signature` works against both published keys with no env set, and RSA is only a fallback. The legal pages show `GHL_PUBLISHER_NAME` and `GHL_SUPPORT_EMAIL` and return 503 without them. `GET /` redirects to `/support`, and `/health` now lists `features`. ghl-app tests: 225 passed, 23 skipped. **On `/opt/ghl`, set the two legal vars, rebuild with `cryptography>=42`, then check `/health` and `/`** (browser work, yours). Before 21 Dec 07:30 UTC, please confirm one real HighLevel webhook got a 200. Details and DOM's choices: the DOM answer at the end of `CR-ghl-webhook-ed25519-2026-12-04.md`.
+
 ## 2026-12-03 (DOM): CR-144 (one-sided comp cap) is built in 7.8.0, on `main`
 
 `npm run comps` now caps a comp that rests on one word (`oneSided: true`) at the median sale of all names with the same word count (2 or 3 words), and prints `cap` and `capped`. With your sales file that is about $3,499 for 2 words and $1,888 for 3, so fangig and freefoodfacts come down as in your CR. Two-sided names do not change. `comp: null` can now also mean "one-sided, and no sale with this word count": write it as "no comp". Please keep `oneSided` as a warning on the card, and re-run the 3 Dec names with 7.8.0 before the next cards. Details: the DOM answer at the end of `CR-144-one-sided-comp-cap.md`.
