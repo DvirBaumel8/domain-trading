@@ -62,8 +62,8 @@
   "other_businesses": 22,
   "questions": 5,
   "register": {
-   "checked": 26,
-   "matched": 2
+   "confirmed": 1,
+   "named": 22
   },
   "score": 7,
   "status": "rendered",
@@ -102,8 +102,8 @@
   "other_businesses": 49,
   "questions": 5,
   "register": {
-   "checked": 65,
-   "matched": 6
+   "confirmed": 4,
+   "named": 49
   },
   "score": 13,
   "status": "rendered",
@@ -142,8 +142,8 @@
   "other_businesses": 50,
   "questions": 5,
   "register": {
-   "checked": 65,
-   "matched": 6
+   "confirmed": 5,
+   "named": 50
   },
   "score": 0,
   "status": "rendered",
@@ -182,8 +182,8 @@
   "other_businesses": 40,
   "questions": 5,
   "register": {
-   "checked": 52,
-   "matched": 52
+   "confirmed": 40,
+   "named": 40
   },
   "score": 80,
   "status": "rendered",

@@ -89,8 +89,8 @@ class Golden(unittest.TestCase):
             self.assertIn(f"<b>{hits}/{total}</b><span>answers that named this business", html, cid + " hits")
             self.assertIn(f"<b>{s['other_businesses']}</b><span>other businesses named", html, cid + " others")
             if s["register"]:
-                self.assertIn(f"<b>{s['register']['matched']} / {s['register']['checked']}</b>"
-                              "<span>names matched the official register", html, cid + " register")
+                self.assertIn(f"<b>{s['register']['confirmed']} of {s['register']['named']}</b>"
+                              "<span>practices AI named that we confirmed exist", html, cid + " register")
             else:
                 self.assertIn("names for this trade are not register-checked", html, cid)
             for prov, e in s["engines"].items():

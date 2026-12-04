@@ -71,16 +71,15 @@ def numbers(case, fx, answers, result):
     for p in s.providers:
         e = engines[p.provider]
         e["target_hits"], e["rate"] = p.target_hits, round(p.rate, 4)
-    total_named = sum(len(ms) for _, ms, _ in result.records)
-    unv = sum(1 for _, ms, _ in result.records for m in ms if not m.verified)
+    others = other_businesses(result.records, result.target)  # the report's own list (C5): target excluded
     return {
         "case": case["id"], "kind": case["kind"], "provenance": case["provenance"], "niche": case["niche"],
         "city": result.city, "target": result.target, "has_register": bool(result.has_register),
         "questions": len(result.prompts), "answers_total": len(answers),
         "answers_blank": sum(e["blank"] for e in engines.values()), "answers_counted": s.total_answers,
         "engines": dict(sorted(engines.items())), "target_hits": sum(p.target_hits for p in s.providers),
-        "score": s.score, "other_businesses": len(other_businesses(result.records, result.target)),
-        "register": {"matched": total_named - unv, "checked": total_named} if result.has_register else None,
+        "score": s.score, "other_businesses": len(others),
+        "register": {"confirmed": sum(1 for o in others if o[3]), "named": len(others)} if result.has_register else None,
         "findings": len(result.findings),
     }
 
