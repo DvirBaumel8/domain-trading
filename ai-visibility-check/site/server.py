@@ -1596,6 +1596,15 @@ class H(http.server.BaseHTTPRequestHandler):
                 for k in LIVE_KEYS:         # the visitor who asked gets them once; nothing keeps them after that
                     (j or {}).pop(k, None)
             return self._json(200, out)
+        m = re.fullmatch(r"/r/([A-Za-z0-9_-]{22,100})\.pdf", path)
+        if m:
+            try:
+                data = delivery.report_pdf(Store(), m.group(1))
+            except Exception as e:
+                print("pdf error:", type(e).__name__, file=sys.stderr)
+                data = None
+            if data:
+                return self._send(200, "application/pdf", data, private=True)
         if self._agency("GET"):
             return
         m = re.fullmatch(r"/(r|status)/(.*)", path)

@@ -6,6 +6,7 @@ A run that fails raises JobFailed and the temp folder is deleted. A projection o
 (out["partial"] is set); with none it fails.
 No secrets or response bodies are ever put in an error message.
 """
+import datetime as _dt
 import json
 import os
 import tempfile
@@ -16,7 +17,9 @@ from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, Order
 from . import stored
 from .report_pro import render
 from .roster import from_nppes
+from .score import blank_count
 
+MAX_BLANK_SHARE = 0.10     # more empty answers than this share of the planned answers: held for review, not delivered
 MIN_ANSWER_SHARE = 0.8     # every selected engine must deliver at least this share of its planned answers
 FILES = ("report.html", "answers.json", "order-log.json")
 
@@ -27,6 +30,12 @@ class JobFailed(RuntimeError):
     def __init__(self, reason, spent=0.0, retryable=True, answers_json=None):
         super().__init__(reason)
         self.spent, self.retryable, self.answers_json = spent, retryable, answers_json
+
+
+class JobBlank(JobFailed):
+    """Too many of the paid answers came back empty (or all of them): the report is not delivered, the order is held for
+    an operator, the customer is told it is not ready. Never retried by itself; the paid answers are kept."""
+    held_for_review = True
 
 
 class JobHeld(JobFailed):
@@ -102,8 +111,23 @@ def hold_message(order_dict, cap_usd, answers_json=None):
     return ""
 
 
-def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None):
-    """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests."""
+def check_blanks(res, planned, order_id="", alert=None):
+    """Raise JobBlank when every answer is empty, or more than MAX_BLANK_SHARE of the planned answers are. A smaller
+    number of empty answers is excluded from the report and disclosed there."""
+    blank = blank_count(res.records)
+    if not blank:
+        return
+    if blank >= len(res.records) or blank > MAX_BLANK_SHARE * planned + 1e-9:
+        msg = (f"held for review: {blank} of {planned} planned answers came back empty"
+               + (" (all of them)" if blank >= len(res.records) else ""))
+        if alert:
+            alert(f"Order {order_id}: {msg}")
+        raise JobBlank(msg, retryable=False)
+
+
+def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None, alert=None):
+    """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests. `alert` (optional) is told
+    when the report is held for review because of empty answers."""
     if order_dict.get("paid") is not True:
         raise JobFailed("order is not paid", retryable=False)
     try:
@@ -126,6 +150,8 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
     def paint(x, partial_note=""):
         seen.append(x)
         kw = {"partial_note": partial_note} if partial_note else {}
+        if not rk:
+            kw["report_id"] = order.order_id
         return render(x, sample=False, **rk, **kw) if rk else render(x, sample=False, **kw)
     with tempfile.TemporaryDirectory(prefix="aivis-job-") as tmp:
         if answers_json:        # a retry: answers paid for earlier are reused, only the missing ones are asked
@@ -160,6 +186,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
         partial = log.get("partial")
         if not partial:
             try:
+                check_blanks(res, n * r * len(order.engines), order.order_id, alert)
                 check_quality(res, order, n * r)
             except JobFailed as e:
                 e.spent = spent
@@ -170,8 +197,9 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
         out = {"spent_usd": spent}
         if partial:
             out["partial"] = partial
-        if rk and seen:         # kept so a re-brand can re-render without any new engine call
-            out["result.json"] = stored.dumps(stored.to_dict(seen[-1], rk.get("date") or ""))
+        if seen:        # kept: a re-brand re-renders from it, and the PDF is built from it (no engine call)
+            out["result.json"] = stored.dumps(stored.to_dict(
+                seen[-1], (rk or {}).get("date") or _dt.date.today().isoformat()))
         folder = os.path.join(tmp, order.order_id)
         for name in FILES:
             with open(os.path.join(folder, name), encoding="utf-8") as fh:

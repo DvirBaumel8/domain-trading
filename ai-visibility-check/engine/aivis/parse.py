@@ -89,7 +89,11 @@ NUM_LEAD = re.compile(r"^\d+[.)]\s+")
 PHONE = re.compile(r"\(?\b\d{3}\)?[\s.-]*\d{3}[\s.-]\d{4}\b")
 STREET = re.compile(r"\b\d+\s+(?:[\w.'#-]+\s+){0,4}?(?:rd|st|ave|blvd|dr|ct|pkwy|suite|ste|road|street|lane|ln|way)\b\.?", re.I)
 ADVICE_START = {"ask", "check", "confirm", "verify", "read", "get", "take", "go", "look", "call", "tell", "if", "for",
-                "with", "it", "it's", "when", "while", "because", "and", "or", "led", "known", "see", "make", "find"}
+                "with", "it", "it's", "when", "while", "because", "and", "or", "led", "known", "see", "make", "find",
+                "stay", "keep", "avoid", "choose", "compare", "consider", "know", "understand", "expect", "beware",
+                "watch", "ensure", "schedule", "budget", "prepare", "costs", "cost", "fees", "prices", "questions",
+                "signs", "things", "factors", "common", "what", "how", "should", "must", "never", "always"}
+HEADING_END = {"about", "for", "to", "with", "of", "in", "on", "at", "from", "before", "after", "when"}
 ADVICE_WORD = re.compile(r"\b(tips?|how to|why|when|caveats?|best for|top pick|vs\.?|options?|quick|stands? out)\b", re.I)
 SENTENCE_WORDS = {"is", "are", "was", "were", "has", "have", "offers", "offer", "include", "includes", "led", "known",
                   "recommended", "accepting", "accepts", "or", "you", "your", "they", "them", "that", "this"}
@@ -98,7 +102,8 @@ TRADE_ONLY = {"general", "prosthodontist", "prosthodontics", "periodontist", "en
               "restorative", "emergency"}
 PLURAL_ROLE = {"practices", "providers", "options", "reviews", "ratings", "consultations", "estimates", "offices",
                "clinics", "dentists", "specialists", "orthodontists", "extras", "results", "chains", "trays",
-               "retainers", "locals", "patients"}
+               "retainers", "locals", "patients", "calculations", "fees", "costs", "prices", "questions", "signs", "factors",
+               "tips", "steps", "mistakes", "requirements", "benefits", "issues"}
 HOURS = re.compile(r"\d\s?(?:a|p)\.?m\b|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b[\s\w–—-]*\d", re.I)
 RATING = re.compile(r"\d(?:\.\d)?[\s-]*(?:stars?|rating)\b|\brating\b", re.I)
 PERSON_AT = re.compile(r"^(?:dr\.?|doctor)\s+[^,]{2,60}?\s+at\s+(?=\S)", re.I)
@@ -123,6 +128,8 @@ def tidy_candidate(c: str):
         return None
     if any(w in SENTENCE_WORDS or w in PLURAL_ROLE for w in low) or low[-1] in CERT_WORDS:
         return None
+    if low[-1] in HEADING_END:
+        return None                         # 'Costs and fees to ask about', 'Stay safe in the heat'
     if any(w in CERT_WORDS for w in low) and any(w in {"invisalign", "provider", "tier"} for w in low):
         return None
     caps = [w for w in re.findall(r"[A-Za-z][A-Za-z']*", c) if w[0].isupper() and len(w) > 1]

@@ -11,7 +11,7 @@ from .parse import Mention
 from .prompts import Prompt
 from .providers.base import Answer
 from .reasons import Finding
-from .score import AuditScore, ProviderScore
+from .score import AuditScore, ProviderScore, is_blank
 
 
 def _num(v):
@@ -26,12 +26,15 @@ def to_dict(res, date):
         "prompts": [[p.text, p.intent] for p in res.prompts],
         "score": {"target": s.target, "score": s.score, "total_answers": s.total_answers,
                   "share_of_voice": s.share_of_voice, "by_intent": s.by_intent,
+                  "blank_answers": s.blank_answers,
                   "competitors": [[n, c, sh] for n, c, sh in s.competitors],
                   "providers": [{"provider": p.provider, "mode": p.mode, "answers": p.answers,
                                  "target_hits": p.target_hits, "rate": p.rate, "ci": list(p.ci),
                                  "avg_position": _num(p.avg_position), "unverified_share": p.unverified_share}
                                 for p in s.providers]},
-        "records": [[{"provider": a.provider, "model": a.model, "prompt": a.prompt, "mode": a.mode, "run": a.run},
+        "evidence": res.evidence,
+        "records": [[{"provider": a.provider, "model": a.model, "prompt": a.prompt, "mode": a.mode, "run": a.run,
+                      "blank": is_blank(a)},
                      [[m.raw, m.position, m.roster_name] for m in ms], intent] for a, ms, intent in res.records],
         "findings": [{"reason": f.reason, "fix": f.fix, "evidence": f.evidence, "grade": f.grade, "effort": f.effort}
                      for f in res.findings],
@@ -48,8 +51,11 @@ def from_dict(d):
                                float("nan") if p["avg_position"] is None else p["avg_position"],
                                p["unverified_share"]) for p in sc["providers"]]
     score = AuditScore(sc["target"], sc["score"], providers, [tuple(c) for c in sc["competitors"]],
-                       sc["share_of_voice"], sc["total_answers"], sc.get("by_intent", {}))
-    records = [(Answer(a["provider"], a.get("model", ""), a["prompt"], "", [], a.get("mode", "unknown"), 0.0, a.get("run", 0)),
+                       sc["share_of_voice"], sc["total_answers"], sc.get("by_intent", {}),
+                       sc.get("blank_answers", 0))
+    records = [(Answer(a["provider"], a.get("model", ""), a["prompt"], "", [], a.get("mode", "unknown"), 0.0, a.get("run", 0),
+                       {"stored": True, "blank": bool(a.get("blank"))}),
                 [Mention(r, pos, rn) for r, pos, rn in ms], intent) for a, ms, intent in d["records"]]
     return AuditResult(get_niche(d["niche"]), d["city"], d["target"], [Prompt(t, i) for t, i in d["prompts"]],
-                       records, score, [Finding(**f) for f in d["findings"]], [], 0.0, bool(d["has_register"]))
+                       records, score, [Finding(**f) for f in d["findings"]], [], 0.0, bool(d["has_register"]),
+                       evidence=d.get("evidence"))

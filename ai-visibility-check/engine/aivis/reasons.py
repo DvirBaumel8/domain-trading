@@ -18,61 +18,92 @@ class Finding:
     effort: str        # 'low' | 'medium' | 'high'
 
 
-def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None, others=None) -> list:
-    """others: score.other_businesses(records, target), the one list of other businesses; without it the
-    verified competitors of `score` are used."""
+MAX_FIXES = 5
+
+
+def _hosts(domains, kinds, n=3):
+    return [d for d in domains if d["type"] in kinds][:n]
+
+
+def _source_fixes(evidence, niche) -> list:
+    """Fixes justified by the hosts this run's engines cited. A site is named only if the run cited it."""
+    doms = (evidence or {}).get("domains") or []
+    total = sum(d["count"] for d in doms)
+    if not total:
+        return []
+    out = []
+    by_type = {}
+    for d in doms:
+        by_type[d["type"]] = by_type.get(d["type"], 0) + d["count"]
+    top_type = max(by_type, key=lambda t: (by_type[t], t == "practice"))
+    if top_type == "practice":
+        top = ", ".join(d["host"] for d in _hosts(doms, {"practice"}, 2))
+        out.append(Finding(
+            "AI engines mostly read practice websites and service pages for the questions your customers ask.",
+            "Give each service you offer its own page on your site, with the city, who it is for, what it involves and how "
+            "to book; keep the name, address, phone and hours identical everywhere.",
+            f"Observed: {by_type['practice']} of {total} cited pages ({by_type['practice'] / total:.0%}) were practice "
+            f"websites or service pages (for example {top}).", "some-evidence", "medium"))
+    listing = _hosts(doms, {"directory", "review", "government"})
+    if listing:
+        names = ", ".join(f"{d['host']} ({d['count']}x)" for d in listing)
+        out.append(Finding(
+            "Directory and review sites were among the pages AI cited.",
+            "Claim and complete your listing on " + ", ".join(d["host"] for d in listing) +
+            "; same name, address, phone and hours as your site.",
+            f"Observed: cited in this run: {names}.", "some-evidence", "low"))
+    return out
+
+
+def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None, others=None,
+                   evidence=None) -> list:
+    """At most MAX_FIXES, ranked; every one has an "Observed:" line taken from this run. Nothing names a site this run
+    did not cite. others: score.other_businesses(records, target), the one list of other businesses; without it the
+    competitors of `score` are used. evidence: sources.build_evidence(...). The low-visibility symptom itself is
+    part of the summary, not a fix."""
     f = []
     if others is None:
         others = [(n, c, sh, True) for n, c, sh in score.competitors]
     top = others
-    if score.score < 20:
-        names = ", ".join(o[0] for o in top[:3]) or "other businesses"
-        f.append(Finding(
-            "AI tools rarely name you for the questions your customers ask.",
-            "Start with the sources AI reads for your trade (below); re-check monthly with the same prompts.",
-            f"Named in {score.score}% of answers on average; instead they named {names}.",
-            "strong-correlation", "low"))
+    if score.score < 50:
+        f.extend(_source_fixes(evidence, niche))
     if target_reviews is not None and competitor_reviews:
         med = sorted(competitor_reviews)[len(competitor_reviews) // 2]
         if target_reviews < med:
             f.append(Finding(
                 "Fewer Google reviews than the businesses AI names.",
                 "Ask every real customer for a review (no incentives, no fake reviews; FTC rule bans them).",
-                f"You have {target_reviews} reviews; named competitors' median is {med}.",
+                f"Observed: you have {target_reviews} reviews; named competitors' median is {med}.",
                 "strong-correlation", "medium"))
-    low = score.score < 20      # business-specific evidence: generic items only appear next to it
-    if low:
-        f.append(Finding(
-            f"AI engines cite trade sites for {niche.plural}: " + ", ".join(niche.referees[:4]) + ".",
-            "Claim and complete your profiles there; same name, address, phone and hours everywhere.",
-            f"You were named in {score.score}% of answers; referee sites per trade from AI Syndicate "
-            "Nov 2026 (331,925 citations) and Cited Lens 2026.",
-            "some-evidence", "medium"))
     if signals is not None and signals.fetched:
         if signals.blocked_bots:
             f.append(Finding(
                 "Your robots.txt blocks AI crawlers: " + ", ".join(signals.blocked_bots) + ".",
                 "Allow OAI-SearchBot/ChatGPT-User/PerplexityBot (search bots) unless you have a reason not to.",
-                "Sites blocking GPTBot were named 6.3% vs 15.2% (Cited Lens, 2,926 businesses).",
+                "Observed: your robots.txt blocks " + ", ".join(signals.blocked_bots) + ". Vendor study: sites blocking GPTBot "
+                "were named 6.3% vs 15.2% (Cited Lens, 2,926 businesses).",
                 "some-evidence", "low"))
         if not signals.has_local_schema:
             f.append(Finding(
                 "No LocalBusiness-type structured data on your homepage.",
                 f"Add {niche_label(niche.label).replace(' ', '')}/LocalBusiness JSON-LD with name, address, phone, hours.",
-                "Correlated (17.2% vs 11.7% named, Cited Lens) but adding schema alone moved ChatGPT citations "
-                "+2.2% (not significant) in Ahrefs' 1,885-page controlled test.",
+                "Observed: no LocalBusiness structured data on your homepage. Vendor study: correlated (17.2% vs 11.7% "
+                "named, Cited Lens) but adding schema alone moved ChatGPT citations +2.2% (not significant) in Ahrefs' "
+                "1,885-page controlled test.",
                 "hygiene", "low"))
         if not signals.mentions_city:
             f.append(Finding(
                 "Homepage does not clearly say which city you serve.",
                 "State the city/neighborhoods and main services in plain text near the top of the page.",
-                "Topical relevance is the most reproducible lever in the GEO literature (Martinez 2026).",
+                "Observed: your homepage text does not mention the city. Topical relevance is the most reproducible lever "
+                "in the GEO literature (Martinez 2026 survey).",
                 "some-evidence", "low"))
-    if low and top:
+    if score.score < 20 and top:
         f.append(Finding(
             "Few independent mentions (local news, 'best of' lists, community sites).",
             "Earn real mentions: local press, sponsorships, association listings. No paid fake lists.",
-            f"You were named in {score.score}% of answers while {len(top)} other businesses were named. "
-            "Brand web mentions correlate 0.664 with AI Overview visibility vs 0.218 for backlinks (Ahrefs, 75k brands).",
+            f"Observed: you were named in {score.score}% of answers while {len(top)} other businesses were named. "
+            "Vendor study: brand web mentions correlate 0.664 with AI Overview visibility vs 0.218 for backlinks "
+            "(Ahrefs, 75k brands).",
             "strong-correlation", "high"))
-    return f
+    return f[:MAX_FIXES]

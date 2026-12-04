@@ -78,7 +78,7 @@ class Headline(unittest.TestCase):
         self.assertEqual(sorted(lst), sorted(__import__("html").escape(o[0]) for o in others if not o[3]))
         self.assertEqual(x + len(lst), len(others))
         self.assertNotIn(f"<li>{TARGET}</li>", page)
-        self.assertEqual((x, len(others)), (4, 49))      # baseline on the name-only fixture
+        self.assertEqual((x, len(others)), (4, 48))      # baseline on the name-only fixture (49 before round-1 E merged two forms of one name)
 
     def test_non_anonymised_list_has_real_names(self):
         self.assertIn("<li>Gamma Grin Studio</li>", render(small()))

@@ -29,6 +29,7 @@ from .audit import run_audit, saved_answer
 from .prompts import generate_prompts
 from .providers.base import Provider, ProviderError
 from . import signals as _signals
+from . import sources as _sources
 from .niches import NICHES, get_niche
 from .parse import match_name
 from . import config
@@ -318,7 +319,7 @@ def _check_answers(res, order, expected, log):
     got = {}
     for ans, _, _ in res.records:
         got[ans.provider] = got.get(ans.provider, 0) + 1
-    if res.score.total_answers == 0:
+    if not res.records:         # blank answers are records (kept and disclosed); only "none came back" is a shortfall
         raise AnswerShortfall(f"order {order.order_id}: no AI answers at all ({len(res.errors)} errors); no report written")
     if log["mode"] != "paid":
         return
@@ -608,7 +609,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                         target_reviews=order.target_reviews, competitor_reviews=order.competitor_reviews,
                         real_cap_usd=cap_usd if mode == "paid" else None,
                         fail_fast_after=FREE_FAIL_FAST_AFTER if mode == "free" else None,
-                        seeded=seeded or None, records_out=sink)
+                        seeded=seeded or None, records_out=sink,
+                        citation_opener=_sources.default_opener if mode == "paid" else None)
     except BaseException as e:      # any unexpected failure: the answers paid for so far are saved first
         if mode == "paid":
             save_early({"error": type(e).__name__})
