@@ -1,7 +1,9 @@
 """Automatic report delivery: paid order -> background job -> private report link.
 
 Order status: queued -> running -> ready | failed (one retry at most). The job runs only with
-AIVIS_AUTORUN=1; the per-order cap defaults to 12.00 (config) and AIVIS_ORDER_CAP_USD overrides it. Storage, alerts and
+AIVIS_AUTORUN=1; the per-order cap is read from config at run time (AIVIS_ORDER_CAP_USD overrides its default).
+An order whose projected cost is over AIVIS_HOLD_RATIO x the cap is HELD: it stays queued, one alert, no call, and is
+released by a change of the cap or the ratio. A run that hits the cap with answers in hand is delivered as PARTIAL. Storage, alerts and
 logging are passed in by server.py. Nothing here emails anyone; alerts carry order id, status and
 cost only (never email, keys or report content).
 """
@@ -91,7 +93,7 @@ def autorun_missing():
     if os.environ.get("AIVIS_ALLOW_PAID") != "1":
         miss.append("AIVIS_ALLOW_PAID")
     miss += [name for name in config.ENV_KEYS.values() if not os.environ.get(name, "").strip()]
-    if cap_or_zero() <= 0:
+    if cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not
         miss.append("AIVIS_ORDER_CAP_USD")
     if not CHANNEL():
         miss.append("alert channel")
@@ -104,9 +106,10 @@ def autorun_state():
     return "blocked" if autorun_missing() else "on"
 
 
-def block_order(store, oid, alert, missing, send=None):
-    """Keep the order queued with a plain note. Alerts once: the same note again changes nothing."""
-    note = "autorun blocked, missing: " + ", ".join(missing)
+def block_order(store, oid, alert, missing, send=None, note=None):
+    """Keep the order queued with a plain note. Alerts once: the same note again changes nothing.
+    note: a hold passes its own text (it starts with "held")."""
+    note = note or "autorun blocked, missing: " + ", ".join(missing)
     o, _ = store.get(f"orders/{oid}.json")
     if o is not None and o.get("status") == "queued" and o.get("status_note") == note:
         return
@@ -201,7 +204,7 @@ def _drop_answers(store, oid):
 
 def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
-    from aivis.jobs import JobFailed, build_report, order_cap_usd
+    from aivis.jobs import JobFailed, JobHeld, build_report, order_cap_usd
     o, _ = store.get(f"orders/{oid}.json")
     if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
         return
@@ -223,6 +226,10 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             return
         if attempt == done + 1 and not may_run(o):
             return
+        note = _hold_note(store, o, spent)
+        if note:                                  # over the hold line: no call, no attempt used, no "running" flip
+            hold_order(store, oid, alert, note)
+            return
         set_status(store, oid, "running", alert, f"attempt {attempt}", attempts=attempt, spent_usd=round(spent, 4))
         try:
             cap = order_cap_usd()
@@ -233,8 +240,15 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             files = build_report({**o, "_render": args} if args else o, cap - spent, roster_fn,
                                  providers_fn() if providers_fn else None, **({"answers_json": kept} if kept else {}))
             spent += files.pop("spent_usd")
+            partial = files.pop("partial", None)
             for name, text in files.items():           # publish only after the whole run passed
                 store.put_text(f"reports/{oid}/{name}", text)
+        except JobHeld as e:                          # not a failure: queued with a note, one alert, released by config
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
+            hold_order(store, oid, alert, str(e))
+            return
         except JobFailed as e:
             spent += e.spent
             _keep_answers(store, oid, e.answers_json)
@@ -247,9 +261,38 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         except Exception as e:
             set_status(store, oid, "failed", alert, "publish/run error " + type(e).__name__, spent_usd=round(spent, 4))
             return
+        if partial:       # the cap was hit with answers in hand: delivered as ready, never retried, answers kept
+            _keep_answers(store, oid, files.get("answers.json"))
+            why = partial.get("reason", "spend_cap")
+            set_status(store, oid, "ready", alert, f"PARTIAL, {why}", spent_usd=round(spent, 4), partial=True,
+                       partial_reason=why, partial_note=_partial_note(partial))
+            return
         _drop_answers(store, oid)
         set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
         return
+
+
+def _partial_note(partial):
+    return (f"Partial report: we stopped after {partial['answers']} of {partial['expected']} answers because the "
+            f"spending limit for this report was reached. Numbers below use only those {partial['answers']} answers.")
+
+
+def _hold_note(store, o, spent):
+    """The hold note when this order's projection is over the hold line now, else "". Never raises."""
+    try:
+        from aivis.jobs import hold_message, order_cap_usd
+        return hold_message(o, order_cap_usd() - spent, _kept_answers(store, o["order_id"]))
+    except Exception:
+        return ""
+
+
+def hold_order(store, oid, alert, note):
+    """Held, not failed: the order stays queued with the note; one alert (the same note again changes nothing); the
+    note names the numbers and the two env names that release it (names only)."""
+    note = note if note.startswith("held") else "held: " + note
+    if "AIVIS_ORDER_CAP_USD" not in note:
+        note += " (raise AIVIS_ORDER_CAP_USD or AIVIS_HOLD_RATIO to release)"
+    block_order(store, oid, alert, [], note=note)
 
 
 
@@ -312,6 +355,11 @@ def resume_orders(store, alert):
             block_order(store, oid, alert, missing)
             acted.append(oid)
             continue
+        if str(o.get("status_note", "")).startswith("held"):
+            note = _hold_note(store, o, float(o.get("spent_usd") or 0))
+            if note:                  # still over the hold line: stay queued, no call, no new alert
+                hold_order(store, oid, alert, note)
+                continue
         try:
             over = float(o.get("spent_usd") or 0) >= order_cap_usd() - 1e-9
         except Exception:
@@ -374,6 +422,9 @@ def status_page(store, token):
     body = ""
     if st == "ready":
         body = f'<h2>Your report is ready</h2><p><a href="/r/{token}">Open your report</a></p>'
+        if o.get("partial"):
+            body += ("<p><b>This is a partial report.</b> " + _html.escape(o.get("partial_note") or "") +
+                     " Questions? Email " + f'<a href="mailto:{_html.escape(SUPPORT_EMAIL)}">{_html.escape(SUPPORT_EMAIL)}</a>.</p>')
     elif st == "failed":
         # Refund sentence: wording to be confirmed by the owner (keep it consistent with refunds.html).
         mail = _html.escape(SUPPORT_EMAIL)

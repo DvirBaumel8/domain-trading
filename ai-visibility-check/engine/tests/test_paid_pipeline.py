@@ -50,7 +50,7 @@ class FakeVendors(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def run_paid(self, order, fail=None, cap=20.0, roster=None, **kw):
+    def run_paid(self, order, fail=None, cap=20.0, roster=None, render=render, **kw):
         fail = fail or {}
 
         def op(req, timeout=None, *a, **k):
@@ -65,7 +65,7 @@ class FakeVendors(unittest.TestCase):
         # providers capture urlopen at construction, so patch before run_order builds them
         with mock.patch.object(urllib.request, "urlopen", op), \
                 mock.patch.object(signals, "fetch_and_analyze", wraps=lambda u, c, **kw: signals.SiteSignals(url=u)):
-            return run_order(order, mode="paid", cap_usd=cap, roster=roster or [], out_dir=self.tmp.name, render=render, **kw)
+            return run_order(order, mode="paid", cap_usd=cap, approved_fresh_paid=True, roster=roster or [], out_dir=self.tmp.name, render=render, **kw)
 
     def folder(self, oid):
         return os.path.join(self.tmp.name, oid)
@@ -122,7 +122,7 @@ class FakeVendors(unittest.TestCase):
         with mock.patch.object(urllib.request, "urlopen", flaky), \
                 mock.patch.object(signals, "fetch_and_analyze"):
             with self.assertRaises(OrderError) as cm:
-                run_order(_order("F-5"), mode="paid", cap_usd=20.0, out_dir=self.tmp.name, render=render)
+                run_order(_order("F-5"), mode="paid", cap_usd=20.0, approved_fresh_paid=True, out_dir=self.tmp.name, render=render)
         self.assertIn("openai", str(cm.exception))
 
     def test_healthy_run_still_produces_report(self):
@@ -157,25 +157,25 @@ class FakeVendors(unittest.TestCase):
         self.assertGreater(log["estimated_usd"], 0)
         self.assertNotAlmostEqual(log["spent_usd"], log["estimated_usd"], places=3)
 
-    def test_mid_run_guard_stops_on_real_usage_over_cap_and_writes_no_report(self):
-        # the estimate passes the pre-check (patched low); real usage ($1.44 for the full run) goes over $1.00
-        from aivis.order import CapExceeded
+    def test_mid_run_guard_stops_on_real_usage_over_cap_and_delivers_a_partial_report(self):
+        # the projection passes the gate (patched low); real usage ($1.44 for the full run) goes over $1.00
         # the per-call estimate guard is loosened so the real-usage guard is what stops the run
-        with mock.patch("aivis.order.estimate_cost", return_value=0.5), \
-                mock.patch("aivis.order.BudgetGuard", lambda cap: BudgetGuard(1000)), \
-                self.assertRaises(CapExceeded) as cm:
-            self.run_paid(_order("F-CAP"), cap=1.0, pilot=False)    # no pilot: the after-the-fact backstop is under test
-        self.assertGreater(cm.exception.spent, 1.0)
-        self.assertLess(cm.exception.spent, 1.44)       # stopped mid-run, not at the end
-        self.assertFalse(os.path.exists(os.path.join(self.folder("F-CAP"), "report.html")))   # paid answers kept, no report
+        with mock.patch("aivis.config.project_cost", return_value=0.5), \
+                mock.patch("aivis.order.BudgetGuard", lambda cap: BudgetGuard(1000)):
+            _, log = self.run_paid(_order("F-CAP"), cap=1.0, pilot=False, render=lambda r, **kw: "<html>partial</html>")
+        self.assertGreater(log["spent_usd"], 1.0)
+        self.assertLess(log["spent_usd"], 1.44)         # stopped mid-run, not at the end
+        self.assertTrue(log["partial"])                 # was: no report. A cap stop with answers in hand now delivers a partial one
+        self.assertTrue(os.path.exists(os.path.join(self.folder("F-CAP"), "report.html")))
         self.assertTrue(os.path.exists(os.path.join(self.folder("F-CAP"), "answers.json")))
 
     def test_precheck_still_refuses_when_estimate_over_cap(self):
-        from aivis.order import CapExceeded
+        from aivis.order import CapExceeded, OrderHeld
         with self.assertRaises(OrderError) as cm:
             self.run_paid(_order("F-PRE"), cap=3.0)
         self.assertNotIsInstance(cm.exception, CapExceeded)
-        self.assertIn("estimated cost", str(cm.exception))
+        self.assertIsInstance(cm.exception, OrderHeld)       # was a plain refusal; now the hold gate, same effect: no call
+        self.assertIn("projected $14.32", str(cm.exception))
         self.assertEqual(len(fake_apis.CALLS), 0)
 
     def test_harness_failure_cases_set_paid_only_false_for_H(self):
@@ -229,7 +229,7 @@ class FakeVendors(unittest.TestCase):
 
         with mock.patch.object(urllib.request, "urlopen", op), \
                 mock.patch.object(signals, "fetch_and_analyze", fetch):
-            _, log = run_order(_order("F-A", website="drainmasterohio.com"), mode="paid", cap_usd=20.0,
+            _, log = run_order(_order("F-A", website="drainmasterohio.com"), mode="paid", cap_usd=20.0, approved_fresh_paid=True,
                                out_dir=self.tmp.name, render=render)
         self.assertEqual(seen, ["https://drainmasterohio.com"])
         self.assertEqual(log["site_error"], "fetch failed: URLError")

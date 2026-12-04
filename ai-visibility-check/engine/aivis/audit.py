@@ -44,20 +44,23 @@ class AuditResult:
 
 def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeats=3, seed=0,
               signals=None, target_reviews=None, competitor_reviews=None, max_errors=10, real_cap_usd=None,
-              fail_fast_after=None, seeded=None):
+              fail_fast_after=None, seeded=None, records_out=None):
     """fail_fast_after: after this many permanent provider errors in the run, remaining questions are not asked
     and are recorded as ok=False with reason SKIPPED.
     seeded: {(engine, prompt_text, repeat): Answer} served instead of asking. An answer whose usage has
     "reused": True was stored by an earlier run (costs nothing now); any other seeded answer (a pilot answer) was
     paid for in this run and counts as spend.
     A spend_cap ProviderError (the guard refusing the next call) or real usage over real_cap_usd ends the whole
-    run at once and sets result.stopped; the answers so far are kept."""
+    run at once and sets result.stopped; the answers so far are kept.
+    records_out: a list that receives every record as it is made, so a caller still has the answers collected so far
+    when an unexpected exception ends the run."""
     has_register = bool(niche.npi_taxonomy)
     roster_names = list(roster_names)        # names (str) or RosterEntry objects
     if target not in [getattr(r, "name", r) for r in roster_names]:
         roster_names.append(target)
     prompts = generate_prompts(niche, city, n_prompts, seed)
-    records, errors, cost, real, outcomes = [], [], 0.0, 0.0, []
+    records = records_out if records_out is not None else []
+    errors, cost, real, outcomes = [], 0.0, 0.0, []
     stopped_info, reused, calls = None, 0, 0
     seeded = seeded or {}
     for prov in providers:

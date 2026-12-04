@@ -65,7 +65,7 @@ class Base(ServerCase):
         self.clock = FRIDAY
         server.now = lambda: self.clock
         os.environ.update({"POLAR_WEBHOOK_SECRET": "test-secret", "ORDER_ALERT_WEBHOOK_URL": "http://alert.invalid/x",
-                           "AIVIS_ALLOW_PAID": "1", "AIVIS_ORDER_CAP_USD": "20", "AIVIS_AUTORUN": "1", **KEYS})
+                           "AIVIS_ALLOW_PAID": "1", "AIVIS_AUTORUN": "1", **KEYS})
         fake_apis.CALLS.clear()
         fake_apis.POOLS["cur"] = [f"Plumber {i} LLC" for i in range(40)]
         fake_apis.TARGET["name"] = "DrainMaster"

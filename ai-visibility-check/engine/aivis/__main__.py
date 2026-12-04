@@ -38,13 +38,15 @@ def cmd_prompts(a):
 
 
 def cmd_cost(a):
+    """The projection per engine and in total: the same table and arithmetic the order gate uses (config.project_cost)."""
     calls = a.prompts * a.repeats
-    total = 0.0
-    for prov in a.providers.split(","):
-        c = config.cost_per_call(prov) * calls
-        total += c
-        print(f"{prov:11s} {calls} calls x ${config.cost_per_call(prov):.3f} = ${c:.2f}")
-    print(f"TOTAL per audit: ${total:.2f}  (cap ${config.order_cap_usd():.2f}; per-call numbers are measured, see config.py)")
+    engines = a.providers.split(",")
+    for prov in engines:
+        print(f"{prov:11s} {calls} calls x ${config.cost_per_call(prov):.4f} = ${config.project_cost([prov], a.prompts, a.repeats):.2f}")
+    total = config.project_cost(engines, a.prompts, a.repeats)
+    cap, ratio = config.order_cap_usd(), config.hold_ratio()
+    print(f"TOTAL per audit: ${total:.2f}  (customer-order cap ${cap:.2f}, hold line ${cap * ratio:.2f}: "
+          f"{'HOLD' if total > cap * ratio + 1e-9 else 'GO'}; per-call numbers are measured, see config.py)")
 
 
 def cmd_audit(a):
@@ -135,7 +137,7 @@ def cmd_sample(a):
 
 
 def cmd_order(a):
-    from .order import Order, run_order, run_pilot_only, format_pilot, DEFAULT_CAP_USD, OrderError
+    from .order import Order, run_order, run_pilot_only, format_pilot, OrderError, OrderHeld, FreshPaidNotApproved
     from .report_pro import render
     if a.pilot and not a.dry_run:
         sys.exit("order refused: --pilot is only valid with --dry-run (it asks one real question per engine and stops)")
@@ -155,21 +157,32 @@ def cmd_order(a):
     elif niche.npi_taxonomy and not a.dry_run:
         city, state = [x.strip() for x in o.city.split(",")]
         names = [e.name for e in from_nppes(niche.npi_taxonomy, city, state, limit=1000)]
-    cap = DEFAULT_CAP_USD if a.cap is None else a.cap
+    cap = a.cap          # explicit only: an operator run has a $0 cap unless --approve-fresh-paid comes with --cap
     if a.pilot:
         try:
-            verdict, spent, _ = run_pilot_only(o, cap_usd=cap, roster=names, out_dir=a.out, fresh=a.fresh)
+            verdict, spent, _ = run_pilot_only(o, cap_usd=cap, roster=names, out_dir=a.out, fresh=a.fresh,
+                                               approved_fresh_paid=a.approve_fresh_paid)
+        except (OrderHeld, FreshPaidNotApproved) as e:
+            print(f"order refused: {e}", file=sys.stderr)
+            sys.exit(2)
         except OrderError as e:
             sys.exit(f"order refused: {e}")
         print(format_pilot(o, verdict, spent))
         sys.exit(0 if verdict["go"] else 2)
     try:
         res, log = run_order(o, mode=a.mode, cap_usd=cap, roster=names, out_dir=a.out, dry_run=a.dry_run, fresh=a.fresh,
+                             approved_fresh_paid=a.approve_fresh_paid,
                              unpaid_override=bool(a.allow_unpaid and not o.paid),
                              render=None if a.mode == "free" else      # free check: no report page (names are live-only)
                              (lambda r: render(r, sample=(a.mode != "paid"), run_note="Simulated data.")))
+    except (OrderHeld, FreshPaidNotApproved) as e:
+        print(f"order refused: {e}", file=sys.stderr)
+        sys.exit(2)
     except OrderError as e:
         sys.exit(f"order refused: {e}")
+    if a.dry_run and a.mode == "paid":
+        print(f"projected ${log['projected_usd']:.2f}  cap ${log['cap_usd']:.2f}  hold_at ${log['hold_at_usd']:.2f}  "
+              + ("HOLD" if log["hold"] else "GO"))
     print(json.dumps(log, indent=1))
 
 
@@ -177,7 +190,7 @@ def cmd_smoke(a):
     if os.environ.get("CI"):
         sys.exit("smoke refused: it makes real paid calls and never runs in CI")
     from .smoke import run_smoke, format_smoke
-    rows = run_smoke(a.engines.split(","))
+    rows = run_smoke(a.engines.split(","), approved_fresh_paid=a.approve_fresh_paid)
     print(format_smoke(rows))
     if any(not r["ok"] for r in rows):
         sys.exit(1)
@@ -220,7 +233,11 @@ def main(argv=None):
     od = sub.add_parser("order", help="run one customer order (free | paid | mock) with a cost cap")
     od.add_argument("--intake", required=True, help="intake JSON (see orders/example-intake.json)")
     od.add_argument("--mode", default="free", choices=["free", "paid", "mock"])
-    od.add_argument("--cap", type=float, default=None, help="max USD this order may spend (paid mode; default 12, AIVIS_ORDER_CAP_USD overrides)")
+    od.add_argument("--cap", type=float, default=None, help="max USD this run may spend (paid mode). No default: a run by hand has a $0 cap and makes no fresh paid "
+                         "call unless --approve-fresh-paid is given together with this")
+    od.add_argument("--approve-fresh-paid", action="store_true",
+                    help="approve fresh paid calls for THIS run only, under the explicit --cap (still pilot-first, still held "
+                         "when the projection is over the hold line). Needs AIVIS_ALLOW_PAID=1 and the keys")
     od.add_argument("--roster", default="", help="CSV of local business names (else NPPES if the niche has one)")
     od.add_argument("--dry-run", action="store_true", help="show plan, cost and key readiness; call nothing")
     od.add_argument("--pilot", action="store_true",
@@ -233,7 +250,9 @@ def main(argv=None):
                     help="operator override: run paid mode although the order is not marked paid (logged)")
     od.add_argument("--out", default="orders"); od.set_defaults(fn=cmd_order)
     sk = sub.add_parser("smoke", help="one minimal real call per paid engine; prints model, ok/error, usage (costs cents)")
-    sk.add_argument("--engines", default=",".join(config.PAID_ENGINES)); sk.set_defaults(fn=cmd_smoke)
+    sk.add_argument("--engines", default=",".join(config.PAID_ENGINES)); sk.add_argument("--approve-fresh-paid", action="store_true",
+                    help="approve these real calls (own cap $0.50 per engine); without it no call is made")
+    sk.set_defaults(fn=cmd_smoke)
     a = ap.parse_args(argv)
     a.fn(a)
 

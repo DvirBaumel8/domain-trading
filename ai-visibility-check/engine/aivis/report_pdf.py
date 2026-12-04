@@ -27,7 +27,7 @@ def _rgb(accent):
     return tuple(int(a[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None):
+def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None, partial_note=""):
     from fpdf import FPDF
     s = result.score
     pdf = FPDF(format="Letter", unit="mm")
@@ -54,6 +54,10 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     pdf.multi_cell(0, 5, _t(f"{niche_label(result.niche.label)} - {result.city} - {len(result.prompts)} customer questions - "
                             f"{s.total_answers} AI answers - {date}"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(17, 24, 39)
+    if partial_note:
+        pdf.ln(2)
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.multi_cell(0, 5, _t(partial_note, 400), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
     pdf.set_font("Helvetica", "B", 26)
     pdf.cell(0, 12, f"{s.score} / 100", new_x="LMARGIN", new_y="NEXT")

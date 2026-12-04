@@ -192,7 +192,8 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(result.city)} · "
              f"{len(result.prompts)} customer questions · {s.total_answers} AI answers · {E(date)}</div>")
     if partial_note:
-        h.append("<div class='notice'><b>" + E(partial_note) + "</b> Do not rely on these numbers.</div>")
+        h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
+                 + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers.") + "</div>")
     if sample:
         h.append("<div class='notice'><b>This is a sample report.</b> " + E(run_note) +
                  (" Business names are hidden on this public sample." if anonymize else "") +
@@ -254,7 +255,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
         h.append(f"<div class='foot'>{E(footer or method_footer(result, date))}</div></div></body></html>")
         return _guard("".join(h), secret)
-    h.append("<div class='foot'><b>Method.</b> Fixed set of real customer questions for this trade and city, asked to each "
+    h.append("<div class='foot'><b>Method" + (" (partial)" if partial_note else "") + ".</b> Fixed set of real customer questions for this trade and city, asked to each "
              "assistant; " + ("every business name is checked against official registers (e.g. the US NPI registry). " if reg else
              "business names are listed as named by the AI and are not verified for this trade. ") + "Identical AI "
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "

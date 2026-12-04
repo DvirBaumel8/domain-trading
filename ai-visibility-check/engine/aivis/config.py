@@ -5,7 +5,10 @@ Env overrides (all optional, read at call time):
   AIVIS_GEMINI_THINKING                    low | medium | high (default medium)
   AIVIS_COST_OPENAI / _GEMINI / _CLAUDE    estimated USD per call
   AIVIS_RATE_<ENGINE>_IN / _OUT / _SEARCH  USD per 1M in / 1M out / 1,000 searches (overrides the model rate)
-  AIVIS_ORDER_CAP_USD                      per-order spend cap (default 12.00)
+  AIVIS_ORDER_CAP_USD                      spend cap of a PAID CUSTOMER order (default DEFAULT_ORDER_CAP_USD)
+  AIVIS_HOLD_RATIO                         an order whose projected cost is over this share of its cap is held (0 < r <= 1)
+Every other run (samples, re-renders, tests, operator CLI, smoke) has a $0 cap unless that run is explicitly approved
+(order.run_order approved_fresh_paid=True + an explicit cap); there is no env var that approves it.
 Never put keys here.
 
 Sources (official, checked 26 Nov 2026; docs/requests/avc-mock-run/model-plan.md):
@@ -29,10 +32,22 @@ DEFAULT_MODELS = {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claud
 DEFAULT_GEMINI_THINKING = "medium"
 CLAUDE_WEB_SEARCH_MAX_USES = 2
 
-# Measured USD per call (5 real questions per call, 1 engine): 4 Dec 2026 Raleigh run, operator tally, not a vendor
-# invoice. Re-measure when a model or a price changes; the pilot (order.run_pilot) enforces that: a call over
-# 1.2 x this number aborts the order. AIVIS_COST_<ENGINE> overrides.
-PAID_COST_PER_CALL = {"openai": 0.064, "gemini": 0.125, "claude": 0.050}
+# Measured USD per answer: 4 Dec 2026 Raleigh run, operator tally over 5 answers per engine (0.3185 / 0.6234 / 0.2514),
+# not a vendor invoice. A 30 x 2 x 3-engine order projects to 60 x 0.2387 = $14.32. Re-measure when a model or a price
+# changes; the pilot (order.run_pilot) enforces that: a call over 1.2 x this number aborts the order.
+# AIVIS_COST_<ENGINE> overrides. Gemini made 7.6 grounded searches per answer and is 52% of the order's cost.
+PAID_COST_PER_CALL = {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503}
+
+# What one answer is made of (tokens in, tokens out, searches), priced by usage_cost() like a real call, so a dropped
+# search or grounding fee shows up in the estimate. They must price back to PAID_COST_PER_CALL within 1% (tested).
+# SOURCE: the Gemini search count (7.6) and the three totals are measured (Raleigh, 4 Dec 2026). The token counts and
+# the openai / claude search counts are RECONSTRUCTED to fit those totals: the run's answers.json (usage fields) was not
+# available to this build. Replace them with the measured numbers from that file when DOM has it.
+COST_PROFILE = {
+    "openai": {"in": 6000, "out": 2170, "searches": 3.0},
+    "gemini": {"in": 3000, "out": 1840, "searches": 7.6},
+    "claude": {"in": 5000, "out": 2030, "searches": 2.0},
+}
 
 # USD per 1M input tokens, per 1M output tokens, per 1,000 searches.
 RATES = {
@@ -48,7 +63,10 @@ RATES_BY_MODEL = {
     ("claude", "claude-sonnet-5-5"): {"in": 2.00, "out": 10.00, "search": 10.00},
 }
 
-DEFAULT_CAP_USD = 12.00     # 3-engine high case is about $9 (model-plan.md)
+# Cap of a paid customer order (Dvir, 4 Dec 2026), and the share of it a projected cost may use (hold line = 15.30).
+# Read at call time through order_cap_usd() / hold_ratio(); nothing else holds these numbers.
+DEFAULT_ORDER_CAP_USD = 18.00
+DEFAULT_HOLD_RATIO = 0.85
 
 
 def _num(env_name, default):
@@ -80,7 +98,28 @@ def cost_per_call(engine: str) -> float:
 
 
 def order_cap_usd() -> float:
-    return _num("AIVIS_ORDER_CAP_USD", DEFAULT_CAP_USD)
+    """Cap of a paid customer order, read now: AIVIS_ORDER_CAP_USD, else DEFAULT_ORDER_CAP_USD."""
+    return _num("AIVIS_ORDER_CAP_USD", DEFAULT_ORDER_CAP_USD)
+
+
+def hold_ratio() -> float:
+    """An order is held when its projected cost is over this share of its cap. 0 < r <= 1."""
+    r = _num("AIVIS_HOLD_RATIO", DEFAULT_HOLD_RATIO)
+    if not 0 < r <= 1:
+        raise ValueError("AIVIS_HOLD_RATIO must be above 0 and at most 1")
+    return r
+
+
+def hold_at(cap_usd: float) -> float:
+    return round(float(cap_usd) * hold_ratio(), 6)
+
+
+def project_cost(engines, prompts: int, repeats: int, reused=None, per_call=None) -> float:
+    """The one projection: sum over the engines of the measured cost per call x the calls still to be made.
+    reused = {engine: stored answers that will not be asked again}. per_call = {engine: USD} replaces the table for
+    the engines it names (a provider that carries its own estimate)."""
+    reused, per_call = reused or {}, per_call or {}
+    return round(sum(per_call.get(e, cost_per_call(e)) * max(0, prompts * repeats - reused.get(e, 0)) for e in engines), 4)
 
 
 def rates_for(engine: str, model: str = "") -> dict:

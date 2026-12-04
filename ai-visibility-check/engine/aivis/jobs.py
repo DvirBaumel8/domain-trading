@@ -1,15 +1,18 @@
 """One paid report job: the same pipeline as `python -m aivis order --mode paid`,
 built in a temp folder and handed back only if the whole run succeeded.
 
-No partial reports: any failure raises JobFailed and the temp folder is deleted.
+A run that fails raises JobFailed and the temp folder is deleted. A projection over the hold line raises JobHeld
+(nothing was called). A run that hits its spend cap with at least one valid answer returns a PARTIAL report
+(out["partial"] is set); with none it fails.
 No secrets or response bodies are ever put in an error message.
 """
+import json
 import os
 import tempfile
 
 from . import config
 from .niches import get_niche
-from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, PilotFailed, run_order
+from .order import TIERS, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed, run_order
 from . import stored
 from .report_pro import render
 from .roster import from_nppes
@@ -26,8 +29,22 @@ class JobFailed(RuntimeError):
         self.spent, self.retryable, self.answers_json = spent, retryable, answers_json
 
 
+class JobHeld(JobFailed):
+    """The projected cost is over the hold line: nothing was called, nothing was spent. Not a failure: the order stays
+    queued and is released when the cap (AIVIS_ORDER_CAP_USD) or AIVIS_HOLD_RATIO changes."""
+    held = True
+
+    def __init__(self, reason):
+        super().__init__(reason, spent=0.0, retryable=False)
+
+    def with_spent(self, spent, answers_json):
+        self.spent, self.answers_json = spent, answers_json
+        return self
+
+
 def order_cap_usd():
-    """Per-order cap: config default (12.00), AIVIS_ORDER_CAP_USD overrides. Invalid or <= 0 fails the job."""
+    """Per-order cap, read now: config.order_cap_usd() (AIVIS_ORDER_CAP_USD, else the config default). Invalid or <= 0
+    fails the job."""
     try:
         cap = float(config.order_cap_usd())
     except (ValueError, TypeError):
@@ -49,12 +66,40 @@ def check_quality(res, order, plan_calls):
         raise JobFailed("engines under-answered: " + ", ".join(low))
 
 
+def _logged_spent(tmp, oid):
+    try:
+        with open(os.path.join(tmp, oid, "order-log.json"), encoding="utf-8") as fh:
+            return float(json.load(fh).get("spent_usd") or 0.0)
+    except (OSError, ValueError, TypeError):
+        return 0.0
+
+
 def _stored_answers(tmp, oid):
     try:
         with open(os.path.join(tmp, oid, "answers.json"), encoding="utf-8") as fh:
             return fh.read()
     except OSError:
         return None
+
+
+def hold_message(order_dict, cap_usd, answers_json=None):
+    """"" when the order may start, else the hold note: projected cost of the calls still to make (answers kept from an
+    earlier run are not asked again) over hold_ratio x cap. Same arithmetic as order.run_order's gate."""
+    try:
+        order = Order.from_dict(order_dict)
+        n, r = TIERS[order.plan]
+        reused = {}
+        for x in json.loads(answers_json or "[]"):
+            if x.get("provider") in order.engines and str(x.get("text", "")).strip():
+                reused[x["provider"]] = reused.get(x["provider"], 0) + 1
+        projected = config.project_cost(order.engines, n, r, reused)
+        ratio = config.hold_ratio()
+    except (OrderError, TypeError, ValueError, KeyError, AttributeError):
+        return ""
+    if projected > cap_usd * ratio + 1e-9:
+        return (f"held: projected ${projected:.2f} is over {ratio:.0%} of the ${cap_usd:.2f} cap "
+                "(raise AIVIS_ORDER_CAP_USD or AIVIS_HOLD_RATIO to release)")
+    return ""
 
 
 def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None):
@@ -78,9 +123,10 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
     rk = order_dict.get("_render")      # agency bundle run: brand options of the report (render keywords)
     seen = []
 
-    def paint(x):
+    def paint(x, partial_note=""):
         seen.append(x)
-        return render(x, sample=False, **rk) if rk else render(x, sample=False)
+        kw = {"partial_note": partial_note} if partial_note else {}
+        return render(x, sample=False, **rk, **kw) if rk else render(x, sample=False, **kw)
     with tempfile.TemporaryDirectory(prefix="aivis-job-") as tmp:
         if answers_json:        # a retry: answers paid for earlier are reused, only the missing ones are asked
             os.makedirs(os.path.join(tmp, order.order_id))
@@ -88,7 +134,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                 fh.write(answers_json)
         try:
             res, log = run_order(order, mode="paid", cap_usd=cap_usd, roster=names, out_dir=tmp,
-                                 providers=providers, render=paint)
+                                 providers=providers, render=paint, purpose="customer_order")
         except AnswerShortfall as e:     # vendors answered too little: retryable, and it cost money
             raise JobFailed("engines under-answered: " + str(e)[:100], spent=e.spent,
                             retryable=e.spent < cap_usd - 1e-9, answers_json=_stored_answers(tmp, order.order_id)) from None
@@ -99,22 +145,31 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
             raise JobFailed("pilot failed: " + str(e)[:140], spent=e.spent,
                             retryable=bool(e.details.get("retryable")) and e.spent < cap_usd - 1e-9,
                             answers_json=_stored_answers(tmp, order.order_id)) from None
-        except OrderError as e:          # locked / missing keys / estimate over cap: nothing was called
+        except OrderHeld as e:           # projected over the hold line: nothing was called, the order waits
+            if e.after_pilot:            # the pilot's calls were paid; their answers stay for the release
+                raise JobHeld(str(e)[:160]).with_spent(e.spent, _stored_answers(tmp, order.order_id)) from None
+            raise JobHeld(str(e)[:160]) from None
+        except OrderError as e:          # locked / missing keys / invalid cap: nothing was called
             raise JobFailed("refused: " + str(e), retryable=False) from None
         except JobFailed:
             raise
-        except Exception as e:
-            raise JobFailed("run failed: " + type(e).__name__) from None
+        except Exception as e:           # unexpected: run_order saved the answers paid for so far; keep them
+            raise JobFailed("run failed: " + type(e).__name__, spent=_logged_spent(tmp, order.order_id),
+                            answers_json=_stored_answers(tmp, order.order_id)) from None
         spent = log.get("spent_usd", 0.0)
-        try:
-            check_quality(res, order, n * r)
-        except JobFailed as e:
-            e.spent = spent
-            if spent >= cap_usd - 1e-9:
-                e.retryable = False
-            e.answers_json = _stored_answers(tmp, order.order_id)
-            raise
+        partial = log.get("partial")
+        if not partial:
+            try:
+                check_quality(res, order, n * r)
+            except JobFailed as e:
+                e.spent = spent
+                if spent >= cap_usd - 1e-9:
+                    e.retryable = False
+                e.answers_json = _stored_answers(tmp, order.order_id)
+                raise
         out = {"spent_usd": spent}
+        if partial:
+            out["partial"] = partial
         if rk and seen:         # kept so a re-brand can re-render without any new engine call
             out["result.json"] = stored.dumps(stored.to_dict(seen[-1], rk.get("date") or ""))
         folder = os.path.join(tmp, order.order_id)

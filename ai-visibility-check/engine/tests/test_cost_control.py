@@ -21,8 +21,9 @@ from aivis import config, jobs, signals
 from aivis.__main__ import main as cli_main
 from aivis.audit import result_from_saved, run_audit
 from aivis.niches import get_niche
-from aivis.order import (AnswerShortfall, CapExceeded, Order, OrderError, PilotFailed, TIERS, build_providers,
+from aivis.order import (AnswerShortfall, Order, OrderError, PilotFailed, TIERS, build_providers,
                          estimate_cost, run_order)
+from aivis.order import OrderHeld, FreshPaidNotApproved  # noqa: F401
 from aivis.prompts import generate_prompts
 from aivis.providers import REGISTRY, BudgetGuard, ProviderError
 from aivis.providers.base import Answer, Provider
@@ -77,7 +78,7 @@ class Base(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
 
     def go(self, order, engines, cap, **kw):
-        return run_order(order, mode="paid", cap_usd=cap, out_dir=self.tmp.name, providers=engines, roster=ROSTER, **kw)
+        return run_order(order, mode="paid", cap_usd=cap, approved_fresh_paid=True, out_dir=self.tmp.name, providers=engines, roster=ROSTER, **kw)
 
     def folder(self, oid):
         return os.path.join(self.tmp.name, oid)
@@ -91,20 +92,17 @@ class Base(unittest.TestCase):
 class HardCap(Base):
     def test_stops_before_the_call_that_would_pass_the_cap(self):
         g = BudgetGuard(1.00)
-        e = FakeEngine("openai", g, est=0.025, real=0.0625)          # real cost is 2.5x the estimate
-        with self.assertRaises(CapExceeded) as cm:
-            self.go(_order("C-1"), [e], 1.00, pilot=False)
+        e = FakeEngine("openai", g, est=0.0125, real=0.0625)         # real cost is 5x the estimate: 60 x 0.0125 fits the hold line
+        _, log = self.go(_order("C-1"), [e], 1.00, pilot=False)      # a cap stop with answers in hand is a partial result now
         self.assertEqual(len(e.calls), 16)                            # 16 x 0.0625 = 1.00; the 17th was refused BEFORE the call
         self.assertLessEqual(g.spent, 1.00 + 1e-9)
-        self.assertLessEqual(cm.exception.spent, 1.00 + 1e-9)
-        self.assertIn("openai", str(cm.exception))
-        self.assertIn("$1.00", str(cm.exception))
+        self.assertLessEqual(log["spent_usd"], 1.00 + 1e-9)
+        self.assertEqual((log["partial"]["engine"], log["partial"]["cap_usd"]), ("openai", 1.0))
 
     def test_stopped_and_artifacts_say_why(self):
         g = BudgetGuard(1.00)
-        e = FakeEngine("openai", g, est=0.025, real=0.0625)
-        with self.assertRaises(CapExceeded):
-            self.go(_order("C-2"), [e], 1.00, pilot=False)
+        e = FakeEngine("openai", g, est=0.0125, real=0.0625)
+        self.go(_order("C-2"), [e], 1.00, pilot=False)
         log = self.read("C-2", "order-log.json")
         st = log["stopped"]
         self.assertEqual((st["reason"], st["engine"], st["cap_usd"], st["answers_kept"]), ("spend_cap", "openai", 1.0, 16))
@@ -196,10 +194,9 @@ class HardCap(Base):
 
     def test_backstop_still_stops_when_the_guard_is_loose(self):
         g = BudgetGuard(1000)
-        e = FakeEngine("openai", g, real=0.0625)
-        with self.assertRaises(CapExceeded) as cm:
-            self.go(_order("C-BS"), [e], 1.00, pilot=False)
-        self.assertGreater(cm.exception.spent, 1.0)
+        e = FakeEngine("openai", g, est=0.01, real=0.0625)
+        _, log = self.go(_order("C-BS"), [e], 1.00, pilot=False)
+        self.assertGreater(log["spent_usd"], 1.0)
         self.assertEqual(len(self.read("C-BS", "answers.json")), 17)  # the paid answer that passed the cap is kept
         self.assertTrue(self.read("C-BS", "order-log.json")["stopped"]["backstop"])
 
@@ -264,12 +261,14 @@ class Pilot(Base):
         self.assertEqual([len(e.calls) for e in es], [1, 1])
 
     def test_projected_total_over_the_cap_aborts_after_the_pilot_only(self):
-        g, es = self.engines(cap=5.0)
-        with self.assertRaises(PilotFailed) as cm:
+        g = BudgetGuard(5.0)
+        es = [FakeEngine("openai", g, est=0.02, real=0.05), FakeEngine("claude", g, est=0.02, real=0.05)]
+        with self.assertRaises(OrderHeld) as cm:      # fits at the estimate (2.4 <= 4.25), not at the pilot's prices
             self.go(_order("P-T", engines=("openai", "claude")), es, 5.0)
         self.assertEqual([len(e.calls) for e in es], [1, 1])
-        self.assertAlmostEqual(cm.exception.details["projected_total_usd"], 6.0, places=4)   # 2 x 60 x 0.05
-        self.assertIn("projected", str(cm.exception))
+        self.assertAlmostEqual(cm.exception.projected, 6.0, places=4)   # 2 x 60 x 0.05
+        self.assertTrue(cm.exception.after_pilot)
+        self.assertIn("after pilot", str(cm.exception))
 
     def test_ratio_boundary_1_19_passes_and_1_21_aborts(self):
         g, es = self.engines(openai={"real": 0.05 * 1.19})
@@ -305,10 +304,11 @@ class MeasuredPrices(Base):
         self.assertEqual(config.RATES, {"openai": {"in": 2.0, "out": 10.0, "search": 10.0},
                                         "gemini": {"in": 1.5, "out": 7.5, "search": 14.0},
                                         "claude": {"in": 2.0, "out": 10.0, "search": 10.0}})
-        self.assertEqual(config.DEFAULT_CAP_USD, 12.0)
+        self.assertFalse(hasattr(config, "DEFAULT_CAP_USD"))      # the 12.00 literal is gone: caps are read at call time
+        self.assertEqual(config.DEFAULT_ORDER_CAP_USD, 18.0)
 
     def test_per_call_defaults_are_measured_not_guessed(self):
-        measured = {"openai": 0.064, "gemini": 0.125, "claude": 0.050}      # 4 Dec 2026 Raleigh run (operator tally)
+        measured = {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503}  # 4 Dec 2026 Raleigh run (operator tally, C1)
         for e, v in measured.items():
             self.assertGreaterEqual(config.PAID_COST_PER_CALL[e], v / 2, e)
             self.assertLessEqual(config.PAID_COST_PER_CALL[e], v * 2, e)
@@ -318,18 +318,18 @@ class MeasuredPrices(Base):
         per = sum(config.PAID_COST_PER_CALL.values())
         for plan, (n, r) in TIERS.items():
             self.assertAlmostEqual(estimate_cost(_order("E", plan=plan, engines=config.PAID_ENGINES)), per * n * r, places=4)
-        self.assertAlmostEqual(estimate_cost(_order("E", engines=config.PAID_ENGINES)), 14.34, places=2)    # "check"
-        self.assertAlmostEqual(estimate_cost(_order("E", plan="lean", engines=config.PAID_ENGINES)), 4.78, places=2)
+        self.assertAlmostEqual(estimate_cost(_order("E", engines=config.PAID_ENGINES)), 14.32, places=2)    # "check"
+        self.assertAlmostEqual(estimate_cost(_order("E", plan="lean", engines=config.PAID_ENGINES)), 4.77, places=2)
 
     def test_check_tier_is_refused_at_the_default_cap_until_the_owner_raises_it(self):
         env = {k: "FAKE" for k in KEYS}
         env["AIVIS_ALLOW_PAID"] = "1"
         with mock.patch.dict(os.environ, env):
             o = _order("E-CAP", engines=config.PAID_ENGINES)
-            with self.assertRaises(OrderError) as cm:
-                build_providers(o, "paid", config.DEFAULT_CAP_USD)
-            self.assertIn("exceeds the order cap", str(cm.exception))
-            build_providers(o, "paid", 15.0)                                  # fine once the cap is set explicitly
+            with self.assertRaises(OrderHeld) as cm:                          # the backstop: a $12 cap cannot take 14.32
+                build_providers(o, "paid", 12.0)
+            self.assertIn("is over", str(cm.exception))
+            build_providers(o, "paid", config.order_cap_usd())                # the $18 default takes it
 
     def test_log_has_per_engine_spend_that_sums_to_spent_usd(self):
         g = BudgetGuard(50)
@@ -344,8 +344,7 @@ class MeasuredPrices(Base):
 
     def test_per_engine_spend_is_in_the_stop_and_pilot_abort_artifacts_too(self):
         g = BudgetGuard(1.0)
-        with self.assertRaises(CapExceeded):
-            self.go(_order("M-2"), [FakeEngine("openai", g, real=0.0625)], 1.0, pilot=False)
+        self.go(_order("M-2"), [FakeEngine("openai", g, est=0.0125, real=0.0625)], 1.0, pilot=False)
         self.assertAlmostEqual(self.read("M-2", "order-log.json")["spent_by_engine"]["openai"], 1.0, places=4)
         g = BudgetGuard(50)
         with self.assertRaises(PilotFailed):
@@ -361,15 +360,14 @@ class Reuse(Base):
         p.start()
         self.addCleanup(p.stop)
 
-    def engine(self, cap, **kw):
+    def engine(self, cap, est=0.05, **kw):
         g = BudgetGuard(cap)
-        return FakeEngine("openai", g, est=0.05, real=0.05, **kw)
+        return FakeEngine("openai", g, est=est, real=0.05, **kw)
 
     def test_stop_then_resume_then_free_then_fresh(self):
         oid = "R-1"
-        e1 = self.engine(0.60)
-        with self.assertRaises(CapExceeded):
-            self.go(_order(oid), [e1], 0.60, pilot=False)
+        e1 = self.engine(0.60, est=0.01)          # real 0.05 is 5x the estimate; 30 x 0.01 fits the hold line
+        self.go(_order(oid), [e1], 0.60, pilot=False)
         self.assertEqual((len(e1.calls), len(self.read(oid, "answers.json"))), (12, 12))     # 12 of 30 saved
 
         e2 = self.engine(5.0)
@@ -500,7 +498,7 @@ class DryRunPilot(Base):
         return code, out.getvalue()
 
     def test_pilot_prints_estimate_measured_ratio_verdict_and_calls_once_per_engine(self):
-        code, text = self.cli("--dry-run", "--pilot", "--cap", "20")
+        code, text = self.cli("--dry-run", "--pilot", "--cap", "20", "--approve-fresh-paid")
         self.assertEqual(code, 0)
         self.assertEqual(len(fake_apis.CALLS), len(config.PAID_ENGINES))      # one call per engine, nothing else
         self.assertEqual({v for v, _ in fake_apis.CALLS}, set(config.PAID_ENGINES))
@@ -514,11 +512,11 @@ class DryRunPilot(Base):
         self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "D-1", "answers.json")))
 
     def test_exit_code_2_when_the_pilot_would_abort(self):
-        code, text = self.cli("--dry-run", "--pilot", "--cap", "20", env={"AIVIS_COST_OPENAI": "0.01"})   # measured 1.7x
+        code, text = self.cli("--dry-run", "--pilot", "--cap", "20", "--approve-fresh-paid", env={"AIVIS_COST_OPENAI": "0.01"})   # measured 1.7x
         self.assertEqual(code, 2)
         self.assertIn("NO-GO", text)
         self.assertEqual(len(fake_apis.CALLS), 3)
-        code, text = self.cli("--dry-run", "--pilot", "--cap", "1")                                       # projected over cap
+        code, text = self.cli("--dry-run", "--pilot", "--cap", "1", "--approve-fresh-paid")                                       # projected over cap
         self.assertEqual(code, 2)
         self.assertIn("projected", text)
 
@@ -534,16 +532,16 @@ class DryRunPilot(Base):
 
     def test_pilot_needs_the_gate_and_keys(self):
         with mock.patch.dict(os.environ, {"AIVIS_ALLOW_PAID": "0"}):
-            code, _ = self.cli("--dry-run", "--pilot", "--cap", "20")
+            code, _ = self.cli("--dry-run", "--pilot", "--cap", "20", "--approve-fresh-paid")
         self.assertIn("locked", str(code))
         self.assertEqual(len(fake_apis.CALLS), 0)
 
     def test_a_later_full_run_reuses_the_pilot_answers(self):
-        self.cli("--dry-run", "--pilot", "--cap", "20")
+        self.cli("--dry-run", "--pilot", "--cap", "20", "--approve-fresh-paid")
         self.assertEqual(len(fake_apis.CALLS), 3)
         o = Order.from_dict({**json.load(open(self.intake)), "paid": True})
         with mock.patch.object(urllib.request, "urlopen", fake_apis.fake_urlopen), mock.patch.object(signals, "fetch_and_analyze"):
-            run_order(o, mode="paid", cap_usd=20.0, out_dir=self.tmp.name, roster=[])
+            run_order(o, mode="paid", cap_usd=20.0, approved_fresh_paid=True, out_dir=self.tmp.name, roster=[])
         p1 = _first_prompt()
         self.assertEqual(sum(1 for _, p in fake_apis.CALLS if p == p1), 3 + 3)   # 3 pilot calls + repeat 1; repeat 0 not asked again
         self.assertEqual(len(fake_apis.CALLS), 180)                              # 3 engines x 60; the pilot 3 were not repeated
@@ -552,13 +550,13 @@ class DryRunPilot(Base):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             cli_main(["cost", "--prompts", "30", "--repeats", "2"])
-        self.assertIn("$0.064", out.getvalue())
-        self.assertIn("TOTAL per audit: $14.34", out.getvalue())
+        self.assertIn("$0.0637", out.getvalue())
+        self.assertIn("TOTAL per audit: $14.32", out.getvalue())
 
     def test_smoke_uses_the_same_guard(self):
         from aivis.smoke import run_smoke
         with mock.patch.object(fake_apis, "fake_urlopen", fake_apis.fake_urlopen):
-            rows = run_smoke(["openai"], opener=fake_apis.fake_urlopen)
+            rows = run_smoke(["openai"], opener=fake_apis.fake_urlopen, approved_fresh_paid=True)
         self.assertTrue(rows[0]["ok"])
         self.assertTrue(rows[0]["usage"]["measured"])
 
