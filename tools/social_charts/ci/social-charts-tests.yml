@@ -1,0 +1,27 @@
+# Staged copy: install by hand as .github/workflows/social-charts-tests.yml (bots cannot push workflow files).
+name: social-charts-tests
+
+on:
+  pull_request:
+    paths: ['tools/social_charts/**', '.github/workflows/social-charts-tests.yml']
+  push:
+    branches: [main]
+    paths: ['tools/social_charts/**', '.github/workflows/social-charts-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  social-charts-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pillow pytest ruff
+      - run: ruff check tools
+      - run: python -m pytest -q tools/social_charts
