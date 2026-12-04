@@ -35,12 +35,24 @@ class SampleSwap(unittest.TestCase):
     def test_index_caption_is_exact_twice(self):
         self.assertEqual(read("index.html").count(CAPTION), 2)
 
+    def test_sample_counts_agree(self):
+        import re
+        s = read("sample-report.html")
+        self.assertIn("<b>48</b><span>other businesses named", s)
+        self.assertIn("Top 6 of 48", s)
+        self.assertIn("while 48 other businesses were named", s)
+        self.assertIn("<b>6 / 62</b>", s)
+        m = re.search(r"(\d+) of (\d+) business-name mentions", s)
+        self.assertEqual((int(m.group(1)), int(m.group(2))), (62 - 6, 62))
+        self.assertNotIn("10%", s)
+        self.assertNotIn("may not exist", s)
+
     def test_picture_is_900_wide_and_declared_so(self):
         with open(os.path.join(SITE, "assets", "sample-report.png"), "rb") as f:
             head = f.read(24)
         self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
-        self.assertEqual(struct.unpack(">II", head[16:24]), (900, 1501))
-        self.assertIn('width="900" height="1501"', read("index.html"))
+        self.assertEqual(struct.unpack(">II", head[16:24]), (900, 1596))
+        self.assertIn('width="900" height="1596"', read("index.html"))
 
     def test_pdf_is_a_pdf(self):
         with open(os.path.join(SITE, "sample-report.pdf"), "rb") as f:
