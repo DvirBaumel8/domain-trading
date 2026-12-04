@@ -190,7 +190,7 @@ class ManualDeliveryTests(Base):
             self.assertNotIn(EMAIL, txt); self.assertNotIn("@", txt)
             self.assertEqual(self.get("/r/" + token)[0], 404)
             st, page = self.get("/status/" + token)
-            self.assertIn("by hand", page); self.assertIn("2026-12-02", page); self.assertNotIn("/r/", page)
+            self.assertIn("being prepared, due by", page); self.assertIn("2026-12-02", page); self.assertNotIn("/r/", page)
             self.assertNotIn("Waiting for your payment", page)
 
     def test_business_day_helper(self):
@@ -236,7 +236,7 @@ class ManualDeliveryTests(Base):
         o = self.store().get(f"orders/{oid}.json")[0]
         self.assertEqual((o["paid"], o["status"], o["order_type"]), (True, "ready", "bundle"))
         self.assertTrue(all(not m["intake_missing"] for m in self.manual_orders()))
-        self.assertEqual(self.get("/status/" + token)[1].count("being prepared by hand"), 3)
+        self.assertEqual(self.get("/status/" + token)[1].count("being prepared, due by"), 3)
 
     def test_addon_and_base_same_email_do_not_cross_mark(self):
         self.hook(event("maps", "pol_x1"), "evt-x1")

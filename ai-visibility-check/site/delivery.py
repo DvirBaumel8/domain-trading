@@ -355,11 +355,11 @@ def status_page(store, token):
     else:
         body = "<h2>Your report is being prepared</h2><p>Refresh this page in a few minutes.</p>"
     if manual:      # prepared by a person; there is never a link here until a human publishes the result
-        items = "".join(f"<li><b>{_html.escape(m.get('product_name', ''))}</b>: being prepared by hand, due by "
+        items = "".join(f"<li><b>{_html.escape(m.get('product_name', ''))}</b>: being prepared, due by "
                         f"{_html.escape(m.get('due_at', ''))}</li>" for m in manual)
-        body += ("<h2>Prepared by hand</h2><p>These items are done by a person, not automatically. "
-                 f"Each is due within {products.MANUAL_DELIVERY_BUSINESS_DAYS} business days of your payment and "
-                 f"details.</p><ul>{items}</ul>")
+        body += ("<h2>Your add-on items</h2><p>These items are delivered as ready-to-paste packs and reports "
+                 f"within the number of business days shown ({products.MANUAL_DELIVERY_BUSINESS_DAYS}), counted from "
+                 f"your payment and your details.</p><ul>{items}</ul>")
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
             '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Your report</title>'
             '<link rel="stylesheet" href="/assets/style.css"></head><body><section><div class="wrap" style="max-width:720px">'
