@@ -127,8 +127,7 @@ def cmd_sample(a):
     niche = get_niche(a.niche)
     names = [e.name for e in from_csv(a.roster)]
     res = result_from_saved(niche, a.city, a.target, json.load(open(a.answers)), names)
-    note = (a.note or "Made from a free test run on 25 Nov 2026: one AI model answering from memory (no web search), "
-            "20 customer questions, 1 repeat, names checked against 479 Austin dental practices in the US NPI registry.")
+    note = a.note or "Made from a saved run; names checked against the official register where one exists."
     html_ = render(res, sample=True, anonymize=True, target_label=a.label, run_note=note, date=a.date)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     _write(a.out, html_)

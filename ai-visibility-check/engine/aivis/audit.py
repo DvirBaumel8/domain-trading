@@ -7,7 +7,7 @@ from .parse import find_mentions
 from .prompts import generate_prompts
 from .providers.base import ProviderError
 from .reasons import build_findings
-from .score import score_audit
+from .score import other_businesses, score_audit
 
 
 SKIPPED = "skipped_after_permanent_errors"
@@ -45,8 +45,9 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     """fail_fast_after: after this many permanent provider errors in the run, remaining questions are not asked
     and are recorded as ok=False with reason SKIPPED."""
     has_register = bool(niche.npi_taxonomy)
-    if target not in roster_names:
-        roster_names = list(roster_names) + [target]
+    roster_names = list(roster_names)        # names (str) or RosterEntry objects
+    if target not in [getattr(r, "name", r) for r in roster_names]:
+        roster_names.append(target)
     prompts = generate_prompts(niche, city, n_prompts, seed)
     records, errors, cost, real, outcomes = [], [], 0.0, 0.0, []
     for prov in providers:
@@ -86,7 +87,8 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
             if stopped:
                 break
     sc = score_audit(target, records)
-    findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews)
+    findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
+                              others=other_businesses(records, target))
     return AuditResult(niche, city, target, prompts, records, sc, findings, errors, cost, has_register, outcomes)
 
 
@@ -94,9 +96,9 @@ def result_from_saved(niche, city, target, raw_answers, roster_names):
     """Rebuild an AuditResult from saved answers (no new queries)."""
     from .providers.base import Answer
     from .prompts import Prompt
-    names = list(roster_names)
+    names = list(roster_names)               # names (str) or RosterEntry objects
     has_register = bool(niche.npi_taxonomy)
-    if target not in names:
+    if target not in [getattr(r, "name", r) for r in names]:
         names.append(target)
     records = []
     for x in raw_answers:
@@ -108,4 +110,5 @@ def result_from_saved(niche, city, target, raw_answers, roster_names):
         p = Prompt(x["prompt"], x["intent"])
         if p not in prompts:
             prompts.append(p)
-    return AuditResult(niche, city, target, prompts, records, sc, build_findings(sc, niche), [], 0.0, has_register)
+    return AuditResult(niche, city, target, prompts, records, sc, build_findings(sc, niche, others=other_businesses(records, target)), [], 0.0,
+                       has_register)

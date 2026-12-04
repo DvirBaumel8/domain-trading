@@ -245,6 +245,7 @@ class ReportWording(unittest.TestCase):
     def test_item15_empty_competitor_section_says_none_found(self):
         res = self._res()
         res.score.competitors = []
+        res.records = [(a, [], i) for a, _, i in res.records]       # no business named at all (one list: records)
         res.has_register = True
         html = render(res)
         self.assertIn("none found", html)
