@@ -142,10 +142,14 @@ MIGRATIONS = [
         """CREATE TABLE action_results (
             id {ID}, location_id TEXT NOT NULL, created_at TEXT NOT NULL, payload TEXT NOT NULL)""",
     ]),
+    (5, [      # Pro v1.1 polish: events remember which targets got them; the installer's optional postal-address line
+        "ALTER TABLE events ADD COLUMN delivered_to TEXT",
+        "ALTER TABLE brand_settings ADD COLUMN postal_address TEXT NOT NULL DEFAULT ''",
+    ]),
 ]
 V11_TABLES = ("brand_settings", "events", "trigger_subscriptions", "action_results")
 BRAND_FIELDS = ("brand_name", "logo_url", "recipient", "send_opt_in", "send_day", "watch", "last_sent_period",
-                "unsubscribed_at")
+                "unsubscribed_at", "postal_address")
 
 INSTALL_FIELDS = ("company_id", "business_name", "business_website", "business_category", "business_city",
                   "trial_started_at", "status", "expires_at", "user_type", "scopes", "plan")
@@ -530,7 +534,7 @@ class Store:
         return self._tx(go)
 
     def list_events(self, location_id=None, pending=False):
-        q = "SELECT id, location_id, event_key, type, payload, created_at, delivered_at FROM events"
+        q = "SELECT id, location_id, event_key, type, payload, created_at, delivered_at, delivered_to FROM events"
         where, args = [], []
         if location_id:
             where.append("location_id=?"); args.append(location_id)
@@ -539,10 +543,20 @@ class Store:
         with self._lock:
             rows = self._exec(q + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY id", tuple(args)).fetchall()
         return [{"id": i, "location_id": l, "event_key": k, "type": t, "payload": json.loads(p), "created_at": c,
-                 "delivered_at": d} for i, l, k, t, p, c, d in rows]
+                 "delivered_at": d, "delivered_to": json.loads(dt or "[]")} for i, l, k, t, p, c, d, dt in rows]
 
     def mark_delivered(self, event_id):
         self._tx(lambda: self._exec("UPDATE events SET delivered_at=? WHERE id=?", (_now(), event_id)))
+
+    def mark_target_delivered(self, event_id, url):
+        """Remember that one target got this event (so a retry never posts to it again)."""
+        def go():
+            row = self._exec("SELECT delivered_to FROM events WHERE id=?", (event_id,)).fetchone()
+            got = json.loads((row and row[0]) or "[]")
+            if url not in got:
+                got.append(url)
+                self._exec("UPDATE events SET delivered_to=? WHERE id=?", (json.dumps(got), event_id))
+        self._tx(go)
 
     def save_subscription(self, location_id, trigger_key, target_url):
         def go():

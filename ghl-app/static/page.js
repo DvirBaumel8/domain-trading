@@ -26,7 +26,7 @@
     };
     if (bs) bs.onclick = function () {
       var v = function (id) { return document.getElementById(id).value; }, st = document.getElementById("brand-status");
-      post("/page/brand", {brand_name: v("brand_name"), logo_url: v("logo_url"), recipient: v("recipient"),
+      post("/page/brand", {brand_name: v("brand_name"), logo_url: v("logo_url"), recipient: v("recipient"), postal_address: v("postal_address"),
         send_day: v("send_day"), watch: v("watch"), send_opt_in: document.getElementById("send_opt_in").checked})
         .then(function (r) { return r.json(); })
         .then(function (j) { st.textContent = j.error ? j.error.message : "Saved."; });

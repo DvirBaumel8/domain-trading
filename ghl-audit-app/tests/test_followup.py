@@ -64,6 +64,28 @@ class BotCheck(Base):
         html = app.route("GET", "/f/inst1", {}, {}, b"", None)[1].body.decode()
         self.assertIn('name="ft"', html); self.assertIn('name="name"', html); self.assertIn("(optional)", html)
 
+    def test_bot_rejection_reshows_form_with_values_and_fresh_token(self):
+        for ft in (botcheck.issue(time.time(), "inst1"), botcheck.issue(time.time() - 60, "other"),
+                   botcheck.issue(time.time() - 90000, "inst1"), ""):
+            status, page = self.post_form(ft=ft, name="Ann", website="https://x.example")
+            html = page.body.decode()
+            self.assertEqual(status, 400)
+            self.assertIn(texts.MSG["retry"], html); self.assertIn('name="ft"', html)
+            for v in ("Bright Smile Dental", "Raleigh", "dentist", "lead@example.com", "Ann", "https://x.example"):
+                self.assertIn(f'value="{v}"', html)
+        self.assertEqual(self.count(), 0); self.assertEqual(self.crm.calls, [])
+
+    def test_token_bound_to_installer_and_expires(self):
+        now = time.time()
+        ok = lambda ft, inst="inst1", at=now: botcheck.token_ok({"ft": ft}, at, inst)  # noqa: E731
+        t = botcheck.issue(now - 60, "inst1")
+        self.assertTrue(ok(t)); self.assertFalse(ok(t, "inst2"))
+        self.assertTrue(ok(t, at=now + 23 * 3600)); self.assertFalse(ok(t, at=now + 25 * 3600))
+
+    def test_honeypot_keeps_plain_refusal(self):
+        html = self.post_form(fax="x")[1].body.decode()
+        self.assertIn(texts.MSG["bot"], html); self.assertNotIn(texts.MSG["retry"], html); self.assertNotIn('name="ft"', html)
+
     def test_human_passes_and_rejection_does_not_use_limits(self):
         for _ in range(10):
             self.post_form(fax="x")

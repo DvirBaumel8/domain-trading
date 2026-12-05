@@ -19,6 +19,7 @@ MSG = {
     "failed": "We could not finish your check. Nothing was recorded. Please try again later.",
     "delivery": "We could not save your report, so no result is shown. Please try again later.",
     "not_installed": "This check is not connected yet, so no result can be shown. Nothing was recorded.",
+    "retry": "Please check and send again in a moment.",
     "bot": "We could not accept this submission. Please reload the page and try again.",
     "unknown_form": "This check is not available.",
     "unauthorized": "Not authorized.",
@@ -59,19 +60,20 @@ def _page(brand, body, colour, accent, logo):
             f'.note{{font-size:14px;color:#4a5365}}</style></head><body><header>{logo_html}<h1>{esc(brand)}</h1></header><main>{body}</main></body></html>')
 
 
-def form_page(inst, message="", token=""):
+def form_page(inst, message="", token="", values=None):
+    v = lambda k: f' value="{esc((values or {}).get(k, ""))}"'  # noqa: E731
     msg = f'<p class="card" role="alert">{esc(message)}</p>' if message else ""
     body = (f'{msg}<p>See whether AI assistants name your business when people ask about your area.</p>'
             f'<form method="post" action="/f/{esc(inst["id"])}/scan">'
             f'<input type="hidden" name="ft" value="{esc(token)}">'
             '<div style="position:absolute;left:-9999px" aria-hidden="true"><label for="fax">Leave this empty</label>'
             '<input id="fax" name="fax" tabindex="-1" autocomplete="off"></div>'
-            '<label for="name">Your name (optional)</label><input id="name" name="name" autocomplete="name">'
-            '<label for="business">Business name</label><input id="business" name="business">'
-            '<label for="website">Website (optional)</label><input id="website" name="website" placeholder="https://">'
-            '<label for="city">City</label><input id="city" name="city">'
-            '<label for="category">Category</label><input id="category" name="category" placeholder="for example, dentist">'
-            '<label for="email">Email</label><input id="email" name="email" type="email" required>'
+            '<label for="name">Your name (optional)</label><input id="name" name="name"'+v('name')+' autocomplete="name">'
+            '<label for="business">Business name</label><input id="business" name="business"'+v('business')+'>'
+            '<label for="website">Website (optional)</label><input id="website" name="website" placeholder="https://"'+v('website')+'>'
+            '<label for="city">City</label><input id="city" name="city"'+v('city')+'>'
+            '<label for="category">Category</label><input id="category" name="category" placeholder="for example, dentist"'+v('category')+'>'
+            '<label for="email">Email</label><input id="email" name="email" type="email" required'+v('email')+'>'
             '<button type="submit">Run my check</button></form>'
             f'<p class="note">{esc(VARY_NOTE)}</p>')
     return _style(inst, body)

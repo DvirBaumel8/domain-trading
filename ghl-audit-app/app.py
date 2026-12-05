@@ -87,11 +87,13 @@ def route(method, path, query, headers, body, ip):
         if not inst:
             return 404, err("unknown_form", texts.MSG["unknown_form"])
         if method == "GET" and len(parts) == 2:
-            return 200, Html(texts.form_page(inst, token=botcheck.issue()))
+            return 200, Html(texts.form_page(inst, token=botcheck.issue(installer=inst["id"])))
         if method == "POST" and parts[2:] == ["scan"]:
             form = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode("utf-8", "replace")).items()}
-            if not botcheck.looks_human(form):
+            if botcheck.honeypot_filled(form):
                 return 400, Html(texts.error_page(inst, texts.MSG["bot"]), 400)
+            if not botcheck.token_ok(form, installer=inst["id"]):   # too fast, old or foreign token: show the form again, nothing runs
+                return 400, Html(texts.form_page(inst, message=texts.MSG["retry"], token=botcheck.issue(installer=inst["id"]), values=form), 400)
             out = service.run_scan(store, crm, inst["id"], "form", {k: form.get(k, "") for k in ("business", "website", "city", "category", "email", "name")}, ip=ip)
             if out["ok"]:
                 return 200, Html(texts.result_page(inst, out["business"], out["score"], out["per_question"], out["report_url"]))

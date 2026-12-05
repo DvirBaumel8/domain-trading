@@ -517,7 +517,7 @@ class TestPanelOn(V11Base):
         self.assertNotRegex(re.sub(r"<[^>]+>", " ", h.split('id="v11"')[1].split("Edit prompts")[0]), FORBIDDEN)
 
     def test_migration_is_additive(self):
-        self.assertEqual(self.store.schema_version(), 4)
+        self.assertEqual(self.store.schema_version(), 5)
 
 
 if __name__ == "__main__":

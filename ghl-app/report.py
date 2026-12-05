@@ -11,6 +11,7 @@ Links are signed (HMAC with GHL_TOKEN_KEY), so a client can open the page and st
 """
 import hashlib, hmac, html, re, smtplib
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 
 import config
 import runs
@@ -19,7 +20,7 @@ import store
 WINDOW = 6
 STEADY_POINTS = 3
 LABELS = {"openai": "ChatGPT", "gemini": "Gemini", "anthropic": "Claude", "perplexity": "Perplexity"}
-MAX_BRAND, MAX_LOGO = 60, 300
+MAX_BRAND, MAX_LOGO, MAX_POSTAL = 60, 300, 200
 _EMAIL = re.compile(r"^[^@\s<>,;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,}$")
 
 
@@ -77,8 +78,9 @@ def clean_brand(form):
     opt = bool(form.get("send_opt_in"))
     if opt and not rec:
         return None, "Add a recipient email address before turning on the monthly email."
+    postal = " ".join(re.sub(r"[\x00-\x1f<>]", " ", str(form.get("postal_address") or "")).split())[:MAX_POSTAL]
     return {"brand_name": name, "logo_url": logo, "recipient": rec, "send_opt_in": opt, "send_day": day,
-            "watch": watch}, None
+            "watch": watch, "postal_address": postal}, None
 
 
 # ---------------------------------------------------------------- data
@@ -195,6 +197,9 @@ def build_email(data, brand, location_id):
     subject = f"{sender}: your monthly AI visibility report for {data['business']}"
     foot = (f"You get this email because {sender} set up a monthly report for this address. "
             f"To stop it, open {stop}")
+    postal = (brand or {}).get("postal_address") or ""
+    if postal:
+        foot += f"\nSent by {sender}, {postal}"
     text = (f"{sender}\nAI visibility report for {data['business']}\n\n{data['summary']}\n\n"
             f"Mention share: {data['share_pct']}% (averaged across {data['checks']} checks)\n"
             + "".join(f"- {c['name']}: {c['pct']}% of answers\n" for c in data["competitors"][:5])
@@ -204,7 +209,8 @@ def build_email(data, brand, location_id):
             '<table cellpadding="4">' + _rows({**data, "competitors": data["competitors"][:5]}) + '</table>'
             f'<p>{_e(explain(data))}</p><p><a href="{_e(page)}">Open the full report</a></p>'
             f'<p style="color:#6b7280;font-size:12px">You get this email because {_e(sender)} set up a monthly report for this address. '
-            f'<a href="{_e(stop)}">Stop these emails</a>.</p>')
+            f'<a href="{_e(stop)}">Stop these emails</a>.'
+            + (f'<br>Sent by {_e(sender)}, {_e(postal)}' if postal else "") + '</p>')
     return subject, text, f'<!doctype html><html><body style="font-family:sans-serif">{body}</body></html>'
 
 
@@ -226,12 +232,18 @@ def mail_ready():
     return bool(cfg["GHL_SMTP_HOST"] and cfg["GHL_MAIL_FROM"] and cfg["GHL_PUBLIC_URL"] and cfg["GHL_TOKEN_KEY"])
 
 
+def _mail_domain(addr):
+    d = str(addr).rsplit("@", 1)[-1].strip(" >")
+    return d if re.fullmatch(r"[A-Za-z0-9.-]+", d or "") else None
+
+
 def send_report(location_id, brand, data):
     cfg = config.get()
     subject, text, body = build_email(data, brand, location_id)
     msg = EmailMessage()
     msg["Subject"], msg["To"] = subject, brand["recipient"]
     msg["From"] = f'{(brand.get("brand_name") or data["business"]).replace(chr(34), "")} <{cfg["GHL_MAIL_FROM"]}>'
+    msg["Date"], msg["Message-ID"] = formatdate(localtime=False), make_msgid(domain=_mail_domain(cfg["GHL_MAIL_FROM"]))
     msg["List-Unsubscribe"] = f"<{unsubscribe_link(location_id)}>"
     msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
     msg.set_content(text)

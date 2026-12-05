@@ -150,6 +150,7 @@ def get():
         "GHL_PRO_V11_ENABLED": _str("GHL_PRO_V11_ENABLED", "0").lower() in ("1", "true", "yes"),
         "GHL_PUBLIC_URL": _str("GHL_PUBLIC_URL").rstrip("/"),
         "GHL_WORKFLOW_SECRET": _str("GHL_WORKFLOW_SECRET"),
+        "GHL_EVENT_SIGNING_SECRET": _str("GHL_EVENT_SIGNING_SECRET"),
         "GHL_EVENT_DROP_POINTS": _count("GHL_EVENT_DROP_POINTS", 20, 100),
         "GHL_SMTP_HOST": _str("GHL_SMTP_HOST"),
         "GHL_SMTP_PORT": _count("GHL_SMTP_PORT", 587, 65535),

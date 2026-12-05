@@ -37,7 +37,10 @@ def err(code, message, details=None):
 
 
 class H(http.server.BaseHTTPRequestHandler):
-    server_version = "answer-tracker"
+    server_version = "httpd"            # shown to clients in the Server header: no product name
+
+    def version_string(self):
+        return self.server_version
 
     def log_message(self, *a):
         pass

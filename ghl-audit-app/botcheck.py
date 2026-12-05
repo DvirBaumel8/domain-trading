@@ -13,22 +13,33 @@ def _key():
     return s.encode() if s else _KEY
 
 
-def _sig(ts):
-    return hmac.new(_key(), str(ts).encode(), hashlib.sha256).hexdigest()[:32]
+MAX_SECONDS = 24 * 3600
 
 
-def issue(now=None):
+def _sig(ts, installer=""):
+    return hmac.new(_key(), f"{installer}|{ts}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def issue(now=None, installer=""):
+    """A token for one installer's form: issue time plus a signature over the installer id and the time."""
     ts = int(now if now is not None else time.time())
-    return f"{ts}.{_sig(ts)}"
+    return f"{ts}.{_sig(ts, installer)}"
 
 
-def looks_human(form, now=None):
-    if (form.get("fax") or "").strip():
-        return False
+def honeypot_filled(form):
+    return bool((form.get("fax") or "").strip())
+
+
+def token_ok(form, now=None, installer=""):
+    """True for a token issued for this installer's form, at least MIN_SECONDS and at most MAX_SECONDS ago."""
     try:
         ts, sig = (form.get("ft") or "").split(".", 1)
-        if not hmac.compare_digest(sig.encode(), _sig(int(ts)).encode()):
+        if not hmac.compare_digest(sig.encode(), _sig(int(ts), installer).encode()):
             return False
-        return (now if now is not None else time.time()) - int(ts) >= MIN_SECONDS
+        return MIN_SECONDS <= (now if now is not None else time.time()) - int(ts) <= MAX_SECONDS
     except ValueError:
         return False
+
+
+def looks_human(form, now=None, installer=""):
+    return not honeypot_filled(form) and token_ok(form, now, installer)
