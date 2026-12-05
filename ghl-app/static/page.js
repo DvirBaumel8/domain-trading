@@ -20,8 +20,9 @@
     var save = document.getElementById("save"), run = document.getElementById("run");
     if (!save) return;
     save.onclick = function () {
-      var lines = document.getElementById("prompts").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
-      if (lines.length > 10) { say("At most 10 prompts."); return; }
+      var box = document.getElementById("prompts"), limit = parseInt(box.getAttribute("data-max-prompts"), 10);
+      var lines = box.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+      if (limit > 0 && lines.length > limit) { say("Your plan allows up to " + limit + " prompts."); return; }
       post("/page/prompts", {prompts: lines}).then(function (r) { return r.json(); })
         .then(function (j) { say(j.error ? j.error.message : "Saved."); });
     };

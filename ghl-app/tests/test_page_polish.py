@@ -301,6 +301,22 @@ class TestLook(Sample):
         self.assertIn("box-shadow", css)
 
 
+# ---------------------------------------------------------------- client-side prompt limit (#254)
+class TestClientPromptLimit(Sample):
+    def test_limit_rendered_for_script(self):
+        free = self.page_html(self.meta["token_free"])
+        self.assertIn('data-max-prompts="3"', free)
+        self.assertIn("up to 3.", free)
+        self.assertIn('data-max-prompts="10"', self.page_html())
+
+    def test_script_has_no_hardcoded_limit(self):
+        js = _js()
+        self.assertIn("data-max-prompts", js)
+        self.assertIn("Your plan allows up to", js)
+        self.assertNotRegex(js, r"\b10\b(?!\))")
+        self.assertNotIn("At most", js)
+
+
 # ---------------------------------------------------------------- 6. Gemini note
 class TestGeminiNote(Sample):
     def test_quiet_note(self):
