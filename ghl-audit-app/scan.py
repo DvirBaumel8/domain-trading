@@ -37,11 +37,10 @@ def is_named(business, website, names):
 
 
 class StoredScanner:
-    """Answers come from a JSON file keyed by category. Deterministic, free."""
-    cost_usd = 0.0
-
+    """Answers come from a JSON file keyed by category. Deterministic, free; the cap still counts the estimate."""
     def __init__(self, path=None, fail=False):
         self.path, self.fail = path, fail
+        self.cost_usd = config.get()["COST_PER_SCAN_USD"]     # stored answers cost nothing, but accrue the live estimate so the spend cap is exercised before live AI exists
 
     def answer(self, question, category):
         if self.fail:
