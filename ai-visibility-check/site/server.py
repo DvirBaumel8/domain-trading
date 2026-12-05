@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 from aivis.parse import match_name          # noqa: E402
 from aivis.niches import NICHES, get_niche  # noqa: E402
-from aivis.order import US_STATES, US_ONLY_MSG, normalize_website, FREE_MIN_ANSWERS, NAME_MIN, NAME_MAX, NAME_LENGTH_MSG
+from aivis.order import US_STATES, US_ONLY_MSG, intake_website, FREE_MIN_ANSWERS, NAME_MIN, NAME_MAX, NAME_LENGTH_MSG
 from aivis import names as names_mod
 from aivis import free_caps             # noqa: E402
 from aivis.uscities import is_us_place  # noqa: E402
@@ -1087,7 +1087,7 @@ def clean(d):
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("That email doesn't look right.")
     return {"business": biz, "city": city, "niche": niche, "email": email, "consent": bool(d.get("consent")),
-            "website": normalize_website(d.get("website", ""))}
+            "website": intake_website(d.get("website", ""))}
 
 
 def instant(req):

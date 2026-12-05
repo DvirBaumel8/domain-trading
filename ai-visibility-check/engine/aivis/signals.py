@@ -2,8 +2,9 @@
 public evidence is, so the report never over-claims (see ../../03-experiment.md)."""
 import json
 import re
-import urllib.request
 from dataclasses import dataclass, field
+
+from . import safe_fetch
 
 AI_BOTS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "ClaudeBot", "Google-Extended")
 LOCAL_TYPES = {"localbusiness", "dentist", "medicalbusiness", "medicalclinic", "legalservice", "attorney",
@@ -94,19 +95,13 @@ def analyze(url: str, html: str, robots_txt: str = "", city: str = "") -> SiteSi
     return s
 
 
-def fetch_and_analyze(url: str, city: str = "", timeout: float = 15.0, opener=None) -> SiteSignals:
-    op = opener or urllib.request.urlopen
-    hdr = {"User-Agent": "Mozilla/5.0 (aivis audit prototype)"}
+def fetch_and_analyze(url: str, city: str = "", timeout: float = 10.0, resolver=None, connector=None,
+                      tls_wrapper=None, clock=None) -> SiteSignals:
+    """Vetted fetch (see safe_fetch.py). Never raises: a refusal or failure gives fetched=False and a reason code."""
     try:
-        with op(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
-            html = r.read(2_000_000).decode("utf-8", "replace")
-    except Exception as e:
-        return SiteSignals(url=url, error=f"fetch failed: {type(e).__name__}")
-    robots = ""
-    try:
-        base = re.match(r"(https?://[^/]+)", url).group(1)
-        with op(urllib.request.Request(base + "/robots.txt", headers=hdr), timeout=timeout) as r:
-            robots = r.read(200_000).decode("utf-8", "replace")
+        html, robots = safe_fetch.fetch_page_and_robots(url, timeout, resolver, connector, tls_wrapper, clock)
+        return analyze(url, html, robots, city)
+    except safe_fetch.FetchError as e:
+        return SiteSignals(url=url, error=e.code)
     except Exception:
-        pass
-    return analyze(url, html, robots, city)
+        return SiteSignals(url=url, error="error:unexpected")

@@ -14,7 +14,7 @@ import delivery
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 from aivis.niches import NICHES, niche_label            # noqa: E402
-from aivis.order import city_is_us, normalize_website   # noqa: E402
+from aivis.order import city_is_us, intake_website   # noqa: E402
 
 LOCK = threading.RLock()              # slot work inside this process (the create-only write is the cross-process guard)
 SPEND_LOCK = threading.RLock()
@@ -305,7 +305,7 @@ def clean_client(d):
     if not m or not city_is_us(city):
         raise AgencyError("US businesses only: write the city like 'Austin, TX'.")
     try:
-        website = normalize_website(d.get("website", ""))
+        website = intake_website(d.get("website", ""))
     except ValueError as e:
         raise AgencyError(str(e)) from None
     if looks_like_person(business, website):

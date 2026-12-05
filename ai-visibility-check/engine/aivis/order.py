@@ -117,6 +117,18 @@ def normalize_website(raw) -> str:
     return w
 
 
+def intake_website(raw) -> str:
+    """normalize_website for the two buyer-facing intake paths: also rejects a port other than 80/443 and userinfo.
+    Order.validate keeps the plain normalize_website, so a stored order is never newly failed; safe_fetch enforces."""
+    w = normalize_website(raw)
+    if w:
+        netloc = w.split("://", 1)[1].split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+        port = netloc.partition(":")[2]
+        if "@" in netloc or (port and port not in ("80", "443")):
+            raise ValueError("That website doesn't look right. Enter it like https://www.example.com (or leave it empty).")
+    return w
+
+
 @dataclass
 class Order:
     order_id: str
@@ -579,7 +591,10 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         url = order.website.strip()
         if not re.match(r"https?://", url, re.I):
             url = "https://" + url
-        site = _signals.fetch_and_analyze(url, order.city)
+        try:
+            site = _signals.fetch_and_analyze(url, order.city)
+        except Exception:                       # the website never fails an order
+            site = _signals.SiteSignals(url=url, error="error:unexpected")
         if getattr(site, "error", ""):
             log["site_error"] = site.error
             print(f"[operator] order {order.order_id}: website check failed ({site.error}); "
