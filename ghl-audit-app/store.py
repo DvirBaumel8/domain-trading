@@ -56,8 +56,17 @@ class Store:
                             [row[c] for c in INSTALLER_COLS])
             self.db.commit()
 
+    def _one(self, q, args=()):
+        """One shared connection: every read takes the same lock as the writes, or threads steal each other's rows."""
+        with self.lock:
+            return self.db.execute(q, args).fetchone()
+
+    def _all(self, q, args=()):
+        with self.lock:
+            return self.db.execute(q, args).fetchall()
+
     def installer(self, iid):
-        r = self.db.execute("SELECT * FROM installers WHERE id=?", (iid,)).fetchone()
+        r = self._one("SELECT * FROM installers WHERE id=?", (iid,))
         if not r:
             return None
         d = dict(r)
@@ -76,7 +85,7 @@ class Store:
             self.db.commit()
 
     def targets(self, installer_id):
-        return [r[0] for r in self.db.execute("SELECT target_url FROM trigger_targets WHERE installer_id=? ORDER BY workflow_id, trigger_id", (installer_id,))]
+        return [r[0] for r in self._all("SELECT target_url FROM trigger_targets WHERE installer_id=? ORDER BY workflow_id, trigger_id", (installer_id,))]
 
     # ---- install lifecycle. Tokens arrive here already encrypted (install.py); status is connected | needs_reconnect | uninstalled ----
     def ensure_installer(self, location_id, brand, company_id=None):
@@ -94,12 +103,12 @@ class Store:
             self.db.commit()
 
     def get_install(self, location_id):
-        r = self.db.execute("SELECT * FROM installs WHERE location_id=?", (location_id,)).fetchone()
+        r = self._one("SELECT * FROM installs WHERE location_id=?", (location_id,))
         return dict(r) if r else None
 
     def install_status(self, location_id):
         """None when the location never went through the install flow (hand-written rows)."""
-        r = self.db.execute("SELECT status FROM installs WHERE location_id=?", (location_id,)).fetchone()
+        r = self._one("SELECT status FROM installs WHERE location_id=?", (location_id,))
         return r[0] if r else None
 
     def drop_install(self, location_id, status):
@@ -111,7 +120,7 @@ class Store:
             self.db.commit()
 
     def company_locations(self, company_id):
-        return [r[0] for r in self.db.execute("SELECT location_id FROM installs WHERE company_id=?", (company_id,))]
+        return [r[0] for r in self._all("SELECT location_id FROM installs WHERE company_id=?", (company_id,))]
 
     def put_company(self, company_id, access_enc, refresh_enc, expires_at):
         with self.lock:
@@ -119,7 +128,7 @@ class Store:
             self.db.commit()
 
     def get_company(self, company_id):
-        r = self.db.execute("SELECT * FROM company_tokens WHERE company_id=?", (company_id,)).fetchone()
+        r = self._one("SELECT * FROM company_tokens WHERE company_id=?", (company_id,))
         return dict(r) if r else None
 
     def delete_company(self, company_id):
@@ -141,10 +150,10 @@ class Store:
     # counts: rows that were started or finished, by status, in a period
     def count(self, where, args, statuses):
         q = ",".join("?" * len(statuses))
-        return self.db.execute(f"SELECT COUNT(*) FROM scans WHERE {where} AND status IN ({q})", [*args, *statuses]).fetchone()[0]
+        return self._one(f"SELECT COUNT(*) FROM scans WHERE {where} AND status IN ({q})", [*args, *statuses])[0]
 
     def spend_micro(self, month):
-        return self.db.execute("SELECT COALESCE(SUM(cost_micro),0) FROM scans WHERE month=? AND status IN ('started','done','failed')", (month,)).fetchone()[0]
+        return self._one("SELECT COALESCE(SUM(cost_micro),0) FROM scans WHERE month=? AND status IN ('started','done','failed')", (month,))[0]
 
     def begin(self, scan_id, installer_id, source, ip_hash, visitor_hash, est_micro, t, limits):
         """Check every limit and insert the 'started' row in one locked step. Returns None or a limit code."""
@@ -173,7 +182,7 @@ class Store:
             self.db.commit()
 
     def scan(self, scan_id):
-        r = self.db.execute("SELECT * FROM scans WHERE id=?", (scan_id,)).fetchone()
+        r = self._one("SELECT * FROM scans WHERE id=?", (scan_id,))
         return dict(r) if r else None
 
     def usage(self, installer_id, t):

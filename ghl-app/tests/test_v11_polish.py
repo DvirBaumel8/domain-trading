@@ -202,3 +202,31 @@ class TestServerHeaderAndPrint(V11Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSiteCloseConnection(unittest.TestCase):
+    """Issue 268, C4: servers that answer HTTP/1.0 or Connection: close must be read normally."""
+    def _serve(self, head):
+        import socket
+        srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(5)
+
+        def run():
+            while True:
+                try:
+                    c, _ = srv.accept()
+                except OSError:
+                    return
+                c.recv(4096); c.sendall(head + b"\r\n\r\nhello page"); c.close()
+        threading.Thread(target=run, daemon=True).start()
+        self.addCleanup(srv.close)
+        return srv.getsockname()[1]
+
+    def _fetch(self, head):
+        port = self._serve(head)
+        with mock.patch.object(sitecheck, "_public_addresses", lambda h: ["127.0.0.1"]):
+            return sitecheck.safe_fetch(f"http://site.test:{port}/")
+
+    def test_http10_and_connection_close(self):
+        for head in (b"HTTP/1.0 200 OK", b"HTTP/1.1 200 OK\r\nConnection: close"):
+            status, _, body = self._fetch(head)
+            self.assertEqual((status, body), (200, "hello page"))
