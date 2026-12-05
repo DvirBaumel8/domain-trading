@@ -49,6 +49,30 @@ class RefundLink(unittest.TestCase):
         text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
         self.assertIn("Refund policy", text)
 
+    def test_default_html_and_pdf_keep_one_refund_link_and_line(self):
+        import io
+        from pypdf import PdfReader
+        from aivis import report_pdf
+        res = golden_result()
+        self.assertEqual(report_pro.render(res, date="2026-12-04").count("href='/refunds.html'"), 1)
+        pdf = report_pdf.build(res, "2026-12-04", "AI Visibility Check")
+        text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
+        self.assertEqual(" ".join(text.split()).count(" ".join(report_parts.REFUND_LINE.split())), 1)
+
+    def test_agency_html_links_the_refund_policy(self):
+        res = golden_result()
+        html = report_pro.render(res, date="2026-12-04", prepared_for="Acme Agency client")
+        self.assertIn("href='/refunds.html'", html)
+        self.assertIn("Refund policy", html)
+
+    def test_agency_pdf_carries_the_refund_line(self):
+        import io
+        from pypdf import PdfReader
+        from aivis import report_pdf
+        pdf = report_pdf.build(golden_result(), "2026-12-04", "AI Visibility Check", prepared_for="Acme Agency client")
+        text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
+        self.assertIn(" ".join(report_parts.REFUND_LINE.split()), " ".join(text.split()))
+
 
 class PercentMatchesCounts(unittest.TestCase):
     def test_fix_line_share_uses_the_x_of_y_denominator(self):

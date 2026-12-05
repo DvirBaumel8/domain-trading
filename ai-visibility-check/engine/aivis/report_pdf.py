@@ -114,7 +114,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         body(T(blank_line), bold=True)
     if not (logo_png or accent or prepared_for or contact_line or footer):
         body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid} | Support: {support}"))
-        body(T(rp.REFUND_LINE))
+    body(T(rp.REFUND_LINE))
     outage = getattr(result, "register_unavailable", False)
     if outage:
         body(T(rp.register_outage_line(support)), bold=True)
