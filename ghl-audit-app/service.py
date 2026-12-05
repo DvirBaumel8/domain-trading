@@ -1,0 +1,139 @@
+"""One scan, start to finish. Order matters:
+limits checked and the row reserved (no work yet) -> scan -> deliver to the installer -> charge once -> fire the event once.
+A blocked, failed or undelivered scan never reaches the charge or the event."""
+import json, re, secrets
+
+import config, scan, store as st, texts
+from crm import CRMError
+
+EMAIL = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
+
+
+class Outcome(dict):
+    """ok, code, message, status (HTTP), plus scan_id, score, per_question, report_url on success."""
+
+
+def _fail(code, status, scan_id=None):
+    return Outcome(ok=False, code=code, message=texts.MSG[code], status=status, scan_id=scan_id)
+
+
+def limits_for(inst, cfg):
+    return {"ip": cfg["IP_DAILY"], "visitor": cfg["VISITOR_DAILY"],
+            "day": min(inst.get("day_cap") or cfg["DEFAULT_DAY_CAP"], cfg["MAX_DAY_CAP"]),
+            "month": min(inst.get("month_cap") or cfg["DEFAULT_MONTH_CAP"], cfg["MAX_MONTH_CAP"]),
+            "spend_micro": round(cfg["GLOBAL_SPEND_CAP_USD"] * 1e6)}
+
+
+def usage(store, installer_id, t=None):
+    inst, cfg, t = store.installer(installer_id), config.get(), t or st.now()
+    lim, used = limits_for(inst, cfg), store.usage(installer_id, t)
+    return {"day": {"used": used["day"], "cap": lim["day"]}, "month": {"used": used["month"], "cap": lim["month"]}}
+
+
+def _deliver(crm, inst, source, lead, contact_id, per, score, report_url):
+    """True when the installer has the lead. A note on the contact or a webhook delivery counts; a lone tag does not."""
+    iid, delivered, note = inst["id"], False, texts.crm_note(lead["business"], score, per, report_url)
+    payload = {"event": "audit.completed", "name": lead.get("name", ""), "email": lead["email"], "business": lead["business"],
+               "website": lead.get("website", ""), "score": score, "report_url": report_url,
+               "summary": [{"question": p["question"], "named": p["named"]} for p in per], "note": texts.VARY_NOTE}
+    try:
+        cid = contact_id or crm.upsert_contact(iid, inst.get("company_id") or iid, lead)
+        crm.add_note(iid, cid, note)
+        delivered = True
+        crm.add_tag(iid, cid, inst.get("tag") or texts.DEFAULT_TAG)
+        if inst.get("field_id"):
+            crm.set_field(iid, cid, inst["field_id"], f"{score} | {report_url}")
+        payload["contact_id"] = cid
+    except CRMError:
+        pass
+    if source == "form" and inst.get("webhook_url"):
+        try:
+            crm.send_webhook(inst["webhook_url"], payload)
+            delivered = True
+        except CRMError:
+            pass
+    return delivered, payload
+
+
+def _charge(store, crm, inst, scan_id, cfg):
+    if not (cfg["LIVE_BILLING"] and cfg["APP_ID"] and cfg["METER_ID"]):
+        return store.update(scan_id, charge_status="disabled")
+    body = {"appId": cfg["APP_ID"], "meterId": cfg["METER_ID"], "eventId": scan_id, "locationId": inst["id"],
+            "companyId": inst.get("company_id") or "", "description": "Completed prospect audit", "units": 1}
+    if cfg["PRICE_USD"]:
+        body["price"] = cfg["PRICE_USD"]
+    try:
+        crm.charge(inst["id"], body)
+        store.update(scan_id, charge_status="posted")
+    except CRMError:
+        store.update(scan_id, charge_status="pending")      # retried by retry_pending_charges; eventId keeps it to one charge
+
+
+def retry_pending_charges(store, crm):
+    cfg, n = config.get(), 0
+    for r in store.db.execute("SELECT id, installer_id FROM scans WHERE charge_status='pending' AND status='done'").fetchall():
+        _charge(store, crm, store.installer(r["installer_id"]), r["id"], cfg)
+        n += store.scan(r["id"])["charge_status"] == "posted"
+    return n
+
+
+def _event(store, crm, inst, scan_id, cfg, payload):
+    with store.lock:        # fires once: the flag flips before the call, so no second path can fire it
+        cur = store.db.execute("UPDATE scans SET event_fired=1 WHERE id=? AND event_fired=0 AND status='done'", (scan_id,))
+        store.db.commit()
+    if cur.rowcount != 1:
+        return
+    for target in store.targets(inst["id"]):        # one post per workflow that added the trigger; one failure never blocks the rest
+        try:
+            crm.fire_report_ready(inst["id"], target, {**payload, "event": "report_ready", "scan_id": scan_id})
+        except CRMError:
+            pass
+
+
+def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=None):
+    cfg, t = config.get(), t or st.now()
+    inst = store.installer(installer_id)
+    if not inst:
+        return _fail("unknown_form", 404)
+    fields = {k: (v or "").strip()[:200] for k, v in fields.items() if isinstance(v, str) or v is None}
+    contact_id = fields.get("contact_id") or None
+    if source == "action":
+        if not contact_id:
+            return _fail("invalid", 422)
+        try:                                    # contacts.readonly; nothing is reserved or charged yet
+            c = crm.get_contact(installer_id, contact_id)
+        except CRMError:
+            return _fail("failed", 502)
+        fields = {**{k: c[k] for k in ("email", "business", "website", "city", "name") if c.get(k)}, **{k: v for k, v in fields.items() if v}}
+    business, website = fields.get("business", ""), fields.get("website", "")
+    email = fields.get("email", "").lower()
+    if not (business or website) or (source == "form" and not EMAIL.match(email)):
+        return _fail("invalid", 422)
+    if not business:
+        business = scan.host_of(website)
+    scan_id = secrets.token_hex(16)
+    visitor = st.h(email or contact_id)
+    code = store.begin(scan_id, installer_id, source, st.h(ip) if ip else None, visitor,
+                       round(cfg["COST_PER_SCAN_USD"] * 1e6), t, limits_for(inst, cfg))
+    if code:
+        return _fail(code, 429)
+    try:
+        scanner = scanner or scan.make_scanner()
+        score, per = scan.run(scanner, business, website, fields.get("city", ""), fields.get("category", ""),
+                              inst["questions"] or texts.default_questions(fields.get("category"), fields.get("city")))
+    except Exception:                           # ScanError or anything unexpected: no charge, no event, no result
+        store.update(scan_id, status="failed", cost_micro=0)
+        return _fail("failed", 502, scan_id)
+    cost = round(getattr(scanner, "cost_usd", 0) * 1e6)
+    token = secrets.token_urlsafe(24)
+    report_url = f'{cfg["BASE_URL"]}/r/{scan_id}?k={token}'
+    lead = {"name": fields.get("name", ""), "email": email, "business": business, "website": website}
+    delivered, payload = _deliver(crm, inst, source, lead, contact_id, per, score, report_url)
+    if not delivered:
+        store.update(scan_id, status="failed", cost_micro=cost)     # the work was paid for, so the spend stays counted
+        return _fail("delivery", 502, scan_id)
+    store.update(scan_id, status="done", cost_micro=cost, score=score, report_token=token,
+                 result=json.dumps({"business": business, "per": per}))
+    _charge(store, crm, inst, scan_id, cfg)
+    _event(store, crm, inst, scan_id, cfg, payload)
+    return Outcome(ok=True, status=200, scan_id=scan_id, score=score, per_question=per, business=business, report_url=report_url)
