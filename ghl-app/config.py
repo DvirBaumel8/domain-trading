@@ -67,10 +67,11 @@ def _count(name, default, maximum=None):
 #     $2.50 / 1M out (thinking counts as output); ~50 in + at most 700 out = 0.000015 + 0.00175 -> 0.002
 #   anthropic: https://platform.claude.com/docs/en/about-claude/pricing  claude-haiku-5-5, 1 web search: search $10 / 1,000
 #     = 0.0100, ~6,000 result tokens at $0.10 / 1M = 0.0006, ~450 out at $0.50 / 1M = 0.0002 -> 0.011
-#   perplexity: UNVERIFIED. Sonar Chat Completions support ended 27 Sep 2026 (requests keep working while re-routed,
-#     https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview.md); no current per-request price is
-#     published for it (Agent API web search tool: $0.0025 per call plus tokens, https://docs.perplexity.ai/guides/pricing).
-#     0.006 is kept as a conservative estimate.
+#   perplexity: Agent API POST /v1/agent, effort "fast" (the documented Sonar replacement,
+#     https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview.md). Chat Completions now returns 403 (live, 5 Dec 2026).
+#     No flat per-request price is published for "fast": web search tool $0.0025 per call plus tokens
+#     (https://docs.perplexity.ai/guides/pricing), so 0.006 stays as the conservative cap-check estimate. The real cost
+#     (response usage.cost.total_cost) is recorded when present; reconcile after the first live pilot.
 PRICE_DEFAULTS = {"openai": 0.012, "gemini": 0.002, "anthropic": 0.011, "perplexity": 0.006}
 
 
