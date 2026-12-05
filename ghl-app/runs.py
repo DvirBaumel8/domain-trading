@@ -438,6 +438,9 @@ def tick(now=None):
             if run:
                 out["started"].append({"location_id": l["id"], "key": key, "status": run["status"],
                                        "cost_usd": run["cost_usd"]})
+    if tiers.v11_enabled():                            # Pro v1.1: events and monthly reports; absent when the flag is off
+        import v11
+        out["v11"] = v11.after_tick(now)
     return out
 
 

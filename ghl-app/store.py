@@ -128,7 +128,24 @@ MIGRATIONS = [
     (3, [
         "ALTER TABLE answers ADD COLUMN list_size INTEGER",     # names listed in the answer; NULL for older rows
     ]),
+    (4, [      # Pro v1.1 tables. Additive and empty until GHL_PRO_V11_ENABLED is turned on.
+        """CREATE TABLE brand_settings (
+            location_id TEXT PRIMARY KEY, brand_name TEXT NOT NULL DEFAULT '', logo_url TEXT NOT NULL DEFAULT '',
+            recipient TEXT NOT NULL DEFAULT '', send_opt_in INTEGER NOT NULL DEFAULT 0, send_day INTEGER NOT NULL DEFAULT 1,
+            watch TEXT NOT NULL DEFAULT '[]', last_sent_period TEXT, unsubscribed_at TEXT, updated_at TEXT NOT NULL)""",
+        """CREATE TABLE events (
+            id {ID}, location_id TEXT NOT NULL, event_key TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL,
+            created_at TEXT NOT NULL, delivered_at TEXT, UNIQUE (location_id, event_key))""",
+        """CREATE TABLE trigger_subscriptions (
+            location_id TEXT NOT NULL, trigger_key TEXT NOT NULL, target_url TEXT NOT NULL,
+            PRIMARY KEY (location_id, trigger_key))""",
+        """CREATE TABLE action_results (
+            id {ID}, location_id TEXT NOT NULL, created_at TEXT NOT NULL, payload TEXT NOT NULL)""",
+    ]),
 ]
+V11_TABLES = ("brand_settings", "events", "trigger_subscriptions", "action_results")
+BRAND_FIELDS = ("brand_name", "logo_url", "recipient", "send_opt_in", "send_day", "watch", "last_sent_period",
+                "unsubscribed_at")
 
 INSTALL_FIELDS = ("company_id", "business_name", "business_website", "business_category", "business_city",
                   "trial_started_at", "status", "expires_at", "user_type", "scopes", "plan")
@@ -446,6 +463,114 @@ class Store:
                               "GROUP BY location_id", (month_prefix + "%",)).fetchall()
         return {r[0]: float(r[1]) for r in rows}
 
+    # -- Pro v1.1: brand settings, report sends, events, subscriptions, action results
+    def get_brand(self, location_id):
+        with self._lock:
+            row = self._exec(f"SELECT {', '.join(BRAND_FIELDS)} FROM brand_settings WHERE location_id=?",
+                             (location_id,)).fetchone()
+        if not row:
+            return None
+        d = dict(zip(BRAND_FIELDS, row))
+        d["send_opt_in"] = bool(d["send_opt_in"])
+        d["watch"] = json.loads(d["watch"] or "[]")
+        return d
+
+    def save_brand(self, location_id, **fields):
+        """Create or update the brand row; only the given BRAND_FIELDS change."""
+        bad = set(fields) - set(BRAND_FIELDS)
+        if bad:
+            raise StoreError("bad_field", f"unknown brand fields: {sorted(bad)}")
+        if "watch" in fields:
+            fields["watch"] = json.dumps(list(fields["watch"]))
+        if "send_opt_in" in fields:
+            fields["send_opt_in"] = 1 if fields["send_opt_in"] else 0
+
+        def go():
+            if not self._exec("SELECT 1 FROM brand_settings WHERE location_id=?", (location_id,)).fetchone():
+                self._exec("INSERT INTO brand_settings (location_id, updated_at) VALUES (?, ?)", (location_id, _now()))
+            sets = {**fields, "updated_at": _now()}
+            self._exec(f"UPDATE brand_settings SET {', '.join(f'{k}=?' for k in sets)} WHERE location_id=?",
+                       (*sets.values(), location_id))
+        self._tx(go)
+
+    def list_brands(self):
+        """[(location_id, brand dict)] for every brand row."""
+        with self._lock:
+            ids = [r[0] for r in self._exec("SELECT location_id FROM brand_settings ORDER BY location_id").fetchall()]
+        return [(i, self.get_brand(i)) for i in ids]
+
+    def claim_report(self, location_id, period):
+        """Atomic: True once per (location, period); False if that period was already sent (or is being sent)."""
+        def go():
+            cur = self._exec("UPDATE brand_settings SET last_sent_period=? WHERE location_id=? "
+                             "AND (last_sent_period IS NULL OR last_sent_period<>?)", (period, location_id, period))
+            return cur.rowcount == 1
+        return self._tx(go)
+
+    def release_report(self, location_id, period, previous):
+        """Undo claim_report after a failed send, so the next tick may try again."""
+        self._tx(lambda: self._exec("UPDATE brand_settings SET last_sent_period=? WHERE location_id=? AND last_sent_period=?",
+                                    (previous, location_id, period)))
+
+    def unsubscribe(self, location_id):
+        """Stop the monthly email for good until the installer opts in again. False if there is no brand row."""
+        def go():
+            cur = self._exec("UPDATE brand_settings SET send_opt_in=0, unsubscribed_at=?, updated_at=? WHERE location_id=?",
+                             (_now(), _now(), location_id))
+            return cur.rowcount == 1
+        return self._tx(go)
+
+    def add_event(self, location_id, event_key, type_, payload):
+        """Insert an event once per (location, event_key). True if new, False if it was already stored."""
+        def go():
+            cur = self._exec("INSERT INTO events (location_id, event_key, type, payload, created_at) VALUES (?, ?, ?, ?, ?) "
+                             "ON CONFLICT (location_id, event_key) DO NOTHING",
+                             (location_id, event_key, type_, json.dumps(payload), _now()))
+            return cur.rowcount == 1
+        return self._tx(go)
+
+    def list_events(self, location_id=None, pending=False):
+        q = "SELECT id, location_id, event_key, type, payload, created_at, delivered_at FROM events"
+        where, args = [], []
+        if location_id:
+            where.append("location_id=?"); args.append(location_id)
+        if pending:
+            where.append("delivered_at IS NULL")
+        with self._lock:
+            rows = self._exec(q + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY id", tuple(args)).fetchall()
+        return [{"id": i, "location_id": l, "event_key": k, "type": t, "payload": json.loads(p), "created_at": c,
+                 "delivered_at": d} for i, l, k, t, p, c, d in rows]
+
+    def mark_delivered(self, event_id):
+        self._tx(lambda: self._exec("UPDATE events SET delivered_at=? WHERE id=?", (_now(), event_id)))
+
+    def save_subscription(self, location_id, trigger_key, target_url):
+        def go():
+            self._exec("DELETE FROM trigger_subscriptions WHERE location_id=? AND trigger_key=?", (location_id, trigger_key))
+            self._exec("INSERT INTO trigger_subscriptions (location_id, trigger_key, target_url) VALUES (?, ?, ?)",
+                       (location_id, trigger_key, target_url))
+        self._tx(go)
+
+    def delete_subscription(self, location_id, trigger_key):
+        self._tx(lambda: self._exec("DELETE FROM trigger_subscriptions WHERE location_id=? AND trigger_key=?",
+                                    (location_id, trigger_key)))
+
+    def list_subscriptions(self, location_id):
+        with self._lock:
+            rows = self._exec("SELECT trigger_key, target_url FROM trigger_subscriptions WHERE location_id=? ORDER BY trigger_key",
+                              (location_id,)).fetchall()
+        return [{"trigger_key": k, "target_url": u} for k, u in rows]
+
+    def add_action_result(self, location_id, payload):
+        return self._tx(lambda: self._exec("INSERT INTO action_results (location_id, created_at, payload) VALUES (?, ?, ?) "
+                                           "RETURNING id", (location_id, _now(), json.dumps(payload))).fetchone()[0])
+
+    def get_action_result(self, result_id, location_id):
+        with self._lock:
+            row = self._exec("SELECT payload, created_at FROM action_results WHERE id=? AND location_id=?",
+                             (int(result_id), location_id)).fetchone()
+        return {**json.loads(row[0]), "created_at": row[1]} if row else None
+
     # -- uninstall
     def delete_location(self, location_id):
         """Delete a location's rows. The company token goes too once no install of that company is left."""
@@ -453,7 +578,7 @@ class Store:
             row = self._exec("SELECT company_id FROM installs WHERE location_id=?", (location_id,)).fetchone()
             company_id = row[0] if row else None
             self._exec("DELETE FROM answers WHERE run_id IN (SELECT id FROM runs WHERE location_id=?)", (location_id,))
-            for t in ("runs", "prompts", "run_claims", "installs"):
+            for t in ("runs", "prompts", "run_claims", *V11_TABLES, "installs"):
                 self._exec(f"DELETE FROM {t} WHERE location_id=?", (location_id,))
             self._exec("UPDATE spend SET location_id=NULL WHERE location_id=?", (location_id,))
             if company_id and not self._exec("SELECT 1 FROM installs WHERE company_id=?", (company_id,)).fetchone():
@@ -472,7 +597,7 @@ class Store:
         """Rows still held for a location (installs, prompts, runs, answers); 0 after delete_location."""
         with self._lock:
             n = 0
-            for t in ("installs", "prompts", "runs", "run_claims"):
+            for t in ("installs", "prompts", "runs", "run_claims", *V11_TABLES):
                 n += self._exec(f"SELECT COUNT(*) FROM {t} WHERE location_id=?", (location_id,)).fetchone()[0]
             n += self._exec("SELECT COUNT(*) FROM answers WHERE run_id IN (SELECT id FROM runs WHERE location_id=?)",
                             (location_id,)).fetchone()[0]

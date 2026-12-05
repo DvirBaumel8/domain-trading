@@ -1,0 +1,15 @@
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111827;background:#fff;margin:0}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.brand-logo{max-height:48px;width:auto}
+.brand-name{font-size:20px;font-weight:600;margin:0}
+h1{font-size:24px;margin:8px 0}
+h2{font-size:18px;margin:24px 0 8px}
+.big{font-size:44px;font-weight:700;margin:8px 0}
+.muted{color:#6b7280}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb}
+tr.me td{font-weight:600}
+.note{background:#f3f4f6;border-radius:8px;padding:4px 16px;margin-top:24px}
+button{font:inherit;padding:8px 16px;cursor:pointer}
+@media print{button{display:none}}

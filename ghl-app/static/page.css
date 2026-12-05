@@ -65,3 +65,8 @@ td.pos{white-space:normal}
 .chart-m,.chart-t{display:none}
 @media(max-width:440px){.chart-d{display:none}.chart-m{display:block}}
 @media(min-width:441px) and (max-width:600px){.chart-d{display:none}.chart-t{display:block}}
+#brand label{display:block;margin:8px 0;font-size:14px}
+#brand input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;padding:6px;margin-top:2px}
+#v11 .checks{list-style:none;padding:0}
+#v11 .check{margin:8px 0}
+#v11 .hint{white-space:pre-wrap;background:#f3f4f6;padding:8px;border-radius:6px;font-size:12px}

@@ -54,3 +54,17 @@ def entitlements(plan):
     cfg = config.get()
     return {"plan": "free", "engines": FREE_ENGINES, "max_prompts": cfg["GHL_FREE_MAX_PROMPTS"],
             "every_weeks": cfg["GHL_FREE_EVERY_WEEKS"], "max_locations_per_agency": cfg["GHL_FREE_MAX_LOCATIONS"]}
+
+
+def v11_enabled():
+    """The Pro v1.1 flag (GHL_PRO_V11_ENABLED, default off). Off means v1.0.0 behavior only."""
+    return bool(config.get()["GHL_PRO_V11_ENABLED"])
+
+
+def v11_features(plan):
+    """What a plan name from effective_plan gets of the v1.1 work. All False while the flag is off.
+    The site check is for every plan; the branded report, workflow events and workflow action are Pro (trial included)."""
+    if not v11_enabled():
+        return {"site_check": False, "branded_report": False, "workflow": False}
+    pro = plan in ("pro", "trial")
+    return {"site_check": True, "branded_report": pro, "workflow": pro}

@@ -487,6 +487,9 @@ def render_body(loc):
                  + f'<td class="comps" data-label="Top competitors"><div class="vals">{comps}</div></td>'
                  f'<td class="srcs" data-label="Sources"><div class="vals">{srcs}</div></td></tr>')
     h.append('</tbody></table></div></section>')
+    import v11                                      # v11 imports page; import here to avoid a cycle
+    if v11.enabled():
+        h.append(v11.panel(loc, v))
     plan_limit = int(ent.get("max_prompts") or MAX_PROMPTS)
     h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {plan_limit}.</p>'
              f'<textarea id="prompts" rows="{_editor_rows(v)}" data-max-prompts="{plan_limit}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'

@@ -15,7 +15,25 @@
     t.addEventListener("input", function () { grow(t); });
     grow(t);
   }
+  function bind11() {
+    var sc = document.getElementById("sitecheck"), bs = document.getElementById("brand-save");
+    if (sc) sc.onclick = function () {
+      var out = document.getElementById("sitecheck-out");
+      out.textContent = "Checking...";
+      post("/page/sitecheck", {}).then(function (r) { return r.text(); }).then(function (t) {
+        try { var j = JSON.parse(t); out.textContent = j.error ? j.error.message : ""; } catch (e) { out.innerHTML = t; }
+      });
+    };
+    if (bs) bs.onclick = function () {
+      var v = function (id) { return document.getElementById(id).value; }, st = document.getElementById("brand-status");
+      post("/page/brand", {brand_name: v("brand_name"), logo_url: v("logo_url"), recipient: v("recipient"),
+        send_day: v("send_day"), watch: v("watch"), send_opt_in: document.getElementById("send_opt_in").checked})
+        .then(function (r) { return r.json(); })
+        .then(function (j) { st.textContent = j.error ? j.error.message : "Saved."; });
+    };
+  }
   function bind() {
+    bind11();
     autogrow();
     var save = document.getElementById("save"), run = document.getElementById("run");
     if (!save) return;
