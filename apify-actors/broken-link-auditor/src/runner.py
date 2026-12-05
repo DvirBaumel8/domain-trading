@@ -5,6 +5,7 @@ import asyncio
 import socket
 import ssl
 import time
+from collections.abc import Mapping
 from datetime import datetime, timezone
 
 import httpx
@@ -48,6 +49,20 @@ def error_reason(exc: BaseException | None) -> str:
     if any(isinstance(e, socket.gaierror) or any(h in str(e).lower() for h in DNS_HINTS) for e in chain):
         return "dns_failure"
     return "other"
+
+
+def time_budget(environ: Mapping, now: datetime, margin: float = 30.0) -> float | None:
+    """Seconds from `now` until ACTOR_TIMEOUT_AT minus `margin`, never below 0; None when it is missing or not a date."""
+    raw = environ.get("ACTOR_TIMEOUT_AT")
+    if not raw:
+        return None
+    try:
+        end = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    return max(0.0, (end - now).total_seconds() - margin)
 
 
 class Auditor:
@@ -190,7 +205,7 @@ class Auditor:
 
 
 async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limiter=None, debug_log=None,
-              log=None, save_invalid=None) -> tuple[bool, str]:
+              log=None, save_invalid=None, time_budget_secs=None) -> tuple[bool, str]:
     """`log(text)` gets the warning and info lines; `save_invalid(list)` stores the INVALID_INPUTS record."""
     inp = inp or {}
     log = log or (lambda _t: None)
@@ -300,19 +315,33 @@ async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limit
             order = {u: i for i, u in enumerate(frontier)}
             await flush(prev + [r for _, r, _ in sorted(cur, key=lambda c: order.get(c[0], 0)) if r is not None])
 
-    if mode == "list":
-        await check_list(starts)  # one call, so maxConcurrency applies across all start URLs
     no_sitemap = []
-    for s in ([] if mode == "list" else starts):
-        if state["stop"] or len(seen) >= max_pages:
-            break
-        if mode == "sitemap":
-            urls = await aud.sitemap_urls(s, max_pages)
-            if not urls:
-                no_sitemap.append(s)
-            await check_list(urls)
-        else:
-            await crawl(s)
+
+    async def work():
+        if mode == "list":
+            await check_list(starts)  # one call, so maxConcurrency applies across all start URLs
+        for s in ([] if mode == "list" else starts):
+            if state["stop"] or len(seen) >= max_pages:
+                break
+            if mode == "sitemap":
+                urls = await aud.sitemap_urls(s, max_pages)
+                if not urls:
+                    no_sitemap.append(s)
+                await check_list(urls)
+            else:
+                await crawl(s)
+
+    timed_out = False
+    try:
+        # On a platform timeout Apify sends no event, so the run stops itself: cancelling `work` runs crawl's flush.
+        await asyncio.wait_for(work(), time_budget_secs)
+    except asyncio.TimeoutError:
+        if time_budget_secs is None:
+            raise
+        timed_out = True
+    if timed_out:
+        return True, (f"Stopped before the run timeout: {state['done']} URLs checked. "
+                      "Raise the run timeout or lower Max URLs.")
     if no_sitemap and not state["done"]:
         host = urlsplit(no_sitemap[0]).hostname
         return True, f"No sitemap found for {host} (robots.txt and /sitemap.xml checked)."

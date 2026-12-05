@@ -9,6 +9,7 @@
 - `error` holds a plain reason (dns_failure, connection_refused, connection_reset, connect_timeout, tls_error, other); error rows stay uncharged. New opt-in input `debugNetwork`.
 
 ## Unreleased
+- Soft run budget (CR-141): the Actor stops itself 30 s before `ACTOR_TIMEOUT_AT`, keeps every row already checked and says so in the status message. Defaults, spacing, retries and charging are unchanged.
 - Hardening: no retry on DNS failures, TLS errors or refused connections (retries only timeouts, connection resets and 429/5xx); crawl rows are pushed level by level and kept on a stop or timeout; unsupported schemes and unparsable start URLs go to INVALID_INPUTS (not charged), duplicates are logged; sitemap mode says when no sitemap was found. Re-angled text for migration QA, icon added, dataset schema completed. What is charged is unchanged.
 
 ## Release checklist

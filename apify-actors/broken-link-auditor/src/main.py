@@ -1,9 +1,12 @@
 """Broken Link Auditor: the Apify adapter."""
 from __future__ import annotations
 
+import os
+from datetime import datetime, timezone
+
 from apify import Actor
 
-from .runner import make_client, run
+from .runner import make_client, run, time_budget
 
 
 async def main() -> None:
@@ -27,7 +30,8 @@ async def main() -> None:
                 await Actor.set_value('INVALID_INPUTS', items)  # never pushed to the dataset, so never charged
 
             ok, msg = await run(inp, client=client, push=push, set_status=Actor.set_status_message,
-                                 debug_log=Actor.log.info, log=Actor.log.warning, save_invalid=save_invalid)
+                                 debug_log=Actor.log.info, log=Actor.log.warning, save_invalid=save_invalid,
+                                 time_budget_secs=time_budget(os.environ, datetime.now(timezone.utc)))
         if not ok:
             await invalid_input_exit(msg)
             return
