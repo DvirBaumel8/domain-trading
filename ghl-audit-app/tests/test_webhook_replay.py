@@ -195,3 +195,62 @@ class TestReplayAfterReinstall(InstallBase):
         self.now[0] += 86400
         self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
         self.assertEqual(self.installs.status("locA"), "connected")
+
+
+class TestNamedReplaySequences(InstallBase):
+    """Round 2, item 3: the exact sequences of issue 270 (C3b), for UNINSTALL and INSTALL, location and company level."""
+    def setUp(self):
+        super().setUp()
+        self.now[0] = 1_800_000_000.0
+
+    def company_install(self):
+        self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1", approvedLocations=["locA"]))
+        self.assertEqual(app.route("GET", "/oauth/callback", {"code": ["cc"]}, {}, b"", None)[0], 200)
+
+    def ignored_or_duplicate(self, out):
+        self.assertEqual(out[0], 200)
+        self.assertTrue(out[1].get("duplicate") or out[1].get("ignored"), out)
+
+    def test_location_connect_uninstall_reinstall_replay_uninstall(self):
+        self.install_location("locA")
+        un = {"type": "UNINSTALL", "locationId": "locA"}                       # no webhookId, no timestamp
+        self.assertEqual(self.hook(un), (200, {"ok": True}))
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.install_location("locA")
+        self.assertEqual(self.installs.status("locA"), "connected")
+        self.assertEqual(self.hook(un), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "connected")
+
+    def test_location_bare_install_is_ignored_then_replays_after_reinstall_change_nothing(self):
+        self.install_location("locA")
+        un, inst = {"type": "UNINSTALL", "locationId": "locA"}, {"type": "INSTALL", "locationId": "locA"}
+        self.assertEqual(self.hook(un), (200, {"ok": True}))
+        self.assertEqual(self.hook(inst), (200, {"ok": True, "ignored": True}))   # the location is uninstalled
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.install_location("locA")
+        self.assertEqual(self.installs.status("locA"), "connected")
+        for body in (inst, un):
+            self.ignored_or_duplicate(self.hook(body))
+            self.assertEqual(self.installs.status("locA"), "connected", body["type"])
+
+    def test_company_connect_uninstall_reinstall_replay_uninstall(self):
+        self.company_install()
+        un = {"type": "UNINSTALL", "companyId": "co1"}
+        self.assertEqual(self.hook(un), (200, {"ok": True}))
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.company_install()
+        self.assertEqual(self.installs.status("locA"), "connected")
+        self.assertEqual(self.hook(un), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "connected")
+
+    def test_company_bare_install_and_uninstall_replays_after_reinstall(self):
+        self.company_install()
+        un, inst = {"type": "UNINSTALL", "companyId": "co1"}, {"type": "INSTALL", "companyId": "co1"}
+        self.assertEqual(self.hook(un), (200, {"ok": True}))
+        self.ignored_or_duplicate(self.hook(inst))                             # delivered while uninstalled: nothing reconnects
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.company_install()
+        self.assertEqual(self.installs.status("locA"), "connected")
+        for body in (inst, un):
+            self.ignored_or_duplicate(self.hook(body))
+            self.assertEqual(self.installs.status("locA"), "connected", body["type"])

@@ -231,11 +231,180 @@ class TestSiteCloseConnection(unittest.TestCase):
             status, _, body = self._fetch(head)
             self.assertEqual((status, body), (200, "hello page"))
 
-    def test_every_reply_style_with_and_without_content_length(self):
-        """Issue 270, C4b: 7 reply styles x 10 B and 200 kB bodies all read in full."""
-        for body in (b"x" * 10, b"y" * 200_000):
-            cl = b"\r\nContent-Length: %d" % len(body)
-            for head in (b"HTTP/1.1 200 OK" + cl, b"HTTP/1.1 200 OK\r\nConnection: close" + cl, b"HTTP/1.1 200 OK\r\nConnection: close",
-                         b"HTTP/1.0 200 OK" + cl, b"HTTP/1.0 200 OK"):
-                status, _, text = self._fetch(head, body)
-                self.assertEqual((status, text), (200, body.decode()), (head, len(body)))
+
+def _page(name, size):
+    """The three files of a small site, padded to about `size` bytes (size 0 = natural, a few hundred bytes)."""
+    pad = max(0, size - 200)
+    if name == "/llms.txt":
+        return ("# Site\n> A real business.\n" + "x" * pad).encode()
+    if name == "/robots.txt":
+        return ("User-agent: *\nAllow: /\n" + "# y" * (pad // 3)).encode()
+    return ('<html><head><script type="application/ld+json">{"@type":"LocalBusiness"}</script></head><body>hi<!--' + "z" * pad + "--></body></html>").encode()
+
+
+class _Style:
+    def __init__(self, proto, framing, conn):
+        self.proto, self.framing, self.conn = proto, framing, conn
+
+    def __str__(self):
+        return f"{self.proto}/{self.framing}/{self.conn}"
+
+    @property
+    def closes(self):
+        return self.conn == "close" or self.framing == "nolen"
+
+
+# every legal combination: close-delimited is close by definition, chunked needs HTTP/1.1
+STYLES = [_Style("1.0", "cl", "keep-alive"), _Style("1.0", "cl", "close"), _Style("1.0", "nolen", "close"),
+          _Style("1.1", "cl", "keep-alive"), _Style("1.1", "cl", "close"), _Style("1.1", "nolen", "close"),
+          _Style("1.1", "chunked", "keep-alive"), _Style("1.1", "chunked", "close")]
+
+
+class _StyleServer:
+    """A threaded loopback server answering every path in one reply style. A style that closes closes its socket after the
+    reply; keep-alive keeps the socket open and reads the next request. `mode` is "ok", "short" (closes before the declared
+    length), "drip" (a byte every 0.2 s) or "silent" (reads the request, never answers)."""
+    def __init__(self, style, size=0, mode="ok", body=None):
+        import socketserver
+        outer = self
+        self.style, self.size, self.mode, self.body, self.stop, self.requests = style, size, mode, body, threading.Event(), []
+
+        class H(socketserver.BaseRequestHandler):
+            def handle(self):
+                outer.serve(self.request)
+
+        class S(socketserver.ThreadingTCPServer):
+            daemon_threads = True
+            allow_reuse_address = True
+        self.srv = S(("127.0.0.1", 0), H)
+        self.port = self.srv.server_address[1]
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.stop.set()
+        self.srv.shutdown(); self.srv.server_close()
+
+    def serve(self, c):
+        buf = b""
+        try:
+            while not self.stop.is_set():
+                while b"\r\n\r\n" not in buf:
+                    chunk = c.recv(4096)
+                    if not chunk:
+                        return
+                    buf += chunk
+                head, _, buf = buf.partition(b"\r\n\r\n")
+                path = head.split()[1].decode()
+                self.requests.append(path)
+                if self.mode == "silent":
+                    self.stop.wait(30)
+                    return
+                self.reply(c, path)
+                if self.style.closes or self.mode != "ok":
+                    return
+        except OSError:
+            pass
+        finally:
+            try:
+                c.close()
+            except OSError:
+                pass
+
+    def reply(self, c, path):
+        st = self.style
+        body = self.body if self.body is not None else _page(path, self.size)
+        status = f"HTTP/{st.proto} 200 OK\r\nContent-Type: text/plain\r\n"
+        if self.mode == "drip":
+            c.sendall((status + "Content-Length: 100000\r\n\r\n").encode())
+            for _ in range(100):
+                if self.stop.wait(0.2):
+                    return
+                c.sendall(b"x")
+            return
+        if st.framing == "cl":
+            declared = len(body) + (1000 if self.mode == "short" else 0)
+            c.sendall((status + f"Content-Length: {declared}\r\nConnection: {st.conn}\r\n\r\n").encode() + body)
+        elif st.framing == "nolen":
+            c.sendall((status + "Connection: close\r\n\r\n").encode() + body)
+        else:
+            c.sendall((status + f"Transfer-Encoding: chunked\r\nConnection: {st.conn}\r\n\r\n").encode())
+            for k in range(0, len(body), 4096):
+                part = body[k:k + 4096]
+                c.sendall(b"%x\r\n" % len(part) + part + b"\r\n")
+            c.sendall(b"0\r\n\r\n")
+
+
+class TestSiteReplyStyleMatrix(unittest.TestCase):
+    """Issue 270, C4b: one named subtest per reply style x body size, through safe_fetch and through run_check (all three files)."""
+    def server(self, *a, **k):
+        srv = _StyleServer(*a, **k)
+        self.addCleanup(srv.close)
+        return srv
+
+    def check(self, srv):
+        with mock.patch.object(sitecheck, "_public_addresses", lambda h: ["127.0.0.1"]):
+            return sitecheck.run_check(f"http://site.test:{srv.port}", "A")
+
+    def fetch(self, srv, path="/x"):
+        with mock.patch.object(sitecheck, "_public_addresses", lambda h: ["127.0.0.1"]):
+            return sitecheck.safe_fetch(f"http://site.test:{srv.port}{path}")
+
+    def test_safe_fetch_reads_the_whole_body_in_every_style(self):
+        for size in (10, 200_000):
+            for style in STYLES:
+                with self.subTest(style=str(style), body=size):
+                    body = (b"abcdefghij" * (size // 10 + 1))[:size]
+                    srv = self.server(style, body=body)
+                    status, _h, text = self.fetch(srv)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(len(text), size)
+                    self.assertEqual(text, body.decode())
+
+    def test_safe_fetch_cuts_a_body_larger_than_the_cap_in_every_style(self):
+        for style in STYLES:
+            with self.subTest(style=str(style), body="over MAX_BYTES"):
+                srv = self.server(style, body=b"q" * (sitecheck.MAX_BYTES + 50_000))
+                status, _h, text = self.fetch(srv)
+                self.assertEqual((status, len(text)), (200, sitecheck.MAX_BYTES))
+
+    def test_run_check_finds_all_three_files_and_matches_keep_alive_in_every_style(self):
+        for size in (0, 200_000):
+            base = self.check(self.server(STYLES[3], size))                           # HTTP/1.1, Content-Length, keep-alive
+            self.assertEqual((base["passed"], base["total"]), (3, 3), size)
+            for style in STYLES:
+                with self.subTest(style=str(style), body=size or "small"):
+                    srv = self.server(style, size)
+                    r = self.check(srv)
+                    self.assertEqual((r["passed"], r["total"]), (3, 3))
+                    self.assertNotIn("timed_out", r)
+                    self.assertEqual([(c["id"], c["passed"], c["detail"]) for c in r["checks"]],
+                                     [(c["id"], c["passed"], c["detail"]) for c in base["checks"]])
+                    self.assertEqual(sorted(set(srv.requests)), ["/", "/llms.txt", "/robots.txt"])
+
+    def test_a_body_shorter_than_its_content_length_returns_what_arrived(self):
+        for style in (s for s in STYLES if s.framing == "cl"):
+            with self.subTest(style=str(style)):
+                srv = self.server(style, body=b"only this", mode="short")
+                status, _h, text = self.fetch(srv)                                    # must not raise
+                self.assertEqual((status, text), (200, "only this"))
+
+    def test_run_check_stops_a_slow_drip_at_the_total_limit(self):
+        srv = self.server(STYLES[3], mode="drip")
+        with mock.patch.object(sitecheck, "TOTAL_TIMEOUT", 1):
+            t = time.monotonic()
+            r = self.check(srv)
+            took = time.monotonic() - t
+        self.assertLess(took, 1 + 0.6)
+        self.assertGreaterEqual(took, 0.9)                                            # it was stopped by the limit, not by luck
+        self.assertTrue(r["timed_out"])
+        self.assertTrue(all(not c["passed"] and "Could not check" in c["detail"] for c in r["checks"]))
+
+    def test_run_check_stops_a_server_that_never_answers_at_the_total_limit(self):
+        srv = self.server(STYLES[3], mode="silent")
+        with mock.patch.object(sitecheck, "TOTAL_TIMEOUT", 1):
+            t = time.monotonic()
+            r = self.check(srv)
+            took = time.monotonic() - t
+        self.assertLess(took, 1 + 0.6)
+        self.assertTrue(r["timed_out"])
+        self.assertTrue(all(not c["passed"] and "Could not check" in c["detail"] for c in r["checks"]))

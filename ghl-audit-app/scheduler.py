@@ -60,6 +60,10 @@ def tick(store, installs, crm, now, notify=_notify_default):
         store.release_lease(LEASE, holder)
 
 
+class _BadStatus(Exception):
+    pass
+
+
 ALERT_MAX_TRIES = 12        # a failed delivery is tried again on later ticks (5 min, doubling to 1 h), then dropped
 
 
@@ -82,10 +86,14 @@ def _alerts(store, cfg, now, notify):
         return
     for aid, payload, tries in store.due_alerts(now):
         try:
-            notify(url, payload)
+            code = notify(url, payload)
+            if isinstance(code, bool) or not isinstance(code, int) or code >= 300:      # post_json returns the status and never raises on 4xx/5xx
+                raise _BadStatus(code)
             store.alert_result(aid, True, now, False)
         except Exception as e:      # noqa: BLE001
-            log.warning("scheduler: operator notice not delivered (try %d): %s", tries + 1, type(e).__name__)
+            what = f"status {e.args[0]}" if isinstance(e, _BadStatus) and isinstance(e.args[0], int) and not isinstance(e.args[0], bool) \
+                else "bad status" if isinstance(e, _BadStatus) else type(e).__name__
+            log.warning("scheduler: operator notice not delivered (try %d): %s", tries + 1, what)
             store.alert_result(aid, False, now + min(300 * 2 ** tries, 3600), tries + 1 >= ALERT_MAX_TRIES)
 
 

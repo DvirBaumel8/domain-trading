@@ -1,6 +1,7 @@
 """Scheduler (issue 268, C2): token renewal without traffic, bounded charge retry, one operator notice, single instance, token-free status.
 Mocked HighLevel, a moved clock, no sleeps."""
 import json, os, tempfile, threading, time, unittest
+from unittest import mock
 
 import scheduler, service, store as st
 from tests.test_install import CLIENT_SECRET, SETUP_SECRET, TOKEN_KEY, InstallBase, Transport, app, crm_mod, install
@@ -40,7 +41,7 @@ class SchedBase(InstallBase):
         super().tearDown()
 
     def tick(self, store=None, installs=None, **kw):
-        return scheduler.tick(store or self.store, installs or self.installs, self.crm, self.now[0], notify=lambda u, p: self.notices.append((u, p)), **kw)
+        return scheduler.tick(store or self.store, installs or self.installs, self.crm, self.now[0], notify=lambda u, p: self.notices.append((u, p)) or 204, **kw)
 
     def run_ticks(self, seconds, step=TICK, each=None):
         end = self.now[0] + seconds
@@ -155,6 +156,7 @@ class TestFailedRenewal(SchedBase):
             calls.append(p)
             if not up:
                 raise OSError("down")
+            return 204
         for _ in range(3):
             self.now[0] += TICK
             out = scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=flaky)
@@ -193,6 +195,100 @@ class TestFailedRenewal(SchedBase):
         self.now[0] += 86400 - 100
         out = scheduler.tick(self.store, self.installs, self.crm, self.now[0])        # the real notifier: refuses http before any connection
         self.assertEqual((out["ran"], out["errors"]), (True, 0))
+
+
+class TestAlertDeliveryStatus(SchedBase):
+    """Round 2, item 1: an answer of 300 or more is a failed delivery, same path as an exception."""
+    URL = "https://alerts.example/hook"
+
+    def setUp(self):
+        super().setUp()
+        os.environ["AUDIT_ALERT_WEBHOOK_URL"] = self.URL
+        self.store.enqueue_alert({"event": "needs_reconnect", "location_id": "locA"})
+        self.sent = []
+
+    def run_with(self, results, at):
+        def notify(u, p):
+            self.sent.append(at)
+            r = results[min(len(self.sent) - 1, len(results) - 1)]
+            if isinstance(r, Exception):
+                raise r
+            return r
+        return scheduler.tick(self.store, self.installs, self.crm, at, notify=notify)
+
+    def test_500_then_502_then_204_backs_off_then_is_done_and_not_sent_again(self):
+        t = self.now[0]
+        replies = [500, 502, 204]
+        seq = iter(replies)
+        sent = []
+
+        def notify(u, p):
+            sent.append(self.now[0])
+            return next(seq)
+        tick = lambda: scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=notify)
+        tick()
+        self.assertEqual(len(sent), 1)
+        self.now[0] = t + 299
+        tick()
+        self.assertEqual(len(sent), 1)                                                # not before +5 min
+        self.now[0] = t + 300
+        tick()
+        self.assertEqual(len(sent), 2)                                                # 502 -> next at +10 min
+        self.now[0] = t + 300 + 599
+        tick()
+        self.assertEqual(len(sent), 2)
+        self.now[0] = t + 300 + 600
+        tick()
+        self.assertEqual(len(sent), 3)                                                # 204 -> done
+        for _ in range(5):
+            self.now[0] += 7200
+            tick()
+        self.assertEqual(len(sent), 3)
+
+    def test_a_3xx_is_a_failed_delivery_and_a_non_int_is_too(self):
+        for bad in (301, 302, 308, None, "200", True):
+            self.setUp()
+            self.run_with([bad], self.now[0])
+            row = self.store.db.execute("SELECT done, tries FROM alert_outbox ORDER BY id DESC LIMIT 1").fetchone()
+            self.assertEqual((row["done"], row["tries"]), (0, 1), bad)
+            self.store.db.execute("DELETE FROM alert_outbox")
+
+    def test_2xx_is_delivered(self):
+        for ok in (200, 201, 204, 299):
+            self.store.db.execute("DELETE FROM alert_outbox")
+            self.store.enqueue_alert({"event": "x"})
+            self.run_with([ok], self.now[0])
+            self.assertEqual(self.store.db.execute("SELECT done FROM alert_outbox").fetchone()["done"], 1, ok)
+
+    def test_twelve_failures_drop_it_and_nothing_more_is_sent(self):
+        for results in ([500], [OSError("down")], [302]):
+            self.store.db.execute("DELETE FROM alert_outbox")
+            self.store.enqueue_alert({"event": "x"})
+            self.sent.clear()
+            for _ in range(40):
+                self.now[0] += 3600
+                self.run_with(results, self.now[0])
+            self.assertEqual(len(self.sent), scheduler.ALERT_MAX_TRIES, results)
+
+    def test_the_log_carries_the_status_number_only(self):
+        with self.assertLogs("audit.scheduler", "WARNING") as cm:
+            self.run_with([503], self.now[0])
+        self.assertIn("status 503", "\n".join(cm.output))
+
+    def test_the_real_notifier_reads_the_status_from_post_json(self):
+        import netguard
+        from tests.test_netguard import PUB, Rig, answer
+        for reply, done in ((b"HTTP/1.1 500 Oops\r\n\r\n", 0), (b"HTTP/1.1 302 Found\r\nLocation: https://x.example/\r\n\r\n", 0),
+                            (b"HTTP/1.1 204 No Content\r\n\r\n", 1)):
+            self.store.db.execute("DELETE FROM alert_outbox")
+            self.store.enqueue_alert({"event": "needs_reconnect", "location_id": "locA"})
+            rig = Rig(reply)
+            defaults = (answer(PUB), rig.connector, rig.tls, 10)
+            with mock.patch.object(netguard.post_json, "__defaults__", defaults):
+                out = scheduler.tick(self.store, self.installs, self.crm, self.now[0])     # the default notifier, not a fake
+            self.assertEqual(out["errors"], 0)
+            self.assertEqual(len(rig.connects), 1)
+            self.assertEqual(self.store.db.execute("SELECT done FROM alert_outbox").fetchone()["done"], done, reply)
 
 
 class TestBoundedChargeRetry(SchedBase):
@@ -415,3 +511,31 @@ class TestDeployScript(unittest.TestCase):
             for k in ("AUDIT_ENV_FILE", "AUDIT_TICK_LOCK", "AUDIT_TICK_URL"):
                 os.environ.pop(k, None)
             os.environ.update({k: v for k, v in saved.items() if v is not None})
+
+
+class TestDuplicateUninstallThatWasReal(SchedBase):
+    """Round 2, item 4: a byte-identical bare UNINSTALL after a reinstall is treated as a replay; if HighLevel really uninstalled,
+    the next refresh is rejected, the location needs a reconnect, everything stops and one notice goes out."""
+    def test_ignored_duplicate_then_a_rejected_refresh_ends_in_needs_reconnect_with_one_notice(self):
+        os.environ["AUDIT_ALERT_WEBHOOK_URL"] = "https://alerts.example/hook"
+        self.install_location("locA")
+        un = {"type": "UNINSTALL", "locationId": "locA"}
+        self.assertEqual(self.hook(un), (200, {"ok": True}))
+        self.install_location("locA")                                              # the real reinstall
+        self.assertEqual(self.hook(un), (200, {"ok": True, "duplicate": True}))   # treated as a replay: ignored
+        self.assertEqual(self.installs.status("locA"), "connected")
+        self.hl.refresh_status = 400                                               # HighLevel really did uninstall: refresh is rejected
+        self.now[0] += 86400 - 400
+        outs = []
+        for _ in range(4):
+            self.now[0] += TICK
+            outs.append(self.tick())
+        self.assertEqual(self.installs.status("locA"), "needs_reconnect")
+        self.assertEqual(outs[0]["failed"], 1)
+        self.assertEqual(self.scan("locA", 3)[0], 503)                             # scans stop
+        n = len(self.transport.charges())
+        self.transport.charge_ok = True
+        self.now[0] += 3600
+        self.tick()
+        self.assertEqual(len(self.transport.charges()), n)                          # charges stop
+        self.assertEqual([p for _u, p in self.notices], [{"event": "needs_reconnect", "location_id": "locA"}])   # one notice
