@@ -1,0 +1,26 @@
+# Install as .github/workflows/audit-app-tests.yml (the bot cannot write that folder).
+name: audit-app-tests
+
+on:
+  pull_request:
+    paths: ['ghl-audit-app/**', '.github/workflows/audit-app-tests.yml']
+  push:
+    branches: [main]
+    paths: ['ghl-audit-app/**', '.github/workflows/audit-app-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  audit-app-tests:
+    name: audit-app-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests
+        working-directory: ghl-audit-app
+        run: python -m unittest discover -s tests -t .

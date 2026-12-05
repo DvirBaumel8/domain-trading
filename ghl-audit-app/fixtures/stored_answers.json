@@ -1,0 +1,6 @@
+{
+  "_note": "Stored answers, collected by hand. No AI call is made anywhere in this app's build or tests.",
+  "dentist": ["Bright Smile Dental", "Harbor Family Dentistry", "Oak Street Dental"],
+  "plumber": ["Rapid Rooter Plumbing", "Blue River Plumbers"],
+  "default": ["Example Pro Services", "Sample Local Co"]
+}
