@@ -1,12 +1,12 @@
 """Install and connection: OAuth callback, encrypted tokens, refresh, uninstall, reinstall, webhook signatures, isolation, logs.
 Every HighLevel endpoint is a mock; nothing touches the network."""
-import base64, json, logging, os, time
-from urllib.parse import urlencode, urlsplit, parse_qs
+import base64, json, logging, os, threading, time
+from urllib.parse import urlencode
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from tests.base import Base, app, botcheck, config, crm_mod, install, st, texts
+from tests.base import Base, app, botcheck, config, crm_mod, install, texts
 
 CLIENT_SECRET, TOKEN_KEY, SETUP_SECRET = "cs-very-secret", "tk-very-secret", "ss-very-secret"
 PRIV = Ed25519PrivateKey.generate()
@@ -21,7 +21,7 @@ class FakeHL:
     """HighLevel's token, location and listing endpoints. Records every call; a failure body deliberately carries token-like text."""
     def __init__(self):
         self.calls, self.codes, self.n = [], {}, 0
-        self.refresh_status, self.owner, self.locations = 200, {}, []
+        self.refresh_status, self.owner, self.gate = 200, {}, None
 
     def tokens(self, loc, **extra):
         self.n += 1
@@ -39,7 +39,12 @@ class FakeHL:
             if form["client_secret"] != CLIENT_SECRET or form["client_id"] != "app1-client":
                 return 401, {}
             if form["grant_type"] == "authorization_code":
+                if form.get("redirect_uri") != "https://audit.example/oauth/callback":
+                    return 400, {"error": "redirect_uri_mismatch"}
                 return self.codes.get(form["code"], (400, {"error": "invalid_grant", "access_token": "LEAKY-ACCESS", "refresh_token": "LEAKY-REFRESH"}))
+            if self.gate:                                                   # a refresh held in flight until the test lets it go
+                self.gate[0].set()
+                self.gate[1].wait(10)
             if self.refresh_status != 200:
                 return self.refresh_status, {"error": "invalid_grant", "access_token": "LEAKY-ACCESS", "refresh_token": "LEAKY-REFRESH"}
             loc = self.owner.get(form["refresh_token"])
@@ -48,8 +53,6 @@ class FakeHL:
             return 200, {"location": {"name": f"Agency {path.split('/')[-1]}"}}
         if path == "/oauth/locationToken":
             return 201, self.tokens(form["locationId"], userType="Location", locationId=form["locationId"])
-        if path.startswith("/oauth/installedLocations"):
-            return 200, {"locations": [{"_id": i} for i in self.locations]}
         return 404, {}
 
 
@@ -156,12 +159,15 @@ class TestInstall(InstallBase):
         self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM installs").fetchone()[0], 0)
 
     def test_company_install_connects_each_sub_account(self):
-        self.hl.locations = ["locA", "locB"]
-        self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1"))
+        self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1", approvedLocations=["locA", "locB", "bad id!", 7]))
         status, page = app.route("GET", "/oauth/callback", {"code": ["cc"]}, {}, b"", None)
         self.assertEqual(status, 200)
         self.assertIn("/setup/locA?k=", page.body.decode())
         self.assertEqual([self.installs.status(i) for i in ("locA", "locB")], ["connected", "connected"])
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM installs").fetchone()[0], 2)        # invalid ids in approvedLocations are dropped
+        self.assertFalse([c for c in self.hl.calls if "installedLocations" in c[1]])                    # that call needs oauth.readonly: never made
+        exchange = [c for c in self.hl.calls if c[2].get("grant_type") == "authorization_code"][0][2]
+        self.assertEqual(exchange["redirect_uri"], "https://audit.example/oauth/callback")
         self.assertNotIn("ACC-co1", json.dumps([dict(r) for r in self.store.db.execute("SELECT * FROM company_tokens")]))
         self.assertEqual(self.hook({"type": "INSTALL", "locationId": "locC", "companyId": "co1", "webhookId": "w1"})[0], 200)
         self.assertEqual(self.installs.status("locC"), "connected")
@@ -234,6 +240,60 @@ class TestRefresh(InstallBase):
         self.now[0] += 86400 - 60
         self.assertIsNone(self.installs.token("locA"))
         self.assertEqual(self.installs.status("locA"), "needs_reconnect")
+
+
+class TestRefreshRace(InstallBase):
+    """HighLevel rotates the refresh token on use, so a second refresh with the old one would brick the install."""
+    def start(self, results, i):
+        t = threading.Thread(target=lambda: results.__setitem__(i, self.installs.token("locA")))
+        t.start()
+        return t
+
+    def test_two_threads_refresh_once(self):
+        self.install_location("locA")
+        old_refresh = self.hl.codes["code-locA"][1]["refresh_token"]
+        self.now[0] += 86400 - install.REFRESH_MARGIN + 1
+        entered, release = threading.Event(), threading.Event()
+        self.hl.gate = (entered, release)
+        results = {}
+        t1 = self.start(results, 1)
+        self.assertTrue(entered.wait(10))                  # the first refresh is in flight, holding the location lock
+        t2 = self.start(results, 2)
+        release.set()
+        t1.join(10); t2.join(10)
+        refreshes = [c for c in self.hl.calls if c[2].get("grant_type") == "refresh_token"]
+        self.assertEqual(len(refreshes), 1)
+        self.assertEqual(refreshes[0][2]["refresh_token"], old_refresh)
+        self.assertTrue(results[1] and results[1] == results[2])
+        row = self.raw_row("locA")
+        cipher = self.installs._cipher()
+        self.assertEqual(cipher.open("locA", row["access_enc"]), results[1])
+        rotated = cipher.open("locA", row["refresh_enc"])
+        self.assertNotEqual(rotated, old_refresh)
+        self.assertIn(rotated, self.hl.owner)
+        self.assertEqual(rotated, f"REF-locA-{self.hl.n}")            # the newest one issued
+
+    def test_uninstall_during_a_refresh_leaves_nothing(self):
+        self.install_location("locA")
+        self.now[0] += 86400 - install.REFRESH_MARGIN + 1
+        entered, release = threading.Event(), threading.Event()
+        self.hl.gate = (entered, release)
+        results = {}
+        t1 = self.start(results, 1)
+        self.assertTrue(entered.wait(10))
+        hook = {}
+        t2 = threading.Thread(target=lambda: hook.__setitem__("r", self.hook({"type": "UNINSTALL", "locationId": "locA", "companyId": "co1", "webhookId": "u9"})))
+        t2.start()
+        release.set()
+        t1.join(10); t2.join(10)
+        self.assertEqual(hook["r"][0], 200)
+        row = self.raw_row("locA")
+        self.assertEqual((row["status"], row["access_enc"], row["refresh_enc"]), ("uninstalled", None, None))
+        self.hl.gate = None
+        self.assertIsNone(self.installs.token("locA"))
+        self.now[0] += 86400 * 3
+        self.assertIsNone(self.installs.token("locA"))
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
 
 
 class TestUninstall(InstallBase):
@@ -395,6 +455,11 @@ class TestSetupPage(InstallBase):
         for s in install.SCOPES:
             self.assertIn(f"`{s}`", doc)
 
+    def test_install_link_uses_the_v2_choose_location_page(self):
+        link = self.installs.install_link()
+        self.assertTrue(link.startswith("https://marketplace.gohighlevel.com/v2/oauth/chooselocation?"))
+        self.assertIn("redirect_uri=https%3A%2F%2Faudit.example%2Foauth%2Fcallback", link)
+
     def test_live_switches_default_off(self):
         c = config.get()
         os.environ.pop("AUDIT_LIVE_BILLING", None)
@@ -403,10 +468,9 @@ class TestSetupPage(InstallBase):
 
 class TestLogsAreTokenFree(InstallBase):
     def test_no_secret_ever_reaches_a_log(self):
-        self.hl.locations = ["locC"]
         self.install_location("locA")
         app.route("GET", "/oauth/callback", {"code": ["bad-code-123"]}, {}, b"", None)
-        self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1"))
+        self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1", approvedLocations=["locC"]))
         app.route("GET", "/oauth/callback", {"code": ["cc"]}, {}, b"", None)
         self.scan("locA", 1)
         self.hook({"type": "INSTALL", "locationId": "locD", "companyId": "co1", "webhookId": "w1"})

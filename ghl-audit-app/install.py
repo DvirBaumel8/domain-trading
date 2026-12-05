@@ -8,13 +8,13 @@ Tokens, codes and secrets are never logged: only location ids, statuses and HTTP
 Every HighLevel doc point that was not verified is tagged UNVERIFIED and listed in README.md."""
 import base64, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
 
-import config, crm, store as st, texts
+import config, crm, texts
 
 log = logging.getLogger("audit.install")
 
 API = "https://services.leadconnectorhq.com"
 API_VERSION = "2021-07-28"
-CHOOSE_LOCATION = "https://marketplace.gohighlevel.com/oauth/chooselocation"       # UNVERIFIED: path and params from memory of the docs
+CHOOSE_LOCATION = "https://marketplace.gohighlevel.com/v2/oauth/chooselocation"       # official Authorization page; white-label: marketplace.leadconnectorhq.com/v2/oauth/chooselocation
 SCOPES = ("charges.write", "contacts.readonly", "contacts.write", "workflows.readonly", "locations.readonly")
 REFRESH_MARGIN = 600            # refresh when under 10 minutes remain
 SIGNATURE_HEADER = "X-GHL-Signature"
@@ -297,7 +297,7 @@ class Installs:
             return 400, _err("missing_code", "code is required")
         if not self.configured():
             return 503, _err("not_configured", "Install is not configured")
-        status, data = self._token_call({"grant_type": "authorization_code", "code": code})
+        status, data = self._token_call({"grant_type": "authorization_code", "code": code, "redirect_uri": config.get()["BASE_URL"] + "/oauth/callback"})
         if status != 200 or not self._tokens_ok(data):
             log.warning("install failed: token endpoint http %s", status)
             return 502, _err("oauth_failed", "The platform rejected the install")
@@ -309,12 +309,9 @@ class Installs:
                 return 302, RedirectTo(setup_url(data["locationId"]) if config.get()["SETUP_SECRET"] else config.get()["BASE_URL"] + "/oauth/success")
             if user_type == "Company" and company_id:
                 self._save_company(company_id, data)
-                status, listing = self.http("GET", API + "/oauth/installedLocations?" + urllib.parse.urlencode(
-                    {"companyId": company_id, "appId": config.get()["CLIENT_ID"].split("-")[0], "isInstalled": "true", "limit": 100}),   # UNVERIFIED
-                    headers={"Authorization": "Bearer " + data["access_token"]})
-                if status != 200:
-                    raise InstallError(f"installedLocations http {status}")
-                ids = [x["_id"] for x in listing.get("locations", []) if isinstance(x, dict) and isinstance(x.get("_id"), str) and ID.match(x["_id"])]
+                # approvedLocations is in the token response; /oauth/installedLocations would need oauth.readonly, which is not requested
+                approved = data.get("approvedLocations")
+                ids = [x for x in approved if isinstance(x, str) and ID.match(x)] if isinstance(approved, list) else []
                 for loc in ids:
                     self._connect_from_company(company_id, loc)
                 return 200, HtmlOut(self.success_page(ids))
