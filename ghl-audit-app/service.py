@@ -39,14 +39,22 @@ def _webhook_usable(url):
         return False
 
 
-def _deliver(crm, inst, source, lead, contact_id, per, score, report_url):
+def _active(store, crm, inst, source):
+    """Connected through HighLevel, or (rows written by hand, never through the install flow) a usable webhook for a form lead.
+    Once a location has gone through the install flow, a reconnect or uninstall closes both paths."""
+    if crm.installed(inst["id"]):
+        return True
+    return store.install_status(inst["id"]) is None and source == "form" and bool(inst.get("webhook_url")) and _webhook_usable(inst["webhook_url"])
+
+
+def _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url):
     """True when the installer has the lead. A note on the contact or a webhook delivery counts; a lone tag does not."""
     iid, delivered, note = inst["id"], False, texts.crm_note(lead["business"], score, per, report_url)
     payload = {"event": "audit.completed", "name": lead.get("name", ""), "email": lead["email"], "business": lead["business"],
                "website": lead.get("website", ""), "score": score, "report_url": report_url,
                "summary": [{"question": p["question"], "named": p["named"]} for p in per], "note": texts.VARY_NOTE}
     try:
-        cid = contact_id or crm.upsert_contact(iid, inst.get("company_id") or iid, lead)
+        cid = contact_id or crm.upsert_contact(iid, iid, lead)      # the installer id is the HighLevel location id
         crm.add_note(iid, cid, note)
         delivered = True
         crm.add_tag(iid, cid, inst.get("tag") or texts.DEFAULT_TAG)
@@ -55,7 +63,7 @@ def _deliver(crm, inst, source, lead, contact_id, per, score, report_url):
         payload["contact_id"] = cid
     except CRMError:
         pass
-    if source == "form" and inst.get("webhook_url"):
+    if source == "form" and inst.get("webhook_url") and store.install_status(iid) in (None, "connected"):    # nothing leaves after an uninstall
         try:
             crm.send_webhook(inst["webhook_url"], payload)
             delivered = True
@@ -106,7 +114,7 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         return _fail("unknown_form", 404)
     fields = {k: (v or "").strip()[:200] for k, v in fields.items() if isinstance(v, str) or v is None}
     contact_id = fields.get("contact_id") or None
-    if not crm.installed(installer_id) and not (source == "form" and inst.get("webhook_url") and _webhook_usable(inst["webhook_url"])):
+    if not _active(store, crm, inst, source):
         return _fail("not_installed", 503)          # before any reservation, scan, charge or event
     if source == "action":
         if not contact_id:
@@ -139,7 +147,7 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
     token = secrets.token_urlsafe(24)
     report_url = f'{cfg["BASE_URL"]}/r/{scan_id}?k={token}'
     lead = {"name": fields.get("name", ""), "email": email, "business": business, "website": website}
-    delivered, payload = _deliver(crm, inst, source, lead, contact_id, per, score, report_url)
+    delivered, payload = _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url)
     if not delivered:
         store.update(scan_id, status="failed", cost_micro=cost)     # the work was paid for, so the spend stays counted
         return _fail("delivery", 502, scan_id)

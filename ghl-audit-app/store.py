@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS scans(id TEXT PRIMARY KEY, installer_id TEXT NOT NULL
   charge_status TEXT, event_fired INTEGER NOT NULL DEFAULT 0, result TEXT, created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS trigger_targets(installer_id TEXT NOT NULL, workflow_id TEXT NOT NULL, trigger_id TEXT NOT NULL,
   target_url TEXT NOT NULL, trigger_key TEXT, updated TEXT NOT NULL, PRIMARY KEY(installer_id, workflow_id, trigger_id));
+CREATE TABLE IF NOT EXISTS installs(location_id TEXT PRIMARY KEY, company_id TEXT, user_type TEXT, access_enc TEXT, refresh_enc TEXT,
+  expires_at REAL, status TEXT NOT NULL, scopes TEXT, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS company_tokens(company_id TEXT PRIMARY KEY, access_enc TEXT NOT NULL, refresh_enc TEXT NOT NULL, expires_at REAL NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS webhooks_seen(id TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS scans_day ON scans(installer_id, day);
 """
 INSTALLER_COLS = ("id", "brand", "logo_url", "colour", "accent", "questions", "webhook_url", "tag", "field_id", "company_id",
@@ -73,6 +77,66 @@ class Store:
 
     def targets(self, installer_id):
         return [r[0] for r in self.db.execute("SELECT target_url FROM trigger_targets WHERE installer_id=? ORDER BY workflow_id, trigger_id", (installer_id,))]
+
+    # ---- install lifecycle. Tokens arrive here already encrypted (install.py); status is connected | needs_reconnect | uninstalled ----
+    def ensure_installer(self, location_id, brand, company_id=None):
+        """Creates default settings for a new install; an existing row (the agency's own settings) is kept."""
+        with self.lock:
+            self.db.execute("INSERT OR IGNORE INTO installers(id, brand, questions, company_id) VALUES(?,?,?,?)", (location_id, brand, "[]", company_id))
+            if company_id:
+                self.db.execute("UPDATE installers SET company_id=? WHERE id=? AND (company_id IS NULL OR company_id='')", (company_id, location_id))
+            self.db.commit()
+
+    def put_install(self, location_id, company_id, user_type, access_enc, refresh_enc, expires_at, scopes):
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO installs VALUES(?,?,?,?,?,?,?,?,?)",
+                            (location_id, company_id, user_type, access_enc, refresh_enc, expires_at, "connected", scopes, now().isoformat()))
+            self.db.commit()
+
+    def get_install(self, location_id):
+        r = self.db.execute("SELECT * FROM installs WHERE location_id=?", (location_id,)).fetchone()
+        return dict(r) if r else None
+
+    def install_status(self, location_id):
+        """None when the location never went through the install flow (hand-written rows)."""
+        r = self.db.execute("SELECT status FROM installs WHERE location_id=?", (location_id,)).fetchone()
+        return r[0] if r else None
+
+    def drop_install(self, location_id, status):
+        """Deletes the tokens and the trigger targets, keeps a token-free row so the form still answers not_installed."""
+        with self.lock:
+            self.db.execute("UPDATE installs SET access_enc=NULL, refresh_enc=NULL, expires_at=NULL, status=?, updated=? WHERE location_id=?",
+                            (status, now().isoformat(), location_id))
+            self.db.execute("DELETE FROM trigger_targets WHERE installer_id=?", (location_id,))
+            self.db.commit()
+
+    def company_locations(self, company_id):
+        return [r[0] for r in self.db.execute("SELECT location_id FROM installs WHERE company_id=?", (company_id,))]
+
+    def put_company(self, company_id, access_enc, refresh_enc, expires_at):
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO company_tokens VALUES(?,?,?,?,?)", (company_id, access_enc, refresh_enc, expires_at, now().isoformat()))
+            self.db.commit()
+
+    def get_company(self, company_id):
+        r = self.db.execute("SELECT * FROM company_tokens WHERE company_id=?", (company_id,)).fetchone()
+        return dict(r) if r else None
+
+    def delete_company(self, company_id):
+        with self.lock:
+            self.db.execute("DELETE FROM company_tokens WHERE company_id=?", (company_id,))
+            self.db.commit()
+
+    def claim_webhook(self, webhook_id):
+        with self.lock:
+            n = self.db.execute("INSERT OR IGNORE INTO webhooks_seen VALUES(?,?)", (webhook_id, now().isoformat())).rowcount
+            self.db.commit()
+        return n == 1
+
+    def unclaim_webhook(self, webhook_id):
+        with self.lock:
+            self.db.execute("DELETE FROM webhooks_seen WHERE id=?", (webhook_id,))
+            self.db.commit()
 
     # counts: rows that were started or finished, by status, in a period
     def count(self, where, args, statuses):

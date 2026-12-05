@@ -54,5 +54,11 @@ def get():
         "BASE_URL": _s("AUDIT_BASE_URL", "http://localhost:8090").rstrip("/"),
         "ACTION_SECRET": _s("AUDIT_ACTION_SECRET"),
         "TRIGGER_SECRET": _s("AUDIT_TRIGGER_SECRET"),
+        # Install flow (values come later from a draft app; unset = the install routes answer not_configured)
+        "CLIENT_ID": _s("AUDIT_GHL_CLIENT_ID"),
+        "CLIENT_SECRET": _s("AUDIT_GHL_CLIENT_SECRET"),
+        "TOKEN_KEY": _s("AUDIT_TOKEN_KEY"),            # encrypts tokens at rest; without it nothing is stored
+        "SETUP_SECRET": _s("AUDIT_SETUP_SECRET"),      # signs the installer setup links
+        "WEBHOOK_KEYS": _s("AUDIT_WEBHOOK_ED25519_KEYS"),   # blank = HighLevel's published keys
         "PORT": _int("PORT", 8090, 1),
     }
