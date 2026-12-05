@@ -419,6 +419,13 @@ def _source(u):
     return f'<a class="src" href="{_e(u)}" title="{_e(u)}" target="_blank" rel="noopener noreferrer">{_e(host)}</a>'
 
 
+def _plan_prompt_limit(location_id):
+    """The prompt limit of the location's current plan (tiers.entitlements, the same source as the banner)."""
+    loc = store.get_store().get_location(location_id)
+    ent = tiers.entitlements(tiers.effective_plan(loc, _utc_now()))
+    return int(ent.get("max_prompts") or MAX_PROMPTS)
+
+
 def _editor_rows(v):
     """Editor height in lines: never below MAX_PROMPTS, the plan's maximum or the saved prompt count."""
     return max(MAX_PROMPTS, int((v.get("entitlements") or {}).get("max_prompts") or 0), len(v.get("prompts") or []))
@@ -477,7 +484,7 @@ def render_body(loc):
                  + f'<td class="comps" data-label="Top competitors"><div class="vals">{comps}</div></td>'
                  f'<td class="srcs" data-label="Sources"><div class="vals">{srcs}</div></td></tr>')
     h.append('</tbody></table></div></section>')
-    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {MAX_PROMPTS}.</p>'
+    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {int(ent.get("max_prompts") or MAX_PROMPTS)}.</p>'
              f'<textarea id="prompts" rows="{_editor_rows(v)}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
@@ -531,8 +538,9 @@ def handle_prompts(req):
     if not isinstance(raw, list) or not all(isinstance(p, str) for p in raw):
         return _msg("invalid_prompts", "prompts must be a list of text", 400)
     prompts = [p.strip() for p in raw if p.strip()]
-    if len(prompts) > MAX_PROMPTS:
-        return _msg("too_many_prompts", f"At most {MAX_PROMPTS} prompts.", 400)
+    limit = _plan_prompt_limit(loc)
+    if len(prompts) > limit:
+        return _msg("too_many_prompts", f"Your plan allows up to {limit} prompts.", 400)
     if any(len(p) > MAX_PROMPT_LEN for p in prompts):
         return _msg("prompt_too_long", f"Each prompt is at most {MAX_PROMPT_LEN} characters.", 400)
     try:

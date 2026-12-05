@@ -404,6 +404,24 @@ class TestPageCopy(RunsBase):
         self.assertIn("Gemini answers without live web search", b)
         self.assertNotIn("$", b.split("Usage this month")[0])             # no price on the page
 
+    def test_editor_helper_matches_plan_limit(self):
+        self.loc("F1", plan="free")
+        b = self.body("F1")
+        self.assertIn("One per line, up to 3.", b)
+        self.assertNotIn("up to 10.", b)
+        self.loc("P1", plan="pro")
+        self.assertIn("One per line, up to 10.", self.body("P1"))
+
+    def test_free_save_over_limit_rejected(self):
+        self.loc("F1", plan="free")
+        ctx = page.encrypt_context({"userId": "u", "activeLocation": "F1"}, "s3cret")
+        os.environ["GHL_SHARED_SECRET"] = "s3cret"
+        req = lambda n: type("R", (), {"query": {}, "body": json.dumps({"context": ctx, "prompts": [f"p{i}" for i in range(n)]}).encode()})()
+        st, r = page.handle_prompts(req(4))
+        self.assertEqual(st, 400)
+        self.assertIn("up to 3 prompts", r.body.decode())
+        self.assertEqual(page.handle_prompts(req(3))[0], 200)
+
     def test_pro_page_has_no_upgrade_block(self):
         self.loc("P1", plan="pro")
         b = self.body("P1")
