@@ -6,7 +6,10 @@ import app, config, crm as crm_mod, scan, service, store as st   # noqa: E402,F4
 ENV = [k for k in ("AUDIT_DB", "AUDIT_LIVE_AI", "AUDIT_LIVE_BILLING", "AUDIT_APP_ID", "AUDIT_METER_ID", "AUDIT_PRICE_USD", "AUDIT_IP_DAILY",
                    "AUDIT_VISITOR_DAILY", "AUDIT_DEFAULT_DAY_CAP", "AUDIT_DEFAULT_MONTH_CAP", "AUDIT_MAX_DAY_CAP", "AUDIT_MAX_MONTH_CAP",
                    "AUDIT_GLOBAL_SPEND_CAP_USD", "AUDIT_COST_PER_SCAN_USD", "AUDIT_TRUST_PROXY", "AUDIT_BASE_URL", "AUDIT_ACTION_SECRET",
-                   "AUDIT_TRIGGER_URL", "AUDIT_STORED_ANSWERS")]
+                   "AUDIT_TRIGGER_SECRET", "AUDIT_STORED_ANSWERS")]
+
+
+TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/execute/app1/trig1"
 
 
 class FakeCRM(crm_mod.CRM):
@@ -31,7 +34,7 @@ class FakeCRM(crm_mod.CRM):
     def set_field(self, iid, cid, fid, v): self._rec("field", cid, fid, v)
     def charge(self, iid, payload): self._rec("charge", payload)
     def send_webhook(self, url, payload): self._rec("webhook", url, payload)
-    def fire_report_ready(self, iid, url, payload): self._rec("event", payload)
+    def fire_report_ready(self, iid, url, payload): self._rec("event", payload, url)
 
 
 class CostScanner(scan.StoredScanner):
@@ -44,13 +47,14 @@ class Base(unittest.TestCase):
     def setUp(self):
         self._saved = {k: os.environ.pop(k, None) for k in ENV}
         os.environ.update({"AUDIT_LIVE_BILLING": "1", "AUDIT_APP_ID": "app1", "AUDIT_METER_ID": "meter1", "AUDIT_BASE_URL": "https://audit.example",
-                           "AUDIT_TRIGGER_URL": "https://hooks.example/t", "AUDIT_ACTION_SECRET": "s3cret"})
+                           "AUDIT_TRIGGER_SECRET": "t3cret", "AUDIT_ACTION_SECRET": "s3cret"})
         app.STATE["store"], app.STATE["crm"] = st.Store(":memory:"), FakeCRM()
         self.store, self.crm = app.STATE["store"], app.STATE["crm"]
         self.store.put_installer(id="inst1", brand="Bright Marketing", logo_url="https://cdn.example/l.png", colour="#112233", accent="#44aa77",
                                  questions=["Who is the best dentist in Raleigh?", "Which dentist in Raleigh would you recommend?"],
                                  webhook_url="https://hooks.example/lead", tag="audit-lead", field_id="f1", company_id="co1",
                                  usage_token_hash=st.h("usagekey", "usage"))
+        self.store.put_target("inst1", "wf1", "trig1", TARGET)
 
     def tearDown(self):
         for k, v in self._saved.items():

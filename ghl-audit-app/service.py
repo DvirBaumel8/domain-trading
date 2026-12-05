@@ -83,10 +83,11 @@ def _event(store, crm, inst, scan_id, cfg, payload):
         store.db.commit()
     if cur.rowcount != 1:
         return
-    try:
-        crm.fire_report_ready(inst["id"], cfg["TRIGGER_URL"], {**payload, "event": "report_ready", "scan_id": scan_id})
-    except CRMError:
-        pass
+    for target in store.targets(inst["id"]):        # one post per workflow that added the trigger; one failure never blocks the rest
+        try:
+            crm.fire_report_ready(inst["id"], target, {**payload, "event": "report_ready", "scan_id": scan_id})
+        except CRMError:
+            pass
 
 
 def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=None):

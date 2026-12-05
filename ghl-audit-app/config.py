@@ -52,6 +52,6 @@ def get():
         "TRUST_PROXY": _flag("AUDIT_TRUST_PROXY"),
         "BASE_URL": _s("AUDIT_BASE_URL", "http://localhost:8090").rstrip("/"),
         "ACTION_SECRET": _s("AUDIT_ACTION_SECRET"),
-        "TRIGGER_URL": _s("AUDIT_TRIGGER_URL"),
+        "TRIGGER_SECRET": _s("AUDIT_TRIGGER_SECRET"),
         "PORT": _int("PORT", 8090, 1),
     }

@@ -1,12 +1,13 @@
 """Stdlib HTTP server. python3 app.py [--host H] [--port P]
 Routes: GET /health, GET /f/<installer> (form), POST /f/<installer>/scan, POST /action/run (workflow action),
+POST /trigger/subscribe (HighLevel trigger subscription: CREATED/UPDATED/DELETED),
 GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap).
 Errors: {"error": {code, message, details}}."""
 import argparse, hmac, http.server, json, os, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config, service, store as st, texts       # noqa: E402
-from crm import CRM                                  # noqa: E402
+from crm import CRM, trigger_target_ok                                # noqa: E402
 
 MAX_BODY = 16384
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src https:; form-action 'self'; frame-ancestors https:"
@@ -40,6 +41,39 @@ def client_ip(handler):
         if fwd:
             return fwd[-1]          # the entry our own proxy appended; earlier ones are client-supplied
     return handler.client_address[0]
+
+
+def _text(v, n=500):
+    return v.strip()[:n] if isinstance(v, str) else ""
+
+
+def subscribe(store, headers, body):
+    """HighLevel calls this when an installer adds, edits or removes our trigger in a workflow. Stores or removes the
+    targetUrl we later POST to. Same shared-secret check as the action."""
+    secret = config.get()["TRIGGER_SECRET"]
+    if not secret:
+        return 503, err("not_configured", "Trigger subscription is not configured")
+    if not hmac.compare_digest((headers.get("X-Audit-Trigger-Secret") or "").encode(), secret.encode()):
+        return 401, err("unauthorized", texts.MSG["unauthorized"])
+    try:
+        data = json.loads(body or b"{}")
+        td, ex = data.get("triggerData") or {}, data.get("extras") or {}
+        if not (isinstance(data, dict) and isinstance(td, dict) and isinstance(ex, dict)):
+            raise ValueError
+    except (ValueError, AttributeError):
+        return 400, err("invalid", texts.MSG["invalid"])
+    event = _text(data.get("event") or data.get("type") or data.get("eventType"), 20).upper()
+    loc, wf, tid = _text(ex.get("locationId"), 200), _text(ex.get("workflowId"), 200), _text(td.get("id"), 200)
+    if event not in ("CREATED", "UPDATED", "DELETED") or not loc or not wf:
+        return 422, err("invalid", texts.MSG["invalid"])
+    if event == "DELETED":
+        store.delete_target(loc, wf, tid)
+        return 200, {"ok": True}
+    url = _text(td.get("targetUrl"), 1000)
+    if not trigger_target_ok(url):
+        return 422, err("invalid_target", "The target URL must be https on services.leadconnectorhq.com")
+    store.put_target(loc, wf, tid, url, _text(td.get("key"), 200) or None)
+    return 200, {"ok": True}
 
 
 def route(method, path, query, headers, body, ip):
@@ -77,6 +111,8 @@ def route(method, path, query, headers, body, ip):
         if out["ok"]:
             return 200, {"ok": True, "scan_id": out["scan_id"], "score": out["score"], "report_url": out["report_url"]}
         return out["status"], err(out["code"], out["message"])
+    if (method, parts) == ("POST", ["trigger", "subscribe"]):
+        return subscribe(store, headers, body)
     if method == "GET" and len(parts) == 2 and parts[0] == "r":
         s = store.scan(parts[1])
         k = (query.get("k") or [""])[0]

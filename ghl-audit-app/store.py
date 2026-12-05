@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS installers(id TEXT PRIMARY KEY, brand TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS scans(id TEXT PRIMARY KEY, installer_id TEXT NOT NULL, source TEXT NOT NULL, ip_hash TEXT, visitor_hash TEXT,
   day TEXT NOT NULL, month TEXT NOT NULL, status TEXT NOT NULL, cost_micro INTEGER NOT NULL, score INTEGER, report_token TEXT,
   charge_status TEXT, event_fired INTEGER NOT NULL DEFAULT 0, result TEXT, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trigger_targets(installer_id TEXT NOT NULL, workflow_id TEXT NOT NULL, trigger_id TEXT NOT NULL,
+  target_url TEXT NOT NULL, trigger_key TEXT, updated TEXT NOT NULL, PRIMARY KEY(installer_id, workflow_id, trigger_id));
 CREATE INDEX IF NOT EXISTS scans_day ON scans(installer_id, day);
 """
 INSTALLER_COLS = ("id", "brand", "logo_url", "colour", "accent", "questions", "webhook_url", "tag", "field_id", "company_id",
@@ -54,6 +56,20 @@ class Store:
         d = dict(r)
         d["questions"] = json.loads(d["questions"] or "[]")
         return d
+
+    def put_target(self, installer_id, workflow_id, trigger_id, target_url, trigger_key=None):
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO trigger_targets VALUES(?,?,?,?,?,?)",
+                            (installer_id, workflow_id, trigger_id, target_url, trigger_key, now().isoformat()))
+            self.db.commit()
+
+    def delete_target(self, installer_id, workflow_id, trigger_id):
+        with self.lock:
+            self.db.execute("DELETE FROM trigger_targets WHERE installer_id=? AND workflow_id=? AND trigger_id=?", (installer_id, workflow_id, trigger_id))
+            self.db.commit()
+
+    def targets(self, installer_id):
+        return [r[0] for r in self.db.execute("SELECT target_url FROM trigger_targets WHERE installer_id=? ORDER BY workflow_id, trigger_id", (installer_id,))]
 
     # counts: rows that were started or finished, by status, in a period
     def count(self, where, args, statuses):

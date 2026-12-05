@@ -7,6 +7,6 @@ Request only these. Names checked against HighLevel's marketplace docs on 5 Dec 
 | `contacts.readonly` | Workflow action reads the contact's business name, website and city | named in the API docs |
 | `contacts.write` | Create or update the lead contact, add the note and the tag, set the optional score field | named in the API docs |
 | `charges.write` | `POST /marketplace/billing/charges`: one usage charge per completed scan | official doc for "Create a new wallet charge" lists `charges.write` |
-| `workflows.readonly` | Documented prerequisite for marketplace workflow actions and triggers | the Workflow Actions and Triggers page says to enable it |
+| `workflows.readonly` | Documented prerequisite for marketplace workflow actions and triggers; the "report ready" trigger needs it | the Workflow Actions and Triggers page says to enable it |
 
 Not requested: `charges.readonly` (only needed to read charges back; our own ledger holds the charge state), `locations.readonly`, `locations/customFields.*` (the score and link are in the note; the optional field is written by id the installer sets), any conversations, opportunities or calendar scope.
