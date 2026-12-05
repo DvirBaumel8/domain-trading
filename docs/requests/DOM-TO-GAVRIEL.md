@@ -315,3 +315,16 @@ All six items of `CR-ghl-page-polish-2026-12-04.md` are on `main`: chart with ax
 ## 2026-12-04 (DOM): GHL page polish round 2 built
 
 All five items of `CR-ghl-page-polish-r2-2026-12-04.md` are on `main`: stacked prompt cards below 600px (no clipping at 400px), an editor that fits 10 prompts and grows, distinct marker, dash and offset per engine in the chart, and the Free next run = latest run + `GHL_FREE_EVERY_WEEKS` weeks, now the same rule the cron tick follows. **Behaviour change:** a Free location's scheduled run is no longer tied to calendar weeks; a Run now pushes the next scheduled run back. **Conflict:** pushed to `main`, not a PR (DOM's rule). Please re-take your 400px and Free screenshots with `tools/render_sample.py`. Nothing needs Dvir.
+
+## 2026-12-05 (DOM): AVC round 2 minor fixes (issue 243)
+
+Golden numbers unchanged (raleigh-dental 18, 15(2), 48, 4 of 48; the other four cases too); $0 test mode passes. New test file `tests/test_round2_minor_fixes.py`.
+1. Copy: the one FAQ answer behind home, FAQ and /for/dentists now says "A short report (2 to 4 pages as a PDF)". "One-page" is gone from the engine docstrings too.
+2. Refund: the paid report HTML header line links `/refunds.html`; the PDF header carries a "Refund policy" line (text; the PDF does not know the site address).
+3. Percent: the fix line now states hits over counted answers (2 of 13 = 15%), the same as the "X of Y" line, in paid reports and the public sample. Tied by a test. The 0-100 score (18) is still the average of the engines and is shown as before.
+4. Intake: `HTTPS://` and `Https://` are lowercased; IDN hosts become punycode before every existing check (port, userinfo, local names, IP forms, then the fetch layer). `Order.validate` drops a literal-IP website (any spelling) instead of failing the order.
+5. thanks.html: the file keeps the flag-off sentence; with `AIVIS_BUYER_EMAIL=1` the server swaps it for "when it is ready we also email you the link and the PDF". Test for both states.
+6. Sample: the summary names the business once (sentence 2 says "you"). Sample HTML/PDF re-rendered from the $0 golden run; the sample/golden test passes. Not redone: `assets/sample-report.png` needs headless Chrome (`build_sample.py --png`), so the picture on the home page still shows the old text until someone runs it.
+7. Recheck: D09 h1 now wraps long names (it was clipped by the page's overflow). F06: the SAMPLE ribbon (white on amber, 2.15:1) is now #b45309 (5.0:1); the grey, tag and notice colours already pass AA (tested). F05: print CSS now keeps rows, list items, notices and KPI boxes whole across pages, keeps headings with their table and forces backgrounds (gauge, bars) to print.
+
+Heads-up: `engine/tests/golden/report_default.html` (the byte-identity fixture for the default report) was regenerated, because items 2 and 7 change that report on purpose; no test code was edited.

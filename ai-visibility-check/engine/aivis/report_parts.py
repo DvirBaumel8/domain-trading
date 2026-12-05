@@ -23,6 +23,10 @@ MODE_NOTE = ("Mode shows how an assistant answered: web-search means it searched
              "model-memory means it answered from the AI model alone.")
 
 
+REFUND_PATH = "/refunds.html"       # the refund policy page of the site that sold and delivered the report
+REFUND_LINE = "Refund policy: see the Refunds page (refunds.html) on the site where you ordered this report."
+
+
 def register_outage_line(support_email: str = "") -> str:
     return ("The official register could not be checked today, so business names were not confirmed. "
             f"Email {support_email or SUPPORT_EMAIL} and we will re-check them for you.")
@@ -97,7 +101,7 @@ def summary(result, tlabel: str) -> str:
                 "Nothing here should be relied on. Please contact support.")
     others = other_businesses(result.records, result.target)
     s1 = f"{tlabel} scores {s.score} out of 100 for AI visibility in {result.city}."
-    s2 = (f"AI assistants named {tlabel} in {hits} of the {s.total_answers} answers we counted, "
+    s2 = (f"AI assistants named you in {hits} of the {s.total_answers} answers we counted, "
           f"and named {len(others)} other businesses.")
     rows = [r for r in question_view(result) if r["appears"] is not None]
     won = [r for r in rows if r["appears"]]

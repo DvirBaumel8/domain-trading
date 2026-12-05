@@ -1,4 +1,4 @@
-"""Polished one-page client report (HTML, print-ready for PDF).
+"""Polished short client report (HTML, print-ready for PDF).
 
 render(result, sample=..., anonymize=..., brand=..., run_note=...)
 - sample=True adds a SAMPLE ribbon and a box explaining exactly how the data
@@ -25,11 +25,11 @@ CSS = """
 *{box-sizing:border-box}body{margin:0;background:#f4f6fb;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#111827}
 .page{position:relative;max-width:820px;margin:24px auto;background:#fff;border-radius:14px;padding:34px 40px;
 box-shadow:0 6px 24px rgba(17,24,39,.08);overflow:hidden}
-.ribbon{position:absolute;top:22px;right:-46px;transform:rotate(45deg);background:#f59e0b;color:#fff;font-weight:800;
+.ribbon{position:absolute;top:22px;right:-46px;transform:rotate(45deg);background:#b45309;color:#fff;font-weight:800;
 letter-spacing:.12em;padding:6px 60px;font-size:12px}
 .brand{display:flex;align-items:center;gap:10px;color:#4f46e5;font-weight:800;font-size:14px;letter-spacing:.04em}
 .brand i{display:inline-block;width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#6366f1,#06b6d4)}
-h1{font-size:26px;margin:10px 0 2px}.sub{color:#6b7280;font-size:13px}
+h1{font-size:26px;margin:10px 0 2px;overflow-wrap:anywhere;word-break:break-word;hyphens:auto}.sub{color:#6b7280;font-size:13px}
 .notice{margin:16px 0;border:1px solid #fcd34d;background:#fffbeb;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#78350f}
 .grid{display:grid;grid-template-columns:200px 1fr;gap:22px;margin-top:18px;align-items:center}
 .gauge{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;
@@ -51,7 +51,7 @@ padding:1px 8px;margin-left:6px;background:#eef2ff;color:#3730a3}.tag.e{backgrou
 .grid{grid-template-columns:1fr;justify-items:center}.grid>div{min-width:0;max-width:100%}.kpis{grid-template-columns:1fr;width:100%}\
 .kpi b,.kpi span{overflow-wrap:anywhere}h1{font-size:22px}table{font-size:12px;table-layout:fixed;width:100%}\
 th,td{word-break:break-word;overflow-wrap:anywhere}}
-@page{size:Letter;margin:10mm}@media print{body{background:#fff}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
+@page{size:Letter;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}tr,li,.q,.kpi,.notice{break-inside:avoid}h2{break-after:avoid}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
 """
 
 
@@ -272,7 +272,8 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     if not agency:
         h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
                  f"{E(report_id or rp.report_id(result, date))} · Support: "
-                 f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a></div>")
+                 f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a> · "
+                 f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
     if partial_note:
         h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
