@@ -74,6 +74,8 @@ LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "p
 def render_page(raw, origin=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
+    if delivery.buyer_email_on():       # C7 on: thanks.html must not promise silence (the file keeps the flag-off words)
+        raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
     return preview_page(raw) if discovery.preview_on() else raw

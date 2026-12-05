@@ -21,6 +21,7 @@ import ipaddress
 import json
 import os
 import re
+import socket
 import sys
 import zlib
 from dataclasses import dataclass, field, asdict
@@ -104,13 +105,59 @@ def _public_host(host: str) -> bool:
     return all(0 < len(x) <= 63 and not x.startswith("-") and not x.endswith("-") for x in labels)
 
 
+def _idna_host(w: str) -> str:
+    """Internationalised host to its ASCII (punycode) form; the rest of the URL is untouched. ValueError if it cannot convert.
+    Every SSRF rule still runs on the converted host (the regex and _public_host here, safe_fetch at fetch time)."""
+    scheme, _, rest = w.partition("://")
+    auth_end = re.search(r"[/?#]", rest)
+    authority, tail = (rest[:auth_end.start()], rest[auth_end.start():]) if auth_end else (rest, "")
+    if authority.isascii():
+        return w
+    host, sep, port = authority.partition(":")
+    if "@" in authority or "[" in authority:
+        return w
+    try:
+        host = host.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        raise ValueError(_BAD_WEBSITE) from None
+    return f"{scheme}://{host}{sep}{port}{tail}"
+
+
+_BAD_WEBSITE = "That website doesn't look right. Enter it like https://www.example.com (or leave it empty)."
+
+
+def _is_literal_ip_website(raw) -> bool:
+    """True when the website's host is an IP address in any spelling (the fetch layer blocks these)."""
+    w = str(raw or "").strip()
+    w = w.split("://", 1)[1] if "://" in w else w
+    host = re.split(r"[/?#]", w, maxsplit=1)[0].rpartition("@")[2]
+    host = host.strip("[]") if host.startswith("[") else host.rpartition(":")[0] if host.count(":") == 1 else host
+    host = host.rstrip(".")
+    if not host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    try:
+        socket.inet_aton(host)
+        return True
+    except OSError:
+        return False
+
+
 def normalize_website(raw) -> str:
     """'' stays ''. Adds https:// when the scheme is missing. Raises ValueError for obviously invalid values."""
     w = str(raw or "").strip()
     if not w:
         return ""
-    if not re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", w):
+    sm = re.match(r"([A-Za-z][A-Za-z0-9+.-]*)://", w)
+    if sm:
+        w = sm.group(1).lower() + w[sm.end() - 3:]       # HTTPS:// and Https:// (phone auto-capitalise)
+    else:
         w = "https://" + w
+    w = _idna_host(w)
     m = re.fullmatch(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)(?::\d{1,5})?(?:[/?#]\S*)?", w)
     if not m or len(w) > 200 or not _public_host(m.group(1)):
         raise ValueError("That website doesn't look right. Enter it like https://www.example.com (or leave it empty).")
@@ -166,7 +213,9 @@ class Order:
         try:
             self.website = normalize_website(self.website)
         except ValueError as e:
-            raise OrderError(str(e))
+            if not _is_literal_ip_website(self.website):
+                raise OrderError(str(e))
+            self.website = ""        # a blocked literal IP: same as the fetch layer, no website line, the order goes on
         if self.niche not in NICHES:
             raise OrderError(f"unknown niche {self.niche!r}; choose one of {sorted(NICHES)}")
         if self.plan not in TIERS:

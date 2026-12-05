@@ -55,6 +55,14 @@ def _source_fixes(evidence, niche) -> list:
     return out
 
 
+def named_share_pct(score) -> int:
+    """The share stated in a fix line: answers that named the business over the answers counted, the same
+    denominator as the "X of Y answers" line (2 of 13 is 15%). Not the 0-100 score, which averages the engines."""
+    total = getattr(score, "total_answers", 0) or 0
+    hits = sum(p.target_hits for p in getattr(score, "providers", []))
+    return round(100 * hits / total) if total else 0
+
+
 def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None, others=None,
                    evidence=None) -> list:
     """At most MAX_FIXES, ranked; every one has an "Observed:" line taken from this run. Nothing names a site this run
@@ -105,7 +113,7 @@ def build_findings(score, niche, signals=None, target_reviews=None, competitor_r
         f.append(Finding(
             "Few independent mentions (local news, 'best of' lists, community sites).",
             "Earn real mentions: local press, sponsorships, association listings. No paid fake lists.",
-            f"Observed: you were named in {score.score}% of answers while {len(top)} other businesses were named. "
+            f"Observed: you were named in {named_share_pct(score)}% of answers while {len(top)} other businesses were named. "
             "Vendor study: brand web mentions correlate 0.664 with AI Overview visibility vs 0.218 for backlinks "
             "(Ahrefs, 75k brands).",
             "strong-correlation", "high"))

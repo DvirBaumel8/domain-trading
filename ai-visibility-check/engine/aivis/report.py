@@ -1,4 +1,4 @@
-"""One-page report (Markdown and a print-friendly HTML)."""
+"""Short report (Markdown and a print-friendly HTML)."""
 import html
 
 from .niches import niche_label

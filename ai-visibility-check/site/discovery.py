@@ -86,7 +86,7 @@ FAQ = (
      "We use your business details to run your check and your email to identify your order. We don't sell data. "
      "See the privacy policy."),
     ("What do I get, and when?",
-     "A one-page report: how often you're named, who's named instead, the likely reasons, and a prioritized fix list. "
+     "A short report (2 to 4 pages as a PDF): how often you're named, who's named instead, the likely reasons, and a prioritized fix list. "
      "The AI Visibility Check is delivered within 2 business days after payment and completed intake."),
     ("What does it cost?",
      f"The AI Visibility Check is ${CHECK_PRICE}, one time, in US dollars, paid at checkout."),
