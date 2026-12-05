@@ -110,6 +110,26 @@ class TestStoreBacked(PageBase):
         self.assertEqual(self.save(["a", "  ", "", "b"])[0], 200)
         self.assertEqual([p["text"] for p in self.store.list_prompts("locA")], ["a", "b"])
 
+    def test_saved_prompts_listed_before_any_run(self):
+        self.save(["first prompt", "second prompt", "third prompt"])
+        body = self.view()
+        rows = body.split("<tbody>")[1].split("</tbody>")[0]
+        self.assertEqual(rows.count("<tr>"), 3)
+        order = [rows.index(t) for t in ("first prompt", "second prompt", "third prompt")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("Not checked yet", rows)
+        self.assertNotIn("Rival One", rows)
+        self.assertNotIn("Not mentioned", rows)
+        self.assertIn("Next run:", body)
+        self.assertEqual(self.calls, [])                  # nothing was run
+
+    def test_rows_show_results_after_run(self):
+        self.save(["a prompt"])
+        self.press_run()
+        rows = self.view().split("<tbody>")[1].split("</tbody>")[0]
+        self.assertNotIn("Not checked yet", rows)
+        self.assertIn("Rival One", rows)
+
     def test_results_shown_after_run(self):
         self.save(["best plumber in Austin"])
         self.assertEqual(self.press_run()[0], 202)

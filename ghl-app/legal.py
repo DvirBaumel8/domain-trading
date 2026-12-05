@@ -7,7 +7,7 @@ import html
 
 import config
 import page
-APP_NAME = "AI Answer Tracker"
+APP_NAME = "AI Visibility Tracker"
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
 UPDATED = "4 December 2026"
 
@@ -153,8 +153,8 @@ response comes within 24 hours.</p>
 <ul>
 <li><b>Setup:</b> install the app from the marketplace, open it from your business account menu,
 check your prompts and press Run now.</li>
-<li><b>How often does it run?</b> Pro: weekly. Free: every 2 weeks. Plus once right after install. Run now is available once
-every 24 hours.</li>
+<li><b>How often does it run?</b> Pro: weekly. Free: every 2 weeks. Plus once right after install. Run now is available once per day (UTC)
+while usage is within limits.</li>
 <li><b>Uninstall:</b> remove the app from your CRM account. Access is removed and your stored data is deleted; see the
 <a href="/privacy">privacy page</a>. Billing is cancelled separately where you subscribed.</li>
 </ul>

@@ -28,7 +28,7 @@ COLORS = {"openai": "#0f766e", "gemini": "#2563eb", "anthropic": "#c2410c", "per
 STYLES = {"openai": ("circle", "none"), "gemini": ("square", "6 3"), "anthropic": ("diamond", "2 3"),
           "perplexity": ("triangle", "8 3 2 3")}
 OFFSET_PX = 1.5
-PRODUCT = "AI Answer Tracker"
+PRODUCT = "AI Visibility Tracker"
 MAX_PROMPTS, MAX_PROMPT_LEN = 10, 300
 NOT_IN_HL = "Open this page from inside your CRM account."
 NOT_SET_UP = "This account is not set up yet. Install the app for this business account from the platform you installed it from, then reopen this page."
@@ -188,6 +188,7 @@ def _rows(loc, latest):
     for pid, text in runs.prompt_items(loc):
         by = {eng: a for eng, run in latest.items() for a in run["answers"] if a["prompt_id"] == pid}
         if not by:
+            rows.append({"prompt": text, "mentioned": {}, "competitors": [], "sources": [], "checked": False})
             continue
         comps, srcs = [], []
         for a in by.values():
@@ -480,7 +481,9 @@ def render_body(loc):
         m = r.get("mentioned") or {}
         comps = "".join(f'<span class="chip">{_e(c)}</span>' for c in r.get("competitors") or []) or "-"
         srcs = "".join(_source(u) for u in r.get("sources") or []) or "-"
-        h.append(f'<tr><td class="prompt">{_e(r.get("prompt", ""))}</td>' + "".join(_cell(m.get(k), l) for k, l in cols)
+        unchecked = r.get("checked") is False
+        cells = "".join(f'<td class="pos none" data-label="{_e(l)}">Not checked yet</td>' if unchecked else _cell(m.get(k), l) for k, l in cols)
+        h.append(f'<tr><td class="prompt">{_e(r.get("prompt", ""))}</td>' + cells
                  + f'<td class="comps" data-label="Top competitors"><div class="vals">{comps}</div></td>'
                  f'<td class="srcs" data-label="Sources"><div class="vals">{srcs}</div></td></tr>')
     h.append('</tbody></table></div></section>')
@@ -496,7 +499,7 @@ def render_body(loc):
 
 def _shell(inner):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>AI assistant visibility</title><link rel="stylesheet" href="/page/static/page.css"></head><body>'
+            '<title>AI Visibility Tracker</title><link rel="stylesheet" href="/page/static/page.css"></head><body>'
             f'<main><header class="top"><img class="logo" src="/page/static/logo-64.png" width="40" height="40" alt="{PRODUCT}">'
             f'<div><p class="product">{PRODUCT}</p><h1>How AI assistants mention your business</h1></div></header>'
             f'<div id="app">{inner}</div></main>'

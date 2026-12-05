@@ -208,7 +208,7 @@ def handle_callback(req):
 
 
 def handle_success(req):
-    return 200, {"ok": True, "message": "Installed. You can close this window."}
+    return 200, {"ok": True, "message": "AI Visibility Tracker is installed. You can close this window."}
 
 
 # ---- webhooks ----

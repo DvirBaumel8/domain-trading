@@ -199,3 +199,22 @@ class TestChecklist(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProductName(Configured):
+    def test_one_name_in_every_page(self):
+        import page, oauth, json
+        pages = {p: get(p)[1].body.decode() for p in PATHS}
+        for p, t in pages.items():
+            self.assertNotIn("AI Answer Tracker", t, p)
+            self.assertIn("AI Visibility Tracker", t, p)
+        self.assertNotIn("AI Answer Tracker", page._shell(""))
+        self.assertIn("<title>AI Visibility Tracker</title>", page._shell(""))
+        st, body = oauth.handle_success(None)
+        self.assertNotIn("AI Answer Tracker", json.dumps(body))
+        self.assertIn("AI Visibility Tracker", json.dumps(body))
+
+    def test_support_run_now_wording(self):
+        t = re.sub(r"\s+", " ", get("/support")[1].body.decode())
+        self.assertIn("Run now is available once per day (UTC) while usage is within limits", t)
+        self.assertNotIn("every 24 hours", t)

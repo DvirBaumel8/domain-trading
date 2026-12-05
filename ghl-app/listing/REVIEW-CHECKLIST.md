@@ -22,7 +22,7 @@ Met: `tests/test_whitelabel.py`, `listing/LISTING.md`, `legal.py`. Needs human: 
 ## 2. App Catalog Requirements
 
 ### 2.1 Naming & Branding
-Met: neutral name "AI Answer Tracker" (`LISTING.md`). Met: publisher AI Services Dvir.
+Met: neutral name "AI Visibility Tracker" (`LISTING.md`). Met: publisher AI Services Dvir.
 
 ### 2.2 Logos & Visual Identity
 Met: `listing/assets/icon.svg` is the app's own mark; no third-party logos. Needs human: upload the icon.

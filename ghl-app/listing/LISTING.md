@@ -1,6 +1,6 @@
-# Marketplace listing: AI Answer Tracker
+# Marketplace listing: AI Visibility Tracker
 
-**App name:** AI Answer Tracker
+**App name:** AI Visibility Tracker
 **Publisher:** AI Services Dvir
 **Type:** White-label app
 **Tagline:** See whether AI answer engines name your business.
@@ -9,7 +9,7 @@
 Asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, and shows if your business is named. Free plan available.
 
 ## Long description
-**What it does.** AI Answer Tracker asks AI answer engines (ChatGPT, Gemini, Claude and Perplexity) local
+**What it does.** AI Visibility Tracker asks AI answer engines (ChatGPT, Gemini, Claude and Perplexity) local
 questions such as "best plumber in Austin", then reads each answer. For every question and engine it shows
 whether your business was named, at which position in the list, which competitors were named and which sources
 were cited. A trend chart shows the mention rate over time.
@@ -33,7 +33,7 @@ INTERNAL, delete before pasting: Pro price: set in the Marketplace pricing form 
 - Nothing else: no API keys or third-party accounts are needed from you.
 
 **Limits.** Results are a sample of AI answers at a point in time and can change. Gemini answers without live web search. Pro runs weekly and Free every 2 weeks, plus once after install;
-Run now is available once every 24 hours.
+Run now is available once per day (UTC) while usage is within limits.
 
 ## Features
 - Free plan and Pro plan, with a 14-day trial of Pro features
@@ -41,7 +41,7 @@ Run now is available once every 24 hours.
 - Results per AI engine: named or not, position, competitors, cited sources
 - Mention-rate trend over time
 - Edit your questions at any time
-- Run now once every 24 hours
+- Run now once per day (UTC), while usage is within limits
 - Read-only access to your business details
 
 ## Pricing
