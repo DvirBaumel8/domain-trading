@@ -1,0 +1,40 @@
+{
+ "answers_blank": 2,
+ "answers_counted": 13,
+ "answers_total": 15,
+ "case": "raleigh-dental",
+ "date": "2026-12-04",
+ "engines": {
+  "claude": {
+   "answers": 5,
+   "blank": 2,
+   "counted": 3,
+   "rate": 0.3333,
+   "target_hits": 1
+  },
+  "gemini": {
+   "answers": 5,
+   "blank": 0,
+   "counted": 5,
+   "rate": 0.2,
+   "target_hits": 1
+  },
+  "openai": {
+   "answers": 5,
+   "blank": 0,
+   "counted": 5,
+   "rate": 0.0,
+   "target_hits": 0
+  }
+ },
+ "other_businesses": 48,
+ "png_height": 3224,
+ "png_width": 900,
+ "questions": 5,
+ "register": {
+  "confirmed": 4,
+  "named": 48
+ },
+ "score": 18,
+ "target_hits": 2
+}
