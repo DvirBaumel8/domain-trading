@@ -101,6 +101,8 @@ def safe_fetch(url, _redirects=0):
             return safe_fetch(urllib.parse.urljoin(url, headers["location"]), _redirects + 1)
         buf = b""
         while len(buf) < MAX_BYTES:                       # chunked, so a server that drips bytes hits the overall limit
+            if r.isclosed():                              # a Content-Length body ends by closing its socket: nothing more to read
+                break
             sock.settimeout(_left(deadline))
             chunk = r.read(min(CHUNK, MAX_BYTES - len(buf)))
             if not chunk:

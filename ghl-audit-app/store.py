@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS trigger_targets(installer_id TEXT NOT NULL, workflow_
 CREATE TABLE IF NOT EXISTS installs(location_id TEXT PRIMARY KEY, company_id TEXT, user_type TEXT, access_enc TEXT, refresh_enc TEXT,
   expires_at REAL, status TEXT NOT NULL, scopes TEXT, updated TEXT NOT NULL, reconnect_notified INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS company_tokens(company_id TEXT PRIMARY KEY, access_enc TEXT NOT NULL, refresh_enc TEXT NOT NULL, expires_at REAL NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS alert_outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, next_at REAL NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS webhooks_seen(id TEXT PRIMARY KEY, at TEXT NOT NULL, location_id TEXT);
 CREATE TABLE IF NOT EXISTS scheduler_lease(name TEXT PRIMARY KEY, holder TEXT NOT NULL, until REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS scheduler_status(name TEXT PRIMARY KEY, last_run REAL, last_run_at TEXT, renewed INTEGER, failed INTEGER,
@@ -24,7 +25,8 @@ CREATE INDEX IF NOT EXISTS scans_day ON scans(installer_id, day);
 """
 # Columns added after the first release: existing databases get them with ALTER TABLE (see Store._migrate).
 MIGRATIONS = (("scans", "charge_tries", "INTEGER NOT NULL DEFAULT 0"), ("scans", "charge_last_try", "REAL"),
-              ("installs", "reconnect_notified", "INTEGER NOT NULL DEFAULT 0"), ("webhooks_seen", "location_id", "TEXT"))
+              ("installs", "reconnect_notified", "INTEGER NOT NULL DEFAULT 0"), ("webhooks_seen", "location_id", "TEXT"),
+              ("scans", "charge_alerted", "INTEGER NOT NULL DEFAULT 0"))
 INSTALLER_COLS = ("id", "brand", "logo_url", "colour", "accent", "questions", "webhook_url", "tag", "field_id", "company_id",
                   "day_cap", "month_cap", "usage_token_hash")
 
@@ -172,19 +174,33 @@ class Store:
         with self._tx() as db:
             db.execute("DELETE FROM webhooks_seen WHERE id=?", (key,))
 
-    def forget_hash_claims(self, *owners):
-        """Deletes the body-hash claims of these owners (location ids, "company:<id>"). Webhook-id claims stay forever."""
-        with self._tx() as db:
-            for o in owners:
-                if o:
-                    db.execute("DELETE FROM webhooks_seen WHERE location_id=? AND id LIKE 'wh:%'", (o,))
-
     # ---- scheduler support: every read and write goes through the store lock ----
     def due_installs(self):
         return [(r["location_id"], r["expires_at"]) for r in self._all("SELECT location_id, expires_at FROM installs WHERE status='connected'")]
 
     def pending_charges(self):
         return [dict(r) for r in self._all("SELECT id, installer_id, created, charge_tries, charge_last_try FROM scans WHERE charge_status='pending' AND status='done'")]
+
+    def unalerted_charges(self):
+        """Pending completed scans that no alert has been claimed for: the caller decides which of them ran out of retries."""
+        return [dict(r) for r in self._all("SELECT id, installer_id, created, charge_tries FROM scans WHERE charge_status='pending' AND status='done' AND charge_alerted=0")]
+
+    def claim_charge_alert(self, scan_id):
+        with self._tx() as db:
+            n = db.execute("UPDATE scans SET charge_alerted=1 WHERE id=? AND charge_status='pending' AND charge_alerted=0", (scan_id,)).rowcount
+        return n == 1
+
+    def enqueue_alert(self, payload):
+        with self._tx() as db:
+            db.execute("INSERT INTO alert_outbox(payload) VALUES(?)", (json.dumps(payload, sort_keys=True),))
+
+    def due_alerts(self, at):
+        return [(r["id"], json.loads(r["payload"]), r["tries"]) for r in
+                self._all("SELECT id, payload, tries FROM alert_outbox WHERE done=0 AND next_at<=? ORDER BY id", (at,))]
+
+    def alert_result(self, alert_id, delivered, next_at, give_up):
+        with self._tx() as db:
+            db.execute("UPDATE alert_outbox SET tries=tries+1, done=?, next_at=? WHERE id=?", (1 if (delivered or give_up) else 0, next_at, alert_id))
 
     def note_charge_try(self, scan_id, at):
         with self._tx() as db:

@@ -328,7 +328,6 @@ class Installs:
         with self._lock(location_id):
             self._save_location(location_id, company_id, user_type, data)
             self.store.ensure_installer(location_id, self._brand(location_id, data["access_token"]), company_id)
-            self.store.forget_hash_claims(location_id, "company:" + company_id if company_id else None)   # a fresh install: the same uninstall body may come again
         log.info("connected location %s", location_id)
 
     def callback(self, query):
