@@ -34,6 +34,8 @@ import time
 import urllib.error
 import urllib.request
 
+from .. import USER_AGENT
+
 from .. import free_caps, free_config as fc
 from .base import Answer, Provider, ProviderError
 from .free import MAX_TRIES, BUDGET_S, RETRY_AFTER_CAP_S, BACKOFF_BASE_S, _Transient, _retry_after
@@ -254,7 +256,7 @@ class GeminiSearchProvider(_SearchProvider):
         body = {"contents": [{"parts": [{"text": prompt + GEMINI_FORMAT}]}], "tools": [{"google_search": {}}],
                 "generationConfig": {"maxOutputTokens": fc.EST_OUTPUT_TOKENS}}
         return urllib.request.Request(GEMINI_URL.format(model=self.model), data=json.dumps(body).encode(), method="POST",
-                                      headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+                                      headers={"User-Agent": USER_AGENT, "x-goog-api-key": key, "Content-Type": "application/json"})
 
     def _quota_exhausted(self, e):
         try:
@@ -306,7 +308,7 @@ class OpenAISearchProvider(_SearchProvider):
         body = {"model": self.model, "input": prompt + FORMAT, "tools": [tool], "max_output_tokens": 1500,
                 "tool_choice": "required", "include": ["web_search_call.action.sources"]}
         return urllib.request.Request(OPENAI_URL, data=json.dumps(body).encode(), method="POST",
-                                      headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+                                      headers={"User-Agent": USER_AGENT, "Authorization": "Bearer " + key, "Content-Type": "application/json"})
 
     def _parse(self, data, prompt):
         text, links, calls = "", [], 0

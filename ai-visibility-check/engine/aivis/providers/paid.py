@@ -7,6 +7,8 @@ import json
 import os
 import urllib.request
 
+from .. import USER_AGENT
+
 from .. import config
 from .base import Answer, BudgetGuard, Provider, ProviderError
 
@@ -49,7 +51,7 @@ class _PaidBase(Provider):
 
     def _post(self, url, payload, headers):
         self.budget.reserve(self.name)       # refuses BEFORE the call when the next call could pass the cap
-        req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"User-Agent": USER_AGENT, **headers}, method="POST")
         try:
             with self._open(req, timeout=90) as r:
                 return json.loads(r.read().decode())

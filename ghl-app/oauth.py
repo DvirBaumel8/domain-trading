@@ -13,7 +13,7 @@ Store interface used (the shared Store from store.get_store()):
   update_location(location_id, name, website, city)
   delete_location(location_id): removes the tokens and every stored row of that location (and the company token when it was the company's last install)
 expires_at is epoch seconds. Tokens and secrets are never logged."""
-import base64, hashlib, hmac, json, logging, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
 
 import config
 import store
@@ -37,10 +37,21 @@ def _now():
     return time.time()
 
 
+def _snippet(raw, limit=160):
+    """Short, single-line body excerpt for the log; any configured secret is masked first."""
+    text = (raw or b"").decode("utf-8", "replace")
+    for k in ("GHL_CLIENT_SECRET", "GHL_SHARED_SECRET"):
+        v = config.get().get(k)
+        if v:
+            text = text.replace(v, "***")
+    text = re.sub(r'("(?:access|refresh)_token"\s*:\s*")[^"]+', r"\1***", text)
+    return " ".join(text.split())[:limit]
+
+
 def _http(method, url, form=None, headers=None):
     """One HTTP call -> (status, dict). Tests replace this. Never logs bodies (they hold tokens)."""
     data = urllib.parse.urlencode(form).encode() if form is not None else None
-    h = {"Accept": "application/json", "Version": API_VERSION, **(headers or {})}
+    h = {"Accept": "application/json", "Version": API_VERSION, "User-Agent": config.USER_AGENT, **(headers or {})}
     if data is not None:
         h["Content-Type"] = "application/x-www-form-urlencoded"
     req = urllib.request.Request(url, data=data, method=method, headers=h)
@@ -49,6 +60,8 @@ def _http(method, url, form=None, headers=None):
             status, raw = r.status, r.read()
     except urllib.error.HTTPError as e:
         status, raw = e.code, e.read()
+    if status >= 400:
+        log.warning("vendor %s %s -> %s: %s", method, urllib.parse.urlsplit(url).path, status, _snippet(raw))
     try:
         return status, json.loads(raw or b"{}")
     except ValueError:
