@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-05",
+  "score_version": "score-v1",
+  "kills": {
+    "read": 1660,
+    "unreadable_lines": 0
+  },
+  "files": {
+    "auction": {
+      "file_built_at": "2026-12-05T15:58:31+02:00",
+      "counts": {
+        "read": 50113,
+        "not_com": 14549,
+        "not_letters": 7313,
+        "too_long": 13602,
+        "unreadable": 0
+      },
+      "dropped": {
+        "no_bid": 14343,
+        "adult": 100,
+        "over_total": 2,
+        "over_per_name": 3
+      },
+      "checked": 201,
+      "logged": 201,
+      "top25": [
+        {
+          "domain": "goodverse.com",
+          "score": 0.9340425560334596,
+          "rank": 1,
+          "price_cents": 18000
+        },
+        {
+          "domain": "doublematch.com",
+          "score": 0.9154189233035748,
+          "rank": 2,
+          "price_cents": 10400
+        },
+        {
+          "domain": "kgnet.com",
+          "score": 0.9029895552743673,
+          "rank": 3,
+          "price_cents": 13600
+        },
+        {
+          "domain": "allodentiste.com",
+          "score": 0.8987331911453422,
+          "rank": 4,
+          "price_cents": 23800
+        },
+        {
+          "domain": "emergingcloud.com",
+          "score": 0.8942074920532513,
+          "rank": 5,
+          "price_cents": 7000
+        },
+        {
+          "domain": "buzzflix.com",
+          "score": 0.8775580209143165,
+          "rank": 6,
+          "price_cents": 10400
+        },
+        {
+          "domain": "epicfashion.com",
+          "score": 0.8767055079430389,
+          "rank": 7,
+          "price_cents": 8000
+        },
+        {
+          "domain": "wixonline.com",
+          "score": 0.8567449790294414,
+          "rank": 8,
+          "price_cents": 5200
+        },
+        {
+          "domain": "zrsv.com",
+          "score": 0.8540023183593688,
+          "rank": 9,
+          "price_cents": 20500
+        },
+        {
+          "domain": "cafeluluc.com",
+          "score": 0.828129070674673,
+          "rank": 10,
+          "price_cents": 20500
+        },
+        {
+          "domain": "takago.com",
+          "score": 0.8166656010450355,
+          "rank": 11,
+          "price_cents": 10400
+        },
+        {
+          "domain": "xnqb.com",
+          "score": 0.8148252098474171,
+          "rank": 12,
+          "price_cents": 11000
+        },
+        {
+          "domain": "plusventures.com",
+          "score": 0.8043617595184789,
+          "rank": 13,
+          "price_cents": 12100
+        },
+        {
+          "domain": "nlvx.com",
+          "score": 0.7415730108985196,
+          "rank": 14,
+          "price_cents": 14500
+        },
+        {
+          "domain": "remotesecure.com",
+          "score": 0.6969171038103237,
+          "rank": 15,
+          "price_cents": 6000
+        },
+        {
+          "domain": "xfkv.com",
+          "score": 0.695698867543295,
+          "rank": 16,
+          "price_cents": 14000
+        },
+        {
+          "domain": "seismograms.com",
+          "score": 0.6917588080254674,
+          "rank": 17,
+          "price_cents": 4500
+        },
+        {
+          "domain": "reezer.com",
+          "score": 0.6888638508735908,
+          "rank": 18,
+          "price_cents": 11600
+        },
+        {
+          "domain": "xfqv.com",
+          "score": 0.6567272394306104,
+          "rank": 19,
+          "price_cents": 10000
+        },
+        {
+          "domain": "groundsite.com",
+          "score": 0.653536407962085,
+          "rank": 20,
+          "price_cents": 10000
+        },
+        {
+          "domain": "clintrac.com",
+          "score": 0.6458956138404502,
+          "rank": 21,
+          "price_cents": 2500
+        },
+        {
+          "domain": "pawsocial.com",
+          "score": 0.6325750475509595,
+          "rank": 22,
+          "price_cents": 2700
+        },
+        {
+          "domain": "theurbantwist.com",
+          "score": 0.6279467338982102,
+          "rank": 23,
+          "price_cents": 8000
+        },
+        {
+          "domain": "deepverge.com",
+          "score": 0.6274972067433745,
+          "rank": 24,
+          "price_cents": 3800
+        },
+        {
+          "domain": "mughlaidfw.com",
+          "score": 0.6112539406886554,
+          "rank": 25,
+          "price_cents": 2500
+        }
+      ],
+      "top25_le40": [
+        {
+          "domain": "clintrac.com",
+          "score": 0.6458956138404502,
+          "rank": 1,
+          "price_cents": 2500
+        },
+        {
+          "domain": "pawsocial.com",
+          "score": 0.6325750475509595,
+          "rank": 2,
+          "price_cents": 2700
+        },
+        {
+          "domain": "deepverge.com",
+          "score": 0.6274972067433745,
+          "rank": 3,
+          "price_cents": 3800
+        },
+        {
+          "domain": "mughlaidfw.com",
+          "score": 0.6112539406886554,
+          "rank": 4,
+          "price_cents": 2500
+        },
+        {
+          "domain": "thebeetles.com",
+          "score": 0.5738064424299107,
+          "rank": 5,
+          "price_cents": 3000
+        },
+        {
+          "domain": "doublehbbq.com",
+          "score": 0.5584918677894717,
+          "rank": 6,
+          "price_cents": 2100
+        },
+        {
+          "domain": "pantamagazine.com",
+          "score": 0.5305544226524428,
+          "rank": 7,
+          "price_cents": 3000
+        },
+        {
+          "domain": "expertsmart.com",
+          "score": 0.4020595182724041,
+          "rank": 8,
+          "price_cents": 1100
+        },
+        {
+          "domain": "vapie.com",
+          "score": 0.3697548953352464,
+          "rank": 9,
+          "price_cents": 3000
+        },
+        {
+          "domain": "tobakameya.com",
+          "score": 0.36421395280982116,
+          "rank": 10,
+          "price_cents": 1100
+        },
+        {
+          "domain": "florient.com",
+          "score": 0.3355145079851729,
+          "rank": 11,
+          "price_cents": 1100
+        },
+        {
+          "domain": "ecowala.com",
+          "score": 0.310319405803459,
+          "rank": 12,
+          "price_cents": 1100
+        },
+        {
+          "domain": "tourismatic.com",
+          "score": 0.29556226088959636,
+          "rank": 13,
+          "price_cents": 600
+        },
+        {
+          "domain": "drharkey.com",
+          "score": 0.2850869243996808,
+          "rank": 14,
+          "price_cents": 1000
+        },
+        {
+          "domain": "byuldaepo.com",
+          "score": 0.2143938732232969,
+          "rank": 15,
+          "price_cents": 600
+        },
+        {
+          "domain": "eovaldi.com",
+          "score": 0.1924670849772893,
+          "rank": 16,
+          "price_cents": 1600
+        },
+        {
+          "domain": "aiqueryvault.com",
+          "score": 0.1880192297106876,
+          "rank": 17,
+          "price_cents": 100
+        },
+        {
+          "domain": "longmobile.com",
+          "score": 0.1821692618316897,
+          "rank": 18,
+          "price_cents": 600
+        },
+        {
+          "domain": "bombanc.com",
+          "score": 0.16481410744673716,
+          "rank": 19,
+          "price_cents": 1600
+        },
+        {
+          "domain": "evolz.com",
+          "score": 0.1571043894475361,
+          "rank": 20,
+          "price_cents": 600
+        },
+        {
+          "domain": "shadowscout.com",
+          "score": 0.15690696540991758,
+          "rank": 21,
+          "price_cents": 100
+        },
+        {
+          "domain": "dropshiptools.com",
+          "score": 0.15521141374359096,
+          "rank": 22,
+          "price_cents": 100
+        },
+        {
+          "domain": "gledanenakafe.com",
+          "score": 0.13722464986136212,
+          "rank": 23,
+          "price_cents": 100
+        },
+        {
+          "domain": "sunclaw.com",
+          "score": 0.1279102717049576,
+          "rank": 24,
+          "price_cents": 100
+        },
+        {
+          "domain": "thenubluband.com",
+          "score": 0.12387785380413041,
+          "rank": 25,
+          "price_cents": 100
+        }
+      ]
+    },
+    "closeout": {
+      "file_built_at": "2026-12-05T16:01:31+02:00",
+      "counts": {
+        "read": 396801,
+        "not_com": 225703,
+        "not_letters": 31165,
+        "too_long": 68077,
+        "unreadable": 0
+      },
+      "dropped": {
+        "ended": 5917,
+        "no_demand_sign": 25992,
+        "price": 39044,
+        "adult": 462,
+        "already_logged": 223
+      },
+      "checked": 218,
+      "logged": 216,
+      "top25": [
+        {
+          "domain": "smalltoo.com",
+          "score": 0.9805176639036308,
+          "rank": 1,
+          "price_cents": 1100
+        },
+        {
+          "domain": "bestlt.com",
+          "score": 0.9488946193904987,
+          "rank": 2,
+          "price_cents": 1100
+        },
+        {
+          "domain": "pitchpa.com",
+          "score": 0.9376210130524508,
+          "rank": 3,
+          "price_cents": 1100
+        },
+        {
+          "domain": "usehs.com",
+          "score": 0.935104726487005,
+          "rank": 4,
+          "price_cents": 1100
+        },
+        {
+          "domain": "consri.com",
+          "score": 0.9244519336788083,
+          "rank": 5,
+          "price_cents": 1100
+        },
+        {
+          "domain": "louisar.com",
+          "score": 0.9217288131025717,
+          "rank": 6,
+          "price_cents": 1100
+        },
+        {
+          "domain": "stylesla.com",
+          "score": 0.9209885647175422,
+          "rank": 7,
+          "price_cents": 1100
+        },
+        {
+          "domain": "mbanna.com",
+          "score": 0.9045325676642234,
+          "rank": 8,
+          "price_cents": 1100
+        },
+        {
+          "domain": "probrother.com",
+          "score": 0.9008789167642267,
+          "rank": 9,
+          "price_cents": 1100
+        },
+        {
+          "domain": "icesms.com",
+          "score": 0.8969083962847973,
+          "rank": 10,
+          "price_cents": 1100
+        },
+        {
+          "domain": "bescotland.com",
+          "score": 0.8962112832443858,
+          "rank": 11,
+          "price_cents": 1100
+        },
+        {
+          "domain": "yalato.com",
+          "score": 0.8938192396156478,
+          "rank": 12,
+          "price_cents": 1100
+        },
+        {
+          "domain": "keymoore.com",
+          "score": 0.8913201696872216,
+          "rank": 13,
+          "price_cents": 1100
+        },
+        {
+          "domain": "bankyoga.com",
+          "score": 0.8907442461586756,
+          "rank": 14,
+          "price_cents": 1100
+        },
+        {
+          "domain": "charlesmore.com",
+          "score": 0.8901266337962866,
+          "rank": 15,
+          "price_cents": 1100
+        },
+        {
+          "domain": "viples.com",
+          "score": 0.8878906422720442,
+          "rank": 16,
+          "price_cents": 1100
+        },
+        {
+          "domain": "viatad.com",
+          "score": 0.887626688851138,
+          "rank": 17,
+          "price_cents": 1100
+        },
+        {
+          "domain": "mehweb.com",
+          "score": 0.8830731233433586,
+          "rank": 18,
+          "price_cents": 1100
+        },
+        {
+          "domain": "kavideo.com",
+          "score": 0.8828043796480135,
+          "rank": 19,
+          "price_cents": 1100
+        },
+        {
+          "domain": "aftsw.com",
+          "score": 0.8817461862814812,
+          "rank": 20,
+          "price_cents": 1100
+        },
+        {
+          "domain": "pbicc.com",
+          "score": 0.8802640461833239,
+          "rank": 21,
+          "price_cents": 1100
+        },
+        {
+          "domain": "avearch.com",
+          "score": 0.8760753905820615,
+          "rank": 22,
+          "price_cents": 1100
+        },
+        {
+          "domain": "bbskill.com",
+          "score": 0.8748597781823294,
+          "rank": 23,
+          "price_cents": 1100
+        },
+        {
+          "domain": "icydeal.com",
+          "score": 0.8699299533912149,
+          "rank": 24,
+          "price_cents": 1100
+        },
+        {
+          "domain": "judyken.com",
+          "score": 0.8697540223073013,
+          "rank": 25,
+          "price_cents": 1100
+        }
+      ]
+    }
+  },
+  "killed": [
+    {
+      "domain": "mrede.com",
+      "source": "closeout",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    },
+    {
+      "domain": "ocalam.com",
+      "source": "closeout",
+      "by": "web_risk",
+      "evidence": [
+        "SOCIAL_ENGINEERING"
+      ]
+    }
+  ],
+  "history_coverage": {
+    "checked": 40,
+    "reused": 0,
+    "not_checked": 0,
+    "error": 0,
+    "out_of_scope": 377,
+    "shortlist": [
+      "clintrac.com",
+      "goodverse.com",
+      "pawsocial.com",
+      "doublematch.com",
+      "deepverge.com",
+      "kgnet.com",
+      "mughlaidfw.com",
+      "allodentiste.com",
+      "thebeetles.com",
+      "emergingcloud.com",
+      "doublehbbq.com",
+      "buzzflix.com",
+      "pantamagazine.com",
+      "epicfashion.com",
+      "expertsmart.com",
+      "wixonline.com",
+      "vapie.com",
+      "zrsv.com",
+      "tobakameya.com",
+      "cafeluluc.com",
+      "florient.com",
+      "takago.com",
+      "ecowala.com",
+      "xnqb.com",
+      "tourismatic.com",
+      "plusventures.com",
+      "drharkey.com",
+      "nlvx.com",
+      "byuldaepo.com",
+      "remotesecure.com",
+      "eovaldi.com",
+      "xfkv.com",
+      "aiqueryvault.com",
+      "seismograms.com",
+      "longmobile.com",
+      "reezer.com",
+      "bombanc.com",
+      "xfqv.com",
+      "evolz.com",
+      "groundsite.com"
+    ],
+    "max_names": 40
+  },
+  "closes": 460,
+  "totals": {
+    "auctions": 2271,
+    "closeouts": 3002,
+    "with_last_price": 4332
+  }
+}
