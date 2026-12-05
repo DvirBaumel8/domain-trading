@@ -1,5 +1,5 @@
 """The Raleigh sample swap (CR-avc-sample-raleigh-2026-12-04, Part A): static files only, no network."""
-import json, os, struct, sys, unittest
+import hashlib, json, os, struct, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..", "site")
@@ -117,6 +117,12 @@ class SampleSwap(unittest.TestCase):
         self.assertEqual(PINS["answers_counted"], exp["answers_counted"])
         self.assertEqual(PINS["other_businesses"], exp["other_businesses"])
         self.assertEqual(PINS["register"], exp["register"])
+
+    def test_site_png_is_byte_identical_to_the_docs_asset(self):
+        docs = os.path.join(HERE, "..", "..", "docs", "requests", "assets", "avc-round2-sample-png-2026-12-05", "sample-report.png")
+        digest = lambda path: hashlib.sha256(open(path, "rb").read()).hexdigest()
+        self.assertEqual(digest(os.path.join(SITE, "assets", "sample-report.png")), digest(docs))
+        self.assertEqual(digest(docs), "43cd802542dd7bc8329038dae26d956f8c7c031b44360347d1b67b61c2ebe6d8")
 
     def test_picture_is_900_wide_and_declared_so(self):
         self.assertEqual(png_dims()[0], 900)

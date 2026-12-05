@@ -274,6 +274,8 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  f"{E(report_id or rp.report_id(result, date))} · Support: "
                  f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a> · "
                  f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
+    else:
+        h.append(f"<div class='sub'><a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
     if partial_note:
         h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
