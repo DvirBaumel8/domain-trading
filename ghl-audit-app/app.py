@@ -6,12 +6,12 @@ Errors: {"error": {code, message, details}}."""
 import argparse, hmac, http.server, json, os, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import botcheck, config, service, store as st, texts       # noqa: E402
+import botcheck, config, install, service, store as st, texts       # noqa: E402
 from crm import CRM, trigger_target_ok                                # noqa: E402
 
 MAX_BODY = 16384
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src https:; form-action 'self'; frame-ancestors https:"
-STATE = {"store": None, "crm": None}
+STATE = {"store": None, "crm": None, "installs": None}
 
 
 def get_store():
@@ -20,15 +20,30 @@ def get_store():
     return STATE["store"]
 
 
+def get_installs():
+    if STATE["installs"] is None:
+        STATE["installs"] = install.Installs(get_store())
+    return STATE["installs"]
+
+
 def get_crm():
     if STATE["crm"] is None:
-        STATE["crm"] = CRM(lambda installer_id: None)   # token provider arrives with the install flow (not in this build)
+        STATE["crm"] = CRM(lambda installer_id: get_installs().token(installer_id))    # the token of that location only; None = not_installed
     return STATE["crm"]
 
 
 class Html:
-    def __init__(self, body, status=200):
-        self.body, self.status = body.encode(), status
+    def __init__(self, body, status=200, location=None):
+        self.body, self.status, self.location = body.encode(), status, location
+
+
+def wrap(status, payload):
+    """install.py answers with plain dicts, HtmlOut or RedirectTo."""
+    if isinstance(payload, install.RedirectTo):
+        return status, Html("", status, location=str(payload))
+    if isinstance(payload, install.HtmlOut):
+        return status, Html(str(payload), status)
+    return status, payload
 
 
 def err(code, message):
@@ -82,11 +97,19 @@ def route(method, path, query, headers, body, ip):
     if (method, parts) == ("GET", ["health"]):
         c = config.get()
         return 200, {"ok": True, "version": config.VERSION, "live_ai": c["LIVE_AI"], "live_billing": c["LIVE_BILLING"]}
+    if (method, parts) == ("GET", ["oauth", "callback"]):
+        return wrap(*get_installs().callback(query))
+    if (method, parts) == ("POST", ["webhooks", "ghl"]):
+        return wrap(*get_installs().webhook(headers, body))
+    if method == "GET" and len(parts) == 2 and parts[0] == "setup":
+        return wrap(*get_installs().setup(parts[1], query))
     if len(parts) >= 2 and parts[0] == "f":
         inst = store.installer(parts[1])
         if not inst:
             return 404, err("unknown_form", texts.MSG["unknown_form"])
         if method == "GET" and len(parts) == 2:
+            if store.install_status(inst["id"]) in ("needs_reconnect", "uninstalled"):
+                return 503, Html(texts.error_page(inst, texts.MSG["not_installed"]), 503)
             return 200, Html(texts.form_page(inst, token=botcheck.issue(installer=inst["id"])))
         if method == "POST" and parts[2:] == ["scan"]:
             form = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode("utf-8", "replace")).items()}
@@ -162,6 +185,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", CSP)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if isinstance(payload, Html) and payload.location:
+            self.send_header("Location", payload.location)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
