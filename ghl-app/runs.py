@@ -116,6 +116,7 @@ def parse_answer(text, business_name, sources=()):
 
 # ---------- engines (real HTTP; tests replace CALLERS) ----------
 def _post(url, payload, headers):
+    headers = {"User-Agent": config.USER_AGENT, **headers}
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=60) as r:       # errors are caught by the caller, never echoed
         return json.loads(r.read().decode())

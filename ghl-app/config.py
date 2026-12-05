@@ -2,6 +2,7 @@
 import os
 
 VERSION = "0.1.0"
+USER_AGENT = f"AIVisibilityTracker/{VERSION} (+https://answertrackerai.com)"   # honest UA on every outbound call (Cloudflare 1010 blocks Python-urllib)
 NOT_CONFIGURED = "not_configured"
 CONFIGURED = "configured"
 

@@ -20,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from .. import USER_AGENT
 from .base import Answer, Provider, ProviderError
 
 SUFFIX = (" Answer as a short list of specific business names."
@@ -71,7 +72,7 @@ class PollinationsProvider(Provider):
 
     def _once(self, url, timeout):
         try:
-            with self._open(url, timeout=timeout) as r:
+            with self._open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=timeout) as r:
                 text = r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             if e.code == 429:
