@@ -49,11 +49,45 @@ def _public_addresses(host):
     return addrs
 
 
+class _Job:
+    """The sockets one check has open, so the check can close them all the moment its total limit is reached."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.cancelled = False
+        self.socks = []
+
+    def add(self, sock):
+        with self.lock:
+            if not self.cancelled:
+                self.socks.append(sock)
+                return
+        self._kill(sock)                    # cancelled already: never let a new socket run
+
+    def cancel(self):
+        with self.lock:
+            self.cancelled = True
+            socks, self.socks = self.socks, []
+        for s in socks:
+            self._kill(s)
+
+    @staticmethod
+    def _kill(sock):
+        try:
+            sock.shutdown(socket.SHUT_RDWR)  # wakes a read blocked in another thread; close() alone does not
+        except OSError:
+            pass
+
+
 class _Pinned:
     """Mixin: connect to the address already checked, keep the original host for Host and TLS."""
     def connect(self):
+        job = getattr(_ctx, "job", None)
         sock = socket.create_connection((self._pin, self.port), self.timeout)
+        if job:
+            job.add(sock)                   # registered before the TLS handshake, which can drip too
         self.sock = self._wrap(sock)
+        if job and self.sock is not sock:
+            job.add(self.sock)              # the TLS wrapper took over the descriptor
 
 
 class _HTTP(_Pinned, http.client.HTTPConnection):
@@ -67,6 +101,9 @@ class _HTTPS(_Pinned, http.client.HTTPSConnection):
 
 
 def _left(deadline):
+    job = getattr(_ctx, "job", None)
+    if job and job.cancelled:
+        raise FetchError("time limit reached")
     left = deadline - time.monotonic() if deadline else TIMEOUT
     if left <= 0:
         raise FetchError("time limit reached")
@@ -273,9 +310,11 @@ def run_check(website, name="", fetch=None):
     deadline = time.monotonic() + TOTAL_TIMEOUT
     fetch = fetch or (lambda u: safe_fetch(u))
     done = {}
+    job = _Job()
 
     def work():
         _ctx.deadline = deadline
+        _ctx.job = job
         try:
             _s, page_headers, page = fetch(home)
         except FetchError:
@@ -284,15 +323,19 @@ def run_check(website, name="", fetch=None):
                         ("crawlers", lambda: check_crawlers(origin, page_headers, page, fetch))):
             done[cid] = fn()
 
-    t = threading.Thread(target=work, daemon=True)
+    t = threading.Thread(target=work, daemon=True, name="sitecheck-worker")
     t.start()
     t.join(TOTAL_TIMEOUT)
     timed_out = t.is_alive()
+    snapshot = dict(done)                   # what finished in time; the cancelled worker may add failures after this
+    if timed_out:
+        job.cancel()                        # close the connection so the worker ends now, not when the website stops sending
+        t.join(0.5)
     labels = {"llms_txt": "llms.txt file", "schema": "Structured data (schema)", "crawlers": "AI crawler access"}
-    checks = [dict(done[c]) if c in done else _could_not(c, labels[c]) for c in labels]
+    checks = [dict(snapshot[c]) if c in snapshot else _could_not(c, labels[c]) for c in labels]
     out = {"website": origin, "checks": checks, "passed": sum(1 for c in checks if c["passed"]), "total": len(checks),
            "ai_calls": 0}
-    if timed_out or len(done) < 3:
+    if timed_out or len(snapshot) < 3:
         out["timed_out"] = True
     return out
 
