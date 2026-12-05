@@ -49,6 +49,7 @@ def get():
         "MAX_MONTH_CAP": _int("AUDIT_MAX_MONTH_CAP", 2000, 1),
         "GLOBAL_SPEND_CAP_USD": _usd("AUDIT_GLOBAL_SPEND_CAP_USD", 20),   # per UTC month, all installers
         "COST_PER_SCAN_USD": _usd("AUDIT_COST_PER_SCAN_USD", 0.04),       # reserved before work, settled after
+        "FORM_SECRET": _s("AUDIT_FORM_SECRET"),
         "TRUST_PROXY": _flag("AUDIT_TRUST_PROXY"),
         "BASE_URL": _s("AUDIT_BASE_URL", "http://localhost:8090").rstrip("/"),
         "ACTION_SECRET": _s("AUDIT_ACTION_SECRET"),

@@ -59,6 +59,9 @@ class CRM:
         self.token_provider, self.transport, self.resolver = token_provider, transport, webhook_resolver
         self.connector, self.tls_wrapper = connector, tls_wrapper
 
+    def installed(self, installer_id):
+        return bool(self.token_provider(installer_id))
+
     def _call(self, installer_id, method, path, body=None):
         token = self.token_provider(installer_id)
         if not token:

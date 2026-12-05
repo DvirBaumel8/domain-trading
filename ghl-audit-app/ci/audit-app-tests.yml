@@ -23,4 +23,4 @@ jobs:
           python-version: '3.12'
       - name: Tests
         working-directory: ghl-audit-app
-        run: python -m unittest discover -s tests -t .
+        run: python3 -m unittest discover -s tests -t .

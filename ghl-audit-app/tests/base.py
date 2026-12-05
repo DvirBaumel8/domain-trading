@@ -1,12 +1,12 @@
-import os, sys, unittest
+import os, sys, time, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import app, config, crm as crm_mod, scan, service, store as st   # noqa: E402,F401
+import app, botcheck, config, crm as crm_mod, scan, service, store as st   # noqa: E402,F401
 
 ENV = [k for k in ("AUDIT_DB", "AUDIT_LIVE_AI", "AUDIT_LIVE_BILLING", "AUDIT_APP_ID", "AUDIT_METER_ID", "AUDIT_PRICE_USD", "AUDIT_IP_DAILY",
                    "AUDIT_VISITOR_DAILY", "AUDIT_DEFAULT_DAY_CAP", "AUDIT_DEFAULT_MONTH_CAP", "AUDIT_MAX_DAY_CAP", "AUDIT_MAX_MONTH_CAP",
                    "AUDIT_GLOBAL_SPEND_CAP_USD", "AUDIT_COST_PER_SCAN_USD", "AUDIT_TRUST_PROXY", "AUDIT_BASE_URL", "AUDIT_ACTION_SECRET",
-                   "AUDIT_TRIGGER_SECRET", "AUDIT_STORED_ANSWERS")]
+                   "AUDIT_TRIGGER_SECRET", "AUDIT_STORED_ANSWERS", "AUDIT_FORM_SECRET")]
 
 
 TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/execute/app1/trig1"
@@ -14,8 +14,8 @@ TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/ex
 
 class FakeCRM(crm_mod.CRM):
     """Records every call. Never touches the network."""
-    def __init__(self, fail=()):
-        super().__init__(lambda i: "tok")
+    def __init__(self, fail=(), token="tok"):
+        super().__init__(lambda i: token)
         self.calls, self.fail = [], set(fail)
         self.contact = {"id": "c1", "name": "Pat", "email": "pat@example.com", "business": "Bright Smile Dental", "website": "", "city": "Raleigh"}
 
@@ -57,6 +57,7 @@ class Base(unittest.TestCase):
         self.store.put_target("inst1", "wf1", "trig1", TARGET)
 
     def tearDown(self):
+        self.store.close()
         for k, v in self._saved.items():
             os.environ.pop(k, None)
             if v is not None:
@@ -64,7 +65,8 @@ class Base(unittest.TestCase):
 
     def post_form(self, email="lead@example.com", business="Bright Smile Dental", ip="1.2.3.4", **extra):
         from urllib.parse import urlencode
-        body = urlencode({"business": business, "city": "Raleigh", "category": "dentist", "email": email, **extra}).encode()
+        body = urlencode({"business": business, "city": "Raleigh", "category": "dentist", "email": email,
+                          "ft": botcheck.issue(time.time() - 60), **extra}).encode()
         return app.route("POST", "/f/inst1/scan", {}, {}, body, ip)
 
     def action(self, **extra):

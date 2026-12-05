@@ -4,6 +4,7 @@ A blocked, failed or undelivered scan never reaches the charge or the event."""
 import json, re, secrets
 
 import config, scan, store as st, texts
+import netguard
 from crm import CRMError
 
 EMAIL = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
@@ -28,6 +29,14 @@ def usage(store, installer_id, t=None):
     inst, cfg, t = store.installer(installer_id), config.get(), t or st.now()
     lim, used = limits_for(inst, cfg), store.usage(installer_id, t)
     return {"day": {"used": used["day"], "cap": lim["day"]}, "month": {"used": used["month"], "cap": lim["month"]}}
+
+
+def _webhook_usable(url):
+    try:
+        netguard.parse_url(url)
+        return True
+    except netguard.NetError:
+        return False
 
 
 def _deliver(crm, inst, source, lead, contact_id, per, score, report_url):
@@ -97,6 +106,8 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         return _fail("unknown_form", 404)
     fields = {k: (v or "").strip()[:200] for k, v in fields.items() if isinstance(v, str) or v is None}
     contact_id = fields.get("contact_id") or None
+    if not crm.installed(installer_id) and not (source == "form" and inst.get("webhook_url") and _webhook_usable(inst["webhook_url"])):
+        return _fail("not_installed", 503)          # before any reservation, scan, charge or event
     if source == "action":
         if not contact_id:
             return _fail("invalid", 422)

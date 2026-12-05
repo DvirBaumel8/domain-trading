@@ -41,6 +41,9 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
 
+    def close(self):
+        self.db.close()
+
     def put_installer(self, **kw):
         row = {c: kw.get(c) for c in INSTALLER_COLS}
         row["questions"] = json.dumps(kw.get("questions") or [])
