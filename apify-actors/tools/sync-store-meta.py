@@ -21,7 +21,9 @@ ACTOR_IDS = {
     "bulk-dns-email-auth-checker": "VnrYq91nbRYrRMmS1",
     "sitemap-url-extractor": "HcsxPAYrb95rOsOrQ",
     "bulk-domain-availability-checker": "mKqSGmlx8krmtqgpU",
-    # TODO(CR-134): add "ai-brand-mention-check" here only after its first private push gives an id. Not pushed yet.
+    "broken-link-auditor": "LMy1jvSaxBuRsQzYd",
+    "bulk-pagespeed-checker": "N3kP7mY8JfUQ1LsDo",
+    "ai-brand-mention-check": "mRBZmcvl4GYbW1zqn",
 }
 
 

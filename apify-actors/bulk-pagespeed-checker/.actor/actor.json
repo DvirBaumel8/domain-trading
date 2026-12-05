@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "bulk-pagespeed-checker",
-  "title": "Core Web Vitals for Every Page in Your Sitemap, as CSV",
-  "description": "Core Web Vitals for every page in your sitemap, as CSV. Give a list of URLs and get Lighthouse category scores, lab metrics and, when Google has them, real-user Core Web Vitals for mobile and desktop. Uses the official Google PageSpeed Insights API v5. Export CSV, Excel or JSON.",
+  "title": "Bulk PageSpeed Insights & Core Web Vitals",
+  "description": "Run Google PageSpeed Insights in bulk and export Core Web Vitals as CSV. Give a list of page URLs and get Lighthouse scores, lab metrics and, when Google has them, real-user Core Web Vitals for mobile and desktop. Uses the official PageSpeed Insights API v5. Export CSV, Excel or JSON.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -20,6 +20,6 @@
   "defaultRunOptions": {
     "memoryMbytes": 256
   },
-  "seoTitle": "Bulk Core Web Vitals Checker: PageSpeed to CSV",
-  "seoDescription": "Core Web Vitals and PageSpeed scores for many URLs, mobile and desktop, exported as CSV. Uses the official Google PageSpeed Insights API."
+  "seoTitle": "PageSpeed Insights: Bulk Core Web Vitals CSV",
+  "seoDescription": "Bulk PageSpeed Insights and Core Web Vitals for many URLs, mobile and desktop, as CSV. Uses official PageSpeed Insights API v5. Failed tests are not charged."
 }

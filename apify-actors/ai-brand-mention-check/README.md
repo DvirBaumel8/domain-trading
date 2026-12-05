@@ -1,6 +1,6 @@
-# AI Brand Mention Check: AI Assistant Answers
+# AI Brand Mention Check: ChatGPT and Gemini
 
-Is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON.
+AI Brand Mention Check asks ChatGPT, Gemini and Claude buyer-style questions through their official APIs, with web search on, and tells you whether your brand is named, at which rank, and how many other brands appear. It is a fast sample on small models. API answers can differ from the consumer apps, and the same question can get a different answer on another run. It does not export the answer text.
 
 **Returns** one row per question and engine: `brand`, `engine`, `prompt`, `status`, `mentioned`, `mentionType`, `rank`, `listLength`, `competitorCount`, `brandCited`, `searchUsed`, `sentiment`, `errorCode`, `checkedAt`. A SUMMARY record in the key-value store holds the mention rate and average rank per engine. Derived fields only: see the next section.
 

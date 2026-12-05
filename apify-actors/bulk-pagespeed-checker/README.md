@@ -1,6 +1,6 @@
-# Core Web Vitals for Every Page in Your Sitemap, as CSV
+# Bulk PageSpeed Insights & Core Web Vitals
 
-Core Web Vitals for every page in your sitemap, as CSV: give a list of page URLs and get Google PageSpeed Insights results for each one, for mobile and desktop. Export the dataset as CSV, Excel or JSON.
+This Actor runs Google PageSpeed Insights in bulk and gives you Core Web Vitals for every page in your list or sitemap, as CSV. For each URL, on mobile and desktop, it returns Lighthouse category scores, lab metrics, and real-user Core Web Vitals when Google has them. It calls only the official PageSpeed Insights API v5.
 
 **Returns** one row per URL and strategy: `url`, `strategy`, `status`, `scores` (Lighthouse category scores), `labMetrics` (LCP, CLS, TBT, FCP, speed index, TTI), `fieldDataPresent`, `fieldData` and `originFieldData` (real-user Core Web Vitals when Google has them), `error`, `checkedAt`.
 
