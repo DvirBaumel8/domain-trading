@@ -144,7 +144,34 @@ class TestFailedRenewal(SchedBase):
         self.assertEqual(self.notices, [])
         self.assertEqual(self.store.unnotified_reconnects(), [])
 
-    def test_a_failing_notice_is_swallowed_and_not_repeated(self):
+    def test_a_failing_notice_is_retried_until_delivered_and_then_once(self):
+        os.environ["AUDIT_ALERT_WEBHOOK_URL"] = "https://alerts.example/hook"
+        self.install_location("locA")
+        self.hl.refresh_status = 400
+        self.now[0] += 86400 - 400
+        calls, up = [], []
+
+        def flaky(u, p):
+            calls.append(p)
+            if not up:
+                raise OSError("down")
+        for _ in range(3):
+            self.now[0] += TICK
+            out = scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=flaky)
+            self.assertEqual(out["errors"], 0)
+        self.assertLess(len(calls), 3)                                                # backs off, not every tick
+        up.append(1)
+        for _ in range(4):
+            self.now[0] += 3600
+            scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=flaky)
+        n = len(calls)
+        for _ in range(3):
+            self.now[0] += 3600
+            scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=flaky)
+        self.assertEqual(len(calls), n)                                               # delivered: never again
+        self.assertEqual(calls[-1], {"event": "needs_reconnect", "location_id": "locA"})
+
+    def test_a_notice_is_dropped_after_the_try_limit(self):
         os.environ["AUDIT_ALERT_WEBHOOK_URL"] = "https://alerts.example/hook"
         self.install_location("locA")
         self.hl.refresh_status = 400
@@ -154,11 +181,10 @@ class TestFailedRenewal(SchedBase):
         def boom(u, p):
             calls.append(p)
             raise OSError("down")
-        for _ in range(3):
-            self.now[0] += TICK
-            out = scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=boom)
-            self.assertEqual(out["errors"], 0)
-        self.assertEqual(len(calls), 1)
+        for _ in range(40):
+            self.now[0] += 3600
+            scheduler.tick(self.store, self.installs, self.crm, self.now[0], notify=boom)
+        self.assertEqual(len(calls), scheduler.ALERT_MAX_TRIES)
 
     def test_the_notice_goes_through_netguard_and_refuses_a_non_https_url(self):
         os.environ["AUDIT_ALERT_WEBHOOK_URL"] = "http://alerts.example/hook"
@@ -190,12 +216,17 @@ class TestBoundedChargeRetry(SchedBase):
         row = self.store.scan(sid)
         self.assertEqual((row["charge_status"], row["charge_tries"]), ("pending", tries))
 
-    def test_stops_after_100_tries_by_default(self):
+    def test_default_retries_cover_7_days_then_one_alert(self):
+        os.environ["AUDIT_ALERT_WEBHOOK_URL"] = "https://alerts.example/hook"
         self.install_location("locA")
         sid = self.pending_scan("locA")
+        self.run_ticks(6 * 86400)
+        self.assertEqual(self.notices, [])
+        self.assertGreater(self.store.scan(sid)["charge_tries"], 500)                # not stopped after about 25 hours
         self.run_ticks(3 * 86400)
-        self.assertEqual(len(self.transport.charges()), 101)
-        self.assertEqual(self.store.scan(sid)["charge_tries"], 100)
+        self.assertIn(self.store.scan(sid)["charge_tries"], (672, 673))
+        self.assertEqual([p for _u, p in self.notices],
+                         [{"event": "charge_unposted", "scan_id": sid, "location_id": "locA"}])      # once, however many ticks follow
 
     def test_a_charge_is_not_tried_more_often_than_every_15_minutes_and_posts_once(self):
         self.install_location("locA")

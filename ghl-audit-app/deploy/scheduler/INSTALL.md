@@ -2,7 +2,7 @@
 
 The app does not schedule itself. Something outside it must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. This folder does that with a systemd timer: `tick.py` (Python 3 standard library only), `audit-tick.service`, `audit-tick.timer`. Same pattern as `ghl-app/deploy/scheduler/`; nothing paid, nothing new to host.
 
-What a tick does (and nothing else): renews HighLevel tokens that expire within 24 hours, retries unposted usage charges (at most once per 15 minutes per scan, for 7 days, 100 tries), and sends one notice per location that needs a reconnect (only if `AUDIT_ALERT_WEBHOOK_URL` is set). It never calls the paid AI engine.
+What a tick does (and nothing else): renews HighLevel tokens when under 10 minutes of their life remain (a token is renewed on a tick in its last 10 minutes; the tick looks at everything expiring within 24 hours, but only renews inside that margin), retries unposted usage charges (at most once per 15 minutes per scan, for 7 days, at most 700 tries), and, when `AUDIT_ALERT_WEBHOOK_URL` is set, sends one notice per location that needs a reconnect and one notice per charge still unposted when the 7 days end (`charge_unposted`, scan id and location id only). A notice that cannot be delivered is tried again on later ticks (after 5 minutes, then doubling up to 1 hour, 12 tries in all). It never calls the paid AI engine.
 
 Read this first:
 - **The script never prints the secret.** It reads `AUDIT_CRON_SECRET` from `/opt/audit/.env` itself. Never `cat` that file, never paste the secret into a unit file, a command line or a chat. Keep `/opt/audit/.env` at mode 600.

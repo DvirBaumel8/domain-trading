@@ -206,7 +206,7 @@ if __name__ == "__main__":
 
 class TestSiteCloseConnection(unittest.TestCase):
     """Issue 268, C4: servers that answer HTTP/1.0 or Connection: close must be read normally."""
-    def _serve(self, head):
+    def _serve(self, head, body=b"hello page"):
         import socket
         srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(5)
 
@@ -216,13 +216,13 @@ class TestSiteCloseConnection(unittest.TestCase):
                     c, _ = srv.accept()
                 except OSError:
                     return
-                c.recv(4096); c.sendall(head + b"\r\n\r\nhello page"); c.close()
+                c.recv(4096); c.sendall(head + b"\r\n\r\n" + body); c.close()
         threading.Thread(target=run, daemon=True).start()
         self.addCleanup(srv.close)
         return srv.getsockname()[1]
 
-    def _fetch(self, head):
-        port = self._serve(head)
+    def _fetch(self, head, body=b"hello page"):
+        port = self._serve(head, body)
         with mock.patch.object(sitecheck, "_public_addresses", lambda h: ["127.0.0.1"]):
             return sitecheck.safe_fetch(f"http://site.test:{port}/")
 
@@ -230,3 +230,12 @@ class TestSiteCloseConnection(unittest.TestCase):
         for head in (b"HTTP/1.0 200 OK", b"HTTP/1.1 200 OK\r\nConnection: close"):
             status, _, body = self._fetch(head)
             self.assertEqual((status, body), (200, "hello page"))
+
+    def test_every_reply_style_with_and_without_content_length(self):
+        """Issue 270, C4b: 7 reply styles x 10 B and 200 kB bodies all read in full."""
+        for body in (b"x" * 10, b"y" * 200_000):
+            cl = b"\r\nContent-Length: %d" % len(body)
+            for head in (b"HTTP/1.1 200 OK" + cl, b"HTTP/1.1 200 OK\r\nConnection: close" + cl, b"HTTP/1.1 200 OK\r\nConnection: close",
+                         b"HTTP/1.0 200 OK" + cl, b"HTTP/1.0 200 OK"):
+                status, _, text = self._fetch(head, body)
+                self.assertEqual((status, text), (200, body.decode()), (head, len(body)))

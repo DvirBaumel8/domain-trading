@@ -112,6 +112,21 @@ def retry_charges(store, crm, now=None):
     return tried, posted
 
 
+def exhausted_charges(store, now=None):
+    """Scan ids still pending after the retry window (or the try limit) with no alert claimed yet; each is claimed here, so each is returned once."""
+    cfg = config.get()
+    now = time.time() if now is None else now
+    out = []
+    for r in store.unalerted_charges():
+        try:
+            age = now - datetime.datetime.fromisoformat(r["created"]).timestamp()
+        except ValueError:
+            continue
+        if (age > cfg["CHARGE_RETRY_DAYS"] * 86400 or r["charge_tries"] >= cfg["CHARGE_MAX_TRIES"]) and store.claim_charge_alert(r["id"]):
+            out.append((r["id"], r["installer_id"]))
+    return out
+
+
 def retry_pending_charges(store, crm, now=None):
     return retry_charges(store, crm, now)[1]
 

@@ -50,7 +50,7 @@ class TestWebhookReplay(InstallBase):
         self.assertEqual(self.hook({"type": "UNINSTALL", "locationId": "locA", "timestamp": iso(self.now[0] - 40)})[0], 400)
         for junk in ("not a date", {"a": 1}, [1], True, -5, "", None):
             self.assertEqual(self.hook({"type": "UNINSTALL", "locationId": "locA", "timestamp": junk})[0], 200, junk)
-            self.install_location("locA")                       # OAuth again: forgets the body-hash claim
+            self.install_location("locA")                       # OAuth again
 
     def _uninstalled_company_location(self):
         self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1", approvedLocations=["locA"]))
@@ -89,17 +89,17 @@ class TestWebhookReplay(InstallBase):
         self.assertEqual(self.hook(p), (200, {"ok": True, "duplicate": True}))
         self.assertEqual(self.installs.status("locA"), "connected")
 
-    def test_uninstall_reinstall_uninstall_with_identical_bodies(self):
+    def test_identical_bare_uninstall_body_is_not_applied_to_a_later_install(self):
         self.install_location("locA")
         body = {"type": "UNINSTALL", "locationId": "locA"}
         self.assertEqual(self.hook(body), (200, {"ok": True}))
         self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
         self.install_location("locA")
         self.assertEqual(self.installs.status("locA"), "connected")
-        self.assertEqual(self.hook(body), (200, {"ok": True}))
-        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))      # C3b: a replay never ends a later install
+        self.assertEqual(self.installs.status("locA"), "connected")
 
-    def test_company_uninstall_body_works_again_after_a_company_reinstall(self):
+    def test_company_uninstall_body_is_not_applied_again_after_a_company_reinstall(self):
         def company_install():
             self.hl.codes["cc"] = (200, self.hl.tokens("co1", userType="Company", companyId="co1", approvedLocations=["locA"]))
             self.assertEqual(app.route("GET", "/oauth/callback", {"code": ["cc"]}, {}, b"", None)[0], 200)
@@ -107,8 +107,8 @@ class TestWebhookReplay(InstallBase):
         company_install()
         self.assertEqual(self.hook(body), (200, {"ok": True}))
         company_install()
-        self.assertEqual(self.hook(body), (200, {"ok": True}))
-        self.assertEqual(self.installs.status("locA"), "uninstalled")
+        self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "connected")
 
     def test_a_failure_releases_the_claim_so_the_retry_runs(self):
         self.install_location("locA")
@@ -163,3 +163,35 @@ class TestMigration(InstallBase):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class TestReplayAfterReinstall(InstallBase):
+    def setUp(self):
+        super().setUp()
+        self.now[0] = 1_800_000_000.0
+
+    def test_timestamp_without_id_is_a_duplicate_after_a_reinstall(self):
+        self.install_location("locA")
+        body = {"type": "UNINSTALL", "locationId": "locA", "timestamp": iso(self.now[0])}
+        self.assertEqual(self.hook(body), (200, {"ok": True}))
+        self.install_location("locA")
+        self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "connected")
+
+    def test_install_without_id_cannot_be_replayed_to_reconnect(self):
+        self.install_location("locA")
+        self.hook({"type": "UNINSTALL", "locationId": "locA", "webhookId": "u1"})
+        body = {"type": "INSTALL", "locationId": "locA", "timestamp": iso(self.now[0])}
+        self.hook(body)
+        self.hook({"type": "UNINSTALL", "locationId": "locA", "webhookId": "u2"})
+        self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "uninstalled")
+
+    def test_bare_uninstall_never_disconnects_a_later_install(self):
+        self.install_location("locA")
+        body = {"type": "UNINSTALL", "locationId": "locA"}
+        self.hook(body)
+        self.install_location("locA")
+        self.now[0] += 86400
+        self.assertEqual(self.hook(body), (200, {"ok": True, "duplicate": True}))
+        self.assertEqual(self.installs.status("locA"), "connected")

@@ -44,6 +44,12 @@ def tick(store, installs, crm, now, notify=_notify_default):
             out["errors"] += 1
             last_error = type(e).__name__
             log.warning("scheduler: charge job failed: %s", last_error)
+        try:
+            _alerts(store, cfg, now, notify)
+        except Exception as e:      # noqa: BLE001
+            out["errors"] += 1
+            last_error = type(e).__name__
+            log.warning("scheduler: alert job failed: %s", last_error)
         at_iso = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat()
         try:
             store.save_status(LEASE, now, at_iso, out["renewed"], out["failed"], out["retried"], out["charged"], out["errors"], last_error)
@@ -54,19 +60,33 @@ def tick(store, installs, crm, now, notify=_notify_default):
         store.release_lease(LEASE, holder)
 
 
+ALERT_MAX_TRIES = 12        # a failed delivery is tried again on later ticks (5 min, doubling to 1 h), then dropped
+
+
 def _notices(store, cfg, notify):
-    """One operator notice per needs_reconnect transition (flag in SQLite). Without AUDIT_ALERT_WEBHOOK_URL the flag is still set.
-    The body carries the event and the location id only. A delivery failure is swallowed and not repeated."""
+    """One operator notice per needs_reconnect transition (flag in SQLite), and one per charge still pending after the retry window.
+    Each goes to the outbox; without AUDIT_ALERT_WEBHOOK_URL the flags are still set and nothing is queued.
+    The body carries the event and ids only."""
+    url = cfg["ALERT_WEBHOOK_URL"]
     for loc in store.unnotified_reconnects():
-        if not store.claim_reconnect_notice(loc):
-            continue
-        url = cfg["ALERT_WEBHOOK_URL"]
-        if not url:
-            continue
+        if store.claim_reconnect_notice(loc) and url:
+            store.enqueue_alert({"event": "needs_reconnect", "location_id": loc})
+
+
+def _alerts(store, cfg, now, notify):
+    url = cfg["ALERT_WEBHOOK_URL"]
+    if url:
+        for scan_id, loc in service.exhausted_charges(store, now):
+            store.enqueue_alert({"event": "charge_unposted", "scan_id": scan_id, "location_id": loc})
+    if not url:
+        return
+    for aid, payload, tries in store.due_alerts(now):
         try:
-            notify(url, {"event": "needs_reconnect", "location_id": loc})
+            notify(url, payload)
+            store.alert_result(aid, True, now, False)
         except Exception as e:      # noqa: BLE001
-            log.warning("scheduler: operator notice not delivered: %s", type(e).__name__)
+            log.warning("scheduler: operator notice not delivered (try %d): %s", tries + 1, type(e).__name__)
+            store.alert_result(aid, False, now + min(300 * 2 ** tries, 3600), tries + 1 >= ALERT_MAX_TRIES)
 
 
 def status(store):
