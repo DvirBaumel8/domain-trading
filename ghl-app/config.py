@@ -146,6 +146,16 @@ def get():
         "PORT": _num("PORT", "8080", int),
         "GHL_FRAME_ANCESTORS": _str("GHL_FRAME_ANCESTORS"),
         "GHL_APP_ENABLED": _str("GHL_APP_ENABLED", "0") in ("1", "true", "yes"),
+        # Pro v1.1 (white-label report, workflow events and action, site check). Off by default: off means v1.0.0 only.
+        "GHL_PRO_V11_ENABLED": _str("GHL_PRO_V11_ENABLED", "0").lower() in ("1", "true", "yes"),
+        "GHL_PUBLIC_URL": _str("GHL_PUBLIC_URL").rstrip("/"),
+        "GHL_WORKFLOW_SECRET": _str("GHL_WORKFLOW_SECRET"),
+        "GHL_EVENT_DROP_POINTS": _count("GHL_EVENT_DROP_POINTS", 20, 100),
+        "GHL_SMTP_HOST": _str("GHL_SMTP_HOST"),
+        "GHL_SMTP_PORT": _count("GHL_SMTP_PORT", 587, 65535),
+        "GHL_SMTP_USER": _str("GHL_SMTP_USER"),
+        "GHL_SMTP_PASSWORD": _str("GHL_SMTP_PASSWORD"),
+        "GHL_MAIL_FROM": _str("GHL_MAIL_FROM"),
     }
 
 

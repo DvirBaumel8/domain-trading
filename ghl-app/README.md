@@ -13,6 +13,8 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `tiers.py` | Plans: `effective_plan`, `entitlements` (engines, prompts, cadence, locations per agency) |
 | `runs.py` | Weekly runs (`YYYY-Www`), the four engine callers, scaling spend caps; claims and spend live in the shared Store |
 | `page.py` | The in-app page (`GET /page`, `POST /page/view`, prompts, Run now): header with logo and business name, engine cards, trend chart, prompts table with `#2 of 5` positions and source domains |
+| `sitecheck.py`, `report.py`, `events.py`, `action.py`, `v11.py` | Pro v1.1 behind `GHL_PRO_V11_ENABLED` (off by default): site check, white-label report and email, workflow events, workflow action; see [`PRO-V11.md`](PRO-V11.md) |
+| `tests/test_v11.py` | Pro v1.1 and the flag-off guarantee (stubs only, no live AI, no mail) |
 | `static/` | `page.css`, `page.js`, `logo-64.png`, `logo-512.png`, served from `/page/static/` |
 | `tools/seed_sample.py`, `tools/render_sample.py` | Fictional sample business (dummy keys, no network) and a local render of the page for screenshots: `python tools/render_sample.py [OUT_DIR]` |
 | `tests/test_base.py` | Health, config, stubs register |

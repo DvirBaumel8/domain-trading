@@ -7,9 +7,9 @@ import argparse, http.server, json, os, sys, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import config                                   # noqa: E402
-import oauth, store, runs, page, legal               # noqa: E402,E401
+import oauth, store, runs, page, legal, v11      # noqa: E402,E401
 
-MODULES = (oauth, store, runs, page, legal)
+MODULES = (oauth, store, runs, page, legal, v11)
 MAX_BODY = 65536
 
 
@@ -70,8 +70,10 @@ class H(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(n) if n > 0 else b""
         method = "GET" if self.command == "HEAD" else self.command
         handler = ROUTES.get((method, url.path))
+        if url.path in v11.PATHS and not v11.enabled():     # Pro v1.1 is off: these paths do not exist (v1.0.0 behavior)
+            handler = None
         if handler is None:
-            known = any(p == url.path for _, p in ROUTES)
+            known = any(p == url.path for _, p in ROUTES) and not (url.path in v11.PATHS and not v11.enabled())
             return self._send(405 if known else 404, err("method_not_allowed" if known else "not_found", "No such route"))
         try:
             status, payload = handler(Req(method, url.path, urllib.parse.parse_qs(url.query), self.headers, body))
