@@ -1,12 +1,13 @@
 """Stdlib HTTP server. python3 app.py [--host H] [--port P]
 Routes: GET /health, GET /f/<installer> (form), POST /f/<installer>/scan, POST /action/run (workflow action),
 POST /trigger/subscribe (HighLevel trigger subscription: CREATED/UPDATED/DELETED),
-GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap).
+GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap),
+POST /cron/tick and GET /cron/status (header X-Cron-Secret; the scheduler).
 Errors: {"error": {code, message, details}}."""
-import argparse, hmac, http.server, json, os, sys, urllib.parse
+import argparse, hmac, http.server, json, os, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import botcheck, config, install, service, store as st, texts       # noqa: E402
+import botcheck, config, install, scheduler, service, store as st, texts       # noqa: E402
 from crm import CRM, trigger_target_ok                                # noqa: E402
 
 MAX_BODY = 16384
@@ -138,6 +139,15 @@ def route(method, path, query, headers, body, ip):
         if out["ok"]:
             return 200, {"ok": True, "scan_id": out["scan_id"], "score": out["score"], "report_url": out["report_url"]}
         return out["status"], err(out["code"], out["message"])
+    if parts[:1] == ["cron"] and (method, parts[1:]) in (("POST", ["tick"]), ("GET", ["status"])):
+        secret = config.get()["CRON_SECRET"]
+        if not secret:
+            return 503, err("not_configured", "The scheduler is not configured")
+        if not hmac.compare_digest((headers.get("X-Cron-Secret") or "").encode(), secret.encode()):
+            return 401, err("unauthorized", texts.MSG["unauthorized"])
+        if parts[1] == "status":
+            return 200, scheduler.status(store)
+        return 200, scheduler.tick(store, get_installs(), crm, time.time())
     if (method, parts) == ("POST", ["trigger", "subscribe"]):
         return subscribe(store, headers, body)
     if method == "GET" and len(parts) == 2 and parts[0] == "r":

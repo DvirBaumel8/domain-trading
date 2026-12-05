@@ -6,7 +6,7 @@ A location's token is only ever read by that location's id (the CRM asks `Instal
 bound to its location, and a status other than `connected` yields no token at all: the form then answers not_installed.
 Tokens, codes and secrets are never logged: only location ids, statuses and HTTP status numbers.
 Every HighLevel doc point that was not verified is tagged UNVERIFIED and listed in README.md."""
-import base64, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
 
 import config, crm, texts
 
@@ -25,6 +25,33 @@ PUBLISHED_ED25519_KEYS = (
     "MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=",
     "MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=",
 )
+
+
+FUTURE_SKEW = 60                # seconds a webhook timestamp may be ahead of our clock
+
+
+def _event_time(value):
+    """Epoch seconds from a payload timestamp (ISO 8601 string, or epoch seconds or milliseconds, number or digit string); None when absent or unreadable."""
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        if isinstance(value, str):
+            v = value.strip()
+            if not v:
+                return None
+            try:
+                value = float(v)
+            except ValueError:
+                d = datetime.datetime.fromisoformat(v.replace("Z", "+00:00").replace("z", "+00:00"))
+                if d.tzinfo is None:
+                    d = d.replace(tzinfo=datetime.timezone.utc)
+                return d.timestamp()
+        value = float(value)
+        if value != value or value in (float("inf"), float("-inf")) or value <= 0:
+            return None
+        return value / 1000.0 if value >= 1e11 else value
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
 
 
 class HtmlOut(str):
@@ -229,14 +256,26 @@ class Installs:
             log.warning("refresh failed for location %s (http %s); will retry", location_id, status)
             return access
 
+    def refresh_due_report(self, within=3600, now=None):
+        """For the scheduler: refreshes every connected location that expires within `within` seconds.
+        -> {"tried", "renewed", "failed"} (failed = the install now needs a reconnect)."""
+        at = self.clock() if now is None else now
+        rep = {"tried": 0, "renewed": 0, "failed": 0}
+        for loc, expires_at in self.store.due_installs():
+            if (expires_at or 0) - at >= within:
+                continue
+            rep["tried"] += 1
+            self.token(loc)
+            row = self.store.get_install(loc)
+            if row and row["status"] == "needs_reconnect":
+                rep["failed"] += 1
+            elif row and row["status"] == "connected" and (row["expires_at"] or 0) > (expires_at or 0):
+                rep["renewed"] += 1
+        return rep
+
     def refresh_due(self, within=3600):
-        """For a scheduler: refreshes every connected location that expires within `within` seconds. Returns how many were tried."""
-        n = 0
-        for r in self.store.db.execute("SELECT location_id, expires_at FROM installs WHERE status='connected'").fetchall():
-            if r["expires_at"] - self.clock() < within:
-                self.token(r["location_id"])
-                n += 1
-        return n
+        """Returns how many were tried."""
+        return self.refresh_due_report(within)["tried"]
 
     def status(self, location_id):
         """connected | needs_reconnect | uninstalled | not_installed"""
@@ -289,6 +328,7 @@ class Installs:
         with self._lock(location_id):
             self._save_location(location_id, company_id, user_type, data)
             self.store.ensure_installer(location_id, self._brand(location_id, data["access_token"]), company_id)
+            self.store.forget_hash_claims(location_id, "company:" + company_id if company_id else None)   # a fresh install: the same uninstall body may come again
         log.info("connected location %s", location_id)
 
     def callback(self, query):
@@ -336,14 +376,26 @@ class Installs:
         except ValueError:
             return 400, _err("bad_json", "body must be a JSON object")
         wid, kind = payload.get("webhookId"), payload.get("type")
-        if isinstance(wid, str) and wid and not self.store.claim_webhook(wid[:200]):
-            return 200, {"ok": True, "duplicate": True}
         loc = payload.get("locationId") or payload.get("id")
         company = payload.get("companyId")
         loc = loc if isinstance(loc, str) and ID.match(loc) else None
         company = company if isinstance(company, str) and ID.match(company) else None
+        # Replay: a stale or far-future timestamp is refused; then the webhookId (else the hash of the signed body) is claimed once.
+        sent = _event_time(payload.get("timestamp"))
+        fresh = False
+        if sent is not None:
+            age = self.clock() - sent
+            if age > config.get()["WEBHOOK_MAX_AGE"] or age < -FUTURE_SKEW:
+                return 400, _err("stale_webhook", "the webhook is too old or dated in the future")
+            fresh = True
+        has_id = isinstance(wid, str) and bool(wid)
+        key = wid[:200] if has_id else "wh:" + hashlib.sha256(body or b"").hexdigest()
+        if not self.store.claim_webhook(key, loc or ("company:" + company if company else None)):
+            return 200, {"ok": True, "duplicate": True}
         try:
             if kind == "INSTALL" and loc:
+                if self.store.install_status(loc) == "uninstalled" and not (fresh or has_id):
+                    return 200, {"ok": True, "ignored": True}     # a bare replay cannot reconnect: only the OAuth callback does
                 self.on_install(loc, company)
             elif kind == "UNINSTALL" and loc:
                 self.uninstall_location(loc)
@@ -352,8 +404,7 @@ class Installs:
             else:
                 return 200, {"ok": True, "ignored": True}
         except Exception as e:
-            if isinstance(wid, str) and wid:
-                self.store.unclaim_webhook(wid[:200])         # let HighLevel retry
+            self.store.unclaim_webhook(key)         # let HighLevel retry
             log.warning("webhook %s failed: %s", kind, type(e).__name__)
             return 500, _err("webhook_failed", "could not process webhook")
         return 200, {"ok": True}

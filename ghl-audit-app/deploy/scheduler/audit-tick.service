@@ -1,0 +1,23 @@
+# One POST /cron/tick to the local audit app. Started by audit-tick.timer every 5 minutes. See INSTALL.md.
+# The cron secret is read by tick.py from /opt/audit/.env; it is never put in this file.
+[Unit]
+Description=Audit app scheduler tick (POST /cron/tick)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Set to the account that can read /opt/audit/.env (not root unless the file requires it). See INSTALL.md step 2.
+User=CHANGE_ME_USER
+Environment=AUDIT_ENV_FILE=/opt/audit/.env
+Environment=AUDIT_TICK_LOCK=/run/audit-tick/lock
+ExecStart=/usr/bin/python3 /opt/audit/scheduler/tick.py
+RuntimeDirectory=audit-tick
+TimeoutStartSec=180
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/audit
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SyslogIdentifier=audit-tick
