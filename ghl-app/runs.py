@@ -33,7 +33,8 @@ ENGINES = tiers.ALL_ENGINES          # global order: openai, gemini, anthropic, 
 # checked 4 Dec 2026). Each is overridable with GHL_PRICE_<ENGINE>_USD; read them through price_of().
 # Reconcile with each provider's billing after the first live week.
 PRICE_PER_CALL_USD = dict(config.PRICE_DEFAULTS)
-MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5", "perplexity": "sonar"}
+MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5",
+          "perplexity": "fast"}           # perplexity: Agent API effort level, not a model id
 
 _lock = threading.RLock()
 
@@ -151,12 +152,40 @@ def _call_anthropic(prompt, loc):
     return {"text": text, "sources": urls}
 
 
+PERPLEXITY_URL = "https://api.perplexity.ai/v1/agent"     # Agent API (replaces Sonar chat/completions, 403 since Dec 2026)
+
+
+def perplexity_request(prompt):
+    """Agent API body. effort "fast" is Perplexity's documented replacement for sonar / sonar-pro; web search is
+    on by default for it. max_output_tokens keeps the old 700 cap; store=false keeps the answer off their servers."""
+    return {"effort": MODELS["perplexity"], "input": prompt, "max_output_tokens": 700, "store": False}
+
+
+def parse_perplexity(d):
+    """Agent API response -> {"text", "sources", "cost_usd"|absent}.
+    Reads output[type=message].content[type=output_text].text and its url_citation annotations, plus
+    output[type=search_results].results[].url, and usage.cost.total_cost (USD) when present."""
+    text, urls = "", []
+    for item in d.get("output") or []:
+        kind = item.get("type")
+        if kind == "message":
+            for c in item.get("content") or []:
+                if c.get("type") == "output_text":
+                    text += c.get("text", "")
+                    urls += [a["url"] for a in c.get("annotations") or [] if a.get("type") == "url_citation" and a.get("url")]
+        elif kind == "search_results":
+            urls += [r["url"] for r in item.get("results") or [] if r.get("url")]
+    out = {"text": text, "sources": list(dict.fromkeys(urls))}
+    total = ((d.get("usage") or {}).get("cost") or {}).get("total_cost")
+    if isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 0:
+        out["cost_usd"] = round(float(total), 6)
+    return out
+
+
 def _call_perplexity(prompt, loc):
-    d = _post("https://api.perplexity.ai/chat/completions",
-              {"model": MODELS["perplexity"], "max_tokens": 700, "messages": [{"role": "user", "content": prompt}]},
+    d = _post(PERPLEXITY_URL, perplexity_request(prompt),
               {"Authorization": "Bearer " + config.get()["PERPLEXITY_API_KEY"], "Content-Type": "application/json"})
-    text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content", "")
-    return {"text": text, "sources": list(d.get("citations") or [])}
+    return parse_perplexity(d)
 
 
 def gemini_request(prompt):
@@ -303,9 +332,13 @@ def execute_run(loc, key, now):
                 ans = CALLERS[eng](p, loc)
                 parsed = parse_answer(ans.get("text", ""), loc.get("name", ""), ans.get("sources", ()))
                 answers.append({"prompt_id": pid, **parsed})   # parsed has no full text: only a 300-char excerpt
-                spent = price
-            except Exception:                           # never echo the message: it could carry request details
-                spent = 0.0
+                real = ans.get("cost_usd")             # the provider's own figure, when the response carries one
+                spent = real if isinstance(real, (int, float)) and not isinstance(real, bool) and real >= 0 else price
+            except Exception as e:                      # never echo the message: it could carry request details
+                code = getattr(e, "code", None)
+                print(f"engine {eng} failed: {type(e).__name__}" + (f" http {code}" if isinstance(code, int) else ""), flush=True)
+                status = "failed"                       # this engine stops for the run; the others carry on
+                break
             if spent:
                 st.add_spend(day, eng, spent, loc["id"])
                 cost += spent
