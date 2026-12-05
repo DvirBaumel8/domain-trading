@@ -228,8 +228,8 @@ class TestLook(Sample):
         html = self.page_html()
         header = re.search(r'<header class="top">.*?</header>', html, re.S).group(0)
         self.assertRegex(header, r'<img [^>]*src="/page/static/logo-64\.png"')
-        self.assertIn('alt="AI Answer Tracker"', header)
-        self.assertIn("AI Answer Tracker", header)
+        self.assertIn('alt="AI Visibility Tracker"', header)
+        self.assertIn("AI Visibility Tracker", header)
         self.assertIn("How AI assistants mention your business", header)
 
     def test_logo_routes(self):

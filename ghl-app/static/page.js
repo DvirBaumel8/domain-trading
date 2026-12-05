@@ -6,7 +6,7 @@
   }
   function say(t) { var s = document.getElementById("status"); if (s) s.textContent = t; }
   function load() {
-    post("/page/view", {}).then(function (r) { return r.text(); }).then(function (h) { app.innerHTML = h; bind(); });
+    return post("/page/view", {}).then(function (r) { return r.text(); }).then(function (h) { app.innerHTML = h; bind(); });
   }
   function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
   function autogrow() {
@@ -24,7 +24,7 @@
       var lines = box.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
       if (limit > 0 && lines.length > limit) { say("Your plan allows up to " + limit + " prompts."); return; }
       post("/page/prompts", {prompts: lines}).then(function (r) { return r.json(); })
-        .then(function (j) { say(j.error ? j.error.message : "Saved."); });
+        .then(function (j) { if (j.error) { say(j.error.message); return; } load().then(function () { say("Saved."); }); });
     };
     run.onclick = function () {
       post("/page/run", {}).then(function (r) { return r.json(); })
