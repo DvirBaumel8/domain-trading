@@ -11,7 +11,7 @@ Only a latest check from the last 8 days is considered, so switching the flag on
 Delivery: deliver_pending() posts each stored event to the target URLs a workflow trigger subscribed
 (trigger_subscriptions); the exact HighLevel wire format is deferred (see docs in the PR), so DELIVER is injectable.
 """
-import json, urllib.parse, urllib.request
+import hashlib, hmac, json, threading, urllib.parse, urllib.request
 from datetime import timedelta
 
 import config
@@ -32,8 +32,12 @@ def target_allowed(url):
 
 
 def _post(url, body):
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": config.USER_AGENT})
+    raw = json.dumps(body).encode()
+    headers = {"Content-Type": "application/json", "User-Agent": config.USER_AGENT}
+    secret = config.get()["GHL_EVENT_SIGNING_SECRET"]
+    if secret:                  # optional: HMAC-SHA256 of the exact body bytes, hex
+        headers["X-Event-Signature"] = "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+    req = urllib.request.Request(url, data=raw, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=15) as r:
         return r.status
 
@@ -144,26 +148,36 @@ def evaluate(location_id, now):
     return new
 
 
+_deliver_lock = threading.Lock()
+
+
 def deliver_pending(now):
-    """Post stored events (at most 7 days old) to the subscribed workflow targets. Returns the number delivered."""
-    st, n = store.get_store(), 0
-    for ev in st.list_events(pending=True):
-        try:
-            if now - runs._parse_ts(ev["created_at"]) > timedelta(days=7):
-                continue
-        except ValueError:
-            continue
-        key = TRIGGER_KEYS[ev["type"]]
-        urls = [s["target_url"] for s in st.list_subscriptions(ev["location_id"]) if s["trigger_key"] == key]
-        ok = False
-        for u in urls:
+    """Post stored events (at most 7 days old) to the subscribed workflow targets. Returns the number completed.
+    One caller at a time (overlapping ticks queue up and then find nothing pending), and each target is remembered per
+    event, so a target that already got an event is never posted to again; a failed target is retried on a later tick."""
+    with _deliver_lock:
+        st, n = store.get_store(), 0
+        for ev in st.list_events(pending=True):
             try:
-                if target_allowed(u):
+                if now - runs._parse_ts(ev["created_at"]) > timedelta(days=7):
+                    continue
+            except ValueError:
+                continue
+            key = TRIGGER_KEYS[ev["type"]]
+            urls = list(dict.fromkeys(s["target_url"] for s in st.list_subscriptions(ev["location_id"])
+                                      if s["trigger_key"] == key and target_allowed(s["target_url"])))
+            got = set(ev["delivered_to"])
+            for u in urls:
+                if u in got:
+                    continue
+                try:
                     DELIVER(u, {"event_id": ev["id"], **ev["payload"]})
-                    ok = True
-            except Exception as e:
-                print(f"event delivery failed: {type(e).__name__}", flush=True)
-        if ok:
-            st.mark_delivered(ev["id"])
-            n += 1
-    return n
+                except Exception as e:
+                    print(f"event delivery failed: {type(e).__name__}", flush=True)
+                    continue
+                st.mark_target_delivered(ev["id"], u)
+                got.add(u)
+            if urls and all(u in got for u in urls):
+                st.mark_delivered(ev["id"])
+                n += 1
+        return n

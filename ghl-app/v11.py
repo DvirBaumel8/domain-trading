@@ -124,6 +124,7 @@ def panel(lid, v):
         f'<label>Your name or company<input id="brand_name" maxlength="{report.MAX_BRAND}" value="{e(b.get("brand_name", ""))}"></label>'
         f'<label>Logo address (https)<input id="logo_url" maxlength="{report.MAX_LOGO}" value="{e(b.get("logo_url", ""))}"></label>'
         f'<label>Send the report to<input id="recipient" type="email" value="{e(b.get("recipient", ""))}"></label>'
+        f'<label>Your postal address for the email footer (optional)<input id="postal_address" maxlength="{report.MAX_POSTAL}" value="{e(b.get("postal_address", ""))}"></label>'
         f'<label>Day of the month (1-28)<input id="send_day" type="number" min="1" max="28" value="{int(b.get("send_day") or 1)}"></label>'
         f'<label>Competitors to watch (comma separated)<input id="watch" value="{e(", ".join(b.get("watch") or []))}"></label>'
         f'<label class="inline"><input id="send_opt_in" type="checkbox"{" checked" if b.get("send_opt_in") else ""}> '

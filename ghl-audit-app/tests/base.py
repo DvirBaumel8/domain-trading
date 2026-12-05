@@ -66,7 +66,7 @@ class Base(unittest.TestCase):
     def post_form(self, email="lead@example.com", business="Bright Smile Dental", ip="1.2.3.4", **extra):
         from urllib.parse import urlencode
         body = urlencode({"business": business, "city": "Raleigh", "category": "dentist", "email": email,
-                          "ft": botcheck.issue(time.time() - 60), **extra}).encode()
+                          "ft": botcheck.issue(time.time() - 60, "inst1"), **extra}).encode()
         return app.route("POST", "/f/inst1/scan", {}, {}, body, ip)
 
     def action(self, **extra):

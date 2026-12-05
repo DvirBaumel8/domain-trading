@@ -11,12 +11,15 @@ fetch(url) -> (status:int, headers:dict(lower-case keys), text:str). Tests pass 
 safe_fetch, which allows only http(s) to public addresses, pins the connection to the address it checked, follows at
 most 3 redirects (each re-checked), reads at most 256 KB and times out after 8 s. Output text never uses vendor words.
 """
-import html, http.client, ipaddress, json, re, socket, ssl, urllib.parse
+import html, http.client, ipaddress, json, re, socket, ssl, threading, time, urllib.parse
 
 import config
 
 MAX_BYTES = 256 * 1024
 TIMEOUT = 8
+TOTAL_TIMEOUT = 20          # one limit for the whole check, however slowly a server sends
+CHUNK = 8192
+_ctx = threading.local()    # the deadline of the check running on this thread
 MAX_REDIRECTS = 3
 AI_CRAWLERS = ("GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "anthropic-ai", "PerplexityBot",
                "Google-Extended", "CCBot")
@@ -63,13 +66,28 @@ class _HTTPS(_Pinned, http.client.HTTPSConnection):
         return ssl.create_default_context().wrap_socket(sock, server_hostname=self.host)
 
 
+def _left(deadline):
+    left = deadline - time.monotonic() if deadline else TIMEOUT
+    if left <= 0:
+        raise FetchError("time limit reached")
+    return min(TIMEOUT, left)
+
+
 def safe_fetch(url, _redirects=0):
-    parts = urllib.parse.urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+    deadline = getattr(_ctx, "deadline", None)
+    try:
+        parts = urllib.parse.urlsplit(url)
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        host = parts.hostname
+    except ValueError:
         raise FetchError("address not allowed")
-    port = parts.port or (443 if parts.scheme == "https" else 80)
-    conn = (_HTTPS if parts.scheme == "https" else _HTTP)(parts.hostname, port, timeout=TIMEOUT)
-    conn._pin = _public_addresses(parts.hostname)[0]
+    if parts.scheme not in ("http", "https") or not host or parts.username or parts.password:
+        raise FetchError("address not allowed")
+    conn = (_HTTPS if parts.scheme == "https" else _HTTP)(host, port, timeout=_left(deadline))
+    try:
+        conn._pin = _public_addresses(host)[0]
+    except UnicodeError:
+        raise FetchError("address not allowed")
     try:
         conn.request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
                      headers={"User-Agent": config.USER_AGENT, "Accept": "text/html,text/plain,*/*;q=0.5",
@@ -80,9 +98,15 @@ def safe_fetch(url, _redirects=0):
             if _redirects >= MAX_REDIRECTS:
                 raise FetchError("too many redirects")
             return safe_fetch(urllib.parse.urljoin(url, headers["location"]), _redirects + 1)
-        body = r.read(MAX_BYTES).decode("utf-8", "replace")
-        return r.status, headers, body
-    except (OSError, http.client.HTTPException) as e:
+        buf = b""
+        while len(buf) < MAX_BYTES:                       # chunked, so a server that drips bytes hits the overall limit
+            conn.sock.settimeout(_left(deadline))
+            chunk = r.read(min(CHUNK, MAX_BYTES - len(buf)))
+            if not chunk:
+                break
+            buf += chunk
+        return r.status, headers, buf.decode("utf-8", "replace")
+    except (OSError, http.client.HTTPException, ValueError) as e:
         raise FetchError(type(e).__name__)
     finally:
         conn.close()
@@ -90,16 +114,27 @@ def safe_fetch(url, _redirects=0):
 
 # ---------------------------------------------------------------- the checks
 def _origin(website):
-    w = (website or "").strip()
+    """-> (origin, home, reason). reason is None, "no_website" (empty or unusable text) or "bad_scheme" (file:, ftp: ...)."""
+    w = " ".join(str(website or "").split())
     if not w:
-        return None, None
-    if "://" not in w:
+        return None, None, "no_website"
+    low = w.lower()
+    if "://" in low:
+        if not low.startswith(("http://", "https://")):
+            return None, None, "bad_scheme"
+    elif low.startswith(("file:", "ftp:", "ftps:", "sftp:")):
+        return None, None, "bad_scheme"
+    else:
         w = "https://" + w
-    p = urllib.parse.urlsplit(w)
-    if p.scheme not in ("http", "https") or not p.hostname:
-        return None, None
+    try:
+        p = urllib.parse.urlsplit(w)
+        host, _port = p.hostname, p.port
+    except ValueError:
+        return None, None, "no_website"
+    if p.scheme not in ("http", "https") or not host or p.username or p.password:
+        return None, None, "no_website"
     origin = f"{p.scheme}://{p.netloc}"
-    return origin, origin + (p.path if p.path else "/")
+    return origin, origin + (p.path if p.path else "/"), None
 
 
 def _looks_html(text):
@@ -223,27 +258,52 @@ def check_crawlers(origin, page_headers, page, fetch):
             "hint": None if ok else hint}
 
 
+def _could_not(cid, label):
+    return {"id": cid, "label": label, "passed": False, "detail": "Could not check this in time, so it is not marked as passed.",
+            "hint": None}
+
+
 def run_check(website, name="", fetch=None):
-    fetch = fetch or safe_fetch
-    origin, home = _origin(website)
+    origin, home, reason = _origin(website)
     if not origin:
-        return {"website": "", "checks": [], "passed": 0, "total": 3, "ai_calls": 0, "error": "no_website"}
-    try:
-        _s, page_headers, page = fetch(home)
-    except FetchError:
-        page_headers, page = {}, None
-    checks = [check_llms(origin, name, fetch), check_schema(origin, name, page),
-              check_crawlers(origin, page_headers, page, fetch)]
-    return {"website": origin, "checks": checks, "passed": sum(1 for c in checks if c["passed"]), "total": len(checks),
-            "ai_calls": 0}
+        return {"website": "", "checks": [], "passed": 0, "total": 3, "ai_calls": 0, "error": reason}
+    deadline = time.monotonic() + TOTAL_TIMEOUT
+    fetch = fetch or (lambda u: safe_fetch(u))
+    done = {}
+
+    def work():
+        _ctx.deadline = deadline
+        try:
+            _s, page_headers, page = fetch(home)
+        except FetchError:
+            page_headers, page = {}, None
+        for cid, fn in (("llms_txt", lambda: check_llms(origin, name, fetch)), ("schema", lambda: check_schema(origin, name, page)),
+                        ("crawlers", lambda: check_crawlers(origin, page_headers, page, fetch))):
+            done[cid] = fn()
+
+    t = threading.Thread(target=work, daemon=True)
+    t.start()
+    t.join(TOTAL_TIMEOUT)
+    timed_out = t.is_alive()
+    labels = {"llms_txt": "llms.txt file", "schema": "Structured data (schema)", "crawlers": "AI crawler access"}
+    checks = [dict(done[c]) if c in done else _could_not(c, labels[c]) for c in labels]
+    out = {"website": origin, "checks": checks, "passed": sum(1 for c in checks if c["passed"]), "total": len(checks),
+           "ai_calls": 0}
+    if timed_out or len(done) < 3:
+        out["timed_out"] = True
+    return out
 
 
 def render(result):
     """HTML fragment for the in-app page: one row per check, PASS or FAIL, with the paste-ready hint on a fail."""
     if result.get("error") == "no_website":
         return '<p class="muted">No website is set on this business account, so there is nothing to check yet.</p>'
+    if result.get("error") == "bad_scheme":
+        return '<p class="muted">The website address on this account cannot be checked. Use an address that starts with http:// or https://.</p>'
     h = [f'<p class="muted">Checked {html.escape(result["website"])}: {result["passed"]} of {result["total"]} passed. '
-         'No AI was used for this check.</p><ul class="checks">']
+         'No AI was used for this check.</p>'
+         + ('<p class="muted">The website was too slow to answer, so part of the check could not be done.</p>'
+            if result.get("timed_out") else "") + '<ul class="checks">']
     for c in result["checks"]:
         h.append(f'<li class="check {"pass" if c["passed"] else "fail"}"><b>{"Pass" if c["passed"] else "Fail"}</b> '
                  f'{html.escape(c["label"])}: {html.escape(c["detail"])}'

@@ -12,4 +12,4 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb}
 tr.me td{font-weight:600}
 .note{background:#f3f4f6;border-radius:8px;padding:4px 16px;margin-top:24px}
 button{font:inherit;padding:8px 16px;cursor:pointer}
-@media print{button{display:none}}
+@media print{button{display:none}h1,h2{break-after:avoid;page-break-after:avoid}section,table,tr{break-inside:avoid;page-break-inside:avoid}}
