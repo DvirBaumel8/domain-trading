@@ -92,6 +92,7 @@ def safe_fetch(url, _redirects=0):
         conn.request("GET", (parts.path or "/") + ("?" + parts.query if parts.query else ""),
                      headers={"User-Agent": config.USER_AGENT, "Accept": "text/html,text/plain,*/*;q=0.5",
                               "Accept-Encoding": "identity"})
+        sock = conn.sock                                  # http.client sets conn.sock to None on a close-type response
         r = conn.getresponse()
         headers = {k.lower(): v for k, v in r.getheaders()}
         if r.status in (301, 302, 303, 307, 308) and headers.get("location"):
@@ -100,7 +101,7 @@ def safe_fetch(url, _redirects=0):
             return safe_fetch(urllib.parse.urljoin(url, headers["location"]), _redirects + 1)
         buf = b""
         while len(buf) < MAX_BYTES:                       # chunked, so a server that drips bytes hits the overall limit
-            conn.sock.settimeout(_left(deadline))
+            sock.settimeout(_left(deadline))
             chunk = r.read(min(CHUNK, MAX_BYTES - len(buf)))
             if not chunk:
                 break

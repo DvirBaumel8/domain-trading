@@ -60,5 +60,13 @@ def get():
         "TOKEN_KEY": _s("AUDIT_TOKEN_KEY"),            # encrypts tokens at rest; without it nothing is stored
         "SETUP_SECRET": _s("AUDIT_SETUP_SECRET"),      # signs the installer setup links
         "WEBHOOK_KEYS": _s("AUDIT_WEBHOOK_ED25519_KEYS"),   # blank = HighLevel's published keys
+        "WEBHOOK_MAX_AGE": _int("AUDIT_WEBHOOK_MAX_AGE", 300, 1),    # seconds; an older INSTALL/UNINSTALL timestamp is refused
+        # Scheduler (POST /cron/tick from an external timer; unset secret = the cron routes answer 503)
+        "CRON_SECRET": _s("AUDIT_CRON_SECRET"),
+        "REFRESH_AHEAD": _int("AUDIT_REFRESH_AHEAD", 86400, 1),       # renew tokens that expire within this many seconds
+        "CHARGE_RETRY_DAYS": _int("AUDIT_CHARGE_RETRY_DAYS", 7, 1),
+        "CHARGE_RETRY_MIN": _int("AUDIT_CHARGE_RETRY_MIN", 15, 1),
+        "CHARGE_MAX_TRIES": _int("AUDIT_CHARGE_MAX_TRIES", 100, 1),
+        "ALERT_WEBHOOK_URL": _s("AUDIT_ALERT_WEBHOOK_URL"),           # https only; one notice per needs_reconnect
         "PORT": _int("PORT", 8090, 1),
     }

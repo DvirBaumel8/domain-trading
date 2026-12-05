@@ -1,7 +1,7 @@
 """One scan, start to finish. Order matters:
 limits checked and the row reserved (no work yet) -> scan -> deliver to the installer -> charge once -> fire the event once.
 A blocked, failed or undelivered scan never reaches the charge or the event."""
-import json, re, secrets
+import datetime, json, re, secrets, time
 
 import config, scan, store as st, texts
 import netguard
@@ -86,19 +86,38 @@ def _charge(store, crm, inst, scan_id, cfg):
         store.update(scan_id, charge_status="pending")      # retried by retry_pending_charges; eventId keeps it to one charge
 
 
-def retry_pending_charges(store, crm):
-    cfg, n = config.get(), 0
-    for r in store.db.execute("SELECT id, installer_id FROM scans WHERE charge_status='pending' AND status='done'").fetchall():
-        _charge(store, crm, store.installer(r["installer_id"]), r["id"], cfg)
-        n += store.scan(r["id"])["charge_status"] == "posted"
-    return n
+def retry_charges(store, crm, now=None):
+    """Bounded retry of unposted charges -> (tried, posted). Only completed scans younger than AUDIT_CHARGE_RETRY_DAYS, one try per
+    AUDIT_CHARGE_RETRY_MIN minutes, at most AUDIT_CHARGE_MAX_TRIES tries. The try counter lives in SQLite, and the charge keeps
+    eventId = scan id, so a restart or a repeated tick can never make a second charge. A location that is not connected is skipped."""
+    cfg = config.get()
+    now = time.time() if now is None else now
+    tried = posted = 0
+    for r in store.pending_charges():
+        try:
+            age = now - datetime.datetime.fromisoformat(r["created"]).timestamp()
+        except ValueError:
+            continue
+        if age > cfg["CHARGE_RETRY_DAYS"] * 86400 or r["charge_tries"] >= cfg["CHARGE_MAX_TRIES"]:
+            continue
+        if r["charge_last_try"] is not None and now - r["charge_last_try"] < cfg["CHARGE_RETRY_MIN"] * 60:
+            continue
+        inst = store.installer(r["installer_id"])
+        if not inst or not crm.installed(inst["id"]):
+            continue                                    # not connected: nothing is charged
+        store.note_charge_try(r["id"], now)
+        tried += 1
+        _charge(store, crm, inst, r["id"], cfg)
+        posted += store.scan(r["id"])["charge_status"] == "posted"
+    return tried, posted
+
+
+def retry_pending_charges(store, crm, now=None):
+    return retry_charges(store, crm, now)[1]
 
 
 def _event(store, crm, inst, scan_id, cfg, payload):
-    with store.lock:        # fires once: the flag flips before the call, so no second path can fire it
-        cur = store.db.execute("UPDATE scans SET event_fired=1 WHERE id=? AND event_fired=0 AND status='done'", (scan_id,))
-        store.db.commit()
-    if cur.rowcount != 1:
+    if not store.claim_event(scan_id):
         return
     for target in store.targets(inst["id"]):        # one post per workflow that added the trigger; one failure never blocks the rest
         try:

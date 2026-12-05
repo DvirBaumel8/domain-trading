@@ -17,8 +17,10 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `crm.py` | CRM calls through one injectable transport (contact, note, tag, field, charge, webhook, event). The API transport uses no proxy and follows no redirect |
 | `netguard.py` | Outbound POST to installer-supplied or trigger URLs: https, port 443, no userinfo, no redirects (any 3xx fails), host resolved once and every address vetted, connect to the vetted IP with TLS and Host kept on the name. Block list copied from `ai-visibility-check/engine/aivis/safe_fetch.py` (a test fails if it drifts) |
 | `texts.py` | Every visitor and installer-client string; the one place the wording test reads |
+| `scheduler.py` | `tick(store, installs, crm, now)`: the two scheduler jobs, the lease, the status (see Scheduler) |
+| `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |
-| `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_copy.py` (forbidden words, no promises, distinct from app 1) |
+| `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_concurrency.py` (lock isolation with writers, no raw `.db.` access, app-level token isolation), `test_webhook_replay.py` (replay rules, migration), `test_scheduler.py` (7-day runs, notices, lease, status), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_copy.py` (forbidden words, no promises, distinct from app 1) |
 | `listing/LISTING.md`, `SCOPES.md`, `ci/audit-app-tests.yml` | Draft listing, scopes and why, CI file to install by hand |
 
 ## Limits (all env, all enforced before any work)
@@ -29,7 +31,7 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 
 - "Report ready" trigger, how it works: when an installer adds the trigger to a workflow, HighLevel POSTs CREATED / UPDATED / DELETED with `triggerData.targetUrl` and `extras.locationId` / `workflowId` to `/trigger/subscribe`; the app stores the target (table `trigger_targets`, https on `services.leadconnectorhq.com` only) and, after each completed scan, POSTs the event to every stored target of that installer. Still to verify in a draft app: the exact field that names the event, whether the Subscription URL can carry our secret header, and whether the execute call needs an auth header.
 - Action request signing: the action uses a shared secret header; replace with the platform's signature once confirmed.
-- Installer settings screen (an install creates default settings; edit them with `Store.put_installer`). A scheduler for `Installs.refresh_due()` (tokens also refresh on first use).
+- Installer settings screen (an install creates default settings; edit them with `Store.put_installer`).
 - Hosting: Oracle Always Free VM only; nothing deployed.
 
 ## Install and connection (code and tests only; nothing created in the portal)
@@ -47,6 +49,36 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 **Setup page.** `GET /setup/<location>?k=<signature>`: status (connected / needs reconnect / not connected), the form link and the embed snippet. The signature is an HMAC of the location id with `AUDIT_SETUP_SECRET`; a location install redirects there after the callback, a company install lists a link per sub-account. An in-HighLevel custom page (encrypted user context, as in `ghl-app/page.py`) is not built.
 
 **Env** (all unset by default; install routes answer `not_configured`): `AUDIT_GHL_CLIENT_ID`, `AUDIT_GHL_CLIENT_SECRET`, `AUDIT_TOKEN_KEY`, `AUDIT_SETUP_SECRET`, `AUDIT_BASE_URL`, optional `AUDIT_WEBHOOK_ED25519_KEYS` (blank = HighLevel's two published keys). `AUDIT_LIVE_AI` and `AUDIT_LIVE_BILLING` stay off.
+
+### Webhook replay
+
+INSTALL and UNINSTALL are signed (Ed25519), but a signed body can be sent again. Rules in `Installs.webhook`:
+
+- **Freshness.** A payload with a `timestamp` (ISO 8601, or epoch seconds or milliseconds) older than `AUDIT_WEBHOOK_MAX_AGE` (default 300 s, our clock) or more than 60 s in the future is refused: `400` with error code `stale_webhook`, nothing changes and nothing is claimed. An unreadable timestamp counts as none.
+- **With a `webhookId`:** the id is claimed once and kept with no expiry; a repeat answers `200 {"duplicate": true}` and does nothing.
+- **Without a `webhookId`:** the claim is `wh:<sha256 of the raw body>` in the same table (`webhooks_seen`), so the same body twice is one effect. HighLevel's published INSTALL and UNINSTALL examples carry **no** `webhookId` and **no** `timestamp`, so this body-hash rule is what protects those. Hash claims remember their location (column `location_id`, added to existing databases at start-up) and are deleted when that location completes a fresh OAuth install, so uninstall, reinstall, uninstall with identical bodies works. Id claims are never deleted.
+- **A bare INSTALL cannot reconnect.** For a location whose status is `uninstalled`, an INSTALL is applied only with a fresh timestamp or an unseen `webhookId`; otherwise `200 {"ok": true, "ignored": true}` and the location stays `uninstalled` until the OAuth callback runs again. A repeated UNINSTALL on an uninstalled location is a no-op.
+- A failure while processing releases the claim (id or hash), so HighLevel's retry is processed.
+
+### Scheduler
+
+The app does not schedule itself: an external timer (`deploy/scheduler/`, systemd on the Always-Free host, see its `INSTALL.md`) posts `POST /cron/tick` every 5 minutes with header `X-Cron-Secret`. The secret is compared in constant time against `AUDIT_CRON_SECRET`; unset = `503`, wrong = `401`; it is never logged or returned. `GET /cron/status` (same header) returns the last run.
+
+| Env | Default | Meaning |
+|---|---|---|
+| `AUDIT_CRON_SECRET` | unset | shared secret of `/cron/tick` and `/cron/status` (server env only) |
+| `AUDIT_REFRESH_AHEAD` | 86400 | seconds: connected locations expiring within this are looked at; a token is renewed once under 10 minutes remain (`REFRESH_MARGIN`), so about once a day with a 5-minute timer, with no visitor traffic |
+| `AUDIT_CHARGE_RETRY_DAYS` | 7 | only completed scans younger than this are retried |
+| `AUDIT_CHARGE_RETRY_MIN` | 15 | at most one try per scan per this many minutes |
+| `AUDIT_CHARGE_MAX_TRIES` | 100 | a scan is given up after this many tries (100 x 15 min is about 25 hours, so with the defaults the cap, not the 7 days, ends it) |
+| `AUDIT_ALERT_WEBHOOK_URL` | unset | https only, through `netguard`; one JSON notice `{"event":"needs_reconnect","location_id":...}` per location, no tokens; a failed delivery is swallowed |
+| `AUDIT_WEBHOOK_MAX_AGE` | 300 | seconds (see Webhook replay) |
+
+- **Jobs.** (1) renew tokens, (2) retry pending charges. Each runs in its own `try/except`: a crash in one never stops the other; it is counted and logged by exception type only. Nothing in a tick calls the paid AI engine.
+- **Retry state is in SQLite** (`scans.charge_tries`, `scans.charge_last_try`), so a restart or a repeated tick cannot make a second charge; the charge keeps `eventId` = scan id. A scan whose location is not `connected` is skipped.
+- **Failed renewal.** A rejected refresh makes the location `needs_reconnect` (scans and charges stop). On that transition one operator notice is sent (flag `installs.reconnect_notified`, set whether or not a URL is configured, cleared when the location reconnects through OAuth).
+- **Single instance.** Table `scheduler_lease`: one conditional `UPDATE` under the store lock takes a 10-minute lease; a second caller (another process, another start) gets `{"ran": false, "reason": "lease_held"}`. The lease is released at the end of the tick, and expires by itself if the holder dies. The one-process-per-database rule for refresh tokens stays.
+- **Status without logs.** Table `scheduler_status`: last run time, renewed, failed, retried, charged, errors, last error type. Counts and a type name only: never a token, secret or ciphertext (tested).
 
 ### What Dvir or Gavriel must create later in the portal (one pass, after app 1's review)
 
