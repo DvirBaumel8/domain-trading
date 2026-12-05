@@ -484,8 +484,9 @@ def render_body(loc):
                  + f'<td class="comps" data-label="Top competitors"><div class="vals">{comps}</div></td>'
                  f'<td class="srcs" data-label="Sources"><div class="vals">{srcs}</div></td></tr>')
     h.append('</tbody></table></div></section>')
-    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {int(ent.get("max_prompts") or MAX_PROMPTS)}.</p>'
-             f'<textarea id="prompts" rows="{_editor_rows(v)}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
+    plan_limit = int(ent.get("max_prompts") or MAX_PROMPTS)
+    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {plan_limit}.</p>'
+             f'<textarea id="prompts" rows="{_editor_rows(v)}" data-max-prompts="{plan_limit}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
              f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p></section>'
