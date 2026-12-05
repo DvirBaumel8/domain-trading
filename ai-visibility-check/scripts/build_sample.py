@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Build the public sample report from golden case `raleigh-dental` (CR-avc-r1m1, $0, stored answers, no network).
+
+  python3 ai-visibility-check/scripts/build_sample.py [--png]
+
+Writes site/sample-report.html, site/sample-report.pdf and engine/tests/fixtures/sample-pins.json, and prints the
+pins. With --png it also makes site/assets/sample-report.png with a headless Chrome/Chromium (900 px wide, full
+page height) and sets the <img> size in site/index.html from the real picture. Without --png the PNG is read as it is.
+Re-running on unchanged inputs gives byte-identical HTML, PDF and pins.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import golden  # noqa: E402  (loads the case the same way golden.py does)
+
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+SITE = os.path.join(ROOT, "site")
+PNG = os.path.join(SITE, "assets", "sample-report.png")
+PINS = os.path.join(golden.FIX, "sample-pins.json")
+CASE = "raleigh-dental"
+LABEL = "A general dental practice in Raleigh, NC"     # the public label; the fixture city never appears
+WIDTH = 900
+RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld): "
+            "three AI assistants with live web search (ChatGPT, Gemini, Claude), 5 customer questions, 1 answer each "
+            "(15 answers; 2 came back empty and are not counted), names checked against the US NPI registry. "
+            "The practice was picked after the run from the businesses the AI named. A paid report asks {q} questions "
+            "with {r} repeats per assistant, so its ranges are much tighter.")
+REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
+               "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
+REF_TAG = '<script src="assets/ref.js"></script></body>'
+
+
+def make_result():
+    from aivis.audit import result_from_saved
+    from aivis.niches import get_niche
+    case = next(c for c in golden.load_cases() if c["id"] == CASE)
+    fx, answers, roster = golden.load_answers(case)
+    result = result_from_saved(get_niche(case["niche"]), fx["city"], case["target"], answers, roster)
+    result.score.competitors = sorted(result.score.competitors, key=lambda c: (-c[1], c[0]))   # as golden.py
+    return case, fx, answers, result
+
+
+def build_files():
+    from aivis import report_pdf, report_pro
+    from aivis.order import TIERS
+    case, fx, answers, result = make_result()
+    q, r = TIERS["check"]
+    note = RUN_NOTE.format(q=q, r=r)
+    html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=golden.DATE)
+    if "</body>" not in html:
+        raise RuntimeError("renderer output has no </body>")
+    # the two page edits the site keeps on its sample: the qualified register claim (test_site_wording) and the ref tag
+    if REG_WORDING[0] not in html:
+        raise RuntimeError("the renderer's register wording changed; update REG_WORDING")
+    html = html.replace(REG_WORDING[0], REG_WORDING[1], 1).replace("</body>", REF_TAG, 1)
+    undo = golden._fixed_pdf_date()
+    try:
+        pdf = report_pdf.build(result, golden.DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+    finally:
+        undo()
+    return case, fx, answers, result, html, pdf
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(path + " is not a PNG")
+    return struct.unpack(">II", head[16:24])
+
+
+def browser():
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        p = shutil.which(name)
+        if p:
+            return p
+    raise RuntimeError("no headless browser found (google-chrome, chromium)")
+
+
+def make_png(html_path):
+    """Screenshot of the sample opened as a file: 900 px wide, full page height."""
+    exe = browser()
+    base = [exe, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1"]
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = os.path.join(tmp, "probe.html")        # a copy that writes its own height into the page title
+        with open(html_path, encoding="utf-8") as f:
+            page = f.read()
+        page = page.replace("</body>", "<script>document.title='H='+document.documentElement.scrollHeight</script></body>", 1)
+        with open(probe, "w", encoding="utf-8") as f:
+            f.write(page)
+        out = subprocess.run(base + [f"--window-size={WIDTH},2000", "--dump-dom", "file://" + probe],
+                             capture_output=True, text=True, timeout=120, check=True).stdout
+        m = re.search(r"<title>H=(\d+)</title>", out)
+        if not m:
+            raise RuntimeError("could not measure the page height")
+        height = int(m.group(1))
+        shot = os.path.join(tmp, "shot.png")
+        subprocess.run(base + [f"--window-size={WIDTH},{height}", "--screenshot=" + shot, "file://" + html_path],
+                       capture_output=True, text=True, timeout=120, check=True)
+        shutil.copyfile(shot, PNG)
+    print("browser:", exe)
+
+
+def set_img_size(w, h):
+    path = os.path.join(SITE, "index.html")
+    with open(path, encoding="utf-8") as f:
+        s = f.read()
+    new, n = re.subn(r'(<img[^>]*src="[^"]*sample-report\.png"[^>]*?)width="\d+" height="\d+"', rf'\1width="{w}" height="{h}"', s)
+    if n != 1:
+        raise RuntimeError(f"expected one sample <img> with width and height in index.html, found {n}")
+    if new != s:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--png", action="store_true", help="make the PNG with a headless browser")
+    args = ap.parse_args(argv)
+    case, fx, answers, result, html, pdf = build_files()
+    nums = golden.numbers(case, fx, answers, result)
+    with open(os.path.join(SITE, "sample-report.html"), "w", encoding="utf-8", newline="") as f:
+        f.write(html)
+    with open(os.path.join(SITE, "sample-report.pdf"), "wb") as f:
+        f.write(pdf)
+    if args.png:
+        make_png(os.path.join(SITE, "sample-report.html"))
+    w, h = png_size(PNG)
+    set_img_size(w, h)
+    pins = {k: nums[k] for k in ("case", "questions", "answers_total", "answers_blank", "answers_counted", "engines",
+                                 "target_hits", "score", "other_businesses", "register")}
+    pins.update({"date": golden.DATE, "png_width": w, "png_height": h})
+    golden.write_json(PINS, pins)
+    print(json.dumps(pins, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
