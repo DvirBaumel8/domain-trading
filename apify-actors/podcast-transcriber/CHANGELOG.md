@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.5 (6 Dec 2026)
+
+- The run log now says why speech-to-text failed (CR-140); passed 4 real feeds.
+
+## 0.1.4
+
+- TODO(DOM): one plain line from the Apify build log.
+
+## 0.1.3
+
+- TODO(DOM): one plain line from the Apify build log.
+
+## 0.1.2
+
+- TODO(DOM): one plain line from the Apify build log.
+
+## 0.1.1
+
+- TODO(DOM): one plain line from the Apify build log.
+
 ## 0.1.0 (27 Nov 2026)
 
 - First version, private and unpublished. RSS/Atom feeds, Apple Podcasts links (feed lookup only) and direct audio or video file URLs.

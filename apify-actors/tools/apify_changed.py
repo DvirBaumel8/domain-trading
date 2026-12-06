@@ -9,14 +9,14 @@ from __future__ import annotations
 import subprocess
 import sys
 
-from apify_guard import LIVE
+from apify_guard import LIVE, MANUAL_ONLY
 
 ZERO = "0" * 40
 
 
 def select(files: list[str]) -> list[str]:
-    """Live actors (in allow-list order) with at least one changed file under apify-actors/<name>/."""
-    return [n for n in LIVE if any(f.startswith(f"apify-actors/{n}/") for f in files)]
+    """Live actors that a merge rebuilds (in allow-list order; manual-only ones never) with at least one changed file under apify-actors/<name>/."""
+    return [n for n in LIVE if n not in MANUAL_ONLY and any(f.startswith(f"apify-actors/{n}/") for f in files)]
 
 
 def changed_files(before: str, after: str) -> list[str]:
