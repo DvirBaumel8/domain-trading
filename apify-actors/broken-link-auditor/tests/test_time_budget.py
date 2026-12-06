@@ -117,3 +117,28 @@ def test_no_budget_means_no_change():
 def test_adapter_passes_the_budget_from_the_environment():
     src = (ROOT / "src" / "main.py").read_text()
     assert "time_budget(" in src and "time_budget_secs=" in src
+
+
+def test_early_stop_status_count_equals_rows_saved():
+    """Addendum D: a stop during a push must not leave the status count above the saved rows (74 counted, 68 saved)."""
+    saved = []
+
+    async def push(row, charge):
+        await asyncio.sleep(0.05)       # the budget ends while pushes are in flight
+        saved.append(row["url"])
+        return False
+
+    async def status(_):
+        return None
+
+    async def go(inp):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(site), follow_redirects=False) as c:
+            return await runner.run(inp, client=c, push=push, set_status=status, limiter=HostLimiter(0, sleep=nosleep),
+                                    time_budget_secs=budget)
+    for mode, budget in (("crawl", 0.07), ("crawl", 0.12), ("crawl", 0.2), ("list", 0.07)):
+        saved.clear()
+        urls = [f"https://ex.com/{p}" for p in ("a", "b", "c", "d")] if mode == "list" else ["https://ex.com/"]
+        ok, msg = asyncio.run(go({"startUrls": urls, "mode": mode, "maxDepth": 5}))
+        assert ok is True
+        assert len(saved) == len(set(saved))                 # no row saved twice
+        assert f"{len(saved)} URLs" in msg, (mode, budget, msg, saved)

@@ -14,3 +14,4 @@
 
 ## Release checklist
 Only from Dvir's machine, after his OK: `apify push`, then `python3 ../tools/sync-store-meta.py` (add the actor id to its table first), then check the Store page.
+- The status count is the number of rows saved: a row is counted only after its push returned, and a run-budget stop lets an in-flight push finish and never drops or repeats a row. Charging, defaults and price are unchanged.
