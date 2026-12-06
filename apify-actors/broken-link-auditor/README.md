@@ -66,6 +66,7 @@ Use **crawl** mode and schedule the run with Apify Schedules. The Actor follows 
 
 - Reads `robots.txt` (switch off with `respectRobots`), spaces requests per host and runs up to `maxConcurrency` at once.
 - Follows redirects itself, so every row has its chain and final URL. More than 10 hops is flagged as a loop.
+- The Actor stops itself 30 s before the run timeout and keeps every URL it already checked.
 - Retries only timeouts, connection resets and HTTP 429 or 5xx answers. A host that does not exist (DNS failure), a TLS error or a refused connection fails at once without a retry.
 - `error` gives a plain reason: `dns_failure`, `connection_refused`, `connection_reset`, `connect_timeout`, `tls_error` or `other`.
 - Rows with no HTTP answer (DNS failure, TLS error, timeout, ...) and URLs skipped by `robots.txt` are returned but not charged.
