@@ -242,12 +242,24 @@ async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limit
     state = {"done": 0, "stop": False, "uncharged": 0}
     seen: set[str] = set()
 
-    async def emit(row):
-        if not core.chargeable(row):
-            state["uncharged"] += 1
+    async def _save(row):
+        charge = core.chargeable(row)
+        stop = await push(row, charge)
+        # Counted only after the push returned, so the status count is the number of rows saved.
         state["done"] += 1
-        if await push(row, core.chargeable(row)):
+        if not charge:
+            state["uncharged"] += 1
+        if stop:
             state["stop"] = True
+
+    async def emit(row):
+        """A cancellation (run budget) never cuts a push in half: the push finishes and is counted, then the cancel goes on."""
+        task = asyncio.ensure_future(_save(row))
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            await task
+            raise
         if state["done"] % 50 == 0:
             await set_status(f"Checked {state['done']} URLs")
 
@@ -278,10 +290,16 @@ async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limit
         prev: list[dict] = []   # checked, waiting for the next level's links
         cur: list[tuple] = []   # (url, row, html) of the level being checked
 
+        pending: list[dict] = []  # rows not yet pushed; a row leaves the list only once its push is done
+
         async def flush(rows):
-            for row in rows:
+            while rows:
+                row = rows[0]
                 row["sources"] = sources.get(row["url"], [])
-                await emit(row)
+                try:
+                    await emit(row)
+                finally:
+                    rows.pop(0)
 
         try:
             while frontier and not state["stop"]:
@@ -308,12 +326,12 @@ async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limit
                         if link not in seen and len(seen) < max_pages:
                             seen.add(link)
                             nxt.append(link)
-                done_prev, prev, cur = prev, [c[1] for c in level], []
-                await flush(done_prev)
+                pending, prev, cur = prev, [c[1] for c in level], []
+                await flush(pending)
                 frontier, depth = nxt, depth + 1
         finally:  # normal end, stop, or cancellation (run timeout)
             order = {u: i for i, u in enumerate(frontier)}
-            await flush(prev + [r for _, r, _ in sorted(cur, key=lambda c: order.get(c[0], 0)) if r is not None])
+            await flush(pending + prev + [r for _, r, _ in sorted(cur, key=lambda c: order.get(c[0], 0)) if r is not None])
 
     no_sitemap = []
 
