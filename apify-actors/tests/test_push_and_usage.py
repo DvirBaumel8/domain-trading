@@ -16,6 +16,7 @@ import apify_memory as memory  # noqa: E402
 import apify_baseline as baseline  # noqa: E402
 import apify_changed as changed  # noqa: E402
 import apify_env_fill as env_fill  # noqa: E402
+import apify_push_source as push_source  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
@@ -247,9 +248,10 @@ def test_push_workflow_allow_list_exactly_live_and_private_actors():
 def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
     wf = (ROOT / "ci" / "apify-push.yml").read_text()
     assert "apify_changed.py" in wf and "actor not allowed" in wf
-    assert wf.index("python -m pytest") < wf.index("apify push")  # pytest before any push
-    assert wf.index("apify_baseline.py") < wf.index("apify push")  # live baseline before the push
-    assert wf.index("apify_baseline.py") < wf.index("apify_env_fill.py") < wf.index("apify push")
+    assert wf.index("python -m pytest") < wf.index("apify_push_source.py")  # pytest before any push
+    assert wf.index("apify_baseline.py") < wf.index("apify_push_source.py")  # live baseline before the push
+    assert "apify_env_fill.py" not in wf  # must not bake live values into uploaded source
+    assert "apify push" not in wf  # CLI would replace env vars / require a CLI secret
     assert "--live" in wf and "secrets.APIFY_TOKEN" in wf
 
 
@@ -694,3 +696,65 @@ def test_env_fill_noop_without_empty_values(tmp_path, monkeypatch, capsys):
     assert env_fill.main(["broken-link-auditor"], fetch_fn=lambda n, t: live_actor(n), root=tmp_path) == 0
     assert (actor_dir / "actor.json").read_text() == original
     assert "no empty env values to fill" in capsys.readouterr().out
+
+
+# ---- apify_push_source: uploads worktree files, never sends envVars
+def test_push_source_uploads_files_without_env_vars(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
+    actor_dir = tmp_path / PODCAST
+    (actor_dir / ".actor").mkdir(parents=True)
+    (actor_dir / "src").mkdir()
+    (actor_dir / ".actor" / "actor.json").write_text(json.dumps({
+        "version": "0.1",
+        "environmentVariables": {
+            "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey",
+            "STT_ENGINE_ORDER": "",
+            "OPERATOR_USER_IDS": "",
+        },
+    }))
+    (actor_dir / "src" / "main.py").write_text("print(1)\n")
+    calls = []
+
+    def fetch_fn(name, token):
+        return {"id": "act1", "name": name, "versions": [{"versionNumber": "0.1"}]}
+
+    def request_fn(method, path, token, body=None, timeout=30):
+        calls.append((method, path, body))
+        if method == "POST" and path.endswith("/builds"):
+            return {"id": "b1", "status": "READY", "buildNumber": "0.1.6"}
+        if method == "GET" and path.endswith("/actor-builds/b1"):
+            return {"id": "b1", "status": "SUCCEEDED", "buildNumber": "0.1.6"}
+        return {"ok": True}
+
+    assert push_source.main([PODCAST], fetch_fn=fetch_fn, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 0
+    out = capsys.readouterr()
+    assert "0.1.6" in out.out and "sekret-token" not in out.out + out.err
+    methods = [c[0] for c in calls]
+    assert methods == ["PUT", "POST", "GET"]
+    put_body = calls[0][1] and calls[0][2]
+    assert "envVars" not in put_body and put_body["sourceType"] == "SOURCE_FILES"
+    names = {f["name"] for f in put_body["sourceFiles"]}
+    assert names == {".actor/actor.json", "src/main.py"}
+    actor_src = next(f["content"] for f in put_body["sourceFiles"] if f["name"] == ".actor/actor.json")
+    env = json.loads(actor_src)["environmentVariables"]
+    assert env["STT_ENGINE_ORDER"] == "" and env["OPERATOR_USER_IDS"] == ""
+    assert env["ASSEMBLYAI_API_KEY"] == "@assemblyaiApiKey"
+
+
+def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    actor_dir = tmp_path / "broken-link-auditor"
+    (actor_dir / ".actor").mkdir(parents=True)
+    (actor_dir / ".actor" / "actor.json").write_text(json.dumps({"version": "0.1"}))
+    (actor_dir / "x.py").write_text("x\n")
+
+    def request_fn(method, path, token, body=None, timeout=30):
+        if method == "POST":
+            return {"id": "b2", "status": "READY", "buildNumber": "0.1.11"}
+        if method == "GET":
+            return {"id": "b2", "status": "FAILED", "buildNumber": "0.1.11"}
+        return {}
+
+    assert push_source.main(["broken-link-auditor"], fetch_fn=lambda n, t: {"id": "a2"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 1
+    err = capsys.readouterr().err
+    assert "0.1.11 FAILED" in err
