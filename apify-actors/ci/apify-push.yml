@@ -48,9 +48,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - name: Resolve mode and actor list (allow-list; empty on a merge that touches no live actor)
         env:
           EVENT: ${{ github.event_name }}
@@ -82,35 +79,17 @@ jobs:
             (cd "apify-actors/$a" && python -m pytest -q tests)
           done
           (cd apify-actors && python -m pytest -q tests)
-      - name: Install Apify CLI
-        if: env.ACTORS != ''
-        run: npm install -g apify-cli
       - name: Live only, record listing and price before the push (GET)
         if: env.ACTORS != '' && env.MODE == 'live'
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python apify-actors/tools/apify_baseline.py "$RUNNER_TEMP/baseline.json" $ACTORS
-      - name: Fill empty actor.json env values from the live actor (values not printed)
+      - name: Push source files only (never send env vars; token stays in the environment)
         if: env.ACTORS != ''
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-        run: python apify-actors/tools/apify_env_fill.py $ACTORS
-      - name: apify push (the token stays in the environment)
-        if: env.ACTORS != ''
-        env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-        run: |
-          for a in $ACTORS; do
-            # Show the CLI output (errors included); redact the token value in case it is ever echoed.
-            if ! out=$(cd "apify-actors/$a" && apify push 2>&1); then
-              printf '%s\n' "$out" | sed "s|$APIFY_TOKEN|***|g"
-              echo "push failed: $a"
-              exit 1
-            fi
-            printf '%s\n' "$out" | sed "s|$APIFY_TOKEN|***|g"
-            echo "pushed $a"
-          done
-      - name: Set run memory to 256 MB (apify push ignores actor.json defaultRunOptions; live broken-link-auditor 7200 s; live podcast-transcriber 1024 MB, 7200 s)
+        run: python apify-actors/tools/apify_push_source.py $ACTORS
+      - name: Set run memory to 256 MB (source push leaves defaultRunOptions unchanged; live broken-link-auditor 7200 s; live podcast-transcriber 1024 MB, 7200 s)
         if: env.ACTORS != ''
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
