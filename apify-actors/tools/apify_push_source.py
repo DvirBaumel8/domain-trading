@@ -18,6 +18,8 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
 
 from apify_guard import BASE, LIVE, PRIVATE, fetch
 
@@ -50,14 +52,22 @@ def collect_source_files(root: Path) -> list[dict]:
     return files
 
 
-def request(method: str, path: str, token: str, body: dict | None = None, timeout: int = 30) -> dict:
+def request(method: str, path: str, token: str, body: dict | None = None, timeout: int = 30, query: dict | None = None) -> dict:
+    url = f"{BASE}{path}"
+    if query:
+        params = {k: ("true" if v is True else "false" if v is False else str(v)) for k, v in query.items()}
+        url = f"{url}?{urlencode(params)}"
     data = None if body is None else json.dumps(body).encode()
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     if data is not None:
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(f"{BASE}{path}", data=data, method=method, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        payload = json.loads(r.read())
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            payload = json.loads(r.read())
+    except HTTPError as e:
+        e.read()  # drain; do not log the body
+        raise RuntimeError(f"HTTP {e.code} on {method} {path}") from None
     return payload["data"] if isinstance(payload, dict) and "data" in payload else payload
 
 
@@ -85,7 +95,7 @@ def push_one(name: str, token: str, root: Path, fetch_fn=fetch, request_fn=reque
         raise RuntimeError("no source files")
     body = {"sourceType": "SOURCE_FILES", "sourceFiles": files, "buildTag": "latest"}
     request_fn("PUT", f"/v2/acts/{actor_id}/versions/{ver}", token, body, timeout=PUT_TIMEOUT)
-    build = request_fn("POST", f"/v2/acts/{actor_id}/builds", token, {"version": ver, "tag": "latest", "useCache": True})
+    build = request_fn("POST", f"/v2/acts/{actor_id}/builds", token, query={"version": ver, "tag": "latest", "useCache": True})
     build_id = build.get("id")
     if not build_id:
         raise RuntimeError("build not started")

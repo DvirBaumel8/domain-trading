@@ -718,8 +718,8 @@ def test_push_source_uploads_files_without_env_vars(tmp_path, monkeypatch, capsy
     def fetch_fn(name, token):
         return {"id": "act1", "name": name, "versions": [{"versionNumber": "0.1"}]}
 
-    def request_fn(method, path, token, body=None, timeout=30):
-        calls.append((method, path, body))
+    def request_fn(method, path, token, body=None, timeout=30, query=None):
+        calls.append((method, path, body, query))
         if method == "POST" and path.endswith("/builds"):
             return {"id": "b1", "status": "READY", "buildNumber": "0.1.6"}
         if method == "GET" and path.endswith("/actor-builds/b1"):
@@ -731,8 +731,10 @@ def test_push_source_uploads_files_without_env_vars(tmp_path, monkeypatch, capsy
     assert "0.1.6" in out.out and "sekret-token" not in out.out + out.err
     methods = [c[0] for c in calls]
     assert methods == ["PUT", "POST", "GET"]
-    put_body = calls[0][1] and calls[0][2]
+    put_body = calls[0][2]
     assert "envVars" not in put_body and put_body["sourceType"] == "SOURCE_FILES"
+    assert calls[1][3] == {"version": "0.1", "tag": "latest", "useCache": True}
+    assert calls[1][2] is None
     names = {f["name"] for f in put_body["sourceFiles"]}
     assert names == {".actor/actor.json", "src/main.py"}
     actor_src = next(f["content"] for f in put_body["sourceFiles"] if f["name"] == ".actor/actor.json")
@@ -748,7 +750,7 @@ def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
     (actor_dir / ".actor" / "actor.json").write_text(json.dumps({"version": "0.1"}))
     (actor_dir / "x.py").write_text("x\n")
 
-    def request_fn(method, path, token, body=None, timeout=30):
+    def request_fn(method, path, token, body=None, timeout=30, query=None):
         if method == "POST":
             return {"id": "b2", "status": "READY", "buildNumber": "0.1.11"}
         if method == "GET":
