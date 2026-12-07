@@ -90,6 +90,11 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python apify-actors/tools/apify_baseline.py "$RUNNER_TEMP/baseline.json" $ACTORS
+      - name: Fill empty actor.json env values from the live actor (values not printed)
+        if: env.ACTORS != ''
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python apify-actors/tools/apify_env_fill.py $ACTORS
       - name: apify push (the token stays in the environment)
         if: env.ACTORS != ''
         env:

@@ -75,9 +75,14 @@ def test_version_and_changelog():
     assert "## 0.1.0" in (ROOT / "CHANGELOG.md").read_text()
 
 
-def test_actor_json_references_assemblyai_secret_by_name_only():
+def test_actor_json_declares_env_names_without_values_or_secrets():
     a = load("actor.json")
-    assert a["environmentVariables"] == {"ASSEMBLYAI_API_KEY": "@assemblyaiApiKey"}
+    env = a["environmentVariables"]
+    assert env == {
+        "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey",
+        "STT_ENGINE_ORDER": "",
+        "OPERATOR_USER_IDS": "",
+    }
     raw = (ROOT / ".actor" / "actor.json").read_text()
     assert not re.search(r"AIza|sk-[A-Za-z0-9]|gsk_|[0-9a-f]{32}|[A-Za-z0-9_-]{40,}", raw)
     assert raw.count("@") == 1

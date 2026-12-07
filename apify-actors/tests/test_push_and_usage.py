@@ -15,6 +15,7 @@ import apify_usage as usage  # noqa: E402
 import apify_memory as memory  # noqa: E402
 import apify_baseline as baseline  # noqa: E402
 import apify_changed as changed  # noqa: E402
+import apify_env_fill as env_fill  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
@@ -248,6 +249,7 @@ def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
     assert "apify_changed.py" in wf and "actor not allowed" in wf
     assert wf.index("python -m pytest") < wf.index("apify push")  # pytest before any push
     assert wf.index("apify_baseline.py") < wf.index("apify push")  # live baseline before the push
+    assert wf.index("apify_baseline.py") < wf.index("apify_env_fill.py") < wf.index("apify push")
     assert "--live" in wf and "secrets.APIFY_TOKEN" in wf
 
 
@@ -640,3 +642,55 @@ def test_wayback_guard_fails_below_300():
     for opts in ({"memoryMbytes": 256, "timeoutSecs": 120}, {"memoryMbytes": 256}, {"memoryMbytes": 1024, "timeoutSecs": 300}):
         assert guard.problems({"isPublic": False, "defaultRunOptions": opts}, "wayback-domain-history")
     assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256}}, "ai-brand-mention-check") == []
+
+
+# ---- apify_env_fill: empty actor.json names get live values in the worktree only (never printed)
+def test_env_fill_copies_live_values_for_empty_names(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    actor_dir = tmp_path / "podcast-transcriber" / ".actor"
+    actor_dir.mkdir(parents=True)
+    (actor_dir / "actor.json").write_text(json.dumps({
+        "environmentVariables": {
+            "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey",
+            "STT_ENGINE_ORDER": "",
+            "OPERATOR_USER_IDS": "",
+        }
+    }))
+    def fetch_fn(name, token):
+        return live_actor(name)
+    assert env_fill.main([PODCAST], fetch_fn=fetch_fn, root=tmp_path) == 0
+    env = json.loads((actor_dir / "actor.json").read_text())["environmentVariables"]
+    assert env["ASSEMBLYAI_API_KEY"] == "@assemblyaiApiKey"
+    assert env["STT_ENGINE_ORDER"] == "assemblyai"
+    assert env["OPERATOR_USER_IDS"] == "u1,u2"
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert "STT_ENGINE_ORDER" in text and "OPERATOR_USER_IDS" in text
+    assert "assemblyai" not in text and "u1,u2" not in text
+
+
+def test_env_fill_fails_if_live_cannot_supply_an_empty_name(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
+    actor_dir = tmp_path / "podcast-transcriber" / ".actor"
+    actor_dir.mkdir(parents=True)
+    (actor_dir / "actor.json").write_text(json.dumps({
+        "environmentVariables": {"STT_ENGINE_ORDER": "", "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey"}
+    }))
+    def fetch_fn(name, token):
+        return live_actor(name, versions=[{"envVars": [PODCAST_ENV[0]]}])  # secret only; STT missing
+    assert env_fill.main([PODCAST], fetch_fn=fetch_fn, root=tmp_path) == 1
+    err = capsys.readouterr().err
+    assert "STT_ENGINE_ORDER" in err and "sekret-token" not in err
+    env = json.loads((actor_dir / "actor.json").read_text())["environmentVariables"]
+    assert env["STT_ENGINE_ORDER"] == ""  # unchanged when fill fails
+
+
+def test_env_fill_noop_without_empty_values(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    actor_dir = tmp_path / "broken-link-auditor" / ".actor"
+    actor_dir.mkdir(parents=True)
+    original = json.dumps({"name": "broken-link-auditor"})
+    (actor_dir / "actor.json").write_text(original)
+    assert env_fill.main(["broken-link-auditor"], fetch_fn=lambda n, t: live_actor(n), root=tmp_path) == 0
+    assert (actor_dir / "actor.json").read_text() == original
+    assert "no empty env values to fill" in capsys.readouterr().out

@@ -14,7 +14,9 @@
     "dataset": "./dataset_schema.json"
   },
   "environmentVariables": {
-    "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey"
+    "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey",
+    "STT_ENGINE_ORDER": "",
+    "OPERATOR_USER_IDS": ""
   },
   "dockerfile": "../Dockerfile",
   "readme": "../README.md",
