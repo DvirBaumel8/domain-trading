@@ -1,9 +1,9 @@
 name: apify-push
 
 # Two paths, one allow-list each (allow-lists live in apify-actors/tools). Never publishes or unpublishes, never sets prices or Store listing.
-# PRIVATE (manual): wayback-domain-history, bulk-pagespeed-checker, ai-brand-mention-check, podcast-transcriber. Pushed private and unpriced; the guard fails if public or priced.
-# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report. Already public and priced;
-#   the guard fails if visibility, listing fields or price changed. A merge rebuilds only the live actors whose folder changed.
+# PRIVATE (manual): wayback-domain-history, bulk-pagespeed-checker, ai-brand-mention-check. Pushed private and unpriced; the guard fails if public or priced.
+# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, podcast-transcriber. Already public and priced;
+#   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber: manual only).
 # Manual runs need Dvir's OK through Gavriel.
 on:
   push:
@@ -63,8 +63,8 @@ jobs:
             echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER")" >> "$GITHUB_ENV"
           else
             case "$ACTOR" in
-              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
-              wayback-domain-history|bulk-pagespeed-checker|ai-brand-mention-check|podcast-transcriber) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|podcast-transcriber) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              wayback-domain-history|bulk-pagespeed-checker|ai-brand-mention-check) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
               all-new) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=wayback-domain-history bulk-pagespeed-checker ai-brand-mention-check" >> "$GITHUB_ENV" ;;
               *) echo "actor not allowed"; exit 1 ;;
             esac
@@ -90,6 +90,11 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python apify-actors/tools/apify_baseline.py "$RUNNER_TEMP/baseline.json" $ACTORS
+      - name: Fill empty actor.json env values from the live actor (values not printed)
+        if: env.ACTORS != ''
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python apify-actors/tools/apify_env_fill.py $ACTORS
       - name: apify push (the token stays in the environment)
         if: env.ACTORS != ''
         env:
@@ -105,14 +110,14 @@ jobs:
             printf '%s\n' "$out" | sed "s|$APIFY_TOKEN|***|g"
             echo "pushed $a"
           done
-      - name: Set run memory to 256 MB (apify push ignores actor.json defaultRunOptions; live broken-link-auditor also 7200 s; podcast-transcriber 1024 MB, 7200 s)
+      - name: Set run memory to 256 MB (apify push ignores actor.json defaultRunOptions; live broken-link-auditor 7200 s; live podcast-transcriber 1024 MB, 7200 s)
         if: env.ACTORS != ''
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: |
           flag=""; [ "$MODE" = "live" ] && flag="--live"
           python apify-actors/tools/apify_memory.py $flag $ACTORS
-      - name: Post-push check and summary (private fails if public or priced; live fails if the listing or price changed; both fail if memory is not 256)
+      - name: Post-push check and summary (private fails if public or priced; live fails if the listing, price or an env var name changed; both fail if memory is not the expected value)
         if: env.ACTORS != ''
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}

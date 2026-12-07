@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.5 (6 Dec 2026)
+
+- The run log now says why speech-to-text failed (CR-140); passed 4 real feeds.
+
+## 0.1.4 (29 Nov 2026)
+
+- Billing reserves the combined USD cost of every event an episode may trigger, including summary, and a short charge only stops the run when that event has a price.
+
+## 0.1.3 (29 Nov 2026)
+
+- The AssemblyAI key is referenced only as the account secret @assemblyaiApiKey; if that key is missing, AssemblyAI is skipped. The speech model actually used is recorded.
+
+## 0.1.2 (28 Nov 2026)
+
+- Declared the run environment variable names in actor.json.
+
+## 0.1.1 (28 Nov 2026)
+
+- First Apify build of the 0.1.0 source.
+
 ## 0.1.0 (27 Nov 2026)
 
 - First version, private and unpublished. RSS/Atom feeds, Apple Podcasts links (feed lookup only) and direct audio or video file URLs.

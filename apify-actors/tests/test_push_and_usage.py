@@ -15,11 +15,13 @@ import apify_usage as usage  # noqa: E402
 import apify_memory as memory  # noqa: E402
 import apify_baseline as baseline  # noqa: E402
 import apify_changed as changed  # noqa: E402
+import apify_env_fill as env_fill  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
-PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check", "podcast-transcriber"}
-LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report"}
+PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check"}
+LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber"}
+MANUAL_ONLY = {"podcast-transcriber"}  # live, never rebuilt by a merge
 
 
 # ---- post-push guard
@@ -87,7 +89,7 @@ def test_allow_lists():
     assert set(guard.PRIVATE) == PRIVATE
     assert set(guard.LIVE) == LIVE
     assert not set(guard.PRIVATE) & set(guard.LIVE)
-    assert guard.LIVE_TIMEOUTS == {"broken-link-auditor": 7200}
+    assert guard.LIVE_TIMEOUTS == {"broken-link-auditor": 7200, "podcast-transcriber": 7200}
 
 
 # ---- live guard
@@ -96,11 +98,17 @@ LISTING = {"isPublic": True, "title": "T", "description": "D", "seoTitle": "ST",
            "categories": ["TOOLS"], "pricingInfos": PRICED}
 
 
+PODCAST_ENV = [{"name": "ASSEMBLYAI_API_KEY", "isSecret": True},
+               {"name": "STT_ENGINE_ORDER", "value": "assemblyai", "isSecret": False},
+               {"name": "OPERATOR_USER_IDS", "value": "u1,u2", "isSecret": False}]
+
+
 def live_actor(name="sitemap-url-extractor", **over):
-    opts = {"memoryMbytes": 256}
-    if name == "broken-link-auditor":
+    opts = {"memoryMbytes": 1024 if name == "podcast-transcriber" else 256}
+    if name in ("broken-link-auditor", "podcast-transcriber"):
         opts["timeoutSecs"] = 7200
-    return {"id": "x", "name": name, **LISTING, "defaultRunOptions": opts, **over}
+    extra = {"versions": [{"versionNumber": "0.1", "envVars": PODCAST_ENV}]} if name == "podcast-transcriber" else {}
+    return {"id": "x", "name": name, **LISTING, "defaultRunOptions": opts, **extra, **over}
 
 
 @pytest.mark.parametrize("name", sorted(LIVE))
@@ -221,9 +229,9 @@ def test_push_workflow_triggers_manual_and_main_merge_only():
     if re.search(r"^ +push *:", on_block, re.M):  # the installed copy may still be the old manual-only file
         assert "branches: [main]" in on_block
         staged = (ROOT / "ci" / "apify-push.yml").read_text().split("\non:")[1].split("\npermissions:")[0]
-        for n in LIVE:  # the staged copy is the source; the installed one may lag until installed
+        for n in LIVE - MANUAL_ONLY:  # the staged copy is the source; the installed one may lag until installed
             assert f"'apify-actors/{n}/**'" in staged
-        assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE)
+        assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE | MANUAL_ONLY)
 
 
 def _options(text):
@@ -241,6 +249,7 @@ def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
     assert "apify_changed.py" in wf and "actor not allowed" in wf
     assert wf.index("python -m pytest") < wf.index("apify push")  # pytest before any push
     assert wf.index("apify_baseline.py") < wf.index("apify push")  # live baseline before the push
+    assert wf.index("apify_baseline.py") < wf.index("apify_env_fill.py") < wf.index("apify push")
     assert "--live" in wf and "secrets.APIFY_TOKEN" in wf
 
 
@@ -492,7 +501,7 @@ def test_staged_push_workflow_includes_domain_checkup_report():
     on_block = wf.split("\non:")[1].split("\npermissions:")[0]
     assert "'apify-actors/domain-checkup-report/**'" in on_block
     live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
-    assert any("|domain-checkup-report)" in ln for ln in live_case)
+    assert any("|domain-checkup-report|" in ln or "|domain-checkup-report)" in ln for ln in live_case)
     assert _options(wf) == LIVE | PRIVATE | {"all-new"}
 
 
@@ -513,25 +522,109 @@ def test_live_guard_domain_checkup_report_listing_unchanged_and_changed():
         assert guard.live_problems(live_actor("domain-checkup-report", **{field: value}), base, "domain-checkup-report")
 
 
-# ---- podcast-transcriber: 1024 MB and 7200 s on the private path; every other actor stays at 256
-def test_podcast_transcriber_memory_1024_others_256(monkeypatch):
+# ---- podcast-transcriber is LIVE: public, priced, 1024 MB, 7200 s, three env vars (issue 276)
+PODCAST = "podcast-transcriber"
+
+
+def podcast_problems(actor, base_actor=None):
+    return guard.live_problems(actor, guard.listing_view(base_actor or live_actor(PODCAST)), PODCAST)
+
+
+def test_podcast_transcriber_is_live_not_private():
+    assert PODCAST in guard.LIVE and PODCAST not in guard.PRIVATE
+    assert guard.problems(live_actor(PODCAST), PODCAST)  # the private check would reject it: public and priced
+    assert any("isPublic is true" in p for p in guard.problems(live_actor(PODCAST), PODCAST))
+    assert any("pricingInfos is not empty" in p for p in guard.problems(live_actor(PODCAST), PODCAST))
+
+
+def test_podcast_transcriber_live_check_passes_public_priced_actor():
+    assert podcast_problems(live_actor(PODCAST)) == []
+
+
+@pytest.mark.parametrize("over", [
+    {"isPublic": False},
+    {"pricingInfos": []},
+    {"defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 7200}},
+    {"defaultRunOptions": {"memoryMbytes": 1024, "timeoutSecs": 3600}},
+    {"defaultRunOptions": {"memoryMbytes": 1024}},
+])
+def test_podcast_transcriber_live_check_fails_on_change(over):
+    assert podcast_problems(live_actor(PODCAST, **over))
+
+
+@pytest.mark.parametrize("gone", ["ASSEMBLYAI_API_KEY", "STT_ENGINE_ORDER", "OPERATOR_USER_IDS"])
+def test_podcast_transcriber_missing_env_var_name_fails(gone):
+    env = [v for v in PODCAST_ENV if v["name"] != gone]
+    found = podcast_problems(live_actor(PODCAST, versions=[{"envVars": env}]))
+    assert f"env var {gone} is missing" in found
+
+
+def test_podcast_transcriber_changed_env_var_fails_without_printing_values():
+    env = [dict(v) for v in PODCAST_ENV]
+    env[1]["value"] = "groq"
+    env[2]["value"] = "u9"
+    env[0]["isSecret"] = False
+    found = podcast_problems(live_actor(PODCAST, versions=[{"envVars": env}]))
+    assert sorted(found) == ["env var ASSEMBLYAI_API_KEY changed", "env var OPERATOR_USER_IDS changed", "env var STT_ENGINE_ORDER changed"]
+    assert not any(w in " ".join(found) for w in ("groq", "u9", "assemblyai", "u1"))
+
+
+def test_env_view_never_holds_a_value():
+    view = guard.env_view(live_actor(PODCAST, versions=[{"envVars": PODCAST_ENV + [{"name": "S", "value": "sekret-value", "isSecret": True}]}]))
+    assert "sekret-value" not in json.dumps(view) and "assemblyai" not in json.dumps(view) and "u1,u2" not in json.dumps(view)
+    assert view["S"] == {"secret": True}
+
+
+def test_podcast_transcriber_env_required_even_if_baseline_lacks_it():
+    bare = live_actor(PODCAST, versions=[{"envVars": []}])
+    assert guard.live_problems(bare, guard.listing_view(bare), PODCAST)
+
+
+def test_podcast_transcriber_baseline_refuses_actor_without_env(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    out = tmp_path / "b.json"
+    assert baseline.main([str(out), PODCAST], fetch_fn=lambda n, t: live_actor(PODCAST, versions=[{"envVars": PODCAST_ENV[:2]}])) == 1
+    assert "OPERATOR_USER_IDS" in capsys.readouterr().err
+    assert baseline.main([str(out), PODCAST], fetch_fn=lambda n, t: live_actor(PODCAST)) == 0
+    assert "u1,u2" not in out.read_text()
+
+
+def test_podcast_transcriber_guard_main_fails_on_missing_env_without_leaking(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
+    monkeypatch.chdir(tmp_path)
+    bl = tmp_path / "bl.json"
+    bl.write_text(json.dumps({PODCAST: guard.listing_view(live_actor(PODCAST))}))
+    assert guard.main(["--live", "--baseline", str(bl), PODCAST], fetch_fn=lambda n, t: live_actor(PODCAST)) == 0
+    assert guard.main(["--live", "--baseline", str(bl), PODCAST],
+                      fetch_fn=lambda n, t: live_actor(PODCAST, versions=[{"envVars": PODCAST_ENV[:1]}])) == 1
+    err = capsys.readouterr().err
+    assert "env var OPERATOR_USER_IDS is missing" in err and "sekret-token" not in err
+
+
+def test_podcast_transcriber_memory_1024_and_7200_live_others_256(monkeypatch):
     monkeypatch.setenv("APIFY_TOKEN", "t")
     fetch_fn, put_fn, calls = _mock({"build": "latest", "memoryMbytes": 4096})
-    assert memory.main(["podcast-transcriber"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["--live", PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 1024, "timeoutSecs": 7200}}
     assert memory.main(["ai-brand-mention-check"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 256}}
-    ok = {"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024, "timeoutSecs": 7200}}
-    assert guard.problems(ok, "podcast-transcriber") == []
-    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 7200}}, "podcast-transcriber")
-    assert guard.problems(ok, "ai-brand-mention-check")  # 1024 is not allowed for any other actor
-    assert guard.problems({"isPublic": True, "defaultRunOptions": ok["defaultRunOptions"]}, "podcast-transcriber")
+    assert memory.main([PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 2  # not on the private list any more
+    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024}}, "ai-brand-mention-check")
+
+
+def test_podcast_transcriber_manual_only_in_workflow_and_selector():
+    assert changed.select(["apify-actors/podcast-transcriber/src/main.py"]) == []
+    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
+    assert any("|podcast-transcriber)" in ln for ln in live_case)
+    assert not any("podcast-transcriber" in ln for ln in wf.splitlines() if 'MODE=private' in ln)
+    assert "'apify-actors/podcast-transcriber/**'" not in wf.split("\non:")[1].split("\npermissions:")[0]
 
 
 # ---- wayback-domain-history: timeoutSecs 300 on the private path, memory stays 256
 def test_private_timeouts_require_wayback_300():
     assert guard.PRIVATE_TIMEOUTS["wayback-domain-history"] >= 300
-    assert set(guard.PRIVATE_TIMEOUTS) == {"podcast-transcriber", "wayback-domain-history"}
+    assert set(guard.PRIVATE_TIMEOUTS) == {"wayback-domain-history"}
 
 
 def test_wayback_private_push_sets_300_keeps_256(monkeypatch):
@@ -549,3 +642,55 @@ def test_wayback_guard_fails_below_300():
     for opts in ({"memoryMbytes": 256, "timeoutSecs": 120}, {"memoryMbytes": 256}, {"memoryMbytes": 1024, "timeoutSecs": 300}):
         assert guard.problems({"isPublic": False, "defaultRunOptions": opts}, "wayback-domain-history")
     assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256}}, "ai-brand-mention-check") == []
+
+
+# ---- apify_env_fill: empty actor.json names get live values in the worktree only (never printed)
+def test_env_fill_copies_live_values_for_empty_names(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    actor_dir = tmp_path / "podcast-transcriber" / ".actor"
+    actor_dir.mkdir(parents=True)
+    (actor_dir / "actor.json").write_text(json.dumps({
+        "environmentVariables": {
+            "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey",
+            "STT_ENGINE_ORDER": "",
+            "OPERATOR_USER_IDS": "",
+        }
+    }))
+    def fetch_fn(name, token):
+        return live_actor(name)
+    assert env_fill.main([PODCAST], fetch_fn=fetch_fn, root=tmp_path) == 0
+    env = json.loads((actor_dir / "actor.json").read_text())["environmentVariables"]
+    assert env["ASSEMBLYAI_API_KEY"] == "@assemblyaiApiKey"
+    assert env["STT_ENGINE_ORDER"] == "assemblyai"
+    assert env["OPERATOR_USER_IDS"] == "u1,u2"
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert "STT_ENGINE_ORDER" in text and "OPERATOR_USER_IDS" in text
+    assert "assemblyai" not in text and "u1,u2" not in text
+
+
+def test_env_fill_fails_if_live_cannot_supply_an_empty_name(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
+    actor_dir = tmp_path / "podcast-transcriber" / ".actor"
+    actor_dir.mkdir(parents=True)
+    (actor_dir / "actor.json").write_text(json.dumps({
+        "environmentVariables": {"STT_ENGINE_ORDER": "", "ASSEMBLYAI_API_KEY": "@assemblyaiApiKey"}
+    }))
+    def fetch_fn(name, token):
+        return live_actor(name, versions=[{"envVars": [PODCAST_ENV[0]]}])  # secret only; STT missing
+    assert env_fill.main([PODCAST], fetch_fn=fetch_fn, root=tmp_path) == 1
+    err = capsys.readouterr().err
+    assert "STT_ENGINE_ORDER" in err and "sekret-token" not in err
+    env = json.loads((actor_dir / "actor.json").read_text())["environmentVariables"]
+    assert env["STT_ENGINE_ORDER"] == ""  # unchanged when fill fails
+
+
+def test_env_fill_noop_without_empty_values(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    actor_dir = tmp_path / "broken-link-auditor" / ".actor"
+    actor_dir.mkdir(parents=True)
+    original = json.dumps({"name": "broken-link-auditor"})
+    (actor_dir / "actor.json").write_text(original)
+    assert env_fill.main(["broken-link-auditor"], fetch_fn=lambda n, t: live_actor(n), root=tmp_path) == 0
+    assert (actor_dir / "actor.json").read_text() == original
+    assert "no empty env values to fill" in capsys.readouterr().out

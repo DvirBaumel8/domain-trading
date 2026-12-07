@@ -3,14 +3,16 @@
 
 Usage: apify_guard.py [--live --baseline FILE] <actor-folder-name> ...   (token from APIFY_TOKEN, never printed)
 Private path (default, PRIVATE allow-list): fails (exit 1) if isPublic is true, any pricing info exists, or
-defaultRunOptions.memoryMbytes != 256 (podcast-transcriber: 1024, and timeoutSecs 7200; wayback-domain-history: timeoutSecs 300).
+defaultRunOptions.memoryMbytes != 256, or if wayback-domain-history timeoutSecs != 300.
 Live path (--live, LIVE allow-list, already public and priced): fails if isPublic is not true, if any listing field
-(title, description, SEO text, categories, pricing) differs from the baseline taken before the push, if memory != 256, or if
-broken-link-auditor timeoutSecs != 7200. Being public or priced is fine there.
+(title, description, SEO text, categories, pricing) differs from the baseline taken before the push, if memory != 256
+(podcast-transcriber: 1024), if broken-link-auditor or podcast-transcriber timeoutSecs != 7200, or if an env var name went
+missing or changed (podcast-transcriber also needs its three required names; only names are printed, never values). Being public or priced is fine there.
 Prints id, name and build version, and writes them to the job summary plus a ready line for docs/requests/DOM-TO-GAVRIEL.md.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -21,14 +23,17 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE = "https://api.apify.com"
-PRIVATE = ("wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check", "podcast-transcriber")  # stay private, unpriced
-LIVE = ("bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report")  # already public and priced
-LIVE_TIMEOUTS = {"broken-link-auditor": 7200}  # timeoutSecs the live path sets and checks; other actors keep theirs
+PRIVATE = ("wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check")  # stay private, unpriced
+LIVE = ("bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report",
+        "podcast-transcriber")  # already public and priced
+MANUAL_ONLY = ("podcast-transcriber",)  # live, but never rebuilt by a merge to main (apify_changed.py skips it)
+LIVE_TIMEOUTS = {"broken-link-auditor": 7200, "podcast-transcriber": 7200}  # timeoutSecs the live path sets and checks; other actors keep theirs
+REQUIRED_ENV = {"podcast-transcriber": ("ASSEMBLYAI_API_KEY", "STT_ENGINE_ORDER", "OPERATOR_USER_IDS")}  # names that must exist on the live actor
 LISTING_FIELDS = ("isPublic", "title", "description", "seoTitle", "seoDescription", "categories", "pricingInfos")
 PRICE_KEY_HINTS = ("pric", "monetiz")
 TARGET_MEMORY_MB = 256
 MEMORY_MB = {"podcast-transcriber": 1024}  # ffmpeg and audio files; every other actor stays at TARGET_MEMORY_MB
-PRIVATE_TIMEOUTS = {"podcast-transcriber": 7200, "wayback-domain-history": 300}  # timeoutSecs the private path sets and checks
+PRIVATE_TIMEOUTS = {"wayback-domain-history": 300}  # timeoutSecs the private path sets and checks
 
 
 def target_memory(name: str) -> int:
@@ -55,9 +60,37 @@ def problems(actor: dict, name: str = "") -> list[str]:
     return out
 
 
+def env_view(actor: dict) -> dict:
+    """Env vars of the latest version as {name: {"secret": bool, "sha256": hash of a non-secret value}}. Never holds a value."""
+    versions = actor.get("versions") or [{}]
+    out = {}
+    for var in (versions[-1].get("envVars") or []):
+        if not var.get("name"):
+            continue
+        entry = {"secret": bool(var.get("isSecret"))}
+        if not entry["secret"] and var.get("value") is not None:
+            entry["sha256"] = hashlib.sha256(str(var["value"]).encode()).hexdigest()
+        out[var["name"]] = entry
+    return out
+
+
+def env_problems(actor: dict, baseline_env: dict | None, name: str = "") -> list[str]:
+    """Names only, never values: env vars that went missing or changed against the baseline, or are required and absent."""
+    now = env_view(actor)
+    out = [f"env var {n} is missing" for n in REQUIRED_ENV.get(name, ()) if n not in now]
+    for n in sorted(baseline_env or {}):
+        if n not in now:
+            if f"env var {n} is missing" not in out:
+                out.append(f"env var {n} is missing")
+        elif now[n] != baseline_env[n]:
+            out.append(f"env var {n} changed")
+    return out
+
+
 def listing_view(actor: dict) -> dict:
     """The fields a rebuild must leave alone: listing text, categories, visibility and every pricing-looking field."""
     view = {k: actor.get(k) for k in LISTING_FIELDS}
+    view["envVars"] = env_view(actor)
     for key, value in actor.items():
         if key not in view and any(h in key.lower() for h in PRICE_KEY_HINTS):
             view[key] = value
@@ -71,11 +104,13 @@ def live_problems(actor: dict, baseline: dict, name: str = "") -> list[str]:
         out.append("isPublic is not true")
     now = listing_view(actor)
     for key in sorted(set(now) | set(baseline)):
-        if key != "isPublic" and now.get(key) != baseline.get(key):
+        if key not in ("isPublic", "envVars") and now.get(key) != baseline.get(key):
             out.append(f"{key} changed")
+    out += env_problems(actor, baseline.get("envVars"), name)
     options = actor.get("defaultRunOptions") or {}
-    if options.get("memoryMbytes") != TARGET_MEMORY_MB:
-        out.append(f"defaultRunOptions.memoryMbytes is {options.get('memoryMbytes')}, expected {TARGET_MEMORY_MB}")
+    want_mb = target_memory(name)
+    if options.get("memoryMbytes") != want_mb:
+        out.append(f"defaultRunOptions.memoryMbytes is {options.get('memoryMbytes')}, expected {want_mb}")
     want = LIVE_TIMEOUTS.get(name)
     if want is not None and options.get("timeoutSecs") != want:
         out.append(f"defaultRunOptions.timeoutSecs is {options.get('timeoutSecs')}, expected {want}")
