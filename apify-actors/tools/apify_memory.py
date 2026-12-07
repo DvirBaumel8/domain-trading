@@ -3,7 +3,7 @@
 
 `apify push` does not apply actor.json defaultRunOptions, so Apify keeps 4096.
 Usage: apify_memory.py [--live] <actor-folder-name> ...   (token from APIFY_TOKEN, never printed)
-Default: the PRIVATE allow-list. --live: the LIVE allow-list; there broken-link-auditor also gets timeoutSecs 7200 (other actors keep theirs).
+Default: the PRIVATE allow-list (wayback-domain-history also gets timeoutSecs 300). --live: the LIVE allow-list; there broken-link-auditor also gets timeoutSecs 7200 (other actors keep theirs).
 Sends PUT /v2/acts/{id} with only {"defaultRunOptions": {...}}: the current run options are read
 first and only memoryMbytes (and, live, that one timeout) is changed (build is kept). Never touches isPublic,
 categories, pricing or SEO text. Exit 1 on any failure, 2 on bad usage.
