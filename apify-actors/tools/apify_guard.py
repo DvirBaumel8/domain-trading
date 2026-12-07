@@ -3,7 +3,7 @@
 
 Usage: apify_guard.py [--live --baseline FILE] <actor-folder-name> ...   (token from APIFY_TOKEN, never printed)
 Private path (default, PRIVATE allow-list): fails (exit 1) if isPublic is true, any pricing info exists, or
-defaultRunOptions.memoryMbytes != 256 (podcast-transcriber: 1024, and timeoutSecs 7200).
+defaultRunOptions.memoryMbytes != 256 (podcast-transcriber: 1024, and timeoutSecs 7200; wayback-domain-history: timeoutSecs 300).
 Live path (--live, LIVE allow-list, already public and priced): fails if isPublic is not true, if any listing field
 (title, description, SEO text, categories, pricing) differs from the baseline taken before the push, if memory != 256, or if
 broken-link-auditor timeoutSecs != 7200. Being public or priced is fine there.
@@ -28,7 +28,7 @@ LISTING_FIELDS = ("isPublic", "title", "description", "seoTitle", "seoDescriptio
 PRICE_KEY_HINTS = ("pric", "monetiz")
 TARGET_MEMORY_MB = 256
 MEMORY_MB = {"podcast-transcriber": 1024}  # ffmpeg and audio files; every other actor stays at TARGET_MEMORY_MB
-PRIVATE_TIMEOUTS = {"podcast-transcriber": 7200}  # timeoutSecs the private path sets and checks
+PRIVATE_TIMEOUTS = {"podcast-transcriber": 7200, "wayback-domain-history": 300}  # timeoutSecs the private path sets and checks
 
 
 def target_memory(name: str) -> int:

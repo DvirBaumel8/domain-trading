@@ -418,7 +418,7 @@ def _mock(current):
 def test_memory_put_sends_only_run_options_and_keeps_others(monkeypatch):
     monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
     fetch_fn, put_fn, calls = _mock({"build": "latest", "timeoutSecs": 3600, "memoryMbytes": 4096})
-    assert memory.main(["wayback-domain-history"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls == [("/v2/acts/ID1", {"defaultRunOptions": {"build": "latest", "timeoutSecs": 3600, "memoryMbytes": 256}})]
 
 
@@ -526,3 +526,26 @@ def test_podcast_transcriber_memory_1024_others_256(monkeypatch):
     assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 7200}}, "podcast-transcriber")
     assert guard.problems(ok, "ai-brand-mention-check")  # 1024 is not allowed for any other actor
     assert guard.problems({"isPublic": True, "defaultRunOptions": ok["defaultRunOptions"]}, "podcast-transcriber")
+
+
+# ---- wayback-domain-history: timeoutSecs 300 on the private path, memory stays 256
+def test_private_timeouts_require_wayback_300():
+    assert guard.PRIVATE_TIMEOUTS["wayback-domain-history"] >= 300
+    assert set(guard.PRIVATE_TIMEOUTS) == {"podcast-transcriber", "wayback-domain-history"}
+
+
+def test_wayback_private_push_sets_300_keeps_256(monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    fetch_fn, put_fn, calls = _mock({"build": "latest", "timeoutSecs": 120, "memoryMbytes": 4096})
+    assert memory.main(["wayback-domain-history"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "timeoutSecs": 300, "memoryMbytes": 256}}
+    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert "timeoutSecs" in calls[-1][1]["defaultRunOptions"]  # kept from the live actor, not forced
+
+
+def test_wayback_guard_fails_below_300():
+    ok = {"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 300}}
+    assert guard.problems(ok, "wayback-domain-history") == []
+    for opts in ({"memoryMbytes": 256, "timeoutSecs": 120}, {"memoryMbytes": 256}, {"memoryMbytes": 1024, "timeoutSecs": 300}):
+        assert guard.problems({"isPublic": False, "defaultRunOptions": opts}, "wayback-domain-history")
+    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 256}}, "ai-brand-mention-check") == []
