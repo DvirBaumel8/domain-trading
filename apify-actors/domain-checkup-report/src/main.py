@@ -27,6 +27,7 @@ from .core import (
     unquote_txt,
 )
 from .doh import DohResolver
+from .saving import save_row
 
 BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json'
 UA = 'Mozilla/5.0 (compatible; ApifyDomainCheckupReport/0.1; +https://apify.com)'
@@ -331,9 +332,10 @@ async def main() -> None:
             sem = asyncio.Semaphore(concurrency)
             stop = asyncio.Event()
             done = 0
+            stored = 0
 
             async def run_one(d: str) -> None:
-                nonlocal done
+                nonlocal done, stored
                 async with sem:
                     if stop.is_set():
                         return
@@ -350,9 +352,11 @@ async def main() -> None:
                             'error': f'{type(e).__name__}: {e}',
                             'checkedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                         }
-                    res = await Actor.push_data(row, charged_event_name='report')
+                    saved, limit_reached = await save_row(lambda r: Actor.push_data(r, charged_event_name='report'), row)
                     done += 1
-                    if res is not None and getattr(res, 'event_charge_limit_reached', False):
+                    if saved:
+                        stored += 1
+                    if limit_reached:
                         Actor.log.info('Spending limit reached - stopping.')
                         stop.set()
                     if done % 50 == 0:
@@ -364,6 +368,8 @@ async def main() -> None:
                 await Actor.set_value('INVALID_INPUTS', invalid[:5000])
                 Actor.log.warning(f'{len(invalid)} invalid inputs skipped (saved to INVALID_INPUTS, not charged).')
 
-            msg = f'Done: {done} domain checkup report(s) generated.'
+            msg = f'Done: {stored} domain checkup report(s) generated.'
+            if stored < done:
+                msg += f' ({done - stored} not saved: spending limit reached.)'
             Actor.log.info(msg)
             await Actor.set_status_message(msg)

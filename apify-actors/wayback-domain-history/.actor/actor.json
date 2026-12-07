@@ -18,7 +18,8 @@
   "minMemoryMbytes": 256,
   "maxMemoryMbytes": 1024,
   "defaultRunOptions": {
-    "memoryMbytes": 256
+    "memoryMbytes": 256,
+    "timeoutSecs": 300
   },
   "seoTitle": "Wayback Machine Domain History Checker",
   "seoDescription": "Check the archive history of domains: first and last capture, captures per year, status codes, gaps and sample snapshots, from the Internet Archive."
