@@ -88,24 +88,50 @@ class OpenAIWebSearchProvider(_PaidBase):
 class GeminiGroundedProvider(_PaidBase):
     name, env_key = "gemini", "GEMINI_API_KEY"
 
+    def __init__(self, *a, **k):
+        # the mode is fixed at construction so the estimate, the label and the request agree for the whole order
+        self.gemini_mode = config.gemini_mode()
+        if self.gemini_mode == "memory":
+            self.mode = "model-memory"
+        super().__init__(*a, **k)
+
     def ask(self, prompt, city="", run=0):
+        memory = self.gemini_mode == "memory"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
-        data = self._post(url, {"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
-                           "generationConfig": {"thinkingConfig": {"thinkingLevel": config.gemini_thinking()}}},
-                          {"x-goog-api-key": os.environ[self.env_key], "Content-Type": "application/json"})
+        body = {"contents": [{"parts": [{"text": prompt}]}]}
+        if not memory:
+            body["tools"] = [{"google_search": {}}]
+        body["generationConfig"] = {"thinkingConfig": {"thinkingLevel": config.gemini_thinking()}}
+        data = self._post(url, body, {"x-goog-api-key": os.environ[self.env_key], "Content-Type": "application/json"})
         cand = (data.get("candidates") or [{}])[0]
         text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
         meta = cand.get("groundingMetadata") or {}
         chunks = meta.get("groundingChunks", [])
         queries = meta.get("webSearchQueries", [])
+        u = data.get("usageMetadata") or {}
+        out_tok = (u.get("candidatesTokenCount") or 0) + (u.get("thoughtsTokenCount") or 0)   # thinking bills as output
+        if memory:
+            if chunks or queries:
+                # safety net: grounded text is never returned or stored in memory mode. The call was billed: count it.
+                self._settle_discarded(u, out_tok)
+                raise ProviderError("gemini: the response carried grounding metadata in memory mode. Answer discarded.",
+                                    reason="grounding_unexpected", permanent=True)
+            return self._answer(prompt, text, [], run, u.get("promptTokenCount"), out_tok, 0,
+                                {"finish_reason": _word(cand.get("finishReason"))})
         if not chunks and not queries:
             raise ProviderError("gemini: Google Search grounding did not run (operator: the key is probably on the "
                                 "free tier; use a paid AI Studio key). Answer discarded.")
         cites = [c.get("web", {}).get("uri") for c in chunks if c.get("web")]
-        u = data.get("usageMetadata") or {}
-        out_tok = (u.get("candidatesTokenCount") or 0) + (u.get("thoughtsTokenCount") or 0)   # thinking bills as output
         return self._answer(prompt, text, cites, run, u.get("promptTokenCount"), out_tok, len(queries) or 1,
                             {"finish_reason": _word(cand.get("finishReason"))})
+
+    def _settle_discarded(self, u, out_tok):
+        """Count the measured cost of a billed answer that is thrown away (no search fee: none was ordered)."""
+        in_tok = int(u.get("promptTokenCount") or 0)
+        if in_tok == 0 and int(out_tok or 0) == 0:
+            self.budget.settle(self.name, round(self.budget.projected(self.name), 6), measured=False)
+        else:
+            self.budget.settle(self.name, config.usage_cost(self.name, in_tok, int(out_tok or 0), 0, self.model), measured=True)
 
 
 class ClaudeWebSearchProvider(_PaidBase):

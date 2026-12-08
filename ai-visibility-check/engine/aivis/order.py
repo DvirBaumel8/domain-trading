@@ -463,11 +463,16 @@ def _models_of(order, providers):
         {e: config.model_for(e) for e in order.engines}
 
 
-def _load_stored(folder, models, keep_blank=False):
+GEMINI_ANSWER_MODE = {"grounded": "web-search", "memory": "model-memory"}
+
+
+def _load_stored(folder, models, keep_blank=False, gemini_mode=None):
     """Answers stored by an earlier run of this order -> {(engine, prompt_text, repeat): Answer} marked reused.
-    models = {engine: model id}: same engine and model only. Mentions are NOT taken from the file: run_audit
+    models = {engine: model id}: same engine and model only; a Gemini answer also only in the same mode
+    (gemini_mode, else config.gemini_mode(); a saved answer with no mode counts as web-search). Mentions are NOT taken from the file: run_audit
     re-parses with the current parser."""
     seeded = {}
+    want_mode = GEMINI_ANSWER_MODE[gemini_mode or config.gemini_mode()]
     for fname in ("answers.json", PILOT_FILE):
         try:
             with open(os.path.join(folder, fname), encoding="utf-8") as f:
@@ -478,12 +483,24 @@ def _load_stored(folder, models, keep_blank=False):
         for eng, prompt, rep, x in items:
             if eng not in models or x.get("model", "") != models[eng] or (not keep_blank and not str(x.get("text", "")).strip()):
                 continue
+            if eng == "gemini":
+                if (x.get("mode") or "web-search") != want_mode:
+                    continue
+                x = {**x, "mode": x.get("mode") or "web-search"}
             try:
                 seeded.setdefault((eng, prompt, rep), saved_answer(x, x.get("model", ""),
                                                                    {**(x.get("usage") or {}), "reused": True}))
             except KeyError:
                 continue
     return seeded
+
+
+def _gemini_mode_of(providers):
+    """The Gemini mode of this run: the Gemini provider's own, else the environment's."""
+    for p in providers or ():
+        if getattr(p, "name", "") == "gemini" and getattr(p, "gemini_mode", None):
+            return p.gemini_mode
+    return config.gemini_mode()
 
 
 def _pilot_records(answers, prompt, names, city):
@@ -598,6 +615,11 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if mode == "paid" and not dry_run and order.paid is not True and (customer or not unpaid_override):
         raise OrderError(f"order {order.order_id} is not marked paid (paid:true); paid mode refuses it")
     cap_usd = _resolve_cap(mode, purpose, cap_usd, approved_fresh_paid, dry_run)
+    if mode == "paid":
+        try:
+            gemini_mode = config.gemini_mode()      # a bad AIVIS_GEMINI_MODE stops the order before any estimate or call
+        except ValueError as e:
+            raise OrderError(str(e))
     n, r = TIERS["free"] if mode == "free" else tier(order)
     est = 0.0 if mode in ("free", "mock") else estimate_cost(order)
     log = {"order_id": order.order_id, "mode": mode, "plan": order.plan, "prompts": n, "repeats": r,
@@ -608,6 +630,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         log["register_unavailable"] = True
     if mode == "paid":
         log["purpose"] = purpose
+        log["gemini_mode"] = gemini_mode
         try:
             ratio = config.hold_ratio()
         except ValueError as e:
@@ -626,7 +649,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         prompts = plan_prompts(order, n, seed)
         texts = {p.text for p in prompts}
         if not fresh:
-            seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers), keep_blank=bool(order.test_plan)).items()
+            seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers), keep_blank=bool(order.test_plan),
+                                                  gemini_mode=_gemini_mode_of(providers)).items()
                       if k[1] in texts and k[2] < r}
         engines = [p.name for p in providers] if providers else list(order.engines)
         planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
@@ -824,12 +848,16 @@ def run_pilot_only(order: Order, cap_usd: float = None, roster=None, out_dir="or
                                    "nothing was called")
     cap_usd = _resolve_cap("paid", "operator", cap_usd, True, False)
     n, r = TIERS[order.plan]
+    try:
+        config.gemini_mode()
+    except ValueError as e:
+        raise OrderError(str(e))
     ratio = config.hold_ratio()
     if providers is None:
         providers, _ = build_providers(order, "paid", cap_usd, roster, seed, precheck=False)
     prompts = generate_prompts(get_niche(order.niche), order.city, n, seed)
     folder = os.path.join(out_dir, order.order_id)
-    seeded = {} if fresh else {k: a for k, a in _load_stored(folder, _models_of(order, providers)).items()
+    seeded = {} if fresh else {k: a for k, a in _load_stored(folder, _models_of(order, providers), gemini_mode=_gemini_mode_of(providers)).items()
                                if k[1] in {p.text for p in prompts} and k[2] < r}
     planned = {p.name: len(prompts) * r - sum(1 for k in seeded if k[0] == p.name) for p in providers}
     verdict, pans, spent, calls = run_pilot(order, providers, prompts[0], cap_usd, planned, reused=seeded,

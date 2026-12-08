@@ -4,6 +4,8 @@ Env overrides (all optional, read at call time):
   AIVIS_MODEL_OPENAI / _GEMINI / _CLAUDE   model id
   AIVIS_CLAUDE_MAX_TOKENS                  Claude output limit per call, 1024 to 4096 (default CLAUDE_MAX_TOKENS = 2048)
   AIVIS_GEMINI_THINKING                    low | medium | high (default medium)
+  AIVIS_GEMINI_MODE                        grounded (default, Google Search grounding) | memory (no tools, the model's own
+                                           knowledge, labelled model-memory, no search fee); anything else is an error
   AIVIS_COST_OPENAI / _GEMINI / _CLAUDE    estimated USD per call
   AIVIS_RATE_<ENGINE>_IN / _OUT / _SEARCH  USD per 1M in / 1M out / 1,000 searches (overrides the model rate)
   AIVIS_ORDER_CAP_USD                      spend cap of a PAID CUSTOMER order (default DEFAULT_ORDER_CAP_USD)
@@ -19,6 +21,8 @@ Sources (official, checked 26 Nov 2026; docs/requests/avc-mock-run/model-plan.md
   $14 per 1,000 queries after the monthly free quota. https://ai.google.dev/gemini-api/docs/pricing
 - Claude claude-sonnet-5-5: $2 / $10 per 1M, web search $10 per 1,000.
   https://platform.claude.com/docs/en/about-claude/pricing
+- Gemini memory mode (no grounding tool): same token rates, no search fee; official pricing page, 8 Dec 2026.
+  GEMINI_MEMORY_COST_PER_CALL is a CEILING (the grounded answer's tokens, no searches) until one memory order is measured.
 - Estimates per call: MEASURED, see PAID_COST_PER_CALL.
 """
 import os
@@ -31,6 +35,8 @@ ENV_KEYS = {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "A
 
 DEFAULT_MODELS = {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"}
 DEFAULT_GEMINI_THINKING = "medium"
+GEMINI_MODES = ("grounded", "memory")
+DEFAULT_GEMINI_MODE = "grounded"
 CLAUDE_WEB_SEARCH_MAX_USES = 2
 CLAUDE_MAX_TOKENS = 2048         # output budget of one Claude call (search blocks count against it); env AIVIS_CLAUDE_MAX_TOKENS
 CLAUDE_MAX_TOKENS_RANGE = (1024, 4096)
@@ -51,6 +57,12 @@ COST_PROFILE = {
     "gemini": {"in": 230, "out": 2392, "searches": 7.6},
     "claude": {"in": 14888, "out": 1050, "searches": 1.0},
 }
+
+# Gemini in memory mode (no tools, no search fee), official pricing page 8 Dec 2026. A CEILING: the same tokens as the
+# measured grounded answer (4 Dec Raleigh run), 230 x 1.50/1M + 2392 x 7.50/1M = 0.000345 + 0.017940. A no-tool answer
+# should use fewer output tokens; the first memory order's pilot measures the real number.
+GEMINI_MEMORY_COST_PER_CALL = 0.0183
+GEMINI_MEMORY_COST_PROFILE = {"in": 230, "out": 2392, "searches": 0}
 
 # USD per 1M input tokens, per 1M output tokens, per 1,000 searches.
 RATES = {
@@ -105,8 +117,19 @@ def gemini_thinking() -> str:
     return level
 
 
+def gemini_mode() -> str:
+    """AIVIS_GEMINI_MODE: grounded (default when unset or empty) or memory. The one reader. Read at call time."""
+    mode = os.environ.get("AIVIS_GEMINI_MODE", "").strip().lower() or DEFAULT_GEMINI_MODE
+    if mode not in GEMINI_MODES:
+        raise ValueError("AIVIS_GEMINI_MODE must be grounded or memory")
+    return mode
+
+
 def cost_per_call(engine: str) -> float:
-    return _num(f"AIVIS_COST_{engine.upper()}", PAID_COST_PER_CALL[engine])
+    default = PAID_COST_PER_CALL[engine]
+    if engine == "gemini" and gemini_mode() == "memory":
+        default = GEMINI_MEMORY_COST_PER_CALL
+    return _num(f"AIVIS_COST_{engine.upper()}", default)
 
 
 def order_cap_usd() -> float:
