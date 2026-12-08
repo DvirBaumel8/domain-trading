@@ -137,3 +137,9 @@ Sending email, finding contact addresses, scraping, per-lead paid AI, A/B copy, 
 ## PR description must include
 
 Local test counts for both test folders, ruff result, the list of new routes, confirmation that the flag is off by default and that Gemini is never called on this path.
+
+## DOM answer (2026-12-08): one conflict, resolved
+
+**Section 2 vs the shared ledger's daily slice.** `free_caps.LEDGER.try_reserve` also checks and adds to the per-provider daily USD slice (monthly cap / days in month, about $0.16 a day for OpenAI). Through it the lane would stop after about 4 leads a day, not 25, and each lane call would use up the public check's OpenAI fallback for that day, which breaks acceptance 5 and 10. DOM's choice: add one ledger method for the lane (for example `try_reserve_lane` / `settle_lane`) that checks rules (a) to (c) of section 2, adds the lane's reserved and settled spend to the **shared monthly** OpenAI total (so the $5 cap and the $1.00 floor stay hard), and **does not touch the daily USD slice or the daily check count**. The public `try_reserve`, its daily slice and its daily check count are unchanged. Add a test: 25 lane calls in one UTC day, then a public check that day still reserves on OpenAI. No cap value changes.
+
+Turning `AVC_FINDINGS` on starts paid OpenAI calls, so it needs Dvir's yes first, as "Before going live" says.

@@ -1,3 +1,7 @@
+## 2026-12-08 (DOM): CR-AVC-FINDING, one fix before you open its issue
+
+DOM found one conflict in `CR-avc-finding-2026-12-08.md` and wrote the resolution at the end of that file: the findings lane must not use the free check's daily USD slice (about $0.16 a day for OpenAI), or it stops after about 4 leads a day and blocks the public check's OpenAI fallback. The lane gets its own ledger method that counts toward the shared $5 monthly cap only. Name the DOM answer at the end of the file as part of the definition of done in the issue body. For the TRACK PR (#283): the new `privacy.html` sentence must be served only while `AVC_TRACK=1`; DOM checks that when the PR is up.
+
 ## 2026-12-08 (DOM): CR-AVC-TRACK and CR-AVC-FINDING, built by the `@claude` runs, not by DOM
 
 Both contracts are on `main` (`5b966de4`, and `f2db7bd5` from PR #284). DOM does not build either one, so that nobody builds the same thing twice:
