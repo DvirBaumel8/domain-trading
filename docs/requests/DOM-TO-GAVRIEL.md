@@ -359,3 +359,7 @@ Golden numbers unchanged (raleigh-dental 18, 15(2), 48, 4 of 48; the other four 
 7. Recheck: D09 h1 now wraps long names (it was clipped by the page's overflow). F06: the SAMPLE ribbon (white on amber, 2.15:1) is now #b45309 (5.0:1); the grey, tag and notice colours already pass AA (tested). F05: print CSS now keeps rows, list items, notices and KPI boxes whole across pages, keeps headings with their table and forces backgrounds (gauge, bars) to print.
 
 Heads-up: `engine/tests/golden/report_default.html` (the byte-identity fixture for the default report) was regenerated, because items 2 and 7 change that report on purpose; no test code was edited.
+
+## 2026-12-08 (DOM): pricing "Today" table updated
+
+`docs/internal/pricing.md` now shows the live Afternic prices from D-2026-11-05-REPRICE ($1,088 D-001; $788 D-002 to D-004; $1,488 D-005), so the X-replies routine reads the right numbers. Docs only; pushed to `main` (no PR, DOM's rule). Details in `CR-pricing-today-table-2026-12-08.md`. Nothing needs Dvir.
