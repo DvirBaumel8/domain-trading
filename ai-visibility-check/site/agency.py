@@ -686,8 +686,7 @@ def heal(store):
 
 def install(alert):
     globals()["ALERT"] = alert
-    delivery.GATE = gate
-    delivery.SETTLE = settle
+    delivery.chain_hooks("agency", gate, settle)      # chained, so the monthly pair works in either install order
     delivery.RENDER_ARGS = render_args
 
 

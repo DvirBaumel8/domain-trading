@@ -39,6 +39,7 @@ import track                                # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import findings                             # noqa: E402
+import monthly                              # noqa: E402
 import freemium                             # noqa: E402
 import html as _html
 
@@ -614,7 +615,7 @@ def alert_text(kind, oid="", status="", ptype="", ref="", detail=""):
     oid = oid if re.fullmatch(r"(ORD-\d{6}-[a-f0-9]{6}|MAN-[a-f0-9]{12}|\d{8}-[0-9a-f]{32})", oid or "") else ""
     if kind == "reservation":       # the id and the kind only: never the email or the agency name
         return f"[AVC] new reservation {oid}".strip(), "\n".join([f"Reservation: {oid}", "Reason: reservation"])
-    ptype = ptype if ptype in products.TYPES or ptype == "agency_bundle" else "unknown"
+    ptype = ptype if ptype in products.known_types() or ptype == "agency_bundle" else "unknown"
     status = re.sub(r"[^a-z_ ]", "", str(status or "").lower())[:30]
     ref = clean_ref(ref)
     what = ALERT_TITLES.get(kind, "alert")
@@ -701,6 +702,8 @@ delivery.EVENT = notify_event
 testmode.install(lambda text: alert(text))     # MAILER is the test transport; it sends nothing while test mode is off
 delivery.CHANNEL = alerts_configured
 agency.install(lambda text: alert(text))
+monthly.bind(sys.modules[__name__], lambda text: alert(text))
+monthly.install(lambda text: alert(text))     # chained in front of the agency pair; answers "" for any other order
 
 
 def email_key(email):
@@ -843,7 +846,7 @@ def intake_orders(store, ek):
 def find_intake(store, rec, meta_oid):
     """Intake order for a payment: metadata order id, then the intake that typed this Polar order id,
     then the email's only eligible intake. -> (order id or "", why not)."""
-    ref, report = rec["ref"], rec["type"] in products.AUTORUN_TYPES
+    ref, report = rec["ref"], rec["type"] in products.autorun_types()
 
     def usable(oid):
         o = store.get(f"orders/{oid}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", oid or "") else None
@@ -885,6 +888,8 @@ def _process_paid(store, d, eid):
             if store.put(f"paid_marks/{ref}.json", {"ref": ref, "kind": kind, "at": now().isoformat(timespec="seconds")}):
                 track.record(kind, attr_ref)
         return res
+    if info is None and len(ids) == 1:
+        info = products.monthly_info(ids[0])        # None unless AVC_MONTHLY=1 and this is the monthly product
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
         return {"status": "duplicate"}
@@ -899,6 +904,10 @@ def _process_paid(store, d, eid):
                "paid_at": now().isoformat(timespec="seconds"), "order_id": "", "manual_orders": [], "done": False}
         if attr_ref:
             rec["attr_ref"] = attr_ref
+        if info and info["type"] == "monthly":
+            rec["subscription_id"], rec["billing_reason"] = products.subscription_id(d), str(d.get("billing_reason"))[:30]
+            if d.get("billing_reason") == "subscription_cycle":
+                rec["email_key"] = ""               # a renewal never matches a later intake by email
         if store.put(f"purchases/{ref}.json", rec):     # created now (a replay finds it): count once, held or not
             track.record(kind, attr_ref)
         rec, _ = store.get(f"purchases/{ref}.json")
@@ -918,6 +927,8 @@ def _process_paid(store, d, eid):
         return {"status": "held"}
     if rec["email_key"]:
         index_purchase(store, rec["email_key"], ref)
+    if rec["type"] == "monthly":
+        return monthly.paid(store, d, rec, ref, meta_oid)
     why = ""
     oid = consumer(store, ref)          # a resumed payment keeps its order
     if not oid:
@@ -998,11 +1009,12 @@ def run_event(store, d, eid, etype, reraise=False):
     """Order matching, status changes and delivery start for one claimed event. A failure marks the event
     `failed` (payload kept) and alerts, so a retry or a human can pick it up."""
     try:
-        base_oid = delivery.refund_base_order(store, clean_ref(d.get("id"))) if etype == "order.refunded" and isinstance(d, dict) and clean_ref(d.get("id")) else ""
+        mon = monthly.run(store, d, etype) if products.monthly_on() else None    # subscription events and monthly refunds
+        base_oid = delivery.refund_base_order(store, clean_ref(d.get("id"))) if mon is None and etype == "order.refunded" and isinstance(d, dict) and clean_ref(d.get("id")) else ""
         if base_oid:
             alert(f"Order {base_oid}: refunded")
             notify_event("refunded", oid=base_oid, status="refunded", ptype="base")
-        res = ({"status": "refunded", "order_id": base_oid} if base_oid else
+        res = (mon if mon is not None else {"status": "refunded", "order_id": base_oid} if base_oid else
                process_paid(store, d, eid) if etype == "order.paid" else
                agency.handle_refund(store, polar_adapter.parse(etype, d), clean_ref(d.get("id")) or "x", alert)
                if etype == "order.refunded" and isinstance(d, dict) else {"status": "ignored"})
@@ -1073,7 +1085,7 @@ def handle_polar(headers, body, secret=None):
     if isinstance(d, dict) and not d.get("metadata") and isinstance(ev.get("metadata"), dict):
         d = dict(d, metadata=ev["metadata"])      # tolerate metadata on the envelope; Polar itself sends data.metadata
     etype = str(ev.get("type", ""))
-    if not claim_event(store, eid, etype, d if etype in ("order.paid", "order.refunded") else None):
+    if not claim_event(store, eid, etype, d if etype in ("order.paid", "order.refunded") or (etype in monthly.EVENTS and products.monthly_on()) else None):
         return 200, {"status": "duplicate"}
     if delivery.SYNC:
         return 200, run_event(store, d, eid, etype, reraise=True)
@@ -1107,18 +1119,20 @@ def new_order(d, req):
             store.put(f"index/{ek}.json", {"order_id": oid, "order_ids": intake_orders(store, ek) + [oid]}, overwrite=True)
             for ref in (store.get(f"payments/{ek}.json")[0] or {}).get("refs", []):
                 r, _ = store.get(f"purchases/{clean_ref(ref)}.json")
-                if r and r.get("status", "ok") == "ok" and r.get("type") in products.TYPES:
+                if r and r.get("status", "ok") == "ok" and r.get("type") in products.known_types() \
+                        and not monthly.cycle_payment(r):
                     recs.append(r)
         typed_rec = None
         if typed:
             typed_rec = next((r for r in recs if r["ref"] == typed), None) or store.get(f"purchases/{typed}.json")[0]
-            if typed_rec and not (typed_rec.get("status", "ok") == "ok" and typed_rec.get("type") in products.TYPES):
+            if typed_rec and not (typed_rec.get("status", "ok") == "ok" and typed_rec.get("type") in products.known_types()) \
+                    or (typed_rec and monthly.cycle_payment(typed_rec)):
                 typed_rec = None
         free = [r for r in recs if not consumer(store, r["ref"])]
         picked = {}
         if typed_rec and not consumer(store, typed):
             picked[typed] = typed_rec
-        report = lambda r: r["type"] in products.AUTORUN_TYPES
+        report = lambda r: r["type"] in products.autorun_types()
         if not any(report(r) for r in picked.values()):
             free_reports = [r for r in free if report(r)]
             if len(free_reports) == 1:
@@ -1138,6 +1152,8 @@ def new_order(d, req):
                 if link_manual(store, mid, oid, intake):
                     manual.append(mid)
             if report(r):
+                if r["type"] == "monthly":      # the late match of a first payment: lean plan, subscription id, cycle 1
+                    monthly.attach_late(store, oid, r)
                 o, _ = store.get(f"orders/{oid}.json")
                 if r["type"] == "bundle":
                     o["order_type"] = "bundle"; store.put(f"orders/{oid}.json", o, overwrite=True)
@@ -1506,6 +1522,7 @@ def health():
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
+            "monthly": monthly.on(), "monthly_ready": monthly.ready(),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
 
 
@@ -1707,6 +1724,27 @@ class H(http.server.BaseHTTPRequestHandler):
         self._send(res[0], res[1], res[2], private=True)
         return True
 
+    def _sub(self, method):
+        """The subscriber page and its unsubscribe (AVC_MONTHLY=1 only). False (nothing sent) when the flag is off or the
+        path is not one of theirs, so the answer is then the same as on main. 30 requests a minute per address."""
+        path = urllib.parse.urlsplit(self.path).path
+        if not path.startswith("/sub/") or not products.monthly_on():
+            return False
+        if not monthly.limit_ok(client_ip(self.headers, self.client_address[0])):
+            self._json(429, {"error": "Too many requests, try again in a minute."})
+            return True
+        try:
+            res = monthly.route(method, path, Store(), lambda: self._bounded(MAX_BODY))
+        except ValueError:
+            raise
+        except Exception as e:
+            print("error:", type(e).__name__, file=sys.stderr)
+            res = (500, "application/json", b'{"error": "Something went wrong."}')
+        if res is None:
+            return False
+        self._send(res[0], res[1], res[2], private=True)
+        return True
+
     def _form(self):
         """The request body as a JSON object; anything else is a plain 400 that never quotes the parser."""
         raw = self._body()
@@ -1797,7 +1835,7 @@ class H(http.server.BaseHTTPRequestHandler):
         """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
         when the request has a valid ref. Nothing of the destination comes from the request. One checkout_click per
         GET from a non-bot with the flag on."""
-        url = {**products.visible_pay_links(), **products.agency_pay_links()}.get(key)
+        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links()}.get(key)
         parts = urllib.parse.urlsplit(url or "")
         if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
             return self._json(404, {"error": "not found"})
@@ -1926,6 +1964,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._send(200, "application/pdf", data, private=True)
         if self._agency("GET"):
             return
+        if self._sub(self.command):
+            return
         m = re.fullmatch(r"/(r|status)/(.*)", path)
         if m:
             try:
@@ -2014,7 +2054,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            if self._agency("POST") or self._findings("POST"):
+            if self._agency("POST") or self._findings("POST") or self._sub("POST"):
                 return
             if self.path == "/api/t":
                 return self._beacon()
