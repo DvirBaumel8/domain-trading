@@ -1,0 +1,110 @@
+{
+ "summary": "No problems found in the checks that could run. 12 could not be checked.",
+ "rows": [
+  {
+   "id": "crawler-oai-searchbot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-gptbot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-chatgpt-user",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-claude-searchbot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-claudebot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-claude-user",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-perplexitybot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-google-extended",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-applebot-extended",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-ccbot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-bingbot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "crawler-googlebot",
+   "status": "unknown",
+   "text": "Couldn't read robots.txt (the request was blocked)."
+  },
+  {
+   "id": "meta-robots",
+   "status": "pass",
+   "text": "No noindex or nosnippet rule found in the meta tags or the response headers."
+  },
+  {
+   "id": "js-text",
+   "status": "pass",
+   "text": "153 of 153 words are already in the page's HTML, so crawlers that don't run JavaScript can read it."
+  },
+  {
+   "id": "title",
+   "status": "pass",
+   "text": "Title: “Example Dental Care | Family dentist in Springfield”."
+  },
+  {
+   "id": "meta-description",
+   "status": "pass",
+   "text": "Meta description found (94 characters)."
+  },
+  {
+   "id": "canonical",
+   "status": "pass",
+   "text": "The canonical address is this page."
+  },
+  {
+   "id": "structured-data",
+   "status": "pass",
+   "text": "Found Dentist markup with name, address and phone."
+  },
+  {
+   "id": "https",
+   "status": "pass",
+   "text": "This page uses HTTPS."
+  },
+  {
+   "id": "sitemap",
+   "status": "pass",
+   "text": "Sitemap found: https://example.test/sitemap.xml."
+  },
+  {
+   "id": "llms-txt",
+   "status": "info",
+   "text": "No llms.txt. That is fine: it is optional and not a known ranking factor."
+  }
+ ]
+}

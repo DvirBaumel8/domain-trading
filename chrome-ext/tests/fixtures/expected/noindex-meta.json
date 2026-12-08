@@ -1,0 +1,114 @@
+{
+ "summary": "1 problem to fix first, 3 more worth fixing.",
+ "rows": [
+  {
+   "id": "crawler-oai-searchbot",
+   "status": "pass",
+   "text": "Allowed. OAI-SearchBot can read this page."
+  },
+  {
+   "id": "crawler-gptbot",
+   "status": "pass",
+   "text": "Allowed. GPTBot may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-chatgpt-user",
+   "status": "pass",
+   "text": "Allowed. ChatGPT-User can read this page."
+  },
+  {
+   "id": "crawler-claude-searchbot",
+   "status": "pass",
+   "text": "Allowed. Claude-SearchBot can read this page."
+  },
+  {
+   "id": "crawler-claudebot",
+   "status": "pass",
+   "text": "Allowed. ClaudeBot may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-claude-user",
+   "status": "pass",
+   "text": "Allowed. Claude-User can read this page."
+  },
+  {
+   "id": "crawler-perplexitybot",
+   "status": "pass",
+   "text": "Allowed. PerplexityBot can read this page."
+  },
+  {
+   "id": "crawler-google-extended",
+   "status": "pass",
+   "text": "Allowed. Google-Extended may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-applebot-extended",
+   "status": "pass",
+   "text": "Allowed. Applebot-Extended may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-ccbot",
+   "status": "pass",
+   "text": "Allowed. CCBot may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-bingbot",
+   "status": "pass",
+   "text": "Allowed. Bingbot can read this page."
+  },
+  {
+   "id": "crawler-googlebot",
+   "status": "pass",
+   "text": "Allowed. Googlebot can read this page."
+  },
+  {
+   "id": "meta-robots",
+   "status": "fail",
+   "text": "This page tells search engines not to index it: noindex in the meta tag.",
+   "fix": "Remove noindex from the meta tag. A page that is not indexed is not shown in Google or Bing results."
+  },
+  {
+   "id": "js-text",
+   "status": "pass",
+   "text": "60 of 60 words are already in the page's HTML, so crawlers that don't run JavaScript can read it."
+  },
+  {
+   "id": "title",
+   "status": "pass",
+   "text": "Title: “Example Draft”."
+  },
+  {
+   "id": "meta-description",
+   "status": "warn",
+   "text": "No meta description. Search and answer engines will write their own snippet.",
+   "fix": "Add a short description of the page; Google may use it as the snippet."
+  },
+  {
+   "id": "canonical",
+   "status": "warn",
+   "text": "No canonical tag.",
+   "fix": "Add `<link rel=\"canonical\" href=\"https://example.test/\">`."
+  },
+  {
+   "id": "structured-data",
+   "status": "warn",
+   "text": "No Organization or LocalBusiness JSON-LD found.",
+   "fix": "Add JSON-LD with your business name, address and phone."
+  },
+  {
+   "id": "https",
+   "status": "pass",
+   "text": "This page uses HTTPS."
+  },
+  {
+   "id": "sitemap",
+   "status": "pass",
+   "text": "Sitemap found: https://example.test/sitemap.xml."
+  },
+  {
+   "id": "llms-txt",
+   "status": "info",
+   "text": "No llms.txt. That is fine: it is optional and not a known ranking factor."
+  }
+ ]
+}

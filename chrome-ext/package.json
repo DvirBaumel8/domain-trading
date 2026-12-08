@@ -1,0 +1,17 @@
+{
+  "name": "can-ai-read-my-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free Chrome extension: can AI crawlers and search engines read the website you have open?",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "build:zip": "node scripts/build-zip.mjs",
+    "make-icons": "node scripts/make-icons.mjs",
+    "make-about": "node scripts/make-about.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1",
+    "vitest": "5.1.2"
+  }
+}

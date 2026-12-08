@@ -1,0 +1,112 @@
+{
+ "summary": "No blockers found. 2 things worth fixing.",
+ "rows": [
+  {
+   "id": "crawler-oai-searchbot",
+   "status": "pass",
+   "text": "Allowed. OAI-SearchBot can read this page."
+  },
+  {
+   "id": "crawler-gptbot",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-chatgpt-user",
+   "status": "warn",
+   "text": "Blocked. ChatGPT-User fetches a page when a person asks about it. OpenAI says robots.txt rules may not apply to it.",
+   "fix": "Allow ChatGPT-User in robots.txt if you want people to be able to ask about your site."
+  },
+  {
+   "id": "crawler-claude-searchbot",
+   "status": "pass",
+   "text": "Allowed. Claude-SearchBot can read this page."
+  },
+  {
+   "id": "crawler-claudebot",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-claude-user",
+   "status": "warn",
+   "text": "Blocked. Claude-User fetches a page when a person asks about it. Blocking it may reduce visibility for user-directed web search.",
+   "fix": "Allow Claude-User in robots.txt if you want people to be able to ask about your site."
+  },
+  {
+   "id": "crawler-perplexitybot",
+   "status": "pass",
+   "text": "Allowed. PerplexityBot can read this page."
+  },
+  {
+   "id": "crawler-google-extended",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-applebot-extended",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-ccbot",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-bingbot",
+   "status": "pass",
+   "text": "Allowed. Bingbot can read this page."
+  },
+  {
+   "id": "crawler-googlebot",
+   "status": "pass",
+   "text": "Allowed. Googlebot can read this page."
+  },
+  {
+   "id": "meta-robots",
+   "status": "pass",
+   "text": "No noindex or nosnippet rule found in the meta tags or the response headers."
+  },
+  {
+   "id": "js-text",
+   "status": "pass",
+   "text": "153 of 153 words are already in the page's HTML, so crawlers that don't run JavaScript can read it."
+  },
+  {
+   "id": "title",
+   "status": "pass",
+   "text": "Title: “Example Dental Care | Family dentist in Springfield”."
+  },
+  {
+   "id": "meta-description",
+   "status": "pass",
+   "text": "Meta description found (94 characters)."
+  },
+  {
+   "id": "canonical",
+   "status": "pass",
+   "text": "The canonical address is this page."
+  },
+  {
+   "id": "structured-data",
+   "status": "pass",
+   "text": "Found Dentist markup with name, address and phone."
+  },
+  {
+   "id": "https",
+   "status": "pass",
+   "text": "This page uses HTTPS."
+  },
+  {
+   "id": "sitemap",
+   "status": "pass",
+   "text": "Sitemap found: https://example.test/sitemap.xml."
+  },
+  {
+   "id": "llms-txt",
+   "status": "info",
+   "text": "No llms.txt. That is fine: it is optional and not a known ranking factor."
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+  document.title = 'Added by script';
+  var m = document.createElement('meta');
+  m.name = 'description';
+  m.content = 'A description that only exists after the script runs.';
+  document.head.appendChild(m);
+  var l = document.createElement('link');
+  l.rel = 'canonical';
+  l.href = 'https://example.test/';
+  document.head.appendChild(l);
+  var s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify({ '@type': 'LocalBusiness', name: 'Late Co', address: '2 Side Street', telephone: '555-0111' });
+  document.head.appendChild(s);
+</script>
+</head>
+<body>
+<main><p>{{WORDS:60}}</p></main>
+</body>
+</html>

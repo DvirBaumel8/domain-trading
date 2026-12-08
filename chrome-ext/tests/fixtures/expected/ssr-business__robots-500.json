@@ -1,0 +1,122 @@
+{
+ "summary": "No blockers found. 12 things worth fixing.",
+ "rows": [
+  {
+   "id": "crawler-oai-searchbot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-gptbot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-chatgpt-user",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-claude-searchbot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-claudebot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-claude-user",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-perplexitybot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-google-extended",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-applebot-extended",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-ccbot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-bingbot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "crawler-googlebot",
+   "status": "warn",
+   "text": "robots.txt returned a server error (500). Crawlers that follow the standard treat that as 'everything blocked' until it recovers.",
+   "fix": "Make /robots.txt answer 200 or 404."
+  },
+  {
+   "id": "meta-robots",
+   "status": "pass",
+   "text": "No noindex or nosnippet rule found in the meta tags or the response headers."
+  },
+  {
+   "id": "js-text",
+   "status": "pass",
+   "text": "153 of 153 words are already in the page's HTML, so crawlers that don't run JavaScript can read it."
+  },
+  {
+   "id": "title",
+   "status": "pass",
+   "text": "Title: “Example Dental Care | Family dentist in Springfield”."
+  },
+  {
+   "id": "meta-description",
+   "status": "pass",
+   "text": "Meta description found (94 characters)."
+  },
+  {
+   "id": "canonical",
+   "status": "pass",
+   "text": "The canonical address is this page."
+  },
+  {
+   "id": "structured-data",
+   "status": "pass",
+   "text": "Found Dentist markup with name, address and phone."
+  },
+  {
+   "id": "https",
+   "status": "pass",
+   "text": "This page uses HTTPS."
+  },
+  {
+   "id": "sitemap",
+   "status": "pass",
+   "text": "Sitemap found: https://example.test/sitemap.xml."
+  },
+  {
+   "id": "llms-txt",
+   "status": "info",
+   "text": "No llms.txt. That is fine: it is optional and not a known ranking factor."
+  }
+ ]
+}
