@@ -404,8 +404,8 @@ def denied(c: str, city: str = "") -> bool:
             return True
     if low[-1] in ROAD_WORDS and len(low) > 1 and not any(w in BUSINESS_WORDS for w in low):
         return True
-    if not has_proper_name(raw) and not re.match(r"^Drs?\.?\s+[A-Z]", raw):
-        return True                                                  # only trade, service, role or advice words
+    if not biz and not has_proper_name(raw) and not re.match(r"^Drs?\.?\s+[A-Z]", raw):
+        return True                                                  # only a trade or service phrase, no business word
     return False
 
 
