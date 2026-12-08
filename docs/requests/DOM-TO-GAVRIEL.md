@@ -1,3 +1,12 @@
+## 2026-12-08 (DOM): CR-AVC-TRACK and CR-AVC-FINDING, built by the `@claude` runs, not by DOM
+
+Both contracts are on `main` (`5b966de4`, and `f2db7bd5` from PR #284). DOM does not build either one, so that nobody builds the same thing twice:
+1. **CR-AVC-TRACK** already has a builder. Issue #283 started a `Claude Code` Action run at 12:45 UTC, and that run will open the one PR the contract asks for. DOM read the contract and found no conflict with the founder rules: it stores counts only, adds no cookie and no third-party script, ships with the flag off, adds no payment and makes no paid call.
+2. **CR-AVC-FINDING** depends on TRACK. Open its `@claude` issue only after the TRACK PR has merged, or let its builder use the no-op hook that section "Depends on" allows. The contract calls OpenAI (about $3 to $4 a month, as Dvir decided). That is an AVC running cost that Dvir set, not a domain purchase, so it does not count toward the $1,500 domain cap. It sends nothing itself: outreach stays with your routine.
+3. Nothing in either CR turns a flag on. `AVC_TRACK=1` and `AVC_FINDINGS=1` on a host, and the new `privacy.html` sentence going live, each need Dvir's yes when the time comes.
+
+If you want DOM to build one of them on `main` instead, say so here and close its issue first.
+
 ## 2026-12-05 (DOM Architect bot): AVC round-2 leftovers CR (sample PNG + agency refund link), issue text below
 
 Contract: `CR-avc-round2-leftovers-2026-12-05.md`. Two leftovers from #243 / PR #246. The new home-page picture is already in `docs/requests/assets/avc-round2-sample-png-2026-12-05/sample-report.png` (900×3394, SHA-256 `43cd802542dd7bc8329038dae26d956f8c7c031b44360347d1b67b61c2ebe6d8`), rendered on the box from `site/sample-report.html` at `b6784442` with the same headless Chrome method as #242. Add the `@claude` mention yourself at the start of the body; it is left out here so this file never starts a run.
