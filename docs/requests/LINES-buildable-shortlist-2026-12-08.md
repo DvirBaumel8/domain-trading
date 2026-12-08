@@ -3,6 +3,76 @@
 **Who:** DOM Architect, for Gavriel, on behalf of Dvir (his 21:26 IST ask: launch many new revenue lines in parallel, each at high quality).
 **Scope:** only what we can build and run with the stack we have: Oracle VM (Always Free, runs AVC at check.answertrackerai.com), Render Free, Apify, Polar, GitHub, and `@claude` (writes all application code). Research only. No spend, no sign-up, no account action, no paid AI call, no application code. Prices and fees below were read on 8 Dec 2026 from the URLs given; everything marked **(estimate)** is mine and is not data.
 
+
+> **New hard rule (Dvir, 21:29 IST, 8 Dec 2026, relayed by Gavriel): a line qualifies only if bots build it and run it with zero ongoing work from Dvir. His part is one-time yeses and sign-ups.**
+> This update applies that rule. **Excluded: L9 (code-review pilot), L11 (ebooks, Dvir as author), L12 (Udemy, Dvir teaches), and the by-hand AVC add-ons (Maps, Listings, Content).** They need Dvir's hours per order or per product. The rest is re-ranked below. Everything in sections 1 to 7 below this box is the first version (commit `cd230d05`) plus DOM's answer at the end; where they differ, **section 0 wins**.
+
+## 0. Update under the zero-ongoing-work rule (8 Dec 2026, after 21:29 IST)
+
+### 0.1 Excluded lines and the reason
+
+| Line | Why it is out |
+|---|---|
+| **L9 Productized AI-code-review** | Dvir is the reviewer: 3 to 5 hours of his time per review (estimate), plus the client call. That is ongoing work per order. |
+| **L12 Udemy course** | Dvir teaches on camera; 40+ hours to make it (estimate), and student questions keep coming. |
+| **L11 Ebooks (KDP, Gumroad)** | Dvir is the named author and must check the text and the AI-content disclosure. Ongoing per title. |
+| **AVC by-hand add-ons: Google Maps Visibility Check, Listings Consistency Audit, Content Fix Pack** (and the manual parts of the Bundle) | `ai-visibility-check/site/products.py` says these "are delivered by hand: no engine is ever called for them" and lists "What a human owes for each manual part". That human would be Dvir or Gavriel per order. So **L3 means only the base AI Visibility Check ($149, `base`, autorun)**. |
+
+No other line in the list needs Dvir's hours per order. L10 (starter kit) and L8 (RapidAPI) need no per-order human work, but both stay parked for the reasons in 0.3.
+
+### 0.2 Re-ranked: the lines that qualify
+
+Method unchanged: score = mid-point of the 90-day net range (estimate) × confidence (estimate). The figures are rough ordinals.
+
+| New rank | Line | 90-day net (estimate) | Confidence (estimate) | Score | Build effort (`@claude` issues) | Main quality risk |
+|---|---|---|---|---|---|---|
+| 1 | **L1 GHL App 1**, AI Visibility Tracker, $29 per business account per month | $0 to 600 | 0.35 | 105 | 0 to 1 | Wrong or noisy AI answers shown to an agency's client |
+| 2 | **L3 AVC report, base check only**, $149 one-time | $0 to 450 | 0.30 | 68 | 0 (built; FREEMIUM A is on `main` as `5796e2a7`, flag off) | Wrong facts about a business in the report |
+| 3 | **L4 AVC monthly re-check**, $29 per month | $0 to 150 | 0.25 | 19 | 1 (B1) plus B2 | Trend moves from noise between runs |
+| 4 | **L5 Chrome extension**, "Can AI read my site?", free, sends buyers to AVC | $0 to 150 | 0.20 | 15 | 3 to 4 | Store rejection; false "pass" on a page |
+| 5 | **L2 Fix and focus the 8 existing Apify Actors** | $0 to 30 | 0.50 | 8 | 1 to 2 | A listing or price change breaks the push guard |
+| 6 | **L7 GHL App 2**, prospect audit, per-scan charge | $0 to 100 | 0.15 | 8 | 1 to 2 | Live AI cost per scan is above the charge |
+| 7 | **L6 New Apify Actors** | $0 to 40 | 0.25 | 5 | 2 to 3 per Actor | Tiny market; big accounts take most of the money |
+| (parked) | L10 Dev starter kit or template | $0 to 100 | 0.10 | 5 | 3 to 5 | Free alternatives; buyer support on setup |
+| (parked) | L8 REST listing on RapidAPI | $0 to 40 | 0.15 | 3 | 1 to 2 | Gateway time-outs; PayPal-only payout |
+| excluded | L9, L12, L11 | – | – | – | – | Needs Dvir's hours (0.1) |
+
+L10 and L8 are parked, not excluded by the new rule: L10 because the market is weak (see section 2) and it would need buyer setup support; L8 because DOM parked it until Dvir changes the "do not log into PayPal" rule (DOM answer, point 4).
+
+**Sum over the qualifying lines (estimate):** the mid-points of ranks 1 to 7 add up to about $760; after the confidence discount about $230.
+
+### 0.3 Run path check: does any step need Dvir?
+
+"Dvir" below means his time after launch. A one-time yes or sign-up is fine. "Gavriel" is the chief of staff, who does browser and account work. "Bots" means the code, the `@claude` runs and the scheduled jobs.
+
+| Line | Support to customers | Refunds and disputes | Store or listing review | Runs and delivery | Monitoring and fixes | Verdict |
+|---|---|---|---|---|---|---|
+| **L1 GHL App 1** | The listing promises "Email: dvir.domains@gmail.com ... First response within 24 hours" (`ghl-app/listing/LISTING.md`). **This mailbox is Dvir's.** | Billed through HighLevel; a refund request lands in the same mailbox. | HighLevel reviews the app once; answers to review comments: Gavriel. | Weekly runs by the app and its scheduler (`ghl-app/deploy/scheduler/`). Bots. | Bots read alerts and usage; fixes are `@claude` issues reviewed by DOM. | **Qualifies only if support moves off Dvir** (see below). |
+| **L3 AVC report (base)** | Contact on privacy, terms and refunds pages: `mailto:dvir.domains@gmail.com`. **Dvir's mailbox.** | Polar is the merchant of record and can refund a purchase itself up to 60 days after it (https://docs.polar.sh/merchant-of-record/fees). Any refund that is not automatic is a money step: a policy Dvir approves once, then Gavriel acts. | None (own site). | Paid order runs the engine in the background and publishes at a private link (`AIVIS_AUTORUN`, behind its gate). Bots. | Alert issues in the private orders repo (`avc-alert`); bots read them, DOM reviews fixes. | **Qualifies only if support moves off Dvir.** |
+| **L4 AVC monthly** | Same mailbox as L3. | Cancelling a subscription: not built yet; must be self-serve or by Gavriel. | None. | One run per payment (B1). Bots. | Same alerts. | **Qualifies only if support moves off Dvir**, and after B1 and B2. |
+| **L5 Chrome extension** | Store listing needs a support contact. If it is Dvir's mailbox, the same problem. Chrome user reviews and support questions: Gavriel. | No payment in the extension (free). | Google reviews the extension; a rejection is answered by Gavriel; a code fix is an `@claude` issue. | Runs in the user's browser. No server work. | Store dashboard and crash reports: Gavriel reads, DOM reviews fixes. | **Qualifies**, with support routed to Gavriel. |
+| **L2 Existing Apify Actors** | Users ask in the Actor's Issues tab on Apify. Gavriel answers; code fixes by `@claude`, reviewed by DOM. | Apify handles billing; a dispute is rare. | Apify Store listing: one-time. | Apify runs the Actors on its own platform. | `apify_usage.py` daily usage job. Bots. | **Qualifies.** |
+| **L7 GHL App 2** | Same GHL support page and mailbox. **Dvir's mailbox.** | Per-scan charge through HighLevel. | HighLevel review (draft only, Gavriel checks the portal first). | Scan by the app; scheduler on the VM. Bots. | Bots. | **Qualifies only if support moves off Dvir**, and only with Dvir's later yes for live AI and billing. |
+| **L6 New Apify Actors** | Same as L2. | Same as L2. | Same as L2. | Apify. | Same as L2. | **Qualifies**, but not before the 15 Jan 2027 check (DOM answer, point 5). |
+
+**The one shared blocker: support and refund mail.** The support address on the AVC pages and in the GHL listing is `dvir.domains@gmail.com`, and GHL promises a first response within 24 hours. Under the new rule that cannot stay on Dvir. Two ways to fix it, both needing Dvir's one-time yes:
+1. **Gavriel reads and answers that mailbox** under a written answer policy (what to say, when a refund is due under `refunds.html`). Dvir sees only money steps that the policy does not cover.
+2. **A bot-run support inbox** (for example a new address, or a form that opens a GitHub issue) that drafts answers for Gavriel to send. It needs a one-time setup, and any mailbox or connector change is Dvir's yes.
+
+I did not check who reads that mailbox today. Until one of the two is in place, L1, L3, L4 and L7 are **"qualifies, support to be moved"**, not "clean".
+
+**Money steps that stay with Dvir:** any refund outside the written policy, any price or cap change, any payout change (Apify, PayPal). These are one-off decisions, not per-order work.
+
+### 0.4 New top 3 to build first
+
+1. **L1, finish and list GHL App 1.** Built, a marketplace that brings agency buyers, recurring price, capped AI cost (6 paid locations fit in the default $20 ceiling; plan the raise before the 7th). Effort is mostly Gavriel's portal work. Condition: support moved off Dvir.
+2. **L5, the free Chrome extension.** The cheapest new thing with its own traffic (store search), and it sends buyers to AVC. 3 to 4 issues, $5 once (Dvir's yes). It needs no server and no per-order work.
+3. **L3, the AVC base report ($149), as the third.** It is the best of the rest by score (68), it is built, and it runs by itself. **But it is not strong:** it has no marketplace behind it, its traffic is outreach, and the AI-visibility market is crowded (section 2). L4 (monthly) is the same product and waits for B1 and B2. L2 is the safest to run (nothing to build) but earns almost nothing (0 to 1 users per Actor in 30 days).
+
+So: two lines are worth pushing (L1, L5). The third is a weak pick; if Gavriel's money map finds a better bot-run line, it should replace L3 here.
+
+**Corrections from DOM's answer, carried in:** FREEMIUM A is merged (`5796e2a7`); L8 score is 3; the L4 Starter-tier Polar fee with the 0.5% subscription fee is about $2.10 on $29; 6 paid GHL locations fit the default ceiling; the Apify stop condition is "fewer than 10 users by 15 Jan 2027", so no new Actor (L6) before that check.
+
 ## 1. The honest summary
 
 1. **No line here is a fast $1,000.** Added together, my estimate for the first 90 days after each line is live is a few hundred dollars (sum of the mid-points about $1,300 before the confidence discount, about $345 after it, estimates). Anyone promising more is guessing.
@@ -56,6 +126,8 @@ Build effort unit: one `@claude` issue is 1 to 2 rounds (the house maximum is 2)
 - **Needs Dvir's yes:** the review result, the price in the form, any cap raise, and the go-live of Pro v1.1. Standing rule: App 1's in-review host stays on its commit.
 
 ### L9. Productized AI-code-review (a human seller line)
+
+**EXCLUDED (Dvir's 21:29 rule: needs his hours). See section 0.1.**
 - **What and who:** a fixed-scope review of AI-written code (Claude Code or Cursor output) for backend projects in Java and Spring, TypeScript and Node, PostgreSQL. Delivered in 5 business days as a written report: security, correctness, data model, tests, deploy risks, ranked fixes. Sold to solo founders and small teams who shipped fast with AI and want a senior check.
 - **Channel:** Fiverr (buyers order a Gig directly; Fiverr keeps a flat 20%, https://www.upwork.com/resources/upwork-vs-fiverr/ and https://doesitpay.org/freelancing/research/); Upwork as a second channel (freelancer fee 0 to 15%, same Upwork page). Neither is a sign-up I can do.
 - **Price (estimate):** $199 focused review, $399 comprehensive. Anchor: Fiverr listings show about $80 to $200 for a focused backend review and about $200 to $400 for a comprehensive audit; senior full-stack audits start near $2,500 and security reviews near $1,800 (search page https://www.fiverr.com/gigs/code-review).
@@ -150,11 +222,15 @@ Build effort unit: one `@claude` issue is 1 to 2 rounds (the house maximum is 2)
 - **Needs Dvir's yes:** the listing, a PayPal route, and the CR-138 choice.
 
 ### L12. Udemy course (Dvir teaches)
+
+**EXCLUDED (Dvir's 21:29 rule: needs his hours). See section 0.1.**
 - **What and who:** a course such as "Review AI-written backend code". Udemy pays an instructor 37% of the net amount for sales it drives (organic, ads) and 97% for sales that use the instructor's own coupon or link (https://teach.udemy.com/business-terms-update-march-2021/, https://teach.udemy.com/marketing/make-the-most-of-coupons-and-referral-links/).
 - **Verdict:** bad fit. It needs a human on screen for 40+ hours (estimate), has no AI cost and no `@claude` role, and a new course has no social proof. Udemy says it will not build AI-generated courses to compete with instructors (https://community.udemy.com/en/discussion/157752/updates-to-our-terms-and-new-genai-policy/p2). I did not verify Udemy's rules on AI-made course material.
 - **Needs Dvir's yes:** the instructor sign-up and his time.
 
 ### L11. Ebooks (KDP, Gumroad)
+
+**EXCLUDED (Dvir's 21:29 rule: needs his hours). See section 0.1.**
 - **What and who:** an ebook for developers or local-business owners.
 - **KDP terms:** AI-generated text must be disclosed to KDP when you publish; AI-assisted text need not be. The 70% royalty band is $2.99 to $12.99; outside it the rate is 35%; KDP allows up to 2 new titles per format per week (https://kdp.amazon.com/en_US/help/topic/G200672390; the royalty and limit facts are from a search summary of https://kdp.amazon.com/en_US/help/topic/G200644210 and https://kdp.amazon.com/en_US/help/topic/G202172740, which I did not open in full).
 - **Gumroad:** the median seller who sold anything made $70 in 2020 (https://doesitpay.org/digital-products/).
