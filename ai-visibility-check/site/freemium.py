@@ -24,7 +24,7 @@ PRIVACY_ITEM = ("<li><b>Email gate:</b> if you enter your email to see the full 
                 "check request and the time you agreed to be contacted. We do not send anything automatically.</li>\n").encode()
 
 LOCK = threading.Lock()
-HELD = {}           # job id -> {"rest", "citations", "suggestions", "public", "req", "ref", "lead", "expires", "counted"}
+HELD = {}           # job id -> {"rest", "citations", "suggestions", "public", "req", "ref", "lead", "expires", "counted", "internal", "origin"}
 UNLOCK_LOG = {}     # client address -> times of recent unlock attempts (the address is not stored anywhere else)
 DAILY = {}          # (client address, business, city, niche, UTC day) -> job id
 
@@ -52,12 +52,13 @@ def split_names(summary):
     return {**(summary or {}), "names": rows[:TEASER_NAMES]}, rows[TEASER_NAMES:]
 
 
-def hold(job_id, rest, citations, suggestions, public, req, ref, lead, expires, counted):
+def hold(job_id, rest, citations, suggestions, public, req, ref, lead, expires, counted, internal=False, origin=None):
     with LOCK:
         HELD[job_id] = {"rest": list(rest), "citations": [dict(c) for c in citations or []],
                         "suggestions": list(suggestions or []), "public": public,
                         "req": {k: req.get(k, "") for k in ("business", "city", "niche")},
-                        "ref": ref, "lead": lead, "expires": expires, "counted": bool(counted)}
+                        "ref": ref, "lead": lead, "expires": expires, "counted": bool(counted),
+                        "internal": bool(internal), "origin": origin}      # the two last: CR-AVC-TRACK-INTERNAL, memory only
 
 
 def gate_job(job_id, out, req, asked_on, expires):
@@ -68,15 +69,15 @@ def gate_job(job_id, out, req, asked_on, expires):
     public = {k: v for k, v in out.items() if k not in ("names", "citations")}
     public.update({"names": teaser, "gate": True, "asked_on": asked_on})
     hold(job_id, rest, out.get("citations"), out.get("suggestions"), dict(public), req, track_ref, req.get("_lead", ""),
-         expires, has_email)
+         expires, has_email, *(req.get("_mark") or (False, None)))
     return public
 
 
-def gate_instant(job_id, result, req, ref, asked_on, now, has_email, lead):
+def gate_instant(job_id, result, req, ref, asked_on, now, has_email, lead, internal=False, origin=None):
     """An instant result: the rest of the names summary is held under a new in-memory id. -> the result to send."""
     teaser, rest = split_names(result.get("names"))
     public = {**result, "names": teaser, "id": job_id, "gate": True, "asked_on": asked_on}
-    hold(job_id, rest, [], [], dict(public), req, ref, lead, now + HOLD_SECONDS, has_email)
+    hold(job_id, rest, [], [], dict(public), req, ref, lead, now + HOLD_SECONDS, has_email, internal, origin)
     return public
 
 

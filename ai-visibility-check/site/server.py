@@ -112,6 +112,10 @@ PRIVACY_ITEM = ("<li><b>Usage counts:</b> when our usage counting is switched on
                 "that only we can link to the business it was sent to, and that tag is passed to Polar at checkout.</li>\n").encode()
 
 
+PRIVACY_ORIGIN_SENTENCE = (" To tell repeat visits apart we also keep a one-way code made from your IP address and the date; it "
+                           "changes every day and the address itself is not kept.").encode()
+
+
 def track_page(raw, ref=""):
     """AVC_TRACK=1 only: the beacon script next to ref.js, and each buy button points at the same-site /go/<key>
     (only keys the site shows right now), with ?ref=<ref> when the caller passes a valid, normalised ref (so the tag
@@ -123,7 +127,10 @@ def track_page(raw, ref=""):
     i = raw.find(PRIVACY_ANCHOR)
     j = raw.find(b"</ul>", i) if i >= 0 else -1
     if j >= 0:                      # privacy.html: one more item at the end of "What we collect"
-        raw = raw[:j] + PRIVACY_ITEM + raw[j:]
+        item = PRIVACY_ITEM
+        if track.origins_on():      # AVC_TRACK_INTERNAL=1 and a valid AVC_TRACK_ORIGIN_KEY: one more sentence
+            item = item.replace(b"</li>\n", PRIVACY_ORIGIN_SENTENCE + b"</li>\n")
+        raw = raw[:j] + item + raw[j:]
     tail = b"?ref=" + urllib.parse.quote(ref, safe="").encode() if refs.clean_ref(ref) == ref and ref else b""
     return _PAY_HREF.sub(lambda m: m.group(0) if m.group(2).decode() not in shown
                          else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + tail + m.group(4), raw)
@@ -224,6 +231,9 @@ def client_ip(headers, peer):
         if ip:
             return ip
     return str(peer)
+
+
+track.client_ip = client_ip            # the origin hash is made over this same address
 
 
 def prune_jobs(t=None):
@@ -871,6 +881,27 @@ def process_paid(store, d, eid):
         return _process_paid(store, d, eid)
 
 
+def paid_internal(store, d, meta_oid, bundle):
+    """CR-AVC-TRACK-INTERNAL rule (d): the Polar payload says test, or (not a bundle) the intake order has "test": true.
+    Switch off: False without reading anything. Rule (c), the ref, is applied by track.record. Never raises."""
+    if not track.internal_on():
+        return False
+    try:
+        if d.get("test") is True:
+            return True
+        if bundle or not re.fullmatch(r"ORD-\d{6}-[a-f0-9]{6}", meta_oid):
+            return False
+        o = store.get(f"orders/{meta_oid}.json")[0]
+        return isinstance(o, dict) and o.get("test") is True
+    except Exception:
+        return False
+
+
+def paid_count(kind, attr_ref, internal):
+    """One paid_order / renewal count; the call has its old shape unless the order is internal."""
+    return track.record(kind, attr_ref, True) if internal else track.record(kind, attr_ref)
+
+
 def _process_paid(store, d, eid):
     ref = clean_ref(d.get("id")) or ("evt-" + eid)
     email = str((d.get("customer") or {}).get("email") or d.get("customer_email") or "").strip().lower()
@@ -880,13 +911,14 @@ def _process_paid(store, d, eid):
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
     bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
     kind = "renewal" if d.get("billing_reason") == "subscription_cycle" else "paid_order"
+    internal = paid_internal(store, d, meta_oid, bundle)
     if bundle:          # agency bundle: one normalised event, one create-only bundle per Polar order id
         res = agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
         if res.get("status") == "bundle":       # the create-only bundle write succeeded: count once
-            track.record(kind, attr_ref)
+            paid_count(kind, attr_ref, internal)
         elif res.get("status") == "held":       # held: no bundle, but a paid order; the create-only marker counts it once
             if store.put(f"paid_marks/{ref}.json", {"ref": ref, "kind": kind, "at": now().isoformat(timespec="seconds")}):
-                track.record(kind, attr_ref)
+                paid_count(kind, attr_ref, internal)
         return res
     if info is None and len(ids) == 1:
         info = products.monthly_info(ids[0])        # None unless AVC_MONTHLY=1 and this is the monthly product
@@ -909,7 +941,7 @@ def _process_paid(store, d, eid):
             if d.get("billing_reason") == "subscription_cycle":
                 rec["email_key"] = ""               # a renewal never matches a later intake by email
         if store.put(f"purchases/{ref}.json", rec):     # created now (a replay finds it): count once, held or not
-            track.record(kind, attr_ref)
+            paid_count(kind, attr_ref, internal)
         rec, _ = store.get(f"purchases/{ref}.json")
     if not info:
         alert(f"UNKNOWN Polar product {rec['product_id'] or '(none)'} on Polar order {ref}: nothing was run and no order "
@@ -1436,11 +1468,12 @@ def collect_live(records):
     return sugg[:8], cites[:12]
 
 
-def track_done(ref, has_email):
-    """A finished free check: one check_done, and check_done_email when the request carried an address (not kept)."""
-    track.record("check_done", ref)
+def track_done(ref, has_email, internal=False, origin=None):
+    """A finished free check: one check_done, and check_done_email when the request carried an address (not kept).
+    `internal` and `origin` were worked out at POST /api/check (CR-AVC-TRACK-INTERNAL) and are carried in memory."""
+    track.record("check_done", ref, internal, origin)
     if has_email:
-        track.record("check_done_email", ref)
+        track.record("check_done_email", ref, internal, origin)
 
 
 def asked_on():
@@ -1483,7 +1516,7 @@ def free_job(job_id, req):
             if freemium.on() and "names" in out:    # AVC_FREEMIUM_UI=1: the teaser is published, the rest stays in memory
                 out = freemium.gate_job(job_id, out, req, asked_on(), clock() + JOB_KEEP_SECONDS)
         finish_job(job_id, out)
-        track_done(*(req.get("_track") or ("", False)))        # status done or partial only; failures skip this line
+        track_done(*(req.get("_track") or ("", False)), *(req.get("_mark") or (False, None)))        # status done or partial only; failures skip this line
     except Exception as e:  # never leak internals to the browser
         if isinstance(e, FreeUnavailable):
             reasons = {e.reason: 1}
@@ -1661,7 +1694,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 if line:
                     print(line, flush=True)
                 try:                        # AVC_TRACK=1: the raw view count (counts only; record never raises)
-                    track.record("view_raw", refs.ref_from_target(self.path))
+                    track.record("view_raw", refs.ref_from_target(self.path), *track.mark(self.headers, self.client_address[0]))
                 except Exception:
                     pass
         except Exception:
@@ -1715,7 +1748,7 @@ class H(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         try:
             res = findings.route(method, u.path, u.query, self.headers, self._bounded, Store(), self._origin(),
-                                 clean, fetch_roster_pair)
+                                 clean, fetch_roster_pair, self.client_address[0])
         except Exception as e:
             print("error:", type(e).__name__, file=sys.stderr)
             res = (500, "application/json", b'{"error": "Something went wrong."}')
@@ -1847,7 +1880,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 break
         dest = url + ("?" if "?" not in url else "&") + "reference_id=" + urllib.parse.quote(ref, safe="") if ref else url
         if self.command == "GET" and not track.is_bot(self.headers.get("User-Agent")):
-            track.record("checkout_click", ref)
+            track.record("checkout_click", ref, *track.mark(self.headers, self.client_address[0]))
         self.send_response(302); self.send_header("Location", dest)
         self.send_header("Cache-Control", "no-store"); self.send_header("X-Robots-Tag", "noindex")
         self.send_header("Content-Length", "0"); self.end_headers()
@@ -1867,7 +1900,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     d = json.loads(body.decode("utf-8"))
                     if (isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p"))
                             and not track.is_bot(self.headers.get("User-Agent"))):
-                        track.record("view", d.get("ref"))
+                        track.record("view", d.get("ref"), *track.mark(self.headers, self.client_address[0]))
         except Exception:
             pass
         self.send_response(204); self.send_header("Cache-Control", "no-store"); self.end_headers()
@@ -2049,7 +2082,8 @@ class H(http.server.BaseHTTPRequestHandler):
             store.put(lead_path(), {**h["req"], **fields, "at": datetime.datetime.now().isoformat(timespec="seconds"),
                                     "result": "unlock"})
         if freemium.mark_counted(job_id):                   # once per job; not when the check form already had an email
-            track.record("check_done_email", h["ref"])
+            marked, _ = track.mark(self.headers, self.client_address[0])
+            track.record("check_done_email", h["ref"], bool(h.get("internal")) or marked, h.get("origin"))
         return self._json(200, freemium.unlocked(h), no_store=True)
 
     def do_POST(self):
@@ -2094,6 +2128,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     prev = freemium.DAILY.get(dkey)
                     if prev and JOBS.get(prev, {}).get("status") not in ("failed", "unavailable", "partial"):
                         return self._json(429, {"error": BUSY_MSG})
+                mark = track.mark(self.headers, self.client_address[0], bypass)      # (internal, origin); off: (False, None)
                 if bypass:
                     ip = "bypass"               # never counted against a real visitor's address
                 elif not admit_check(ip, FREE_RUN and not r):
@@ -2105,26 +2140,26 @@ class H(http.server.BaseHTTPRequestHandler):
                     log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")
                 lp = lead_path()
                 if r:
-                    track.record("check_start", rec["ref"])
-                    track_done(rec["ref"], bool(req["email"]))
+                    track.record("check_start", rec["ref"], *mark)
+                    track_done(rec["ref"], bool(req["email"]), *mark)
                     try:
                         save_lead({**rec, "result": "instant"}, lp)
                     except Exception as e:
                         log("lead save failed: " + type(e).__name__)
                     if freemium.on():           # the same teaser and gate; the rest of the summary stays in memory
                         r = freemium.gate_instant(str(uuid.uuid4()), r, {**req, "_lead": lp}, rec["ref"], asked_on(), clock(),
-                                                  bool(req["email"]), lp)
+                                                  bool(req["email"]), lp, *mark)
                     return self._json(200, r)
                 if FREE_RUN:
                     if not free_caps.LEDGER.claim_check():      # one daily slot per real free-run job
                         return self._json(503, {"error": DAILY_MSG, "reason": "daily_cap_reached"})
-                    track.record("check_start", rec["ref"])
+                    track.record("check_start", rec["ref"], *mark)
                     job = str(uuid.uuid4())
                     with LOCK:
                         JOBS[job] = {"status": "running"}; JOB_META[job] = {"ip": ip, "started": clock()}
                     if dkey is not None:
                         freemium.remember_check(dkey, job)
-                    threading.Thread(target=free_job, args=(job, {**req, "_track": (rec["ref"], bool(req["email"])), "_lead": lp}),
+                    threading.Thread(target=free_job, args=(job, {**req, "_track": (rec["ref"], bool(req["email"])), "_mark": mark, "_lead": lp}),
                                      daemon=True).start()
                     try:
                         save_lead({**rec, "result": "free-run", "job": job}, lp)
@@ -2132,7 +2167,7 @@ class H(http.server.BaseHTTPRequestHandler):
                         log("lead save failed: " + type(e).__name__)
                     return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
                                             "niche_label": get_niche(req["niche"]).plural})
-                track.record("check_start", rec["ref"])
+                track.record("check_start", rec["ref"], *mark)
                 save_lead({**rec, "result": "saved"})
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/reserve":
