@@ -38,6 +38,7 @@ import refs                                 # noqa: E402
 import track                                # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
+import findings                             # noqa: E402
 import html as _html
 
 DATA = os.path.join(HERE, "data")
@@ -1221,6 +1222,11 @@ def fetch_roster(niche, city):
     return "ok", names
 
 
+def fetch_roster_pair(niche, city):
+    """(register status, roster entries) for the findings lane; the same register lookup as the free check."""
+    return fetch_roster(niche, city)
+
+
 def free_summary_line(answers, expected, reasons, masked=None):
     """One line for the logs: counts and reason codes only, no user text. `masked` = failures a fallback hid."""
     bad = "".join(f" {k}={v}" for k, v in sorted(reasons.items()) if k != "ok")
@@ -1257,8 +1263,16 @@ def _day_save(day, rec):
     Store().put(f"caps/daily-{day}.json", rec, overwrite=True)    # check count and estimated USD only
 
 
+def _lane_load(kind, key):
+    return Store().get(f"findings/lane/{kind}-{key}.json")[0]
+
+
+def _lane_save(kind, key, rec):
+    Store().put(f"findings/lane/{kind}-{key}.json", rec, overwrite=True)      # counts and estimated USD only
+
+
 free_caps.install(free_caps.CapLedger(clock=lambda: clock(), load=_cap_load, save=_cap_save, on_cap=free_cap_alert,
-                                      load_day=_day_load, save_day=_day_save))
+                                      load_day=_day_load, save_day=_day_save, lane_load=_lane_load, lane_save=_lane_save))
 
 
 def free_refusal():
@@ -1392,7 +1406,8 @@ def health():
         hold = round(cap * config.DEFAULT_HOLD_RATIO, 6)
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
-            "cap_usd": cap, "hold_at": hold, "tracking": track.enabled()}
+            "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
+            "findings": findings.enabled(), "findings_lane_open": findings.lane_open()}
 
 
 def test_order_endpoint(headers, body, origin):
@@ -1433,7 +1448,7 @@ def maintenance_tick():
     store = Store()
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
-                 lambda: agency_heal(store), lambda: track.snapshot(store)):
+                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store)):
         try:
             step()
         except Exception as e:
@@ -1445,6 +1460,7 @@ MAINTENANCE_SECONDS = 600
 
 def start_maintenance():
     track.start_flusher()
+    findings.start_worker(Store, fetch_roster_pair)      # flag AVC_FINDINGS=1 and an OpenAI key, else nothing starts
 
     def loop():
         while True:
@@ -1570,6 +1586,20 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             res = agency_web.handle(method, u.path, u.query, client_ip(self.headers, self.client_address[0]),
                                     self._bounded, Store())
+        except Exception as e:
+            print("error:", type(e).__name__, file=sys.stderr)
+            res = (500, "application/json", b'{"error": "Something went wrong."}')
+        if res is None:
+            return False
+        self._send(res[0], res[1], res[2], private=True)
+        return True
+
+    def _findings(self, method):
+        """CR-AVC-FINDING routes; False (nothing sent) when the path is not one of theirs. Flag off: their 404."""
+        u = urllib.parse.urlsplit(self.path)
+        try:
+            res = findings.route(method, u.path, u.query, self.headers, self._bounded, Store(), self._origin(),
+                                 clean, fetch_roster_pair)
         except Exception as e:
             print("error:", type(e).__name__, file=sys.stderr)
             res = (500, "application/json", b'{"error": "Something went wrong."}')
@@ -1706,6 +1736,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(204); self.send_header("Cache-Control", "no-store"); self.end_headers()
 
     def do_DELETE(self):
+        if self._findings("DELETE"):
+            return
         path = urllib.parse.urlsplit(self.path).path
         m = re.fullmatch(r"/api/reservations/(.*)", path)
         if not m:
@@ -1731,6 +1763,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._redirect(base)
         if path == "/api/stats":
             return self._stats()
+        if self._findings(self.command):
+            return
         m = re.fullmatch(r"/go/([A-Za-z0-9]{1,40})", path)
         if m:
             return self._go(m.group(1))
@@ -1841,7 +1875,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            if self._agency("POST"):
+            if self._agency("POST") or self._findings("POST"):
                 return
             if self.path == "/api/t":
                 return self._beacon()

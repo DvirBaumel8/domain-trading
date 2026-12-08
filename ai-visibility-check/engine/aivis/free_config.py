@@ -67,6 +67,30 @@ def daily_max_checks() -> int:
     return int(raw) if raw.isdigit() and int(raw) > 0 else DEFAULT_DAILY_MAX_CHECKS
 
 
+# Findings lane (CR-AVC-FINDING): its own limits, inside the shared OpenAI monthly cap. The lane never touches the
+# daily USD slice or the daily check count of the public free check.
+DEFAULT_FINDINGS_MONTHLY_USD = 4.00
+DEFAULT_FINDINGS_DAILY_MAX = 25
+FINDINGS_FLOOR_USD = 1.00           # the lane leaves at least this much of the shared OpenAI cap to the public check
+FINDINGS_MONTHLY_ENV = "AVC_FINDINGS_MONTHLY_USD"
+FINDINGS_DAILY_ENV = "AVC_FINDINGS_DAILY_MAX"
+
+
+def findings_monthly_usd() -> float:
+    """Positive number from AVC_FINDINGS_MONTHLY_USD, else 4.00."""
+    try:
+        v = float(os.environ.get(FINDINGS_MONTHLY_ENV, "").strip())
+    except ValueError:
+        return DEFAULT_FINDINGS_MONTHLY_USD
+    return v if v > 0 and math.isfinite(v) else DEFAULT_FINDINGS_MONTHLY_USD
+
+
+def findings_daily_max() -> int:
+    """Positive integer from AVC_FINDINGS_DAILY_MAX, else 25 leads per UTC day."""
+    raw = os.environ.get(FINDINGS_DAILY_ENV, "").strip()
+    return int(raw) if raw.isdigit() and int(raw) > 0 else DEFAULT_FINDINGS_DAILY_MAX
+
+
 def gemini_model() -> str:
     return os.environ.get("AVC_GEMINI_MODEL", "").strip() or DEFAULT_GEMINI_MODEL
 

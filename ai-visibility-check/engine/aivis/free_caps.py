@@ -39,12 +39,16 @@ def days_in_month(ts: float) -> int:
 
 class CapLedger:
     def __init__(self, caps=None, clock=None, load=None, save=None, on_cap=None,
-                 load_day=None, save_day=None, on_daily=None, daily_caps=None, daily_global=None, daily_max=None):
+                 load_day=None, save_day=None, on_daily=None, daily_caps=None, daily_global=None, daily_max=None,
+                 lane_load=None, lane_save=None):
         self.caps = dict(caps or fc.CAP_USD)
         self._load_day, self._save_day, self._on_daily = load_day, save_day, on_daily
         self._daily_caps, self._daily_global, self._daily_max = daily_caps, daily_global, daily_max
         self._days = {}         # day -> record
         self._dirty_days = set()
+        self._lane_load, self._lane_save = lane_load, lane_save
+        self._lane = {}         # (kind, key) -> record; kind is 'month' or 'day'
+        self._lane_dirty = set()
         self._clock = clock or time.time
         self._load, self._save, self._on_cap = load, save, on_cap
         self._lock = threading.RLock()
@@ -258,6 +262,104 @@ class CapLedger:
             except Exception as e:
                 print("free daily alert failed: " + type(e).__name__, file=sys.stderr)
 
+    # -- findings lane (CR-AVC-FINDING) ----------------------------------------------------------
+    # The lane's spend counts toward the SHARED monthly total of the provider (so the cap and the floor stay hard)
+    # but never touches the daily USD slice or the daily check count that the public free check uses.
+    def _lane_rec(self, kind):
+        key = self.month() if kind == "month" else self.day()
+        k = (kind, key)
+        if k not in self._lane:
+            rec = None
+            if self._lane_load:
+                try:
+                    rec = self._lane_load(kind, key)
+                except Exception as e:
+                    print("lane load failed: " + type(e).__name__, file=sys.stderr)
+            base = {kind: key, "calls": 0, "leads": 0, "spent_usd": 0.0}
+            if isinstance(rec, dict):
+                for f in ("calls", "leads"):
+                    if type(rec.get(f)) is int and rec[f] >= 0:
+                        base[f] = rec[f]
+                v = rec.get("spent_usd")
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
+                    base["spent_usd"] = float(v)
+            for old in [o for o in self._lane if o[0] == kind and o != k]:
+                del self._lane[old]     # one month and one day at a time (a dirty old record is flushed first)
+            self._lane[k] = base
+        return self._lane[k]
+
+    def _lane_money_reason(self, provider, usd, budget, floor):
+        if self._lane_rec("month")["spent_usd"] + usd > budget + 1e-9:
+            return "lane_monthly_budget"
+        if self._get(provider, self.month())["spent_usd"] + usd > self.caps[provider] - floor + 1e-9:
+            return "shared_floor"
+        return None
+
+    def lane_check(self, provider, usd, budget, day_max, floor) -> str:
+        """Peek: None when the lane could start one more lead now, else the reason."""
+        with self._lock:
+            if self._lane_rec("day")["leads"] >= day_max:
+                return "lane_daily_max"
+            return self._lane_money_reason(provider, usd, budget, floor)
+
+    def lane_begin(self, provider, usd, budget, day_max, floor):
+        """Claim one of today's lane lead slots (rules a to c of the contract). None = claimed; else the reason."""
+        with self._lock:
+            why = self.lane_check(provider, usd, budget, day_max, floor)
+            if why is None:
+                rec = self._lane_rec("day")
+                rec["leads"] += 1
+                self._lane_dirty.add(("day", rec["day"]))
+            return why
+
+    def lane_end(self):
+        """The lead ended without a vendor call: give its slot back."""
+        with self._lock:
+            rec = self._lane_rec("day")
+            rec["leads"] = max(0, rec["leads"] - 1)
+            self._lane_dirty.add(("day", rec["day"]))
+
+    def lane_reserve_reason(self, provider, usd, budget, floor):
+        """Hold `usd` for one lane call: the lane's monthly budget and the shared floor. Not the daily slice."""
+        with self._lock:
+            why = self._lane_money_reason(provider, usd, budget, floor)
+            if why:
+                return why
+            m = self.month()
+            rec = self._get(provider, m)
+            rec["spent_usd"] = round(rec["spent_usd"] + usd, 6)
+            self._dirty.add((provider, m))
+            lm = self._lane_rec("month")
+            lm["spent_usd"] = round(lm["spent_usd"] + usd, 6)
+            self._lane_dirty.add(("month", lm["month"]))
+            return None
+
+    def lane_settle(self, provider, reserved, actual, calls=1, searches=0, input_tokens=0, output_tokens=0):
+        with self._lock:
+            m = self.month()
+            rec = self._get(provider, m)
+            lm = self._lane_rec("month")
+            if actual is not None:
+                rec["spent_usd"] = round(max(0.0, rec["spent_usd"] - reserved + actual), 6)
+                lm["spent_usd"] = round(max(0.0, lm["spent_usd"] - reserved + actual), 6)
+            rec["calls"] += calls
+            rec["searches"] += searches
+            rec["input_tokens"] += input_tokens
+            rec["output_tokens"] += output_tokens
+            lm["calls"] += calls
+            self._dirty.add((provider, m))
+            self._lane_dirty.add(("month", lm["month"]))
+
+    def lane_release(self, provider, reserved):
+        with self._lock:
+            m = self.month()
+            rec = self._get(provider, m)
+            rec["spent_usd"] = round(max(0.0, rec["spent_usd"] - reserved), 6)
+            lm = self._lane_rec("month")
+            lm["spent_usd"] = round(max(0.0, lm["spent_usd"] - reserved), 6)
+            self._dirty.add((provider, m))
+            self._lane_dirty.add(("month", lm["month"]))
+
     # -- persistence -----------------------------------------------------------------------------
     def flush(self):
         """Write the changed records, once per check. Never raises."""
@@ -266,6 +368,14 @@ class CapLedger:
             self._dirty.clear()
             days = [(d, json.loads(json.dumps(self._days[d]))) for d in sorted(self._dirty_days)]
             self._dirty_days.clear()
+            lanes = [(k, dict(self._lane[k])) for k in sorted(self._lane_dirty) if k in self._lane]
+            self._lane_dirty.clear()
+        for (kind, key), rec in lanes:
+            if self._lane_save:
+                try:
+                    self._lane_save(kind, key, rec)
+                except Exception as e:
+                    print("lane save failed: " + type(e).__name__, file=sys.stderr)
         for (provider, m), rec in todo:
             if self._save:
                 try:
@@ -278,6 +388,36 @@ class CapLedger:
                     self._save_day(d, rec)
                 except Exception as e:
                     print("free daily save failed: " + type(e).__name__, file=sys.stderr)
+
+
+class LaneLedger:
+    """What the findings lane hands to a search provider as its `ledger`: same calls as the public ledger, but every
+    reservation goes through the lane methods (own monthly budget, shared floor; no daily slice, no check count).
+    A refusal answers `cap_reached` to the provider and is remembered in `refused` (the lane reason)."""
+    def __init__(self, ledger=None, budget=None, floor=None):
+        self._ledger, self._budget, self._floor = ledger, budget, floor
+        self.refused = ""
+
+    @property
+    def ledger(self):
+        return self._ledger or LEDGER
+
+    def reserve_reason(self, provider, usd):
+        why = self.ledger.lane_reserve_reason(provider, usd, self._budget if self._budget is not None else fc.findings_monthly_usd(),
+                                              self._floor if self._floor is not None else fc.FINDINGS_FLOOR_USD)
+        if why:
+            self.refused = why
+            return "cap_reached"
+        return None
+
+    def settle(self, provider, reserved, actual, **counts):
+        self.ledger.lane_settle(provider, reserved, actual, **counts)
+
+    def release(self, provider, reserved):
+        self.ledger.lane_release(provider, reserved)
+
+    def flush(self):
+        self.ledger.flush()
 
 
 class LocalFileStore:
