@@ -71,7 +71,32 @@ PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.h
 AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
 LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "private-orders")
-track.data_dir = lambda: DATA     # read at call time, so a test that swaps DATA moves the counts too
+
+
+def run_dir():
+    """Folder for files the server writes at run time (track.sqlite3, ref-hits.jsonl, free-checks/). AVC_RUN_DIR, else DATA.
+    Read at call time, so a test that swaps DATA or the env moves the files too. Read-only data stays in DATA."""
+    return os.environ.get("AVC_RUN_DIR") or DATA
+
+
+def run_dir_writable():
+    """True when run_dir() exists (or can be made) and a file can be created in it. Never raises."""
+    d = run_dir()
+    try:
+        if not os.path.isdir(d):
+            os.makedirs(d, exist_ok=True)
+        return os.access(d, os.W_OK | os.X_OK)
+    except Exception:
+        return False
+
+
+def check_run_dir():
+    """One startup line, folder name only, when the run folder cannot be written."""
+    if not run_dir_writable():
+        print("run dir not writable:", os.path.basename(run_dir().rstrip("/\\")) or "?", file=sys.stderr)
+
+
+track.data_dir = lambda: run_dir()     # read at call time, so a test that swaps DATA moves the counts too
 
 
 _REF_TAG = re.compile(rb'<script src="/?assets/ref\.js"></script>')
@@ -357,6 +382,12 @@ def reservation_list(store):
 
 
 
+def _write_sleep(sec):
+    """Short wait between store write attempts, with jitter. Tests replace it."""
+    import random
+    time.sleep(sec + random.random() * 0.2)
+
+
 class Store:
     """Private order storage. GitHub contents API when configured, else a local folder."""
     def __init__(self):
@@ -400,18 +431,36 @@ class Store:
                     json.dump(obj, fh, indent=1)
                 os.replace(tmp, f)
             return True
-        payload = {"message": "order data", "content": base64.b64encode(json.dumps(obj, indent=1).encode()).decode()}
-        if overwrite:
-            _, sha = self.get(path)
-            if sha:
-                payload["sha"] = sha
-        req = urllib.request.Request(self._url(path), data=json.dumps(payload).encode(), method="PUT",
-                                     headers={**self._hdr(), "Content-Type": "application/json"})
-        st, _ = http_call(req)
-        if st in (200, 201):
-            return True
-        if st in (409, 422) and not overwrite:
-            return False
+        return self._remote_write(path, json.dumps(obj, indent=1).encode(), overwrite, json_get=True)
+
+    WRITE_WAITS = (0.3, 0.6, 1.2)      # seconds between the 4 attempts of a remote write, plus jitter
+
+    def _remote_write(self, path, raw, overwrite, json_get):
+        """PUT to the contents API. 409 and 422 (an overwrite only), 429 and 5xx are retried up to 4 attempts, the file's sha
+        re-read before each overwrite attempt. A create-only write that meets 409/422 returns False. The error keeps the status."""
+        payload = {"message": "order data", "content": base64.b64encode(raw).decode()}
+        st = 0
+        for attempt in range(len(self.WRITE_WAITS) + 1):
+            if attempt:
+                _write_sleep(self.WRITE_WAITS[attempt - 1])
+            body = dict(payload)
+            if overwrite:
+                try:
+                    _, sha = self.get(path) if json_get else self.get_raw(path)
+                except Exception:
+                    sha = None
+                    st = 0
+                    continue
+                if sha:
+                    body["sha"] = sha
+            st, _ = http_call(urllib.request.Request(self._url(path), data=json.dumps(body).encode(), method="PUT",
+                                                     headers={**self._hdr(), "Content-Type": "application/json"}))
+            if st in (200, 201):
+                return True
+            if st in (409, 422) and not overwrite:
+                return False
+            if not (st in (409, 422, 429) or 500 <= st < 600):
+                break
         raise RuntimeError(f"orders store write failed ({st})")
 
     def delete(self, path):
@@ -467,14 +516,7 @@ class Store:
             with LOCK, open(f, "w", encoding="utf-8") as fh:
                 fh.write(text)
             return
-        payload = {"message": "order data", "content": base64.b64encode(text.encode()).decode()}
-        _, sha = self.get_raw(path)
-        if sha:
-            payload["sha"] = sha
-        st, _ = http_call(urllib.request.Request(self._url(path), data=json.dumps(payload).encode(), method="PUT",
-                                                 headers={**self._hdr(), "Content-Type": "application/json"}))
-        if st not in (200, 201):
-            raise RuntimeError(f"orders store write failed ({st})")
+        self._remote_write(path, text.encode(), True, json_get=False)
 
     def get_raw(self, path):
         """-> (text, sha) or (None, None)."""
@@ -913,6 +955,12 @@ _ewlock = threading.Lock()
 _eworker = None
 
 
+def _store_status(e):
+    """' (store write 409)' from a RuntimeError('orders store write failed (409)'), else ''. The status number only."""
+    m = re.search(r"orders store (read|write|delete|list) failed \((\d{3})\)", str(e))
+    return f" (store {m.group(1)} {m.group(2)})" if m else ""
+
+
 def run_event(store, d, eid, etype, reraise=False):
     """Order matching, status changes and delivery start for one claimed event. A failure marks the event
     `failed` (payload kept) and alerts, so a retry or a human can pick it up."""
@@ -943,7 +991,13 @@ def run_event(store, d, eid, etype, reraise=False):
         if reraise:
             raise
         return None
-    store.put(f"events/{eid}.json", {"status": "done", "type": etype}, overwrite=True)
+    for attempt in (1, 2):      # the done marker: retry once, then leave the claim for retry_events (answers `duplicate` if the work was done)
+        try:
+            store.put(f"events/{eid}.json", {"status": "done", "type": etype}, overwrite=True)
+            break
+        except Exception as e:
+            if attempt == 2:
+                log("event done-marker failed: " + type(e).__name__ + _store_status(e))
     return res
 
 
@@ -953,7 +1007,7 @@ def _event_loop():
         try:
             run_event(store, d, eid, etype)
         except BaseException as e:
-            log("event worker error: " + type(e).__name__)
+            log("event worker error: " + type(e).__name__ + _store_status(e) + " " + clean_ref(eid, 80)[:8])
         finally:
             _EQ.task_done()
 
@@ -1407,7 +1461,8 @@ def health():
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
-            "findings": findings.enabled(), "findings_lane_open": findings.lane_open()}
+            "findings": findings.enabled(), "findings_lane_open": findings.lane_open(),
+            "run_dir_writable": run_dir_writable()}
 
 
 def test_order_endpoint(headers, body, origin):
@@ -1788,14 +1843,14 @@ class H(http.server.BaseHTTPRequestHandler):
             page = discovery.trade_page(m.group(1), self._origin()) if m else None
             if page is None:
                 return self._json(404, {"error": "not found"})
-            refs.record_page(self.path, path, DATA, save_line)
+            refs.record_page(self.path, path, run_dir(), save_line)
             return self._send(200, "text/html; charset=utf-8", render_page(page, self._origin()), cache=True)
         r = answer_index.route(path, self.headers)
         if r:
             st, ctype, body = r
             if st != 200:
                 return self._json(404, {"error": "not found"})
-            refs.record_page(self.path, path, DATA, save_line)
+            refs.record_page(self.path, path, run_dir(), save_line)
             return self._send(200, ctype, render_page(body, self._origin()))
         r = cities.route(path, self.headers)
         if r:
@@ -1803,7 +1858,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if st != 200:
                 return self._json(404, {"error": "not found"})
             if ctype.startswith("text/html"):          # /city and /city/<slug>, not card.svg
-                refs.record_page(self.path, path, DATA, save_line)
+                refs.record_page(self.path, path, run_dir(), save_line)
             return self._send(200, ctype, render_page(body, self._origin()) if ctype.startswith("text/html") else body)
         m = re.fullmatch(r"/api/check/([a-f0-9-]{36})", path)
         if m:
@@ -1844,7 +1899,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 print("error:", type(e).__name__, file=sys.stderr)
                 text = None
             if text is None:        # links made before the reports moved to the private store
-                p = os.path.join(DATA, "free-checks", m.group(1), "report.html")
+                p = os.path.join(run_dir(), "free-checks", m.group(1), "report.html")
+                if not os.path.isfile(p):
+                    p = os.path.join(DATA, "free-checks", m.group(1), "report.html")
                 if os.path.isfile(p):
                     with open(p, encoding="utf-8") as fh:
                         text = fh.read()
@@ -1870,7 +1927,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 body = agency_web.bundle_page(body)
             body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html")
             if os.path.basename(f) != "agency-thanks.html":      # private page: no hit log, no query is read
-                refs.record_hit(self.path, f, HERE, DATA, save_line)
+                refs.record_hit(self.path, f, HERE, run_dir(), save_line)
         return self._send(200, ctype, body)
 
     def do_POST(self):
@@ -1958,6 +2015,7 @@ if __name__ == "__main__":
         a.host = "0.0.0.0"
     FREE_RUN = a.free_run or os.environ.get("AIVIS_FREE_RUN") == "1"
     print(f"listening on http://{a.host}:{a.port}  (free-run={'on' if FREE_RUN else 'off'})")
+    check_run_dir()
     start_maintenance()
     import atexit, signal
     atexit.register(track.flush)                            # clean shutdown: the last counts reach the disk
