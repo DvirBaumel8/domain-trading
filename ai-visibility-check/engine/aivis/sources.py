@@ -15,8 +15,11 @@ DIRECTORIES = ("healthgrades.com", "zocdoc.com", "yellowpages.com", "mapquest.co
                "webmd.com", "1800dentist.com", "opencare.com", "angi.com", "homeadvisor.com", "thumbtack.com",
                "superpages.com", "manta.com", "chamberofcommerce.com", "porch.com", "houzz.com", "avvo.com",
                "justia.com", "findlaw.com", "lawyers.com", "martindale.com", "doximity.com", "healthline.com",
-               "dentistry.com", "yext.com", "foursquare.com", "nextdoor.com", "angieslist.com", "expertise.com")
+               "dentistry.com", "yext.com", "foursquare.com", "nextdoor.com", "angieslist.com", "expertise.com",
+               "dentistsranked.com", "threebestrated.com")      # ranking and listing aggregators
 REVIEWS = ("yelp.com", "trustpilot.com", "google.com", "bbb.org", "facebook.com", "tripadvisor.com", "reddit.com")
+NOT_CLAIMABLE = ("reddit.com",)      # cited, but a forum: never "claim your listing" there; listed only as "also cited"
+UNRESOLVED_SHARE = 0.25              # above this share of citations unread, the report says so
 GOV_SUFFIX = (".gov", ".gov.uk", ".mil", ".edu")
 GOV_HOSTS = ("nih.gov", "npiregistry.cms.hhs.gov", "ada.org", "mouthhealthy.org", "cdc.gov")
 TYPE_LABEL = {"practice": "practice website", "directory": "directory", "review": "review site", "government": "government"}
@@ -243,3 +246,31 @@ def type_totals(ev) -> Counter:
     for d in (ev or {}).get("domains", []):
         t[d["type"]] += d["count"]
     return t
+
+
+def unresolved_line(ev) -> str:
+    """"N of M cited sources could not be read (Gemini redirect links); this list covers the rest." when more than
+    UNRESOLVED_SHARE of the citations could not be resolved, else "". M = resolved + unresolved citations."""
+    ev = ev or {}
+    n = int(ev.get("unresolved") or 0)
+    m = int(ev.get("cited") or 0) + n
+    if not n or n <= UNRESOLVED_SHARE * m:
+        return ""
+    return f"{n:,} of {m:,} cited sources could not be read (Gemini redirect links); this list covers the rest."
+
+
+def types_in_answers(records, labels) -> Counter:
+    """Source types cited by the answers that named any of `labels` (other businesses). Redirect links that cannot be
+    read without a lookup are skipped: this adds no lookup."""
+    want = {normalize(x) for x in labels}
+    cnt = Counter()
+    for ans, mentions, _ in records:
+        if is_blank(ans):
+            continue
+        if not any((normalize(m.roster_name or m.raw) in want) for m in mentions):
+            continue
+        for c in ans.citations or []:
+            h = host_of(str(c))
+            if h and h not in REDIRECT_HOSTS:
+                cnt[host_type(h)] += 1
+    return cnt

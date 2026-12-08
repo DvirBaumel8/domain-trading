@@ -1,0 +1,1939 @@
+{
+ "order_id": "ORD-261208-70d1ab",
+ "mode": "paid",
+ "plan": "check",
+ "prompts": 30,
+ "repeats": 2,
+ "engines": [
+  "openai",
+  "gemini",
+  "claude"
+ ],
+ "estimated_usd": 14.322,
+ "cap_usd": 17.0,
+ "started": "2026-12-08T12:46:23",
+ "dry_run": false,
+ "paid": true,
+ "unpaid_override": false,
+ "purpose": "customer_order",
+ "projected_usd": 14.322,
+ "hold_ratio": 0.85,
+ "hold_at_usd": 14.45,
+ "pilot": {
+  "engines": {
+   "openai": {
+    "ok": true,
+    "measured": 0.05456,
+    "estimate": 0.0637,
+    "ratio": 0.857,
+    "reason": ""
+   },
+   "gemini": {
+    "ok": true,
+    "measured": 0.112421,
+    "estimate": 0.1247,
+    "ratio": 0.902,
+    "reason": ""
+   },
+   "claude": {
+    "ok": true,
+    "measured": 0.045558,
+    "estimate": 0.0503,
+    "ratio": 0.906,
+    "reason": ""
+   }
+  },
+  "projected_total_usd": 12.7523,
+  "cap_usd": 17.0,
+  "hold_at_usd": 14.45,
+  "max_ratio": 1.2,
+  "spent_usd": 0.212539,
+  "reason": "",
+  "held": false,
+  "go": true,
+  "retryable": false
+ },
+ "usage": {
+  "calls": [
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 14880,
+    "output_tokens": 480,
+    "searches": 2,
+    "cost_usd": 0.05456,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 229,
+    "output_tokens": 1877,
+    "searches": 7,
+    "cost_usd": 0.112421,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13894,
+    "output_tokens": 777,
+    "searches": 1,
+    "cost_usd": 0.045558,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 23085,
+    "output_tokens": 604,
+    "searches": 3,
+    "cost_usd": 0.08221,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 232,
+    "output_tokens": 2370,
+    "searches": 10,
+    "cost_usd": 0.158123,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15327,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.051504,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 14920,
+    "output_tokens": 334,
+    "searches": 2,
+    "cost_usd": 0.05318,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 2224,
+    "searches": 7,
+    "cost_usd": 0.115025,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14271,
+    "output_tokens": 962,
+    "searches": 1,
+    "cost_usd": 0.048162,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 21150,
+    "output_tokens": 602,
+    "searches": 3,
+    "cost_usd": 0.07832,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2988,
+    "searches": 9,
+    "cost_usd": 0.148757,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14339,
+    "output_tokens": 1019,
+    "searches": 1,
+    "cost_usd": 0.048868,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 17043,
+    "output_tokens": 583,
+    "searches": 2,
+    "cost_usd": 0.059916,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2584,
+    "searches": 9,
+    "cost_usd": 0.145727,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13974,
+    "output_tokens": 1042,
+    "searches": 1,
+    "cost_usd": 0.048368,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 33465,
+    "output_tokens": 1088,
+    "searches": 5,
+    "cost_usd": 0.12781,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 4425,
+    "searches": 8,
+    "cost_usd": 0.145533,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 26955,
+    "output_tokens": 1144,
+    "searches": 2,
+    "cost_usd": 0.08535,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 19369,
+    "output_tokens": 664,
+    "searches": 3,
+    "cost_usd": 0.075378,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 2507,
+    "searches": 8,
+    "cost_usd": 0.131148,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14375,
+    "output_tokens": 1087,
+    "searches": 1,
+    "cost_usd": 0.04962,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 17064,
+    "output_tokens": 573,
+    "searches": 2,
+    "cost_usd": 0.059858,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 234,
+    "output_tokens": 2128,
+    "searches": 11,
+    "cost_usd": 0.170311,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 24263,
+    "output_tokens": 1153,
+    "searches": 2,
+    "cost_usd": 0.080056,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 23019,
+    "output_tokens": 718,
+    "searches": 3,
+    "cost_usd": 0.083218,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 232,
+    "output_tokens": 2381,
+    "searches": 9,
+    "cost_usd": 0.144205,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13075,
+    "output_tokens": 989,
+    "searches": 1,
+    "cost_usd": 0.04604,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 31660,
+    "output_tokens": 642,
+    "searches": 4,
+    "cost_usd": 0.10974,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 232,
+    "output_tokens": 3016,
+    "searches": 8,
+    "cost_usd": 0.134968,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13912,
+    "output_tokens": 1057,
+    "searches": 1,
+    "cost_usd": 0.048394,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 17092,
+    "output_tokens": 457,
+    "searches": 2,
+    "cost_usd": 0.058754,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 2743,
+    "searches": 10,
+    "cost_usd": 0.160918,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15341,
+    "output_tokens": 848,
+    "searches": 1,
+    "cost_usd": 0.049162,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 25131,
+    "output_tokens": 688,
+    "searches": 4,
+    "cost_usd": 0.097142,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2973,
+    "searches": 7,
+    "cost_usd": 0.120644,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14203,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.049256,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 21181,
+    "output_tokens": 695,
+    "searches": 3,
+    "cost_usd": 0.079312,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 229,
+    "output_tokens": 2035,
+    "searches": 5,
+    "cost_usd": 0.085606,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13482,
+    "output_tokens": 1009,
+    "searches": 1,
+    "cost_usd": 0.047054,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 23329,
+    "output_tokens": 715,
+    "searches": 4,
+    "cost_usd": 0.093808,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2841,
+    "searches": 6,
+    "cost_usd": 0.105654,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15073,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.050996,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 16939,
+    "output_tokens": 387,
+    "searches": 2,
+    "cost_usd": 0.057748,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 234,
+    "output_tokens": 2201,
+    "searches": 4,
+    "cost_usd": 0.072859,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14579,
+    "output_tokens": 824,
+    "searches": 1,
+    "cost_usd": 0.047398,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 35409,
+    "output_tokens": 673,
+    "searches": 4,
+    "cost_usd": 0.117548,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 233,
+    "output_tokens": 3231,
+    "searches": 10,
+    "cost_usd": 0.164582,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14651,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.050142,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 15031,
+    "output_tokens": 441,
+    "searches": 2,
+    "cost_usd": 0.054472,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 234,
+    "output_tokens": 2778,
+    "searches": 11,
+    "cost_usd": 0.175186,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13322,
+    "output_tokens": 941,
+    "searches": 1,
+    "cost_usd": 0.046054,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 18800,
+    "output_tokens": 459,
+    "searches": 2,
+    "cost_usd": 0.06219,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 233,
+    "output_tokens": 3092,
+    "searches": 11,
+    "cost_usd": 0.177539,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13982,
+    "output_tokens": 893,
+    "searches": 1,
+    "cost_usd": 0.046894,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 18672,
+    "output_tokens": 431,
+    "searches": 3,
+    "cost_usd": 0.071654,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 234,
+    "output_tokens": 1877,
+    "searches": 7,
+    "cost_usd": 0.112429,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14865,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.05062,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 37538,
+    "output_tokens": 770,
+    "searches": 5,
+    "cost_usd": 0.132776,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2093,
+    "searches": 8,
+    "cost_usd": 0.128044,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13718,
+    "output_tokens": 886,
+    "searches": 1,
+    "cost_usd": 0.046296,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 18999,
+    "output_tokens": 721,
+    "searches": 2,
+    "cost_usd": 0.065208,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 229,
+    "output_tokens": 1992,
+    "searches": 7,
+    "cost_usd": 0.113284,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14358,
+    "output_tokens": 1049,
+    "searches": 1,
+    "cost_usd": 0.049206,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 14878,
+    "output_tokens": 318,
+    "searches": 2,
+    "cost_usd": 0.052936,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 236,
+    "output_tokens": 1979,
+    "searches": 5,
+    "cost_usd": 0.085197,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15482,
+    "output_tokens": 914,
+    "searches": 1,
+    "cost_usd": 0.050104,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 14779,
+    "output_tokens": 446,
+    "searches": 2,
+    "cost_usd": 0.054018,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 229,
+    "output_tokens": 2521,
+    "searches": 11,
+    "cost_usd": 0.173251,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15407,
+    "output_tokens": 1034,
+    "searches": 1,
+    "cost_usd": 0.051154,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 24773,
+    "output_tokens": 614,
+    "searches": 4,
+    "cost_usd": 0.095686,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 2500,
+    "searches": 6,
+    "cost_usd": 0.103095,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13760,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.04841,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 27344,
+    "output_tokens": 643,
+    "searches": 4,
+    "cost_usd": 0.101118,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 229,
+    "output_tokens": 2658,
+    "searches": 7,
+    "cost_usd": 0.118279,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15275,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.05139,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 16911,
+    "output_tokens": 427,
+    "searches": 2,
+    "cost_usd": 0.058092,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 232,
+    "output_tokens": 2191,
+    "searches": 5,
+    "cost_usd": 0.086781,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 15339,
+    "output_tokens": 1090,
+    "searches": 1,
+    "cost_usd": 0.051578,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 21459,
+    "output_tokens": 666,
+    "searches": 3,
+    "cost_usd": 0.079578,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 2128,
+    "searches": 6,
+    "cost_usd": 0.100307,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14709,
+    "output_tokens": 1015,
+    "searches": 1,
+    "cost_usd": 0.049568,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 19458,
+    "output_tokens": 334,
+    "searches": 3,
+    "cost_usd": 0.072256,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 1312,
+    "searches": 1,
+    "cost_usd": 0.024185,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13547,
+    "output_tokens": 1019,
+    "searches": 1,
+    "cost_usd": 0.047284,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 14350,
+    "output_tokens": 424,
+    "searches": 2,
+    "cost_usd": 0.05294,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 230,
+    "output_tokens": 2050,
+    "searches": 9,
+    "cost_usd": 0.14172,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 13583,
+    "output_tokens": 1054,
+    "searches": 1,
+    "cost_usd": 0.047706,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 0,
+    "input_tokens": 18951,
+    "output_tokens": 736,
+    "searches": 2,
+    "cost_usd": 0.065262,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 0,
+    "input_tokens": 231,
+    "output_tokens": 3032,
+    "searches": 10,
+    "cost_usd": 0.163087,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 0,
+    "input_tokens": 14302,
+    "output_tokens": 1086,
+    "searches": 1,
+    "cost_usd": 0.049464,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 12750,
+    "output_tokens": 338,
+    "searches": 2,
+    "cost_usd": 0.04888,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 228,
+    "output_tokens": 2306,
+    "searches": 8,
+    "cost_usd": 0.129637,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13894,
+    "output_tokens": 777,
+    "searches": 1,
+    "cost_usd": 0.045558,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 18932,
+    "output_tokens": 491,
+    "searches": 2,
+    "cost_usd": 0.062774,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 1905,
+    "searches": 8,
+    "cost_usd": 0.126634,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15327,
+    "output_tokens": 1078,
+    "searches": 1,
+    "cost_usd": 0.051434,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 12239,
+    "output_tokens": 353,
+    "searches": 2,
+    "cost_usd": 0.048008,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 2100,
+    "searches": 7,
+    "cost_usd": 0.114094,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14245,
+    "output_tokens": 936,
+    "searches": 1,
+    "cost_usd": 0.04785,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 17238,
+    "output_tokens": 512,
+    "searches": 3,
+    "cost_usd": 0.069596,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 3069,
+    "searches": 10,
+    "cost_usd": 0.163363,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14339,
+    "output_tokens": 1029,
+    "searches": 1,
+    "cost_usd": 0.048968,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 14931,
+    "output_tokens": 612,
+    "searches": 2,
+    "cost_usd": 0.055982,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 2436,
+    "searches": 10,
+    "cost_usd": 0.158615,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13974,
+    "output_tokens": 993,
+    "searches": 1,
+    "cost_usd": 0.047878,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 25323,
+    "output_tokens": 948,
+    "searches": 3,
+    "cost_usd": 0.090126,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 4077,
+    "searches": 10,
+    "cost_usd": 0.170921,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 26955,
+    "output_tokens": 1144,
+    "searches": 2,
+    "cost_usd": 0.08535,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 23527,
+    "output_tokens": 746,
+    "searches": 4,
+    "cost_usd": 0.094514,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 1869,
+    "searches": 5,
+    "cost_usd": 0.084361,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14354,
+    "output_tokens": 977,
+    "searches": 1,
+    "cost_usd": 0.048478,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 16959,
+    "output_tokens": 484,
+    "searches": 2,
+    "cost_usd": 0.058758,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 233,
+    "output_tokens": 1767,
+    "searches": 5,
+    "cost_usd": 0.083602,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 24263,
+    "output_tokens": 1153,
+    "searches": 2,
+    "cost_usd": 0.080056,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 25237,
+    "output_tokens": 736,
+    "searches": 3,
+    "cost_usd": 0.087834,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 3310,
+    "searches": 9,
+    "cost_usd": 0.151172,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13118,
+    "output_tokens": 945,
+    "searches": 1,
+    "cost_usd": 0.045686,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 22921,
+    "output_tokens": 632,
+    "searches": 3,
+    "cost_usd": 0.082162,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 2145,
+    "searches": 6,
+    "cost_usd": 0.100434,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13912,
+    "output_tokens": 1004,
+    "searches": 1,
+    "cost_usd": 0.047864,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 20616,
+    "output_tokens": 536,
+    "searches": 3,
+    "cost_usd": 0.076592,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 1873,
+    "searches": 8,
+    "cost_usd": 0.126391,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15311,
+    "output_tokens": 1022,
+    "searches": 1,
+    "cost_usd": 0.050842,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 23499,
+    "output_tokens": 677,
+    "searches": 3,
+    "cost_usd": 0.083768,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 2355,
+    "searches": 7,
+    "cost_usd": 0.116008,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14203,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.049256,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 28360,
+    "output_tokens": 827,
+    "searches": 4,
+    "cost_usd": 0.10499,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 228,
+    "output_tokens": 2042,
+    "searches": 5,
+    "cost_usd": 0.085657,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13549,
+    "output_tokens": 917,
+    "searches": 1,
+    "cost_usd": 0.046268,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 21084,
+    "output_tokens": 686,
+    "searches": 3,
+    "cost_usd": 0.079028,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 2852,
+    "searches": 8,
+    "cost_usd": 0.133735,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15073,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.050996,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 16823,
+    "output_tokens": 530,
+    "searches": 2,
+    "cost_usd": 0.058946,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 233,
+    "output_tokens": 2052,
+    "searches": 7,
+    "cost_usd": 0.11374,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14579,
+    "output_tokens": 809,
+    "searches": 1,
+    "cost_usd": 0.047248,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 26987,
+    "output_tokens": 587,
+    "searches": 3,
+    "cost_usd": 0.089844,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 232,
+    "output_tokens": 2873,
+    "searches": 8,
+    "cost_usd": 0.133896,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14651,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.050142,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 17240,
+    "output_tokens": 497,
+    "searches": 2,
+    "cost_usd": 0.05945,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 233,
+    "output_tokens": 2199,
+    "searches": 7,
+    "cost_usd": 0.114842,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13182,
+    "output_tokens": 1082,
+    "searches": 1,
+    "cost_usd": 0.047184,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 18428,
+    "output_tokens": 484,
+    "searches": 2,
+    "cost_usd": 0.061696,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 232,
+    "output_tokens": 2669,
+    "searches": 8,
+    "cost_usd": 0.132365,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14428,
+    "output_tokens": 945,
+    "searches": 1,
+    "cost_usd": 0.048306,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 16850,
+    "output_tokens": 477,
+    "searches": 2,
+    "cost_usd": 0.05847,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 233,
+    "output_tokens": 2446,
+    "searches": 6,
+    "cost_usd": 0.102695,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14865,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.05062,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 25177,
+    "output_tokens": 501,
+    "searches": 3,
+    "cost_usd": 0.085364,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 3132,
+    "searches": 7,
+    "cost_usd": 0.121837,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13941,
+    "output_tokens": 884,
+    "searches": 1,
+    "cost_usd": 0.046722,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 23030,
+    "output_tokens": 709,
+    "searches": 3,
+    "cost_usd": 0.08315,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 2506,
+    "searches": 8,
+    "cost_usd": 0.131138,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13964,
+    "output_tokens": 1087,
+    "searches": 1,
+    "cost_usd": 0.048798,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 14813,
+    "output_tokens": 345,
+    "searches": 2,
+    "cost_usd": 0.053076,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 236,
+    "output_tokens": 1760,
+    "searches": 5,
+    "cost_usd": 0.083554,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15399,
+    "output_tokens": 944,
+    "searches": 1,
+    "cost_usd": 0.050238,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 14790,
+    "output_tokens": 378,
+    "searches": 2,
+    "cost_usd": 0.05336,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 1753,
+    "searches": 5,
+    "cost_usd": 0.083491,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 16539,
+    "output_tokens": 1016,
+    "searches": 1,
+    "cost_usd": 0.053238,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 23476,
+    "output_tokens": 675,
+    "searches": 4,
+    "cost_usd": 0.093702,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 2541,
+    "searches": 6,
+    "cost_usd": 0.103403,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13760,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.04841,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 29770,
+    "output_tokens": 630,
+    "searches": 5,
+    "cost_usd": 0.11584,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 229,
+    "output_tokens": 2059,
+    "searches": 4,
+    "cost_usd": 0.071786,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15275,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.05139,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 21430,
+    "output_tokens": 535,
+    "searches": 3,
+    "cost_usd": 0.07821,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 232,
+    "output_tokens": 2097,
+    "searches": 6,
+    "cost_usd": 0.100076,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 15320,
+    "output_tokens": 1055,
+    "searches": 1,
+    "cost_usd": 0.05119,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 23029,
+    "output_tokens": 641,
+    "searches": 3,
+    "cost_usd": 0.082468,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 2235,
+    "searches": 7,
+    "cost_usd": 0.115109,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14709,
+    "output_tokens": 1004,
+    "searches": 1,
+    "cost_usd": 0.049458,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 14913,
+    "output_tokens": 279,
+    "searches": 2,
+    "cost_usd": 0.052616,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 1358,
+    "searches": 2,
+    "cost_usd": 0.03853,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13485,
+    "output_tokens": 1043,
+    "searches": 1,
+    "cost_usd": 0.0474,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 15076,
+    "output_tokens": 427,
+    "searches": 2,
+    "cost_usd": 0.054422,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 230,
+    "output_tokens": 1779,
+    "searches": 8,
+    "cost_usd": 0.125688,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 13769,
+    "output_tokens": 1088,
+    "searches": 1,
+    "cost_usd": 0.048418,
+    "measured": true
+   },
+   {
+    "engine": "openai",
+    "model": "gpt-6.2-sol",
+    "repeat": 1,
+    "input_tokens": 19322,
+    "output_tokens": 794,
+    "searches": 3,
+    "cost_usd": 0.076584,
+    "measured": true
+   },
+   {
+    "engine": "gemini",
+    "model": "gemini-4-hydrogen",
+    "repeat": 1,
+    "input_tokens": 231,
+    "output_tokens": 3292,
+    "searches": 10,
+    "cost_usd": 0.165037,
+    "measured": true
+   },
+   {
+    "engine": "claude",
+    "model": "claude-sonnet-5-5",
+    "repeat": 1,
+    "input_tokens": 14302,
+    "output_tokens": 1086,
+    "searches": 1,
+    "cost_usd": 0.049464,
+    "measured": true
+   }
+  ],
+  "by_engine": {
+   "openai": {
+    "model": "gpt-6.2-sol",
+    "calls": 60,
+    "input_tokens": 1241449,
+    "output_tokens": 34400,
+    "searches": 168,
+    "cost_usd": 4.506898
+   },
+   "gemini": {
+    "model": "gemini-4-hydrogen",
+    "calls": 60,
+    "input_tokens": 13857,
+    "output_tokens": 145584,
+    "searches": 442,
+    "cost_usd": 7.300676
+   },
+   "claude": {
+    "model": "claude-sonnet-5-5",
+    "calls": 60,
+    "input_tokens": 908048,
+    "output_tokens": 61027,
+    "searches": 64,
+    "cost_usd": 3.066366
+   }
+  },
+  "total": {
+   "calls": 180,
+   "input_tokens": 2163354,
+   "output_tokens": 241011,
+   "searches": 674,
+   "cost_usd": 14.87394
+  }
+ },
+ "spent_by_engine": {
+  "openai": 4.506898,
+  "gemini": 7.300676,
+  "claude": 3.066366
+ },
+ "measured_per_call_by_engine": {
+  "openai": 0.075115,
+  "gemini": 0.121678,
+  "claude": 0.051106
+ },
+ "estimate_by_engine": {
+  "openai": 0.0637,
+  "gemini": 0.1247,
+  "claude": 0.0503
+ },
+ "reasons": {
+  "ok": 180
+ },
+ "expected": 60,
+ "reused_answers": 0,
+ "new_calls": 180,
+ "finished": "2026-12-08T13:27:31",
+ "answers": 166,
+ "errors": 0,
+ "spent_usd": 14.8739,
+ "score": 0,
+ "order": {
+  "order_id": "ORD-261208-70d1ab",
+  "business_name": "Kizeban Dental",
+  "city": "Raleigh, NC",
+  "niche": "dentist",
+  "website": "",
+  "plan": "check",
+  "engines": [
+   "openai",
+   "gemini",
+   "claude"
+  ],
+  "paid_ref": "internal-test-20261208-1",
+  "competitors": [],
+  "paid": true,
+  "paid_at": "2026-12-08T12:46:13",
+  "target_reviews": null,
+  "competitor_reviews": null,
+  "test_plan": null
+ }
+}

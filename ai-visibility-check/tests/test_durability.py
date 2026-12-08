@@ -41,6 +41,8 @@ class FakeGitHub:
             self.issues.append({"url": url, "auth": req.headers.get("Authorization"), **payload}); return 201, b"{}"
         path, _, query = rest[len("contents/"):].partition("?")
         path, q = urllib.parse.unquote(path), urllib.parse.parse_qs(query)
+        if method == "DELETE":          # the real contents API removes the file; the paid answers kept before a publish are dropped at the end
+            return (200, b"{}") if self.files.pop(path, None) is not None else (404, b"{}")
         if method == "PUT":
             p = json.loads(req.data)
             if path in self.files and "sha" not in p:

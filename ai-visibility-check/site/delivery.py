@@ -383,6 +383,9 @@ def _drop_answers(store, oid):
         pass
 
 
+PUBLISH_RETRY_NOTE = "report saved after a storage error; publishing again"
+
+
 def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
     from aivis.jobs import JobBlank, JobFailed, JobHeld, build_report, order_cap_usd
@@ -418,6 +421,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             hold_order(store, oid, alert, note)
             return
         set_status(store, oid, "running", alert, f"attempt {attempt}", attempts=attempt, spent_usd=round(spent, 4))
+        files = None
         try:
             cap = order_cap_usd()
             if spent >= cap - 1e-9:
@@ -425,11 +429,22 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             args = RENDER_ARGS(store, o)
             kept = _kept_answers(store, oid)
             files = build_report({**o, "_render": args} if args else o, cap - spent, roster_fn,
-                                 providers_fn() if providers_fn else None, **({"answers_json": kept} if kept else {}))
+                                 providers_fn() if providers_fn else None,
+                                 **({"answers_json": kept} if kept else {}))
             spent += files.pop("spent_usd")
             partial = files.pop("partial", None)
-            for name, text in files.items():           # publish only after the whole run passed
-                store.put_text(f"reports/{oid}/{name}", text)
+            note = files.pop("blank_alert", None)      # an engine's empty answers passed 10%: one operator alert, numbers only
+            if note:
+                alert(note)
+            _keep_answers(store, oid, files.get("answers.json"))   # the paid answers are safe before anything is published
+            try:
+                for name, text in files.items():       # publish only after the whole run passed
+                    store.put_text(f"reports/{oid}/{name}", text)
+            except Exception as e:                     # a store error here is not a failed order: the answers are kept, a retry asks nothing
+                log(f"publish of {oid} failed: {type(e).__name__}")
+                set_status(store, oid, "queued", lambda m: None, PUBLISH_RETRY_NOTE, status_note=PUBLISH_RETRY_NOTE,
+                           spent_usd=round(spent, 4), attempts=attempt)
+                return
         except JobHeld as e:                          # not a failure: queued with a note, one alert, released by config
             spent += e.spent
             _keep_answers(store, oid, e.answers_json)
@@ -451,6 +466,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
                 continue
             return
         except Exception as e:
+            _keep_answers(store, oid, files.get("answers.json") if isinstance(files, dict) else None)
             set_status(store, oid, "failed", alert, "publish/run error " + type(e).__name__, spent_usd=round(spent, 4))
             return
         if partial:       # the cap was hit with answers in hand: delivered as ready, never retried, answers kept

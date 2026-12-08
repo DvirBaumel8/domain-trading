@@ -132,13 +132,14 @@ def other_businesses(records, target) -> list:
     verified or not, de-duplicated by register name if matched else normalize(raw); a short unverified form and a
     longer one that starts with it count once.
     -> [(label, answers_naming_it, share_of_answers, verified)], most-named first, ties by label.lower() then label."""
-    per_answer, label, verified = [], {}, {}
+    per_answer, label, verified, shorts = [], {}, {}, []
     total = 0
     for ans, mentions, _ in records:
         if is_blank(ans):
             continue
         total += 1
         seen = set()
+        shorts.append([(normalize(r), r) for r in getattr(mentions, "short_forms", ())])
         for m in mentions:
             if m.roster_name == target:
                 continue
@@ -151,6 +152,16 @@ def other_businesses(records, target) -> list:
                 label[key] = lab
             verified[key] = verified.get(key, False) or m.verified
         per_answer.append(seen)
+    # a bare form the name filter dropped ('Kedefen') still counts when another answer names the longer business that starts
+    # with it ('Kedefen Air Conditioning & Plumbing'); it is then merged into that name below, never counted by itself
+    longer = [_tokens(k) for k in {k for s in per_answer for k in s}]
+    for seen, forms in zip(per_answer, shorts):
+        for k, r in forms:
+            tk = _tokens(k)
+            if k and k not in seen and any(len(o) > len(tk) and o[:len(tk)] == tk for o in longer):
+                seen.add(k)
+                label.setdefault(k, r.strip())
+                verified.setdefault(k, False)
     raw = Counter(k for s in per_answer for k in s)
     merge = _merge_forms(raw, verified)
     cnt = Counter()

@@ -305,16 +305,33 @@ def usage_report(records, include_reused=False) -> dict:
         u = a.usage
         if not u or (u.get("reused") and not include_reused):
             continue
-        calls.append({"engine": a.provider, "model": a.model, "repeat": a.run, **u})
         t = per.setdefault(a.provider, {"model": a.model, "calls": 0, "input_tokens": 0, "output_tokens": 0,
                                         "searches": 0, "cost_usd": 0.0})
-        t["calls"] += 1
-        for k in ("input_tokens", "output_tokens", "searches"):
-            t[k] += u.get(k, 0)
-        t["cost_usd"] = round(t["cost_usd"] + u.get("cost_usd", 0.0), 6)
+        prior = u.get("prior") or []        # an answer asked again: the earlier call(s) first, then this one with its own share
+        rows = [{k: v for k, v in p.items() if k != "prior"} for p in prior if isinstance(p, dict)]
+        last = {k: v for k, v in u.items() if k != "prior"}
+        if rows:
+            for k in ("input_tokens", "output_tokens", "searches"):
+                last[k] = last.get(k, 0) - sum(r.get(k, 0) for r in rows)
+            last["cost_usd"] = round(last.get("cost_usd", 0.0) - sum(r.get("cost_usd", 0.0) for r in rows), 6)
+        for row in rows + [last]:
+            calls.append({"engine": a.provider, "model": a.model, "repeat": a.run, **row})
+            t["calls"] += 1
+            for k in ("input_tokens", "output_tokens", "searches"):
+                t[k] += row.get(k, 0)
+            t["cost_usd"] = round(t["cost_usd"] + row.get("cost_usd", 0.0), 6)
     total = {k: sum(t[k] for t in per.values()) for k in ("calls", "input_tokens", "output_tokens", "searches")}
     total["cost_usd"] = round(sum(t["cost_usd"] for t in per.values()), 6)
     return {"calls": calls, "by_engine": per, "total": total}
+
+
+def blank_by_engine(records, engines, planned):
+    """{engine: {"blank": n, "planned": n, "share": 0.23}}: answers with no text, against the planned answers. Numbers only."""
+    out = {}
+    for e in engines:
+        b = sum(1 for a, _, _ in records if a.provider == e and not (a.text or "").strip())
+        out[e] = {"blank": b, "planned": planned, "share": round(b / planned, 4) if planned else 0.0}
+    return out
 
 
 class AnswerShortfall(OrderError):
@@ -635,6 +652,10 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             providers = [_StoredOnly(e, config.model_for(e)) for e in order.engines]
         else:
             providers, guard = build_providers(order, mode, cap_usd, roster, seed, precheck=False)
+    if mode == "paid":
+        for p in providers:         # an empty Claude max_tokens answer may be asked again, at most 10% of the planned answers
+            if hasattr(p, "retry_budget"):
+                p.retry_budget = int(config.CLAUDE_RETRY_SHARE * n * r + 1e-9)
     site = None
     if order.website.strip():
         url = order.website.strip()
@@ -726,7 +747,10 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     _cost_fields(log, order, mode, log["usage"])
     log["reasons"], log["expected"] = res.reason_counts(), n * r
     if mode == "paid":
-        log["reused_answers"], log["new_calls"] = res.reused, res.calls + pilot_calls
+        retried = sum(len((a.usage or {}).get("prior") or []) for a, _, _ in res.records if not (a.usage or {}).get("reused"))
+        log["reused_answers"], log["new_calls"] = res.reused, res.calls + pilot_calls + retried
+        log["blank_by_engine"] = blank_by_engine(res.records, order.engines, n * r)
+        log["dropped_candidates"] = sum(getattr(ms, "dropped", 0) for _, ms, _ in res.records)    # a number: the name filter's drops
     masked = {}
     for p in providers:
         for vendor, rs in (getattr(p, "failures", None) or {}).items():

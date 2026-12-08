@@ -17,7 +17,7 @@ from .report import GRADE_LABEL
 from . import names as names_mod
 from .score import other_businesses
 from . import report_parts as rp
-from .sources import TYPE_LABEL
+from .sources import TYPE_LABEL, unresolved_line
 
 E = html.escape
 
@@ -351,7 +351,8 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         you = ev.get("you_cited", 0)
         h.append("<p class='sub'>" + (f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
                  "No cited page looked like your own site or listing.")
-                 + (f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")
+                 + (" " + unresolved_line(ev) if unresolved_line(ev) else
+                  f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")
                  + "</p>")
     quotes = [(n, q) for n, q in ev.get("quotes", []) if n != target]
     if quotes:

@@ -20,6 +20,7 @@ from .roster import from_nppes
 from .score import blank_count
 
 MAX_BLANK_SHARE = 0.10     # more empty answers than this share of the planned answers: held for review, not delivered
+BLANK_ALERT_SHARE = 0.10   # one operator alert when an engine's empty answers pass this share of its planned answers
 MIN_ANSWER_SHARE = 0.8     # every selected engine must deliver at least this share of its planned answers
 FILES = ("report.html", "answers.json", "order-log.json")
 
@@ -127,9 +128,17 @@ def check_blanks(res, planned, order_id="", alert=None):
         raise JobBlank(msg, retryable=False)
 
 
+def blank_alert_text(order_id, blank_by_engine):
+    """"" or one line: order id, engine names and numbers only."""
+    bad = [f"{e} {v['blank']} of {v['planned']} ({round(100 * v['share'])}%)"
+           for e, v in sorted((blank_by_engine or {}).items()) if v.get("share", 0) > BLANK_ALERT_SHARE + 1e-9]
+    return f"Order {order_id}: empty answers over {round(100 * BLANK_ALERT_SHARE)}%: " + ", ".join(bad) if bad else ""
+
+
 def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None, alert=None, site_probe=None):
     """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests. `alert` (optional) is told
-    when the report is held for review because of empty answers. A roster_fn failure is not a failure of the order: the
+    when the report is held for review because of empty answers. The result carries `blank_alert` (one line, numbers only) when an engine's
+    empty answers pass BLANK_ALERT_SHARE of its planned answers; the caller sends it once. Nothing else changes. A roster_fn failure is not a failure of the order: the
     report is built without register data and says so (order log: register_unavailable). site_probe(url) -> bool is
     for a later change that reads websites; with none the report says the website was not read."""
     if order_dict.get("paid") is not True:
@@ -191,6 +200,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                             answers_json=_stored_answers(tmp, order.order_id)) from None
         spent = log.get("spent_usd", 0.0)
         partial = log.get("partial")
+        blank_msg = blank_alert_text(order.order_id, log.get("blank_by_engine"))
         if not partial:
             try:
                 check_blanks(res, n * r * len(order.engines), order.order_id, alert)
@@ -202,6 +212,8 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                 e.answers_json = _stored_answers(tmp, order.order_id)
                 raise
         out = {"spent_usd": spent}
+        if blank_msg:
+            out["blank_alert"] = blank_msg
         if partial:
             out["partial"] = partial
         if seen:        # kept: a re-brand re-renders from it, and the PDF is built from it (no engine call)
