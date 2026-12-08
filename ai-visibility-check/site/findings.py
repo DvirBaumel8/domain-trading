@@ -480,7 +480,7 @@ def _json(code, obj):
     return code, "application/json", json.dumps(obj).encode()
 
 
-def route(method, path, query, headers, body_fn, store, origin, clean, roster_fn=None):
+def route(method, path, query, headers, body_fn, store, origin, clean, roster_fn=None, peer=""):
     """-> (code, content type, bytes) for a findings route, or None when `path` is not one. Flag off: always 404."""
     m_tok = re.fullmatch(r"/([fu])/([^/]*)", path)
     m_id = re.fullmatch(r"/api/leads/([^/]*)(/suppress)?", path)
@@ -499,7 +499,7 @@ def route(method, path, query, headers, body_fn, store, origin, clean, roster_fn
                 return NOT_FOUND
             if method in ("GET", "HEAD") and not track.is_bot(headers.get("User-Agent")) and not _unusable(rec) \
                     and q.get("ref") == "email-" + rec["lead_id"]:
-                track.record("view", q["ref"])
+                track.record("view", q["ref"], *track.mark(headers, peer))
             return 200, "text/html; charset=utf-8", lead_page(rec)
         if method == "POST":
             try:
