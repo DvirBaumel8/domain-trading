@@ -289,7 +289,7 @@ DAY_WORDS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
              "thu", "thur", "thurs", "fri", "sat", "sun", "weekday", "weekdays", "weekend", "weekends", "evenings", "evening",
              "mornings", "morning", "hours", "january", "february", "march", "april", "may", "june", "july", "august",
              "september", "october", "november", "december"}
-BODY_WORDS = {"impacted", "wisdom", "tooth", "teeth", "molar", "molars", "premolar", "premolars", "incisor", "canine", "gum", "gums", "jaw", "bone",
+BODY_WORDS = {"impacted", "wisdom", "tooth", "teeth", "incisor", "canine", "gum", "gums", "jaw", "bone",
               "nerve", "chip", "crown", "crowns", "bridge", "bridges", "filling", "fillings", "root", "canal", "extraction",
               "grafting", "graft", "sedation", "anesthesia", "xray", "x-ray", "x-rays", "xrays", "scan", "scans", "cbct",
               "whitening", "bleaching", "cleaning", "cleanings", "veneers", "aligners", "dentures", "wand"}
@@ -345,6 +345,9 @@ def _has_business_word(c: str) -> bool:
 _NOT_NAME = DAY_WORDS | BODY_WORDS | MODIFIER_WORDS | AREA_WORDS | ROAD_WORDS | CONNECTORS
 
 
+_BODY_STEM = re.compile(r"(?:molars?|incisors?|canines?)$")      # molar, premolar, ...
+
+
 def _is_proper(w: str, area_ok: bool = False) -> bool:
     """A word that can be part of a business's own name: capitalised, not a trade, role, place-type or advice word.
     area_ok: a compass or place-type word ('North', 'Village') counts, because a business may carry it."""
@@ -352,7 +355,7 @@ def _is_proper(w: str, area_ok: bool = False) -> bool:
     skip = _NOT_NAME - (AREA_WORDS | ROAD_WORDS) if area_ok else _NOT_NAME
     if not w[:1].isupper() or lw in GENERIC_WORDS or lw in skip or lw in PRODUCT_BRANDS or lw in _site_names():
         return False
-    return not ROLE_PLURALS.search(lw) and lw not in PLURAL_ROLE
+    return not ROLE_PLURALS.search(lw) and lw not in PLURAL_ROLE and not _BODY_STEM.search(lw)
 
 
 def _split_hyphen_proper(c):
@@ -533,7 +536,7 @@ def find_mentions(text: str, roster_names=(), city: str = "") -> list:
         if primary in used:
             continue
         n = normalize(r)
-        if len(n) >= 5 and f" {n} " in low:
+        if len(n) >= 5 and f" {n} " in low and not denied(primary, city):     # a register name that is an area or a day is no business
             pos += 1
             used.add(primary)
             mentions.append(Mention(primary, pos, primary))

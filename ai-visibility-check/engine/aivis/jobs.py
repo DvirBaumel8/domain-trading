@@ -135,6 +135,19 @@ def blank_alert_text(order_id, blank_by_engine):
     return f"Order {order_id}: empty answers over {round(100 * BLANK_ALERT_SHARE)}%: " + ", ".join(bad) if bad else ""
 
 
+def notify_blanks(order_id, blank_by_engine, alert):
+    """One operator alert when an engine's empty answers pass BLANK_ALERT_SHARE (numbers only). A safety net: it does not
+    change whether the order is held or delivered. True when the alert was sent."""
+    msg = blank_alert_text(order_id, blank_by_engine)
+    if not (msg and alert):
+        return False
+    try:
+        alert(msg)
+    except Exception:
+        return False
+    return True
+
+
 def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_json=None, alert=None, site_probe=None,
                  quality_alert=None):
     """-> {filename: text, 'spent_usd': float}. Raises JobFailed. `providers` is for tests. `alert` (optional) is told
@@ -201,13 +214,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                             answers_json=_stored_answers(tmp, order.order_id)) from None
         spent = log.get("spent_usd", 0.0)
         partial = log.get("partial")
-        if quality_alert:            # a safety net only: it does not change whether the order is held or delivered
-            msg = blank_alert_text(order.order_id, log.get("blank_by_engine"))
-            if msg:
-                try:
-                    quality_alert(msg)
-                except Exception:
-                    pass
+        notify_blanks(order.order_id, log.get("blank_by_engine"), quality_alert)
         if not partial:
             try:
                 check_blanks(res, n * r * len(order.engines), order.order_id, alert)
