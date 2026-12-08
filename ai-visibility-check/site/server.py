@@ -35,6 +35,7 @@ import agency                               # noqa: E402
 import agency_web                           # noqa: E402
 import discovery                            # noqa: E402
 import refs                                 # noqa: E402
+import track                                # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import html as _html
@@ -69,15 +70,44 @@ PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.h
 AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
 LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "private-orders")
+track.data_dir = lambda: DATA     # read at call time, so a test that swaps DATA moves the counts too
 
 
-def render_page(raw, origin=""):
+_REF_TAG = re.compile(rb'<script src="/?assets/ref\.js"></script>')
+_PAY_HREF = re.compile(rb'(data-pay=")([A-Za-z0-9]{1,40})(" href=")[^"]*(")')
+
+
+PRIVACY_ANCHOR = b"<li><b>Free check:</b>"
+PRIVACY_ITEM = ("<li><b>Usage counts:</b> when our usage counting is switched on, we count page views, free-check starts and "
+                "completions, clicks on our buy buttons and paid orders, by campaign tag and by day. We use no cookies for this "
+                "and store no IP address and no browser information in these counts. A tag in an email link is a random code "
+                "that only we can link to the business it was sent to, and that tag is passed to Polar at checkout.</li>\n").encode()
+
+
+def track_page(raw):
+    """AVC_TRACK=1 only: the beacon script next to ref.js, and each buy button points at the same-site /go/<key>
+    (only keys the site shows right now). With the flag off render_page never calls this."""
+    tag = b'<script src="/assets/track.js" defer></script>'
+    m = _REF_TAG.search(raw)
+    raw = raw[:m.end()] + tag + raw[m.end():] if m else raw.replace(b"</body>", tag + b"</body>", 1)
+    shown = {**products.visible_pay_links(), **products.agency_pay_links()}
+    i = raw.find(PRIVACY_ANCHOR)
+    j = raw.find(b"</ul>", i) if i >= 0 else -1
+    if j >= 0:                      # privacy.html: one more item at the end of "What we collect"
+        raw = raw[:j] + PRIVACY_ITEM + raw[j:]
+    return _PAY_HREF.sub(lambda m: m.group(0) if m.group(2).decode() not in shown
+                         else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + m.group(4), raw)
+
+
+def render_page(raw, origin="", counted=True):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html must not promise silence (the file keeps the flag-off words)
         raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    if counted and track.enabled():
+        raw = track_page(raw)
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -113,7 +143,10 @@ def render_addon_buttons(raw):
 
 def config_js():
     """The served assets/config.js, generated: add-on checkout URLs only when ADDONS_CHECKOUT is on."""
-    cfg = {"brand": "AI Visibility Check", **products.visible_pay_links(), **products.agency_pay_links(), "contactEmail": SUPPORT_EMAIL, "apiBase": ""}
+    links = {**products.visible_pay_links(), **products.agency_pay_links()}
+    if track.enabled():             # AVC_TRACK=1: every checkout link is the same-site /go/<key>
+        links = {k: "/go/" + k for k in links}
+    cfg = {"brand": "AI Visibility Check", **links, "contactEmail": SUPPORT_EMAIL, "apiBase": ""}
     return ("window.AIVIS_CONFIG = " + json.dumps(cfg, indent=2) + ";\n").encode()
 
 
@@ -235,6 +268,31 @@ def public_file(raw):
         if os.path.isfile(f):
             return f
     return None
+
+
+def beacon_path_ok(p):
+    """The public path of a page the beacon may count: the public HTML files plus /for/<trade>, /city, /city/<slug>
+    and /ai-answers/<slug>, from the same lists the routes use. Never a private page or /agency-thanks."""
+    if not isinstance(p, str) or not 1 <= len(p) <= 80:
+        return False
+    if p in ("/", "/reserve"):
+        return True
+    m = re.fullmatch(r"/([a-z0-9-]+\.html)", p)
+    if m:
+        name = m.group(1)
+        if name in ("index.html", "agency-thanks.html") or name not in PUBLIC_FILES:
+            return False
+        return products.agency_on() or name not in AGENCY_ONLY_FILES
+    m = re.fullmatch(r"/for/([a-z0-9-]{1,80})", p)
+    if m:
+        return discovery.trade_by_slug(m.group(1)) is not None
+    if p == "/city":
+        return bool(cities.load_markets())
+    m = re.fullmatch(r"/city/([a-z0-9-]{1,80})", p)
+    if m:
+        return m.group(1) in cities.load_markets()
+    m = re.fullmatch(r"/ai-answers/([a-z0-9-]{1,80})", p)
+    return bool(m) and m.group(1) in answer_index.load_pages()
 
 
 RESERVE_PER_HOUR = 5
@@ -745,8 +803,12 @@ def _process_paid(store, d, eid):
     ids = products.product_ids(d)
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
     bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
+    kind = "renewal" if d.get("billing_reason") == "subscription_cycle" else "paid_order"
     if bundle:          # agency bundle: one normalised event, one create-only bundle per Polar order id
-        return agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
+        res = agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
+        if res.get("status") == "bundle":       # the create-only bundle write succeeded: count once
+            track.record(kind, attr_ref)
+        return res
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
         return {"status": "duplicate"}
@@ -761,7 +823,8 @@ def _process_paid(store, d, eid):
                "paid_at": now().isoformat(timespec="seconds"), "order_id": "", "manual_orders": [], "done": False}
         if attr_ref:
             rec["attr_ref"] = attr_ref
-        store.put(f"purchases/{ref}.json", rec)
+        if store.put(f"purchases/{ref}.json", rec):     # created now (a replay finds it): count once, held or not
+            track.record(kind, attr_ref)
         rec, _ = store.get(f"purchases/{ref}.json")
     if not info:
         alert(f"UNKNOWN Polar product {rec['product_id'] or '(none)'} on Polar order {ref}: nothing was run and no order "
@@ -1252,6 +1315,13 @@ def collect_live(records):
     return sugg[:8], cites[:12]
 
 
+def track_done(ref, has_email):
+    """A finished free check: one check_done, and check_done_email when the request carried an address (not kept)."""
+    track.record("check_done", ref)
+    if has_email:
+        track.record("check_done_email", ref)
+
+
 def free_job(job_id, req):
     from aivis.order import Order, run_order, AnswerShortfall, FreeUnavailable
     tmp = tempfile.mkdtemp(prefix="free-")
@@ -1285,6 +1355,7 @@ def free_job(job_id, req):
         else:
             out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
         finish_job(job_id, out)
+        track_done(*(req.get("_track") or ("", False)))        # status done or partial only; failures skip this line
     except Exception as e:  # never leak internals to the browser
         if isinstance(e, FreeUnavailable):
             reasons = {e.reason: 1}
@@ -1321,7 +1392,7 @@ def health():
         hold = round(cap * config.DEFAULT_HOLD_RATIO, 6)
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
-            "cap_usd": cap, "hold_at": hold}
+            "cap_usd": cap, "hold_at": hold, "tracking": track.enabled()}
 
 
 def test_order_endpoint(headers, body, origin):
@@ -1362,7 +1433,7 @@ def maintenance_tick():
     store = Store()
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
-                 lambda: agency_heal(store)):
+                 lambda: agency_heal(store), lambda: track.snapshot(store)):
         try:
             step()
         except Exception as e:
@@ -1373,6 +1444,8 @@ MAINTENANCE_SECONDS = 600
 
 
 def start_maintenance():
+    track.start_flusher()
+
     def loop():
         while True:
             maintenance_tick()
@@ -1400,11 +1473,13 @@ def redirect_base():
 
 
 class H(http.server.BaseHTTPRequestHandler):
-    def _json(self, code, obj, no_store=False):
+    def _json(self, code, obj, no_store=False, extra=()):
         b = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json")
         if no_store:
             self.send_header("Cache-Control", "no-store")
+        for k, v in extra:
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(b))); self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(b)
@@ -1453,6 +1528,10 @@ class H(http.server.BaseHTTPRequestHandler):
                 line = refs.pv_line(self.path)
                 if line:
                     print(line, flush=True)
+                try:                        # AVC_TRACK=1: the raw view count (counts only; record never raises)
+                    track.record("view_raw", refs.ref_from_target(self.path))
+                except Exception:
+                    pass
         except Exception:
             pass
 
@@ -1576,6 +1655,56 @@ class H(http.server.BaseHTTPRequestHandler):
                 + body + "</div></section></body></html>")
         return self._send(code, "text/html; charset=utf-8", page.encode(), private=True)
 
+    def _stats(self):
+        """GET /api/stats: counts for the operator. 404 for everything but the flag on and the right token."""
+        if not track.enabled() or not track.token_ok(self.headers):
+            return self._json(404, {"error": "not found"})
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True,
+                                                       max_num_fields=50).items()}
+        code, obj = track.stats(q)
+        return self._json(code, obj, no_store=True, extra=(("X-Robots-Tag", "noindex"),))
+
+    def _go(self, key):
+        """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
+        when the request has a valid ref. Nothing of the destination comes from the request. One checkout_click per
+        GET from a non-bot with the flag on."""
+        url = {**products.visible_pay_links(), **products.agency_pay_links()}.get(key)
+        parts = urllib.parse.urlsplit(url or "")
+        if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
+            return self._json(404, {"error": "not found"})
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True, max_num_fields=50)
+        ref = ""
+        for name in ("ref", "reference_id"):       # app.js appends reference_id to its link; the ref= form is the main one
+            ref = refs.clean_ref((q.get(name) or [""])[0])
+            if ref:
+                break
+        dest = url + ("?" if "?" not in url else "&") + "reference_id=" + urllib.parse.quote(ref, safe="") if ref else url
+        if self.command == "GET" and not track.is_bot(self.headers.get("User-Agent")):
+            track.record("checkout_click", ref)
+        self.send_response(302); self.send_header("Location", dest)
+        self.send_header("Cache-Control", "no-store"); self.send_header("X-Robots-Tag", "noindex")
+        self.send_header("Content-Length", "0"); self.end_headers()
+
+    def _beacon(self):
+        """POST /api/t: one page view from track.js. Flag off: 404. Flag on: always 204 and an empty body."""
+        if not track.enabled():
+            return self._json(404, {"error": "not found"})
+        try:
+            raw = self.headers.get("Content-Length") or ""
+            n = int(raw) if re.fullmatch(r"[0-9]{1,9}", raw.strip()) else -1
+            if not 0 <= n <= 512:
+                self.close_connection = True        # an oversize or unreadable body is not read
+            else:
+                body = self.rfile.read(n)
+                if not track.beacon_limited(client_ip(self.headers, self.client_address[0])):   # address: this limit only
+                    d = json.loads(body.decode("utf-8"))
+                    if (isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p"))
+                            and not track.is_bot(self.headers.get("User-Agent"))):
+                        track.record("view", d.get("ref"))
+        except Exception:
+            pass
+        self.send_response(204); self.send_header("Cache-Control", "no-store"); self.end_headers()
+
     def do_DELETE(self):
         path = urllib.parse.urlsplit(self.path).path
         m = re.fullmatch(r"/api/reservations/(.*)", path)
@@ -1600,6 +1729,11 @@ class H(http.server.BaseHTTPRequestHandler):
         base = redirect_base()
         if base:                    # before any page render, so a redirected hit never logs a PV line
             return self._redirect(base)
+        if path == "/api/stats":
+            return self._stats()
+        m = re.fullmatch(r"/go/([A-Za-z0-9]{1,40})", path)
+        if m:
+            return self._go(m.group(1))
         if path == "/robots.txt":
             return self._send(200, "text/plain; charset=utf-8", discovery.robots_txt(self._origin()).encode(), cache=True)
         if path == "/sitemap.xml":
@@ -1683,6 +1817,8 @@ class H(http.server.BaseHTTPRequestHandler):
             if text is None:
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
+        if normalize_path(self.path) == "assets/track.js" and not track.enabled():
+            return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)
         f = public_file(self.path)
@@ -1698,7 +1834,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if f.endswith(".html"):
             if os.path.basename(f) == "agency.html" and products.agency_on():
                 body = agency_web.bundle_page(body)
-            body = render_page(body, self._origin())
+            body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html")
             if os.path.basename(f) != "agency-thanks.html":      # private page: no hit log, no query is read
                 refs.record_hit(self.path, f, HERE, DATA, save_line)
         return self._send(200, ctype, body)
@@ -1707,6 +1843,8 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             if self._agency("POST"):
                 return
+            if self.path == "/api/t":
+                return self._beacon()
             if self.path == "/api/polar/webhook":
                 hdr = {k.lower(): v for k, v in self.headers.items()}
                 code, obj = handle_polar(hdr, self._body(MAX_HOOK_BODY))
@@ -1738,6 +1876,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     rec["bypass"] = True
                     log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")
                 if r:
+                    track.record("check_start", rec["ref"])
+                    track_done(rec["ref"], bool(req["email"]))
                     try:
                         save_lead({**rec, "result": "instant"})
                     except Exception as e:
@@ -1746,16 +1886,18 @@ class H(http.server.BaseHTTPRequestHandler):
                 if FREE_RUN:
                     if not free_caps.LEDGER.claim_check():      # one daily slot per real free-run job
                         return self._json(503, {"error": DAILY_MSG, "reason": "daily_cap_reached"})
+                    track.record("check_start", rec["ref"])
                     job = str(uuid.uuid4())
                     with LOCK:
                         JOBS[job] = {"status": "running"}; JOB_META[job] = {"ip": ip, "started": clock()}
-                    threading.Thread(target=free_job, args=(job, req), daemon=True).start()
+                    threading.Thread(target=free_job, args=(job, {**req, "_track": (rec["ref"], bool(req["email"]))}), daemon=True).start()
                     try:
                         save_lead({**rec, "result": "free-run", "job": job})
                     except Exception as e:
                         log("lead save failed: " + type(e).__name__)
                     return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
                                             "niche_label": get_niche(req["niche"]).plural})
+                track.record("check_start", rec["ref"])
                 save_lead({**rec, "result": "saved"})
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/reserve":
@@ -1783,4 +1925,7 @@ if __name__ == "__main__":
     FREE_RUN = a.free_run or os.environ.get("AIVIS_FREE_RUN") == "1"
     print(f"listening on http://{a.host}:{a.port}  (free-run={'on' if FREE_RUN else 'off'})")
     start_maintenance()
+    import atexit, signal
+    atexit.register(track.flush)                            # clean shutdown: the last counts reach the disk
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))   # sys.exit runs atexit
     http.server.ThreadingHTTPServer((a.host, a.port), H).serve_forever()
