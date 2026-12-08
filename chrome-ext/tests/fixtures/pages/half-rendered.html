@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example Studio</title>
+</head>
+<body>
+<main>
+<p>{{WORDS:90}}</p>
+<div id="more"></div>
+</main>
+<script>
+  var words = [];
+  for (var i = 0; i < 60; i++) words.push('late' + i);
+  document.getElementById('more').textContent = words.join(' ');
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+body { width: 360px; margin: 0; padding: 12px; font: 13px/1.4 system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 13px; margin: 14px 0 6px; text-transform: none; }
+.host { margin: 2px 0 8px; color: #555; word-break: break-all; }
+.summary { font-weight: 600; margin: 8px 0 4px; }
+.disclaimer, .hint { color: #555; font-size: 12px; margin: 4px 0; }
+.denied { background: #f3f3f3; padding: 10px; border-radius: 6px; }
+.status { color: #555; }
+.row { border-left: 4px solid #ccc; padding: 4px 8px; margin: 6px 0; }
+.row-head { display: flex; gap: 6px; align-items: baseline; }
+.row .icon { font-weight: 700; width: 14px; text-align: center; }
+.row .word { font-weight: 600; }
+.row .name { color: #555; margin-left: auto; font-size: 12px; }
+.row p { margin: 2px 0; }
+.row .fix { font-size: 12px; }
+.status-pass { border-color: #1a7f37; }
+.status-warn { border-color: #b26a00; }
+.status-fail { border-color: #c62828; }
+.status-unknown { border-color: #6b6b6b; }
+.status-info { border-color: #1565c0; }
+button { margin: 12px 0 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.cta { display: block; text-align: center; background: #1565c0; color: #fff; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+footer { display: flex; justify-content: space-between; margin-top: 10px; }
+footer a { color: #1565c0; }

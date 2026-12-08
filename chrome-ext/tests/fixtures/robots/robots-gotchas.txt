@@ -1,0 +1,12 @@
+﻿# a leading BOM, comments, CRLF and split groups
+User-agent : GPTBot # training
+user-agent: CCBot
+Crawl-delay: 10
+DISALLOW: /a
+
+User-agent: gptbot
+Disallow: /b
+
+User-agent: *
+Disallow: /
+Allow: /public/

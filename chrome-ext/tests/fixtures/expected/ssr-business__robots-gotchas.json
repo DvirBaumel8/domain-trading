@@ -1,0 +1,117 @@
+{
+ "summary": "5 problems to fix first, 2 more worth fixing.",
+ "rows": [
+  {
+   "id": "crawler-oai-searchbot",
+   "status": "fail",
+   "text": "Blocked. Your robots.txt tells OAI-SearchBot not to read your site by `Disallow: /` (the `*` group). Sites that opt out will not be shown in ChatGPT search answers, though they can still appear as navigational links.",
+   "fix": "Remove the `Disallow: /` that applies to OAI-SearchBot (it comes from the `*` group), or add a group `User-agent: OAI-SearchBot` with `Allow: /`."
+  },
+  {
+   "id": "crawler-gptbot",
+   "status": "pass",
+   "text": "Allowed. GPTBot may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-chatgpt-user",
+   "status": "warn",
+   "text": "Blocked. ChatGPT-User fetches a page when a person asks about it. OpenAI says robots.txt rules may not apply to it.",
+   "fix": "Allow ChatGPT-User in robots.txt if you want people to be able to ask about your site."
+  },
+  {
+   "id": "crawler-claude-searchbot",
+   "status": "fail",
+   "text": "Blocked. Your robots.txt tells Claude-SearchBot not to read your site by `Disallow: /` (the `*` group). Blocking it may reduce your site's visibility and accuracy in user search results.",
+   "fix": "Remove the `Disallow: /` that applies to Claude-SearchBot (it comes from the `*` group), or add a group `User-agent: Claude-SearchBot` with `Allow: /`."
+  },
+  {
+   "id": "crawler-claudebot",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-claude-user",
+   "status": "warn",
+   "text": "Blocked. Claude-User fetches a page when a person asks about it. Blocking it may reduce visibility for user-directed web search.",
+   "fix": "Allow Claude-User in robots.txt if you want people to be able to ask about your site."
+  },
+  {
+   "id": "crawler-perplexitybot",
+   "status": "fail",
+   "text": "Blocked. Your robots.txt tells PerplexityBot not to read your site by `Disallow: /` (the `*` group). It surfaces and links websites in search results, so blocking it can keep the site out of Perplexity answers.",
+   "fix": "Remove the `Disallow: /` that applies to PerplexityBot (it comes from the `*` group), or add a group `User-agent: PerplexityBot` with `Allow: /`."
+  },
+  {
+   "id": "crawler-google-extended",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-applebot-extended",
+   "status": "info",
+   "text": "Blocked. Your site is excluded from training for this crawler. That is a valid choice, and it does not stop the search or answer bots, which are listed separately."
+  },
+  {
+   "id": "crawler-ccbot",
+   "status": "pass",
+   "text": "Allowed. CCBot may use this page for training. Block it only if you want that."
+  },
+  {
+   "id": "crawler-bingbot",
+   "status": "fail",
+   "text": "Blocked. Your robots.txt tells Bingbot not to read your site by `Disallow: /` (the `*` group). Copilot uses Bing's search index, so blocking Bingbot can prevent use by Copilot. Bing lists blocking Bingbot as a practice to avoid.",
+   "fix": "Remove the `Disallow: /` that applies to Bingbot (it comes from the `*` group), or add a group `User-agent: Bingbot` with `Allow: /`."
+  },
+  {
+   "id": "crawler-googlebot",
+   "status": "fail",
+   "text": "Blocked. Your robots.txt tells Googlebot not to read your site by `Disallow: /` (the `*` group). Google says AI Overviews and AI Mode use the same crawling and indexing as Search, so blocking Googlebot affects both.",
+   "fix": "Remove the `Disallow: /` that applies to Googlebot (it comes from the `*` group), or add a group `User-agent: Googlebot` with `Allow: /`."
+  },
+  {
+   "id": "meta-robots",
+   "status": "pass",
+   "text": "No noindex or nosnippet rule found in the meta tags or the response headers."
+  },
+  {
+   "id": "js-text",
+   "status": "pass",
+   "text": "153 of 153 words are already in the page's HTML, so crawlers that don't run JavaScript can read it."
+  },
+  {
+   "id": "title",
+   "status": "pass",
+   "text": "Title: “Example Dental Care | Family dentist in Springfield”."
+  },
+  {
+   "id": "meta-description",
+   "status": "pass",
+   "text": "Meta description found (94 characters)."
+  },
+  {
+   "id": "canonical",
+   "status": "pass",
+   "text": "The canonical address is this page."
+  },
+  {
+   "id": "structured-data",
+   "status": "pass",
+   "text": "Found Dentist markup with name, address and phone."
+  },
+  {
+   "id": "https",
+   "status": "pass",
+   "text": "This page uses HTTPS."
+  },
+  {
+   "id": "sitemap",
+   "status": "pass",
+   "text": "Sitemap found: https://example.test/sitemap.xml."
+  },
+  {
+   "id": "llms-txt",
+   "status": "info",
+   "text": "No llms.txt. That is fine: it is optional and not a known ranking factor."
+  }
+ ]
+}
