@@ -125,11 +125,21 @@ def track_page(raw):
                          else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + m.group(4), raw)
 
 
+REFUND_SUBSTITUTE_GROUNDED = (b"we will not substitute a free-model or memory-only result and call it the paid report. "
+                              b"We will either complete")
+REFUND_SUBSTITUTE_MEMORY = (b"we will not substitute a free-model result, or a memory-only result for an assistant your "
+                            b"report shows as web-search, and call it the paid report. In your report Gemini is shown as "
+                            b"model-memory (no web search); that is how Gemini is delivered, not a substitute. "
+                            b"We will either complete")
+
+
 def render_page(raw, origin="", counted=True):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html must not promise silence (the file keeps the flag-off words)
         raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
+    if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
+        raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
     if counted and track.enabled():

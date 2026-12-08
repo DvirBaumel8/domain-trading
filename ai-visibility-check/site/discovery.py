@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape as _xml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
+from aivis import config                # noqa: E402
 from aivis.niches import NICHES         # noqa: E402
 from aivis.prompts import generate_prompts  # noqa: E402
 sys.path.insert(0, HERE)
@@ -191,10 +192,35 @@ def _ld_script(obj):
     return f'<script type="application/ld+json">{s}</script>'
 
 
+# AIVIS_GEMINI_MODE=memory only: the answer about which assistants are checked says how Gemini answers. In grounded mode
+# (the default) FAQ is used as written, byte for byte. Wording needs Dvir's yes before the switch is turned on.
+_ASSISTANTS_GROUNDED = "The paid report checks ChatGPT, Gemini and Claude with their web-search features turned on."
+_ASSISTANTS_MEMORY = ("The paid report checks ChatGPT, Gemini and Claude. ChatGPT and Claude answer with their web-search "
+                      "features turned on. Gemini answers from the model's own knowledge, without web search, and the report "
+                      "labels it that way.")
+
+
+def memory_mode():
+    """True only when AIVIS_GEMINI_MODE is memory. A bad value never breaks a page: it reads as grounded here
+    (the order path rejects it)."""
+    try:
+        return config.gemini_mode() == "memory"
+    except ValueError:
+        return False
+
+
+def faq_view(items=None):
+    """FAQ (or the given items) as the pages show it now: the memory wording only when AIVIS_GEMINI_MODE=memory."""
+    items = FAQ if items is None else items
+    if not memory_mode():
+        return items
+    return tuple((q, a.replace(_ASSISTANTS_GROUNDED, _ASSISTANTS_MEMORY, 1)) for q, a in items)
+
+
 def faq_ld(items=None):
     return {"@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": q,
-                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in (FAQ if items is None else items)]}
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq_view(items)]}
 
 
 def _org_ld():
@@ -245,7 +271,7 @@ def _faq_answer_html(a):
 
 def faq_items_html(items=None):
     return "".join(f"<details><summary>{_html.escape(q)}</summary><p>{_faq_answer_html(a)}</p></details>"
-                   for q, a in (FAQ if items is None else items))
+                   for q, a in faq_view(items))
 
 
 def faq_section_html():
