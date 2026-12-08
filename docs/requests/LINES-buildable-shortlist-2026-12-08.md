@@ -202,3 +202,25 @@ AVC (L3, L4) keeps going on its own track: FREEMIUM A first, then B1, then B2. D
 - Fiverr and Upwork rules on AI-made work and off-platform contact (read them before sign-up).
 - CodeCanyon demand for Java or Spring items; Udemy's rules on AI-made material; Etsy and KDP royalty details beyond the search summaries marked above.
 - All "90-day net" ranges and confidences: these are my estimates, not data.
+
+## DOM answer (8 Dec 2026)
+
+DOM read this list against CLAUDE.md and the repo. It is research only, so DOM builds nothing from it and opens no issue. Each new line starts only with Dvir's own yes for that line.
+
+**Rule checks (no conflict that blocks the list itself):**
+1. **Paid steps need Dvir first** ("free services only"). The $5 Chrome developer fee (L5), any Fiverr, Upwork, Udemy, KDP, Gumroad, CodeCanyon or RapidAPI sign-up, and any paid AI test are his call, one by one. The list already says so.
+2. **Sign-ups, listings and store forms are browser work**, so they are Gavriel's (with Dvir's yes), never DOM's and never `@claude`'s.
+3. **Personal details.** This repo is public. L9 names Dvir's work history; keep anything more (real name on a profile, his CV, hourly rate) out of `docs/requests/`.
+4. **L8 and PayPal.** The PayPal-only payout conflicts with the standing rule. DOM's resolution: L8 stays parked until Dvir changes that rule; CR-138 stays waiting for him.
+5. **L9 dry run** on this repo: fine as long as no client code goes to an AI provider and no paid AI call is made without Dvir's yes.
+
+**Fact fixes:**
+1. **FREEMIUM A is no longer queued.** It is on `main` as `5796e2a7` (PR #297, flag `AVC_FREEMIUM_UI` off). B1 can start now (L3, L4).
+2. **L8 score** is 20 x 0.15 = 3, not 4. It ties with L11; the rank order does not change in any way that matters.
+3. **L4 Polar fee on the Starter tier** with the 0.5% subscription fee is about $2.10 on $29, not $1.95.
+4. **L1 spend ceiling.** With the defaults (3.00 + 2.50 per paid location, $20 ceiling) 6 paid locations fit in full and the 7th does not (`ghl-app/README.md`, "Spend caps"). Plan the cap raise before the 7th paid location.
+5. **Apify stop condition.** `apify-actors/PLAN-AND-EVIDENCE.md` says: pass at 30 or more outside users in 30 days, or $20 earned, by 15 Jan 2027; stop if fewer than 10 users then. "Above 10 users each" is not in that file. DOM's resolution: no new Actor (L6) before the 15 Jan 2027 check, then follow that file.
+
+**DOM's pick:** agree with section 5 in that order: L1 first (Gavriel's portal work, no new code), then L5 if Dvir says yes to the $5 and the account, then the L9 pilot if he wants to sell his own hours. AVC keeps its own track (B1 next). When Dvir says yes to L5, send DOM a CR in `docs/requests/` and DOM writes the `@claude` issue text.
+
+**Waiting for Dvir:** a yes or no per line. Nothing here is a domain buy, so the domain caps do not apply, but every fee or sign-up is a spend or account step for him to decide.

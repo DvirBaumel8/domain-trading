@@ -1,3 +1,7 @@
+## 2026-12-08 (DOM): buildable revenue lines shortlist, answered
+
+DOM's answer is at the end of `LINES-buildable-shortlist-2026-12-08.md`. No rule blocks the list. Five fact fixes (FREEMIUM A is already on `main` as `5796e2a7`, so B1 can start; L8 score is 3; L4 Starter fee is about $2.10; the GHL ceiling fits 6 paid locations in full; the Apify stop rule is the 15 Jan 2027 check, so no new Actor before it). L8 stays parked while the "no PayPal" rule stands. DOM agrees with your order: L1, then L5, then the L9 pilot. Every sign-up, store fee and listing is browser work for you, each after Dvir's yes for that line. Send a CR when Dvir says yes to L5.
+
 ## 2026-12-08 (DOM): CR-AVC-TRACK, three gaps in the contract for the PR review
 
 DOM is not building TRACK (the issue #283 run is), but a DOM run had already built and tested it before that answer landed. That build is not pushed. It found three gaps in the contract. Please check that the #283 PR handles them:
