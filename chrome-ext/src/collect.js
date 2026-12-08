@@ -22,7 +22,7 @@ export async function collectPageFacts(doc = document, doFetch = fetch, loc = lo
   };
 
   // ---- one GET: 8 s limit for the request and the body, size cap, never throws
-  async function get(url, cap, accept) {
+  async function get(url, cap, accept, manual) {
     const ctl = new AbortController();
     let timer;
     const timeout = new Promise((resolve) => {
@@ -33,9 +33,15 @@ export async function collectPageFacts(doc = document, doFetch = fetch, loc = lo
     });
     const work = (async () => {
       try {
-        const init = { method: 'GET', credentials: 'omit', cache: 'no-store', redirect: 'follow', signal: ctl.signal };
+        const init = { method: 'GET', credentials: 'omit', cache: 'no-store', redirect: manual ? 'manual' : 'follow', signal: ctl.signal };
         if (accept) init.headers = { Accept: accept };
         const res = await doFetch(url, init);
+        if (manual && (res.type === 'opaqueredirect' || (res.status >= 300 && res.status <= 399))) {
+          let location = '';
+          try { location = String(res.headers.get('location') || ''); } catch (e) { /* unreadable */ }
+          try { if (res.body && typeof res.body.cancel === 'function') res.body.cancel(); } catch (e) { /* ignore */ }
+          return { kind: 'redirect', location };
+        }
         let text = '';
         let truncated = false;
         if (res.body && typeof res.body.getReader === 'function') {
@@ -79,7 +85,29 @@ export async function collectPageFacts(doc = document, doFetch = fetch, loc = lo
     return originOf(u) === loc.origin;
   }
   function failState(r) {
+    if (r.kind === 'redirect') return { state: 'error', reason: 'redirect' };
     return r.kind === 'timeout' ? { state: 'timeout', reason: 'timeout' } : { state: 'error', reason: 'blocked' };
+  }
+
+  // ---- one file request: robots.txt, llms.txt or a sitemap: redirect 'manual', so nothing is ever sent to another host.
+  // A same-origin Location (readable in Node, never in Chrome) is followed by hand: at most 2 extra hops per file,
+  // at most MAX_REQUESTS requests in the whole run. Anything else that redirects is { kind: 'redirect' }.
+  const MAX_REQUESTS = 6;
+  const MAX_HOPS = 2;
+  let requests = 0;
+  async function getFile(url, cap) {
+    let target = url;
+    for (let hop = 0; hop <= MAX_HOPS; hop++) {
+      if (requests >= MAX_REQUESTS) return { kind: 'redirect' };
+      requests++;
+      const r = await get(target, cap, undefined, true);
+      if (r.kind !== 'redirect') return r;
+      let next = '';
+      try { next = r.location ? new URL(r.location, target).href : ''; } catch (e) { next = ''; }
+      if (!next || !sameOrigin(next)) return { kind: 'redirect' };
+      target = next;
+    }
+    return { kind: 'redirect' };
   }
 
   // ---- robots.txt text to [key, value] lines (a copy of tokenize() and limitBytes() in robots.js; a test compares them)
@@ -178,10 +206,11 @@ export async function collectPageFacts(doc = document, doFetch = fetch, loc = lo
 
   try {
     const origin = loc.origin;
+    requests++;
     const [pageRes, robotsRes, llmsRes] = await Promise.all([
       get(loc.href, PAGE_CAP, 'text/html'),
-      get(origin + '/robots.txt', ROBOTS_CAP),
-      get(origin + '/llms.txt', FILE_CAP),
+      getFile(origin + '/robots.txt', ROBOTS_CAP),
+      getFile(origin + '/llms.txt', FILE_CAP),
     ]);
 
     // ---- the open page's raw HTML and headers
@@ -283,10 +312,11 @@ export async function collectPageFacts(doc = document, doFetch = fetch, loc = lo
     if (!candidates.some((c) => c.url === fallback)) candidates.push({ url: fallback, listed: false });
     const tried = [];
     for (const c of candidates) {
-      const r = await get(c.url, FILE_CAP);
+      const r = await getFile(c.url, FILE_CAP);
       const entry = { url: cut(c.url, 120), listed: c.listed, state: 'invalid', status: 0 };
       if (r.kind !== 'ok') {
         entry.state = r.kind === 'timeout' ? 'timeout' : 'error';
+        if (r.kind === 'redirect') entry.reason = 'redirect';
       } else if (r.url && originOf(r.url) !== origin) {
         entry.state = 'error';
       } else {

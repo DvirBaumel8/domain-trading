@@ -27,6 +27,10 @@ export function renderedWindow(html, url = PAGE_URL) {
  * A fake Response with a final url. spec: { status, body, type, headers, url, throws, hang }.
  */
 function makeResponse(spec, requested) {
+  if (spec.opaque) {
+    // Chrome's shape of a manual redirect: type opaqueredirect, status 0, no readable headers or body
+    return { type: 'opaqueredirect', status: 0, url: requested, ok: false, body: null, headers: new Headers(), text: async () => '' };
+  }
   const headers = { ...(spec.headers || {}) };
   if (spec.type !== null) headers['content-type'] = spec.type || 'text/plain';
   const res = new Response(spec.body ?? '', { status: spec.status ?? 200, headers });
