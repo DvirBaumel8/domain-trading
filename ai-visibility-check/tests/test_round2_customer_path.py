@@ -501,7 +501,7 @@ class Health(Base):
         text = json.dumps(self.health())
         for secret in list(td.KEYS.values()) + [td.EMAIL, "test-secret", "alert.invalid"]:
             self.assertNotIn(secret, text)
-        self.assertEqual(set(self.health()), {"ok", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking"})
+        self.assertEqual(set(self.health()), {"ok", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "findings", "findings_lane_open"})
 
 
 if __name__ == "__main__":
