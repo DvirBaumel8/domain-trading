@@ -124,6 +124,71 @@ def agency_pay_links():
     return out
 
 
+# Monthly plan (CR-AVC-FREEMIUM-B). Behind AVC_MONTHLY: only the exact value '1' turns it on. The product id and the
+# checkout link come from the environment; none is invented here.
+MONTHLY_PRICE_USD = 29          # the one place the number lives
+MONTHLY_PAY_KEY = "payLinkMonthly"
+MONTHLY_REASONS = ("subscription_create", "subscription_cycle")
+_SUB_ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
+
+
+def monthly_on():
+    """AVC_MONTHLY, read at request time: only the exact string '1' turns the monthly plan on."""
+    return os.environ.get("AVC_MONTHLY") == "1"
+
+
+def monthly_product_id():
+    """AIVIS_MONTHLY_PRODUCT: a valid UUID that is not a PRODUCTS id or an agency id, else "". Only a count is logged."""
+    v = os.environ.get("AIVIS_MONTHLY_PRODUCT", "").strip().lower()
+    if not _UUID.fullmatch(v):
+        return ""
+    if v in {k.lower() for k in PRODUCTS} or v in agency_product_ids().values():
+        print("monthly: 1 clashing product setting ignored", file=sys.stderr)
+        return ""
+    return v
+
+
+def monthly_info(product_id):
+    """The monthly product for this id, or None (also None while the flag is off)."""
+    if not monthly_on() or not isinstance(product_id, str):
+        return None
+    pid = monthly_product_id()
+    if not pid or product_id.strip().lower() != pid:
+        return None
+    return {"type": "monthly", "name": "AI Visibility monthly plan", "price_usd": MONTHLY_PRICE_USD,
+            "autorun": True, "manual": ()}
+
+
+def monthly_link():
+    v = os.environ.get("AIVIS_MONTHLY_LINK", "").strip()
+    return v if _LINK.fullmatch(v) else ""
+
+
+def monthly_pay_links():
+    """{"payLinkMonthly": url} only with the flag on and a valid link."""
+    link = monthly_link() if monthly_on() else ""
+    return {MONTHLY_PAY_KEY: link} if link else {}
+
+
+def autorun_types():
+    """AUTORUN_TYPES, plus 'monthly' (a purchase record type) only while the flag is on."""
+    return AUTORUN_TYPES | {"monthly"} if monthly_on() else AUTORUN_TYPES
+
+
+def known_types():
+    """TYPES, plus 'monthly' only while the flag is on."""
+    return {**TYPES, "monthly": {"type": "monthly", "name": "AI Visibility monthly plan",
+                                 "price_usd": MONTHLY_PRICE_USD, "autorun": True, "manual": ()}} if monthly_on() else TYPES
+
+
+def subscription_id(data):
+    """The Polar subscription id of an order.paid payload, or "" when missing or not a plain id."""
+    v = data.get("subscription_id")
+    if v is None and isinstance(data.get("subscription"), dict):
+        v = data["subscription"].get("id")
+    return v if isinstance(v, str) and _SUB_ID.fullmatch(v) else ""
+
+
 def addons_checkout_on():
     """ADDONS_CHECKOUT, read at request time: on by default; only the exact string 'off' hides the add-on buttons."""
     return os.environ.get("ADDONS_CHECKOUT") != "off"
@@ -164,8 +229,14 @@ def paid_cents(data):
 
 
 def check_payment(data, info):
-    """-> (ok, reason). A payment may start anything only if it is a one-time purchase paid at list price or more."""
-    if data.get("billing_reason") != BILLING_REASON_PURCHASE:
+    """-> (ok, reason). A payment may start anything only if it is a one-time purchase paid at list price or more.
+    The monthly product instead needs a subscription payment (first or renewal) with a subscription id."""
+    if info.get("type") == "monthly":
+        if data.get("billing_reason") not in MONTHLY_REASONS:
+            return False, "billing reason is not a subscription payment"
+        if not subscription_id(data):
+            return False, "subscription id missing or not valid"
+    elif data.get("billing_reason") != BILLING_REASON_PURCHASE:
         return False, "billing reason is not a one-time purchase"
     cents = paid_cents(data)
     if cents is None:

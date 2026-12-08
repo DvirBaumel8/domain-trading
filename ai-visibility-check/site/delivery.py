@@ -31,6 +31,29 @@ ALERT_REPEAT_SECONDS = 6 * 3600
 GATE = lambda store, o: ""        # agency.py installs: a plain note when a run must wait (daily cap), else ""
 SETTLE = lambda store, o: None    # agency.py installs: a run ended (ready, or failed for good)
 RENDER_ARGS = lambda store, o: None   # agency.py installs: brand keywords for a bundle run's report
+STATUS_EXTRA = lambda store, o: ""    # monthly.py installs: an extra line for a monthly plan order's status page
+OPTED_OUT = lambda store, o: False    # monthly.py installs: this order's subscription asked for no emails
+
+
+def chain_hooks(tag, gate, settle):
+    """Install a (gate, settle) pair IN FRONT of the one already there: the new gate is asked first, the first
+    non-empty note wins, and both settles run. Installing the same tag twice does nothing, so the install order of
+    two modules does not matter. Each gate must answer "" for orders that are not its own."""
+    global GATE, SETTLE
+    if tag in getattr(GATE, "tags", ()):
+        return
+    prev_gate, prev_settle = GATE, SETTLE
+
+    def g(store, o):
+        return gate(store, o) or prev_gate(store, o)
+
+    def s(store, o):
+        try:
+            settle(store, o)
+        finally:
+            prev_settle(store, o)
+    g.tags = s.tags = getattr(prev_gate, "tags", ()) + (tag,)
+    GATE, SETTLE = g, s
 
 
 def log(msg):
@@ -131,6 +154,11 @@ def send_buyer_email(store, oid, alert=None):
     if not buyer_email_on() and not _test_order(o):      # a test order while test mode is on sends without the flag
         return False
     if not o or o.get("buyer_emailed") or o.get("bundle_id") or o.get("status") == "refunded":
+        return False
+    if o.get("subscription_id") and OPTED_OUT(store, o):     # a choice, not a failed send: no alert, flagged on the order
+        if o.get("buyer_email_skipped") != "optout":
+            o["buyer_email_skipped"] = "optout"
+            store.put(f"orders/{oid}.json", o, overwrite=True)
         return False
     to = str(o.get("email") or "").strip()
     if not to:
@@ -251,7 +279,7 @@ def refund_base_order(store, ref):
     marked it refunded, "" when it is unknown, not a base order, or already refunded (a replay changes nothing)."""
     for o in list_orders(store):
         if (o.get("paid") is True and o.get("paid_ref") == ref and o.get("order_type", "base") == "base"
-                and not o.get("bundle_id")):
+                and not o.get("bundle_id") and not o.get("subscription_id")):
             if o.get("status") == "refunded":
                 return ""
             oid = o["order_id"]
@@ -664,6 +692,7 @@ def status_page(store, token):
         body = ("<h2>Your report is being prepared</h2><p>Your report will be ready within 2 business days. "
                 "We'll publish it on this page.</p>"
                 f'<p>Questions? Email <a href="mailto:{mail}">{mail}</a>.</p>')
+    body += STATUS_EXTRA(store, o) if o.get("subscription_id") else ""
     if manual:      # prepared by a person; there is never a link here until a human publishes the result
         items = "".join(f"<li><b>{_html.escape(m.get('product_name', ''))}</b>: being prepared, due by "
                         f"{_html.escape(m.get('due_at', ''))}</li>" for m in manual)
