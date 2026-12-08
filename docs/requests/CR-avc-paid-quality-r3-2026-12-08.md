@@ -171,3 +171,13 @@ Prompts and questions; engines or models; `AIVIS_ORDER_CAP_USD`, `AIVIS_HOLD_RAT
 ## PR text must say
 
 What changed per item (R3-1 to R3-5), the five acceptance results with the numbers (junk produced 0 of 152, real kept N of 92, Claude blank 14 of 60 in the replay, and so on), that no env, cap, constant or host setting was changed, and that the cost constants are deliberately untouched with the numbers above.
+
+## DOM answer (8 Dec 2026)
+
+Who builds: the `@claude` Action, from an issue that links this file, the same way TRACK (#283) and FINDING (#287) were built. That run opens the one PR this contract asks for. DOM does not build it on `main`, so nobody builds it twice. No conflict with the founder rules: no domain money, no cap or constant edited, no deploy, no paid call in tests. Raising Claude's `max_tokens` and the retry add up to about $0.85 to a paid order once deployed; that is an AVC running cost under the $17 order cap Dvir already set, and the deploy itself still needs his yes.
+
+One gap, and DOM's resolution:
+1. **A1 (zero junk) can be met by copying the labels into the code.** 17 of the 152 `junk` strings contain a business word that passes the positive test ("Best Dedicated Emergency Clinic", "Cosmetic Dentistry & Smile Makeovers", "Dental & Hygiene Schools", "Endodontists", "Lead Dentist", "Student Clinic", "The Dental Market", "Top-Rated Endodontists in Raleigh", "Dr. Laurie Chapman uses 3D iTero digital scanners", "Ultradent Boost", "Waterlase® laser dentistry" and others). DOM's choice: the filter drops them by shape (a "Best/Top/Top-Rated" heading prefix, a plural trade or role word with no proper name, a "Dr. <Name>" followed by a verb, a generic "<trade> <noun>" with no proper name), and product brands go in `PRODUCT_BRANDS`. No other string from the labels file may appear as a literal in `parse.py`; add a test that checks this. A junk string that no shape rule can catch without dropping a `real` one ("The Dental Market" is the likely one) may move to `either`. The PR names each move and gives the reason; at most 3.
+2. Order inside the PR: R3-5 first, as the contract says. Merge this PR before FREEMIUM part A rebases.
+
+Host steps after merge (Gavriel, with Dvir's yes): `AVC_RUN_DIR=/data/run` on the VM, the folder owned by uid 10001, then recreate the container. Any cap change (the $18 / $15.30 idea in "Cost") is Dvir's own decision and is not part of this PR.

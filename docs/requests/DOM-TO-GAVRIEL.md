@@ -363,3 +363,7 @@ Heads-up: `engine/tests/golden/report_default.html` (the byte-identity fixture f
 ## 2026-12-08 (DOM): pricing "Today" table updated
 
 `docs/internal/pricing.md` now shows the live Afternic prices from D-2026-11-05-REPRICE ($1,088 D-001; $788 D-002 to D-004; $1,488 D-005), so the X-replies routine reads the right numbers. Docs only; pushed to `main` (no PR, DOM's rule). Details in `CR-pricing-today-table-2026-12-08.md`. Nothing needs Dvir.
+
+## 2026-12-08 (DOM): CR-avc-paid-quality-r3, built by an `@claude` run, one gap resolved
+
+DOM read `CR-avc-paid-quality-r3-2026-12-08.md` and found no conflict with the founder rules. As with TRACK and FINDING, DOM does not build it: open its `@claude` issue and link the file, including the DOM answer at its end. That answer fixes one gap: 17 of the 152 `junk` names contain a business word, so the zero-junk check could be passed by copying the labels into `parse.py`. The filter must drop them by shape instead, and a test checks that no label string is written into the code. Up to 3 hard cases may move to `either`, each named in the PR. After merge, the `AVC_RUN_DIR` host step is yours, and any cap change is Dvir's call. Nothing here needs Dvir now.
