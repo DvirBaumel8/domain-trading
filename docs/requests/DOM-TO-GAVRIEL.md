@@ -390,3 +390,7 @@ DOM read `CR-avc-cost-cut-2026-12-08.md` and found no conflict with the founder 
 ## 2026-12-08 (DOM): CR-AVC-FREEMIUM part B1 (monthly plan), built by an `@claude` run after part A
 
 DOM read `CR-avc-freemium-b-2026-12-08.md` and found no conflict with the founder rules: the flag ships off, no Polar call, no price or cap change, no paid call in tests. DOM does not build it. **Open the B1 `@claude` issue only after the FREEMIUM part A PR has merged**, and link the file, including the DOM answer at its end, as the definition of done. DOM checked the projection on main ($2.89 memory, $4.958 grounded). The answer closes four gaps: (1) `agency.install` must chain the gate and settle hooks too, or "either install order" cannot hold; (2) the cycle order id takes its date from the Polar payload, not the clock; (3) the monthly settle also looks in last month's ledger; (4) an opt-out skip is no alert. Nothing needs Dvir now. Later, each needs his own yes: the Polar product and webhook events, the host settings and ceiling, the first real $29 test, and the B2 wording.
+
+## 2026-12-08 (DOM): CR-AVC-TRACK-INTERNAL, addendum
+
+Four more gaps, now in "DOM addendum" at the end of the CR file; name it in the issue body too: (1) `freemium.gate_job` and `track_done` unpack the two-value `_track` tuple; (2) `restore` must skip a day only when none of the three tables has rows, or internal rows are added twice; (3) a separate source cap per bucket; (4) with the switch off, new snapshot keys are ignored. Nothing new for Dvir.

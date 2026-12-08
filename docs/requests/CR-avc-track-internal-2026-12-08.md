@@ -185,3 +185,11 @@ DOM read this CR against CLAUDE.md and `main`. DOM does not build it: like TRACK
 3. **Country is a hint, not proof.** If the VM can be reached without Cloudflare, anyone can send `CF-Connecting-IP` and `CF-IPCountry`. That only affects a counting label, so it is accepted; the README says so in one line.
 
 **Before going live (Gavriel, with Dvir's yes):** as in the CR, plus the new privacy sentence goes live only with the origin key.
+
+## DOM addendum (8 Dec 2026): four more gaps from the code
+
+Same build, same order (after B1 from #298). These add to the answer above and change none of it.
+1. **The carried tuple has two readers that unpack two values.** `freemium.gate_job` does `track_ref, has_email = req.get("_track") or ("", False)` (`site/freemium.py`) and `free_job` calls `track_done(*(req.get("_track") or ("", False)))`. A four-value tuple breaks both. Resolution: `track_done(ref, has_email, internal=False, origin=None)`; `gate_job` and `gate_instant` pass the two new values to `hold`, which keeps them in `HELD` beside `ref`; the unlock route reads them there. A missing value means human, no origin.
+2. **Restore would double count.** `restore` skips a day only when `counts` has rows. A day with no human rows but some internal ones would get its `internal_rows` and `origin_rows` added again on every maintenance run. Resolution: restore a day only when none of `counts`, `internal_counts`, `origins` has a row for it, and write all three in one transaction. Acceptance 13 adds: restore twice, nothing changes.
+3. **Separate source caps.** `_SOURCES` and `_read_sources` read `counts` only. Decide internal first, then run the source step for that bucket with its own set, read from its own table, so an internal ref never takes a slot in the human 2,000 cap or the other way round.
+4. **Switch turned off after new snapshots exist.** `restore` then ignores `internal_rows` and `origin_rows` and creates no new table, so "off means today" holds.
