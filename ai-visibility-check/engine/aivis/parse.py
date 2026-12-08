@@ -239,29 +239,294 @@ def _match_address(context: str, entries):
     return None
 
 
+# ---- R3-1: what counts as a business name. By shape and by words of the trade, never by a list of known bad strings ----
+_ALNUM = re.compile(r"[A-Za-z][A-Za-z'’]*")
+_SYMBOLS = str.maketrans({"®": " ", "™": " ", "‑": "-", "–": "-", "—": "-", "‘": "'", "’": "'"})
+CONNECTORS = {"of", "and", "at", "the", "for", "in", "on", "by", "de", "la", "del", "y", "or", "to", "dba", "a", "an"}
+# the words that make a string a business of the trade: entity words, trade words, credentials (a stem also matches its plural)
+BUSINESS_WORDS = {
+    "dental", "dentistry", "dentist", "dentists", "orthodontics", "orthodontic", "orthodontist", "endodontics", "endodontic",
+    "periodontics", "periodontal", "prosthodontics", "pediatric", "pediatrics", "oral", "surgery", "surgical", "implant",
+    "implants", "dentures", "smile", "smiles", "clinic", "clinics", "center", "centers", "centre", "associates", "group",
+    "studio", "practice", "partners", "company", "co", "corp", "inc", "llc", "llp", "pllc", "pa", "pc", "dds", "dmd", "md",
+    "dvm", "services", "solutions", "contractors", "firm", "law", "attorneys", "lawyers", "hvac", "heating", "cooling",
+    "plumbing", "plumbers", "roofing", "roofers", "electric", "electrical", "repair", "restoration", "construction",
+    "air", "conditioning", "mechanical", "insulation", "spa", "braces", "teeth", "house", "works", "shop", "lab", "labs", "salon", "boutique", "depot", "hub", "aesthetics", "chiropractic", "veterinary", "hospital", "health", "wellness",
+}
+BUSINESS_STEMS = ("dent", "ortho", "endo", "perio", "prosth", "pedo")      # Dentist, Dental, Orthodontics, Endo, ...
+
+
+def _niche_words():
+    """Words from the niche list (label and plural of every niche): trade words for any niche."""
+    from .niches import NICHES
+    out = set()
+    for n in NICHES.values():
+        for w in re.findall(r"[a-z]{3,}", (n.label + " " + n.plural).lower()):
+            out.add(w)
+    return out
+
+
+_CACHE = {}
+
+
+def _biz_words():
+    if "biz" not in _CACHE:
+        _CACHE["biz"] = BUSINESS_WORDS | _niche_words()
+    return _CACHE["biz"]
+
+
+def _site_names():
+    """Names of the review and directory sites the report knows (their host without the suffix): never a business."""
+    if "sites" not in _CACHE:
+        from . import sources
+        names = {h.split(".")[0] for h in tuple(sources.DIRECTORIES) + tuple(sources.REVIEWS)}
+        _CACHE["sites"] = {n for n in names if len(n) >= 3 and n not in GENERIC_WORDS and n not in _biz_words()}
+    return _CACHE["sites"]
+
+
+# words that make a string an item of advice, a heading or a fact, never a business name (no business word inside)
+DAY_WORDS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mon", "tue", "tues", "wed",
+             "thu", "thur", "thurs", "fri", "sat", "sun", "weekday", "weekdays", "weekend", "weekends", "evenings", "evening",
+             "mornings", "morning", "hours", "january", "february", "march", "april", "may", "june", "july", "august",
+             "september", "october", "november", "december"}
+BODY_WORDS = {"impacted", "wisdom", "tooth", "teeth", "molar", "molars", "premolar", "premolars", "incisor", "canine", "gum", "gums", "jaw", "bone",
+              "nerve", "chip", "crown", "crowns", "bridge", "bridges", "filling", "fillings", "root", "canal", "extraction",
+              "grafting", "graft", "sedation", "anesthesia", "xray", "x-ray", "x-rays", "xrays", "scan", "scans", "cbct",
+              "whitening", "bleaching", "cleaning", "cleanings", "veneers", "aligners", "dentures", "wand"}
+MODIFIER_WORDS = {"front", "back", "large", "small", "same-day", "same", "day", "iv", "3d", "knocked-out", "traditional", "lead",
+                  "market", "markets", "student", "students", "school", "schools", "program", "programs", "event", "events",
+                  "free", "pop-up", "owned", "digital", "laser", "best", "top", "top-rated", "overall", "budget", "lower-cost",
+                  "low-cost", "cost", "price", "pricing", "package", "rates", "range", "typical", "expected", "new", "patient",
+                  "patients", "favorites", "favorite", "picks", "pick", "recommendations", "contenders", "alternatives",
+                  "alternative", "emergency", "urgent", "routine", "cosmetic", "general", "restorative", "makeovers", "makeover",
+                  "location", "contact", "address", "phone", "website", "summary", "hygiene", "hygienist", "hygienists", "insurance", "medicaid", "medicare", "review", "reviews", "sites"}
+ROLE_PLURALS = re.compile(r"(?:ists|schools|studios|centers|clinics|practices|providers|offices|programs|events|routes|"
+                          r"alternatives|favorites|recommendations|contenders|picks|options|specialists)$")
+PRODUCT_BRANDS = {"opalescence", "zoom", "glo", "philips", "crest", "whitestrips", "cerec", "itero", "waterlase", "ultradent",
+                  "invisalign", "clearcorrect", "kor", "boost", "lumineers", "snap-on", "sonicare", "oral-b", "colgate",
+                  "sensodyne", "listerine", "hydrafacial", "coolsculpting", "botox", "juvederm"}
+AREA_WORDS = {"area", "corridor", "side", "district", "neighborhood", "creek", "hills", "valley", "village", "downtown", "midtown",
+              "uptown", "north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "central", "far",
+              "just", "outside", "across", "near", "along", "around", "nearby", "county", "suburbs"}
+ROAD_WORDS = {"rd", "road", "st", "street", "ave", "avenue", "blvd", "boulevard", "dr", "drive", "ln", "lane", "pkwy", "parkway",
+              "hwy", "highway", "way", "ct", "court", "pl", "place", "corridor", "loop", "i-440", "i-40", "i-540"}
+LEAD_PREP = {"near", "along", "just", "closest", "across", "around", "outside", "inside", "in", "on", "at", "best", "top", "good",
+             "great", "worth", "plan", "book", "mention", "describe", "clarify", "pick", "weigh", "protect", "prioritize", "bring",
+             "one", "choosing", "ways", "names", "highly", "well-reviewed", "well", "before", "after", "free", "lower"}
+STATE_TAIL = re.compile(r",\s*[A-Z]{2}\.?$")
+HEADING_PREFIX = {"best", "top", "top-rated", "highly", "well-reviewed", "great", "good", "worth", "ways", "names"}
+
+
+def _norm_symbols(c: str) -> str:
+    return c.translate(_SYMBOLS)
+
+
+def _tokens(c: str) -> list:
+    """Words of a candidate without possessives and trademark signs; camelCase split ('CarolinasDentist')."""
+    out = []
+    for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'.-]*", _norm_symbols(c)):
+        w = re.sub(r"'s?$", "", w).strip(".-'")
+        if w:
+            out.extend(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", w).split())
+    return out
+
+
+def _has_business_word(c: str) -> bool:
+    biz = _biz_words()
+    for w in _tokens(c):
+        lw = w.lower()
+        if lw in biz or lw.startswith(BUSINESS_STEMS) or (lw.endswith("s") and lw[:-1] in biz):
+            return True
+        if "-" in lw and any(p in biz or p.startswith(BUSINESS_STEMS) for p in lw.split("-")):
+            return True
+    return False
+
+
+_NOT_NAME = DAY_WORDS | BODY_WORDS | MODIFIER_WORDS | AREA_WORDS | ROAD_WORDS | CONNECTORS
+
+
+def _is_proper(w: str, area_ok: bool = False) -> bool:
+    """A word that can be part of a business's own name: capitalised, not a trade, role, place-type or advice word.
+    area_ok: a compass or place-type word ('North', 'Village') counts, because a business may carry it."""
+    lw = w.lower()
+    skip = _NOT_NAME - (AREA_WORDS | ROAD_WORDS) if area_ok else _NOT_NAME
+    if not w[:1].isupper() or lw in GENERIC_WORDS or lw in skip or lw in PRODUCT_BRANDS or lw in _site_names():
+        return False
+    return not ROLE_PLURALS.search(lw) and lw not in PLURAL_ROLE
+
+
+def _split_hyphen_proper(c):
+    return [p for w in _tokens(c) for p in (w.split("-") if "-" in w else [w])]
+
+
+def _lower_content_word(c: str, short_ok: bool = False) -> bool:
+    """A whole-lowercase word that is not a connector: the string is a phrase or sentence, not a Title Case name.
+    short_ok: a lowercase word of up to 3 letters ('Fix it ...') is let through."""
+    for w in re.findall(r"[A-Za-z][A-Za-z'’-]*", _norm_symbols(c)):
+        if w.islower() and w.lower() not in CONNECTORS and len(w) > (3 if short_ok else 1):
+            return True
+    return False
+
+
+def denied(c: str, city: str = "") -> bool:
+    """True for a string that is never a business, whether or not the register has a name that looks like it:
+    day, month, date or hours; money or percent; a house number; a place, area or road with no business word; a review or
+    directory site; a product brand; a body part or service phrase; a heading prefix; a sentence."""
+    raw = _norm_symbols(c).strip()
+    if not raw or not raw[0].isalnum() and raw[0] not in "\"'“":
+        return True                                                  # ', I'd call', '$', '(555)'
+    if re.match(r"^\d{2,}[-A-Za-z]?\b", raw) or "%" in raw or "$" in raw:
+        return True                                                  # a house number, a percent, a price
+    words = _tokens(raw)
+    low = [w.lower() for w in words]
+    if not low:
+        return True
+    biz = _has_business_word(raw)
+    if any(w in DAY_WORDS for w in low) and not biz:
+        return True
+    if any(w in PRODUCT_BRANDS for w in low):
+        return True
+    compact = re.sub(r"[^a-z0-9]", "", raw.lower())
+    if any(w in _site_names() for w in low) or any(len(n) >= 5 and n in compact for n in _site_names()):
+        return True
+    if len(low) > 1 and (low[0] in HEADING_PREFIX or low[0] in LEAD_PREP):
+        return True                                                  # 'Best ...', 'Near ...', 'Plan for ...'
+    if STATE_TAIL.search(raw) and not biz:
+        return True
+    city_tokens = set(normalize(city.split(",")[0]).split()) if city else set()
+    if not biz:
+        if low[-1] in ROAD_WORDS or any(w in AREA_WORDS for w in low) or (city_tokens and city_tokens & set(low)):
+            return True                                              # an area, corridor or road
+        if "/" in raw:
+            return True
+    if low[-1] in ROAD_WORDS and len(low) > 1 and not any(w in BUSINESS_WORDS for w in low):
+        return True
+    if not has_proper_name(raw) and not re.match(r"^Drs?\.?\s+[A-Z]", raw):
+        return True                                                  # only trade, service, role or advice words
+    return False
+
+
+def has_proper_name(c: str) -> bool:
+    return any(_is_proper(w, area_ok=True) for w in _split_hyphen_proper(_norm_symbols(c)))
+
+
+def is_business(c: str, ctx: str = "") -> bool:
+    """The positive test for a name the register did not confirm. Any of: it has a business or trade word and a name of its
+    own; it is 'Dr./Drs. <Name>' (a practitioner); it is a proper name and the same list item gives an address or phone (or,
+    for 2+ capitalised words, a rating or website). Never a sentence (a lowercase content word inside), never made only of
+    generic words."""
+    raw = _norm_symbols(c).strip()
+    if not raw:
+        return False
+    caps = [w for w in _tokens(raw) if w[:1].isupper() and w.lower() not in CONNECTORS]
+    strong = bool(ctx) and bool(PHONE.search(ctx) or STREET.search(ctx))
+    weak = bool(ctx) and bool(RATING.search(ctx) or re.search(r"https?://|www\.|\b[\w-]+\.(?:com|org|net)\b", ctx, re.I))
+    if has_proper_name(raw) and not _lower_content_word(raw, short_ok=True) and \
+            (strong or weak) and len(caps) >= 2:
+        return True                                                  # attributed to an address, phone, rating or website
+    if _lower_content_word(raw):
+        return False
+    if re.fullmatch(r"[A-Z]{5,}", raw):
+        return True                                                  # a one-word company name written in capitals
+    if re.match(r"^Drs?\.?\s+[A-Z]", raw):
+        rest = re.sub(r"^Drs?\.?\s+", "", raw)
+        return len(re.findall(r"[A-Za-z][A-Za-z.'-]*", rest)) >= 1
+    return _has_business_word(raw) and has_proper_name(raw)
+
+
+_IN_TAIL = re.compile(r"\s+(?:for|in|on|near|along|across|around|from|with|by)\s+.+$", re.I)
+_POSSESSIVE = re.compile(r"[’']s?\b.*$")
+
+
+def expand_candidate(c: str, city: str = "") -> list:
+    """The business names inside one candidate: 'A / B' and 'A, B' split when each side is a business, and a tail ('for a
+    weekday evening', 'in Chapel Hill', ', 27607', ', Olde Raleigh', a possessive) is cut when what is left is a business.
+    Returns [c] when nothing applies."""
+    c = _norm_symbols(c).strip()
+    out = []
+    for part in re.split(r"\s+/\s+", c):
+        part = part.strip()
+        if part != c and not part:
+            continue
+        out.extend(_split_commas(part, city))
+    return [_cut_tail(p) for p in out if p.strip()] or [c]
+
+
+def _split_commas(part: str, city: str) -> list:
+    if "," not in part:
+        return [part]
+    left, right = [x.strip() for x in part.split(",", 1)]
+    if _has_business_word(left) and not re.match(r"^Drs?\.?\s", left):
+        r2 = right
+        if re.match(r"^\d{4,5}\b", r2) or STATE_TAIL.search("," + r2) and len(r2) <= 3:
+            return [left]                                            # ', 27607' ', NC'
+        if not _has_business_word(r2) and (re.match(r"^[A-Z][A-Za-z.' -]{2,30}$", r2)):
+            return [left]                                            # ', Olde Raleigh': an area
+        if _has_business_word(r2) and has_proper_name(r2) and not re.match(r"^(?:DDS|DMD|MD|PA|PLLC|MS|MPH)\b", r2):
+            return [left] + _split_commas(r2, city)
+    return [part]
+
+
+def _cut_tail(p: str) -> str:
+    m = _IN_TAIL.search(p)
+    if m and _has_business_word(p[:m.start()]):
+        p = p[:m.start()]
+    m = _POSSESSIVE.search(p)
+    if m and _has_business_word(p[:m.start()]) and (_lower_content_word(m.group(0)) or '"' in m.group(0) or "“" in m.group(0)):
+        p = p[:m.start()]                                            # "Village Dental's "Smiles ..." ; not "Sagofin's Mechanical"
+    m = re.search(r"\s*[*(\[].*$", p)
+    if m and _has_business_word(p[:m.start()]):
+        p = p[:m.start()]                                            # a stray '*(Best' left by the markdown
+    return p.strip().strip(",;:-·").strip()
+
+
+class Found(list):
+    """The mentions of one answer; `dropped` counts the candidates the name filter removed (a number, never a name)."""
+    dropped = 0
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.short_forms = []      # bare forms with no business word ('Kedefen'): see score.other_businesses
+
+
 def find_mentions(text: str, roster_names=(), city: str = "") -> list:
     """Structured candidates first; then roster names that appear in prose.
 
     roster_names: names (str) or RosterEntry objects. An entry also matches by its other names, and by its
-    street address when the same list item gives one. Candidates that are not business names are dropped
-    (see tidy_candidate) unless they match the register."""
-    mentions, used = [], set()
+    street address when the same list item gives one. A candidate must pass the deny step (day, area, site, product, body
+    part, sentence: see `denied`), is cut to the business part (`expand_candidate`), and, when the register has no match,
+    must pass `tidy_candidate` and the positive test `is_business`. A register match overrides the positive test, never
+    the deny step."""
+    mentions, used = Found(), set()
     roster_names = list(roster_names)
     entries = [r for r in roster_names if not isinstance(r, str)]
-    for i, (cand, ctx) in enumerate(_extract(text), 1):
-        r = match_name(cand, roster_names, city=city) if roster_names else None
-        if r is None and entries:
-            r = _match_address(ctx, entries)
-        if r is None:
-            cand = tidy_candidate(cand)
-            if cand is None:
+    i = 0
+    for cand0, ctx in _extract(text):
+        for cand in expand_candidate(cand0, city):
+            if denied(cand, city):
+                mentions.dropped += 1
                 continue
+            i += 1
             r = match_name(cand, roster_names, city=city) if roster_names else None
-        if r and r in used:
-            continue
-        if r:
-            used.add(r)
-        mentions.append(Mention(cand, i, r))
+            if r is None and entries:
+                r = _match_address(ctx, entries)
+            if r is None:
+                tidy = tidy_candidate(cand)
+                if tidy is None or denied(tidy, city):
+                    mentions.dropped += 1
+                    continue
+                if not is_business(tidy, ctx):
+                    mentions.dropped += 1
+                    if not _has_business_word(tidy) and not _lower_content_word(tidy):
+                        mentions.short_forms.append(tidy)
+                    continue
+                cand = tidy
+                r = match_name(cand, roster_names, city=city) if roster_names else None
+            if r and r in used:
+                continue
+            if r:
+                used.add(r)
+            mentions.append(Mention(cand, i, r))
     low = " " + normalize(text) + " "
     pos = len(mentions)
     for r, primary in _name_pairs(roster_names):

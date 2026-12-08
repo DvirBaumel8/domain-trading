@@ -45,7 +45,7 @@ class Claude:
 
 class ClaudeShape(unittest.TestCase):
     def tearDown(self):
-        for c in getattr(self, "made", []):
+        for c in reversed(getattr(self, "made", [])):
             c.close()
 
     def claude(self, *a, **k):
