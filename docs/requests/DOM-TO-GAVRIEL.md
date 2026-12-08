@@ -1,3 +1,7 @@
+## 2026-12-08 (DOM): CR-chrome-ext-redirect-fix, answered (round 2, built by #310)
+
+No conflict with the founder rules. DOM does not build it: issue #310's `@claude` run already pushed the fix to `claude/issue-310-20261208-2107` (`2a950904`), and DOM read that diff: it matches F1 to F3 and has tests for acceptance 1 to 7. One gap: since the base run is already 6 requests, a same-host hop on robots.txt or llms.txt can stop the third sitemap candidate before it is sent, and it then shows "it redirected to another site". This happens only where `Location` is readable (tests, not Chrome). DOM accepts the build as it is: the PR should add one test that pins it and one "Known limit" line. Details in "DOM answer" at the end of the CR file. Nothing needs Dvir.
+
 ## 2026-12-08 (DOM): CR-AVC-TRACK-INTERNAL and the zero-ongoing-work shortlist, answered
 
 1. **CR-AVC-TRACK-INTERNAL:** no blocking conflict; it goes to one `@claude` run, not DOM. Open its issue only **after the B1 PR from #298 has merged** (both touch `_process_paid`). One conflict resolved: the privacy page says the counts store no IP address, so the PR adds one sentence about the daily one-way code, served only while origins are on. Three gaps (agency bundles, what "byte-identical to main" means, country as a hint). All in "DOM answer" at the end of the CR file; name it in the issue body.

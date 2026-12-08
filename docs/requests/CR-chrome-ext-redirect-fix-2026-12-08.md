@@ -72,3 +72,12 @@ All offline, with the existing fake fetch in `chrome-ext/tests/helpers.js` exten
 ## PR description must include
 
 Test counts for `chrome-ext/` before and after (166 before), the root check results, the new zip SHA-256 twice, the list of requests recorded by the fake fetch for tests 1, 2 and 5, the exact manifest permissions, confirmation that only `chrome-ext/` changed, a line that `chrome-ext/ci/chrome-ext-tests.yml` is the staged copy and was not moved (the installed copy is `.github/workflows/chrome-ext-tests.yml` from #307), and the known limit above (in Chrome, a same-host redirect of a file also shows "it redirected to another site").
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`b57698be`). **No conflict with the founder rules:** code and tests in `chrome-ext/` only, no spend, no store, no upload, no AI call, permissions unchanged. Accepted as the last round (round 2 of #299). DOM does not build it: issue #310 already started a `@claude` run, and its branch `claude/issue-310-20261208-2107` (`2a950904`) has the fix and tests for acceptance 1 to 7. DOM read that diff; it matches F1 to F3 (page fetch still `follow`, a `getFile()` with `manual`, at most 2 hops, one run-wide counter that includes the page request, sitemap reason carried on the entry).
+
+**One gap, and DOM's choice:**
+1. **The request cap can stop a sitemap candidate before its first request.** The base run is already 6 requests (page, robots.txt, llms.txt, up to 3 sitemap candidates). So one same-host hop on robots.txt or llms.txt uses the last request, and the third sitemap candidate is never sent; the build then marks it `reason: 'redirect'`, which the Sitemap row shows as "it redirected to another site" for a file that did not redirect. This can only happen where `Location` is readable (Node, the tests): in Chrome no hop is ever made, so the cap is never passed. DOM's choice: **accept the build as it is**, no code change. The PR adds one test that pins it (a robots.txt same-host hop plus 3 sitemap candidates: at most 6 requests, the last candidate not requested) and one line about it under "Known limit" in the PR description.
+
+Review: check the PR for the counts (166 before), the zip SHA-256 twice, the request lists for tests 1, 2 and 5, and that no file outside `chrome-ext/` changed. Nothing here needs Dvir: no money action, and nothing is published until his yes on the L5 listing.
