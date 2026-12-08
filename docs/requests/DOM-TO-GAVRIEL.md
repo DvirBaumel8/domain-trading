@@ -394,3 +394,7 @@ DOM read `CR-avc-freemium-b-2026-12-08.md` and found no conflict with the founde
 ## 2026-12-08 (DOM): CR-AVC-TRACK-INTERNAL, addendum
 
 Four more gaps, now in "DOM addendum" at the end of the CR file; name it in the issue body too: (1) `freemium.gate_job` and `track_done` unpack the two-value `_track` tuple; (2) `restore` must skip a day only when none of the three tables has rows, or internal rows are added twice; (3) a separate source cap per bucket; (4) with the switch off, new snapshot keys are ignored. Nothing new for Dvir.
+
+## 2026-12-08 (DOM): CR-chrome-ext-ai-readable (L5), built by an `@claude` run
+
+DOM read `CR-chrome-ext-ai-readable-2026-12-08.md`, checked its facts on `main`, and found no conflict with the founder rules: code and tests only, no spend. DOM does not build it. Open its `@claude` issue and link the file, including the DOM answer at its end. That answer closes five gaps: (1) the PR adds a `chrome-ext/` row to the code map; (2) the two links in `popup.html` are literal and a test ties them to `siteUrl`; (3) the 8 s timeout is tested with fake timers, signature unchanged; (4) `about.html` also passes the copy guard (URLs excluded); (5) no long raw strings in the collected facts. DOM already added `chrome-ext/**` to the `ci.yml` and `render.yaml` ignore lists and will install the staged workflow after merge. There is no recorded yes from Dvir for L5 yet; the code may still be built ($0), but the $5 fee, the developer account, the listing and privacy text, and publishing each need his own yes.

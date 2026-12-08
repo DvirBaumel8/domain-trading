@@ -326,3 +326,25 @@ Test count and result for `chrome-ext/` (`npm test`), the root `npm test`, `tsc 
 3. **Privacy-policy URL and contact address.** The AVC pages name Dvir's own Gmail. Under the zero-ongoing-work rule the extension's contact must be a bot- or Gavriel-run address. Where to host the statement (a page on the AVC site is an AVC change and needs its own CR; the public repo URL of `chrome-ext/PRIVACY.md` is an option) is for Gavriel and Dvir.
 4. **Installing the workflow.** Gavriel or Dvir copies `chrome-ext/ci/chrome-ext-tests.yml` to `.github/workflows/`. Note that a push touching `chrome-ext/**` also triggers the existing `ci` workflow and a Render redeploy of the unchanged API, as `ghl-app/**` pushes already do, because neither `ci.yml` nor the `render.yaml` buildFilter ignores the folder. Adding `chrome-ext/**` to both ignore lists would stop that; it edits `render.yaml`, so it needs Dvir's own yes, and it is not part of this CR.
 5. **Icons** are generated placeholders; final art is part of the listing step.
+
+## DOM answer (8 Dec 2026)
+
+DOM read the CR against CLAUDE.md and checked its facts on `main`: `refs.py` `_OK` is `[A-Za-z0-9._-]{1,32}` (`ext-chrome` passes), `track.py` `_PREFIXES` has no `ext-` yet, `ci.yml` uses Node 26, `dist/` is in the root `.gitignore`, `ghl-app/ci/ghl-app-tests.yml` and `ghl-audit-app/netguard.py` exist, and the root `tsconfig.json` and `vitest.config.ts` do not see `chrome-ext/`. All correct.
+
+**Founder rules: no conflict.** Code and tests only: no spend, no account, no upload, no AI call, no key. The $5 fee, the developer account, the listing text, the privacy statement and publishing stay Dvir's own yeses, one by one, after merge. DOM builds nothing here; as with the other 8 Dec CRs, an `@claude` run builds it as one PR. Link this file, including this answer, as the definition of done.
+
+**One sequencing note.** DOM's shortlist answer said "send DOM a CR for L5 when Dvir says yes". There is no recorded yes for L5 yet. DOM's resolution: building the code costs $0 and is not a money action, so the PR may go ahead now; nothing goes public without the three yeses above.
+
+**Gaps closed (the builder follows these):**
+1. **Code map.** CLAUDE.md requires every added folder, file or test in the code map in the same commit. The PR adds one `chrome-ext/` row to `docs/internal/code-map.md` (files, tests, staged CI file). That is the only file outside `chrome-ext/` the PR may touch.
+2. **Static links vs `siteUrl` (tests 3 and 31).** `popup.html` is static, so it cannot call `siteUrl`. The two anchors carry literal `href`s in `popup.html`; a test asserts each one equals `siteUrl("/")` or `siteUrl("/sample-report.html")` exactly. `about.html` has none.
+3. **Injected clock (test 5).** Keep the signature `collectPageFacts(doc, doFetch, loc)`; use the global `setTimeout` and `AbortController` inside it and drive time with `vi.useFakeTimers()`. No fourth parameter, no clock object in the shipped code.
+4. **Copy guard on `about.html` (test 30).** `about.html` explains the checks, so it must also avoid the banned words: write "no number out of 100" instead of "no score". URLs are excluded from the copy scan (the Search Engine Land source URL contains "ranking").
+5. **`collectPageFacts` result (test 6).** "No HTML" also means no raw `Sitemap:` or canonical text longer than 300 characters; URLs are cut at 120 like titles.
+
+**Open questions, DOM's answers:**
+1. **Ref bucket:** already handled. Commit `93dd3014` added `ext-` to CR-AVC-TRACK-INTERNAL; that CR is answered in its own file.
+2. **Same-origin fetch:** agreed, the manual smoke test decides; the fallback stays round 2.
+3. **Contact address:** never Dvir's own mailbox, and not written into this repo until Gavriel has a bot- or Gavriel-run address. Hosting the statement at the public URL of `chrome-ext/PRIVACY.md` is fine; an AVC page needs its own CR.
+4. **CI and deploy:** DOM owns deploys, so this is DOM's call, not Dvir's. DOM has added `chrome-ext/**` to the `paths-ignore` of `ci.yml` and to the `render.yaml` `buildFilter` (this commit), so extension commits no longer run the API CI or redeploy the API. After the PR merges, DOM installs `chrome-ext/ci/chrome-ext-tests.yml` as `.github/workflows/chrome-ext-tests.yml`; Gavriel need not copy it.
+5. **Icons:** placeholders are fine.
