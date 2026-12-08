@@ -14,7 +14,7 @@ from aivis.audit import run_audit
 from aivis.jobs import blank_alert_text
 from aivis.niches import get_niche
 from aivis.order import blank_by_engine, usage_report
-from aivis.providers import REGISTRY, BudgetGuard, ProviderError
+from aivis.providers import REGISTRY, BudgetGuard
 
 SEARCH_ONLY = [{"type": "server_tool_use"}, {"type": "web_search_tool_result"}]
 USAGE = {"input_tokens": 14000, "output_tokens": 1100, "server_tool_use": {"web_search_requests": 2}}

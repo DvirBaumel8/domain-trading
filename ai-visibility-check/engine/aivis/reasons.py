@@ -28,7 +28,7 @@ def _hosts(domains, kinds, n=3):
 
 def _source_fixes(evidence, niche) -> list:
     """Fixes justified by the hosts this run's engines cited. A site is named only if the run cited it."""
-    from .sources import NOT_CLAIMABLE, unresolved_line
+    from .sources import NOT_CLAIMABLE
     doms = (evidence or {}).get("domains") or []
     total = sum(d["count"] for d in doms)
     if not total:
@@ -45,7 +45,7 @@ def _source_fixes(evidence, niche) -> list:
             "Give each service you offer its own page on your site, with the city, who it is for, what it involves and how "
             "to book; keep the name, address, phone and hours identical everywhere.",
             f"Observed: {by_type['practice']} of {total} cited pages ({by_type['practice'] / total:.0%}) were practice "
-            f"websites or service pages (for example {top})." + (" " + unresolved_line(evidence) if unresolved_line(evidence) else ""),
+            f"websites or service pages (for example {top}).",
             "some-evidence", "medium"))
     also = [d for d in _hosts(doms, {"directory", "review", "government"}, 6) if d["host"] in NOT_CLAIMABLE]
     listing = [d for d in _hosts(doms, {"directory", "review", "government"}, 6) if d["host"] not in NOT_CLAIMABLE][:3]

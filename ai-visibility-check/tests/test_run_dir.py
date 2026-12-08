@@ -1,5 +1,5 @@
 """CR-avc-paid-quality-r3 R3-5: AVC_RUN_DIR (E1 to E3). Offline, loopback only."""
-import io, json, os, contextlib, tempfile, unittest
+import io, json, os, contextlib, unittest
 import track_base as tb
 import server, track
 

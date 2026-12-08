@@ -10,7 +10,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from aivis import jobs, parse
+from aivis import jobs
 from aivis.audit import result_from_saved
 from aivis.niches import get_niche
 from aivis.order import blank_by_engine
@@ -49,6 +49,12 @@ def one(name, roster=(), ctx=""):
 
 
 class Replay(unittest.TestCase):
+    def test_round2_area_and_location_labels_are_not_names(self):
+        from aivis.parse import denied
+        for n in ("Battle Bridge", "Louisburg Rd Office", "Louisburg Rd. Office"):
+            self.assertTrue(denied(n, "Raleigh, NC"), n)
+            self.assertNotIn(n, produced())
+
     def test_a1_no_junk_name_is_produced(self):
         got = produced() & set(LABELS["junk"])
         self.assertEqual(sorted(got), [], f"{len(got)} of {len(LABELS['junk'])} junk strings produced")

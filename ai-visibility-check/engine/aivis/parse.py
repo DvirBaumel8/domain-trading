@@ -313,6 +313,7 @@ ROAD_WORDS = {"rd", "road", "st", "street", "ave", "avenue", "blvd", "boulevard"
 LEAD_PREP = {"near", "along", "just", "closest", "across", "around", "outside", "inside", "in", "on", "at", "best", "top", "good",
              "great", "worth", "plan", "book", "mention", "describe", "clarify", "pick", "weigh", "protect", "prioritize", "bring",
              "one", "choosing", "ways", "names", "highly", "well-reviewed", "well", "before", "after", "free", "lower"}
+LOCATION_LABEL = {"office", "location", "branch"}
 STATE_TAIL = re.compile(r",\s*[A-Z]{2}\.?$")
 HEADING_PREFIX = {"best", "top", "top-rated", "highly", "well-reviewed", "great", "good", "worth", "ways", "names"}
 
@@ -410,6 +411,10 @@ def denied(c: str, city: str = "") -> bool:
             return True
     if low[-1] in ROAD_WORDS and len(low) > 1 and not any(w in BUSINESS_WORDS for w in low):
         return True
+    if not biz and any(w in BODY_WORDS for w in low):
+        return True                                                  # 'Battle Bridge': a body or structure word, no business word
+    if len(low) > 2 and low[-1] in LOCATION_LABEL and any(w in ROAD_WORDS for w in low[:-1]):
+        return True                                                  # 'Louisburg Rd Office': a location label inside a practice
     if not biz and not has_proper_name(raw) and not re.match(r"^Drs?\.?\s+[A-Z]", raw):
         return True                                                  # only a trade or service phrase, no business word
     return False

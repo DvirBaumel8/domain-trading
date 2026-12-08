@@ -1,0 +1,10 @@
+# VM image file
+
+`Dockerfile` here is the file the AVC image is built from on the VM. It is a copy of `/opt/avc/Dockerfile`.
+
+- The build context on the VM is `/opt/avc`, with this repo checked out at `/opt/avc/repo`. That is why the `COPY` paths start with `repo/`.
+- `/opt/avc/compose.yml` builds it with `build: {context: ., dockerfile: Dockerfile}`.
+- When deploying, Gavriel copies this file to `/opt/avc/Dockerfile` before the build.
+- `/data` is the named volume `avc-data`. A `/data/run` made in the image is hidden by that volume. So `/data/run` on the volume must be owned by uid 10001 (it already is). The `mkdir`/`chown` for `/data/run` in the image only helps a fresh volume.
+- `/app/site/data` is in the image, so its `chown avc` applies on every build. It is the fallback when `AVC_RUN_DIR` is unset.
+- `tests/test_vm_dockerfile.py` reads this file. CI does no docker build.
