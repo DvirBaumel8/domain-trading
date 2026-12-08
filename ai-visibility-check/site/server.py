@@ -1462,7 +1462,7 @@ def health():
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(),
-            "run_dir_writable": run_dir_writable()}
+            **({} if run_dir_writable() else {"run_dir_writable": False})}
 
 
 def test_order_endpoint(headers, body, origin):

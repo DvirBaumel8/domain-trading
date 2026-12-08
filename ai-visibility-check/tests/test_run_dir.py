@@ -51,9 +51,9 @@ class RunDir(tb.TrackCase):
         self.assertIs(json.loads(data)["run_dir_writable"], False)
         self.assertEqual(self.raw("GET", "/")[0], 200)
 
-    def test_health_true_when_writable(self):
+    def test_health_has_no_new_key_when_the_folder_is_writable(self):
         os.environ["AVC_RUN_DIR"] = self.run
-        self.assertIs(server.health()["run_dir_writable"], True)
+        self.assertNotIn("run_dir_writable", server.health())
 
 
 if __name__ == "__main__":

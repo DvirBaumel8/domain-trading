@@ -750,6 +750,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         retried = sum(len((a.usage or {}).get("prior") or []) for a, _, _ in res.records if not (a.usage or {}).get("reused"))
         log["reused_answers"], log["new_calls"] = res.reused, res.calls + pilot_calls + retried
         log["blank_by_engine"] = blank_by_engine(res.records, order.engines, n * r)
+        log["dropped_candidates"] = sum(getattr(ms, "dropped", 0) for _, ms, _ in res.records)    # a number: the name filter's drops
     masked = {}
     for p in providers:
         for vendor, rs in (getattr(p, "failures", None) or {}).items():

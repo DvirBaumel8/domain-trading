@@ -128,7 +128,7 @@ NO_WEBSITE = Finding(
 
 
 def build_findings(score, niche, signals=None, target_reviews=None, competitor_reviews=None, others=None,
-                   evidence=None, records=None, target=None) -> list:
+                   evidence=None, records=None, target=None, site_note=True) -> list:
     """At most MAX_FIXES, ranked; every one has an "Observed:" line taken from this run. Nothing names a site this run
     did not cite. others: score.other_businesses(records, target), the one list of other businesses; without it the
     competitors of `score` are used. evidence: sources.build_evidence(...). The low-visibility symptom itself is
@@ -140,7 +140,7 @@ def build_findings(score, niche, signals=None, target_reviews=None, competitor_r
     if records and score.score < 50:       # run-specific first: who AI names instead, where this business is missing
         f.extend(x for x in (_who_instead(others, records, target or score.target),
                              _where_missing(records, target or score.target)) if x)
-    if signals is None and score.score < 20:
+    if signals is None and score.score < 20 and site_note:
         f.append(NO_WEBSITE)
     if score.score < 50:
         f.extend(_source_fixes(evidence, niche))

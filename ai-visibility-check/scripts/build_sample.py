@@ -44,7 +44,8 @@ def make_result():
     from aivis.niches import get_niche
     case = next(c for c in golden.load_cases() if c["id"] == CASE)
     fx, answers, roster = golden.load_answers(case)
-    result = result_from_saved(get_niche(case["niche"]), fx["city"], case["target"], answers, roster)
+    result = result_from_saved(get_niche(case["niche"]), fx["city"], case["target"], answers, roster,
+                               run_findings=False)     # the public free sample keeps its generic findings (R3-3 is for paid reports)
     result.score.competitors = sorted(result.score.competitors, key=lambda c: (-c[1], c[0]))   # as golden.py
     return case, fx, answers, result
 

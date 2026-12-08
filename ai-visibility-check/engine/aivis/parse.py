@@ -251,7 +251,7 @@ BUSINESS_WORDS = {
     "studio", "practice", "partners", "company", "co", "corp", "inc", "llc", "llp", "pllc", "pa", "pc", "dds", "dmd", "md",
     "dvm", "services", "solutions", "contractors", "firm", "law", "attorneys", "lawyers", "hvac", "heating", "cooling",
     "plumbing", "plumbers", "roofing", "roofers", "electric", "electrical", "repair", "restoration", "construction",
-    "air", "conditioning", "mechanical", "insulation", "spa", "braces", "teeth", "house", "works", "shop", "lab", "labs", "salon", "boutique", "depot", "hub", "aesthetics", "chiropractic", "veterinary", "hospital", "health", "wellness",
+    "air", "conditioning", "mechanical", "insulation", "pipes", "pipe", "drains", "drain", "rooter", "sewer", "spa", "braces", "teeth", "house", "works", "shop", "lab", "labs", "salon", "boutique", "depot", "hub", "aesthetics", "chiropractic", "veterinary", "hospital", "health", "wellness",
 }
 BUSINESS_STEMS = ("dent", "ortho", "endo", "perio", "prosth", "pedo")      # Dentist, Dental, Orthodontics, Endo, ...
 
@@ -352,6 +352,8 @@ def _is_proper(w: str, area_ok: bool = False) -> bool:
     """A word that can be part of a business's own name: capitalised, not a trade, role, place-type or advice word.
     area_ok: a compass or place-type word ('North', 'Village') counts, because a business may carry it."""
     lw = w.lower()
+    if any(ch.isdigit() for ch in lw) and not re.fullmatch(r"\d{4}|\d+(?:st|nd|rd|th)?|\d+[dD]", lw):
+        return True                                                  # 'A0', '24-7', '1800Dentist': a number that names a business
     skip = _NOT_NAME - (AREA_WORDS | ROAD_WORDS) if area_ok else _NOT_NAME
     if not w[:1].isupper() or lw in GENERIC_WORDS or lw in skip or lw in PRODUCT_BRANDS or lw in _site_names():
         return False
@@ -376,8 +378,12 @@ def denied(c: str, city: str = "") -> bool:
     day, month, date or hours; money or percent; a house number; a place, area or road with no business word; a review or
     directory site; a product brand; a body part or service phrase; a heading prefix; a sentence."""
     raw = _norm_symbols(c).strip()
-    if not raw or not raw[0].isalnum() and raw[0] not in "\"'“":
-        return True                                                  # ', I'd call', '$', '(555)'
+    if "<" in raw or ">" in raw:
+        return False                                                 # markup is kept as it came: the renderers escape it
+    if not raw or raw[0] in ",;:.)]}-*·•|/\\":
+        return True                                                  # ', I'd call', '. note', ') 555'
+    if raw[0] in "($#":
+        return True
     if re.match(r"^\d{2,}[-A-Za-z]?\b", raw) or "%" in raw or "$" in raw:
         return True                                                  # a house number, a percent, a price
     words = _tokens(raw)
@@ -421,6 +427,8 @@ def is_business(c: str, ctx: str = "") -> bool:
     raw = _norm_symbols(c).strip()
     if not raw:
         return False
+    if "<" in raw or ">" in raw:
+        return True                                                  # markup is kept as it came: the renderers escape it
     caps = [w for w in _tokens(raw) if w[:1].isupper() and w.lower() not in CONNECTORS]
     strong = bool(ctx) and bool(PHONE.search(ctx) or STREET.search(ctx))
     weak = bool(ctx) and bool(RATING.search(ctx) or re.search(r"https?://|www\.|\b[\w-]+\.(?:com|org|net)\b", ctx, re.I))

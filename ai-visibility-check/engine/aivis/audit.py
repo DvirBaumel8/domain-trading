@@ -155,7 +155,7 @@ def saved_answer(x, model="", usage=None):
                   x.get("repeat", 0), usage or {})
 
 
-def result_from_saved(niche, city, target, raw_answers, roster_names, citation_opener=None):
+def result_from_saved(niche, city, target, raw_answers, roster_names, citation_opener=None, run_findings=True):
     """Rebuild an AuditResult from saved answers (no new queries). Blank answers stay in `records` (they are
     disclosed) and are left out of every count."""
     from .prompts import Prompt
@@ -176,5 +176,6 @@ def result_from_saved(niche, city, target, raw_answers, roster_names, citation_o
     evidence = build_evidence(records, target, citation_opener)
     return AuditResult(niche, city, target, prompts, records, sc,
                        build_findings(sc, niche, others=other_businesses(records, target), evidence=evidence,
-                                      records=records, target=target), [], 0.0,
+                                      records=records if run_findings else None, target=target,
+                                      site_note=run_findings), [], 0.0,
                        has_register, evidence=evidence)

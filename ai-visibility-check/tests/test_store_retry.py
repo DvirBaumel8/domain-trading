@@ -140,5 +140,25 @@ class PublishError(td.DeliveryTests):
         self.assertEqual(self.order(oid)["status"], "ready")
 
 
+class BlankAlert(td.DeliveryTests):
+    def test_b6_the_blank_alert_is_sent_once_and_never_published(self):
+        """jobs.build_report adds `blank_alert` (numbers only) when an engine is over 10% empty; run_job sends it once and
+        does not publish it. The order is delivered as before."""
+        import aivis.jobs as jobs
+        real = jobs.build_report
+        line = "Order X: empty answers over 10%: claude 14 of 60 (23%)"
+
+        def fake(*a, **k):
+            out = real(*a, **k)
+            out["blank_alert"] = line
+            return out
+        os.environ["AIVIS_AUTORUN"] = "1"
+        with mock.patch("aivis.jobs.build_report", fake):
+            oid, token = self.paid_order()
+        self.assertEqual(self.order(oid)["status"], "ready")
+        self.assertEqual(sum(1 for m in self.sent if line in m.get("text", "")), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports", oid, "blank_alert")))
+
+
 if __name__ == "__main__":
     unittest.main()

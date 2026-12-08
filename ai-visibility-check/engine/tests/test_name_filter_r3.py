@@ -150,11 +150,9 @@ class BlankReplay(unittest.TestCase):
         by = blank_by_engine(res.records, ["openai", "gemini", "claude"], 60)
         self.assertEqual(by["claude"], {"blank": 14, "planned": 60, "share": round(14 / 60, 4)})
         self.assertEqual((by["openai"]["blank"], by["gemini"]["blank"]), (0, 0))
-        sent = []
-        self.assertTrue(jobs.notify_blanks("ORD-261208-70d1ab", by, sent.append))
-        self.assertEqual(sent, ["Order ORD-261208-70d1ab: empty answers over 10%: claude 14 of 60 (23%)"])
-        self.assertFalse(jobs.notify_blanks("ORD-1", {"claude": {"blank": 6, "planned": 60, "share": 0.1}}, sent.append))
-        self.assertEqual(len(sent), 1)
+        self.assertEqual(jobs.blank_alert_text("ORD-261208-70d1ab", by),
+                         "Order ORD-261208-70d1ab: empty answers over 10%: claude 14 of 60 (23%)")
+        self.assertEqual(jobs.blank_alert_text("ORD-1", {"claude": {"blank": 6, "planned": 60, "share": 0.1}}), "")
         before = render(res, sample=False, date="2026-12-08")
         self.assertNotIn("empty answers over", before)
         self.assertIn("14 answers came back empty", before)
