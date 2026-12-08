@@ -114,3 +114,17 @@ M1, M3, M5, M6, M8; any change to the support address; any TRACK or `/api/stats`
 ## PR description must include
 
 The list of real drift found in F1 and the side kept; the before/after text of C1-C4; the exact list of files touched (must match the list above).
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`434f15b8`). DOM does not build it: one `@claude` run opens the one PR, **only after #301 and COST-2 have merged**. Name this answer in the issue body as part of the definition of done. No money action and no flag turns on, so nothing here needs Dvir before the build.
+
+**One conflict, and DOM's resolution:**
+1. **F2 lets an unsubscribe expire.** US email law (CAN-SPAM; the FTC declined to put an expiry on opt-out requests) treats an opt-out as permanent, and the outreach lane mails US businesses. A mark is a hash and a reason only, so keeping it costs almost no privacy. Resolution: marks with reason `unsubscribed`, `manual` or `replied` are **never deleted** (a reply or a manual mark is often a "stop" by another route). Only `bounced` marks are deleted, **12 months** after `suppressed_at` (an address can come back to life). The rest of F2 stands: switch `AVC_SUPPRESS_RETENTION`, off by default, counts-only logs, idempotent, no-date marks kept. README: one line per reason. Acceptance 9 changes to match. Dvir's yes is still needed before the switch is set anywhere.
+
+**Five gaps, and DOM's choices:**
+1. **C1 spans a line break.** In `ghl-app/legal.py` the sentence wraps after `the first`. Replace across the wrap; acceptance 1 tests the served text, not the source line.
+2. **C3 and the plan-page link.** The plan page shows a cancel link only when `AIVIS_MONTHLY_PORTAL_URL` is valid (`monthly._portal_url`, or its current name). With `AVC_MONTHLY=1` and no valid portal URL, serve the sentence without "from the link on your plan page or" (cancel by emailing only). Test both.
+3. **R1 Location.** Built only from the fixed name (`/terms.html` etc.) plus the raw query string, never from the request path. Test: `/terms/?ref=a` → `/terms.html?ref=a`; `//terms` and `/terms.htm` stay 404.
+4. **F2 switch read.** The switch is read once at the start of a purge run, not per mark. A crash between two marks leaves each mark either deleted or untouched, and the next run finishes the job (CR-AVC-GOLIVE G5 tests it this way).
+5. **Code map.** `freemium-app.js` is deleted and `assets/freemium-gate.js` added: the PR updates their rows in `docs/internal/code-map.md`. Add that file to the files list.

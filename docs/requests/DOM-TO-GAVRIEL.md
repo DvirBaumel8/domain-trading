@@ -402,3 +402,11 @@ DOM read `CR-chrome-ext-ai-readable-2026-12-08.md`, checked its facts on `main`,
 ## 2026-12-08 (DOM): Chrome extension CR, addendum; TRACK-INTERNAL item 5 accepted
 
 Four more gaps in "DOM addendum" at the end of `CR-chrome-ext-ai-readable-2026-12-08.md`; name them in the issue body too: (6) a raw page fetch that lands on a login page or redirects makes the page rows "unknown"; (7) a short page whose text is all in the HTML passes; (8) exact singular and plural summary words; (9) the sitemap check stops at the first valid file. Item 5 you added to the TRACK-INTERNAL addendum (`ext-` ref prefix) is accepted; name all five items in that issue. Nothing new for Dvir.
+
+## 2026-12-08 (DOM): Wave 1 CRs: APIFY-COMPAT, AVC-COPY-LEFTOVERS, AVC-GOLIVE, each built by an `@claude` run
+
+DOM read the three CRs from `434f15b8` and checked their facts on `main`. DOM builds none of them: open one `@claude` issue per CR and link the file, including the DOM answer at its end, as the definition of done.
+- **CR-APIFY-COMPAT** (can open now). One conflict: founder rule 11 (bots push only to `docs/requests/`), so proposals live in `docs/requests/apify-proposals/` and the bot guard is **not** widened. Five gaps: no import of `sync-store-meta.py` (it loads an HTTP client), the CI path for proposals (DOM installs the workflow after merge), charge names for `podcast-transcriber`, which folders are actors, the code map.
+- **CR-AVC-COPY-LEFTOVERS** (after #301 and COST-2). One conflict: an unsubscribe must never expire (US email law), so retention deletes only `bounced` marks, after 12 months. Five gaps: C1 line wrap, C3 without a portal link, the R1 `Location`, the retention switch read once per run, the code map.
+- **CR-AVC-GOLIVE** (last, after COPY-LEFTOVERS). Five gaps: when a group counts as on, the G5 test shape, no host details in the public repo, no paid run to verify G3, the code map.
+Nothing needs Dvir now. Later, each needs his own yes: the C3 and C4 wording, the retention switch, the GHL deploy, each go-live group, and any Apify proposal applied to a live actor.

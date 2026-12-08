@@ -80,3 +80,19 @@ Any change inside an actor folder; prices; publishing or unpublishing; new actor
 ## PR description must include
 
 The `check` output on the PR head, and the list of files touched.
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`434f15b8`). DOM does not build it: one `@claude` run opens the one PR. Name this answer in the issue body as part of the definition of done. No money action, no Apify call, no flag: nothing here needs Dvir before the build.
+
+**One conflict with the founder rules, and DOM's resolution:**
+1. **Rule 11: bots push only to `docs/requests/`.** Part 4 would widen `bot-text-guard.py` to a new folder outside `docs/requests/`. Resolution: proposals live in **`docs/requests/apify-proposals/<actor>.json`** (and `<actor>.README.md`), not `apify-actors/proposals/`. They stay outside every actor folder (no `apify-push`), and the bot guard needs **no change**: drop Part 4, `apify-actors/proposals/`, and the guard item of acceptance 4 (keep the half that a bot commit touching `apify-actors/broken-link-auditor/src/main.py` still fails, as a test of today's guard). The format README becomes `docs/requests/apify-proposals/README.md`.
+
+**Five gaps, and DOM's choices:**
+1. **"Import it, do not copy the number" breaks the no-HTTP rule.** `sync-store-meta.py` imports `urllib.request` at the top, and its hyphenated name cannot be imported plainly. Resolution: `apify_compat.py` reads `MAX_DESCRIPTION` by parsing that file with `ast` (no import, no exec); a test pins the value it reads to the one a real import gives (the test may import it; the tool may not).
+2. **CI for the proposals.** `.github/workflows/apify-actors.yml` runs only on `apify-actors/**`, so a bot commit to `docs/requests/apify-proposals/` would be checked by nothing. The PR adds `docs/requests/apify-proposals/**` to the paths in the mirror `apify-actors/ci/apify-actors.yml` only; DOM installs it in `.github/workflows/` after merge (the run does not edit `.github/`).
+3. **Charge discovery for `podcast-transcriber`.** It charges through `src/billing.py` with the event name in a variable, so "the same discovery as `test_contract.py`" finds nothing. Resolution: charge names are string literals only: `charged_event_name='…'` in `src/`, plus, for actors in `CHARGES_VIA_BILLING`, the literal event strings passed at the call sites of billing's `charge(…)`. A test fails if any actor's baseline has zero charge names.
+4. **Which folders are actors.** `apify-actors/` also holds `ci`, `research`, `shared`, `tests`, `tools`. An actor folder is one with `.actor/actor.json`; `proposal` rejects any other name.
+5. **Code map.** The PR adds a row for `apify_compat.py`, `apify-actors/compat/` and `docs/requests/apify-proposals/` to `docs/internal/code-map.md` (CLAUDE.md: a file added updates the code map in the same commit). Add `docs/internal/code-map.md` to the files list.
+
+Acceptance 5 stays: no path under the four LIVE folders, so the merge triggers no `apify-push`.

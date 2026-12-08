@@ -73,3 +73,14 @@ Each group's "Dvir's yes needed" line, one at a time. Gavriel runs the steps; DO
 ## Out of scope
 
 Any change to application behaviour; any real Polar, HighLevel or engine call; any VM change.
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`434f15b8`). No conflict with the founder rules: docs, an offline checker and tests, no spend. DOM does not build it: one `@claude` run opens the one PR, **only after #301, COST-2 and CR-AVC-COPY-LEFTOVERS have merged** (on `main` today `AIVIS_ANSWER_POOL_DIR`, `AIVIS_POOL_DAYS`, `AVC_SUPPRESS_RETENTION` and the TRACK-INTERNAL names do not exist yet). Name this answer in the issue body as part of the definition of done.
+
+**Five gaps, and DOM's choices:**
+1. **When a group is "on".** `golive_check.py`: a group is `on` when its first switch (G1 `AVC_FREEMIUM_UI`, G2 `AVC_TRACK_INTERNAL`, G4 `AVC_MONTHLY`, G5 `AVC_SUPPRESS_RETENTION`) is set to any non-empty value, and G3 is `on` when `AIVIS_ALLOW_PAID` is set. A set value other than `1` is `broken`, not `off`, so `AVC_FREEMIUM_UI=true` cannot pass as off by mistake.
+2. **G5 in flight.** The switch is read once per purge run (CR-AVC-COPY-LEFTOVERS answer, gap 4), so "turned off mid-purge" cannot happen. The test instead makes the store raise between two marks, then shows the store is consistent and a second run finishes. Retention now deletes only `bounced` marks (same answer, the conflict); the G5 "Dvir's yes" line says so.
+3. **The repo is public.** `GO-LIVE.md` and the fixtures carry no IP, SSH host, user name, mailbox, token or key value; use `<vm>`, `<from Dvir>`, `<restart command>`. The public site name may appear. A test greps `GO-LIVE.md` and the fixtures for an IPv4 address and for `@` outside `{{SUPPORT_EMAIL}}`.
+4. **G3 never needs a paid run to verify.** Its "Verify" uses `/health` keys and `scripts/testmode_order.py` in stub mode only. Any real-cost order stays a separate Dvir yes, named in the "Never" section.
+5. **Code map and README.** Add `docs/internal/code-map.md` (rows for `deploy/GO-LIVE.md`, `deploy/golive_check.py`, `tests/test_golive.py`) and `ai-visibility-check/README.md` (the one link) to the files list.
