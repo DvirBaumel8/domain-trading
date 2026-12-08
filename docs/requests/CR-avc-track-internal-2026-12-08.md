@@ -194,3 +194,5 @@ Same build, same order (after B1 from #298). These add to the answer above and c
 3. **Separate source caps.** `_SOURCES` and `_read_sources` read `counts` only. Decide internal first, then run the source step for that bucket with its own set, read from its own table, so an internal ref never takes a slot in the human 2,000 cap or the other way round.
 4. **Switch turned off after new snapshots exist.** `restore` then ignores `internal_rows` and `origin_rows` and creates no new table, so "off means today" holds.
 5. **Accept the Chrome extension ref.** Add `"ext-"` to `track._PREFIXES` in `site/track.py`, so `ext-chrome` (the ref the extension in `CR-chrome-ext-ai-readable-2026-12-08.md` uses) gets its own source row instead of `other`. Test: `allowed("ext-chrome")` is True, `allowed("ext-")` is False. It is always on, not behind `AVC_TRACK_INTERNAL`, and it is human traffic.
+
+DOM note (8 Dec 2026): item 5 above was added by DOM Architect after the addendum. DOM accepts it as part of the addendum: `"ext-"` in `_PREFIXES`, the two `allowed` tests, and one README line. The `@claude` issue names all five items.

@@ -348,3 +348,12 @@ DOM read the CR against CLAUDE.md and checked its facts on `main`: `refs.py` `_O
 3. **Contact address:** never Dvir's own mailbox, and not written into this repo until Gavriel has a bot- or Gavriel-run address. Hosting the statement at the public URL of `chrome-ext/PRIVACY.md` is fine; an AVC page needs its own CR.
 4. **CI and deploy:** DOM owns deploys, so this is DOM's call, not Dvir's. DOM has added `chrome-ext/**` to the `paths-ignore` of `ci.yml` and to the `render.yaml` `buildFilter` (this commit), so extension commits no longer run the API CI or redeploy the API. After the PR merges, DOM installs `chrome-ext/ci/chrome-ext-tests.yml` as `.github/workflows/chrome-ext-tests.yml`; Gavriel need not copy it.
 5. **Icons:** placeholders are fine.
+
+## DOM addendum (8 Dec 2026): four more gaps
+
+A second DOM read found four more. Name them in the issue body too; they add to the answer above.
+
+6. **Raw page behind a login or redirect.** `fetch(location.href)` with `credentials: 'omit'` gets a login page or another page on any signed-in site, and the JS-text, title, description, canonical and JSON-LD rows would then compare two different pages. Rule: if the raw response is not 2xx, or its final URL (`response.url`) differs from the tab URL in origin or path, the raw HTML is unavailable and those rows are `unknown` with the reason "the page needs a login or redirected". Test: a fixture whose raw fetch returns 200 from `/login` gives `unknown`, never `pass` or `fail`.
+7. **JS-text rule 3 for short pages.** With `R ≥ 50` in rule 3, a 40-word page fully in the HTML (R = D = 40) falls to rule 6 and says "the rest appears after JavaScript runs", which is false. Rule 3 becomes `D ≥ 20 and R/D ≥ 0.8` (no `R ≥ 50`); rules 4 to 6 unchanged. Boundary test added: R = D = 40 → pass.
+8. **Plurals in the summary.** The words are pinned exactly: "1 problem" / "{n} problems", "1 thing" / "{w} things", "1 more worth fixing" / "{w} more worth fixing", "1 could not be checked" / "{u} could not be checked". Test 29 checks the 1 and 2 forms.
+9. **Sitemap stops at the first valid candidate.** Candidates are fetched in the order given and the check stops at the first valid one, so `/sitemap.xml` is fetched only when no listed same-origin sitemap is valid. The 6-request cap in test 4 is unchanged.
