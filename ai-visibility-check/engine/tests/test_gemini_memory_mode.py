@@ -99,7 +99,7 @@ class Provider(Env):
             self.assertEqual(config.gemini_mode(), "grounded")
             self.assertEqual((a.mode, a.usage["searches"], len(a.citations)), ("web-search", 2, 1))
             self.assertAlmostEqual(a.usage["cost_usd"], config.usage_cost("gemini", 230, 2392, 2, p.model), places=6)
-            self.assertEqual(p.est_cost_per_call, 0.1247)
+            self.assertEqual(p.est_cost_per_call, 0.1217)
 
     def test_grounded_still_refuses_an_answer_without_grounding(self):
         with self.assertRaises(ProviderError) as cm:
@@ -171,11 +171,11 @@ class Costs(Env):
 
     def test_project_cost_by_mode(self):
         engines = config.PAID_ENGINES
-        self.assertAlmostEqual(config.project_cost(engines, 30, 2), 14.322, delta=0.001)
+        self.assertAlmostEqual(config.project_cost(engines, 30, 2), 14.874, delta=0.001)
         os.environ["AIVIS_GEMINI_MODE"] = "memory"
-        self.assertAlmostEqual(config.project_cost(engines, 30, 2), 7.938, delta=0.001)
-        self.assertEqual(config.cost_per_call("openai"), 0.0637)
-        self.assertEqual(config.cost_per_call("claude"), 0.0503)
+        self.assertAlmostEqual(config.project_cost(engines, 30, 2), 8.67, delta=0.001)
+        self.assertEqual(config.cost_per_call("openai"), 0.0751)
+        self.assertEqual(config.cost_per_call("claude"), 0.0511)
 
     def test_cost_override_wins(self):
         os.environ["AIVIS_COST_GEMINI"] = "0.5"
@@ -194,7 +194,7 @@ class Costs(Env):
                                    out_dir=d, providers=es, purpose="customer_order")
                 self.assertEqual(log["hold"], held)
                 self.assertEqual(log["gemini_mode"], "memory")
-                self.assertAlmostEqual(log["projected_usd"], 7.938, delta=0.001)
+                self.assertAlmostEqual(log["projected_usd"], 8.67, delta=0.001)
         with tempfile.TemporaryDirectory() as d:
             g = BudgetGuard(8.0)
             es = [FakeEngine(e, g, est=config.cost_per_call(e), real=config.cost_per_call(e)) for e in config.PAID_ENGINES]

@@ -8,6 +8,10 @@ Env overrides (all optional, read at call time):
                                            knowledge, labelled model-memory, no search fee); anything else is an error
   AIVIS_COST_OPENAI / _GEMINI / _CLAUDE    estimated USD per call
   AIVIS_RATE_<ENGINE>_IN / _OUT / _SEARCH  USD per 1M in / 1M out / 1,000 searches (overrides the model rate)
+  AIVIS_ROUNDS                             full (default: 2 rounds for the check tier) | single (1 round) | adaptive (round 1,
+                                           then at most AIVIS_CONFIRM_MAX re-asks where the customer's business was named)
+  AIVIS_CONFIRM_MAX                        re-asks of the adaptive confirmation round, whole number 0 to 30 (else 8)
+  AIVIS_PROMPTS                            questions of the check tier, whole number 20 to 30 (else 30)
   AIVIS_ORDER_CAP_USD                      spend cap of a PAID CUSTOMER order (default DEFAULT_ORDER_CAP_USD)
   AIVIS_HOLD_RATIO                         an order whose projected cost is over this share of its cap is held (0 < r <= 1)
 Every other run (samples, re-renders, tests, operator CLI, smoke) has a $0 cap unless that run is explicitly approved
@@ -42,20 +46,21 @@ CLAUDE_MAX_TOKENS = 2048         # output budget of one Claude call (search bloc
 CLAUDE_MAX_TOKENS_RANGE = (1024, 4096)
 CLAUDE_RETRY_SHARE = 0.10        # at most this share of an engine's planned answers may be asked again after an empty max_tokens answer
 
-# Measured USD per answer: 4 Dec 2026 Raleigh run, operator tally over 5 answers per engine (0.3185 / 0.6234 / 0.2514),
-# not a vendor invoice. A 30 x 2 x 3-engine order projects to 60 x 0.2387 = $14.32. Re-measure when a model or a price
-# changes; the pilot (order.run_pilot) enforces that: a call over 1.2 x this number aborts the order.
-# AIVIS_COST_<ENGINE> overrides. Gemini made 7.6 grounded searches per answer and is 52% of the order's cost.
-PAID_COST_PER_CALL = {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503}
+# Measured USD per answer: the 8 Dec 2026 Raleigh order ORD-261208-70d1ab (60 calls per engine, usage of every answer in
+# its order-log.json; the engine totals 4.5069 / 7.3007 / 3.0664 are real usage priced at the rates below). A 30 x 2 x
+# 3-engine order projects to 60 x 0.2479 = $14.87 (the 4 Dec operator tally of 5 answers per engine said 0.0637 / 0.1247 /
+# 0.0503 = $14.32). Re-measure when a model or a price changes; the pilot (order.run_pilot) enforces that: a call over
+# 1.2 x this number aborts the order. AIVIS_COST_<ENGINE> overrides. Gemini made 7.37 grounded searches per answer and
+# is 49% of the order's cost.
+PAID_COST_PER_CALL = {"openai": 0.0751, "gemini": 0.1217, "claude": 0.0511}
 
 # What one answer is made of (tokens in, tokens out, searches), priced by usage_cost() like a real call, so a dropped
 # search or grounding fee shows up in the estimate. They must price back to PAID_COST_PER_CALL within 1% (tested).
-# SOURCE: measured per-answer averages from the 4 Dec 2026 Raleigh run (usage fields of the answers); they price back
-# to the three totals above within 0.1%.
+# SOURCE: measured per-answer averages from the 8 Dec 2026 Raleigh order (60 answers per engine).
 COST_PROFILE = {
-    "openai": {"in": 17374, "out": 496, "searches": 2.4},
-    "gemini": {"in": 230, "out": 2392, "searches": 7.6},
-    "claude": {"in": 14888, "out": 1050, "searches": 1.0},
+    "openai": {"in": 20691, "out": 573, "searches": 2.8},
+    "gemini": {"in": 231, "out": 2426, "searches": 7.37},
+    "claude": {"in": 15134, "out": 1017, "searches": 1.07},
 }
 
 # Gemini in memory mode (no tools, no search fee), official pricing page 8 Dec 2026. A CEILING: the same tokens as the
@@ -76,6 +81,15 @@ RATES_BY_MODEL = {
     ("openai", "gpt-6.2-sol"): {"in": 2.00, "out": 10.00, "search": 10.00},
     ("gemini", "gemini-4-hydrogen"): {"in": 1.50, "out": 7.50, "search": 14.00},
     ("claude", "claude-sonnet-5-5"): {"in": 2.00, "out": 10.00, "search": 10.00},
+    # Candidate cheaper models: DATA ONLY, nothing selects them by default (AIVIS_MODEL_<ENGINE> can). Official pricing
+    # pages, checked 8 Dec 2026. Not added on purpose: gemini-3.8-flash (its price doubles on 1 Jan 2027).
+    # OpenAI, https://platform.openai.com/docs/pricing
+    ("openai", "gpt-6.1-terra"): {"in": 1.00, "out": 5.00, "search": 10.00},
+    ("openai", "gpt-6-luna"): {"in": 0.10, "out": 0.50, "search": 10.00},     # search fee: the engine's table (10 per 1,000)
+    # Claude, https://platform.claude.com/docs/en/about-claude/pricing ($0.10 / $0.50 for prompts up to 100,000 tokens)
+    ("claude", "claude-haiku-5-5"): {"in": 0.10, "out": 0.50, "search": 10.00},
+    # Gemini, https://ai.google.dev/gemini-api/docs/pricing (grounding $14 per 1,000)
+    ("gemini", "gemini-3.5-flash-lite"): {"in": 0.30, "out": 2.50, "search": 14.00},
 }
 
 # Cap of a paid customer order (Dvir, 4 Dec 2026), and the share of it a projected cost may use (hold line = 15.30).
@@ -91,6 +105,45 @@ def claude_max_tokens():
     if raw.isdigit() and lo <= int(raw) <= hi:
         return int(raw)
     return CLAUDE_MAX_TOKENS
+
+
+ROUNDS_MODES = ("full", "single", "adaptive")
+DEFAULT_ROUNDS = "full"
+PROMPTS_RANGE = (20, 30)
+DEFAULT_PROMPTS = 30            # the check tier's question count today
+CONFIRM_MAX_RANGE = (0, 30)
+DEFAULT_CONFIRM_MAX = 8
+
+
+def rounds_mode() -> str:
+    """AIVIS_ROUNDS: full (default when unset or empty), single or adaptive; anything else is an error. Read at call time."""
+    mode = os.environ.get("AIVIS_ROUNDS", "").strip().lower() or DEFAULT_ROUNDS
+    if mode not in ROUNDS_MODES:
+        raise ValueError("AIVIS_ROUNDS must be full, single or adaptive")
+    return mode
+
+
+def _whole(env_name, rng, default):
+    raw = os.environ.get(env_name, "").strip()
+    if raw.isdigit() and rng[0] <= int(raw) <= rng[1]:
+        return int(raw)
+    return default
+
+
+def prompts_count() -> int:
+    """AIVIS_PROMPTS: a whole number from 20 to 30, else 30. The smaller set is the first n questions of the 30."""
+    return _whole("AIVIS_PROMPTS", PROMPTS_RANGE, DEFAULT_PROMPTS)
+
+
+def prompts_override():
+    """AIVIS_PROMPTS as a whole number 20 to 30, or None when unset or not accepted (the tier's own count applies)."""
+    raw = os.environ.get("AIVIS_PROMPTS", "").strip()
+    return int(raw) if raw.isdigit() and PROMPTS_RANGE[0] <= int(raw) <= PROMPTS_RANGE[1] else None
+
+
+def confirm_max() -> int:
+    """AIVIS_CONFIRM_MAX: a whole number from 0 to 30, else 8. The most re-asks of the adaptive confirmation round."""
+    return _whole("AIVIS_CONFIRM_MAX", CONFIRM_MAX_RANGE, DEFAULT_CONFIRM_MAX)
 
 
 def _num(env_name, default):
@@ -155,6 +208,13 @@ def project_cost(engines, prompts: int, repeats: int, reused=None, per_call=None
     the engines it names (a provider that carries its own estimate)."""
     reused, per_call = reused or {}, per_call or {}
     return round(sum(per_call.get(e, cost_per_call(e)) * max(0, prompts * repeats - reused.get(e, 0)) for e in engines), 4)
+
+
+def confirm_allowance(engines, per_call=None) -> float:
+    """The adaptive confirmation round priced at its worst case: AIVIS_CONFIRM_MAX calls at the dearest engine's cost."""
+    per_call = per_call or {}
+    dearest = max((per_call.get(e, cost_per_call(e)) for e in engines), default=0.0)
+    return round(confirm_max() * dearest, 4)
 
 
 def rates_for(engine: str, model: str = "") -> dict:

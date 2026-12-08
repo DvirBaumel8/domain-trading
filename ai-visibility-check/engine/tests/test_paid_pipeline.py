@@ -175,7 +175,7 @@ class FakeVendors(unittest.TestCase):
             self.run_paid(_order("F-PRE"), cap=3.0)
         self.assertNotIsInstance(cm.exception, CapExceeded)
         self.assertIsInstance(cm.exception, OrderHeld)       # was a plain refusal; now the hold gate, same effect: no call
-        self.assertIn("projected $14.32", str(cm.exception))
+        self.assertIn("projected $14.87", str(cm.exception))
         self.assertEqual(len(fake_apis.CALLS), 0)
 
     def test_harness_failure_cases_set_paid_only_false_for_H(self):

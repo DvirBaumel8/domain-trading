@@ -225,6 +225,8 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     pdf.ln(3)
     if contact_line:
         body(T(contact_line, 300), grey=True)
+    if rp.confirmation_line(result):
+        body(T(rp.confirmation_line(result), 300), grey=True)
     body(T(footer or method_footer(result, date), 1500), grey=True)
     if anonymize:           # the same last line of defence as the HTML
         _guard(" ".join(drawn), secret, city_name, secret_words)

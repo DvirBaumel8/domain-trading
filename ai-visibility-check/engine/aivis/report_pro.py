@@ -210,6 +210,8 @@ def method_footer(result, date):
         engines += ". " + rp.MODE_NOTE.rstrip(".")
     text = (f"Method: engines used: {engines}. Answers counted: {result.score.total_answers}. Run date: {date}. "
             "Results vary from run to run; no ranking is promised.")
+    if rp.method_sentence(result, date):
+        text += " " + rp.method_sentence(result, date)
     if result.niche.key in HEALTH_NICHES:
         text += " " + NOT_MEDICAL
     return text
@@ -393,6 +395,9 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("</ol>")
     if not agency and result.niche.key in HEALTH_NICHES:
         h.append(f"<div class='foot'>{E(rp.NOT_MEDICAL)}</div>")
+    again = rp.confirmation_line(result)
+    if again:
+        h.append(f"<div class='foot'>{E(again)}</div>")
     if agency:
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
@@ -403,6 +408,6 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              ("business names are listed as named by the AI; the official register could not be checked today. " if outage else
              "business names are listed as named by the AI and are not verified for this trade. ")) + "Identical AI "
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "
-             "ranking and never use fake reviews. " + models_txt + "Not affiliated with OpenAI, Google or Anthropic.</div>")
+             "ranking and never use fake reviews. " + models_txt + (rp.method_sentence(result, date) + " " if rp.method_sentence(result, date) else "") + "Not affiliated with OpenAI, Google or Anthropic.</div>")
     h.append("</div></body></html>")
     return _guard("".join(h), secret, city_name, secret_words)

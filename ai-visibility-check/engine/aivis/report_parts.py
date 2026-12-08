@@ -134,3 +134,24 @@ def keep_it_up(result, tlabel: str):
                    "sites you are listed on, and re-check monthly with the same questions. This is advice, not a promise "
                    "that AI will keep naming you.")
     return "What is working, and how to keep it", intro, bullets
+
+
+def method_sentence(result, date) -> str:
+    """The one method sentence for a run that differs from today's 30 questions x 2 rounds (AIVIS_PROMPTS, AIVIS_ROUNDS),
+    built from the run record (result.run_info). "" for every other result, so those reports stay as they were."""
+    info = getattr(result, "run_info", None)
+    if not info:
+        return ""
+    rounds = info["rounds"]
+    text = f"This report used {info['questions']} questions in {rounds} {'round' if rounds == 1 else 'rounds'} per assistant"
+    if info.get("reasks"):
+        text += f", plus {info['reasks']} re-asks where you were named"
+    return text + f"; answers collected on {date}."
+
+
+def confirmation_line(result) -> str:
+    """"Asked again where you were named: named again in k of m." for an adaptive run with re-asks, else ""."""
+    c = getattr(result, "confirmation", None)
+    if not c or not c.get("asked"):
+        return ""
+    return f"Asked again where you were named: named again in {c['named']} of {c['asked']}."

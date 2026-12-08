@@ -299,8 +299,9 @@ class MeasuredPrices(Base):
             self.assertEqual(config.usage_cost("claude", 1_000_000, 0, 0, "claude-sonnet-5-5"), 2.0)
 
     def test_no_dollar_rate_or_default_cap_changed(self):
-        for (eng, _), r in config.RATES_BY_MODEL.items():
-            self.assertEqual(r, config.RATES[eng])
+        for (eng, model), r in config.RATES_BY_MODEL.items():
+            if model == config.DEFAULT_MODELS[eng]:      # the candidate models carry their own rates (data only)
+                self.assertEqual(r, config.RATES[eng])
         self.assertEqual(config.RATES, {"openai": {"in": 2.0, "out": 10.0, "search": 10.0},
                                         "gemini": {"in": 1.5, "out": 7.5, "search": 14.0},
                                         "claude": {"in": 2.0, "out": 10.0, "search": 10.0}})
@@ -308,7 +309,7 @@ class MeasuredPrices(Base):
         self.assertEqual(config.DEFAULT_ORDER_CAP_USD, 18.0)
 
     def test_per_call_defaults_are_measured_not_guessed(self):
-        measured = {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503}  # 4 Dec 2026 Raleigh run (operator tally, C1)
+        measured = {"openai": 0.0751, "gemini": 0.1217, "claude": 0.0511}  # 8 Dec 2026 Raleigh order (60 calls per engine)
         for e, v in measured.items():
             self.assertGreaterEqual(config.PAID_COST_PER_CALL[e], v / 2, e)
             self.assertLessEqual(config.PAID_COST_PER_CALL[e], v * 2, e)
@@ -318,15 +319,15 @@ class MeasuredPrices(Base):
         per = sum(config.PAID_COST_PER_CALL.values())
         for plan, (n, r) in TIERS.items():
             self.assertAlmostEqual(estimate_cost(_order("E", plan=plan, engines=config.PAID_ENGINES)), per * n * r, places=4)
-        self.assertAlmostEqual(estimate_cost(_order("E", engines=config.PAID_ENGINES)), 14.32, places=2)    # "check"
-        self.assertAlmostEqual(estimate_cost(_order("E", plan="lean", engines=config.PAID_ENGINES)), 4.77, places=2)
+        self.assertAlmostEqual(estimate_cost(_order("E", engines=config.PAID_ENGINES)), 14.87, places=2)    # "check"
+        self.assertAlmostEqual(estimate_cost(_order("E", plan="lean", engines=config.PAID_ENGINES)), 4.96, places=2)
 
     def test_check_tier_is_refused_at_the_default_cap_until_the_owner_raises_it(self):
         env = {k: "FAKE" for k in KEYS}
         env["AIVIS_ALLOW_PAID"] = "1"
         with mock.patch.dict(os.environ, env):
             o = _order("E-CAP", engines=config.PAID_ENGINES)
-            with self.assertRaises(OrderHeld) as cm:                          # the backstop: a $12 cap cannot take 14.32
+            with self.assertRaises(OrderHeld) as cm:                          # the backstop: a $12 cap cannot take 14.87
                 build_providers(o, "paid", 12.0)
             self.assertIn("is over", str(cm.exception))
             build_providers(o, "paid", config.order_cap_usd())                # the $18 default takes it
@@ -550,8 +551,8 @@ class DryRunPilot(Base):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             cli_main(["cost", "--prompts", "30", "--repeats", "2"])
-        self.assertIn("$0.0637", out.getvalue())
-        self.assertIn("TOTAL per audit: $14.32", out.getvalue())
+        self.assertIn("$0.0751", out.getvalue())
+        self.assertIn("TOTAL per audit: $14.87", out.getvalue())
 
     def test_smoke_uses_the_same_guard(self):
         from aivis.smoke import run_smoke

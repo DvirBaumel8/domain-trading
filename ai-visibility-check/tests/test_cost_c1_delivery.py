@@ -53,7 +53,7 @@ class DeliveryCost(td.ServerCase):
         o = self.order(oid)
         self.assertEqual(o["status"], "queued")
         self.assertTrue(o["status_note"].startswith("held"), o["status_note"])
-        self.assertIn("projected $14.32 is over 85% of the $12.00 cap", o["status_note"])
+        self.assertIn("projected $14.87 is over 85% of the $12.00 cap", o["status_note"])
         self.assertIn("AIVIS_ORDER_CAP_USD", o["status_note"]); self.assertIn("AIVIS_HOLD_RATIO", o["status_note"])
         self.assertEqual(fake_apis.CALLS, [])
         self.assertEqual(int(o.get("attempts") or 0), 0)
@@ -117,10 +117,10 @@ class DeliveryCost(td.ServerCase):
             self.assertIn("AIVIS_ORDER_CAP_USD", delivery.autorun_missing(), bad)
 
     def test_a_cap_stop_with_answers_is_delivered_partial(self):
-        os.environ["AIVIS_ORDER_CAP_USD"] = "14.4"; os.environ["AIVIS_HOLD_RATIO"] = "1.0"
+        os.environ["AIVIS_ORDER_CAP_USD"] = "14.9"; os.environ["AIVIS_HOLD_RATIO"] = "1.0"
         oid, token = self.paid_order()                                         # autorun off: queued
         os.environ["AIVIS_AUTORUN"] = "1"
-        es = engines(14.4, scale_after_pilot=1.4)                              # real cost 1.4x after the pilot
+        es = engines(14.9, scale_after_pilot=1.4)                              # real cost 1.4x after the pilot
         delivery.run_job(server.Store(), oid, server.alert, providers_fn=lambda: es)
         o = self.order(oid)
         import re
@@ -128,7 +128,7 @@ class DeliveryCost(td.ServerCase):
         self.assertTrue(100 <= n < 180, n)
         self.assertEqual((o["status"], o["partial"], o["partial_reason"], o["attempts"]), ("ready", True, "spend_cap", 1))
         self.assertIn(f"stopped after {n} of 180 answers", o["partial_note"])
-        self.assertLessEqual(float(o["spent_usd"]), 14.4 + 1e-9)
+        self.assertLessEqual(float(o["spent_usd"]), 14.9 + 1e-9)
         report = open(os.path.join(self.tmp, "reports", oid, "report.html"), encoding="utf-8").read()
         self.assertIn(f"Partial report: we stopped after {n} of 180 answers", report)
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "answers", oid + ".json")))      # kept privately for a top-up

@@ -89,9 +89,9 @@ class Base(unittest.TestCase):
 class TestHoldGate(Base):
     def test_projection_is_the_raleigh_14_32(self):
         o = _order("A-1", engines=ENGINES)
-        self.assertAlmostEqual(estimate_cost(o), 14.32, delta=0.05)
+        self.assertAlmostEqual(estimate_cost(o), 14.87, delta=0.05)
         self.assertAlmostEqual(config.project_cost(ENGINES, 30, 2), 60 * sum(RALEIGH.values()), places=3)
-        self.assertEqual(RALEIGH, {"openai": 0.0637, "gemini": 0.1247, "claude": 0.0503})
+        self.assertEqual(RALEIGH, {"openai": 0.0751, "gemini": 0.1217, "claude": 0.0511})
 
     def test_a_12_dollar_cap_holds_run_order_with_zero_calls(self):
         g = BudgetGuard(12.0)
@@ -101,13 +101,13 @@ class TestHoldGate(Base):
         self.assertEqual(calls(es), 0)
         self.assertEqual(g.spent, 0.0)
         e = cm.exception
-        self.assertAlmostEqual(e.projected, 14.32, delta=0.05)
+        self.assertAlmostEqual(e.projected, 14.87, delta=0.05)
         self.assertEqual((e.cap, e.ratio, e.engines, e.after_pilot), (12.0, 0.85, list(ENGINES), False))
         log = self.read("A-2", "order-log.json")
         self.assertEqual(log["spent_usd"], 0.0)
         h = log["held"]
         self.assertEqual((h["cap_usd"], h["ratio"], h["hold_at_usd"]), (12.0, 0.85, 10.2))
-        self.assertAlmostEqual(h["projected_usd"], 14.32, delta=0.05)
+        self.assertAlmostEqual(h["projected_usd"], 14.87, delta=0.05)
         self.assertIn("reason", h)
         self.assertFalse(self.exists("A-2", "report.html"))
 
@@ -121,7 +121,7 @@ class TestHoldGate(Base):
     def test_the_message_is_plain(self):
         with env(AIVIS_ORDER_CAP_USD=12), self.assertRaises(OrderHeld) as cm:
             self.customer("A-2c", raleigh(BudgetGuard(12)))
-        self.assertIn("held: projected $14.32 is over 85% of the $12.00 cap", str(cm.exception))
+        self.assertIn("held: projected $14.87 is over 85% of the $12.00 cap", str(cm.exception))
 
     def test_a_hold_does_not_wipe_stored_answers(self):
         g = BudgetGuard(1.0)
@@ -142,13 +142,13 @@ class TestHoldGate(Base):
         e = cm.exception
         self.assertIsInstance(e, jobs.JobFailed)
         self.assertEqual((e.spent, e.retryable, e.held), (0.0, False, True))
-        self.assertTrue(str(e).startswith("held: projected $14.32 is over 85% of the $12.00 cap"), str(e))
+        self.assertTrue(str(e).startswith("held: projected $14.87 is over 85% of the $12.00 cap"), str(e))
         self.assertEqual(calls(es), 0)
 
     def test_hold_message_matches_the_gate(self):
         o = {**vars(_order("A-3b", engines=ENGINES))}
         with env():
-            self.assertTrue(jobs.hold_message(o, 12.0).startswith("held: projected $14.32 is over 85% of the $12.00 cap"))
+            self.assertTrue(jobs.hold_message(o, 12.0).startswith("held: projected $14.87 is over 85% of the $12.00 cap"))
             self.assertEqual(jobs.hold_message(o, 18.0), "")
             self.assertEqual(jobs.hold_message(o, 12.0, json.dumps(
                 [{"provider": e, "text": "x"} for e in ENGINES for _ in range(60)])), "")      # all stored: nothing to ask
@@ -172,7 +172,7 @@ class TestCapThatFits(Base):
         for e in es:
             self.assertEqual(len(set(e.calls)), 60, e.name)                 # no duplicate call
             self.assertEqual(e.calls[0], (_first_prompt(), 0))              # the pilot: prompt 1, repeat 0
-        self.assertAlmostEqual(log["spent_usd"], 14.32, delta=0.01)
+        self.assertAlmostEqual(log["spent_usd"], 14.87, delta=0.01)
         self.assertNotIn("partial", log)
         self.assertEqual(res.score.total_answers, 180)
         for name in ("report.html", "answers.json", "order-log.json"):
@@ -201,8 +201,8 @@ class TestCapThatFits(Base):
         with env(AIVIS_ORDER_CAP_USD=15, AIVIS_HOLD_RATIO=1.0):
             _, log = self.customer("B-3", es)
         self.assertEqual(calls(es), 180)
-        self.assertAlmostEqual(log["spent_usd"], 14.32, delta=0.01)
-        with env(AIVIS_ORDER_CAP_USD=15), self.assertRaises(OrderHeld):    # default ratio: 15 x 0.85 = 12.75 < 14.32
+        self.assertAlmostEqual(log["spent_usd"], 14.87, delta=0.01)
+        with env(AIVIS_ORDER_CAP_USD=15), self.assertRaises(OrderHeld):    # default ratio: 15 x 0.85 = 12.75 < 14.87
             self.customer("B-3b", raleigh(BudgetGuard(15)))
 
     def test_invalid_hold_ratio_fails_closed(self):
@@ -269,7 +269,7 @@ class TestCapIsConfig(Base):
             self.assertEqual(jobs.order_cap_usd(), 18.0)
             files = jobs.build_report(o, jobs.order_cap_usd(), roster_fn=lambda t, c, s: [],
                                       providers=raleigh(BudgetGuard(18)))
-            self.assertAlmostEqual(files["spent_usd"], 14.32, delta=0.01)
+            self.assertAlmostEqual(files["spent_usd"], 14.87, delta=0.01)
         with env():
             self.assertEqual(jobs.order_cap_usd(), config.DEFAULT_ORDER_CAP_USD)
 
@@ -320,7 +320,7 @@ class TestCustomerMode(Base):
         with env():
             _, log = self.customer("E-1", es)
         self.assertEqual(calls(es), 180)
-        self.assertAlmostEqual(log["spent_usd"], 14.32, delta=0.01)
+        self.assertAlmostEqual(log["spent_usd"], 14.87, delta=0.01)
         self.assertEqual((log["cap_usd"], log["purpose"]), (18.0, "customer_order"))
 
     def test_12_holds_it_and_hold_ratio_1_with_a_cap_above_the_projection_runs(self):
@@ -329,8 +329,8 @@ class TestCustomerMode(Base):
             with self.assertRaises(OrderHeld):
                 self.customer("E-2", es)
             self.assertEqual(calls(es), 0)
-        with env(AIVIS_ORDER_CAP_USD=14.4, AIVIS_HOLD_RATIO=1.0):
-            es = raleigh(BudgetGuard(14.4))
+        with env(AIVIS_ORDER_CAP_USD=14.9, AIVIS_HOLD_RATIO=1.0):
+            es = raleigh(BudgetGuard(14.9))
             self.customer("E-2b", es)
             self.assertEqual(calls(es), 180)
 
@@ -414,7 +414,7 @@ class TestOperatorMode(Base):
             with contextlib.redirect_stdout(out):
                 cli_main(["order", "--intake", intake, "--mode", "paid", "--dry-run", "--cap", cap, "--out", d])
             first = out.getvalue().splitlines()[0]
-            self.assertIn("projected $14.32", first)
+            self.assertIn("projected $14.87", first)
             self.assertIn(f"cap ${float(cap):.2f}", first)
             self.assertIn(f"hold_at ${float(cap) * 0.85:.2f}", first)
             self.assertTrue(first.endswith(word), first)
@@ -426,7 +426,7 @@ class TestOperatorMode(Base):
         text = out.getvalue()
         for e in ENGINES:
             self.assertIn(e, text)
-        self.assertIn("TOTAL per audit: $14.32", text)
+        self.assertIn("TOTAL per audit: $14.87", text)
         self.assertIn("hold line $15.30: GO", text)
 
     def test_smoke_without_approval_makes_no_call(self):
@@ -490,7 +490,7 @@ class TestOperatorMode(Base):
     def test_the_18_dollar_default_is_not_used_by_an_approved_operator_run(self):
         with env():
             es = raleigh(BudgetGuard(2.0))
-            with self.assertRaises(OrderHeld):                              # 14.32 > 0.85 x 2.00, while $18 would run it
+            with self.assertRaises(OrderHeld):                              # 14.87 > 0.85 x 2.00, while $18 would run it
                 self.run_paid(_order("H-3", engines=ENGINES), es, approved_fresh_paid=True, cap_usd=2.0)
             self.assertEqual(calls(es), 0)
             es = raleigh(BudgetGuard(18))

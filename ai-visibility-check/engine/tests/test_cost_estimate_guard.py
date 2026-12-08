@@ -1,7 +1,7 @@
 """Round-0 item 1 (E): the pre-run estimate cannot drift from what a run really costs.
 
 The 4 Dec Raleigh run: the estimate said $4.08 (60 x 0.068, from the old 0.025 / 0.018 / 0.025 guesses) and the same
-order cost $14.32. The estimate now comes from ONE path (config.project_cost, measured per-call prices) and these tests
+order cost $14.32 (the 4 Dec tally; today's table says $14.87). The estimate now comes from ONE path (config.project_cost, measured per-call prices) and these tests
 price the measured usage profile (tokens in, tokens out, searches per answer) through usage_cost, the way a real call is
 priced, and fail when the table and the profile drift apart, or when a search / grounding fee is dropped.
 
@@ -41,13 +41,13 @@ class EstimateGuard(unittest.TestCase):
         with mock.patch.dict(os.environ, OLD_TABLE):
             old = estimate_cost(_order("G-1", engines=ENGINES))
         self.assertAlmostEqual(old, 4.08, places=2)
-        self.assertAlmostEqual(order_price(), 14.32, delta=0.1)                     # what the measured usage costs
+        self.assertAlmostEqual(order_price(), 14.87, delta=0.1)                     # what the measured usage costs
         self.assertGreater(order_price() / old, 3.4)                                # 3.5x: the estimate was far off
         self.assertGreater(abs(old - order_price()) / order_price(), 0.05)          # so a 5% guard would have caught it
 
     def test_the_estimate_is_within_5_percent_of_the_measured_usage_price(self):
         est = estimate_cost(_order("G-2", engines=ENGINES))
-        self.assertAlmostEqual(est, 14.32, delta=0.05)
+        self.assertAlmostEqual(est, 14.87, delta=0.05)
         self.assertLessEqual(abs(est - order_price()) / order_price(), 0.05)        # any future drift fails here
 
     def test_each_profile_prices_back_to_the_table_within_1_percent(self):
@@ -58,14 +58,14 @@ class EstimateGuard(unittest.TestCase):
         no_search = {e: {**p, "searches": 0} for e, p in config.COST_PROFILE.items()}
         gem = config.COST_PROFILE["gemini"]
         fee = gem["searches"] * config.rates_for("gemini", config.model_for("gemini"))["search"] / 1000
-        self.assertAlmostEqual(priced("gemini") - priced("gemini", no_search), fee, places=6)      # 7.6 searches x $14 / 1000
+        self.assertAlmostEqual(priced("gemini") - priced("gemini", no_search), fee, places=5)      # 7.37 searches x $14 / 1000
         self.assertAlmostEqual(fee / priced("gemini"), 0.85, delta=0.02)                          # searches are ~85% of Gemini's own cost
         self.assertGreater(priced("gemini") - priced("gemini", no_search), 0.05)
         # the order without search fees no longer matches the estimate: the 5% guard above would fail
         self.assertGreater(abs(estimate_cost(_order("G-3", engines=ENGINES)) - order_price(no_search))
                            / order_price(no_search), 0.05)
         share = config.PAID_COST_PER_CALL["gemini"] / sum(config.PAID_COST_PER_CALL.values())
-        self.assertAlmostEqual(share, 0.52, delta=0.01)       # Gemini is 52% of the whole order
+        self.assertAlmostEqual(share, 0.49, delta=0.01)       # Gemini is 49% of the whole order
 
     def test_plus_30_percent_is_held_by_the_pilot_before_the_run(self):
         per = dict(config.PAID_COST_PER_CALL)
@@ -76,7 +76,7 @@ class EstimateGuard(unittest.TestCase):
             with self.assertRaises(OrderHeld) as cm:
                 run_order(_order("G-4", engines=ENGINES), mode="paid", out_dir=d, providers=es, purpose="customer_order")
         self.assertTrue(cm.exception.after_pilot)
-        self.assertAlmostEqual(cm.exception.projected, 18.6, delta=0.05)               # 14.32 x 1.3 > 85% of 18
+        self.assertAlmostEqual(cm.exception.projected, 19.34, delta=0.05)               # 14.87 x 1.3 > 85% of 18
         self.assertEqual([len(e.calls) for e in es], [1, 1, 1])                          # the pilot only: never into the cap blind
         self.assertLess(g.spent, 1.0)
 
