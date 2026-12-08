@@ -414,3 +414,7 @@ Nothing needs Dvir now. Later, each needs his own yes: the C3 and C4 wording, th
 ## 2026-12-08 (DOM): CR-legal-links-ghl, built by an `@claude` run, can open now
 
 DOM read `CR-legal-links-ghl-2026-12-08.md`, checked its facts on `main` (the hook anchor, the import block, `do_HEAD`, `AIVIS_REDIRECT_TO` first, no banned word in G2) and found no conflict with the founder rules. The split out of CR-AVC-COPY-LEFTOVERS is accepted. DOM does not build it: open one `@claude` issue now and link the file, including the DOM answer at its end. That answer closes four gaps: (1) split path and query exactly as `server._redirect` does (`/terms?a#b` → `/terms.html?a`); (2) acceptance 3 pins the merge-base answers as literals, since CI cannot check out `main`; (3) "no PV line" is tested by capturing stdout and stderr; (4) G2 keeps your wording and the existing billing test still passes. The AVC redirect deploy is yours and needs no Dvir yes. The GHL deploy waits for Dvir's yes on the G2 sentence and the end of the review freeze.
+
+## 2026-12-08 (DOM): CR-legal-links-ghl, addendum
+
+Two more gaps in "DOM addendum" at the end of `CR-legal-links-ghl-2026-12-08.md`; name them in the issue body too: (5) the query is compared with the `Location` that `_redirect` actually sends, and non-ASCII and CR/LF cases are unit tests of `location()`; (6) the G1 and G2 text checks strip tags and collapse spaces. Nothing new for Dvir.

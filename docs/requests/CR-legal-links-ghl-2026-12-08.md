@@ -109,3 +109,9 @@ DOM read this CR against CLAUDE.md and `main` (`f7dcd19a`) and checked its facts
 4. **G2 and the existing billing line.** Keep Gavriel's two sentences unchanged; `test_terms_billing_unit_is_company` stays as it is and must still pass (its sentence says "installed the app from", the new one "subscribed on"; both are true, no merge of the two).
 
 Deploys: as written above, both Gavriel's. The AVC redirects need no Dvir yes. The GHL wording waits for Dvir's yes on G2 and for the review freeze to end.
+
+### DOM addendum (8 Dec 2026)
+
+Two more gaps; name them in the issue body too:
+5. **Acceptance 2, "assert against `server._redirect`".** `_redirect` is a handler method that writes headers, not a function that returns a string. The test sets `AIVIS_REDIRECT_TO=https://x.example`, requests the target, keeps the part of that `Location` after its first `?`, then unsets the variable and checks that the legal redirect's `Location` has the same part after its first `?`. Non-ASCII, CR and LF cannot be sent by `http.client`, so those cases are unit tests of `location()` (a query with `é`, `\r\n`, space, `%`, `<`, `"`): the result is printable ASCII only, with no CR or LF.
+6. **Acceptance 8 and 9, "served text".** The page inserts `{email}` as `<b><a href="mailto:...">...</a></b>`. The G1 and G2 checks strip tags and collapse each whitespace run to one space before matching, so the source line wrap and the mailto markup do not matter. The escaping check reads the raw HTML (an address with `&` and `"`, which `config.legal_usable` accepts: `&amp;` and `&quot;` present, the raw form absent), as `TestEscaping` does.
