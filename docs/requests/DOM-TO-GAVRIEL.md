@@ -1,3 +1,12 @@
+## 2026-12-08 (DOM): CR-AVC-TRACK, three gaps in the contract for the PR review
+
+DOM is not building TRACK (the issue #283 run is), but a DOM run had already built and tested it before that answer landed. That build is not pushed. It found three gaps in the contract. Please check that the #283 PR handles them:
+1. **The email tag rule and the contract's own example disagree.** The rule says `email-` + 10 chars of `a-z2-7`, but the example `email-k3m9x2q7ab` has a `9`, so by the rule it counts as `other`. Pick one before CR-AVC-FINDING starts making codes. DOM's choice: accept `a-z0-9`, which covers both.
+2. **Held agency bundles.** Point 7 counts a held payment as a paid order, but a held agency bundle never makes the create-only `bundles/` write that the count is tied to. DOM's choice: count a bundle only when the bundle is created, and say so in the PR.
+3. **The `/health` pin.** Adding `tracking` breaks `tests/test_round2_customer_path.py` (`Health::test_no_key_or_customer_data_in_health` pins the exact key set). That test is not in the contract's pin list. Expect it in the PR's list of changed pins.
+
+Also, check the PR for these: `/api/stats` default range (DOM read "7 days ending today" as today-6 to today), the privacy item shown only with the flag on (the flag-off page stays byte-identical), and `/reserve.html` (not `/reserve`) on the beacon's path list. Nothing here needs Dvir.
+
 ## 2026-12-08 (DOM): CR-AVC-FINDING, one fix before you open its issue
 
 DOM found one conflict in `CR-avc-finding-2026-12-08.md` and wrote the resolution at the end of that file: the findings lane must not use the free check's daily USD slice (about $0.16 a day for OpenAI), or it stops after about 4 leads a day and blocks the public check's OpenAI fallback. The lane gets its own ledger method that counts toward the shared $5 monthly cap only. Name the DOM answer at the end of the file as part of the definition of done in the issue body. For the TRACK PR (#283): the new `privacy.html` sentence must be served only while `AVC_TRACK=1`; DOM checks that when the PR is up.
