@@ -115,8 +115,14 @@ Add `engine/tests/test_gemini_memory_mode.py` (and one small site test next to t
 
 ## Conflicts
 
-- **CR-AVC-FREEMIUM part A** (`docs/requests/CR-avc-freemium-a-2026-12-08.md`, not built yet): touches `site/server.py`, `site/index.html`, the free-check path and tracking. This CR touches `site/server.py` `render_page()` only by a small block, `site/discovery.py` line 73 and `site/refunds.html` not at all (replacement at render time). Possible one-hunk overlap in `render_page()`; whichever merges second rebases inside its rounds. No dependency either way. Safe to merge before it.
-- **Paid-quality round-3 CR** (competitor-name filter, Claude blanks, advice): not on main yet. It touches `names.py` / `score.py` / `report_*` and `ClaudeWebSearchProvider` / the retry path in `paid.py` and `order.py`. This CR changes only `GeminiGroundedProvider`, `config.py`, `_load_stored` and the log line. Different functions; a rebase conflict is unlikely. Rule for both: round 3 must not edit the Gemini class or `_load_stored`; this CR must not edit the Claude class or any retry loop.
+- **CR-AVC-FREEMIUM part A** (`docs/requests/CR-avc-freemium-a-2026-12-08.md`, not built yet): touches `site/server.py`, `site/index.html`, the free-check path and tracking. This CR touches `site/server.py` `render_page()` only by a small block, `site/discovery.py` line 73 and `site/refunds.html` not at all (replacement at render time). Round 3 (#290) touches `site/server.py` in other places (`Store.put`, the event loop, `health()`). FREEMIUM A touches `POST /api/check`, `app.js`, `index.html` and the free-check result. Possible one-hunk overlap in `render_page()` at most; whichever merges second rebases inside its rounds. No dependency either way. Safe to merge before FREEMIUM A.
+- **Paid-quality round-3 CR** (`docs/requests/CR-avc-paid-quality-r3-2026-12-08.md`, issue #290, no PR yet). Same files in different places, so this is a real but small textual overlap, not a logic conflict:
+  - `providers/paid.py`: round 3 raises the Claude `max_tokens`, adds one Claude retry, and stores `stop_reason` / `finish_reason` in `usage` for every engine **including one extra string in the Gemini answer's usage**. This CR rewrites the Gemini `ask()`. Whoever merges second keeps both: the `finish_reason` string stays in the Gemini usage in both modes.
+  - `config.py`: round 3 adds `CLAUDE_MAX_TOKENS`; this CR adds the memory rows and `gemini_mode()`. Separate lines.
+  - Order log: round 3 adds per-call and `blank_by_engine` fields; this CR adds `gemini_mode`. Separate keys.
+  - `sources.py`, `report_parts.py`, `score.py`, `names.py`: round 3 only. This CR does not touch them. Round 3's "N of M cited sources could not be read (Gemini redirect links)" line simply does not fire for Gemini in memory mode (no redirect links); its replay tests use stored grounded fixtures and the default mode, so they are unaffected.
+  - Round 3 edits no Claude-class or retry code here, and this CR must not edit the Claude class or any retry loop.
+  - Order: independent. If round 3's PR is open first, build on it (or rebase on it); if this one is first, round 3 rebases. Either way inside the 2 rounds; do not widen scope to resolve it.
 - **CR-AVC-FINDING** (merged as #289): it forbids Gemini on its path; unaffected.
 
 ## How Gavriel turns it on (after Dvir's yes on the copy)
