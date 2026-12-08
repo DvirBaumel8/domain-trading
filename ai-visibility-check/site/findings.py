@@ -174,6 +174,9 @@ def intake(store, leads, clean):
                        "competitors": [], "citations": [], "checked_on": "", "found_at": "", "provider": "",
                        "cost_usd": 0.0, "created_at": ts, "unsubscribed_at": "", "suppressed_at": "",
                        "suppressed_reason": "", "last_activity": ts}
+                mark = store.get(f"findings/supp/{_key(c['business'], c['city'], c['niche'])}.json")[0]
+                if isinstance(mark, dict):          # the same business was unsubscribed or suppressed before it was deleted
+                    rec["suppressed_at"], rec["suppressed_reason"] = ts, str(mark.get("reason") or "manual")
                 store.put(f"findings/tok/{token}.json", {"lead_id": lead_id}, overwrite=True)
                 _save(store, rec)
                 store.put(kpath, {"lead_id": lead_id}, overwrite=True)
@@ -363,7 +366,11 @@ def delete(store, lead_id):
             return False
         store.delete(f"findings/{lead_id}.json")
         store.delete(f"findings/tok/{rec['token']}.json")
-        store.delete(f"findings/key/{_key(rec['business'], rec['city'], rec['niche'])}.json")
+        key = _key(rec['business'], rec['city'], rec['niche'])
+        if _unusable(rec):              # keep the do-not-contact mark (the hash and a reason only), so a re-added lead stays suppressed
+            store.put(f"findings/supp/{key}.json", {"suppressed_at": rec.get("suppressed_at") or rec.get("unsubscribed_at"),
+                                                    "reason": rec.get("suppressed_reason") or "unsubscribed"}, overwrite=True)
+        store.delete(f"findings/key/{key}.json")
         return True
 
 
