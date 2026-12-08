@@ -209,6 +209,16 @@ def memory_mode():
         return False
 
 
+def cost_cut_mode():
+    """True only when AIVIS_ROUNDS is not full or AIVIS_PROMPTS is not 30 (CR-AVC-COST-CUT): the pages whose words would
+    become false are replaced at render time. A bad value never breaks a page: it reads as the default here (the order
+    path rejects it)."""
+    try:
+        return config.rounds_mode() != config.DEFAULT_ROUNDS or config.prompts_override() not in (None, config.DEFAULT_PROMPTS)
+    except ValueError:
+        return config.prompts_override() not in (None, config.DEFAULT_PROMPTS)
+
+
 def faq_view(items=None):
     """FAQ (or the given items) as the pages show it now: the memory wording only when AIVIS_GEMINI_MODE=memory."""
     items = FAQ if items is None else items

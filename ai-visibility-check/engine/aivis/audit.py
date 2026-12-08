@@ -40,6 +40,8 @@ class AuditResult:
     evidence: dict = None    # sources.build_evidence: cited hosts, quotes for the top other businesses
     register_unavailable: bool = False   # the official register could not be checked for this report (has_register is False)
     website_line: str = ""   # the plain line about the buyer's website ("" when none was given or it was read)
+    run_info: dict = None    # {"questions", "rounds", "reasks"} only when the run differs from the 30 x 2 default (method sentence)
+    confirmation: dict = None   # adaptive re-asks: {"asked": answered re-asks, "named": named again}; never in the headline
 
     def reason_counts(self) -> dict:
         """{'ok': n, '<reason>': n, ...}: reason codes only, no text."""
@@ -151,8 +153,11 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
 def saved_answer(x, model="", usage=None):
     """One saved answer dict (answers.json item) -> Answer. Mentions are NOT stored here: callers re-parse."""
     from .providers.base import Answer
-    return Answer(x["provider"], model, x["prompt"], x["text"], x.get("citations", []), x["mode"], 0.0,
-                  x.get("repeat", 0), usage or {})
+    ans = Answer(x["provider"], model, x["prompt"], x["text"], x.get("citations", []), x["mode"], 0.0,
+                 x.get("repeat", 0), usage or {})
+    if x.get("round") == 2:         # an adaptive confirmation answer: kept in answers.json, never in the headline
+        ans.round = 2
+    return ans
 
 
 def result_from_saved(niche, city, target, raw_answers, roster_names, citation_opener=None, run_findings=True):

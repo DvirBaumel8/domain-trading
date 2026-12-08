@@ -133,6 +133,10 @@ REFUND_SUBSTITUTE_MEMORY = (b"we will not substitute a free-model result, or a m
                             b"We will either complete")
 
 
+AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
+AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
+
+
 def render_page(raw, origin="", counted=True):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
@@ -140,6 +144,8 @@ def render_page(raw, origin="", counted=True):
         raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
+    if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
+        raw = raw.replace(AGENCY_METHOD_TODAY, AGENCY_METHOD_COST_CUT)
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
     if counted and track.enabled():

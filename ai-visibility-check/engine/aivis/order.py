@@ -34,6 +34,7 @@ from . import sources as _sources
 from . import report_parts
 from .niches import NICHES, get_niche
 from .parse import match_name
+from .score import is_blank
 from . import config
 from . import free_config as fc
 from .uscities import is_us_place
@@ -226,10 +227,49 @@ class Order:
 
 
 def tier(order: Order):
-    """(questions, repeats) of the order. A test order takes its questions from its test plan, 1 repeat each."""
+    """(questions, repeats) of the order. A test order takes its questions from its test plan, 1 repeat each.
+    The check tier follows AIVIS_PROMPTS (questions) and AIVIS_ROUNDS (single and adaptive: 1 round); with neither set
+    it is TIERS["check"] exactly. lean is never changed."""
     if order.test_plan:
         return len(order.test_plan["questions"]), 1
-    return TIERS[order.plan]
+    n, r = TIERS[order.plan]
+    if order.plan == "check":
+        n = config.prompts_override() or n
+        if config.rounds_mode() != "full":
+            r = 1
+    return n, r
+
+
+def is_adaptive(order: Order) -> bool:
+    """True when this order has a confirmation round after round 1 (AIVIS_ROUNDS=adaptive, check tier, real questions)."""
+    return order.plan == "check" and not order.test_plan and config.rounds_mode() == "adaptive"
+
+
+def confirm_extra(order: Order, engines, per_call=None) -> float:
+    """What the confirmation round adds to the projection (its full allowance at the dearest engine), else 0."""
+    return config.confirm_allowance(engines, per_call) if is_adaptive(order) else 0.0
+
+
+def select_confirmations(round1_records, is_customer, cap):
+    """The confirmation round's questions, a pure function. round1_records: (Answer, mentions, intent) of round 1 in
+    question order; is_customer(mentions) -> True when the answer named the customer's business. -> [(engine, prompt
+    text, intent)]: per engine the questions whose answer named the customer (never a blank), taken round-robin across
+    the engines (in the order they first appear), at most `cap` in total."""
+    per, order = {}, []
+    for ans, mentions, intent in round1_records:
+        if is_blank(ans) or not is_customer(mentions):
+            continue
+        if ans.provider not in per:
+            per[ans.provider] = []
+            order.append(ans.provider)
+        per[ans.provider].append((ans.provider, ans.prompt, intent))
+    out, i = [], 0
+    while len(out) < cap and any(per[e][i:] for e in order):
+        for e in order:
+            if i < len(per[e]) and len(out) < cap:
+                out.append(per[e][i])
+        i += 1
+    return out
 
 
 def plan_prompts(order: Order, n, seed=0):
@@ -242,7 +282,8 @@ def plan_prompts(order: Order, n, seed=0):
 def estimate_cost(order: Order, engines=None) -> float:
     """The projection of the whole order from the measured per-call prices (config.project_cost)."""
     n, r = tier(order)
-    return config.project_cost(engines or order.engines, n, r)
+    engines = engines or order.engines
+    return round(config.project_cost(engines, n, r) + confirm_extra(order, engines), 4)
 
 
 NAME_MIN, NAME_MAX = 2, 120
@@ -355,7 +396,7 @@ class PilotFailed(OrderError):
 
 
 def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=None, max_ratio=PILOT_MAX_RATIO,
-              hold_at=None, sink=None):
+              hold_at=None, sink=None, confirm_calls=0):
     """Ask ONE real question (`prompt`, repeat 0) on each engine that has no stored answer for it.
     -> (verdict dict, {(engine, prompt_text, 0): Answer}, spent_usd, calls). Never raises for a bad pilot: the
     caller reads verdict["go"]. planned = {engine: new calls the full run would make}. `sink` (a dict) receives each
@@ -390,12 +431,14 @@ def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=Non
                 row["reason"] = f"measured ${row['measured']:.4f} is {row['ratio']}x the estimate ${est:.4f} (max {max_ratio}x)"
             else:
                 row["ok"] = True
-    projected = 0.0
+    projected, dearest = 0.0, 0.0
     for p in providers:
         est = getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
         row = rows.get(p.name)
         per = row["measured"] if row and row["measured"] is not None else known.get(p.name, est)
         projected += per * planned.get(p.name, 0)
+        dearest = max(dearest, per)
+    projected += confirm_calls * dearest        # adaptive: the confirmation allowance at the dearest price
     verdict = {"engines": rows, "projected_total_usd": round(projected, 4), "cap_usd": cap_usd, "hold_at_usd": round(hold_at, 4),
                "max_ratio": max_ratio, "spent_usd": round(spent, 6), "reason": "", "held": False}
     over = projected > hold_at + 1e-9
@@ -434,7 +477,8 @@ def _raw_answers(records):
     return [{"provider": a.provider, "model": a.model, "mode": a.mode, "prompt": a.prompt, "intent": i,
              "repeat": a.run, "text": a.text, "citations": a.citations,
              "usage": {k: v for k, v in (a.usage or {}).items() if k != "reused"},
-             "mentions": [[m.raw, m.position, m.roster_name] for m in ms]} for a, ms, i in records]
+             "mentions": [[m.raw, m.position, m.roster_name] for m in ms],
+             **({"round": 2} if getattr(a, "round", 1) == 2 else {})} for a, ms, i in records]
 
 
 def _cost_fields(log, order, mode, usage):
@@ -618,6 +662,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if mode == "paid":
         try:
             gemini_mode = config.gemini_mode()      # a bad AIVIS_GEMINI_MODE stops the order before any estimate or call
+            config.rounds_mode()                    # so does a bad AIVIS_ROUNDS
         except ValueError as e:
             raise OrderError(str(e))
     n, r = TIERS["free"] if mode == "free" else tier(order)
@@ -631,6 +676,9 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if mode == "paid":
         log["purpose"] = purpose
         log["gemini_mode"] = gemini_mode
+        log["rounds"] = config.rounds_mode()
+        if is_adaptive(order):
+            log["confirm_max"] = config.confirm_max()
         try:
             ratio = config.hold_ratio()
         except ValueError as e:
@@ -644,7 +692,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     guard = None
     names = _tracked_names(order, roster)
     folder = os.path.join(out_dir, order.order_id)
-    seeded, pilot_calls, prompts = {}, 0, []
+    seeded, pilot_calls, prompts, seeded_confirm = {}, 0, [], {}
     if mode == "paid":
         prompts = plan_prompts(order, n, seed)
         texts = {p.text for p in prompts}
@@ -652,10 +700,15 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             seeded = {k: a for k, a in _load_stored(folder, _models_of(order, providers), keep_blank=bool(order.test_plan),
                                                   gemini_mode=_gemini_mode_of(providers)).items()
                       if k[1] in texts and k[2] < r}
+            if is_adaptive(order):       # confirmation answers of an earlier run of this order are reused, not paid twice
+                seeded_confirm = {k: a for k, a in _load_stored(folder, _models_of(order, providers),
+                                                                gemini_mode=_gemini_mode_of(providers)).items()
+                                  if k[1] in texts and k[2] == 1 and getattr(a, "round", 1) == 2}
         engines = [p.name for p in providers] if providers else list(order.engines)
         planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
-        projected = config.project_cost(engines, len(prompts), r, {e: len(prompts) * r - planned[e] for e in engines},
-                                        {p.name: _per_call(p) for p in providers} if providers else None)
+        per_call = {p.name: _per_call(p) for p in providers} if providers else None
+        projected = config.project_cost(engines, len(prompts), r, {e: len(prompts) * r - planned[e] for e in engines}, per_call)
+        projected = round(projected + confirm_extra(order, engines, per_call), 4)     # adaptive: the full allowance is in the gate
         log["projected_usd"] = projected
         if sum(planned.values()) > 0:
             if not customer and not approved_fresh_paid:
@@ -698,12 +751,12 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             why = getattr(p, "preflight", lambda: None)()
             if why:
                 raise FreeUnavailable(why)
-    sink, psink = [], {}
+    sink, psink, csink = [], {}, []
 
     def save_early(extra):
         """Write what the run has paid for so far (best effort; never hides the real error)."""
         try:
-            recs = _kept_records(sink, {**seeded, **psink}, prompts, names, order.city)
+            recs = _kept_records(sink, {**seeded, **psink}, prompts, names, order.city) + csink
             usage = usage_report(recs)
             log.update(extra, usage=usage, spent_usd=round(usage["total"]["cost_usd"], 4),
                        finished=_dt.datetime.now().isoformat(timespec="seconds"))
@@ -719,7 +772,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             try:
                 verdict, pans, pspent, pilot_calls = run_pilot(order, providers, prompts[0], cap_usd, planned,
                                                                reused=seeded, known=_known_per_call(seeded),
-                                                               hold_at=log["hold_at_usd"], sink=psink)
+                                                               hold_at=log["hold_at_usd"], sink=psink,
+                                                               confirm_calls=config.confirm_max() if is_adaptive(order) else 0)
             except BaseException as e:
                 save_early({"error": type(e).__name__})
                 raise
@@ -769,6 +823,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         res.website_line = report_parts.WEBSITE_NOT_READ
     log["usage"] = usage_report(res.records)
     _cost_fields(log, order, mode, log["usage"])
+    round1_spent = log["usage"]["total"]["cost_usd"]
     log["reasons"], log["expected"] = res.reason_counts(), n * r
     if mode == "paid":
         retried = sum(len((a.usage or {}).get("prior") or []) for a, _, _ in res.records if not (a.usage or {}).get("reused"))
@@ -822,6 +877,19 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                        errors=len(res.errors), finished=_dt.datetime.now().isoformat(timespec="seconds"))
             _write_artifacts(folder, order, log, _kept_records(res.records, seeded, prompts, names, order.city))
         raise
+    confirm_recs = []
+    if mode == "paid":
+        log["round1_calls"] = res.calls + pilot_calls
+    if mode == "paid" and is_adaptive(order):
+        confirm_recs = _confirm_round(order, res, providers, names, log, round1_spent, cap_usd, seeded_confirm, csink,
+                                      lambda e: save_early({"error": type(e).__name__}))
+        if confirm_recs:
+            log["usage"] = usage_report(res.records + confirm_recs)
+            _cost_fields(log, order, mode, log["usage"])
+            real_spent = log["usage"]["total"]["cost_usd"]
+        log["new_calls"] += log.get("confirm_calls", 0)
+    if mode == "paid" and (n, r) != tuple(TIERS["check"]) and order.plan == "check" and not order.test_plan:
+        res.run_info = {"questions": n, "rounds": r, "reasks": log.get("confirm_calls", 0)}   # the report's method sentence
     log.update({"finished": _dt.datetime.now().isoformat(timespec="seconds"),
                 "answers": res.score.total_answers, "errors": len(res.errors),
                 "spent_usd": round(real_spent, 4), "score": res.score.score})
@@ -833,8 +901,58 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         with open(os.path.join(folder, "order-log.json"), "w", encoding="utf-8") as f:
             json.dump({k: v for k, v in log.items() if k != "usage"}, f, indent=1)
         return res, log
-    _write_artifacts(folder, order, log, res.records, render(res) if render else None)
+    _write_artifacts(folder, order, log, res.records + confirm_recs, render(res) if render else None)
     return res, log
+
+
+def _confirm_round(order, res, providers, names, log, round1_spent, cap_usd, stored, csink, on_error):
+    """Adaptive: re-ask once (repeat 1, round 2) where round 1 named the customer, at most AIVIS_CONFIRM_MAX calls.
+    Runs only when the ACTUAL round-1 spend plus the full allowance (at the dearest engine) fits the hold line and the cap;
+    else log confirm_skipped = "hold". Never changes `res`: the headline is round 1 only. -> the confirmation records
+    (also appended to csink as they arrive); log gets round1_calls, confirm_calls, confirm_max, confirm_skipped, and
+    res.confirmation = {"asked": answered re-asks, "named": of those, named again}."""
+    cmax = config.confirm_max()
+    per = {p.name: _per_call(p) for p in providers}
+    log.update(confirm_max=cmax, confirm_calls=0)
+    target = order.business_name
+    pairs = select_confirmations(res.records, lambda ms: any(m.roster_name == target and m.verified for m in ms), cmax)
+    if not pairs:
+        return []
+    allowance = config.confirm_allowance([p.name for p in providers], per)
+    if round1_spent + allowance > min(log["hold_at_usd"], cap_usd) + 1e-9:
+        log["confirm_skipped"] = "hold"
+        return []
+    from .parse import find_mentions
+    roster = list(names)
+    if target not in [getattr(x, "name", x) for x in roster]:
+        roster.append(target)
+    by_name = {p.name: p for p in providers}
+    out, asked = [], 0
+    for eng, text, intent in pairs:
+        ans = stored.get((eng, text, 1))
+        if ans is None:
+            try:
+                ans = by_name[eng].ask(text, city=order.city, run=1)
+            except ProviderError as e:
+                if getattr(e, "reason", "") == "spend_cap":
+                    log["confirm_skipped"] = "cap"
+                    break
+                continue
+            except BaseException as e:
+                on_error(e)
+                raise
+            asked += 1
+        ans.round = 2
+        try:
+            ms = find_mentions(ans.text, roster, city=order.city)
+        except Exception:
+            continue
+        out.append((ans, ms, intent))
+        csink.append((ans, ms, intent))
+    log["confirm_calls"] = asked
+    answered = [(a, ms) for a, ms, _ in out if not is_blank(a)]
+    res.confirmation = {"asked": len(answered), "named": sum(1 for _, ms in answered if any(m.roster_name == target and m.verified for m in ms))}
+    return out
 
 
 def run_pilot_only(order: Order, cap_usd: float = None, roster=None, out_dir="orders", seed=0,
@@ -847,7 +965,7 @@ def run_pilot_only(order: Order, cap_usd: float = None, roster=None, out_dir="or
         raise FreshPaidNotApproved("the pilot is a fresh paid call: it needs --approve-fresh-paid and an explicit --cap; "
                                    "nothing was called")
     cap_usd = _resolve_cap("paid", "operator", cap_usd, True, False)
-    n, r = TIERS[order.plan]
+    n, r = tier(order)
     try:
         config.gemini_mode()
     except ValueError as e:

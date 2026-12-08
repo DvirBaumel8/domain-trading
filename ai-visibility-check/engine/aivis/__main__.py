@@ -49,6 +49,12 @@ def cmd_cost(a):
           f"{'HOLD' if total > cap * ratio + 1e-9 else 'GO'}; per-call numbers are measured, see config.py)")
 
 
+def cmd_compare(a):
+    """Offline: two stored answer sets in, the gap out. No network, no keys. Always exits 0 (a person decides)."""
+    from . import compare as cmp
+    print(cmp.format_compare(cmp.compare(cmp.load(a.baseline), cmp.load(a.candidate))))
+
+
 def cmd_audit(a):
     niche = get_niche(a.niche)
     entries = _roster(a, niche)
@@ -251,6 +257,9 @@ def main(argv=None):
     od.add_argument("--allow-unpaid", action="store_true",
                     help="operator override: run paid mode although the order is not marked paid (logged)")
     od.add_argument("--out", default="orders"); od.set_defaults(fn=cmd_order)
+    cp = sub.add_parser("compare", help="offline: how close is a candidate answer set to a baseline (no network, no keys)")
+    cp.add_argument("--baseline", required=True); cp.add_argument("--candidate", required=True)
+    cp.set_defaults(fn=cmd_compare)
     sk = sub.add_parser("smoke", help="one minimal real call per paid engine; prints model, ok/error, usage (costs cents)")
     sk.add_argument("--engines", default=",".join(config.PAID_ENGINES)); sk.add_argument("--approve-fresh-paid", action="store_true",
                     help="approve these real calls (own cap $0.50 per engine); without it no call is made")

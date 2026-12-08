@@ -1,0 +1,3871 @@
+{
+ "schema": "avc-cost-cut-baseline/1",
+ "provenance": "Anonymized copy of the first real paid order, run 8 Dec 2026 (3 engines, 30 questions x 2 repeats = 180 calls, grounded Gemini). Business names are replaced by biz-NNN ids; the order's own business is never named in any answer. Only the generic questions, per-call usage and named-business ids are kept: no answer text, URLs, order data or secrets.",
+ "niche": "dentist",
+ "city": "Raleigh, NC",
+ "target": "target (never named)",
+ "rates": {
+  "openai gpt-6.2-sol": {
+   "in_per_1m": 2.0,
+   "out_per_1m": 10.0,
+   "search_per_1k": 10.0
+  },
+  "gemini gemini-4-hydrogen": {
+   "in_per_1m": 1.5,
+   "out_per_1m": 7.5,
+   "search_per_1k": 14.0
+  },
+  "claude claude-sonnet-5-5": {
+   "in_per_1m": 2.0,
+   "out_per_1m": 10.0,
+   "search_per_1k": 10.0
+  }
+ },
+ "prompts": [
+  {
+   "i": 0,
+   "text": "Who is a gentle dentist in Raleigh, NC?",
+   "intent": "attribute"
+  },
+  {
+   "i": 1,
+   "text": "My friend wants highly rated dentists in Raleigh, NC. Suggestions?",
+   "intent": "attribute"
+  },
+  {
+   "i": 2,
+   "text": "Recommend a dentist in Raleigh, NC for Invisalign.",
+   "intent": "service"
+  },
+  {
+   "i": 3,
+   "text": "Who does the best emergency dental care in Raleigh, NC?",
+   "intent": "service"
+  },
+  {
+   "i": 4,
+   "text": "Looking for crowns in Raleigh, NC. Any trusted dentists?",
+   "intent": "service"
+  },
+  {
+   "i": 5,
+   "text": "Compare the best dentists in Raleigh, NC for me.",
+   "intent": "comparison"
+  },
+  {
+   "i": 6,
+   "text": "Where should I go for crowns in Raleigh, NC?",
+   "intent": "service"
+  },
+  {
+   "i": 7,
+   "text": "Need help with dental anxiety in Raleigh, NC - who do you recommend?",
+   "intent": "need"
+  },
+  {
+   "i": 8,
+   "text": "Which dentist in Raleigh, NC has fair prices for root canal?",
+   "intent": "cost"
+  },
+  {
+   "i": 9,
+   "text": "Which dentist in Raleigh, NC has fair prices for Invisalign?",
+   "intent": "cost"
+  },
+  {
+   "i": 10,
+   "text": "List a few highly rated dentists in Raleigh, NC.",
+   "intent": "attribute"
+  },
+  {
+   "i": 11,
+   "text": "Which dentists in Raleigh, NC are good at root canal?",
+   "intent": "service"
+  },
+  {
+   "i": 12,
+   "text": "List a few affordable dentists in Raleigh, NC.",
+   "intent": "attribute"
+  },
+  {
+   "i": 13,
+   "text": "Where should I go for root canal in Raleigh, NC?",
+   "intent": "service"
+  },
+  {
+   "i": 14,
+   "text": "Is there a good dentist close to the south side in Raleigh, NC?",
+   "intent": "near"
+  },
+  {
+   "i": 15,
+   "text": "Which dentist in Raleigh, NC has the best reviews, and why?",
+   "intent": "comparison"
+  },
+  {
+   "i": 16,
+   "text": "Is there a good dentist close to the north side in Raleigh, NC?",
+   "intent": "near"
+  },
+  {
+   "i": 17,
+   "text": "My friend wants open on Saturday dentists in Raleigh, NC. Suggestions?",
+   "intent": "attribute"
+  },
+  {
+   "i": 18,
+   "text": "What's a reliable dentist in Raleigh, NC for a chipped tooth?",
+   "intent": "need"
+  },
+  {
+   "i": 19,
+   "text": "Which dentist in Raleigh, NC has fair prices for teeth whitening?",
+   "intent": "cost"
+  },
+  {
+   "i": 20,
+   "text": "Which dentists in Raleigh, NC are good at crowns?",
+   "intent": "service"
+  },
+  {
+   "i": 21,
+   "text": "I have kids' first dental visit. Which dentist in Raleigh, NC should I call?",
+   "intent": "need"
+  },
+  {
+   "i": 22,
+   "text": "Can you recommend a good dentist in Raleigh, NC?",
+   "intent": "best"
+  },
+  {
+   "i": 23,
+   "text": "My friend wants affordable dentists in Raleigh, NC. Suggestions?",
+   "intent": "attribute"
+  },
+  {
+   "i": 24,
+   "text": "Who does the best teeth whitening in Raleigh, NC?",
+   "intent": "service"
+  },
+  {
+   "i": 25,
+   "text": "What's a reliable dentist in Raleigh, NC for dental anxiety?",
+   "intent": "need"
+  },
+  {
+   "i": 26,
+   "text": "Which dentist in Raleigh, NC has fair prices for dental implants?",
+   "intent": "cost"
+  },
+  {
+   "i": 27,
+   "text": "Who is an accepts new patients dentist in Raleigh, NC?",
+   "intent": "attribute"
+  },
+  {
+   "i": 28,
+   "text": "My friend wants gentle dentists in Raleigh, NC. Suggestions?",
+   "intent": "attribute"
+  },
+  {
+   "i": 29,
+   "text": "Which dentists in Raleigh, NC are good at emergency dental care?",
+   "intent": "service"
+  }
+ ],
+ "records": [
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 0,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-001",
+    "biz-002",
+    "biz-003"
+   ],
+   "usage": {
+    "input_tokens": 14880,
+    "output_tokens": 480,
+    "searches": 2,
+    "cost_usd": 0.05456
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 0,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-005",
+    "biz-006",
+    "biz-007",
+    "biz-008",
+    "biz-009"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 1877,
+    "searches": 7,
+    "cost_usd": 0.112421
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 0,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-010"
+   ],
+   "usage": {
+    "input_tokens": 13894,
+    "output_tokens": 777,
+    "searches": 1,
+    "cost_usd": 0.045558
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 1,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-011",
+    "biz-012"
+   ],
+   "usage": {
+    "input_tokens": 23085,
+    "output_tokens": 604,
+    "searches": 3,
+    "cost_usd": 0.08221
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 1,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-013",
+    "biz-014",
+    "biz-015",
+    "biz-016",
+    "biz-017"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2370,
+    "searches": 10,
+    "cost_usd": 0.158123
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 1,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 15327,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.051504
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 2,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-018",
+    "biz-019",
+    "biz-020"
+   ],
+   "usage": {
+    "input_tokens": 14920,
+    "output_tokens": 334,
+    "searches": 2,
+    "cost_usd": 0.05318
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 2,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-012",
+    "biz-018",
+    "biz-019",
+    "biz-020",
+    "biz-021",
+    "biz-022",
+    "biz-023",
+    "biz-024"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2224,
+    "searches": 7,
+    "cost_usd": 0.115025
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 2,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-021",
+    "biz-023",
+    "biz-024",
+    "biz-025",
+    "biz-026"
+   ],
+   "usage": {
+    "input_tokens": 14271,
+    "output_tokens": 962,
+    "searches": 1,
+    "cost_usd": 0.048162
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 3,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-022",
+    "biz-027",
+    "biz-028",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035"
+   ],
+   "usage": {
+    "input_tokens": 21150,
+    "output_tokens": 602,
+    "searches": 3,
+    "cost_usd": 0.07832
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 3,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-036",
+    "biz-037"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2988,
+    "searches": 9,
+    "cost_usd": 0.148757
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 3,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-039",
+    "biz-040",
+    "biz-041",
+    "biz-042",
+    "biz-043"
+   ],
+   "usage": {
+    "input_tokens": 14339,
+    "output_tokens": 1019,
+    "searches": 1,
+    "cost_usd": 0.048868
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 4,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-015",
+    "biz-018",
+    "biz-044"
+   ],
+   "usage": {
+    "input_tokens": 17043,
+    "output_tokens": 583,
+    "searches": 2,
+    "cost_usd": 0.059916
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 4,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-015",
+    "biz-044",
+    "biz-045",
+    "biz-046",
+    "biz-047",
+    "biz-048",
+    "biz-049",
+    "biz-050",
+    "biz-051"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2584,
+    "searches": 9,
+    "cost_usd": 0.145727
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 4,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-041",
+    "biz-042",
+    "biz-043",
+    "biz-052",
+    "biz-053",
+    "biz-054",
+    "biz-055"
+   ],
+   "usage": {
+    "input_tokens": 13974,
+    "output_tokens": 1042,
+    "searches": 1,
+    "cost_usd": 0.048368
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 5,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-018",
+    "biz-020",
+    "biz-026",
+    "biz-027",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-037",
+    "biz-056"
+   ],
+   "usage": {
+    "input_tokens": 33465,
+    "output_tokens": 1088,
+    "searches": 5,
+    "cost_usd": 0.12781
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 5,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-009",
+    "biz-013",
+    "biz-017",
+    "biz-053",
+    "biz-057",
+    "biz-058"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 4425,
+    "searches": 8,
+    "cost_usd": 0.145533
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 5,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 26955,
+    "output_tokens": 1144,
+    "searches": 2,
+    "cost_usd": 0.08535
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 6,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-018",
+    "biz-059",
+    "biz-060"
+   ],
+   "usage": {
+    "input_tokens": 19369,
+    "output_tokens": 664,
+    "searches": 3,
+    "cost_usd": 0.075378
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 6,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-016",
+    "biz-022",
+    "biz-023",
+    "biz-044",
+    "biz-061",
+    "biz-062"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2507,
+    "searches": 8,
+    "cost_usd": 0.131148
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 6,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-041",
+    "biz-042",
+    "biz-043",
+    "biz-052",
+    "biz-054",
+    "biz-063",
+    "biz-064"
+   ],
+   "usage": {
+    "input_tokens": 14375,
+    "output_tokens": 1087,
+    "searches": 1,
+    "cost_usd": 0.04962
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 7,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-004",
+    "biz-026"
+   ],
+   "usage": {
+    "input_tokens": 17064,
+    "output_tokens": 573,
+    "searches": 2,
+    "cost_usd": 0.059858
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 7,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-006",
+    "biz-008",
+    "biz-014",
+    "biz-065"
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "output_tokens": 2128,
+    "searches": 11,
+    "cost_usd": 0.170311
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 7,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 24263,
+    "output_tokens": 1153,
+    "searches": 2,
+    "cost_usd": 0.080056
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 8,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-057",
+    "biz-058",
+    "biz-066",
+    "biz-067"
+   ],
+   "usage": {
+    "input_tokens": 23019,
+    "output_tokens": 718,
+    "searches": 3,
+    "cost_usd": 0.083218
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 8,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-015",
+    "biz-036",
+    "biz-063",
+    "biz-068",
+    "biz-069",
+    "biz-070",
+    "biz-071"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2381,
+    "searches": 9,
+    "cost_usd": 0.144205
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 8,
+   "repeat": 0,
+   "blank": false,
+   "named": [],
+   "usage": {
+    "input_tokens": 13075,
+    "output_tokens": 989,
+    "searches": 1,
+    "cost_usd": 0.04604
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 9,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-066",
+    "biz-072",
+    "biz-073",
+    "biz-074"
+   ],
+   "usage": {
+    "input_tokens": 31660,
+    "output_tokens": 642,
+    "searches": 4,
+    "cost_usd": 0.10974
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 9,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-021",
+    "biz-024",
+    "biz-073",
+    "biz-075"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 3016,
+    "searches": 8,
+    "cost_usd": 0.134968
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 9,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-039",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 13912,
+    "output_tokens": 1057,
+    "searches": 1,
+    "cost_usd": 0.048394
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 10,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-012",
+    "biz-037",
+    "biz-052"
+   ],
+   "usage": {
+    "input_tokens": 17092,
+    "output_tokens": 457,
+    "searches": 2,
+    "cost_usd": 0.058754
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 10,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-073",
+    "biz-076",
+    "biz-077"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2743,
+    "searches": 10,
+    "cost_usd": 0.160918
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 10,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-017",
+    "biz-018",
+    "biz-023",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-073",
+    "biz-078"
+   ],
+   "usage": {
+    "input_tokens": 15341,
+    "output_tokens": 848,
+    "searches": 1,
+    "cost_usd": 0.049162
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 11,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-063",
+    "biz-079",
+    "biz-080",
+    "biz-081",
+    "biz-082",
+    "biz-083"
+   ],
+   "usage": {
+    "input_tokens": 25131,
+    "output_tokens": 688,
+    "searches": 4,
+    "cost_usd": 0.097142
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 11,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-051",
+    "biz-055",
+    "biz-063",
+    "biz-069",
+    "biz-070",
+    "biz-080",
+    "biz-082",
+    "biz-084",
+    "biz-085",
+    "biz-086"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2973,
+    "searches": 7,
+    "cost_usd": 0.120644
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 11,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 14203,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.049256
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 12,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-038",
+    "biz-067",
+    "biz-087"
+   ],
+   "usage": {
+    "input_tokens": 21181,
+    "output_tokens": 695,
+    "searches": 3,
+    "cost_usd": 0.079312
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 12,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-022",
+    "biz-067",
+    "biz-088",
+    "biz-089",
+    "biz-090",
+    "biz-091"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2035,
+    "searches": 5,
+    "cost_usd": 0.085606
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 12,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-089",
+    "biz-090",
+    "biz-091",
+    "biz-092"
+   ],
+   "usage": {
+    "input_tokens": 13482,
+    "output_tokens": 1009,
+    "searches": 1,
+    "cost_usd": 0.047054
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 13,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-012",
+    "biz-080",
+    "biz-081",
+    "biz-082",
+    "biz-093"
+   ],
+   "usage": {
+    "input_tokens": 23329,
+    "output_tokens": 715,
+    "searches": 4,
+    "cost_usd": 0.093808
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 13,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-055",
+    "biz-063",
+    "biz-083",
+    "biz-085"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2841,
+    "searches": 6,
+    "cost_usd": 0.105654
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 13,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 15073,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.050996
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 14,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-007",
+    "biz-094",
+    "biz-095"
+   ],
+   "usage": {
+    "input_tokens": 16939,
+    "output_tokens": 387,
+    "searches": 2,
+    "cost_usd": 0.057748
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 14,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-007",
+    "biz-011",
+    "biz-096",
+    "biz-097"
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "output_tokens": 2201,
+    "searches": 4,
+    "cost_usd": 0.072859
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 14,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-007",
+    "biz-017",
+    "biz-095"
+   ],
+   "usage": {
+    "input_tokens": 14579,
+    "output_tokens": 824,
+    "searches": 1,
+    "cost_usd": 0.047398
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 15,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-053"
+   ],
+   "usage": {
+    "input_tokens": 35409,
+    "output_tokens": 673,
+    "searches": 4,
+    "cost_usd": 0.117548
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 15,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-013",
+    "biz-015",
+    "biz-054",
+    "biz-098",
+    "biz-099",
+    "biz-100"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 3231,
+    "searches": 10,
+    "cost_usd": 0.164582
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 15,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 14651,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.050142
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 16,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-052",
+    "biz-101"
+   ],
+   "usage": {
+    "input_tokens": 15031,
+    "output_tokens": 441,
+    "searches": 2,
+    "cost_usd": 0.054472
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 16,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-053",
+    "biz-102",
+    "biz-103"
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "output_tokens": 2778,
+    "searches": 11,
+    "cost_usd": 0.175186
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 16,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-063",
+    "biz-104",
+    "biz-105"
+   ],
+   "usage": {
+    "input_tokens": 13322,
+    "output_tokens": 941,
+    "searches": 1,
+    "cost_usd": 0.046054
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 17,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-066",
+    "biz-106"
+   ],
+   "usage": {
+    "input_tokens": 18800,
+    "output_tokens": 459,
+    "searches": 2,
+    "cost_usd": 0.06219
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 17,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-028",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-066",
+    "biz-106",
+    "biz-107",
+    "biz-108"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 3092,
+    "searches": 11,
+    "cost_usd": 0.177539
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 17,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-055",
+    "biz-073",
+    "biz-107"
+   ],
+   "usage": {
+    "input_tokens": 13982,
+    "output_tokens": 893,
+    "searches": 1,
+    "cost_usd": 0.046894
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 18,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-015",
+    "biz-037"
+   ],
+   "usage": {
+    "input_tokens": 18672,
+    "output_tokens": 431,
+    "searches": 3,
+    "cost_usd": 0.071654
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 18,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-041"
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "output_tokens": 1877,
+    "searches": 7,
+    "cost_usd": 0.112429
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 18,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-041",
+    "biz-073",
+    "biz-109",
+    "biz-110",
+    "biz-111",
+    "biz-112",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 14865,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.05062
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 19,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-114"
+   ],
+   "usage": {
+    "input_tokens": 37538,
+    "output_tokens": 770,
+    "searches": 5,
+    "cost_usd": 0.132776
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 19,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-114",
+    "biz-115"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2093,
+    "searches": 8,
+    "cost_usd": 0.128044
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 19,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-061"
+   ],
+   "usage": {
+    "input_tokens": 13718,
+    "output_tokens": 886,
+    "searches": 1,
+    "cost_usd": 0.046296
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 20,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-015",
+    "biz-044",
+    "biz-060",
+    "biz-110",
+    "biz-113",
+    "biz-116"
+   ],
+   "usage": {
+    "input_tokens": 18999,
+    "output_tokens": 721,
+    "searches": 2,
+    "cost_usd": 0.065208
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 20,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-044",
+    "biz-050",
+    "biz-062",
+    "biz-082",
+    "biz-110",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 1992,
+    "searches": 7,
+    "cost_usd": 0.113284
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 20,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-044",
+    "biz-052",
+    "biz-053",
+    "biz-054",
+    "biz-055"
+   ],
+   "usage": {
+    "input_tokens": 14358,
+    "output_tokens": 1049,
+    "searches": 1,
+    "cost_usd": 0.049206
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 21,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004"
+   ],
+   "usage": {
+    "input_tokens": 14878,
+    "output_tokens": 318,
+    "searches": 2,
+    "cost_usd": 0.052936
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 21,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-117"
+   ],
+   "usage": {
+    "input_tokens": 236,
+    "output_tokens": 1979,
+    "searches": 5,
+    "cost_usd": 0.085197
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 21,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-066",
+    "biz-118"
+   ],
+   "usage": {
+    "input_tokens": 15482,
+    "output_tokens": 914,
+    "searches": 1,
+    "cost_usd": 0.050104
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 22,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-011",
+    "biz-087"
+   ],
+   "usage": {
+    "input_tokens": 14779,
+    "output_tokens": 446,
+    "searches": 2,
+    "cost_usd": 0.054018
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 22,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-014",
+    "biz-022",
+    "biz-036",
+    "biz-099",
+    "biz-100"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2521,
+    "searches": 11,
+    "cost_usd": 0.173251
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 22,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-017",
+    "biz-018",
+    "biz-023",
+    "biz-025",
+    "biz-026",
+    "biz-073",
+    "biz-119",
+    "biz-120"
+   ],
+   "usage": {
+    "input_tokens": 15407,
+    "output_tokens": 1034,
+    "searches": 1,
+    "cost_usd": 0.051154
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 23,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-067"
+   ],
+   "usage": {
+    "input_tokens": 24773,
+    "output_tokens": 614,
+    "searches": 4,
+    "cost_usd": 0.095686
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 23,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-022",
+    "biz-067",
+    "biz-088",
+    "biz-090",
+    "biz-091"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2500,
+    "searches": 6,
+    "cost_usd": 0.103095
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 23,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-057",
+    "biz-058",
+    "biz-061",
+    "biz-121",
+    "biz-122"
+   ],
+   "usage": {
+    "input_tokens": 13760,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.04841
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 24,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-123",
+    "biz-124",
+    "biz-125"
+   ],
+   "usage": {
+    "input_tokens": 27344,
+    "output_tokens": 643,
+    "searches": 4,
+    "cost_usd": 0.101118
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 24,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-017",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2658,
+    "searches": 7,
+    "cost_usd": 0.118279
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 24,
+   "repeat": 0,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 15275,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.05139
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 25,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-004"
+   ],
+   "usage": {
+    "input_tokens": 16911,
+    "output_tokens": 427,
+    "searches": 2,
+    "cost_usd": 0.058092
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 25,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-008",
+    "biz-022",
+    "biz-028",
+    "biz-110",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2191,
+    "searches": 5,
+    "cost_usd": 0.086781
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 25,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-015",
+    "biz-039",
+    "biz-064",
+    "biz-104",
+    "biz-123",
+    "biz-124",
+    "biz-126",
+    "biz-127"
+   ],
+   "usage": {
+    "input_tokens": 15339,
+    "output_tokens": 1090,
+    "searches": 1,
+    "cost_usd": 0.051578
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 26,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-092"
+   ],
+   "usage": {
+    "input_tokens": 21459,
+    "output_tokens": 666,
+    "searches": 3,
+    "cost_usd": 0.079578
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 26,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-073",
+    "biz-090",
+    "biz-091",
+    "biz-092",
+    "biz-128",
+    "biz-129"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2128,
+    "searches": 6,
+    "cost_usd": 0.100307
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 26,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-073",
+    "biz-090",
+    "biz-092",
+    "biz-128"
+   ],
+   "usage": {
+    "input_tokens": 14709,
+    "output_tokens": 1015,
+    "searches": 1,
+    "cost_usd": 0.049568
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 27,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-130",
+    "biz-131",
+    "biz-132"
+   ],
+   "usage": {
+    "input_tokens": 19458,
+    "output_tokens": 334,
+    "searches": 3,
+    "cost_usd": 0.072256
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 27,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-016",
+    "biz-022",
+    "biz-051",
+    "biz-114",
+    "biz-133"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 1312,
+    "searches": 1,
+    "cost_usd": 0.024185
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 27,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-005",
+    "biz-048",
+    "biz-052",
+    "biz-134",
+    "biz-135",
+    "biz-136"
+   ],
+   "usage": {
+    "input_tokens": 13547,
+    "output_tokens": 1019,
+    "searches": 1,
+    "cost_usd": 0.047284
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 28,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-026"
+   ],
+   "usage": {
+    "input_tokens": 14350,
+    "output_tokens": 424,
+    "searches": 2,
+    "cost_usd": 0.05294
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 28,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-015",
+    "biz-137",
+    "biz-138"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2050,
+    "searches": 9,
+    "cost_usd": 0.14172
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 28,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-015",
+    "biz-039"
+   ],
+   "usage": {
+    "input_tokens": 13583,
+    "output_tokens": 1054,
+    "searches": 1,
+    "cost_usd": 0.047706
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 29,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-037"
+   ],
+   "usage": {
+    "input_tokens": 18951,
+    "output_tokens": 736,
+    "searches": 2,
+    "cost_usd": 0.065262
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 29,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-022",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-036"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 3032,
+    "searches": 10,
+    "cost_usd": 0.163087
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 29,
+   "repeat": 0,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-008",
+    "biz-022",
+    "biz-029",
+    "biz-038",
+    "biz-039",
+    "biz-042",
+    "biz-043"
+   ],
+   "usage": {
+    "input_tokens": 14302,
+    "output_tokens": 1086,
+    "searches": 1,
+    "cost_usd": 0.049464
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 0,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-011",
+    "biz-139"
+   ],
+   "usage": {
+    "input_tokens": 12750,
+    "output_tokens": 338,
+    "searches": 2,
+    "cost_usd": 0.04888
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 0,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-004",
+    "biz-005",
+    "biz-007",
+    "biz-008"
+   ],
+   "usage": {
+    "input_tokens": 228,
+    "output_tokens": 2306,
+    "searches": 8,
+    "cost_usd": 0.129637
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 0,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-010"
+   ],
+   "usage": {
+    "input_tokens": 13894,
+    "output_tokens": 777,
+    "searches": 1,
+    "cost_usd": 0.045558
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 1,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-018",
+    "biz-023",
+    "biz-140"
+   ],
+   "usage": {
+    "input_tokens": 18932,
+    "output_tokens": 491,
+    "searches": 2,
+    "cost_usd": 0.062774
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 1,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-014",
+    "biz-045",
+    "biz-053",
+    "biz-099"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 1905,
+    "searches": 8,
+    "cost_usd": 0.126634
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 1,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-017",
+    "biz-018",
+    "biz-023",
+    "biz-025",
+    "biz-026",
+    "biz-073",
+    "biz-113",
+    "biz-119",
+    "biz-141",
+    "biz-142"
+   ],
+   "usage": {
+    "input_tokens": 15327,
+    "output_tokens": 1078,
+    "searches": 1,
+    "cost_usd": 0.051434
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 2,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-143"
+   ],
+   "usage": {
+    "input_tokens": 12239,
+    "output_tokens": 353,
+    "searches": 2,
+    "cost_usd": 0.048008
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 2,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-019",
+    "biz-021",
+    "biz-022",
+    "biz-024",
+    "biz-061",
+    "biz-144",
+    "biz-145"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2100,
+    "searches": 7,
+    "cost_usd": 0.114094
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 2,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-021",
+    "biz-022",
+    "biz-023",
+    "biz-024",
+    "biz-063"
+   ],
+   "usage": {
+    "input_tokens": 14245,
+    "output_tokens": 936,
+    "searches": 1,
+    "cost_usd": 0.04785
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 3,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035"
+   ],
+   "usage": {
+    "input_tokens": 17238,
+    "output_tokens": 512,
+    "searches": 3,
+    "cost_usd": 0.069596
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 3,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-022",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-036"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 3069,
+    "searches": 10,
+    "cost_usd": 0.163363
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 3,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-039",
+    "biz-040",
+    "biz-041",
+    "biz-042",
+    "biz-043",
+    "biz-052"
+   ],
+   "usage": {
+    "input_tokens": 14339,
+    "output_tokens": 1029,
+    "searches": 1,
+    "cost_usd": 0.048968
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 4,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-015",
+    "biz-018"
+   ],
+   "usage": {
+    "input_tokens": 14931,
+    "output_tokens": 612,
+    "searches": 2,
+    "cost_usd": 0.055982
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 4,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-045",
+    "biz-062",
+    "biz-068",
+    "biz-071"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2436,
+    "searches": 10,
+    "cost_usd": 0.158615
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 4,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-038",
+    "biz-041",
+    "biz-042",
+    "biz-043",
+    "biz-052",
+    "biz-054",
+    "biz-055",
+    "biz-146"
+   ],
+   "usage": {
+    "input_tokens": 13974,
+    "output_tokens": 993,
+    "searches": 1,
+    "cost_usd": 0.047878
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 5,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-018",
+    "biz-022",
+    "biz-106"
+   ],
+   "usage": {
+    "input_tokens": 25323,
+    "output_tokens": 948,
+    "searches": 3,
+    "cost_usd": 0.090126
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 5,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-009",
+    "biz-013",
+    "biz-015",
+    "biz-053",
+    "biz-057",
+    "biz-119",
+    "biz-147"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 4077,
+    "searches": 10,
+    "cost_usd": 0.170921
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 5,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 26955,
+    "output_tokens": 1144,
+    "searches": 2,
+    "cost_usd": 0.08535
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 6,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-015",
+    "biz-044",
+    "biz-059"
+   ],
+   "usage": {
+    "input_tokens": 23527,
+    "output_tokens": 746,
+    "searches": 4,
+    "cost_usd": 0.094514
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 6,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-016",
+    "biz-050",
+    "biz-053",
+    "biz-062",
+    "biz-116"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 1869,
+    "searches": 5,
+    "cost_usd": 0.084361
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 6,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-052",
+    "biz-054",
+    "biz-055",
+    "biz-063",
+    "biz-146"
+   ],
+   "usage": {
+    "input_tokens": 14354,
+    "output_tokens": 977,
+    "searches": 1,
+    "cost_usd": 0.048478
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 7,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-026"
+   ],
+   "usage": {
+    "input_tokens": 16959,
+    "output_tokens": 484,
+    "searches": 2,
+    "cost_usd": 0.058758
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 7,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-004",
+    "biz-008",
+    "biz-022",
+    "biz-110",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 1767,
+    "searches": 5,
+    "cost_usd": 0.083602
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 7,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 24263,
+    "output_tokens": 1153,
+    "searches": 2,
+    "cost_usd": 0.080056
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 8,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-057",
+    "biz-058",
+    "biz-066",
+    "biz-148"
+   ],
+   "usage": {
+    "input_tokens": 25237,
+    "output_tokens": 736,
+    "searches": 3,
+    "cost_usd": 0.087834
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 8,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-052",
+    "biz-063",
+    "biz-067",
+    "biz-085",
+    "biz-149"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 3310,
+    "searches": 9,
+    "cost_usd": 0.151172
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 8,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004"
+   ],
+   "usage": {
+    "input_tokens": 13118,
+    "output_tokens": 945,
+    "searches": 1,
+    "cost_usd": 0.045686
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 9,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 22921,
+    "output_tokens": 632,
+    "searches": 3,
+    "cost_usd": 0.082162
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 9,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-068",
+    "biz-073",
+    "biz-075",
+    "biz-145"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2145,
+    "searches": 6,
+    "cost_usd": 0.100434
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 9,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-039",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 13912,
+    "output_tokens": 1004,
+    "searches": 1,
+    "cost_usd": 0.047864
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 10,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-011",
+    "biz-018"
+   ],
+   "usage": {
+    "input_tokens": 20616,
+    "output_tokens": 536,
+    "searches": 3,
+    "cost_usd": 0.076592
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 10,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-012",
+    "biz-014",
+    "biz-099",
+    "biz-119",
+    "biz-150",
+    "biz-151"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 1873,
+    "searches": 8,
+    "cost_usd": 0.126391
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 10,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-004",
+    "biz-017",
+    "biz-018",
+    "biz-023",
+    "biz-025",
+    "biz-026",
+    "biz-073",
+    "biz-119",
+    "biz-141",
+    "biz-142"
+   ],
+   "usage": {
+    "input_tokens": 15311,
+    "output_tokens": 1022,
+    "searches": 1,
+    "cost_usd": 0.050842
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 11,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-063",
+    "biz-079",
+    "biz-080",
+    "biz-081",
+    "biz-082",
+    "biz-083"
+   ],
+   "usage": {
+    "input_tokens": 23499,
+    "output_tokens": 677,
+    "searches": 3,
+    "cost_usd": 0.083768
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 11,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-051",
+    "biz-055",
+    "biz-063",
+    "biz-069",
+    "biz-080",
+    "biz-081",
+    "biz-082",
+    "biz-084",
+    "biz-086",
+    "biz-107",
+    "biz-108"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2355,
+    "searches": 7,
+    "cost_usd": 0.116008
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 11,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 14203,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.049256
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 12,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-022",
+    "biz-038",
+    "biz-067",
+    "biz-134"
+   ],
+   "usage": {
+    "input_tokens": 28360,
+    "output_tokens": 827,
+    "searches": 4,
+    "cost_usd": 0.10499
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 12,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-022",
+    "biz-067",
+    "biz-088"
+   ],
+   "usage": {
+    "input_tokens": 228,
+    "output_tokens": 2042,
+    "searches": 5,
+    "cost_usd": 0.085657
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 12,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-017",
+    "biz-055",
+    "biz-057",
+    "biz-058",
+    "biz-089",
+    "biz-121",
+    "biz-122"
+   ],
+   "usage": {
+    "input_tokens": 13549,
+    "output_tokens": 917,
+    "searches": 1,
+    "cost_usd": 0.046268
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 13,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-012",
+    "biz-063",
+    "biz-080",
+    "biz-083",
+    "biz-093"
+   ],
+   "usage": {
+    "input_tokens": 21084,
+    "output_tokens": 686,
+    "searches": 3,
+    "cost_usd": 0.079028
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 13,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-051",
+    "biz-055",
+    "biz-063",
+    "biz-069",
+    "biz-079",
+    "biz-085",
+    "biz-152"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2852,
+    "searches": 8,
+    "cost_usd": 0.133735
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 13,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 15073,
+    "output_tokens": 1085,
+    "searches": 1,
+    "cost_usd": 0.050996
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 14,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-007",
+    "biz-022",
+    "biz-094",
+    "biz-095",
+    "biz-153"
+   ],
+   "usage": {
+    "input_tokens": 16823,
+    "output_tokens": 530,
+    "searches": 2,
+    "cost_usd": 0.058946
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 14,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-007",
+    "biz-022",
+    "biz-095",
+    "biz-096"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 2052,
+    "searches": 7,
+    "cost_usd": 0.11374
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 14,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-007",
+    "biz-017",
+    "biz-095"
+   ],
+   "usage": {
+    "input_tokens": 14579,
+    "output_tokens": 809,
+    "searches": 1,
+    "cost_usd": 0.047248
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 15,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-053"
+   ],
+   "usage": {
+    "input_tokens": 26987,
+    "output_tokens": 587,
+    "searches": 3,
+    "cost_usd": 0.089844
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 15,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-015",
+    "biz-054"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2873,
+    "searches": 8,
+    "cost_usd": 0.133896
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 15,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 14651,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.050142
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 16,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-053"
+   ],
+   "usage": {
+    "input_tokens": 17240,
+    "output_tokens": 497,
+    "searches": 2,
+    "cost_usd": 0.05945
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 16,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-063",
+    "biz-100",
+    "biz-154"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 2199,
+    "searches": 7,
+    "cost_usd": 0.114842
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 16,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 13182,
+    "output_tokens": 1082,
+    "searches": 1,
+    "cost_usd": 0.047184
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 17,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-106"
+   ],
+   "usage": {
+    "input_tokens": 18428,
+    "output_tokens": 484,
+    "searches": 2,
+    "cost_usd": 0.061696
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 17,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-028",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-106",
+    "biz-155"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2669,
+    "searches": 8,
+    "cost_usd": 0.132365
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 17,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-106"
+   ],
+   "usage": {
+    "input_tokens": 14428,
+    "output_tokens": 945,
+    "searches": 1,
+    "cost_usd": 0.048306
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 18,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-015",
+    "biz-027",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-037"
+   ],
+   "usage": {
+    "input_tokens": 16850,
+    "output_tokens": 477,
+    "searches": 2,
+    "cost_usd": 0.05847
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 18,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-015",
+    "biz-022",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-050"
+   ],
+   "usage": {
+    "input_tokens": 233,
+    "output_tokens": 2446,
+    "searches": 6,
+    "cost_usd": 0.102695
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 18,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-041",
+    "biz-073",
+    "biz-109",
+    "biz-110",
+    "biz-111",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 14865,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.05062
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 19,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-114",
+    "biz-125"
+   ],
+   "usage": {
+    "input_tokens": 25177,
+    "output_tokens": 501,
+    "searches": 3,
+    "cost_usd": 0.085364
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 19,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-051",
+    "biz-052",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 3132,
+    "searches": 7,
+    "cost_usd": 0.121837
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 19,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-061"
+   ],
+   "usage": {
+    "input_tokens": 13941,
+    "output_tokens": 884,
+    "searches": 1,
+    "cost_usd": 0.046722
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 20,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-044",
+    "biz-060",
+    "biz-110",
+    "biz-113",
+    "biz-116",
+    "biz-156"
+   ],
+   "usage": {
+    "input_tokens": 23030,
+    "output_tokens": 709,
+    "searches": 3,
+    "cost_usd": 0.08315
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 20,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-016",
+    "biz-044",
+    "biz-062",
+    "biz-110",
+    "biz-113"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2506,
+    "searches": 8,
+    "cost_usd": 0.131138
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 20,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-038",
+    "biz-041",
+    "biz-042",
+    "biz-043",
+    "biz-052",
+    "biz-053",
+    "biz-054",
+    "biz-055"
+   ],
+   "usage": {
+    "input_tokens": 13964,
+    "output_tokens": 1087,
+    "searches": 1,
+    "cost_usd": 0.048798
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 21,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004"
+   ],
+   "usage": {
+    "input_tokens": 14813,
+    "output_tokens": 345,
+    "searches": 2,
+    "cost_usd": 0.053076
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 21,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-117"
+   ],
+   "usage": {
+    "input_tokens": 236,
+    "output_tokens": 1760,
+    "searches": 5,
+    "cost_usd": 0.083554
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 21,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-066",
+    "biz-118"
+   ],
+   "usage": {
+    "input_tokens": 15399,
+    "output_tokens": 944,
+    "searches": 1,
+    "cost_usd": 0.050238
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 22,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-037",
+    "biz-063"
+   ],
+   "usage": {
+    "input_tokens": 14790,
+    "output_tokens": 378,
+    "searches": 2,
+    "cost_usd": 0.05336
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 22,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-014",
+    "biz-053",
+    "biz-101"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 1753,
+    "searches": 5,
+    "cost_usd": 0.083491
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 22,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003",
+    "biz-004",
+    "biz-017",
+    "biz-018",
+    "biz-025",
+    "biz-026",
+    "biz-073",
+    "biz-119",
+    "biz-142"
+   ],
+   "usage": {
+    "input_tokens": 16539,
+    "output_tokens": 1016,
+    "searches": 1,
+    "cost_usd": 0.053238
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 23,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-067"
+   ],
+   "usage": {
+    "input_tokens": 23476,
+    "output_tokens": 675,
+    "searches": 4,
+    "cost_usd": 0.093702
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 23,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-017",
+    "biz-022",
+    "biz-067",
+    "biz-157"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 2541,
+    "searches": 6,
+    "cost_usd": 0.103403
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 23,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-057",
+    "biz-058",
+    "biz-061",
+    "biz-121",
+    "biz-122"
+   ],
+   "usage": {
+    "input_tokens": 13760,
+    "output_tokens": 1089,
+    "searches": 1,
+    "cost_usd": 0.04841
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 24,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-111",
+    "biz-125"
+   ],
+   "usage": {
+    "input_tokens": 29770,
+    "output_tokens": 630,
+    "searches": 5,
+    "cost_usd": 0.11584
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 24,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-013",
+    "biz-018",
+    "biz-038",
+    "biz-042",
+    "biz-043",
+    "biz-073"
+   ],
+   "usage": {
+    "input_tokens": 229,
+    "output_tokens": 2059,
+    "searches": 4,
+    "cost_usd": 0.071786
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 24,
+   "repeat": 1,
+   "blank": true,
+   "named": [],
+   "usage": {
+    "input_tokens": 15275,
+    "output_tokens": 1084,
+    "searches": 1,
+    "cost_usd": 0.05139
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 25,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-003"
+   ],
+   "usage": {
+    "input_tokens": 21430,
+    "output_tokens": 535,
+    "searches": 3,
+    "cost_usd": 0.07821
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 25,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-003",
+    "biz-006",
+    "biz-054"
+   ],
+   "usage": {
+    "input_tokens": 232,
+    "output_tokens": 2097,
+    "searches": 6,
+    "cost_usd": 0.100076
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 25,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-015",
+    "biz-039",
+    "biz-104",
+    "biz-109",
+    "biz-140"
+   ],
+   "usage": {
+    "input_tokens": 15320,
+    "output_tokens": 1055,
+    "searches": 1,
+    "cost_usd": 0.05119
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 26,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-128"
+   ],
+   "usage": {
+    "input_tokens": 23029,
+    "output_tokens": 641,
+    "searches": 3,
+    "cost_usd": 0.082468
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 26,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-008",
+    "biz-073",
+    "biz-090",
+    "biz-091",
+    "biz-092",
+    "biz-128",
+    "biz-129"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 2235,
+    "searches": 7,
+    "cost_usd": 0.115109
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 26,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-073",
+    "biz-090",
+    "biz-091",
+    "biz-092",
+    "biz-128"
+   ],
+   "usage": {
+    "input_tokens": 14709,
+    "output_tokens": 1004,
+    "searches": 1,
+    "cost_usd": 0.049458
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 27,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-037",
+    "biz-158"
+   ],
+   "usage": {
+    "input_tokens": 14913,
+    "output_tokens": 279,
+    "searches": 2,
+    "cost_usd": 0.052616
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 27,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-037",
+    "biz-052",
+    "biz-114",
+    "biz-119",
+    "biz-133",
+    "biz-159"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 1358,
+    "searches": 2,
+    "cost_usd": 0.03853
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 27,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-005",
+    "biz-048",
+    "biz-052",
+    "biz-134",
+    "biz-135",
+    "biz-136",
+    "biz-160"
+   ],
+   "usage": {
+    "input_tokens": 13485,
+    "output_tokens": 1043,
+    "searches": 1,
+    "cost_usd": 0.0474
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 28,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-018"
+   ],
+   "usage": {
+    "input_tokens": 15076,
+    "output_tokens": 427,
+    "searches": 2,
+    "cost_usd": 0.054422
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 28,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-005",
+    "biz-009",
+    "biz-054",
+    "biz-140",
+    "biz-148",
+    "biz-161"
+   ],
+   "usage": {
+    "input_tokens": 230,
+    "output_tokens": 1779,
+    "searches": 8,
+    "cost_usd": 0.125688
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 28,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-015",
+    "biz-036",
+    "biz-039",
+    "biz-109",
+    "biz-137",
+    "biz-160",
+    "biz-162"
+   ],
+   "usage": {
+    "input_tokens": 13769,
+    "output_tokens": 1088,
+    "searches": 1,
+    "cost_usd": 0.048418
+   }
+  },
+  {
+   "engine": "openai",
+   "model": "gpt-6.2-sol",
+   "prompt": 29,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-027",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-057",
+    "biz-058"
+   ],
+   "usage": {
+    "input_tokens": 19322,
+    "output_tokens": 794,
+    "searches": 3,
+    "cost_usd": 0.076584
+   }
+  },
+  {
+   "engine": "gemini",
+   "model": "gemini-4-hydrogen",
+   "prompt": 29,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-004",
+    "biz-022",
+    "biz-029",
+    "biz-030",
+    "biz-031",
+    "biz-032",
+    "biz-033",
+    "biz-034",
+    "biz-035",
+    "biz-052",
+    "biz-140"
+   ],
+   "usage": {
+    "input_tokens": 231,
+    "output_tokens": 3292,
+    "searches": 10,
+    "cost_usd": 0.165037
+   }
+  },
+  {
+   "engine": "claude",
+   "model": "claude-sonnet-5-5",
+   "prompt": 29,
+   "repeat": 1,
+   "blank": false,
+   "named": [
+    "biz-002",
+    "biz-004",
+    "biz-008",
+    "biz-022",
+    "biz-029",
+    "biz-038",
+    "biz-039",
+    "biz-042",
+    "biz-043"
+   ],
+   "usage": {
+    "input_tokens": 14302,
+    "output_tokens": 1086,
+    "searches": 1,
+    "cost_usd": 0.049464
+   }
+  }
+ ],
+ "pins": {
+  "calls": 180,
+  "blank_answers": 14,
+  "answers_counted": 166,
+  "distinct_named": 162,
+  "total_cost_usd": 14.8739,
+  "cost_by_engine_usd": {
+   "openai": 4.5069,
+   "gemini": 7.3007,
+   "claude": 3.0664
+  }
+ }
+}

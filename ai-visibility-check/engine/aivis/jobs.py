@@ -13,7 +13,8 @@ import tempfile
 
 from . import config
 from .niches import get_niche
-from .order import TIERS, tier, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed, run_order
+from .order import (TIERS, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed,  # noqa: F401
+                    confirm_extra, run_order, tier)   # tests patch jobs.TIERS (it is order.TIERS)
 from . import stored
 from .report_pro import render
 from .roster import from_nppes
@@ -99,12 +100,12 @@ def hold_message(order_dict, cap_usd, answers_json=None):
         order = Order.from_dict(order_dict)
         if order.test_plan:         # test mode: every answer is stored, nothing is projected
             return ""
-        n, r = TIERS[order.plan]
+        n, r = tier(order)
         reused = {}
         for x in json.loads(answers_json or "[]"):
             if x.get("provider") in order.engines and str(x.get("text", "")).strip():
                 reused[x["provider"]] = reused.get(x["provider"], 0) + 1
-        projected = config.project_cost(order.engines, n, r, reused)
+        projected = round(config.project_cost(order.engines, n, r, reused) + confirm_extra(order, order.engines), 4)
         ratio = config.hold_ratio()
     except (OrderError, TypeError, ValueError, KeyError, AttributeError):
         return ""
@@ -158,7 +159,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                 niche.npi_taxonomy, city, state)
         except Exception:           # a free public registry being down must not fail a paid order
             names, register_down = [], True
-    n, r = tier(order) if order.test_plan else TIERS[order.plan]
+    n, r = tier(order)
     rk = order_dict.get("_render")      # agency bundle run: brand options of the report (render keywords)
     seen = []
 
