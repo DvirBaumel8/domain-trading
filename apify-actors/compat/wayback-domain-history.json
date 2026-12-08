@@ -1,0 +1,83 @@
+{
+  "actor": "wayback-domain-history",
+  "charge_events": [
+    "result"
+  ],
+  "input": {
+    "properties": {
+      "domains": {
+        "type": "array"
+      },
+      "fromYear": {
+        "type": "integer"
+      },
+      "includeSubdomains": {
+        "default": false,
+        "type": "boolean"
+      },
+      "sampleSnapshots": {
+        "default": 1,
+        "type": "integer"
+      },
+      "toYear": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "domains"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "checkedAt": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "error": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "firstSeen": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "lastSeen": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "sampleSnapshots": {
+        "type": "object"
+      },
+      "snapshotsPerYear": {
+        "type": "object"
+      },
+      "status": {
+        "type": "string"
+      },
+      "statusCounts": {
+        "type": "object"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "totalSnapshots": {
+        "type": "integer"
+      },
+      "yearsWithCaptures": {
+        "type": "array"
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

@@ -1,0 +1,105 @@
+{
+  "actor": "sitemap-url-extractor",
+  "charge_events": [
+    "result"
+  ],
+  "input": {
+    "properties": {
+      "checkStatus": {
+        "default": false,
+        "type": "boolean"
+      },
+      "excludeRegex": {
+        "type": "string"
+      },
+      "includeRegex": {
+        "type": "string"
+      },
+      "maxSitemaps": {
+        "default": 500,
+        "type": "integer"
+      },
+      "maxUrlsPerSite": {
+        "default": 1000,
+        "type": "integer"
+      },
+      "modifiedSince": {
+        "type": "string"
+      },
+      "startUrls": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "startUrls"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "changefreq": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "finalUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "hreflang": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "imageCount": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "lastmod": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "priority": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "site": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "sitemapUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "statusCode": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "url": {
+        "type": [
+          "null",
+          "string"
+        ]
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

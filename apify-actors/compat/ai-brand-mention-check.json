@@ -1,0 +1,158 @@
+{
+  "actor": "ai-brand-mention-check",
+  "charge_events": [
+    "result"
+  ],
+  "input": {
+    "properties": {
+      "aliases": {
+        "default": [],
+        "type": "array"
+      },
+      "brand": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "engines": {
+        "default": [
+          "chatgpt",
+          "gemini",
+          "claude"
+        ],
+        "type": "array"
+      },
+      "includeAnswerText": {
+        "default": true,
+        "type": "boolean"
+      },
+      "location": {
+        "default": "",
+        "type": "string"
+      },
+      "promptCount": {
+        "default": 3,
+        "type": "integer"
+      },
+      "prompts": {
+        "default": [],
+        "type": "array"
+      }
+    },
+    "required": [
+      "brand"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "brand": {
+        "type": "string"
+      },
+      "brandCited": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "category": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "checkedAt": {
+        "type": "string"
+      },
+      "competitorCount": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "domain": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "engine": {
+        "type": "string"
+      },
+      "errorCode": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "extraction": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "latencyMs": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "listLength": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "mentionType": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "mentioned": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "model": {
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "promptIndex": {
+        "type": "integer"
+      },
+      "rank": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "searchUsed": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "sentiment": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "status": {
+        "type": "string"
+      }
+    },
+    "output_keys": [
+      "results",
+      "summary"
+    ]
+  },
+  "version": "0.2"
+}

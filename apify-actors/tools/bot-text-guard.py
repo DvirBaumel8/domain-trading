@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if a bot commit changes anything under apify-actors/ except README.md and text keys of .actor/*.json.
+"""Fail if a bot commit changes anything under apify-actors/ except README.md, text keys of .actor/*.json and apify-actors/proposals/*.json|md.
 
 Usage: bot-text-guard.py COMMIT   (compares COMMIT with its first parent)
 """
@@ -42,6 +42,8 @@ def check_files(changed: list[str], show) -> list[str]:
         if not f.startswith("apify-actors/"):
             problems.append(f)
         elif fnmatch.fnmatch(f, "apify-actors/*/README.md"):
+            continue
+        elif fnmatch.fnmatch(f, "apify-actors/proposals/*.json") or fnmatch.fnmatch(f, "apify-actors/proposals/*.md"):
             continue
         elif fnmatch.fnmatch(f, "apify-actors/*/.actor/*.json"):
             bad = forbidden_json_changes(show(f, "old"), show(f, "new"))
