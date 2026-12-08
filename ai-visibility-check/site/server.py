@@ -39,6 +39,7 @@ import track                                # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import findings                             # noqa: E402
+import freemium                             # noqa: E402
 import html as _html
 
 DATA = os.path.join(HERE, "data")
@@ -110,9 +111,10 @@ PRIVACY_ITEM = ("<li><b>Usage counts:</b> when our usage counting is switched on
                 "that only we can link to the business it was sent to, and that tag is passed to Polar at checkout.</li>\n").encode()
 
 
-def track_page(raw):
+def track_page(raw, ref=""):
     """AVC_TRACK=1 only: the beacon script next to ref.js, and each buy button points at the same-site /go/<key>
-    (only keys the site shows right now). With the flag off render_page never calls this."""
+    (only keys the site shows right now), with ?ref=<ref> when the caller passes a valid, normalised ref (so the tag
+    survives without JavaScript). With the flag off render_page never calls this."""
     tag = b'<script src="/assets/track.js" defer></script>'
     m = _REF_TAG.search(raw)
     raw = raw[:m.end()] + tag + raw[m.end():] if m else raw.replace(b"</body>", tag + b"</body>", 1)
@@ -121,8 +123,9 @@ def track_page(raw):
     j = raw.find(b"</ul>", i) if i >= 0 else -1
     if j >= 0:                      # privacy.html: one more item at the end of "What we collect"
         raw = raw[:j] + PRIVACY_ITEM + raw[j:]
+    tail = b"?ref=" + urllib.parse.quote(ref, safe="").encode() if refs.clean_ref(ref) == ref and ref else b""
     return _PAY_HREF.sub(lambda m: m.group(0) if m.group(2).decode() not in shown
-                         else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + m.group(4), raw)
+                         else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + tail + m.group(4), raw)
 
 
 REFUND_SUBSTITUTE_GROUNDED = (b"we will not substitute a free-model or memory-only result and call it the paid report. "
@@ -137,8 +140,9 @@ AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
 AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
 
 
-def render_page(raw, origin="", counted=True):
-    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT."""
+def render_page(raw, origin="", counted=True, ref=""):
+    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
+    `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html must not promise silence (the file keeps the flag-off words)
         raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
@@ -149,7 +153,9 @@ def render_page(raw, origin="", counted=True):
     raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
     if counted and track.enabled():
-        raw = track_page(raw)
+        raw = track_page(raw, ref)
+    if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
+        raw = freemium.privacy_page(raw)
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -233,6 +239,7 @@ def prune_jobs(t=None):
             ts[:] = [x for x in ts if t - x < 3600]
             if not ts:
                 CHECK_LOG.pop(ip, None)
+    freemium.prune(t)       # the held gated parts go with their jobs
 
 
 def bypass_ok(headers):
@@ -257,6 +264,13 @@ def admit_check(ip, free_run):
             return False
         CHECK_LOG.setdefault(ip, []).append(t)
         return True
+
+
+def job_alive(job_id):
+    """A running job, or a finished one whose teaser is still held in memory."""
+    with LOCK:
+        st = JOBS.get(job_id, {}).get("status")
+    return st == "running" or (st == "done" and freemium.take(job_id, clock()) is not None)
 
 
 def finish_job(job_id, result):
@@ -867,6 +881,9 @@ def _process_paid(store, d, eid):
         res = agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
         if res.get("status") == "bundle":       # the create-only bundle write succeeded: count once
             track.record(kind, attr_ref)
+        elif res.get("status") == "held":       # held: no bundle, but a paid order; the create-only marker counts it once
+            if store.put(f"paid_marks/{ref}.json", {"ref": ref, "kind": kind, "at": now().isoformat(timespec="seconds")}):
+                track.record(kind, attr_ref)
         return res
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
@@ -1142,9 +1159,13 @@ def slug(niche, city):
     return f"{niche}__{city.lower().replace(',', '').replace(' ', '-')}"
 
 
-def save_lead(obj):
+def lead_path():
+    return f"leads/{now().strftime('%y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}.json"
+
+
+def save_lead(obj, path=None):
     """A saved request goes to the private orders store (one file per request)."""
-    return Store().put(f"leads/{now().strftime('%y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}.json", obj)
+    return Store().put(path or lead_path(), obj)
 
 
 def free_report_path(fid):
@@ -1406,6 +1427,11 @@ def track_done(ref, has_email):
         track.record("check_done_email", ref)
 
 
+def asked_on():
+    d = now()
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
 def free_job(job_id, req):
     from aivis.order import Order, run_order, AnswerShortfall, FreeUnavailable
     tmp = tempfile.mkdtemp(prefix="free-")
@@ -1438,6 +1464,8 @@ def free_job(job_id, req):
             out.update({"status": "partial", "message": "Partial result: no usable answer"})
         else:
             out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
+            if freemium.on() and "names" in out:    # AVC_FREEMIUM_UI=1: the teaser is published, the rest stays in memory
+                out = freemium.gate_job(job_id, out, req, asked_on(), clock() + JOB_KEEP_SECONDS)
         finish_job(job_id, out)
         track_done(*(req.get("_track") or ("", False)))        # status done or partial only; failures skip this line
     except Exception as e:  # never leak internals to the browser
@@ -1477,7 +1505,7 @@ def health():
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
-            "findings": findings.enabled(), "findings_lane_open": findings.lane_open(),
+            "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
 
 
@@ -1884,6 +1912,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 out = dict(j) if j is not None else {"status": "unknown"}
                 for k in LIVE_KEYS:         # the visitor who asked gets them once; nothing keeps them after that
                     (j or {}).pop(k, None)
+            if freemium.on():       # the teaser again while the job is in memory; never the gated part
+                out = freemium.poll_view(m.group(1), out)
             return self._json(200, out)
         m = re.fullmatch(r"/r/([A-Za-z0-9_-]{22,100})\.pdf", path)
         if m:
@@ -1928,6 +1958,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)
+        if normalize_path(self.path) == "assets/app.js" and freemium.on():     # AVC_FREEMIUM_UI=1: the script with the gate
+            with open(os.path.join(HERE, "freemium-app.js"), "rb") as fh:
+                return self._send(200, "text/javascript; charset=utf-8", fh.read())
         f = public_file(self.path)
         if f is None:
             return self._json(404, {"error": "not found"})
@@ -1941,10 +1974,43 @@ class H(http.server.BaseHTTPRequestHandler):
         if f.endswith(".html"):
             if os.path.basename(f) == "agency.html" and products.agency_on():
                 body = agency_web.bundle_page(body)
-            body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html")
+            ref = refs.ref_from_target(self.path) if track.enabled() and os.path.basename(f) != "agency-thanks.html" else ""
+            body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html", ref=ref)
             if os.path.basename(f) != "agency-thanks.html":      # private page: no hit log, no query is read
                 refs.record_hit(self.path, f, HERE, run_dir(), save_line)
+            if ref:                 # this body carries one visitor's ref: it must never be cached for another
+                return self._send(200, ctype, body, no_store=True)
         return self._send(200, ctype, body)
+
+    def _unlock(self, job_id):
+        """POST /api/check/<id>/unlock (AVC_FREEMIUM_UI=1): email + consent give the gated part of that check, from memory.
+        Flag off: 404. The stored lead gets email, consent and time only; nothing gated is written anywhere."""
+        if not freemium.on():
+            return self._json(404, {"error": "not found"})
+        d = self._form()                                    # body limit MAX_BODY; a plain 400 otherwise
+        t = clock()
+        if not freemium.unlock_allowed(client_ip(self.headers, self.client_address[0]), t):
+            return self._json(429, {"error": BUSY_MSG}, no_store=True)
+        email, err, trap = freemium.validate(d)
+        if err:
+            return self._json(400, {"error": err}, no_store=True)
+        if trap:                                            # honeypot: the shape of a success, nothing stored or returned
+            return self._json(200, freemium.EMPTY, no_store=True)
+        h = freemium.take(job_id, t)
+        if h is None:
+            return self._json(404, {"error": freemium.EXPIRED_MSG, "status": "expired"}, no_store=True)
+        store = Store()
+        fields = {"email": email, "consent": True, "consent_at": datetime.datetime.now(datetime.timezone.utc)
+                  .strftime("%Y-%m-%dT%H:%M:%SZ"), "ref": h["ref"]}
+        lead = store.get(h["lead"])[0] if h["lead"] else None
+        if isinstance(lead, dict):
+            store.put(h["lead"], {**lead, **fields}, overwrite=True)
+        else:                                               # no lead file for this check: write one with the same fields
+            store.put(lead_path(), {**h["req"], **fields, "at": datetime.datetime.now().isoformat(timespec="seconds"),
+                                    "result": "unlock"})
+        if freemium.mark_counted(job_id):                   # once per job; not when the check form already had an email
+            track.record("check_done_email", h["ref"])
+        return self._json(200, freemium.unlocked(h), no_store=True)
 
     def do_POST(self):
         try:
@@ -1961,6 +2027,9 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(404, {"error": "not found"})
                 code, obj = test_order_endpoint(self.headers, self._body(), self._origin())
                 return self._json(code, obj, no_store=True)
+            m = re.fullmatch(r"/api/check/([a-f0-9-]{36})/unlock", self.path)
+            if m:
+                return self._unlock(m.group(1))
             if self.path == "/api/check":
                 body = self._form()
                 req = clean(body)
@@ -1973,6 +2042,18 @@ class H(http.server.BaseHTTPRequestHandler):
                     if why == "cap_reached":
                         return self._json(503, {"error": UNAVAILABLE_MSG})
                 bypass = bypass_ok(self.headers)
+                dkey = None
+                if freemium.on() and FREE_RUN and not r and not bypass:
+                    # one free check per business + city + category per address per UTC day: the same one again gets
+                    # today's result while it is still in memory, else the busy message (nothing is stored across visitors)
+                    dkey = freemium.check_key(ip, req, clock())
+                    again = freemium.repeat_job(dkey, job_alive)
+                    if again:
+                        return self._json(200, {"status": "queued", "id": again, "prompts": FREE_QUESTIONS, "eta_min": 1,
+                                                "niche_label": get_niche(req["niche"]).plural})
+                    prev = freemium.DAILY.get(dkey)
+                    if prev and JOBS.get(prev, {}).get("status") not in ("failed", "unavailable", "partial"):
+                        return self._json(429, {"error": BUSY_MSG})
                 if bypass:
                     ip = "bypass"               # never counted against a real visitor's address
                 elif not admit_check(ip, FREE_RUN and not r):
@@ -1982,13 +2063,17 @@ class H(http.server.BaseHTTPRequestHandler):
                 if bypass:
                     rec["bypass"] = True
                     log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")
+                lp = lead_path()
                 if r:
                     track.record("check_start", rec["ref"])
                     track_done(rec["ref"], bool(req["email"]))
                     try:
-                        save_lead({**rec, "result": "instant"})
+                        save_lead({**rec, "result": "instant"}, lp)
                     except Exception as e:
                         log("lead save failed: " + type(e).__name__)
+                    if freemium.on():           # the same teaser and gate; the rest of the summary stays in memory
+                        r = freemium.gate_instant(str(uuid.uuid4()), r, {**req, "_lead": lp}, rec["ref"], asked_on(), clock(),
+                                                  bool(req["email"]), lp)
                     return self._json(200, r)
                 if FREE_RUN:
                     if not free_caps.LEDGER.claim_check():      # one daily slot per real free-run job
@@ -1997,9 +2082,12 @@ class H(http.server.BaseHTTPRequestHandler):
                     job = str(uuid.uuid4())
                     with LOCK:
                         JOBS[job] = {"status": "running"}; JOB_META[job] = {"ip": ip, "started": clock()}
-                    threading.Thread(target=free_job, args=(job, {**req, "_track": (rec["ref"], bool(req["email"]))}), daemon=True).start()
+                    if dkey is not None:
+                        freemium.remember_check(dkey, job)
+                    threading.Thread(target=free_job, args=(job, {**req, "_track": (rec["ref"], bool(req["email"])), "_lead": lp}),
+                                     daemon=True).start()
                     try:
-                        save_lead({**rec, "result": "free-run", "job": job})
+                        save_lead({**rec, "result": "free-run", "job": job}, lp)
                     except Exception as e:
                         log("lead save failed: " + type(e).__name__)
                     return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
