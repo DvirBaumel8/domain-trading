@@ -1,0 +1,42 @@
+# Install as .github/workflows/chrome-ext-tests.yml (the bot cannot write that folder).
+name: chrome-ext-tests
+
+on:
+  pull_request:
+    paths: ['chrome-ext/**', '.github/workflows/chrome-ext-tests.yml']
+  push:
+    branches: [main]
+    paths: ['chrome-ext/**', '.github/workflows/chrome-ext-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  chrome-ext-tests:
+    name: chrome-ext-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: chrome-ext
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: chrome-ext/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Tests
+        run: npm test
+      - name: Build the zip
+        run: npm run build:zip
+      - name: The zip must be reproducible
+        run: |
+          first=$(sha256sum dist/*.zip | cut -d' ' -f1)
+          npm run build:zip
+          second=$(sha256sum dist/*.zip | cut -d' ' -f1)
+          echo "first  $first"
+          echo "second $second"
+          test "$first" = "$second"
