@@ -140,3 +140,17 @@ Business need: the 30 (or 24) questions never name the customer, so the second a
 ## Out of scope (PART 2)
 
 A pool shared across hosts (VM and Render each have their own directory), expiry jobs, any change to the free check, turning the pool on.
+
+## DOM answer (8 Dec 2026)
+
+Who builds: the `@claude` Action, from one issue per part that links this file, as for TRACK, FINDING, round 3 (#290) and GEMINI-MEMORY. DOM does not build it on `main`, so nobody builds it twice. **Open the Part 1 issue only after the round-3 PR from #290 and the GEMINI-MEMORY PR have merged** (the order this file asks for; it removes the rebase from the 2 rounds). Open Part 2 only after Part 1 has merged.
+
+No conflict with the founder rules: no domain money, no cap, price, flag or host setting changed, no deploy, no paid call in tests. AVC spend is not the $1,500 domain cap. The fixture is clean for this public repo (only `biz-NNN` ids, generic questions and usage; DOM checked). DOM re-ran T1 to T4 on the fixture: total $14.8739, and every measured number matches once the business set is defined as in gap 1.
+
+Four gaps, and DOM's resolution:
+1. **Which businesses `compare` measures.** The 5% set must come from the answers being compared as one whole, not from one side. `compare(baseline, candidate, keys_from=None)`: by default the set is the baseline's counted answers; tests may pass `keys_from`. T2 uses `keys_from` = both rounds of the questions in play: 30 questions gives 34 businesses, mean 1.35, worst 3.61, top-10 8; 24 questions gives **36** businesses (not 34), mean 1.47, worst 4.55, top-10 8. T3 and T4 use the 34 from all 180 calls (1.31 / 4.14 / 9; 0.67 / 1.81 / 10; no Gemini 2.17 / 8.95 / 7). The bars in Tests stay as written.
+2. **Top-10 ties.** Rank by share, then by id, so the top 10 is deterministic.
+3. **How `confirm_skipped: "hold"` is reached.** The start gate already prices round 1 plus the full allowance, so an order that passes it would always confirm. The confirmation check therefore uses **actual round-1 spend** plus the allowance at the dearest engine's per-call cost, against the hold line and the cap. The test reaches the skip with fake providers whose round-1 usage costs more than projected. An order held at the start is `OrderHeld` (zero calls), not `confirm_skipped`.
+4. **Method line with no re-asks.** When K = 0 (or the mode is `single`), drop the "plus K re-asks where you were named" clause; never print "plus 0 re-asks".
+
+Waiting for Dvir, each a separate yes, none now: the agency wording and the sample re-render (with GEMINI-MEMORY's copy), the about-$0.55 Gemini comparison run, the about-$4 internal test order, any cheaper model, the cap and env change on the VM (one step with the deploy), and in Part 2 the about-$2.25 drift probe.
