@@ -1,0 +1,79 @@
+{
+  "actor": "bulk-pagespeed-checker",
+  "charge_events": [
+    "result"
+  ],
+  "input": {
+    "properties": {
+      "apiKey": {
+        "type": "string"
+      },
+      "categories": {
+        "default": [
+          "performance"
+        ],
+        "type": "array"
+      },
+      "strategies": {
+        "default": [
+          "mobile",
+          "desktop"
+        ],
+        "type": "array"
+      },
+      "urls": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "checkedAt": {
+        "type": "string"
+      },
+      "error": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "fieldData": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "fieldDataPresent": {
+        "type": "boolean"
+      },
+      "labMetrics": {
+        "type": "object"
+      },
+      "originFieldData": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "scores": {
+        "type": "object"
+      },
+      "status": {
+        "type": "string"
+      },
+      "strategy": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

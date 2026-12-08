@@ -1,0 +1,199 @@
+{
+  "actor": "podcast-transcriber",
+  "charge_events": [
+    "audio-minute",
+    "publisher-transcript",
+    "speaker-minute",
+    "summary"
+  ],
+  "input": {
+    "properties": {
+      "addOns": {
+        "default": [],
+        "type": "array"
+      },
+      "confirmRights": {
+        "type": "boolean"
+      },
+      "downloadStallSeconds": {
+        "default": 30,
+        "type": "integer"
+      },
+      "episodeTimeoutMinutes": {
+        "default": 45,
+        "type": "integer"
+      },
+      "language": {
+        "default": "auto",
+        "type": "string"
+      },
+      "maxAudioMinutesPerEpisode": {
+        "default": 240,
+        "type": "integer"
+      },
+      "maxEpisodesPerFeed": {
+        "default": 3,
+        "type": "integer"
+      },
+      "maxTotalAudioMinutes": {
+        "default": 600,
+        "type": "integer"
+      },
+      "outputFormats": {
+        "default": [
+          "txt",
+          "srt"
+        ],
+        "type": "array"
+      },
+      "preferPublisherTranscript": {
+        "default": true,
+        "type": "boolean"
+      },
+      "publishedAfter": {
+        "type": "string"
+      },
+      "sources": {
+        "type": "array"
+      },
+      "speakerLabels": {
+        "default": false,
+        "type": "boolean"
+      },
+      "wordTimestamps": {
+        "default": false,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "confirmRights",
+      "sources"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "audioUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "billedMinutes": {
+        "type": "integer"
+      },
+      "chapters": {
+        "type": "array"
+      },
+      "durationSeconds": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "engine": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "episodeGuid": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "episodeTitle": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "episodeUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "errorCode": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "errorMessage": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "feedTitle": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "feedUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "files": {
+        "type": "object"
+      },
+      "keyQuotes": {
+        "type": "array"
+      },
+      "language": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "license": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "publishedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "segments": {
+        "type": "array"
+      },
+      "source": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "summary": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "text": {
+        "type": "string"
+      },
+      "transcriptSource": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "wordCount": {
+        "type": "integer"
+      }
+    },
+    "output_keys": [
+      "files",
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

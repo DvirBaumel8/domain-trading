@@ -139,6 +139,13 @@ def test_bot_guard_blocks_code_and_non_text_keys():
     assert any("version" in o for o in out) and any("type" in o for o in out)
 
 
+def test_bot_guard_proposals_allowed_actor_code_blocked():
+    g = _load_guard()
+    shows = lambda p, w: None  # noqa: E731
+    assert g.check_files(["apify-actors/proposals/x.json", "apify-actors/proposals/x.README.md"], shows) == []
+    assert g.check_files(["apify-actors/broken-link-auditor/src/main.py"], shows) == ["apify-actors/broken-link-auditor/src/main.py"]
+
+
 def test_polite_copies_identical():
     ref = (ROOT / "shared" / "polite.py").read_text()
     for p in ROOT.glob("*/src/polite.py"):

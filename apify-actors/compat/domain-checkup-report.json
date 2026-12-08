@@ -1,0 +1,292 @@
+{
+  "actor": "domain-checkup-report",
+  "charge_events": [
+    "report"
+  ],
+  "input": {
+    "properties": {
+      "concurrency": {
+        "default": 15,
+        "type": "integer"
+      },
+      "domains": {
+        "type": "array"
+      },
+      "fetchLandingPage": {
+        "default": true,
+        "type": "boolean"
+      },
+      "lookupRdap": {
+        "default": true,
+        "type": "boolean"
+      },
+      "maxDomains": {
+        "default": 500,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "domains"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "aRecords": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "askingPrice": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "checkedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "createdDate": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "daysUntilExpiry": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "dmarcPolicy": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "domain": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "domainAgeYears": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "emailProvider": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "error": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "expiryDate": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "finalUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "forSaleUrl": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "hasA": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "hasDmarc": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "hasMx": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "hasNs": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "hasSpf": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "httpStatus": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "httpsValid": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "isParkedOrForSale": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "mxRecords": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "nameserverProvider": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "nameservers": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "pageTitle": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "parkedOrForSaleReason": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "rdapSource": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "rdapStatus": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "registered": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "registrar": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "safetyDetail": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "safetySource": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "safetyStatus": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "score": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "scoreReasons": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "spfPolicy": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "status": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "summary": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "tld": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "trademarkMatches": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "trademarkNote": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "trademarkRisk": {
+        "type": [
+          "null",
+          "string"
+        ]
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}
