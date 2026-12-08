@@ -97,3 +97,15 @@ Everything else in the support policy (M1, M3 to M8, M10), `refunds.html` / `pri
 ## PR description must include
 
 The two `server.py` hunks, verbatim; the before/after text of G1 and G2; the list of files touched (must match the list above).
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`f7dcd19a`) and checked its facts: the anchor `if path == "/robots.txt":` sits right after the `/go/` route in `do_GET`, `import freemium` is the last `import` of the project-module block (`import html as _html` follows it and stays after the new line), `do_HEAD` calls `do_GET`, `redirect_base()` runs first, `findings.route` and `/api/stats` do not claim the four paths, and the `G2` text contains no word from `BANNED`. **No conflict with the founder rules:** code and tests only, no spend, no deploy. The split out of CR-AVC-COPY-LEFTOVERS is accepted; DOM's earlier R1 gap is carried by Part R here. DOM does not build it: open one `@claude` issue and link this file, this answer included, as the definition of done.
+
+**Four gaps, and DOM's choices:**
+1. **Path and query split.** Split the raw target exactly as `server._redirect` does: path = `urllib.parse.urlsplit(raw).path` compared with no decoding, query = `urlsplit(raw).query`, and a `?` is added only when `"?" in raw.split("#", 1)[0]`. So `/terms?a#b` → `/terms.html?a` and `/faq?` → `/faq.html?`. Add both to acceptance 2's table.
+2. **Acceptance 3 without a second checkout.** CI cannot check out `main`. The PR pins, as literals in the test, the status, `Content-Type` and body that the merge base gives for those eight paths (today the JSON `{"error": "not found"}` with 404), and says in the description how it got them.
+3. **Acceptance 4's "no PV line".** Capture the server's stdout and stderr around the ten redirects and assert neither has a new line. Also assert no `Set-Cookie` on a redirect.
+4. **G2 and the existing billing line.** Keep Gavriel's two sentences unchanged; `test_terms_billing_unit_is_company` stays as it is and must still pass (its sentence says "installed the app from", the new one "subscribed on"; both are true, no merge of the two).
+
+Deploys: as written above, both Gavriel's. The AVC redirects need no Dvir yes. The GHL wording waits for Dvir's yes on G2 and for the review freeze to end.
