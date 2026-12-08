@@ -14,7 +14,7 @@ from .report import GRADE_LABEL
 from . import report_parts as rp
 from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer
 from .score import other_businesses
-from .sources import TYPE_LABEL
+from .sources import TYPE_LABEL, unresolved_line
 
 _FIXES = {"–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "·": "-",
           "…": "..."}
@@ -179,7 +179,8 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         you = ev.get("you_cited", 0)
         body(T((f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
                 "No cited page looked like your own site or listing.")
-               + (f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")))
+               + (" " + unresolved_line(ev) if unresolved_line(ev) else
+                  f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")))
     quotes = [(n, q) for n, q in ev.get("quotes", []) if n != result.target]
     if quotes:
         heading("Why AI picked the top names")

@@ -20,7 +20,7 @@
     "target_hits": 2
    }
   },
-  "findings": 2,
+  "findings": 4,
   "has_register": false,
   "kind": "real",
   "niche": "hvac",
@@ -58,7 +58,7 @@
     "target_hits": 0
    }
   },
-  "findings": 3,
+  "findings": 5,
   "has_register": true,
   "kind": "derived",
   "niche": "dentist",
@@ -101,7 +101,7 @@
     "target_hits": 0
    }
   },
-  "findings": 3,
+  "findings": 5,
   "has_register": true,
   "kind": "real",
   "niche": "dentist",
@@ -144,7 +144,7 @@
     "target_hits": 0
    }
   },
-  "findings": 3,
+  "findings": 5,
   "has_register": true,
   "kind": "real",
   "niche": "dentist",

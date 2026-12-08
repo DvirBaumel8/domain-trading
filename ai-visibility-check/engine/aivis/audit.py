@@ -142,7 +142,8 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     sc = score_audit(target, records)
     evidence = build_evidence(records, target, citation_opener)
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
-                              others=other_businesses(records, target), evidence=evidence)
+                              others=other_businesses(records, target), evidence=evidence,
+                              records=records, target=target)
     return AuditResult(niche, city, target, prompts, records, sc, findings, errors, cost, has_register, outcomes,
                        stopped_info, reused, calls, evidence, register_unavailable)
 
@@ -174,5 +175,6 @@ def result_from_saved(niche, city, target, raw_answers, roster_names, citation_o
             prompts.append(p)
     evidence = build_evidence(records, target, citation_opener)
     return AuditResult(niche, city, target, prompts, records, sc,
-                       build_findings(sc, niche, others=other_businesses(records, target), evidence=evidence), [], 0.0,
+                       build_findings(sc, niche, others=other_businesses(records, target), evidence=evidence,
+                                      records=records, target=target), [], 0.0,
                        has_register, evidence=evidence)
