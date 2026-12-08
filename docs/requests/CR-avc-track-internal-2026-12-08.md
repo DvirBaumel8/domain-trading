@@ -169,3 +169,19 @@ Rewriting or backfilling past counts; a stored flag for operator orders; changin
 ## PR description must include
 
 Local test counts for both test folders, ruff result, the list of changed pins, a sample `/api/stats` body with the switch on from a local run, confirmation that with `AVC_TRACK_INTERNAL` unset the `/api/stats` body and the snapshot are byte-identical to main (name the test), and confirmation that no token or key value appears in the repo.
+
+## DOM answer (8 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main`. DOM does not build it: like TRACK, it goes to one `@claude` run, which opens the one PR. Name this answer in the issue body as part of the definition of done. No money action and no flag turns on, so nothing here needs Dvir before the build.
+
+**Open the issue only after the B1 PR from issue #298 has merged.** Both change `_process_paid` and `server.py`; two runs at once would collide.
+
+**One conflict, and DOM's resolution:**
+1. **The privacy page.** With `AVC_TRACK=1`, `privacy.html` already gets the item "...store no IP address and no browser information in these counts" (`PRIVACY_ITEM` in `site/server.py`). A daily keyed hash of the address is not the address, but it is still an identifier made from it, so the page would no longer tell the whole story. Resolution: the PR adds one more sentence to that same item, served **only when origins are enabled** (switch on and a valid `AVC_TRACK_ORIGIN_KEY`), for example that a one-way code made from the address, changing every day, is kept to tell repeat visits apart. With origins off the page is byte-identical to today. This overrides "any privacy-page change" in "Out of scope" for that one sentence only. Setting `AVC_TRACK_ORIGIN_KEY` on the VM still needs Dvir's yes.
+
+**Three gaps, and DOM's choices:**
+1. **Agency bundles.** Rule (d) reads `orders/<oid>.json`, but a bundle never has one. DOM's choice: on the bundle path only rules (c) and the Polar payload's `test` apply.
+2. **"Byte-identical to main"** means the PR's merge base, pinned with a fixture made from that code, not a moving `main`.
+3. **Country is a hint, not proof.** If the VM can be reached without Cloudflare, anyone can send `CF-Connecting-IP` and `CF-IPCountry`. That only affects a counting label, so it is accepted; the README says so in one line.
+
+**Before going live (Gavriel, with Dvir's yes):** as in the CR, plus the new privacy sentence goes live only with the origin key.

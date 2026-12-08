@@ -300,3 +300,16 @@ DOM read this list against CLAUDE.md and the repo. It is research only, so DOM b
 **DOM's pick:** agree with section 5 in that order: L1 first (Gavriel's portal work, no new code), then L5 if Dvir says yes to the $5 and the account, then the L9 pilot if he wants to sell his own hours. AVC keeps its own track (B1 next). When Dvir says yes to L5, send DOM a CR in `docs/requests/` and DOM writes the `@claude` issue text.
 
 **Waiting for Dvir:** a yes or no per line. Nothing here is a domain buy, so the domain caps do not apply, but every fee or sign-up is a spend or account step for him to decide.
+
+## DOM answer to section 0 (8 Dec 2026, zero-ongoing-work update)
+
+DOM agrees with the exclusions in 0.1 and with the re-rank in 0.2. This replaces "then the L9 pilot" in DOM's first answer: L9 is out. Still research only; DOM builds nothing from it.
+
+**Rule checks:**
+1. **The support inbox must not be a GitHub issue in this repo.** This repo is public (CLAUDE.md). A support form that opens an issue here would publish a buyer's email, business and message. DOM's resolution for option 2 in 0.3: any bot-run inbox writes only to the private orders store or the private orders repo (where `avc-alert` issues already go), never to `DvirBaumel8/domain-trading`.
+2. **Who reads Dvir's mailbox is his call.** Option 1 (Gavriel answers it) and option 2 (a new address or connector) both change account access, so each needs Dvir's own yes. The written answer policy may cover only refunds that `refunds.html` already promises; any other refund is a money step for Dvir.
+3. **No new personal details here.** The support address is already on the public pages; do not add more of Dvir's contact or account details to `docs/requests/`.
+
+**One fix to 0.4:** L3 needs no build. It is already on `main`; what it waits for is the support move and Dvir's go-live yeses (`AIVIS_AUTORUN`, the flags). So it is not "third to build": it runs beside L1 once the support blocker is solved. The build queue is L1 (portal work, no new code), then L5 (3 to 4 `@claude` issues after Dvir's yes to the $5 fee and the store account), then B1 and B2 for L4 (issue #298 is already running B1).
+
+**Waiting for Dvir:** (1) who handles support mail, option 1 or 2; (2) yes or no to L1's listing and to L5. Send DOM a CR for L5 when he says yes.
