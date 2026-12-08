@@ -429,7 +429,8 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             args = RENDER_ARGS(store, o)
             kept = _kept_answers(store, oid)
             files = build_report({**o, "_render": args} if args else o, cap - spent, roster_fn,
-                                 providers_fn() if providers_fn else None, **({"answers_json": kept} if kept else {}))
+                                 providers_fn() if providers_fn else None, quality_alert=alert,
+                                 **({"answers_json": kept} if kept else {}))
             spent += files.pop("spent_usd")
             partial = files.pop("partial", None)
             _keep_answers(store, oid, files.get("answers.json"))   # the paid answers are safe before anything is published

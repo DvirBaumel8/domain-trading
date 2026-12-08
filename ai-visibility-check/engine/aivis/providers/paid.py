@@ -33,10 +33,12 @@ class _PaidBase(Provider):
         self.est_cost_per_call = config.cost_per_call(self.name)
         budget.set_estimate(self.name, self.est_cost_per_call)
 
-    def _answer(self, prompt, text, cites, run, input_tokens, output_tokens, searches):
-        """Build the Answer with real usage from the vendor response (counts only, never headers/keys)."""
+    def _answer(self, prompt, text, cites, run, input_tokens, output_tokens, searches, shape=None):
+        """Build the Answer with real usage from the vendor response (counts only, never headers/keys).
+        shape: names of the response (stop reason, block types), never text."""
         usage = {"input_tokens": int(input_tokens or 0), "output_tokens": int(output_tokens or 0),
                  "searches": int(searches or 0)}
+        usage.update({k: v for k, v in (shape or {}).items() if v not in (None, "", [])})
         if usage["input_tokens"] == 0 and usage["output_tokens"] == 0:
             # no usable usage: the cost cannot be measured; the guard counts the engine's largest call so the cap holds
             usage["cost_usd"] = round(self.budget.projected(self.name), 6)
@@ -79,7 +81,8 @@ class OpenAIWebSearchProvider(_PaidBase):
                     text += c.get("text", "")
                     cites += [a.get("url") for a in c.get("annotations", []) if a.get("url")]
         u = data.get("usage") or {}
-        return self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches)
+        return self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches,
+                            {"finish_reason": _word(data.get("status"))})
 
 
 class GeminiGroundedProvider(_PaidBase):
@@ -101,23 +104,70 @@ class GeminiGroundedProvider(_PaidBase):
         cites = [c.get("web", {}).get("uri") for c in chunks if c.get("web")]
         u = data.get("usageMetadata") or {}
         out_tok = (u.get("candidatesTokenCount") or 0) + (u.get("thoughtsTokenCount") or 0)   # thinking bills as output
-        return self._answer(prompt, text, cites, run, u.get("promptTokenCount"), out_tok, len(queries) or 1)
+        return self._answer(prompt, text, cites, run, u.get("promptTokenCount"), out_tok, len(queries) or 1,
+                            {"finish_reason": _word(cand.get("finishReason"))})
 
 
 class ClaudeWebSearchProvider(_PaidBase):
     name, env_key = "claude", "ANTHROPIC_API_KEY"
+    retry_budget = 0     # empty max_tokens answers this provider may ask again; run_order sets 10% of the planned answers
 
-    def ask(self, prompt, city="", run=0):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.retries_used = 0
+
+    def _call(self, prompt, max_tokens):
         data = self._post("https://api.anthropic.com/v1/messages", {
-            "model": self.model, "max_tokens": 1024, "messages": [{"role": "user", "content": prompt}],
+            "model": self.model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}],
             "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": config.CLAUDE_WEB_SEARCH_MAX_USES}],
         }, {"x-api-key": os.environ[self.env_key], "anthropic-version": "2023-06-01",
             "content-type": "application/json"})
-        text, cites = "", []
+        text, cites, types = "", [], []
         for block in data.get("content", []):
+            types.append(_word(block.get("type")))
             if block.get("type") == "text":
                 text += block.get("text", "")
                 cites += [c.get("url") for c in block.get("citations", []) or [] if c.get("url")]
         u = data.get("usage") or {}
         searches = (u.get("server_tool_use") or {}).get("web_search_requests", 0)
-        return self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches)
+        shape = {"stop_reason": _word(data.get("stop_reason")), "block_types": types, "max_tokens": max_tokens}
+        return text, cites, u, searches, shape
+
+    def _may_retry(self, text, shape):
+        """One more call only for an empty answer that stopped on max_tokens (or gave no stop reason), inside the retry
+        budget, with cap room for two more calls."""
+        if text.strip() or self.retries_used >= self.retry_budget:
+            return False
+        if shape.get("stop_reason") not in (None, "", "max_tokens"):
+            return False
+        return self.budget.max_usd - self.budget.spent >= 2 * self.budget.projected(self.name) - 1e-9
+
+    def ask(self, prompt, city="", run=0):
+        limit = config.claude_max_tokens()
+        text, cites, u, searches, shape = self._call(prompt, limit)
+        first = self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches, shape)
+        if not self._may_retry(text, shape):
+            return first
+        try:
+            text2, cites2, u2, searches2, shape2 = self._call(prompt, min(2 * limit, config.CLAUDE_MAX_TOKENS_RANGE[1]))
+        except ProviderError:       # the retry could not be made (cap, vendor): the first answer stands, its cost is settled
+            return first
+        self.retries_used += 1
+        second = self._answer(prompt, text2, cites2, run, u2.get("input_tokens"), u2.get("output_tokens"), searches2, shape2)
+        # one answer, both calls paid: totals are the sum, `prior` holds the first call's own numbers (usage_report lists both)
+        prior = {k: v for k, v in first.usage.items() if k != "prior"}
+        usage = dict(second.usage)
+        for k in ("input_tokens", "output_tokens", "searches"):
+            usage[k] = prior.get(k, 0) + second.usage.get(k, 0)
+        usage["cost_usd"] = round(prior.get("cost_usd", 0.0) + second.usage.get("cost_usd", 0.0), 6)
+        usage["measured"] = bool(prior.get("measured") and second.usage.get("measured"))
+        usage["retry"] = True
+        usage["prior"] = [prior]
+        second.usage = usage
+        return second
+
+
+def _word(v):
+    """A short vendor code (stop reason, block type, status) kept as a plain lowercase word; anything else is dropped."""
+    v = str(v or "")[:40]
+    return v if v and all(c.isalnum() or c in "_-." for c in v) else ""

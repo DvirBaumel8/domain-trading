@@ -2,6 +2,7 @@
 
 Env overrides (all optional, read at call time):
   AIVIS_MODEL_OPENAI / _GEMINI / _CLAUDE   model id
+  AIVIS_CLAUDE_MAX_TOKENS                  Claude output limit per call, 1024 to 4096 (default CLAUDE_MAX_TOKENS = 2048)
   AIVIS_GEMINI_THINKING                    low | medium | high (default medium)
   AIVIS_COST_OPENAI / _GEMINI / _CLAUDE    estimated USD per call
   AIVIS_RATE_<ENGINE>_IN / _OUT / _SEARCH  USD per 1M in / 1M out / 1,000 searches (overrides the model rate)
@@ -31,6 +32,9 @@ ENV_KEYS = {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "A
 DEFAULT_MODELS = {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"}
 DEFAULT_GEMINI_THINKING = "medium"
 CLAUDE_WEB_SEARCH_MAX_USES = 2
+CLAUDE_MAX_TOKENS = 2048         # output budget of one Claude call (search blocks count against it); env AIVIS_CLAUDE_MAX_TOKENS
+CLAUDE_MAX_TOKENS_RANGE = (1024, 4096)
+CLAUDE_RETRY_SHARE = 0.10        # at most this share of an engine's planned answers may be asked again after an empty max_tokens answer
 
 # Measured USD per answer: 4 Dec 2026 Raleigh run, operator tally over 5 answers per engine (0.3185 / 0.6234 / 0.2514),
 # not a vendor invoice. A 30 x 2 x 3-engine order projects to 60 x 0.2387 = $14.32. Re-measure when a model or a price
@@ -66,6 +70,15 @@ RATES_BY_MODEL = {
 # Read at call time through order_cap_usd() / hold_ratio(); nothing else holds these numbers.
 DEFAULT_ORDER_CAP_USD = 18.00
 DEFAULT_HOLD_RATIO = 0.85
+
+
+def claude_max_tokens():
+    """AIVIS_CLAUDE_MAX_TOKENS: a whole number from 1024 to 4096, else CLAUDE_MAX_TOKENS. Read at call time."""
+    raw = os.environ.get("AIVIS_CLAUDE_MAX_TOKENS", "").strip()
+    lo, hi = CLAUDE_MAX_TOKENS_RANGE
+    if raw.isdigit() and lo <= int(raw) <= hi:
+        return int(raw)
+    return CLAUDE_MAX_TOKENS
 
 
 def _num(env_name, default):
