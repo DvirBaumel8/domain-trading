@@ -155,3 +155,18 @@ def confirmation_line(result) -> str:
     if not c or not c.get("asked"):
         return ""
     return f"Asked again where you were named: named again in {c['named']} of {c['asked']}."
+
+
+def pool_line(result) -> str:
+    """The answer-date line of a run with the answer pool on, else "" (pool off: the report is unchanged). Answers reused
+    from the pool were collected earlier for other businesses in the same city and trade; never said to be made for this
+    customer on the report day."""
+    p = getattr(result, "pool_info", None)
+    if not p:
+        return ""
+    if not p.get("reused"):
+        return f"Answers collected on {p['collected']}."
+    text = f"Answers collected on {p['oldest']} for businesses in your city and trade"
+    if p["reused"] < p.get("answers", 0):
+        text = f"{p['reused']} of {p['answers']} answers were collected for businesses in your city and trade, the oldest on {p['oldest']}; the rest on {p['collected']}"
+    return text + "; the scoring is for your business."

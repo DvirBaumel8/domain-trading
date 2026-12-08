@@ -398,6 +398,9 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     again = rp.confirmation_line(result)
     if again:
         h.append(f"<div class='foot'>{E(again)}</div>")
+    dated = rp.pool_line(result)
+    if dated:
+        h.append(f"<div class='foot'>{E(dated)}</div>")
     if agency:
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")

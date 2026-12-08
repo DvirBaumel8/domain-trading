@@ -146,6 +146,17 @@ def confirm_max() -> int:
     return _whole("AIVIS_CONFIRM_MAX", CONFIRM_MAX_RANGE, DEFAULT_CONFIRM_MAX)
 
 
+def pool_dir() -> str:
+    """AIVIS_ANSWER_POOL_DIR: where the shared answer pool lives. Empty or unset = the pool is off (the default)."""
+    return os.environ.get("AIVIS_ANSWER_POOL_DIR", "").strip()
+
+
+def pool_days() -> int:
+    """AIVIS_POOL_DAYS: how many days a pooled answer may be reused. A whole number 0 to 365 (0 = pool off), else 7."""
+    raw = os.environ.get("AIVIS_POOL_DAYS", "").strip()
+    return int(raw) if raw.isdigit() and int(raw) <= 365 else 7
+
+
 def _num(env_name, default):
     raw = os.environ.get(env_name, "").strip()
     if not raw:
