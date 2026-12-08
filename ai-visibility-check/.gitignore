@@ -1,3 +1,4 @@
 private-orders/
 site/data/ref-hits.jsonl
 __pycache__/
+site/data/track.sqlite3*
