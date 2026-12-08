@@ -135,3 +135,16 @@ Add `engine/tests/test_gemini_memory_mode.py` (and one small site test next to t
 ## Rounds
 
 Round 1 builds everything above. Round 2 only fixes review findings. If something here conflicts with main, stop and say so in the PR; do not widen the scope. One PR, no deploy.
+
+## DOM answer (8 Dec 2026)
+
+Who builds: the `@claude` Action, from an issue that links this file, as for TRACK, FINDING and round 3 (#290). DOM does not build it on `main`, so nobody builds it twice. **Open that issue only after the round-3 PR from #290 has merged**: both rewrite parts of `providers/paid.py` and `config.py`, and building on merged round 3 removes the rebase step from the 2 rounds.
+
+No conflict with the founder rules: no domain money, no cap, price, flag or host setting changed, no deploy, no paid call in tests. Memory mode lowers the AVC running cost (Gemini part about $7.30 to at most $1.10 a report); that is AVC spend, not the $1,500 domain cap.
+
+Three gaps, and DOM's resolution:
+1. **Acceptance 2's word scan can fail on the prompt itself.** The prompt text is the buyer question with a city and business words; a name such as "Playground Dental" or "Research Triangle" contains `ground` or `search`. DOM's choice: the scan covers every key and every string value **except** `contents[0].parts[0].text`, and a second check asserts that text equals the prompt passed in, unchanged.
+2. **`grounding_unexpected` must not be retried.** If the provider or the order loop has a retry path for `ProviderError`, this reason is final: one billed call, cost counted, answer gone, no second call. Add it to the safety-net test (one call through the fake opener).
+3. **An empty `groundingMetadata` is not "unexpected".** Gemini may return `groundingMetadata: {}` or with empty lists and no tool. Only non-empty `groundingChunks` or `webSearchQueries` trip the safety net (the same test the grounded refusal uses). Test both shapes.
+
+Defaults confirmed: Gemini stays in the pooled score (Dvir chose to keep it in the report); changing that is a separate CR. The copy in section 5 goes live only after Dvir's yes on the wording, and the sample-report question stays his decision. The test order in "How Gavriel turns it on", step 3, is about $8 of AI spend and needs Dvir's yes.
