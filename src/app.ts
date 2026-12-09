@@ -3,6 +3,8 @@ import { registerBooks } from './books.js';
 import { registerBudget } from './budget.js';
 import type { Config } from './config.js';
 import { rdapStatus, type RdapFn } from './core/rdap.js';
+import { registerEndings } from './endings/api.js';
+import { EndingsService, type EndingsFn } from './endings/check.js';
 import { PUBLIC_PATH, registerAuth } from './http/auth.js';
 import { registerErrorHandling } from './http/errors.js';
 import { ALLOWED_REGISTRARS, CheckService, createAdapters, registerCheck, type RegistrarAdapter } from './registrars/index.js';
@@ -19,6 +21,7 @@ export interface AppDeps {
   adapters?: RegistrarAdapter[];
   rdap?: RdapFn;
   fetchFn?: Fetch;
+  endings?: EndingsFn;
 }
 
 /** The whole app. It keeps nothing: it reads data/state.json once and asks the outside sources on demand. */
@@ -45,5 +48,6 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerBooks(app, state);
   registerBudget(app, state);
   registerSources(app, { config, state, now, fetchFn });
+  registerEndings(app, deps.endings ? { check: deps.endings } : new EndingsService({ log: app.log }));
   return app;
 }
