@@ -184,6 +184,16 @@ describe('history coverage', () => {
     const bad = (status: History['status']) => withHistory('a.com', status);
     expect(reusable([{ date: '2026-11-22', rows: [bad('error'), bad('not_checked')] }], '2026-11-27').size).toBe(0);
   });
+  it('Part B: a partial not_checked row counts under not_checked, keeps history open, and the counts add up', async () => {
+    const partial: History = { ...nothing, status: 'not_checked', reason: 'partial', partial: true, source: 'wayback_available' };
+    const r = await run({ history: async (d) => (d === 'closeout.com' ? nothing : partial) });
+    expect(r.history_coverage).toMatchObject({ checked: 1, not_checked: 1, reused: 0, error: 0, out_of_scope: 0 });
+    const p = r.rows.find((x) => x.domain === 'goodname.com')!;
+    expect(p.open_checks).toContain('history');
+    expect(p.checks.history).toMatchObject({ status: 'not_checked', reason: 'partial', partial: true });
+    const c = r.history_coverage;
+    expect(c.checked + c.reused + c.not_checked + c.error + c.out_of_scope).toBe(r.rows.length);
+  });
   it('the shortlist is read in rank order, closeouts after the auctions; an error is tried once more at the end', async () => {
     const asked: string[] = [];
     const errors = new Set(['b.com']);

@@ -59,7 +59,7 @@ export type Reuse = ReadonlyMap<string, { date: string; history: History }>;
 
 const fromCdx = (h: History) => h.source === undefined || h.source === 'wayback_cdx' || h.source === 'reused';
 
-/** The newest usable answer a name already has in the last 30 days of the log. `files` are the shadow files, `date` = the file's UTC date. Only full Wayback CDX answers (or rows from before CR-139) count. */
+/** The newest usable answer a name already has in the last 30 days of the log. `files` are the shadow files, `date` = the file's UTC date. Only full Wayback CDX answers (or rows from before CR-139) count; a partial answer never does. */
 export function reusable(files: readonly { date: string; rows: readonly { domain: string; checks: { history: History } }[] }[], today: string): Reuse {
   const from = new Date(Date.parse(today) - REUSE_DAYS * 86_400_000).toISOString().slice(0, 10);
   const found = new Map<string, { date: string; history: History }>();
@@ -67,7 +67,7 @@ export function reusable(files: readonly { date: string; rows: readonly { domain
     if (f.date < from || f.date >= today) continue;
     for (const r of f.rows) {
       const h = r.checks?.history;
-      if (h && h.status !== 'error' && h.status !== 'not_checked' && fromCdx(h)) found.set(r.domain, { date: h.reused_from ?? f.date, history: h });
+      if (h && h.status !== 'error' && h.status !== 'not_checked' && fromCdx(h) && !h.partial) found.set(r.domain, { date: h.reused_from ?? f.date, history: h });
     }
   }
   return found;
@@ -75,6 +75,8 @@ export function reusable(files: readonly { date: string; rows: readonly { domain
 
 const blank = (status: History['status'], reason: string | null = null, source: History['source'] = null, errors: HistoryError[] = []): History =>
   ({ status, pages: null, partial: false, first_snapshot: null, evidence: [], reason, source, first_seen: null, last_seen: null, capture_count: null, errors });
+/** A partial `no_hits` only saw some addresses (or none): it is `not_checked`, `reason: partial`; every other field stays. */
+const partialIsNotChecked = (h: History): History => (h.status === 'no_hits' && h.partial ? { ...h, status: 'not_checked', reason: 'partial' } : h);
 export const outOfScope = (): History => blank('not_checked', 'out_of_scope');
 
 const day = (ts: string) => `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}`;
@@ -253,7 +255,7 @@ export function createHistory(now: () => number, sleep: (ms: number) => Promise<
       if (streak[s] >= SOURCE_DOWN_AFTER) { errors.push({ source: s, code: 'SKIPPED_SOURCE_DOWN', http_status: null, detail: null, attempts: 0 }); continue; }
       const got = await sources[s](domain);
       if ('timeUp' in got) return blank('not_checked', TIME_USED, null, errors);
-      if ('answer' in got) { streak[s] = 0; return { ...got.answer, errors }; }
+      if ('answer' in got) { streak[s] = 0; return { ...partialIsNotChecked(got.answer), errors }; }
       streak[s]++;
       errors.push(got.fail);
     }

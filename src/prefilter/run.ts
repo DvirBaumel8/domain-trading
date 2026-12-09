@@ -162,7 +162,7 @@ export async function runPrefilter(i: RunInput) {
   for (const d of picked) {
     if (byDomain.get(d)!.checks.history.status !== 'error') continue;
     const again = await i.history(d);
-    if (again.status === 'not_checked') break;
+    if (again.status === 'not_checked' && again.reason !== 'partial') break;
     byDomain.get(d)!.checks.history = again;
   }
   const history_coverage = { checked: 0, reused: 0, not_checked: 0, error: 0, out_of_scope: 0, shortlist: picked, max_names: maxNames };

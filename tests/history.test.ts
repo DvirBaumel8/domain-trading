@@ -62,19 +62,48 @@ describe('the source chain', () => {
     const timeoutThenOthers: Reply = (u) => [() => { throw new DOMException('timeout', 'TimeoutError'); }, tls, code(429), code(504, fx('nginx-504.html'))][tries++]!(u);
     const a = net({ cdx: timeoutThenOthers, oldest: ok(fx('available-closest.json')), latest: ok(fx('available-latest.json')) });
     expect(await createHistory(a.now, a.sleep, a.fetchFn)('shortleaf.com')).toMatchObject({
-      source: 'wayback_available', partial: true, status: 'no_hits', first_seen: '2010-06-28', last_seen: '2024-11-09', capture_count: null,
+      source: 'wayback_available', partial: true, status: 'not_checked', reason: 'partial', first_seen: '2010-06-28', last_seen: '2024-11-09', capture_count: null,
       errors: [{ source: 'wayback_cdx', code: 'HTTP_ERROR', http_status: 504, attempts: 4 }],
     });
     const cc = (body: Reply) => net({ cdx: code(503), oldest: code(502), latest: code(502), collinfo: ok(fx('collinfo.json')), cc: body });
     const b = cc(ok(fx('cc-lines.ndjson')));
     const hb = await createHistory(b.now, b.sleep, b.fetchFn)('shortleaf.com');
-    expect(hb).toMatchObject({ source: 'commoncrawl', partial: true, status: 'no_hits', first_seen: '2026-08-12', last_seen: '2026-08-14' });
+    expect(hb).toMatchObject({ source: 'commoncrawl', partial: true, status: 'not_checked', reason: 'partial', first_seen: '2026-08-12', last_seen: '2026-08-14' });
     expect(hb.errors!.map((e) => e.source)).toEqual(['wayback_cdx', 'wayback_available']);
     expect(b.calls.filter((c) => c.kind === 'cc').map((c) => c.url.slice(30, 46))).toEqual(['CC-MAIN-2026-44-', 'CC-MAIN-2026-40-', 'CC-MAIN-2026-33-']);
     const c = cc(code(404, fx('cc-404.json')));
     expect(await createHistory(c.now, c.sleep, c.fetchFn)('x.com')).toMatchObject({ source: 'commoncrawl', status: 'no_snapshots', partial: true });
     const d = cc(ok(fx('cc-bad.ndjson')));
     expect(await createHistory(d.now, d.sleep, d.fetchFn)('shortleaf.com')).toMatchObject({ source: 'commoncrawl', status: 'killed', partial: true });
+  });
+
+  it('Part B: a partial no_hits is not_checked/partial, other fields kept; full no_hits, no_snapshots, suspect, killed stay', async () => {
+    // proauth case: CDX skipped (down on 3 names), availability answers
+    const e = net({ cdx: code(503), oldest: ok(fx('available-closest.json')), latest: ok(fx('available-latest.json')) });
+    const fn = createHistory(e.now, e.sleep, e.fetchFn);
+    await fn('a.com'); await fn('b.com'); await fn('c.com');
+    const p = await fn('proauth.com');
+    expect(p).toMatchObject({ status: 'not_checked', reason: 'partial', partial: true, source: 'wayback_available', first_seen: '2010-06-28', last_seen: '2024-11-09', errors: [{ source: 'wayback_cdx', code: 'SKIPPED_SOURCE_DOWN' }] });
+    // CDX cut at 300 captures, no bad word
+    const rows = Array.from({ length: 300 }, (_, i) => `["20200101${100000 + i}","200","text/html","https://x.com/p${i}"]`);
+    const big = `[["timestamp","statuscode","mimetype","original"],${rows.join(',')}]`;
+    const n = net({ cdx: ok(big) });
+    const cut = await createHistory(n.now, n.sleep, n.fetchFn)('x.com');
+    expect(cut).toMatchObject({ status: 'not_checked', reason: 'partial', partial: true, source: 'wayback_cdx', capture_count: 300 });
+    expect(cut.sample!.length).toBe(5);
+    // full CDX stays no_hits
+    const f = net({ cdx: ok(fx('cdx-rows.json')) });
+    expect(await createHistory(f.now, f.sleep, f.fetchFn)('shortleaf.com')).toMatchObject({ status: 'no_hits', partial: false, reason: null });
+    // killed / suspect / no_snapshots unchanged when partial
+    const k = net({ cdx: code(503), oldest: code(502), latest: code(502), collinfo: ok(fx('collinfo.json')), cc: ok(fx('cc-bad.ndjson')) });
+    expect(await createHistory(k.now, k.sleep, k.fetchFn)('shortleaf.com')).toMatchObject({ status: 'killed', partial: true, reason: null });
+    const ns = net({ cdx: code(503), oldest: ok(JSON.stringify({ archived_snapshots: {} })) });
+    expect(await createHistory(ns.now, ns.sleep, ns.fetchFn)('x.com')).toMatchObject({ status: 'no_snapshots', partial: true, reason: null });
+    // history-check prints the relabelled line
+    const lines: string[] = [];
+    const a = net({ cdx: code(503), oldest: ok(fx('available-closest.json')), latest: ok(fx('available-latest.json')) });
+    await historyCheck(['proauth.com'], createHistory(a.now, a.sleep, a.fetchFn), (l) => lines.push(l));
+    expect(JSON.parse(lines[0]!)).toMatchObject({ domain: 'proauth.com', status: 'not_checked', reason: 'partial', partial: true });
   });
 
   it('availability with no snapshots is an answer, asked once', async () => {
@@ -104,6 +133,7 @@ describe('the source chain', () => {
   it('only full CDX answers are reused; fallback answers and out-of-scope rows never are', async () => {
     const row = (history: Partial<History>) => ({ domain: 'a.com', checks: { history: { status: 'no_hits', pages: 1, partial: false, first_snapshot: null, evidence: [], reason: null, ...history } as History } });
     const used = (h: Partial<History>) => reusable([{ date: '2026-11-22', rows: [row(h)] }], '2026-11-25').size;
+    expect(used({ source: 'wayback_cdx', partial: true })).toBe(0);
     expect([used({}), used({ source: 'wayback_cdx' }), used({ source: 'reused' })]).toEqual([1, 1, 1]);
     expect([used({ source: 'wayback_available', partial: true }), used({ source: 'commoncrawl', partial: true }), used({ source: 'unavailable', status: 'error' }), used({ source: null, status: 'not_checked', reason: 'out_of_scope' })]).toEqual([0, 0, 0, 0]);
   });
