@@ -298,3 +298,7 @@ There are four more gaps, checked against main and the copy-leftovers build (`4e
 4. **Code map.** Add the two new modules and the new tests to the existing monthly row of `docs/internal/code-map.md`. The PR also deletes from that row anything that says flag-off payments are held.
 
 Nothing needs Dvir now.
+
+## DOM note (9 Dec 2026, on `17009a50`)
+
+Item 1a is accepted as written; it matches DOM addendum point 1. One follow-on for item 6: the support bot explains the monthly refund rule and passes each refund request to Gavriel, who brings it to Dvir under 1a. The bot does not say a refund is approved or done. Nothing else changes, and nothing needs Dvir now.
