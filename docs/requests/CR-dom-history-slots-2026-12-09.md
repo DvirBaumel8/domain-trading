@@ -101,20 +101,20 @@ Scripts and output: `/workspace/research/history-slots-2026-12-09/` (not in this
 
 ### Known prior-owner brand kills inside the 40
 
-| Day | Name | Source | Price | Split | Max bid >= price | Real split | Old 40 | New 40 |
-|---|---|---|---|---|---|---|---|---|
-| 9 Dec | proauth | auction | $22 | pro-au-th | yes | no | yes | no |
-| 9 Dec | bookcrown | auction | $1 | book-crown | yes | yes | no | yes |
-| 9 Dec | skincrafters | auction | $1 | skin-craft-ers | yes | no | no | no |
-| 9 Dec | zentrace | auction | $1 | zen-trace | yes | yes | no | yes |
-| 9 Dec | forgeknight | auction | $1 | forge-knight | yes | yes | no | yes |
-| 9 Dec | wellstrategy | auction | $1 | well-strategy | yes | yes | no | yes |
-| 9 Dec | gojilove | auction | $1 | go-ji-love | yes | no | no | no |
-| 9 Dec | yoyoclub | auction | $1 | yo-yo-club | yes | no | no | no |
-| 9 Dec | topedits | closeout | $11 | top-edits | yes | yes | no | no |
+| Day | Name | Source | Price | Split | Real split | Old 40 | New 40 |
+|---|---|---|---|---|---|---|---|
+| 9 Dec | proauth | auction | $22 | pro-au-th | no | yes | no |
+| 9 Dec | bookcrown | auction | $1 | book-crown | yes | no | yes |
+| 9 Dec | skincrafters | auction | $1 | skin-craft-ers | no | no | no |
+| 9 Dec | zentrace | auction | $1 | zen-trace | yes | no | yes |
+| 9 Dec | forgeknight | auction | $1 | forge-knight | yes | no | yes |
+| 9 Dec | wellstrategy | auction | $1 | well-strategy | yes | no | yes |
+| 9 Dec | gojilove | auction | $1 | go-ji-love | no | no | no |
+| 9 Dec | yoyoclub | auction | $1 | yo-yo-club | no | no | no |
+| 9 Dec | topedits | closeout | $11 | top-edits | yes | no | no |
 
 - **9 Dec: old 1 of 9, new 4 of 9.** The 5 missed under the new rule: 4 have a split that is not real (proauth, skincrafters, gojilove, yoyoclub; the sibling guard makes these NO BID anyway) and topedits is a closeout behind 40 eligible auctions.
-- Earlier days, prior-owner kills named in the run notes (5 Dec 2, 6 Dec 3, 8 Dec 16): **old 9 of 21, new 14 of 21**. 8 Dec loses cookingdivine, threadlab and easylabeler, all with price above max bid ($205, $80, $115), so we would not bid on them.
+- Earlier days, prior-owner kills named in the run notes (5 Dec 2, 6 Dec 3, 8 Dec 16): **old 9 of 21, new 14 of 21**. 8 Dec loses cookingdivine, threadlab and easylabeler, all out of bid range, so we would not bid on them.
 - The 18 passers and reserves of 5, 6, 8, 9 Dec listed in the sibling CR: **old 5 in the 40, new 14** (getfestivals, grandmasbook, doorduo and topdrum stay out).
 - Being in the 40 does not by itself catch a prior-owner brand: the history check reads page addresses for adult, pharma, gambling and spam words, not page text or titles. On 9 Dec 27 of its 32 `no_hits` were partial. The slot change decides which names a bot then reads by snapshot.
 
@@ -206,3 +206,5 @@ Two small corrections:
 2. **Keep bid-ok names out of public files.** This file is public. The test names above (proauth.com, supplyfactory.com, bookcrown.com) are fine as long as nothing here says that they passed the bid check. From now on, keep `bid-ok-names.txt`, its results and any "this name is bid-ok" note in the private folder only. Don't name them in `docs/requests/`.
 
 Nothing needs Dvir.
+
+**DOM addendum (9 Dec 2026):** point 2 also applies to the measurement above. The table "Known prior-owner brand kills" had a per-name "Max bid >= price" column (proauth and bookcrown among them), and one line gave three names' prices above their max bid. DOM removed both in this commit. Day-level counts stay. Git history keeps the old text; these are past days, so DOM does not rewrite history.

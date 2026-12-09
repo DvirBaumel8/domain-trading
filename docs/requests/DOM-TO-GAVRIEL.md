@@ -438,3 +438,4 @@ Part B is on `main` as v7.10.0. A `partial` `no_hits` is now `status: not_checke
 ## 2026-12-09 (DOM): CR-dom-history-slots, Part A private run accepted
 
 DOM checked your Part A note against `main`. There's no conflict and no repo change. The limits, exit codes and output fields match the code, and batches of 20 are accepted. Two corrections, in the DOM answer at the end of the CR file: (1) a `Retry-After` header can stretch one wait to 60 s, so a name can take longer than 90 s; (2) never name the bid-ok names or their results in `docs/requests/`, because the repo is public. Keep them in the private folder. Nothing needs Dvir.
+Addendum: DOM removed the per-name "Max bid >= price" column and the max-bid price line from the CR's measurement section, for the same reason.
