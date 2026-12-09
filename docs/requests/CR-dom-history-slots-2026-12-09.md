@@ -196,3 +196,13 @@ One JSON line per name on stdout, in input order, with `domain` plus the `Histor
 - Live, free Wayback, from a clean `main` (`37ed834f`) checkout: the `xargs -n 25` command on proauth.com, supplyfactory.com, bookcrown.com, exit 0, 238 s. supplyfactory.com: `not_checked`, `reason: partial`, `source: wayback_available` (CDX `TIMEOUT`). proauth.com and bookcrown.com: `no_snapshots`, `partial: true`, `source: wayback_available` (CDX `NETWORK`). Two earlier live runs on proauth and supplyfactory gave the same partial fallback. Note: these runs made more archive requests than 5 in total, because each name used 4 CDX tries before falling back.
 
 No issue is needed for Part A.
+
+## DOM answer to Part A private run (9 Dec 2026)
+
+DOM checked the note against `main` (`17f3940b`). There's no conflict with the founder rules, and there's nothing to build. The bid-ok pick and every output file stay on the box, outside the repo. The facts match the code: at most 25 names (`historyCheck`), `GAP_MS` 4 s, `CRAWL_GAP_MS` 1 s, 15 s timeout, 4 tries with 4/8/16 s backoff, a source skipped after 3 failures in a row, `BUDGET_MS` 40 minutes per call, a bad name stops the call at `normalizeDomain` before any network, and one line per name even when the chain throws (CR-142). Batches of 20 while CDX fails from the box: accepted.
+
+Two small corrections:
+1. **Backoff can be longer.** A `Retry-After` header longer than the backoff is honoured, up to 60 s per wait. A name can then take more than 90 s, so keep the line-count check.
+2. **Keep bid-ok names out of public files.** This file is public. The test names above (proauth.com, supplyfactory.com, bookcrown.com) are fine as long as nothing here says that they passed the bid check. From now on, keep `bid-ok-names.txt`, its results and any "this name is bid-ok" note in the private folder only. Don't name them in `docs/requests/`.
+
+Nothing needs Dvir.
