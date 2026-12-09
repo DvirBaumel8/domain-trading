@@ -381,12 +381,13 @@ class DeliveryFacts(Base):
     def test_thanks_says_nothing_is_emailed_while_the_flag_is_off(self):
         os.environ.pop("AIVIS_BUYER_EMAIL", None)
         self.assertFalse(delivery.buyer_email_on())
-        self.assertIn("we email nothing automatically", self.public("thanks.html"))
+        self.assertIn("Keep the link to that page; if you lose it, email", self.public("thanks.html"))
+        self.assertNotIn("we also email you", self.public("thanks.html"))
 
     def test_default_flag_off_matches_the_thanks_sentence(self):
         saved = os.environ.pop("AIVIS_BUYER_EMAIL", None)
         try:
-            says_nothing = "we email nothing automatically" in self.public("thanks.html")
+            says_nothing = "we also email you" not in self.public("thanks.html")
             self.assertEqual(delivery.buyer_email_on(), not says_nothing)
             self.assertFalse(delivery.buyer_email_on())
         finally:

@@ -38,6 +38,8 @@ MAX_BODY = 16 * 1024
 MAX_EXTERNAL_ID = 40
 LIMIT_MAX = 200
 KEEP_DAYS = 365
+SUPPRESS_RETENTION_FLAG = "AVC_SUPPRESS_RETENTION"
+BOUNCED_KEEP_DAYS = 365         # only a `bounced` mark expires; unsubscribed, manual and replied marks are never deleted
 ALPHABET = "abcdefghijklmnopqrstuvwxyz234567"
 LEAD_ID = re.compile(r"[a-z2-7]{10}")
 PAGE_TOKEN = re.compile(r"[A-Za-z0-9_-]{22}")
@@ -356,7 +358,38 @@ def purge(store):
         if str(rec.get("last_activity", "")) < cut:
             delete(store, rec["lead_id"])
             n += 1
+    purge_marks(store)
     return n
+
+
+def retention_on():
+    """Exactly '1' turns the bounced-mark expiry on (AVC_SUPPRESS_RETENTION, off by default)."""
+    return os.environ.get(SUPPRESS_RETENTION_FLAG) == "1"
+
+
+def purge_marks(store):
+    """Delete `bounced` do-not-contact marks 12 months after `suppressed_at`. Never any other reason; a mark with no
+    parsable date is kept. The switch is read once, before the first mark. Logs counts only. -> number deleted."""
+    if not retention_on():
+        return 0
+    limit = clock() - BOUNCED_KEEP_DAYS * 86400
+    gone = kept_undated = 0
+    for path in store.list_prefix("findings/supp/"):
+        mark = store.get(path)[0]
+        if not isinstance(mark, dict) or mark.get("reason") != "bounced":
+            continue
+        try:
+            at = datetime.datetime.strptime(str(mark.get("suppressed_at")), "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=datetime.timezone.utc).timestamp()
+        except ValueError:
+            kept_undated += 1
+            continue
+        if at < limit:
+            store.delete(path)
+            gone += 1
+    if gone or kept_undated:
+        print(f"findings: suppression retention deleted {gone} bounced marks, kept {kept_undated} without a date", file=sys.stderr)
+    return gone
 
 
 def delete(store, lead_id):

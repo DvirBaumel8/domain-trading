@@ -148,12 +148,24 @@ AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
 AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
 
 
+THANKS_EMAIL_ANCHOR = b"after payment and completed intake."
+TERMS_MONTHLY = b"The monthly plan renews until you cancel by email."
+TERMS_MONTHLY_ON = (b"The monthly plan renews each month until you cancel. You can cancel any time by emailing {{SUPPORT_EMAIL}}; "
+                    b"cancelling stops the next payment and the current month's report stays.")
+TERMS_MONTHLY_ON_PORTAL = (b"The monthly plan renews each month until you cancel. You can cancel any time from the link on your plan "
+                           b"page or by emailing {{SUPPORT_EMAIL}}; cancelling stops the next payment and the current month's report stays.")
+
+
 def render_page(raw, origin="", counted=True, ref=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
-    if delivery.buyer_email_on():       # C7 on: thanks.html must not promise silence (the file keeps the flag-off words)
-        raw = raw.replace(b"(we email nothing automatically)", b"(when it is ready we also email you the link and the PDF)")
+    if delivery.buyer_email_on():       # C7 on: thanks.html also says the ready email is sent (the file keeps the flag-off words)
+        raw = raw.replace(THANKS_EMAIL_ANCHOR, THANKS_EMAIL_ANCHOR + b" When it is ready we also email you the link and the PDF.")
+    if products.monthly_on():           # AVC_MONTHLY=1: the terms monthly sentence says how to cancel; off: it is not served
+        raw = raw.replace(TERMS_MONTHLY, TERMS_MONTHLY_ON_PORTAL if monthly.portal_url() else TERMS_MONTHLY_ON)
+    else:
+        raw = raw.replace(b" " + TERMS_MONTHLY, b"")
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
     if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
@@ -1041,7 +1053,12 @@ def run_event(store, d, eid, etype, reraise=False):
     """Order matching, status changes and delivery start for one claimed event. A failure marks the event
     `failed` (payload kept) and alerts, so a retry or a human can pick it up."""
     try:
-        mon = monthly.run(store, d, etype) if products.monthly_on() else None    # subscription events and monthly refunds
+        if products.monthly_on():
+            mon = monthly.run(store, d, etype)    # subscription events and monthly refunds
+        elif etype == "order.refunded" and isinstance(d, dict) and monthly.has_monthly_record(store, d):
+            mon = monthly.refund(store, d)        # flag off: an existing monthly cycle is still marked refunded; nothing else runs
+        else:
+            mon = None
         base_oid = delivery.refund_base_order(store, clean_ref(d.get("id"))) if mon is None and etype == "order.refunded" and isinstance(d, dict) and clean_ref(d.get("id")) else ""
         if base_oid:
             alert(f"Order {base_oid}: refunded")
@@ -1655,6 +1672,10 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header(k, v)
         super().end_headers()
 
+    def _page_ref(self):
+        """The valid ref of this request for a generated page (AVC_TRACK=1 only), else "". With one, the page is never cached."""
+        return refs.ref_from_target(self.path) if track.enabled() else ""
+
     def _origin(self):
         return discovery.public_origin(self.headers.get("Host"), self.headers.get("X-Forwarded-Proto"))
 
@@ -1959,14 +1980,17 @@ class H(http.server.BaseHTTPRequestHandler):
             if page is None:
                 return self._json(404, {"error": "not found"})
             refs.record_page(self.path, path, run_dir(), save_line)
-            return self._send(200, "text/html; charset=utf-8", render_page(page, self._origin()), cache=True)
+            ref = self._page_ref()
+            return self._send(200, "text/html; charset=utf-8", render_page(page, self._origin(), ref=ref),
+                              cache=not ref, no_store=bool(ref))
         r = answer_index.route(path, self.headers)
         if r:
             st, ctype, body = r
             if st != 200:
                 return self._json(404, {"error": "not found"})
             refs.record_page(self.path, path, run_dir(), save_line)
-            return self._send(200, ctype, render_page(body, self._origin()))
+            ref = self._page_ref()
+            return self._send(200, ctype, render_page(body, self._origin(), ref=ref), no_store=bool(ref))
         r = cities.route(path, self.headers)
         if r:
             st, ctype, body = r
@@ -1974,7 +1998,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._json(404, {"error": "not found"})
             if ctype.startswith("text/html"):          # /city and /city/<slug>, not card.svg
                 refs.record_page(self.path, path, run_dir(), save_line)
-            return self._send(200, ctype, render_page(body, self._origin()) if ctype.startswith("text/html") else body)
+                ref = self._page_ref()
+                return self._send(200, ctype, render_page(body, self._origin(), ref=ref), no_store=bool(ref))
+            return self._send(200, ctype, body)
         m = re.fullmatch(r"/api/check/([a-f0-9-]{36})", path)
         if m:
             prune_jobs()
@@ -2032,8 +2058,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)
         if normalize_path(self.path) == "assets/app.js" and freemium.on():     # AVC_FREEMIUM_UI=1: the script with the gate
-            with open(os.path.join(HERE, "freemium-app.js"), "rb") as fh:
-                return self._send(200, "text/javascript; charset=utf-8", fh.read())
+            with open(os.path.join(HERE, "assets", "app.js"), "rb") as fh, \
+                    open(os.path.join(HERE, "assets", "freemium-gate.js"), "rb") as gate:
+                return self._send(200, "text/javascript; charset=utf-8", fh.read() + b"\n" + gate.read())
         f = public_file(self.path)
         if f is None:
             return self._json(404, {"error": "not found"})

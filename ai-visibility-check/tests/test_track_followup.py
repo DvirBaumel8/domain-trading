@@ -57,10 +57,9 @@ class RefOnBuyLinks(tb.TrackCase):
         self.assertEqual(h[b"payLinkCheck"], b"/go/payLinkCheck")
 
     def test_cached_pages_never_carry_a_ref(self):
-        st, body, hd = self.raw("GET", "/for/plumbers?ref=x")
-        if st == 200:
-            self.assertEqual(hd.get("Cache-Control"), "public, max-age=3600")
-            self.assertNotIn(b"?ref=x", body)
+        st, body, hd = self.raw("GET", "/for/plumbers")      # CR-AVC-COPY-LEFTOVERS R2: with a ref the page is no-store instead
+        self.assertEqual(hd.get("Cache-Control"), "public, max-age=3600")
+        self.assertNotIn(b"?ref=", body)
 
     def test_flag_off_pages_are_byte_identical(self):
         os.environ.pop("AVC_TRACK")

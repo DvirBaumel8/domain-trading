@@ -137,12 +137,13 @@ class ThanksFollowsFlag(unittest.TestCase):
                 os.environ["AIVIS_BUYER_EMAIL"] = old
 
     def test_flag_off_keeps_the_nothing_emailed_words(self):
-        self.assertIn("we email nothing automatically", self.thanks(False))
+        self.assertNotIn("we also email you", self.thanks(False))
+        self.assertIn("Keep the link to that page", self.thanks(False))
 
     def test_flag_on_does_not_promise_silence(self):
         t = self.thanks(True)
         self.assertNotIn("email nothing", t)
-        self.assertIn("we also email you the link", t)
+        self.assertIn("When it is ready we also email you the link and the PDF.", t)
 
 
 class SummaryAndCss(unittest.TestCase):
