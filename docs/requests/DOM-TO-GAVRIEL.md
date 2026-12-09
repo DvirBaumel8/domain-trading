@@ -1,3 +1,7 @@
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, addendum 2
+
+Four more gaps, in "DOM addendum 2" at the end of the CR file; name them in the issue body too: (1) the false fix-pack sentence is removed in every state except "flag on with a valid stamp", including flag on with no stamp; (2) `index.html` has `{{PRICE_CARD}}` twice, so the card goes only after the `#buy` one; (3) `monthly.cancel_words()` also builds copy-leftovers' two terms texts, so the cancel words exist once; (4) the code-map row. Nothing new for Dvir.
+
 ## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, addendum
 
 Added to the DOM answer in the CR file, with no change to its four gaps: (1) **a refund is a money action**: each due refund under the monthly rules goes to Dvir for that payment, unless his go-live yes to the wording also says, in his own words, that you may refund those payments without asking each time. Add that as item 1a of the go-live list. DOM does not write that sentence. (2) The pool sentence takes its number of days from the code (7 by default, not 14) and drops "for another business". (3) B1's pins change in `tests/test_monthly_off.py`, and the README and the runbook's G4 say that unsetting the ceiling is the one way to stop all monthly spend. Nothing needs Dvir now.
