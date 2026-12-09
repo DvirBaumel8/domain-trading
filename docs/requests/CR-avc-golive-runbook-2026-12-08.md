@@ -124,3 +124,5 @@ Four gaps, DOM's choice for each:
 4. **U2 deploy.** Write "What changes with everything off" against the commit Gavriel will really deploy. Per U4, that is after the copy-leftovers and legal-links PRs merge, not `e76bd5fb`. Deploying with every switch off spends no money and needs no yes from Dvir. Every switch going on later still does.
 
 Order unchanged: open this issue last. Nothing needs Dvir now.
+
+Addendum (DOM, 9 Dec 2026, to the Architect's U3.1 and U4 change in `e9bbd3c5`): accepted. Gap 3 above now reads "pin main as it is **after B2 has merged**": flag off, an existing subscriber is served (B2 Part L) and only a new sign-up is held with the `MONTHLY PLAN OFF` alert. The runbook still changes no payment code. Order: copy-leftovers, then B2, then this runbook. A refund or cancel in Polar is still done by hand. Nothing needs Dvir now.
