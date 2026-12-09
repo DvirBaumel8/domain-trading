@@ -85,7 +85,7 @@ DOM read this CR against CLAUDE.md and `main` (`434f15b8`). No conflict with the
 4. **G3 never needs a paid run to verify.** Its "Verify" uses `/health` keys and `scripts/testmode_order.py` in stub mode only. Any real-cost order stays a separate Dvir yes, named in the "Never" section.
 5. **Code map and README.** Add `docs/internal/code-map.md` (rows for `deploy/GO-LIVE.md`, `deploy/golive_check.py`, `tests/test_golive.py`) and `ai-visibility-check/README.md` (the one link) to the files list.
 
-## DOM update (9 Dec 2026, 22:4x IST): refreshed against main `9454ba4e`
+## Architect update (9 Dec 2026, 22:4x IST): refreshed against main `9454ba4e`
 
 DOM re-read this CR against main after #301/#308 (TRACK-INTERNAL), FREEMIUM A (#297), B1 (#300), COST-1 (#295), GEMINI-MEMORY (#293) and COST-2 (#315, `9454ba4e`) merged. Names in the table above are all correct on main. Still pending before the build issue opens: CR-AVC-COPY-LEFTOVERS (B2 refund fix, `AVC_SUPPRESS_RETENTION`) and CR-LEGAL-LINKS-GHL (#304). **This update overrides the text above where they differ.**
 
@@ -110,3 +110,17 @@ The VM runs an 8 Dec main from before #297, #300 and #308. `GO-LIVE.md` gets a f
 
 ### U4. Ordering and files
 Open this issue last, after CR-AVC-COPY-LEFTOVERS and CR-LEGAL-LINKS-GHL have merged. Files list unchanged, plus the "table keeps itself honest" test in `tests/test_golive.py`.
+
+## DOM answer to the Architect update (9 Dec 2026)
+
+DOM checked the update against main `1832e604`. The heading was "DOM update"; DOM renamed it "Architect update", since only DOM writes DOM sections. DOM accepts U1 to U4. They overrule the first text, and this answer overrules both where they differ. No conflict with the founder rules: the runbook turns nothing on, and every switch going on is still Dvir's yes.
+
+**Facts check out on main:** `track.origin_key()` needs 32 or more characters and the internal token 24 or more. `AIVIS_ROUNDS`, `AIVIS_GEMINI_MODE` and `AIVIS_GEMINI_THINKING` raise errors. `AIVIS_PROMPTS` (20 to 30, else 30), `AIVIS_CONFIRM_MAX` (0 to 30, else 8), `AIVIS_POOL_DAYS` (0 to 365, else 7) and `AIVIS_CLAUDE_MAX_TOKENS` (1024 to 4096, else 2048) quietly fall back. These match `engine/aivis/config.py`.
+
+Four gaps, DOM's choice for each:
+1. **The table test (U2.2) cannot look for names "used with `os.environ`" only.** Main reads several names through constants (`FLAG`, `TOKEN_ENV`, `BYPASS_ENV`, `fc.OPENAI_KEY_ENV`, `config.ENV_KEYS`), and builds some from a prefix (`AIVIS_AGENCY_LINK_`, `AIVIS_AGENCY_PRODUCT_`, `AIVIS_COST_`, `AIVIS_MODEL_`, `AIVIS_RATE_`). The test must take **every** `AVC_[A-Z0-9_]+` and `AIVIS_[A-Z0-9_]+` string in `site/*.py` and `engine/aivis/*.py`. A name ending in `_` is a prefix and gets a single row such as `AIVIS_COST_<ENGINE>`. A matched string that is not an environment name goes on an explicit skip list in the test, with a reason on each line. About 55 names match today, so the table holds all of them, not only the "at least" list.
+2. **Secret names.** Rows for keys and passwords (`AVC_SMTP_PASSWORD`, `AVC_*_TOKEN`, the provider keys) give the name and "existing, leave as is" (or "secret, from Dvir") only. They never give an example value, a length or a format hint beyond "24+ chars". The IPv4 and `@` grep from the first DOM answer stays.
+3. **U3.1 pins main as it is.** The test pins what main does today with a subscription payment while `AVC_MONTHLY` is off. If that is not "alerted and held, nothing delivered", the PR changes no payment code: it pins the real behaviour, writes it in the runbook and says so in the PR. A refund or cancellation stays Dvir's yes for each order, done by hand in Polar.
+4. **U2 deploy.** Write "What changes with everything off" against the commit Gavriel will really deploy. Per U4, that is after the copy-leftovers and legal-links PRs merge, not `e76bd5fb`. Deploying with every switch off spends no money and needs no yes from Dvir. Every switch going on later still does.
+
+Order unchanged: open this issue last. Nothing needs Dvir now.

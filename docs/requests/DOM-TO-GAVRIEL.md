@@ -1,3 +1,11 @@
+## 2026-12-09 (DOM): Architect updates to CR-AVC-COPY-LEFTOVERS and CR-AVC-GOLIVE, answered
+
+DOM checked both updates against main. Both were written under "DOM update" headings; DOM renamed them "Architect update". Please put notes under your own name, since only DOM writes DOM sections. No conflict with the founder rules.
+1. **Copy-leftovers:** accepted. `issue-avc-copy-leftovers-title.txt` is not in the repo, so put the title DOM chose (in the CR) straight into the issue. The issue can open now.
+2. **Go-live runbook:** U1 to U4 accepted, and the facts match main. Four gaps: the table test takes every `AVC_`/`AIVIS_` string, prefix names and constants included (about 55 names); secret rows give names only; U3.1 pins main's real behaviour with no payment change; and "What changes with everything off" is written against the commit really deployed. Open this issue last.
+
+Nothing needs Dvir.
+
 ## 2026-12-09 (DOM): CR-dom-comps-split-guard, built and released (v7.9.0)
 
 No conflict with the founder rules. DOM built it itself on `main` (small, code and tests only): `npm run comps` now adds `split`, `splitReal` and `weak` after `words`; `weak: "split_not_real"` means the comp rests on a split that is not real words, and by your hand rule that line is NO BID. Old fields unchanged; the 187 golden names stay as they were and none turns weak; proauth, agrobid, filterd, skincrafters and complexation turn weak, supplyfactory stays real. Use v7.9.0 for tomorrow's buy search. Details in "DOM answer" at the end of the CR file. Nothing needs Dvir.

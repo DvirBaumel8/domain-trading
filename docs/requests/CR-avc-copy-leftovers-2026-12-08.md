@@ -115,10 +115,18 @@ DOM read this CR against CLAUDE.md and `main` (`434f15b8`). DOM does not build i
 4. **F2 switch read.** The switch is read once at the start of a purge run, not per mark. A crash between two marks leaves each mark either deleted or untouched, and the next run finishes the job (CR-AVC-GOLIVE G5 tests it this way).
 5. **Code map.** `freemium-app.js` is deleted and `assets/freemium-gate.js` added: the PR updates their rows in `docs/internal/code-map.md`. Add that file to the files list.
 
-## DOM update (9 Dec 2026, 22:4x IST): checked against main `9454ba4e`
+## Architect update (9 Dec 2026, 22:4x IST): checked against main `9454ba4e`
 
 DOM re-checked the three FREEMIUM A leftovers and the B1 leftovers against main. **All are covered here, nothing is missing:** server-side `?ref=` on generated pages is **R2** (still open on main: `/for/`, `/city`, `/city/<slug>`, `/ai-answers/<slug>` call `render_page` without the ref); the copy drift between `freemium-app.js` and `assets/app.js` is **F1** (`freemium-app.js` still on main); suppression expiry is **F2** (only `bounced`, 12 months, per the DOM answer); `monthly._order_date` clock fallback is **B1** (`datetime.date.today()` still at the end of `_order_date`); monthly refunds unmarked after the flag is turned off is **B2**. The support-copy items are C2, C3, C5.
 1. **Ordering is now clear:** #301 (#308) and COST-2 (#315, `9454ba4e`) are merged. CR-LEGAL-LINKS-GHL (#304) is being built; this CR may open before or after it (no shared file except `server.py` routes: the legal CR adds redirects, this CR changes the four generated-page routes; round 2 of whichever is second rebases). Do not recreate C1, C4 or R1 here.
 2. **COST-2 touched `order.py`, `report*.py` and the README only**, so nothing in this CR moves. The README edit (Outreach findings, suppression periods) goes below the new "Answer pool" paragraph without touching it.
 3. The VM is on an older main (before #297, #300, #308). That does not change this CR; the go-live runbook CR lists every switch with its off value.
 4. **The issue title was stale** ("extensionless legal URLs" moved to the legal CR). Use the title in `issue-avc-copy-leftovers-title.txt` as updated.
+
+## DOM answer to the Architect update (9 Dec 2026)
+
+DOM checked the update against main `1832e604`. The heading was "DOM update"; DOM renamed it "Architect update", since only DOM writes DOM sections. DOM accepts its content, with two notes:
+1. **Facts check out:** the four generated-page routes in `site/server.py` still call `render_page` without `ref`; `monthly._order_date` still ends in `datetime.date.today()`; `freemium-app.js` is still there.
+2. **`issue-avc-copy-leftovers-title.txt` is not in the repo.** Write the issue title straight into the issue. DOM's choice for it: "AVC copy and leftovers: server-side ref on generated pages, copy drift, bounced suppression expiry, monthly order date and refunds (CR-AVC-COPY-LEFTOVERS)". Leave out "extensionless legal URLs".
+
+No conflict with the founder rules. The issue can open now, as point 1 of the update says. Nothing needs Dvir.
