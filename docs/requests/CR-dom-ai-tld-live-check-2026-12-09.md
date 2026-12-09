@@ -131,3 +131,18 @@ The files added, the table of the 6 `site` values with the test that covers each
 **Caveats:** today's state of the .ai / .io is not the state at sale time; the controls are listings, not proven non-sales; the redirect rows are tiny; the parked rule can be wrong either way; the sold list is a collected list, not every sale.
 
 
+
+## DOM answer (9 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`742b936e`). **No conflict with the founder rules:** one read-only `GET` route, no spend, no write, no key, no AI call, two runtime dependencies kept. Rule 10 ("sends nothing, contacts nobody"): a plain `GET` of a public front page sends no message and no data of ours, like the RDAP lookup `/check` already makes, so it is a lookup, not contact. It is not marketplace scraping and uses no undocumented endpoint. The display-only line is right: **no picking rule from this signal without Dvir's yes**, after the test on real cards.
+
+**Who builds it:** one `@claude` run from an issue, not DOM, as for the other CRs written for a PR. Open the issue now: it touches only `src/endings/`, `src/app.ts`, tests and two doc files, so it does not overlap #309 or #310. Name this answer in the issue body. DOM reviews the PR and releases it (minor) after the merge; Render deploys it after CI passes, and DOM then tells you the route is live.
+
+**Five gaps, and DOM's choice for each (the PR follows these):**
+1. **The safety check must see IPv6 too.** `resolves` looks up AAAA only when A is empty, but `fetch` may connect over IPv6. For the hop check (the first host included), look up **both** A and AAAA with the injected `DnsFn`; every address found must be public, and a host with no address at all is refused. `resolves` keeps the rule as written. Add one test: A public, AAAA `fc00::1` is refused and no request is made.
+2. **`lander` is too broad.** As a plain substring it matches "Islander", "Hollander", "philander". Match it as a whole word (`\blander\b`). Add one case: a live page with "Islander" stays `live`.
+3. **Order inside a check.** Both endings run at the same time; inside one ending, RDAP and the DNS → GET path run at the same time; the RDAP queue is the one shared queue. The 12 s deadline covers the hop DNS lookups (3 s each) as part of `"http"`.
+4. **Fake time.** Timeouts, the queue and the deadline take an injected clock and sleep (or vitest fake timers), the PR's choice; no test may wait on real time for more than 1 s in total.
+5. **Connection refused and TLS error** both reach the code as the same `fetch` error under `msw` (`HttpResponse.error()`). One test for that error is enough; the PR says so in its description.
+
+Nothing here needs Dvir: no money action, no `data/` change, and no rule uses the signal.
