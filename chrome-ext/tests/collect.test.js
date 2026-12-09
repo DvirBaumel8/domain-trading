@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { collectPageFacts } from '../src/collect.js';
 import { tokenize, limitBytes } from '../src/robots.js';
-import { run, makeFetch, renderedWindow, loadPage, loadRobots, ORIGIN, PAGE_URL } from './helpers.js';
+import { run, rowOf, makeFetch, renderedWindow, loadPage, loadRobots, ORIGIN, PAGE_URL } from './helpers.js';
 
 afterEach(() => vi.useRealTimers());
 
@@ -199,5 +199,119 @@ describe('raw page behind a login (gap 6)', () => {
   it('a final url on another origin is unavailable', async () => {
     const { facts } = await run('ssr-business.html', { page: { body: 'x', type: 'text/html', url: 'https://sso.test/' } });
     expect(facts.page.state).toBe('login');
+  });
+});
+
+const BOTS_TEXT = "Couldn't read robots.txt (it redirected to another site).";
+const OPAQUE = { opaque: true };
+const cross = (status) => ({ status, body: '', type: null, headers: { location: 'https://other.test/robots.txt' } });
+const same = (to, status = 301) => ({ status, body: '', type: null, headers: { location: to } });
+const urls = (log) => log.map((l) => l.url);
+const noOther = (log) => expect(urls(log).filter((u) => !u.startsWith(ORIGIN))).toEqual([]);
+
+describe('robots.txt redirects', () => {
+  it('1: Chrome shape (opaqueredirect): 12 rows unknown, one robots request, no other origin', async () => {
+    const { analysis, log } = await run('ssr-business.html', { robots: OPAQUE });
+    const texts = analysis.rows.filter((r) => r.text === BOTS_TEXT);
+    expect(texts.length).toBe(12);
+    expect(texts.every((r) => r.status === 'unknown')).toBe(true);
+    expect(urls(log).filter((u) => u.endsWith('/robots.txt'))).toEqual([ORIGIN + '/robots.txt']);
+    noOther(log);
+    expect(log.find((l) => l.url.endsWith('/robots.txt')).init.redirect).toBe('manual');
+  });
+
+  for (const st of [301, 302, 307, 308]) {
+    it(`2: Node shape ${st} with a cross-host Location`, async () => {
+      const { analysis, log } = await run('ssr-business.html', { robots: cross(st) });
+      expect(analysis.rows.filter((r) => r.text === BOTS_TEXT).length).toBe(12);
+      expect(urls(log).filter((u) => u.endsWith('/robots.txt'))).toEqual([ORIGIN + '/robots.txt']);
+      noOther(log);
+    });
+  }
+
+  it('3: a same-host redirect with a readable Location is followed', async () => {
+    const rules = { body: 'User-agent: GPTBot\nDisallow: /\n', type: 'text/plain' };
+    const direct = await run('ssr-business.html', { robots: rules });
+    const via = await run('ssr-business.html', {
+      robots: same('/robots-new.txt'),
+      extra: { [ORIGIN + '/robots-new.txt']: rules },
+    });
+    expect(via.analysis.rows.map((r) => [r.id, r.status])).toEqual(direct.analysis.rows.map((r) => [r.id, r.status]));
+    expect(urls(via.log)).toContain(ORIGIN + '/robots-new.txt');
+  });
+});
+
+describe('llms.txt redirects', () => {
+  it('opaqueredirect', async () => {
+    const { analysis, log } = await run('ssr-business.html', { llms: OPAQUE });
+    expect(rowOf(analysis, 'llms-txt').text).toBe("Couldn't check llms.txt (it redirected to another site).");
+    expect(urls(log).filter((u) => u.endsWith('/llms.txt')).length).toBe(1);
+    noOther(log);
+  });
+  it('cross-host Location', async () => {
+    const { analysis, log } = await run('ssr-business.html', { llms: cross(302) });
+    expect(rowOf(analysis, 'llms-txt').text).toBe("Couldn't check llms.txt (it redirected to another site).");
+    noOther(log);
+  });
+  it('same-host Location is followed', async () => {
+    const { facts } = await run('ssr-business.html', {
+      llms: same('/llms-new.txt'),
+      extra: { [ORIGIN + '/llms-new.txt']: { body: '# Site\n', type: 'text/plain' } },
+    });
+    expect(facts.llms.state).toBe('found');
+  });
+});
+
+describe('sitemap redirects', () => {
+  const TEXT = "Couldn't check the sitemap (it redirected to another site).";
+  it('opaqueredirect', async () => {
+    const { analysis, log } = await run('ssr-business.html', { sitemap: OPAQUE });
+    const row = rowOf(analysis, 'sitemap');
+    expect(row.status).toBe('unknown');
+    expect(row.text).toBe(TEXT);
+    noOther(log);
+  });
+  it('cross-host Location', async () => {
+    const { analysis, log } = await run('ssr-business.html', { sitemap: cross(301) });
+    expect(rowOf(analysis, 'sitemap').text).toBe(TEXT);
+    noOther(log);
+  });
+  it('same-host Location is followed and a valid sitemap passes', async () => {
+    const { analysis } = await run('ssr-business.html', {
+      sitemap: same('/sm.xml'),
+      extra: { [ORIGIN + '/sm.xml']: { body: '<urlset></urlset>', type: 'application/xml' } },
+    });
+    expect(rowOf(analysis, 'sitemap').status).toBe('pass');
+  });
+});
+
+describe('hop and request limits', () => {
+  it('a chain longer than 2 extra hops ends as redirect, at most 6 requests', async () => {
+    const { facts, log } = await run('ssr-business.html', {
+      robots: same('/r1'),
+      extra: { [ORIGIN + '/r1']: same('/r2'), [ORIGIN + '/r2']: same('/r3'), [ORIGIN + '/r3']: same('/r4') },
+    });
+    expect(facts.robots).toEqual({ state: 'error', reason: 'redirect' });
+    expect(urls(log)).not.toContain(ORIGIN + '/r4');
+    expect(log.length).toBeLessThanOrEqual(6);
+  });
+  it('the run never passes 6 requests', async () => {
+    const loop = (n) => same('/s' + n);
+    const { log, facts } = await run('ssr-business.html', {
+      robots: same('/r1'),
+      llms: same('/l1'),
+      sitemap: same('/s1'),
+      extra: { [ORIGIN + '/r1']: same('/r2'), [ORIGIN + '/l1']: same('/l2'), [ORIGIN + '/s1']: loop(2), [ORIGIN + '/s2']: loop(3) },
+    });
+    expect(log.length).toBeLessThanOrEqual(6);
+    expect(facts.sitemap.tried[0].reason).toBe('redirect');
+  });
+});
+
+describe('page fetch', () => {
+  it('7: the page still uses redirect follow', async () => {
+    const { log } = await run('ssr-business.html');
+    expect(log[0].init.redirect).toBe('follow');
+    expect(log.filter((l) => l.init.redirect === 'manual').length).toBe(log.length - 1);
   });
 });

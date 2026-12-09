@@ -224,7 +224,7 @@ function sitemapRow(facts) {
   if (listedBad) return R(id, 'files', name, 'warn', M.SITEMAP.invalid(listedBad.url, listedBad.status), M.SITEMAP.invalidFix);
   const failed = tried.find((t) => t.state === 'error' || t.state === 'timeout');
   if (failed) {
-    return R(id, 'files', name, 'unknown', M.SITEMAP.unknown(failed.state === 'timeout' ? M.REASONS.timeout : M.REASONS.blocked));
+    return R(id, 'files', name, 'unknown', M.SITEMAP.unknown(failed.state === 'timeout' ? M.REASONS.timeout : failed.reason === 'redirect' ? M.REASONS.redirect : M.REASONS.blocked));
   }
   const rb = facts.robots.state;
   if (rb === 'error' || rb === 'timeout') return R(id, 'files', name, 'unknown', M.SITEMAP.unknown(M.SITEMAP.robotsUnreadable));
