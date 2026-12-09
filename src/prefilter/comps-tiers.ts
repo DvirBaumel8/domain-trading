@@ -86,3 +86,23 @@ export function tieredComp(name: string, sales: readonly SaleRow[]): TieredComp 
   const cap = r6(median(same));
   return { comp: r6(Math.min(low, cap)), tier, words, oneSided: true, cap, capped: low > cap };
 }
+
+// CR-dom-comps-split-guard: a comp is weak when the full score-v1 split is not the name's real words. Fixed lists; a change needs a new CR.
+export const SHORT_OK: readonly string[] = ['ai', 'go', 'my', 'up', 'co', 'io', 'tv', 'in', 'on', 'it', 'by', 'of', 'to', 'at', 'an', 'or', 'is', 'be', 'do', 'no', 'so', 'hi', 'ok', 'we', 'me', 'us', 'uk', 'ny', 'la', 'dr'];
+export const FRAGMENTS: readonly string[] = ['ers', 'ion', 'ions', 'ing', 'ely', 'ins', 'les', 'est', 'ness', 'ment', 'ism', 'ist', 'ive', 'ish', 'able', 'sion', 'ted'];
+
+/** True when the split has 2 or 3 parts that join to the label and every part is in SHORT_OK, or is 3+ letters, in the word table and not a FRAGMENT. */
+export function realSplit(parts: readonly string[], label: string): boolean {
+  if (parts.length < 2 || parts.length > 3 || parts.join('') !== label) return false;
+  return parts.every((p) => SHORT_OK.includes(p) || (p.length >= 3 && !FRAGMENTS.includes(p) && split(p).join() === p));
+}
+
+export interface SplitGuard { split: string[]; splitReal: boolean | null; weak: 'split_not_real' | null }
+/** The guard fields for a name and its comp: splitReal null when there is no comp (already no comp, nothing to guard). */
+export function splitGuard(name: string, comp: number | null): SplitGuard {
+  const label = name.toLowerCase();
+  const parts = split(label);
+  if (comp === null) return { split: parts, splitReal: null, weak: null };
+  const real = realSplit(parts, label);
+  return { split: parts, splitReal: real, weak: real ? null : 'split_not_real' };
+}

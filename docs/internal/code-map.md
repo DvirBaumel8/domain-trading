@@ -15,7 +15,7 @@ About 2,100 lines. The app keeps nothing: it reads `data/state.json` at start an
 | `data/score-v1/` | The frozen score-v1 files (coefficients, word table with its CC BY-SA notice, comps, fixtures); bytes never change |
 | `scripts/prefilter.ts`, `.github/workflows/prefilter.yml` | The job: downloads, writes the log folder; the workflow pushes it to `shadow-log` |
 | `scripts/history-check.ts` | `npm run history-check -- a.com b.com`: the history chain on up to 25 names, one JSON line each, writes nothing |
-| `src/prefilter/comps-tiers.ts`, `scripts/comps.ts` | CR-143: `npm run comps -- --sales <csv> names...`, the comp per name (T0 same end, min 3; else T1 word anywhere, min 10, x0.8; nothing wider; CR-144: a one-sided comp capped at the same-word-count median, fields `cap`, `capped`), one JSON line each, no bid, writes nothing (`docs/contract/comps.md`) |
+| `src/prefilter/comps-tiers.ts`, `scripts/comps.ts` | CR-143: `npm run comps -- --sales <csv> names...`, the comp per name (T0 same end, min 3; else T1 word anywhere, min 10, x0.8; nothing wider; CR-144: a one-sided comp capped at the same-word-count median, fields `cap`, `capped`; CR-dom-comps-split-guard: `split`, `splitReal`, `weak` when the split is not real words), one JSON line each, no bid, writes nothing (`docs/contract/comps.md`) |
 | `docs/requests/kills.txt` | Names the job drops; bots edit it |
 | `src/registrars/api.ts`, `check.ts` | `GET /check`: quotes, 60 s cache |
 | `src/registrars/porkbun.ts` | The Porkbun price lookup (nothing that buys) |

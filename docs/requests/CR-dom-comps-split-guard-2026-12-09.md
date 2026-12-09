@@ -86,3 +86,15 @@ Offline, read only, on the saved helper outputs of 5, 6, 8 and 9 Dec 2026 (1,690
 - **Kills caught:** of the 63 names the 4 runs marked KILL (brand, prior-owner brand, mark, person), 57 had a comp; 13 of those 57 turn weak: proauth, skincrafters, gojilove, yoyoclub (prior-owner brands, 9 Dec), spotifyt, ezinsta, whmcstools, mmpentax, edatavision (brands), easylabeler, kapowkitchen (prior-owner brands, 8 Dec), youtbne (brand), eovaldi (person). The other 44 have real splits (bookcrown, wellstrategy, forgeknight, zentrace, topedits, lockersource...); they died on history, brand or mark, which a split rule cannot see. So the guard removes bad comps; it is not a brand check.
 - Most of the 510 are coined, letters or foreign names that the runs already threw out by hand.
 - Caveat: SHORT_OK and FRAGMENTS are hand-picked from these 4 days; a real word of 2 letters not in SHORT_OK would be marked weak (fail-safe: it becomes NO BID).
+
+
+## DOM answer (9 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`f343454d`). **No conflict with the founder rules:** code and tests only, no spend, no network, no key, no AI call, no route, no `data/` change, no bid in the repo. Small enough that **DOM built it itself on `main`** instead of an `@claude` run, released as **v7.9.0**.
+
+**Built as written:** `SHORT_OK` (30), `FRAGMENTS` (17), `realSplit(parts, label)` and `splitGuard(name, comp)` in `src/prefilter/comps-tiers.ts`; `scripts/comps.ts` prints `split`, `splitReal`, `weak` after `words`. `tieredComp`, `split` and `data/score-v1/` are unchanged; no old field changed value. Word-table membership is `split(p)` equal to `[p]`, as the CR says.
+
+**Acceptance:** 1 to 5 pinned in `tests/comps-tiers.test.ts` (proauth pro-au-th, agrobid ag-rob-id, filterd fi-lte-rd weak; supplyfactory real; skincrafters, complexation weak; getfestivals, dropshiptools, grandmasbook, truefarmer, absurdvision, maximumtravel real; `comp: null` gives nulls; both lists). 6: the 187 golden names (182 + 5) keep every old field and none turns weak. 7: `tests/comps-cli.test.ts` checks the field order and no "bid" in any line. The 2,142.8 / 1,499.5 / 2,599.5 / 3,499 comps come from the 9 Dec sales file, which is not in the repo, so the tests pin the guard on those names and the old fields on the repo fixtures; `tieredComp` is untouched, so those comps cannot move.
+
+**One note:** the hand rule (weak = NO BID) lives in Gavriel's notes, as the CR says; `comps.md` states it. Nothing here needs Dvir.
+

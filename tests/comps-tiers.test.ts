@@ -1,7 +1,7 @@
 // CR-143/144: tiered comps for the max-bid helper. T0 exact position (min 3), else T1 same word anywhere (min 10, x0.8); nothing wider. CR-144: one-sided comps capped at the same-word-count median.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseSales, tieredComp, type SaleRow } from '../src/prefilter/comps-tiers.js';
+import { FRAGMENTS, SHORT_OK, parseSales, realSplit, splitGuard, tieredComp, type SaleRow } from '../src/prefilter/comps-tiers.js';
 
 const csv = readFileSync('docs/requests/CR-143/comps-fixture-sales.csv', 'utf8');
 const sales = parseSales(csv);
@@ -194,5 +194,50 @@ describe('one-sided cap (CR-144)', () => {
     expect(rs.filter((s) => s.words.length === 3).map((s) => s.domain)).toEqual(['labclouddata.com']);
     const r = tieredComp('labclouddata', rs);
     expect([r.comp, r.cap]).toEqual([null, null]);
+  });
+});
+
+describe('split guard (CR-dom-comps-split-guard)', () => {
+  it('pins both lists (30 and 17)', () => {
+    expect(SHORT_OK).toEqual(['ai', 'go', 'my', 'up', 'co', 'io', 'tv', 'in', 'on', 'it', 'by', 'of', 'to', 'at', 'an', 'or', 'is', 'be', 'do', 'no', 'so', 'hi', 'ok', 'we', 'me', 'us', 'uk', 'ny', 'la', 'dr']);
+    expect(FRAGMENTS).toEqual(['ers', 'ion', 'ions', 'ing', 'ely', 'ins', 'les', 'est', 'ness', 'ment', 'ism', 'ist', 'ive', 'ish', 'able', 'sion', 'ted']);
+    expect([SHORT_OK.length, FRAGMENTS.length]).toEqual([30, 17]);
+  });
+  it('proauth, agrobid and filterd are weak with their full splits', () => {
+    expect(splitGuard('proauth', 2142.8)).toEqual({ split: ['pro', 'au', 'th'], splitReal: false, weak: 'split_not_real' });
+    expect(splitGuard('agrobid', 1499.5)).toEqual({ split: ['ag', 'rob', 'id'], splitReal: false, weak: 'split_not_real' });
+    expect(splitGuard('filterd', 2599.5)).toEqual({ split: ['fi', 'lte', 'rd'], splitReal: false, weak: 'split_not_real' });
+  });
+  it('supplyfactory is real', () => {
+    expect(splitGuard('supplyfactory', 3499)).toEqual({ split: ['supply', 'factory'], splitReal: true, weak: null });
+  });
+  it('skincrafters and complexation are weak; the real names stay real', () => {
+    for (const n of ['skincrafters', 'complexation']) expect(splitGuard(n, 1000).weak, n).toBe('split_not_real');
+    for (const n of ['getfestivals', 'dropshiptools', 'grandmasbook', 'truefarmer', 'absurdvision', 'maximumtravel']) expect(splitGuard(n, 1000), n).toMatchObject({ splitReal: true, weak: null });
+  });
+  it('no comp: splitReal and weak are null', () => {
+    expect(splitGuard('proauth', null)).toEqual({ split: ['pro', 'au', 'th'], splitReal: null, weak: null });
+    expect(splitGuard('xqzv', null)).toMatchObject({ splitReal: null, weak: null });
+  });
+  it('realSplit needs 2 or 3 parts that join to the label', () => {
+    expect(realSplit(['supply'], 'supply')).toBe(false);
+    expect(realSplit(['supply', 'factory'], 'supplyfactor')).toBe(false);
+    expect(realSplit(['go', 'my', 'up', 'in'], 'gomyupin')).toBe(false);
+    expect(realSplit(['my', 'shop'], 'myshop')).toBe(true);
+  });
+  it('a weak comp keeps every tieredComp field (the guard only adds fields)', () => {
+    const s = rows([['procloud', 1000], ['prodata', 2000], ['proroute', 3000], ['cloudsoft', 1500], ['datajob', 2500], ['dropshiptools', 4000]]);
+    const r = tieredComp('proauth', s);
+    expect(r.comp).not.toBeNull();
+    expect(splitGuard('proauth', r.comp).weak).toBe('split_not_real');
+    expect(tieredComp('proauth', s)).toEqual(r);
+  });
+  it('no golden fixture name turns weak (187 names)', () => {
+    let n = 0;
+    for (const [gold, rs] of [[golden, sales], [golden2, sales2]] as const) for (const name of Object.keys(gold)) {
+      n++;
+      expect(splitGuard(name, tieredComp(name, rs).comp).weak, name).toBeNull();
+    }
+    expect(n).toBe(187);
   });
 });

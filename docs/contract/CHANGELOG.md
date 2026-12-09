@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.9.0 (2026-12-09): comps helper flags a weak comp when the word split is not real (CR-dom-comps-split-guard)
+Release note: `docs/releases/v7.9.0.md`.
+MINOR (CR-dom-comps-split-guard). `npm run comps`: each line adds `split`, `splitReal` and `weak` after `words`; `weak: "split_not_real"` when the comp rests on a split that is not the name's real words (`comps.md`). Old fields keep their values; still no bid. No route or row field changed.
+
 ## 7.8.0 (2026-12-03): one-sided comp capped at the same-word-count median (CR-144)
 Release note: `docs/releases/v7.8.0.md`.
 MINOR (CR-144). `npm run comps`: a comp resting on one word (`oneSided`) is capped at the median sale of all names with the same word count (own sale left out; no such sale gives `comp: null`). Each line adds `cap` and `capped`. Two-sided comps are unchanged; still no bid (`comps.md`). No route or row field changed.

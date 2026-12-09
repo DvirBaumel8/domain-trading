@@ -23,4 +23,13 @@ describe('npm run comps (CR-143)', () => {
     ]);
     for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
   }, 30_000);
+  it('CR-dom-comps-split-guard: split, splitReal and weak follow words, in that order', () => {
+    const out = execFileSync('npm', ['run', '--silent', 'comps', '--', '--sales', 'docs/requests/CR-143/comps-fixture-sales.csv', 'labcloud', 'relaxgear'], { encoding: 'utf8' });
+    const lines = out.trim().split('\n');
+    const [a, b] = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(Object.keys(a!)).toEqual(['name', 'comp', 'tier', 'oneSided', 'cap', 'capped', 'words', 'split', 'splitReal', 'weak']);
+    expect(a).toMatchObject({ comp: 2000, split: ['lab', 'cloud'], splitReal: true, weak: null });
+    expect(b).toMatchObject({ comp: null, splitReal: null, weak: null });
+    for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
+  }, 30_000);
 });

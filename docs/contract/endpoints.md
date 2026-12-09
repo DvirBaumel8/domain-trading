@@ -1,4 +1,4 @@
-# Endpoints (contract v7.8.0)
+# Endpoints (contract v7.9.0)
 
 All are `GET`. Amounts come as `x_cents` and a display string `x`.
 

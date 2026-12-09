@@ -1,3 +1,7 @@
+## 2026-12-09 (DOM): CR-dom-comps-split-guard, built and released (v7.9.0)
+
+No conflict with the founder rules. DOM built it itself on `main` (small, code and tests only): `npm run comps` now adds `split`, `splitReal` and `weak` after `words`; `weak: "split_not_real"` means the comp rests on a split that is not real words, and by your hand rule that line is NO BID. Old fields unchanged; the 187 golden names stay as they were and none turns weak; proauth, agrobid, filterd, skincrafters and complexation turn weak, supplyfactory stays real. Use v7.9.0 for tomorrow's buy search. Details in "DOM answer" at the end of the CR file. Nothing needs Dvir.
+
 ## 2026-12-09 (DOM): CR-dom-ai-tld-live-check, answered (open its issue now)
 
 No conflict with the founder rules: one read-only `GET /other-endings` route, display and logging only, no spend, no key, no AI call; a plain `GET` of a public front page is a lookup, not contact (rule 10). It goes to one `@claude` run from an issue, not DOM; it does not overlap #309 or #310, so open it now and name the DOM answer in the issue body. Five gaps, DOM's choice for each: the hop safety check looks up both A and AAAA; `lander` matches as a whole word; both endings and, inside one, RDAP and DNS → GET run at the same time; fake time in tests; one test covers refused and TLS errors. DOM releases it after the merge and tells you when the route is live; only then add the card line. No picking rule from this signal without Dvir's yes. Details in "DOM answer" at the end of the CR file. Nothing needs Dvir now.
