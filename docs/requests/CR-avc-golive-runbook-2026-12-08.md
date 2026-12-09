@@ -35,7 +35,7 @@ Plus a top section "Never" (no paid smoke run without Dvir's yes; never print a 
 
 `python3 golive_check.py --env <path>` reads a `KEY=VALUE` env file (comments and blanks allowed; never `source`d, never executed) and prints, for each group, `on` / `off` / `broken: <reason>`; exit 1 if any group is broken. It prints names only, never a value or a value's length. Broken means, at least:
 - G1 on and `AVC_FREEMIUM_UI` is anything other than exactly `1` (e.g. `true`);
-- G2 on and `AVC_INTERNAL_TOKEN` missing or under 24 chars, or `AVC_TRACK` not `1`, or `AVC_TRACK_ORIGIN_KEY` set but under 24 chars;
+- G2 on and `AVC_INTERNAL_TOKEN` missing or under 24 chars, or `AVC_TRACK` not `1`, or `AVC_TRACK_ORIGIN_KEY` set but under 32 chars (main: `track.origin_key()` needs 32+; `AVC_INTERNAL_TOKEN` needs 24+);
 - G3 `AIVIS_ORDER_CAP_USD` not a positive number, `AIVIS_HOLD_RATIO` not in (0, 1];
 - G4 on and any of product, link or plan cap missing or invalid;
 - G5 on and `AVC_FINDINGS` not on;
@@ -84,3 +84,29 @@ DOM read this CR against CLAUDE.md and `main` (`434f15b8`). No conflict with the
 3. **The repo is public.** `GO-LIVE.md` and the fixtures carry no IP, SSH host, user name, mailbox, token or key value; use `<vm>`, `<from Dvir>`, `<restart command>`. The public site name may appear. A test greps `GO-LIVE.md` and the fixtures for an IPv4 address and for `@` outside `{{SUPPORT_EMAIL}}`.
 4. **G3 never needs a paid run to verify.** Its "Verify" uses `/health` keys and `scripts/testmode_order.py` in stub mode only. Any real-cost order stays a separate Dvir yes, named in the "Never" section.
 5. **Code map and README.** Add `docs/internal/code-map.md` (rows for `deploy/GO-LIVE.md`, `deploy/golive_check.py`, `tests/test_golive.py`) and `ai-visibility-check/README.md` (the one link) to the files list.
+
+## DOM update (9 Dec 2026, 22:4x IST): refreshed against main `9454ba4e`
+
+DOM re-read this CR against main after #301/#308 (TRACK-INTERNAL), FREEMIUM A (#297), B1 (#300), COST-1 (#295), GEMINI-MEMORY (#293) and COST-2 (#315, `9454ba4e`) merged. Names in the table above are all correct on main. Still pending before the build issue opens: CR-AVC-COPY-LEFTOVERS (B2 refund fix, `AVC_SUPPRESS_RETENTION`) and CR-LEGAL-LINKS-GHL (#304). **This update overrides the text above where they differ.**
+
+### U1. Corrections (the earlier text was stale)
+1. `AVC_TRACK_ORIGIN_KEY` must be **32+ chars** (not 24). `AVC_INTERNAL_TOKEN` stays 24+. `AVC_TRACK_INTERNAL`, `AVC_TRACK` and `AVC_FREEMIUM_UI` are on only for the exact string `1`; any other non-empty value is `broken`.
+2. **G3 "on"** is not `AIVIS_ALLOW_PAID`. G3 is `on` when any of `AIVIS_ROUNDS`, `AIVIS_PROMPTS`, `AIVIS_GEMINI_MODE`, `AIVIS_ANSWER_POOL_DIR` is set non-empty. The checker prints a separate info line `paid runner: on/off` for `AIVIS_ALLOW_PAID` (G3 depends on it, it is not part of G3).
+3. **G3 broken rules** (these are runtime errors or silent fallbacks on main): `AIVIS_ROUNDS` not `full`, `single` or `adaptive` (main raises); `AIVIS_GEMINI_MODE` not `grounded` or `memory` (main raises); `AIVIS_GEMINI_THINKING` not `low`, `medium` or `high` (main raises); `AIVIS_PROMPTS` set but not a whole number 20 to 30 (main silently uses 30); `AIVIS_CONFIRM_MAX` set but not 0 to 30 (silently 8); `AIVIS_POOL_DAYS` set but not a whole number 0 to 365 (silently 7); `AIVIS_CLAUDE_MAX_TOKENS` set but not a whole number 1024 to 4096; `AIVIS_ANSWER_POOL_DIR` set but not an absolute path, or set with `AIVIS_POOL_DAYS=0`; `AIVIS_ORDER_CAP_USD` not a positive number; `AIVIS_HOLD_RATIO` not in (0, 1]. The checker never changes the cap; it only validates the number.
+4. **G4** also needs: `AIVIS_MONTHLY_PRODUCT` a UUID, `AIVIS_MONTHLY_LINK` an `https://buy.polar.sh/polar_cl_...` URL, `AIVIS_MONTHLY_PLAN_CAP_USD` a positive number, `AIVIS_MONTHLY_PORTAL_URL` (optional) an `https://` URL on `polar.sh` or `*.polar.sh`, and the paid runner on. `AIVIS_GEMINI_MODE=memory` is recommended with G4 (B1 CR), as an info line, not an error.
+5. **G5** (`AVC_SUPPRESS_RETENTION`): only `bounced` marks are deleted, 12 months after `suppressed_at` (CR-AVC-COPY-LEFTOVERS DOM answer). The "Dvir's yes needed" line says exactly that.
+
+### U2. New output: the "deploy with everything off" section (Gavriel deploys `e76bd5fb` or later, all switches off)
+The VM runs an 8 Dec main from before #297, #300 and #308. `GO-LIVE.md` gets a first section **"Deploy with everything off"** (before G1) with:
+1. A table of **every** `AVC_*` and `AIVIS_*` name that `site/` and `engine/aivis/` read from the environment, with its **off value** (for every switch below: unset), what it does, and the group it belongs to. At least: `AVC_TRACK`, `AVC_TRACK_INTERNAL`, `AVC_TRACK_ORIGIN_KEY`, `AVC_INTERNAL_TOKEN`, `AVC_INTERNAL_REFS`, `AVC_STATS_TOKEN`, `AVC_FREEMIUM_UI`, `AVC_MONTHLY`, `AIVIS_MONTHLY_PRODUCT`, `AIVIS_MONTHLY_LINK`, `AIVIS_MONTHLY_PORTAL_URL`, `AIVIS_MONTHLY_PLAN_CAP_USD`, `AVC_SUPPRESS_RETENTION`, `AIVIS_ROUNDS` (off = unset = `full`), `AIVIS_PROMPTS` (unset = 30), `AIVIS_CONFIRM_MAX` (unset = 8), `AIVIS_GEMINI_MODE` (unset = `grounded`), `AIVIS_GEMINI_THINKING` (unset = `medium`), `AIVIS_CLAUDE_MAX_TOKENS` (unset = 2048), `AIVIS_ANSWER_POOL_DIR` (unset = off), `AIVIS_POOL_DAYS` (unset = 7), `AIVIS_BUYER_EMAIL`, `AVC_FINDINGS` and its caps. Names that already exist on the VM are listed as "existing, leave as is".
+2. A **test that keeps the table honest**: a test scans `site/*.py` and `engine/aivis/*.py` for every `AVC_[A-Z0-9_]+` and `AIVIS_[A-Z0-9_]+` string used with `os.environ` and fails if one is missing from the table in `GO-LIVE.md`. (A new switch in a later PR then cannot ship without a runbook row.)
+3. "What changes with everything off" (not byte-identical to the 8 Dec VM build, by design): the two new `/health` booleans and keys (`freemium_ui`, monthly), the CR-AVC-COPY-LEFTOVERS copy (thanks page sentence, the terms monthly sentence removed while `AVC_MONTHLY` is off, the HTML comments), the short legal URLs (CR-LEGAL-LINKS-GHL), and `/api/stats` keys added by #301. List each with the check that shows it (a `curl` and the expected text). Everything else equals the old build.
+4. The check list after the deploy: `/health` keys, `golive_check.py --env <mode.env copy>` shows every group `off`, the legal URLs answer, `assets/app.js` equals the pre-deploy bytes.
+5. Rollback of the deploy itself: the previous commit id placeholder and the restart command placeholder (Gavriel fills them; never a host or user name in the file).
+
+### U3. Two in-flight cases the first draft missed
+1. **G4 with live subscribers.** Turning `AVC_MONTHLY` off does not stop Polar charging subscribers. With the flag off a subscription payment is handled as on main (alerted and held, nothing delivered). The test pins exactly that, and the "Roll back" text for G4 says: before turning it off with subscribers, Dvir decides (cancel and refund in Polar); otherwise a customer pays $29 and gets no report. The "What a customer in flight sees" line says so.
+2. **G3 pool on, then off.** Pool files stay on disk, are not read, none is written, and the order log and report are byte-identical to a never-pool run (no `pool_` fields, no answer-date line). With adaptive rounds and the pool on, real providers are built even when round 1 is fully pooled (the COST-2 build's choice), so G3 "Turn on" says the engine keys must be present; "Verify" uses the stub order only.
+
+### U4. Ordering and files
+Open this issue last, after CR-AVC-COPY-LEFTOVERS and CR-LEGAL-LINKS-GHL have merged. Files list unchanged, plus the "table keeps itself honest" test in `tests/test_golive.py`.

@@ -114,3 +114,11 @@ DOM read this CR against CLAUDE.md and `main` (`434f15b8`). DOM does not build i
 3. **R1 Location.** Moved to `CR-legal-links-ghl-2026-12-08.md` (8 Dec 2026, split at Gavriel's request); do not build it here.
 4. **F2 switch read.** The switch is read once at the start of a purge run, not per mark. A crash between two marks leaves each mark either deleted or untouched, and the next run finishes the job (CR-AVC-GOLIVE G5 tests it this way).
 5. **Code map.** `freemium-app.js` is deleted and `assets/freemium-gate.js` added: the PR updates their rows in `docs/internal/code-map.md`. Add that file to the files list.
+
+## DOM update (9 Dec 2026, 22:4x IST): checked against main `9454ba4e`
+
+DOM re-checked the three FREEMIUM A leftovers and the B1 leftovers against main. **All are covered here, nothing is missing:** server-side `?ref=` on generated pages is **R2** (still open on main: `/for/`, `/city`, `/city/<slug>`, `/ai-answers/<slug>` call `render_page` without the ref); the copy drift between `freemium-app.js` and `assets/app.js` is **F1** (`freemium-app.js` still on main); suppression expiry is **F2** (only `bounced`, 12 months, per the DOM answer); `monthly._order_date` clock fallback is **B1** (`datetime.date.today()` still at the end of `_order_date`); monthly refunds unmarked after the flag is turned off is **B2**. The support-copy items are C2, C3, C5.
+1. **Ordering is now clear:** #301 (#308) and COST-2 (#315, `9454ba4e`) are merged. CR-LEGAL-LINKS-GHL (#304) is being built; this CR may open before or after it (no shared file except `server.py` routes: the legal CR adds redirects, this CR changes the four generated-page routes; round 2 of whichever is second rebases). Do not recreate C1, C4 or R1 here.
+2. **COST-2 touched `order.py`, `report*.py` and the README only**, so nothing in this CR moves. The README edit (Outreach findings, suppression periods) goes below the new "Answer pool" paragraph without touching it.
+3. The VM is on an older main (before #297, #300, #308). That does not change this CR; the go-live runbook CR lists every switch with its off value.
+4. **The issue title was stale** ("extensionless legal URLs" moved to the legal CR). Use the title in `issue-avc-copy-leftovers-title.txt` as updated.
