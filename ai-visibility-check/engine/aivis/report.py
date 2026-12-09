@@ -44,9 +44,9 @@ def to_markdown(result) -> str:
               "AI answers change every time (identical lists <1% of the time, SparkToro 2026), so we ask many "
               "questions several times and report how often you are named, not a rank. We never promise a "
               "ranking. No fake reviews, no spam."]
-    from .report_parts import confirmation_line, method_sentence
+    from .report_parts import confirmation_line, method_sentence, pool_line
     import datetime as _dt
-    extra = " ".join(x for x in (method_sentence(result, _dt.date.today().isoformat()), confirmation_line(result)) if x)
+    extra = " ".join(x for x in (method_sentence(result, _dt.date.today().isoformat()), confirmation_line(result), pool_line(result)) if x)
     if extra:
         lines += ["", extra]
     if result.errors:

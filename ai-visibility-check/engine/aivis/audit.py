@@ -42,6 +42,7 @@ class AuditResult:
     website_line: str = ""   # the plain line about the buyer's website ("" when none was given or it was read)
     run_info: dict = None    # {"questions", "rounds", "reasks"} only when the run differs from the 30 x 2 default (method sentence)
     confirmation: dict = None   # adaptive re-asks: {"asked": answered re-asks, "named": named again}; never in the headline
+    pool_info: dict = None      # answer pool on: {"reused", "answers", "collected", "oldest"} for the report's date line
 
     def reason_counts(self) -> dict:
         """{'ok': n, '<reason>': n, ...}: reason codes only, no text."""

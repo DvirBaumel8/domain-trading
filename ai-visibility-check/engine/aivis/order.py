@@ -36,6 +36,7 @@ from .niches import NICHES, get_niche
 from .parse import match_name
 from .score import is_blank
 from . import config
+from . import pool as _pool
 from . import free_config as fc
 from .uscities import is_us_place
 from .providers import REGISTRY, BudgetGuard, Business, MockProvider
@@ -547,6 +548,28 @@ def _gemini_mode_of(providers):
     return config.gemini_mode()
 
 
+def _answer_modes(engines, providers):
+    """{engine: the mode its answers carry in this run}: the provider's own when it names a known mode, else the
+    default (web search; Gemini by AIVIS_GEMINI_MODE)."""
+    own = {p.name: getattr(p, "mode", "") for p in providers or ()}
+    return {e: own[e] if own.get(e) in _pool.MODES else
+            (GEMINI_ANSWER_MODE[_gemini_mode_of(providers)] if e == "gemini" else "web-search") for e in engines}
+
+
+def _pool_seed(pool, models, modes, prompts, runs, have):
+    """Pool answers for (engine, question, repeat) slots not already in `have`: {(engine, text, repeat): Answer}."""
+    out = {}
+    for e, model in models.items():
+        for p in prompts:
+            for run in runs:
+                if (e, p.text, run) in have:
+                    continue
+                a = pool.get(e, model, modes.get(e, ""), p.text, run)
+                if a is not None:
+                    out[(e, p.text, run)] = a
+    return out
+
+
 def _pilot_records(answers, prompt, names, city):
     from .parse import find_mentions
     return [(a, find_mentions(a.text, names, city=city), prompt.intent) for a in answers.values()]
@@ -642,7 +665,7 @@ def _held_log(log, err, folder, order):
 def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=None,
               out_dir="orders", seed=0, render=None, dry_run=False, providers=None,
               unpaid_override=False, fresh=False, pilot=True, purpose="operator", approved_fresh_paid=False,
-              register_unavailable=False, site_probe=None):
+              register_unavailable=False, site_probe=None, pool_clock=None):
     """Run one order. register_unavailable: the official register could not be checked, the report says so and shows no
     register data (the order log records it). site_probe(url) -> bool: True when a caller has read the buyer's website;
     with none (the default) the report says the website was not read unless the signals check below did read it. Returns (result, log dict). `providers` lets tests inject fakes.
@@ -693,6 +716,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     names = _tracked_names(order, roster)
     folder = os.path.join(out_dir, order.order_id)
     seeded, pilot_calls, prompts, seeded_confirm = {}, 0, [], {}
+    pool = _pool.Pool.from_env(config, pool_clock) if mode == "paid" and not order.test_plan else None
     if mode == "paid":
         prompts = plan_prompts(order, n, seed)
         texts = {p.text for p in prompts}
@@ -705,6 +729,12 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                                                                 gemini_mode=_gemini_mode_of(providers)).items()
                                   if k[1] in texts and k[2] == 1 and getattr(a, "round", 1) == 2}
         engines = [p.name for p in providers] if providers else list(order.engines)
+        if pool:        # the shared answer pool: reused answers cost $0 and leave the projection (a pool hit is a stored answer)
+            models, modes = _models_of(order, providers), _answer_modes(engines, providers)
+            if not fresh:
+                seeded.update(_pool_seed(pool, models, modes, prompts, range(r), seeded))
+                if is_adaptive(order):
+                    seeded_confirm.update(_pool_seed(pool, models, modes, prompts, (1,), seeded_confirm))
         planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
         per_call = {p.name: _per_call(p) for p in providers} if providers else None
         projected = config.project_cost(engines, len(prompts), r, {e: len(prompts) * r - planned[e] for e in engines}, per_call)
@@ -725,10 +755,14 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                 print(f"[operator] ALERT order {order.order_id}: {err}", file=sys.stderr)
                 raise err
     if providers is None:
-        if mode == "paid" and sum(planned.values()) == 0:      # all stored: no key, no call
+        if mode == "paid" and sum(planned.values()) == 0 and not (pool and is_adaptive(order)):   # all stored: no key, no call
             providers = [_StoredOnly(e, config.model_for(e)) for e in order.engines]
         else:
             providers, guard = build_providers(order, mode, cap_usd, roster, seed, precheck=False)
+    if pool:                        # every new paid answer goes to the pool as it arrives
+        modes = _answer_modes([p.name for p in providers], providers)
+        for p in providers:
+            pool.watch(p, getattr(p, "model", "") or config.model_for(p.name), modes[p.name])
     if mode == "paid":
         for p in providers:         # an empty Claude max_tokens answer may be asked again, at most 10% of the planned answers
             if hasattr(p, "retry_budget"):
@@ -761,6 +795,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             log.update(extra, usage=usage, spent_usd=round(usage["total"]["cost_usd"], 4),
                        finished=_dt.datetime.now().isoformat(timespec="seconds"))
             _cost_fields(log, order, mode, usage)
+            if pool:
+                log.update(_pool.summary([r for r in recs], pool))
             if recs:
                 _write_artifacts(folder, order, log, recs)
         except Exception:
@@ -837,6 +873,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if masked:
         log["provider_failures"] = masked      # reason codes per provider, including ones a fallback hid
     real_spent = log["usage"]["total"]["cost_usd"] if log["usage"]["calls"] else (guard.spent if guard else res.cost_usd)
+    if pool:
+        log.update(_pool.summary(res.records, pool))
     if res.stopped:
         st = res.stopped
         kept = _kept_records(res.records, seeded, prompts, names, order.city)
@@ -888,6 +926,11 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             _cost_fields(log, order, mode, log["usage"])
             real_spent = log["usage"]["total"]["cost_usd"]
         log["new_calls"] += log.get("confirm_calls", 0)
+    if pool:
+        pooled = res.records + confirm_recs
+        log.update(_pool.summary(pooled, pool))
+        res.pool_info = {"reused": log["pool_hits"], "answers": len(pooled), "collected": pool.now().date().isoformat(),
+                         "oldest": (pool.now() - _dt.timedelta(days=log["pool_oldest_days"])).date().isoformat()}
     if mode == "paid" and (n, r) != tuple(TIERS["check"]) and order.plan == "check" and not order.test_plan:
         res.run_info = {"questions": n, "rounds": r, "reasks": log.get("confirm_calls", 0)}   # the report's method sentence
     log.update({"finished": _dt.datetime.now().isoformat(timespec="seconds"),
