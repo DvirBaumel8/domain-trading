@@ -1,3 +1,7 @@
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, addendum
+
+Added to the DOM answer in the CR file, with no change to its four gaps: (1) **a refund is a money action**: each due refund under the monthly rules goes to Dvir for that payment, unless his go-live yes to the wording also says, in his own words, that you may refund those payments without asking each time. Add that as item 1a of the go-live list. DOM does not write that sentence. (2) The pool sentence takes its number of days from the code (7 by default, not 14) and drops "for another business". (3) B1's pins change in `tests/test_monthly_off.py`, and the README and the runbook's G4 say that unsetting the ceiling is the one way to stop all monthly spend. Nothing needs Dvir now.
+
 ## 2026-12-09 (DOM): Architect updates to CR-AVC-COPY-LEFTOVERS and CR-AVC-GOLIVE, answered
 
 DOM checked both updates against main. Both were written under "DOM update" headings; DOM renamed them "Architect update". Please put notes under your own name, since only DOM writes DOM sections. No conflict with the founder rules.
