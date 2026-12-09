@@ -139,13 +139,16 @@ allows, we are not liable for indirect or lost-profit damages, and our total lia
 fees you paid for the app in the 3 months before the claim. Nothing here limits liability that cannot be
 limited by law.</p>
 
+<h2>Billing and refunds</h2>
+<p>Payments for the app are handled by the platform you subscribed on. For a billing question or refund request, email {email}.</p>
+
 <h2>Changes and contact</h2>
 <p>We may update these terms and will change the date above. Questions: {email}.</p>
 """
 
 SUPPORT = """
 <h2>Get help</h2>
-<p>Email {email}. The publisher, {publisher}, answers every message itself, and the first
+<p>Email {email}. The publisher, {publisher}, answers every message, and the first
 response comes within 24 hours.</p>
 <p>Please include your business name and what you saw on the screen. Never send passwords or access keys.</p>
 
