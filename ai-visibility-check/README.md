@@ -163,3 +163,7 @@ mode ever emails), `AVC_TEST_TOKEN` (optional, 24+ characters; enables `POST /ap
 `refused` (nothing sent or written, one alert); SMTP vars complete `sent`; else `outbox`. Only a sha256 of the recipient
 is stored. Production keeps `AIVIS_AUTORUN=0` and `AIVIS_ALLOW_PAID=0`; test mode changes neither, and a normal order
 follows the same gate with test mode on.
+
+## Short legal links
+`/terms`, `/privacy`, `/refunds` and `/faq` (with or without one trailing `/`) answer 301 to the `.html` page and keep the query (`site/legal_links.py`).
+They are not counted (no PV line, no track row); `AIVIS_REDIRECT_TO` still wins.

@@ -109,7 +109,7 @@ class ThanksAlias(ab.AgencyBase):
             self.assertEqual(self.call("GET", path)[0], 404, path)
 
     def test_no_other_page_loses_its_extension(self):
-        for path in ("/agency-terms", "/privacy", "/agency"):
+        for path in ("/agency-terms", "/agency"):  # /privacy is covered by test_legal_links.py
             self.assertEqual(self.call("GET", path)[0], 404, path)
 
     def test_page_asks_only_for_the_email(self):
