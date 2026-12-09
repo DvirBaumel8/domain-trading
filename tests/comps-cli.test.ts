@@ -23,4 +23,20 @@ describe('npm run comps (CR-143)', () => {
     ]);
     for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
   }, 30_000);
+  it('split guard: weak when the split is not the real words, old fields unchanged', () => {
+    const names = ['proauth', 'agrobid', 'filterd', 'skincrafters', 'complexation', 'supplyfactory', 'zzqx'];
+    const out = execFileSync('npm', ['run', '--silent', 'comps', '--', '--sales', 'tests/fixtures/comps/split-guard-sales.csv', ...names], { encoding: 'utf8' });
+    const lines = out.trim().split('\n');
+    const p = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(p[0]).toMatchObject({ split: ['pro', 'au', 'th'], splitReal: false, weak: 'split_not_real' });
+    expect(p[1]).toMatchObject({ split: ['ag', 'rob', 'id'], splitReal: false, weak: 'split_not_real' });
+    expect(p[2]).toMatchObject({ split: ['fi', 'lte', 'rd'], splitReal: false, weak: 'split_not_real' });
+    expect(p[3]).toMatchObject({ splitReal: false, weak: 'split_not_real' });
+    expect(p[4]).toMatchObject({ splitReal: false, weak: 'split_not_real' });
+    expect(p[5]).toMatchObject({ comp: 2001, tier: 0, oneSided: true, cap: 2001, capped: true, split: ['supply', 'factory'], splitReal: true, weak: null });
+    expect(p[6]).toMatchObject({ comp: null, split: [], splitReal: null, weak: null });
+    expect(Object.keys(p[5]!)).toEqual(['name', 'comp', 'tier', 'oneSided', 'cap', 'capped', 'words', 'split', 'splitReal', 'weak']);
+    // the name agrobid itself holds the letters "bid"; every other part of the line must not
+    for (const l of p) expect(JSON.stringify({ ...l, name: '' }).toLowerCase()).not.toContain('bid');
+  }, 30_000);
 });

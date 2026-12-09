@@ -1,6 +1,11 @@
 # Comps helper (CR-143)
 
-`npm run comps -- --sales <path.csv> name1 name2 ...` prints one JSON line per name: `{name, comp, tier, oneSided, cap, capped, words}`. It reads a sales CSV that is **not** in this repo (columns `domain`, `price_usd`, `sale_date`; others ignored), prints a comp, and writes nothing. **No max bid is in this repo**: the bid formula stays a hand rule in Gavriel's notes. Code: `src/prefilter/comps-tiers.ts`.
+`npm run comps -- --sales <path.csv> name1 name2 ...` prints one JSON line per name: `{name, comp, tier, oneSided, cap, capped, words, split, splitReal, weak}`. It reads a sales CSV that is **not** in this repo (columns `domain`, `price_usd`, `sale_date`; others ignored), prints a comp, and writes nothing. **No max bid is in this repo**: the bid formula stays a hand rule in Gavriel's notes. Code: `src/prefilter/comps-tiers.ts`.
+
+**Split guard:** `words` holds only the first and last part, so the helper also prints `split`, the full score-v1 split (`[]` when the name does not split), `splitReal` and `weak`. `splitReal` is `true` when the split has 2 or 3 parts that join to the name and every part is in SHORT_OK or is 3+ letters, in `data/score-v1/words-v1.csv` and not in FRAGMENTS; `false` otherwise; `null` when `comp` is `null`. `weak` is `"split_not_real"` when `comp` is not `null` and `splitReal` is `false`, else `null`. The old fields never change. **Hand rule: a line with `weak: "split_not_real"` is NO BID.**
+- SHORT_OK (30): `ai go my up co io tv in on it by of to at an or is be do no so hi ok we me us uk ny la dr`
+- FRAGMENTS (17): `ers ion ions ing ely ins les est ness ment ism ist ive ish able sion ted`
+Both lists are fixed in code and pinned by a test; a change needs a new CR.
 
 **Sales used:** `.com`, letters only, a positive price, sold on or after 2023-10-01, split by score-v1 (`split`) into 2 or 3 words. Other rows are skipped. A sale of the name itself is never used for its own comp.
 

@@ -1,7 +1,8 @@
 // CR-143/144: tiered comps for the max-bid helper. T0 exact position (min 3), else T1 same word anywhere (min 10, x0.8); nothing wider. CR-144: one-sided comps capped at the same-word-count median.
 import { readFileSync } from 'node:fs';
+import { split } from '../src/prefilter/score.js';
 import { describe, expect, it } from 'vitest';
-import { parseSales, tieredComp, type SaleRow } from '../src/prefilter/comps-tiers.js';
+import { FRAGMENTS, SHORT_OK, parseSales, realSplit, tieredComp, type SaleRow } from '../src/prefilter/comps-tiers.js';
 
 const csv = readFileSync('docs/requests/CR-143/comps-fixture-sales.csv', 'utf8');
 const sales = parseSales(csv);
@@ -194,5 +195,27 @@ describe('one-sided cap (CR-144)', () => {
     expect(rs.filter((s) => s.words.length === 3).map((s) => s.domain)).toEqual(['labclouddata.com']);
     const r = tieredComp('labclouddata', rs);
     expect([r.comp, r.cap]).toEqual([null, null]);
+  });
+});
+
+describe('realSplit (split guard)', () => {
+  it('pins both lists', () => {
+    expect(SHORT_OK).toHaveLength(30);
+    expect(FRAGMENTS).toHaveLength(17);
+  });
+  it.each(['proauth', 'agrobid', 'filterd', 'skincrafters', 'complexation'])('%s is not real', (n) => {
+    expect(realSplit(split(n), n)).toBe(false);
+  });
+  it.each(['supplyfactory', 'truefarmer', 'absurdvision', 'maximumtravel', 'getfestivals', 'dropshiptools', 'grandmasbook'])('%s is real', (n) => {
+    expect(realSplit(split(n), n)).toBe(true);
+  });
+  it('rejects one part, four parts and parts that do not join to the label', () => {
+    expect(realSplit(['supply'], 'supply')).toBe(false);
+    expect(realSplit(['get', 'my', 'drop', 'ship'], 'getmydropship')).toBe(false);
+    expect(realSplit(['supply', 'factory'], 'supplyfactories')).toBe(false);
+  });
+  it('old fields are untouched: golden fixtures never turn weak', () => {
+    for (const [name, g] of Object.entries(golden)) if (g.comp !== null) expect(realSplit(split(name), name), name).toBe(true);
+    for (const [name, g] of Object.entries(golden2)) if (g.comp !== null) expect(realSplit(split(name), name), name).toBe(true);
   });
 });

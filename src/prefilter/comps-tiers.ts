@@ -86,3 +86,18 @@ export function tieredComp(name: string, sales: readonly SaleRow[]): TieredComp 
   const cap = r6(median(same));
   return { comp: r6(Math.min(low, cap)), tier, words, oneSided: true, cap, capped: low > cap };
 }
+
+// CR-dom-comps-split-guard-2026-12-09: a comp is weak when score-v1's split is not the name's real words. Both lists are fixed; a change needs a new CR.
+export const SHORT_OK: readonly string[] = ['ai', 'go', 'my', 'up', 'co', 'io', 'tv', 'in', 'on', 'it', 'by', 'of', 'to', 'at', 'an', 'or', 'is', 'be', 'do', 'no', 'so', 'hi', 'ok', 'we', 'me', 'us', 'uk', 'ny', 'la', 'dr'];
+export const FRAGMENTS: readonly string[] = ['ers', 'ion', 'ions', 'ing', 'ely', 'ins', 'les', 'est', 'ness', 'ment', 'ism', 'ist', 'ive', 'ish', 'able', 'sion', 'ted'];
+
+/** True when `parts` (the full score-v1 split of `label`) are 2 or 3 real parts: each in SHORT_OK, or 3+ letters in the word table and not a FRAGMENT. */
+export function realSplit(parts: readonly string[], label: string): boolean {
+  if (parts.length < 2 || parts.length > 3 || parts.join('') !== label) return false;
+  return parts.every((p) => {
+    if (SHORT_OK.includes(p)) return true;
+    if (p.length < 3 || FRAGMENTS.includes(p)) return false;
+    const s = split(p);
+    return s.length === 1 && s[0] === p;
+  });
+}
