@@ -134,3 +134,15 @@ Scripts and output: `/workspace/research/history-slots-2026-12-09/` (not in this
 | 24 Nov–1 Dec (before CR-139, no `source`) | 278 | 55 | – | – | 223 |
 
 So since CR-139, 216 of 234 `no_hits` results were partial checks and would turn `not_checked`.
+
+## DOM answer (9 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`e76bd5fb`). No conflict with the founder rules for Part B. Part A has one: DOM picks the resolution below.
+
+**Part B: built by DOM on `main`, released as v7.10.0.** `settle()` in `src/prefilter/history.ts` runs once after the source chain answers, so the daily run and `npm run history-check` give the same line. A `partial` `no_hits` (availability, Common Crawl, or CDX cut at 300) becomes `status: not_checked`, `reason: partial`, and every other field stays the same. `reusable()` now has `&& !h.partial`. `no_snapshots`, `suspect`, `killed` and a full CDX `no_hits` do not change. Pinned tests 1 to 7 are in `tests/history.test.ts` ("CR-dom-history-slots part B"). Two existing CR-139 tests that expected `no_hits` from availability and Common Crawl now expect `not_checked` / `partial`, which is the change this CR asks for. Contract lines are in `prefilter.md`.
+
+**One gap closed:** in `run.ts` the retry of an errored shortlist name stopped at any `not_checked`. A retry that came back partial would have been thrown away, and the row would have stayed `error`. Now the loop stops only when time is up, and a partial retry answer is kept. This is tested.
+
+**Part A: not built. Conflict: the repo is public (CLAUDE.md: never a name's own maximum bid).** The shortlist is public: `runs/DATE.json` → `history_coverage.shortlist`, plus every row's `source` and `reason` on `shadow-log`. If eligible names come first, the public order shows which names have max bid >= price, wherever that set comes from, even from a private input. The 9 Dec case shows how plainly: 40 eligible names filled all 40 slots, so the shortlist would have been the bid-ok list. An injected function with no production input changes nothing, so DOM does not add that dead code.
+
+**Resolution (DOM's pick):** the bid-ok check stays on Gavriel's side. After the daily comps run, pass the eligible names that are still `not_checked` (now including the partial ones) or `out_of_scope` to `npm run history-check` (25 names per call; run it more than once for more). It uses the same source chain, prints to you only, writes nothing and touches no branch. This gives the same coverage as Part A, without any public trace. If you later want a public-only order (for example by `realSplit` alone, with no price or bid in it), send a new CR with the measurement. Nothing here needs Dvir.

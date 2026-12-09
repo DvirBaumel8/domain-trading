@@ -11,7 +11,7 @@ About 2,100 lines. The app keeps nothing: it reads `data/state.json` at start an
 | `src/app.ts`, `src/main.ts`, `src/config.ts` | The app (`/health/ping`, `/health`), the start, the environment |
 | `src/books.ts` | `GET /portfolio`, `/portfolio/:domain`, `/ledger`, `/report` |
 | `src/budget.ts` | `GET /budget`: the money rules for one candidate |
-| `src/prefilter/` | The daily job's logic: `feed.ts` (GoDaddy files), `history.ts` (CR-139: Wayback CDX, then Wayback availability, then Common Crawl; throttle, retries, a breaker per source, reuse of the last 30 days, `historyCheck`), `run.ts` (gates, rows, last prices, the history shortlist of `HISTORY_MAX_NAMES`), `peek.ts` (the day gate: each file's `lastBuildDate` from an 8 KiB Range read, CR-136), `score.ts` (CR-137: score-v1 and the rank, order only) |
+| `src/prefilter/` | The daily job's logic: `feed.ts` (GoDaddy files), `history.ts` (CR-139: Wayback CDX, then Wayback availability, then Common Crawl; throttle, retries, a breaker per source, reuse of the last 30 days, `settle` (a partial `no_hits` is `not_checked`), `historyCheck`), `run.ts` (gates, rows, last prices, the history shortlist of `HISTORY_MAX_NAMES`), `peek.ts` (the day gate: each file's `lastBuildDate` from an 8 KiB Range read, CR-136), `score.ts` (CR-137: score-v1 and the rank, order only) |
 | `data/score-v1/` | The frozen score-v1 files (coefficients, word table with its CC BY-SA notice, comps, fixtures); bytes never change |
 | `scripts/prefilter.ts`, `.github/workflows/prefilter.yml` | The job: downloads, writes the log folder; the workflow pushes it to `shadow-log` |
 | `scripts/history-check.ts` | `npm run history-check -- a.com b.com`: the history chain on up to 25 names, one JSON line each, writes nothing |

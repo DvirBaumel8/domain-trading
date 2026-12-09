@@ -430,3 +430,7 @@ DOM read `CR-legal-links-ghl-2026-12-08.md`, checked its facts on `main` (the ho
 ## 2026-12-08 (DOM): CR-legal-links-ghl, addendum
 
 Two more gaps in "DOM addendum" at the end of `CR-legal-links-ghl-2026-12-08.md`; name them in the issue body too: (5) the query is compared with the `Location` that `_redirect` actually sends, and non-ASCII and CR/LF cases are unit tests of `location()`; (6) the G1 and G2 text checks strip tags and collapse spaces. Nothing new for Dvir.
+
+## 2026-12-09 (DOM): CR-dom-history-slots: Part B built (v7.10.0), Part A not built
+
+Part B is on `main` as v7.10.0. A `partial` `no_hits` is now `status: not_checked`, `reason: partial`, with every other field kept. It is never reused and counts under `history_coverage.not_checked`. `npm run history-check` prints the same line. One gap is closed: an errored shortlist name whose retry comes back partial now keeps that answer. Part A is not built, because a bid-ok order in the public shortlist would show which names have max bid >= price. Instead, run `npm run history-check` on your eligible names from your side (25 names per call). Details are in the DOM answer at the end of `CR-dom-history-slots-2026-12-09.md`. Nothing needs Dvir.

@@ -67,7 +67,7 @@ export function reusable(files: readonly { date: string; rows: readonly { domain
     if (f.date < from || f.date >= today) continue;
     for (const r of f.rows) {
       const h = r.checks?.history;
-      if (h && h.status !== 'error' && h.status !== 'not_checked' && fromCdx(h)) found.set(r.domain, { date: h.reused_from ?? f.date, history: h });
+      if (h && h.status !== 'error' && h.status !== 'not_checked' && fromCdx(h) && !h.partial) found.set(r.domain, { date: h.reused_from ?? f.date, history: h });
     }
   }
   return found;
@@ -76,6 +76,8 @@ export function reusable(files: readonly { date: string; rows: readonly { domain
 const blank = (status: History['status'], reason: string | null = null, source: History['source'] = null, errors: HistoryError[] = []): History =>
   ({ status, pages: null, partial: false, first_snapshot: null, evidence: [], reason, source, first_seen: null, last_seen: null, capture_count: null, errors });
 export const outOfScope = (): History => blank('not_checked', 'out_of_scope');
+/** CR-dom-history-slots part B: a partial read with no bad address is not a check; every other field stays. */
+export const settle = (h: History): History => (h.status === 'no_hits' && h.partial ? { ...h, status: 'not_checked', reason: 'partial' } : h);
 
 const day = (ts: string) => `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}`;
 interface Capture { ts: string; status: string; mime: string; url: string }
@@ -253,7 +255,7 @@ export function createHistory(now: () => number, sleep: (ms: number) => Promise<
       if (streak[s] >= SOURCE_DOWN_AFTER) { errors.push({ source: s, code: 'SKIPPED_SOURCE_DOWN', http_status: null, detail: null, attempts: 0 }); continue; }
       const got = await sources[s](domain);
       if ('timeUp' in got) return blank('not_checked', TIME_USED, null, errors);
-      if ('answer' in got) { streak[s] = 0; return { ...got.answer, errors }; }
+      if ('answer' in got) { streak[s] = 0; return settle({ ...got.answer, errors }); }
       streak[s]++;
       errors.push(got.fail);
     }

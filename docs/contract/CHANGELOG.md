@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.10.0 (2026-12-09): prefilter history: a partial no_hits is not_checked, reason partial (CR-dom-history-slots part B)
+Release note: `docs/releases/v7.10.0.md`.
+MINOR (CR-dom-history-slots part B). Prefilter `checks.history`: a `partial` read with no bad address (Wayback availability, Common Crawl, or a CDX read cut at 300) is now `status: not_checked`, `reason: partial` instead of `no_hits`; every other field is kept and `history` stays in `open_checks`. It counts under `history_coverage.not_checked`. A `partial` answer is never reused. Same in `npm run history-check`. Part A (slot order) is not built (`docs/requests/CR-dom-history-slots-2026-12-09.md`). No route changed.
+
 ## 7.9.0 (2026-12-09): comps helper flags a weak comp when the word split is not real (CR-dom-comps-split-guard)
 Release note: `docs/releases/v7.9.0.md`.
 MINOR (CR-dom-comps-split-guard). `npm run comps`: each line adds `split`, `splitReal` and `weak` after `words`; `weak: "split_not_real"` when the comp rests on a split that is not the name's real words (`comps.md`). Old fields keep their values; still no bid. No route or row field changed.
