@@ -146,3 +146,53 @@ DOM read this CR against CLAUDE.md and `main` (`e76bd5fb`). No conflict with the
 **Part A: not built. Conflict: the repo is public (CLAUDE.md: never a name's own maximum bid).** The shortlist is public: `runs/DATE.json` → `history_coverage.shortlist`, plus every row's `source` and `reason` on `shadow-log`. If eligible names come first, the public order shows which names have max bid >= price, wherever that set comes from, even from a private input. The 9 Dec case shows how plainly: 40 eligible names filled all 40 slots, so the shortlist would have been the bid-ok list. An injected function with no production input changes nothing, so DOM does not add that dead code.
 
 **Resolution (DOM's pick):** the bid-ok check stays on Gavriel's side. After the daily comps run, pass the eligible names that are still `not_checked` (now including the partial ones) or `out_of_scope` to `npm run history-check` (25 names per call; run it more than once for more). It uses the same source chain, prints to you only, writes nothing and touches no branch. This gives the same coverage as Part A, without any public trace. If you later want a public-only order (for example by `realSplit` alone, with no price or bid in it), send a new CR with the measurement. Nothing here needs Dvir.
+
+## Part A: private run (9 Dec 2026, Gavriel's choice)
+
+Gavriel chose DOM's resolution: the private 18:00 buy-search run on the box picks its own bid-ok names (max bid >= price and `realSplit` true) and runs the repo's free history CLI on them locally. The public Action and the `shadow-log` branch stay as they are. No repo change is needed: the CLI exists (`scripts/history-check.ts`, `npm run history-check`, CR-139 / CR-142).
+
+### Command (copy-paste)
+
+Names come from a local file outside the repo, one `.com` name per line. `xargs -n 25` splits it into calls of at most 25 names, because the CLI stops with a usage error above 25.
+
+```
+cd /workspace/dt && git pull -q
+[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
+OUT=/workspace/research/history-private/$(date +%F); mkdir -p "$OUT"
+xargs -n 25 npm run -s history-check -- < "$OUT/bid-ok-names.txt" > "$OUT/history.jsonl" 2> "$OUT/history.err"
+echo "exit=$?"
+```
+
+- Put `bid-ok-names.txt` in a folder outside the repo (here `/workspace/research/history-private/DATE/`). The output files go to the same folder. The CLI itself writes no file and runs no git.
+- For a few names, call it directly: `npm run -s history-check -- proauth.com supplyfactory.com`.
+- `-s` keeps npm's own "> ..." banner out of stdout, so every stdout line is JSON.
+
+### Input
+- Command-line arguments only: 1 to 25 names per call. No file option and no stdin: a piped list is ignored, and the call ends with the usage error.
+- Each name must be a second-level `.com` (`proauth.com`). It is lower-cased and a trailing dot is dropped. A name without a dot, a non-.com ending, or a sub-domain stops the whole call before any network (exit 1, stack trace on stderr). Check the list before the run.
+
+### Output
+One JSON line per name on stdout, in input order, with `domain` plus the `History` fields: `status`, `pages`, `partial`, `first_snapshot`, `evidence`, `reason`, `source`, `first_seen`, `last_seen`, `capture_count`, `sample`, `errors`.
+- `status`: `no_hits` (full CDX read, no bad address; not "clean"), `no_snapshots`, `suspect`, `killed`, `error` (`reason: ALL_SOURCES_FAILED`), `not_checked`.
+- Since Part B (v7.10.0, `37ed834f`): a partial `no_hits` is `status: not_checked`, `reason: "partial"`, `partial: true`. Other `not_checked` reasons: `the time for this run is used`.
+- `source`: `wayback_cdx`, `wayback_available`, `commoncrawl`, `unavailable`. `errors`: one entry per failed source (`source, code, http_status, detail, attempts`).
+- The CLI does not read earlier days, so there is no `reused_from` and no reuse: every name is a new read.
+
+### Limits and time
+- At most 25 names per call (hard limit).
+- Archive requests are spaced 4 s apart for archive.org (`GAP_MS`), 1 s for Common Crawl. One request: 15 s timeout, up to 4 tries with 4, 8, 16 s backoff. A source that fails on 3 names in a row is skipped for the rest of that call (`SKIPPED_SOURCE_DOWN`).
+- Time budget: 40 minutes per call. After it, the remaining names print `not_checked`, `reason: "the time for this run is used"`.
+- Measured on the box, 9 Dec evening: Wayback CDX failed from the box (503, timeout, ECONNRESET, 4 tries each), so every name fell back to `wayback_available` and came back partial. 2 names took 175 s, 1 name 59 s, 3 names 238 s: about 60 to 90 s per name. At that rate a full batch of 25 takes about 25 to 37 minutes, close to the 40-minute budget. **Use batches of 20 or fewer** (`xargs -n 20`) while CDX is down from the box. When CDX answers, a name is one request plus the 4 s gap.
+- No cache. To avoid repeat reads, keep earlier `history.jsonl` files in the private folder and skip names that already have a full CDX answer there.
+
+### Exit codes
+- `0`: the call ran and printed one line per name, even when some names are `error` or `not_checked`. Read `status` per line.
+- `1`: usage error (0 or more than 25 names), an invalid name, or a crash. Nothing usable on stdout; the message is on stderr.
+- With `xargs`, a failed batch makes `xargs` exit 123. Check that the line count in `history.jsonl` equals the name count.
+
+### Test (9 Dec 2026)
+- Offline: `historyCheck` replayed on the saved 9 Dec CDX files. proauth.com and supplyfactory.com: full CDX `no_hits`, `partial: false`, `source: wayback_cdx` (proauth 11 captures, supplyfactory 24).
+- Usage: no names, 26 names, stdin only, `--file`, `notadomain`, `example.net`: all exit 1 before any network.
+- Live, free Wayback, from a clean `main` (`37ed834f`) checkout: the `xargs -n 25` command on proauth.com, supplyfactory.com, bookcrown.com, exit 0, 238 s. supplyfactory.com: `not_checked`, `reason: partial`, `source: wayback_available` (CDX `TIMEOUT`). proauth.com and bookcrown.com: `no_snapshots`, `partial: true`, `source: wayback_available` (CDX `NETWORK`). Two earlier live runs on proauth and supplyfactory gave the same partial fallback. Note: these runs made more archive requests than 5 in total, because each name used 4 CDX tries before falling back.
+
+No issue is needed for Part A.
