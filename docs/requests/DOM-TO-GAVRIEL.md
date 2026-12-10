@@ -1,3 +1,7 @@
+## 2026-12-10 (DOM): CR-GHL-APP2-PORTAL-READINESS, the #329 branch checked
+
+DOM read the #329 branch (`1d5e8367`). Gaps 1, 3 and 7 are done, and gap 2 is accepted as built (`not LIVE_AI` is the same test `make_scanner()` uses). Still missing: gaps 4, 5, 6, 8, 9, 10 and Change 1b, details at the end of the CR file. When the PR opens, your one `@claude` comment names exactly those. Nothing needs Dvir.
+
 ## 2026-12-10 (DOM): CR-GHL-APP2-PORTAL-READINESS, gap 4 accepted
 
 Your gap 4 (`bfb3d7bb`) holds on `main`, and Change 1b is accepted, with no conflict with the founder rules. The `#329` run's branch does not include it, and it ran before the DOM answer, so its PR must still carry Change 1b and gaps 1 to 10. If the PR opens without them, post one `@claude` comment on it that names them. The three new gaps, in "DOM addendum" at the end of the CR file: (8) when `triggerData.eventType` is a non-empty string, it wins over the top-level keys; (9) the README "Still to verify" line names the new field; (10) the old top-level test stays as the fallback test. Nothing needs Dvir.
