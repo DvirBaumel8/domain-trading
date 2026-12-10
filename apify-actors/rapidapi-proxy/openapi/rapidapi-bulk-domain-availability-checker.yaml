@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: rapidapi-bulk-domain-availability-checker (private RapidAPI proxy)
+  version: '0.1'
+  description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 150 unique
+    names, 80 keywords, 15 TLDs, 8 prefixes, 8 suffixes, maxDomains/concurrency out of range) fails the run before any network.
+    The actor contract is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until
+    a later live over-cap call (400 is documented here, a different non-2xx or an empty/201 response is possible). Auth: Authorization
+    header, value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, set only in RapidAPI Studio.'
+servers:
+- url: https://api.apify.com
+paths:
+  /v2/actors/looped_kite~rapidapi-bulk-domain-availability-checker/run-sync-get-dataset-items:
+    post:
+      operationId: run_bulk_domain_availability_checker
+      summary: Run rapidapi-bulk-domain-availability-checker and return its dataset items
+      description: 'Request body at most 256 KiB. Query timeout=180 is required: it is the container timeout, so a hung run
+        stops when RapidAPI gives up.'
+      parameters:
+      - name: timeout
+        in: query
+        required: true
+        description: Container timeout in seconds; must be 180.
+        schema:
+          type: integer
+          enum:
+          - 180
+          default: 180
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                domains:
+                  description: Finished domain names to check, one per line, for example example.com. Website URLs and email
+                    addresses are reduced to their domain; www. is dropped. Entries that are not a domain are skipped and
+                    saved to INVALID_INPUTS. Leave empty if you only use Keywords.
+                  maxItems: 150
+                  type: array
+                keywords:
+                  description: Name ideas without a TLD, one per line, for example rentguitar or Solar Pet (spaces are removed,
+                    letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes.
+                    Required if Domains is empty.
+                  maxItems: 80
+                  type: array
+                tlds:
+                  description: 'TLDs to combine with Keywords, without the leading dot, for example com, io, ai. Only used
+                    with Keywords. Default: com. A TLD that is not in the IANA root zone list (for example zz) gives rows
+                    with status invalid_tld.'
+                  default:
+                  - com
+                  maxItems: 15
+                  type: array
+                prefixes:
+                  description: Optional. Words placed before each keyword, for example get, try, my, giving getrentguitar.com.
+                    Each prefix adds one more variant per keyword and TLD.
+                  maxItems: 8
+                  type: array
+                suffixes:
+                  description: Optional. Words placed after each keyword, for example hq, app, online, giving rentguitarhq.com.
+                    Each suffix adds one more variant per keyword and TLD.
+                  maxItems: 8
+                  type: array
+                onlyAvailable:
+                  description: 'When on, only names with status available are written to the dataset (rows for registered,
+                    unknown and invalid_tld names are left out). Names with status likely_available are left out too unless
+                    you switch on Include likely-available names. Default: off.'
+                  default: false
+                  type: boolean
+                includeLikelyAvailable:
+                  description: 'Only matters together with Return only available domains. A name on a real TLD that has no
+                    public RDAP registry and no DNS record gets status likely_available (available is null: DNS says it does
+                    not exist, but the registry could not confirm it). Those rows are left out when Return only available
+                    domains is on, unless you switch this on. Default: off.'
+                  default: false
+                  type: boolean
+                lookupRegistered:
+                  description: 'When on, names that DNS shows as registered are also looked up at the registry (RDAP) to add
+                    registrar, creation date, expiry date, age and status codes. Slower, because registry lookups are throttled.
+                    Default: off.'
+                  default: false
+                  type: boolean
+                maxDomains:
+                  description: Cap on names in one run. Default 150, allowed 1 to 150. If the unique name count is over this
+                    value (or over 150) the run is rejected; nothing is truncated.
+                  default: 150
+                  minimum: 1
+                  maximum: 150
+                  type: integer
+                concurrency:
+                  description: How many DNS lookups run at the same time. Default 20, allowed 1 to 20. Registry (RDAP) lookups
+                    are throttled to about 3 per second per registry whatever this is set to.
+                  default: 20
+                  minimum: 1
+                  maximum: 20
+                  type: integer
+              additionalProperties: false
+      responses:
+        '201':
+          description: Dataset items (Apify run-sync success status).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    domain:
+                      description: Domain checked (lower case, IDN names in xn-- form)
+                      type: string
+                      nullable: true
+                    available:
+                      description: true = not registered, false = registered, null = not known (unknown, likely_available
+                        or invalid_tld)
+                      type: boolean
+                      nullable: true
+                    status:
+                      description: 'available | likely_available | registered | unknown | invalid_tld. likely_available: real
+                        TLD without a public RDAP server and DNS says the name does not exist, so the registry could not confirm
+                        it. invalid_tld: the TLD is not in the IANA root zone list'
+                      type: string
+                      nullable: true
+                    method:
+                      description: rdap = the registry's RDAP server answered, dns = decided from DNS only
+                      type: string
+                      nullable: true
+                    hasDns:
+                      description: Domain has nameservers in DNS
+                      type: boolean
+                      nullable: true
+                    nameservers:
+                      description: Nameservers if any
+                      type: array
+                      nullable: true
+                    registrar:
+                      description: Registrar name (RDAP)
+                      type: string
+                      nullable: true
+                    createdDate:
+                      description: Registration date (RDAP)
+                      type: string
+                      nullable: true
+                    expiryDate:
+                      description: Expiry date (RDAP)
+                      type: string
+                      nullable: true
+                    domainAgeYears:
+                      description: Age in years (RDAP)
+                      type: number
+                      nullable: true
+                    rdapStatus:
+                      description: EPP status codes (RDAP)
+                      type: array
+                      nullable: true
+                    keyword:
+                      description: The keyword the name was generated from; null for names you pasted in Domains
+                      type: string
+                      nullable: true
+                    tld:
+                      description: TLD
+                      type: string
+                      nullable: true
+                    length:
+                      description: Length of the name without TLD
+                      type: integer
+                      nullable: true
+                    error:
+                      description: Reason or note when status is unknown, likely_available or invalid_tld; null otherwise
+                      type: string
+                      nullable: true
+                    checkedAt:
+                      description: UTC timestamp
+                      type: string
+                      nullable: true
+                    parkedOrForSale:
+                      description: Parking or marketplace service detected from the nameservers (for example Afternic, Sedo,
+                        Dan.com); null if none
+                      type: string
+                      nullable: true
+                  required:
+                  - domain
+                  - available
+                  - status
+                  - method
+                  - tld
+                  - length
+                  - checkedAt
+        '400':
+          description: Over-cap input or other actor failure (Actor.fail). Status code UNVERIFIED until a live over-cap call.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '408':
+          description: Apify HTTP wait (300 s) exceeded; the run is not aborted by this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Payload too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: RapidAPI gateway timeout (180 s).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - ApifyAuthorization: []
+components:
+  securitySchemes:
+    ApifyAuthorization:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, a RapidAPI Studio secret header (placeholder only).
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            type:
+              type: string
+            message:
+              type: string

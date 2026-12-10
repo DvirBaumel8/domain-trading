@@ -1,0 +1,239 @@
+openapi: 3.0.3
+info:
+  title: rapidapi-bulk-dns-email-auth-checker (private RapidAPI proxy)
+  version: '0.1'
+  description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 100 unique
+    domains, 17 DKIM selectors, maxDomains/concurrency out of range) fails the run before any network. The actor contract
+    is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until a later live over-cap
+    call (400 is documented here, a different non-2xx or an empty/201 response is possible). Auth: Authorization header, value
+    Bearer RAPIDAPI_SECRET_APIFY_TOKEN, set only in RapidAPI Studio.'
+servers:
+- url: https://api.apify.com
+paths:
+  /v2/actors/looped_kite~rapidapi-bulk-dns-email-auth-checker/run-sync-get-dataset-items:
+    post:
+      operationId: run_bulk_dns_email_auth_checker
+      summary: Run rapidapi-bulk-dns-email-auth-checker and return its dataset items
+      description: 'Request body at most 256 KiB. Query timeout=180 is required: it is the container timeout, so a hung run
+        stops when RapidAPI gives up.'
+      parameters:
+      - name: timeout
+        in: query
+        required: true
+        description: Container timeout in seconds; must be 180.
+        schema:
+          type: integer
+          enum:
+          - 180
+          default: 180
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                domains:
+                  description: 'Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing)
+                    or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped
+                    and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than
+                    100 unique domains are rejected.'
+                  maxItems: 100
+                  type: array
+                dkimSelectors:
+                  description: 'Optional. DKIM selector names to look up as <selector>._domainkey.<domain>, for example google
+                    or selector1. Default: 17 common selectors (google, selector1, selector2, default, k1, k2, s1, s2, mail,
+                    dkim, smtp, mandrill, mxvault, everlytickey1, zoho, sendgrid, sig1). A domain can sign with a selector
+                    that is not on the list, so a missing key is reported as ''not found on the tested selectors'', not as
+                    ''no DKIM''. If you clear the list, the first four selectors are used.'
+                  default:
+                  - google
+                  - selector1
+                  - selector2
+                  - default
+                  - k1
+                  - k2
+                  - s1
+                  - s2
+                  - mail
+                  - dkim
+                  - smtp
+                  - mandrill
+                  - mxvault
+                  - everlytickey1
+                  - zoho
+                  - sendgrid
+                  - sig1
+                  maxItems: 17
+                  type: array
+                includeRecords:
+                  description: Optional. When on (default), each row also lists the A (IPv4), AAAA (IPv6) and CAA records
+                    of the domain. Turn it off for a lighter run if you only need the email checks.
+                  default: true
+                  type: boolean
+                concurrency:
+                  description: Optional. How many domains are looked up at the same time. Default 10, allowed 1 to 10.
+                  default: 10
+                  minimum: 1
+                  maximum: 10
+                  type: integer
+                maxDomains:
+                  default: 100
+                  minimum: 1
+                  maximum: 100
+                  description: Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this
+                    value (or over 100) the run is rejected; nothing is truncated.
+                  type: integer
+              additionalProperties: false
+              required:
+              - domains
+      responses:
+        '201':
+          description: Dataset items (Apify run-sync success status).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    domain:
+                      description: Domain checked, in lower case (URLs and emails are reduced to their domain)
+                      type: string
+                      nullable: true
+                    resolves:
+                      description: true = the domain exists in DNS, false = NXDOMAIN (does not exist), null = DNS lookup failed
+                      type: boolean
+                      nullable: true
+                    a:
+                      description: IPv4 addresses
+                      type: array
+                      nullable: true
+                    aaaa:
+                      description: IPv6 addresses
+                      type: array
+                      nullable: true
+                    ns:
+                      description: Nameservers
+                      type: array
+                      nullable: true
+                    mx:
+                      description: MX records as {priority, host}, lowest priority first. An empty list means no MX record,
+                        or a null MX (see issues)
+                      type: array
+                      nullable: true
+                    emailProvider:
+                      description: Detected email provider (Google Workspace, Microsoft 365, ...)
+                      type: string
+                      nullable: true
+                    spf:
+                      description: SPF record
+                      type: string
+                      nullable: true
+                    spfAll:
+                      description: 'How the SPF record ends: -all, ~all, ?all or +all. null = no SPF record, or no ''all''
+                        mechanism'
+                      type: string
+                      nullable: true
+                    spfLookups:
+                      description: Approximate DNS-lookup mechanisms in SPF (limit is 10)
+                      type: integer
+                      nullable: true
+                    dmarc:
+                      description: DMARC record text from _dmarc.<domain>. null = no DMARC record
+                      type: string
+                      nullable: true
+                    dmarcPolicy:
+                      description: DMARC p= policy (none/quarantine/reject)
+                      type: string
+                      nullable: true
+                    dmarcRua:
+                      description: DMARC aggregate report address
+                      type: string
+                      nullable: true
+                    dkimSelectorsFound:
+                      description: DKIM selectors found among those tested
+                      type: array
+                      nullable: true
+                    mtaSts:
+                      description: MTA-STS record present
+                      type: boolean
+                      nullable: true
+                    bimi:
+                      description: BIMI record present
+                      type: boolean
+                      nullable: true
+                    caa:
+                      description: CAA records
+                      type: array
+                      nullable: true
+                    parkedOrForSale:
+                      description: Parking/marketplace detected from nameservers
+                      type: string
+                      nullable: true
+                    emailScore:
+                      description: Email-authentication score 0-100 (see the README, How to read the score). 0 for domains
+                        that do not exist
+                      type: integer
+                      nullable: true
+                    issues:
+                      description: Plain-English problems found, for example 'No DMARC record' or 'No MX records'. Empty list
+                        = nothing to report
+                      type: array
+                      nullable: true
+                    error:
+                      description: Error detail
+                      type: string
+                      nullable: true
+                    checkedAt:
+                      description: UTC timestamp
+                      type: string
+                      nullable: true
+                  required:
+                  - domain
+                  - issues
+                  - checkedAt
+        '400':
+          description: Over-cap input or other actor failure (Actor.fail). Status code UNVERIFIED until a live over-cap call.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '408':
+          description: Apify HTTP wait (300 s) exceeded; the run is not aborted by this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Payload too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: RapidAPI gateway timeout (180 s).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - ApifyAuthorization: []
+components:
+  securitySchemes:
+    ApifyAuthorization:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, a RapidAPI Studio secret header (placeholder only).
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            type:
+              type: string
+            message:
+              type: string

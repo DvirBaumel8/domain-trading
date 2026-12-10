@@ -1,0 +1,75 @@
+{
+  "title": "DNS and email auth check (private RapidAPI proxy) input",
+  "type": "object",
+  "schemaVersion": 1,
+  "description": "Hard caps, over-cap input is rejected, not truncated: 100 unique domains, at most 17 DKIM selectors, concurrency 1 to 10. Request body at most 256 KiB. Domains are read from public DNS only.",
+  "properties": {
+    "domains": {
+      "title": "Domains, URLs or emails",
+      "type": "array",
+      "description": "Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing) or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than 100 unique domains are rejected.",
+      "editor": "stringList",
+      "prefill": [
+        "example.com",
+        "https://www.example.org/pricing",
+        "jane@example.net"
+      ],
+      "maxItems": 100
+    },
+    "dkimSelectors": {
+      "sectionCaption": "Optional DNS checks",
+      "sectionDescription": "Leave these at the defaults for a first run. Add selectors only if a domain uses a custom DKIM selector.",
+      "title": "DKIM selectors to test",
+      "type": "array",
+      "description": "Optional. DKIM selector names to look up as <selector>._domainkey.<domain>, for example google or selector1. Default: 17 common selectors (google, selector1, selector2, default, k1, k2, s1, s2, mail, dkim, smtp, mandrill, mxvault, everlytickey1, zoho, sendgrid, sig1). A domain can sign with a selector that is not on the list, so a missing key is reported as 'not found on the tested selectors', not as 'no DKIM'. If you clear the list, the first four selectors are used.",
+      "editor": "stringList",
+      "default": [
+        "google",
+        "selector1",
+        "selector2",
+        "default",
+        "k1",
+        "k2",
+        "s1",
+        "s2",
+        "mail",
+        "dkim",
+        "smtp",
+        "mandrill",
+        "mxvault",
+        "everlytickey1",
+        "zoho",
+        "sendgrid",
+        "sig1"
+      ],
+      "maxItems": 17
+    },
+    "includeRecords": {
+      "title": "Include A/AAAA/CAA records",
+      "type": "boolean",
+      "description": "Optional. When on (default), each row also lists the A (IPv4), AAAA (IPv6) and CAA records of the domain. Turn it off for a lighter run if you only need the email checks.",
+      "default": true
+    },
+    "concurrency": {
+      "sectionCaption": "Limits",
+      "sectionDescription": "Safety caps for large lists. You can leave these unchanged.",
+      "title": "Concurrency",
+      "type": "integer",
+      "description": "Optional. How many domains are looked up at the same time. Default 10, allowed 1 to 10.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "maxDomains": {
+      "title": "Max domains per run",
+      "type": "integer",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this value (or over 100) the run is rejected; nothing is truncated."
+    }
+  },
+  "required": [
+    "domains"
+  ]
+}

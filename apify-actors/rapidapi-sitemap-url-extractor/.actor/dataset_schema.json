@@ -1,0 +1,140 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Page URL listed in the sitemap"
+      },
+      "lastmod": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Last modification date from the sitemap"
+      },
+      "changefreq": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Change frequency hint"
+      },
+      "priority": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Priority hint 0.0-1.0"
+      },
+      "imageCount": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Number of image entries published for this URL (0 if none)"
+      },
+      "hreflang": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "description": "Alternate-language versions published with the URL, each {lang, url}; empty list if none"
+      },
+      "sitemapUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Sitemap file the URL came from"
+      },
+      "site": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The start entry this URL was found for (as you gave it; a missing https:// is added)"
+      },
+      "statusCode": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "HTTP status of the page; null unless Check HTTP status is on (or the request failed)"
+      },
+      "finalUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "URL after redirects; null unless Check HTTP status is on (or the request failed)"
+      }
+    },
+    "required": [
+      "url",
+      "lastmod",
+      "changefreq",
+      "priority",
+      "imageCount",
+      "hreflang",
+      "sitemapUrl",
+      "site",
+      "statusCode",
+      "finalUrl"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "URLs",
+      "transformation": {
+        "fields": [
+          "url",
+          "lastmod",
+          "changefreq",
+          "priority",
+          "imageCount",
+          "statusCode",
+          "finalUrl",
+          "sitemapUrl",
+          "site"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": {
+            "label": "URL"
+          },
+          "lastmod": {
+            "label": "Last modified"
+          },
+          "changefreq": {
+            "label": "Change frequency"
+          },
+          "priority": {
+            "label": "Priority"
+          },
+          "imageCount": {
+            "label": "Images"
+          },
+          "statusCode": {
+            "label": "Status"
+          },
+          "finalUrl": {
+            "label": "Final URL"
+          },
+          "sitemapUrl": {
+            "label": "Sitemap file"
+          },
+          "site": {
+            "label": "Site"
+          }
+        }
+      }
+    }
+  }
+}

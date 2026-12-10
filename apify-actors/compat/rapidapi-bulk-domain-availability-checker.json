@@ -1,0 +1,157 @@
+{
+  "actor": "rapidapi-bulk-domain-availability-checker",
+  "charge_events": [],
+  "input": {
+    "properties": {
+      "concurrency": {
+        "default": 20,
+        "type": "integer"
+      },
+      "domains": {
+        "type": "array"
+      },
+      "includeLikelyAvailable": {
+        "default": false,
+        "type": "boolean"
+      },
+      "keywords": {
+        "type": "array"
+      },
+      "lookupRegistered": {
+        "default": false,
+        "type": "boolean"
+      },
+      "maxDomains": {
+        "default": 150,
+        "type": "integer"
+      },
+      "onlyAvailable": {
+        "default": false,
+        "type": "boolean"
+      },
+      "prefixes": {
+        "type": "array"
+      },
+      "suffixes": {
+        "type": "array"
+      },
+      "tlds": {
+        "default": [
+          "com"
+        ],
+        "type": "array"
+      }
+    },
+    "required": []
+  },
+  "output": {
+    "dataset_fields": {
+      "available": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "checkedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "createdDate": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "domain": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "domainAgeYears": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "error": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "expiryDate": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "hasDns": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "keyword": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "length": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "method": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "nameservers": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "parkedOrForSale": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "rdapStatus": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "registrar": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "status": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "tld": {
+        "type": [
+          "null",
+          "string"
+        ]
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}
