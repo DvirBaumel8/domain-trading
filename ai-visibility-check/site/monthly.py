@@ -165,7 +165,7 @@ def cycle_payment(r):
 # ---------------------------------------------------------------- one payment, one order
 def _order_date(d, rec):
     """yymmdd of the new order id: the Polar order's created_at (Asia/Jerusalem date), else the purchase record's first
-    write time. Never the clock, so a retry on the next day finds the same order."""
+    write time, else None. Never the clock, so a retry on the next day finds the same order."""
     t = _when(d.get("created_at"))
     if t is not None:
         try:
@@ -175,11 +175,13 @@ def _order_date(d, rec):
             t = t.astimezone(datetime.timezone.utc)
         return t.strftime("%y%m%d")
     t = _when(rec.get("paid_at"))
-    return t.strftime("%y%m%d") if t else datetime.date.today().strftime("%y%m%d")
+    return t.strftime("%y%m%d") if t else None
 
 
 def cycle_order_id(d, rec, ref):
-    return "ORD-" + _order_date(d, rec) + "-" + hashlib.sha256(ref.encode()).hexdigest()[:6]
+    """The new cycle order id, or "" when the payment has no usable date (it is then not matched)."""
+    day = _order_date(d, rec)
+    return "ORD-" + day + "-" + hashlib.sha256(ref.encode()).hexdigest()[:6] if day else ""
 
 
 def paid(store, d, rec, ref, meta_oid):
@@ -224,6 +226,8 @@ def _next_cycle(store, d, rec, ref, sub, reason):
     if not (prof.get("business") and prof.get("city") and prof.get("niche")):
         return 0, "", ""
     oid = S.consumer(store, ref) or cycle_order_id(d, rec, ref)
+    if not oid:
+        return 0, "", "payment has no date; not matched"
     if not S.consume(store, ref, oid):
         return 0, "", "payment already used by another order"
     o, _ = store.get(f"orders/{oid}.json")
@@ -282,6 +286,19 @@ def subscription_event(store, d, etype):
             new["state_at"] = str(d.get("modified_at") or _iso())[:40]
             _save(store, new)
     return {"status": "subscription", "event": etype.split(".", 1)[1]}
+
+
+def has_monthly_record(store, d):
+    """True when the refunded Polar order belongs to an existing monthly record (purchase record with a subscription
+    id, or subscriptions/<sid>.json). Reads only; used while AVC_MONTHLY is off so old cycles can still be marked."""
+    ref = _S.clean_ref(d.get("id"))
+    rec = store.get(f"purchases/{ref}.json")[0] if ref else None
+    if not rec:
+        return False
+    if rec.get("subscription_id"):
+        return True
+    sid = products.subscription_id(d)
+    return bool(valid_id(sid) and store.get(_path(sid))[0] is not None)
 
 
 def refund(store, d):

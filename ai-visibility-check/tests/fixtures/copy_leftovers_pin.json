@@ -1,0 +1,52 @@
+{
+ "assets/app.js": {
+  "cache_control": null,
+  "sha256": "f9d5f983c2369758a6799a4c7f82bca3c468d0b90ba145f343fdef6603409c63",
+  "status": 200
+ },
+ "off /ai-answers/phoenix-az": {
+  "cache_control": null,
+  "sha256": "da0d013946df16ce0b2478e78efa410be489127e4892897b75b9688b4e9f0870",
+  "status": 200
+ },
+ "off /city": {
+  "cache_control": null,
+  "sha256": "d9307975061e3bd601dbbe210941a70509771a291029e4d99257f0e63d0c0ba0",
+  "status": 200
+ },
+ "off /city/dentists-austin-tx": {
+  "cache_control": null,
+  "sha256": "c0ff1573dcadc5dd546e7a63b9c3a70868166ecdeb3ed9f3b848fcd07702dc36",
+  "status": 200
+ },
+ "off /city?ref=abc": {
+  "cache_control": null,
+  "sha256": "d9307975061e3bd601dbbe210941a70509771a291029e4d99257f0e63d0c0ba0",
+  "status": 200
+ },
+ "off /for/plumbers": {
+  "cache_control": "public, max-age=3600",
+  "sha256": "ac9bf570f7cb6618735060523aa6bf50576b411726e3f6229971b4f2094d2033",
+  "status": 200
+ },
+ "on /ai-answers/phoenix-az": {
+  "cache_control": null,
+  "sha256": "e18fbf9f416de447d57462149eeccd8617ba32bce9ff3ae6267c203ca7879635",
+  "status": 200
+ },
+ "on /city": {
+  "cache_control": null,
+  "sha256": "298a4c04b25fcb086cfd5ccba59ab765cf0542210a25b89d95c25903b85a895b",
+  "status": 200
+ },
+ "on /city/dentists-austin-tx": {
+  "cache_control": null,
+  "sha256": "d0cf141636e3ac022bd3253bc1396f2b0bfa0cf55dc237a9b42943821f55913a",
+  "status": 200
+ },
+ "on /for/plumbers": {
+  "cache_control": "public, max-age=3600",
+  "sha256": "f8108aa5e0d4abc2f8c9458be055b04dc122b3e1b6f2d673008072ebead662d8",
+  "status": 200
+ }
+}
