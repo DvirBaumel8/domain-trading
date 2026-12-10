@@ -384,6 +384,15 @@ def robots_txt(origin=""):
     return "\n".join(lines) + "\n"
 
 
+def _monthly_line():
+    """The end of the 'Other services' line: 'coming soon' until the public monthly card is live (AVC_MONTHLY, the stamp,
+    the paid runner), then the $29 re-check on the home page."""
+    import monthly                       # lazy: monthly imports delivery
+    if monthly.public_on():
+        return f"a ${products.MONTHLY_PRICE_USD} a month light re-check is on the home page"
+    return "monthly plans are coming soon"
+
+
 def llms_txt(origin=""):
     cfg = site_config()
     o = origin
@@ -392,7 +401,7 @@ def llms_txt(origin=""):
              "recommendation, who they name instead, and what to fix.", "",
              "## Product",
              f"- [{cfg['brand']}]({o}/): what the check does and the free quick check",
-             f"- [Other services]({o}/more.html): the one-time add-on products; monthly plans are coming soon",
+             f"- [Other services]({o}/more.html): the one-time add-on products; " + _monthly_line(),
              f"- [Sample report]({o}/sample-report.html): an example report with business names hidden",
              f"- [For agencies]({o}/agency.html): reports under your own logo", "",
              "## Trades"]

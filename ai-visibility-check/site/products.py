@@ -171,14 +171,15 @@ def monthly_pay_links():
 
 
 def autorun_types():
-    """AUTORUN_TYPES, plus 'monthly' (a purchase record type) only while the flag is on."""
-    return AUTORUN_TYPES | {"monthly"} if monthly_on() else AUTORUN_TYPES
+    """AUTORUN_TYPES plus 'monthly' (a purchase record type), whatever the flag: a monthly purchase record exists only
+    if a payment was recorded, and a first payment whose intake arrives after the flag was turned off must still match."""
+    return AUTORUN_TYPES | {"monthly"}
 
 
 def known_types():
-    """TYPES, plus 'monthly' only while the flag is on."""
+    """TYPES plus 'monthly', whatever the flag (see autorun_types)."""
     return {**TYPES, "monthly": {"type": "monthly", "name": "AI Visibility monthly plan",
-                                 "price_usd": MONTHLY_PRICE_USD, "autorun": True, "manual": ()}} if monthly_on() else TYPES
+                                 "price_usd": MONTHLY_PRICE_USD, "autorun": True, "manual": ()}}
 
 
 def subscription_id(data):

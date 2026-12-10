@@ -43,6 +43,7 @@ from .providers import REGISTRY, BudgetGuard, Business, MockProvider
 from .providers.free_search import FreeSearchProvider
 
 PAID_ENGINES = config.PAID_ENGINES
+LEAN_POOL_MAX_DAYS = 14         # a monthly re-check never reuses an answer older than this, so the trend is a measurement
 PILOT_MAX_RATIO = 1.2           # a pilot call over this x the engine's estimate aborts the order
 PILOT_FILE = "pilot-answers.json"
 ENV_KEYS = config.ENV_KEYS
@@ -662,6 +663,15 @@ def _held_log(log, err, folder, order):
     return log
 
 
+def _make_pool(order, clock):
+    """The answer pool of this run (None when off). A `lean` (monthly) order caps the reuse window at LEAN_POOL_MAX_DAYS;
+    every other plan is Pool.from_env."""
+    if order.plan != "lean":
+        return _pool.Pool.from_env(config, clock)
+    folder, days = config.pool_dir(), min(config.pool_days(), LEAN_POOL_MAX_DAYS)
+    return _pool.Pool(folder, days, clock) if folder and days > 0 else None
+
+
 def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=None,
               out_dir="orders", seed=0, render=None, dry_run=False, providers=None,
               unpaid_override=False, fresh=False, pilot=True, purpose="operator", approved_fresh_paid=False,
@@ -716,7 +726,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     names = _tracked_names(order, roster)
     folder = os.path.join(out_dir, order.order_id)
     seeded, pilot_calls, prompts, seeded_confirm = {}, 0, [], {}
-    pool = _pool.Pool.from_env(config, pool_clock) if mode == "paid" and not order.test_plan else None
+    pool = _make_pool(order, pool_clock) if mode == "paid" and not order.test_plan else None
     if mode == "paid":
         prompts = plan_prompts(order, n, seed)
         texts = {p.text for p in prompts}

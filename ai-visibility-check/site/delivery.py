@@ -223,7 +223,7 @@ def open_refund_task(store, oid, reason):
     if cur:
         return cur.get("due_by", "")
     due = products.add_business_days(_refund_clock_start(o), 5).isoformat()
-    rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed") else "failed",
+    rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed", "overdue") else "failed",
            "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
     if not store.put(f"refund_tasks/{oid}.json", rec):
         return (store.get(f"refund_tasks/{oid}.json")[0] or {}).get("due_by", due)
