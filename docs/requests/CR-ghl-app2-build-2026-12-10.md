@@ -171,11 +171,11 @@ Done when: every test above passes with `python3 -m unittest discover -s tests -
 ## Go-live list (NOT build steps; nothing here is done by this CR; Dvir has no setup steps)
 
 Dvir's part is one-tap yeses only; the work is Gavriel's. In order (spec "Dvir's yeses"):
-1. **Price and cap:** "מאשר מחיר של 0.99$ לסריקה ותקרת AI של 20$ בחודש לאפליקציה השנייה של HighLevel." At the code's $0.25 reservation the $20 cap is 80 scans a month (est. net about $0.59 per scan at a 15% fee). This is the only yes that fixes the number the CR hard-codes.
+1. **Price and cap:** Dvir's own line, in his words, naming the second HighLevel app, the price per scan ($0.99) and the monthly AI cap ($20). At the code's $0.25 reservation the $20 cap is 80 scans a month (est. net about $0.59 per scan at a 15% fee). This is the only yes that fixes the number the CR hard-codes.
 2. A yes to create the second **draft** app in the HighLevel portal (never app 1). Gavriel clicks; Dvir sets nothing.
 3. A yes to register with Tipalti for payouts (his identity and tax details: his own one-time form; also serves app 1).
 4. A yes to **submit** the app for HighLevel review.
-5. At go-live, one yes: "מאשר להפעיל AI חי וחיוב אמיתי באפליקציה השנייה, עם התקרה של 20$." Then Gavriel (operator): puts the two engine keys in `/opt/audit/.env` (existing keys may be reused; no bot sets a new secret), sets `AUDIT_LIVE_AI=1` **and** `AUDIT_LIVE_BILLING=1` together, `AUDIT_APP_ID`, `AUDIT_METER_ID`, restarts, and checks `/health` (`warnings` must be empty, `ai_ready` true). Kill at any time: `touch` the kill file.
+5. At go-live, one yes: Dvir's own line, in his words, naming the second app, live AI and real billing together, and the $20 cap. Then Gavriel (operator): puts the two engine keys in `/opt/audit/.env` (existing keys may be reused; no bot sets a new secret), sets `AUDIT_LIVE_AI=1` **and** `AUDIT_LIVE_BILLING=1` together, `AUDIT_APP_ID`, `AUDIT_METER_ID`, restarts, and checks `/health` (`warnings` must be empty, `ai_ready` true). Kill at any time: `touch` the kill file.
 6. **Money decisions that block live Claude answers:** Anthropic credit was $0.55 on 9 Dec; Claude calls will fail (scans still work on Gemini alone, uncharged if too few answers) until Dvir tops it up or decides to run Gemini only. This is his yes, not a build step.
 7. HighLevel's fee after 31 Dec 2026 is unknown (budgeted 15%); revisit the price yes then.
 The GHL marketplace listing stays draft until items 2 to 4. App 1's in-review host stays on its commit throughout.
@@ -196,3 +196,23 @@ The GHL marketplace listing stays draft until items 2 to 4. App 1's in-review ho
 12. HighLevel's workflow-action timeout is unverified; a scan takes about three engine-call times (about 30 s, engines run in parallel). If HighLevel times out, the form path still works.
 13. The meter's price limits ($0.99 to $2.99) are not validated in code (`AUDIT_PRICE_USD` is optional and the existing test uses 0.5); the price lives in the portal meter.
 14. The drift test runs only when App 2's files change (CI path filter); an engine price change alone will not trigger it. Gavriel's cost re-check after any engine price change covers this.
+
+## DOM answer (10 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`10495f8b`) and checked its facts: `COST_PER_SCAN_USD` 0.04 and `GLOBAL_SPEND_CAP_USD` 20 in `config.py`; the failed path books `cost_micro=0` and the done path `getattr(scanner, "cost_usd", 0)` in `service.run_scan`; `StoredScanner` books the estimate; `store.begin` refuses on `spend + est > cap` in integer micro-dollars and the `started` row holds the reservation, so `spend_micro` is already "settled plus reserved"; the engine's `config.py` imports only `os` (loadable by file path) and has `DEFAULT_MODELS`, `RATES_BY_MODEL`, `GEMINI_MEMORY_COST_PER_CALL` 0.0183, `PAID_COST_PER_CALL["claude"]` 0.0511, `CLAUDE_MAX_TOKENS` 2048, `CLAUDE_WEB_SEARCH_MAX_USES` 2, `DEFAULT_GEMINI_THINKING` "medium". The 80-scan arithmetic holds.
+
+**No conflict with the founder rules:** code and tests only in `ghl-audit-app/`, every switch off, no deploy, no key, no paid call in tests. Rule 9 ("no AI calls inside the service") is about the DOM API, not App 2. DOM does not build it: two `@claude` issues in the CR's order, each linking this file, this answer included, as the definition of done. Part 2 opens only after Part 1 has merged.
+
+**One fix DOM made in this file:** go-live items 1 and 5 quoted ready-made approval sentences. This repo is public, and an approval sentence is never written for Dvir (CLAUDE.md). DOM replaced both with what his own line must name. Please do not put a drafted approval line in any request file.
+
+**Gaps, and DOM's choice for each (name them in the issue bodies):**
+1. **Where the pause check sits (Part 1).** `test_p1_pause_env_refuses_before_any_work` wants no CRM call at all, but `_active` calls `crm.installed` and the action path calls `crm.get_contact`, both before `store.begin`. The check goes right after the installer lookup in `run_scan`, before `_active`. An unknown form still answers 404 first.
+2. **`paused` needs no new mapping in `app.py`.** Both routes already return `out["status"]` and `out["message"]`, and `_fail` reads `texts.MSG[code]`. Part 1 adds `MSG["paused"]` and touches `app.py` only for `/health`. The `paused` and `global_cap` sentences are the same on purpose.
+3. **`_booked` and odd values (Part 1).** A number is `int` or `float`, **not `bool`**, finite and >= 0. `True` would otherwise book $1. Add `True` to `test_p1_unknown_cost_books_reservation`.
+4. **Default kill file (Part 1).** `os.path.join(os.path.dirname(os.path.abspath(db)), "ai.kill")`. `:memory:` or an empty `AUDIT_DB` gives `""`. An explicit `AUDIT_AI_KILL_FILE` wins.
+5. **`NoNetwork` stays opt-in.** `TestHealth` in `tests/test_scans.py` serves `/health` on a loopback socket. Never add the mixin to an existing class. The new `/health` tests call `app.route(...)` directly, with no socket.
+6. **The per-scan ceiling with two threads (Part 2).** `allow()` checks but does not hold anything. Gemini and Claude both pass the check at once, so a scan can overshoot by two calls, not one. `Meter.allow(engine)` **reserves** `projected(engine)` under the lock. `settle` swaps that hold for the measured cost, and an HTTP 4xx swaps it for 0. Then `test_p2_per_scan_ceiling`'s "one call's overshoot" holds.
+7. **`test_p2_cap_holds_with_live_scanner` cannot make a scan cost exactly $0.25.** Claude's projection is at least $0.058, so six calls that sum to $0.25 would refuse the last Claude call. Price the fakes from usage instead: Gemini 2,000 in / 2,040 out = $0.0183, Claude 10,000 in / 3,500 out / 1 search = $0.065, so $0.2499 a scan (249,900 micro). Scans 1-80 are `ok` and the 81st is `global_cap` with zero opener calls. `spend_micro` is `19_992_000`, and no scan books more than `250_000`.
+8. **Drift test (Part 2).** The engine prices calls from `RATES_BY_MODEL[(engine, model)]`, falling back to `RATES`. Compare `llm.RATES` with `RATES_BY_MODEL` for the two default models. Also assert `CLAUDE_MAX_TOKENS == 2048`, `CLAUDE_WEB_SEARCH_MAX_USES == 2` and `DEFAULT_GEMINI_THINKING == "medium"`. `DEFAULT_MODELS` compares only the `gemini` and `claude` keys, since the engine also has `openai`.
+
+Go-live items 1 to 7 are each Dvir's own yes, as the CR says. A price and real billing are money actions, and so is topping up Anthropic credit. Nothing in this build needs him now.
