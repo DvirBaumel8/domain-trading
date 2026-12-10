@@ -2,12 +2,13 @@
 Routes: GET /health, GET /f/<installer> (form), POST /f/<installer>/scan, POST /action/run (workflow action),
 POST /trigger/subscribe (HighLevel trigger subscription: CREATED/UPDATED/DELETED),
 GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap),
+GET /privacy, /terms, /support (static legal pages), GET / (302 to /support),
 POST /cron/tick and GET /cron/status (header X-Cron-Secret; the scheduler).
 Errors: {"error": {code, message, details}}."""
 import argparse, hmac, http.server, json, os, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import botcheck, config, install, scheduler, service, store as st, texts       # noqa: E402
+import botcheck, config, install, legal, scheduler, service, store as st, texts       # noqa: E402
 from crm import CRM, trigger_target_ok                                # noqa: E402
 
 MAX_BODY = 16384
@@ -34,8 +35,8 @@ def get_crm():
 
 
 class Html:
-    def __init__(self, body, status=200, location=None):
-        self.body, self.status, self.location = body.encode(), status, location
+    def __init__(self, body, status=200, location=None, headers=None):
+        self.body, self.status, self.location, self.headers = body if isinstance(body, bytes) else body.encode(), status, location, headers or {}
 
 
 def wrap(status, payload):
@@ -103,6 +104,9 @@ def route(method, path, query, headers, body, ip):
                      "ai_paused": paused, "ai_ready": bool(c["GEMINI_KEY"] or c["ANTHROPIC_KEY"]),        # true/false only, never the key
                      "cost_per_scan_usd": c["COST_PER_SCAN_USD"], "spend_cap_usd": c["GLOBAL_SPEND_CAP_USD"], "spend_month_usd": spend,
                      "warnings": ["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []}
+    if method == "GET" and (parts == [] or (len(parts) == 1 and parts[0] in legal.PAGES)):
+        status, body, headers = legal.serve(parts)
+        return status, Html(body, status, location=headers.pop("Location", None), headers=headers)
     if (method, parts) == ("GET", ["oauth", "callback"]):
         return wrap(*get_installs().callback(query))
     if (method, parts) == ("POST", ["webhooks", "ghl"]):
@@ -116,16 +120,16 @@ def route(method, path, query, headers, body, ip):
         if method == "GET" and len(parts) == 2:
             if store.install_status(inst["id"]) in ("needs_reconnect", "uninstalled"):
                 return 503, Html(texts.error_page(inst, texts.MSG["not_installed"]), 503)
-            return 200, Html(texts.form_page(inst, token=botcheck.issue(installer=inst["id"])))
+            return 200, Html(texts.form_page(inst, token=botcheck.issue(installer=inst["id"]), sample=not config.get()["LIVE_AI"]))
         if method == "POST" and parts[2:] == ["scan"]:
             form = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode("utf-8", "replace")).items()}
             if botcheck.honeypot_filled(form):
                 return 400, Html(texts.error_page(inst, texts.MSG["bot"]), 400)
             if not botcheck.token_ok(form, installer=inst["id"]):   # too fast, old or foreign token: show the form again, nothing runs
-                return 400, Html(texts.form_page(inst, message=texts.MSG["retry"], token=botcheck.issue(installer=inst["id"]), values=form), 400)
+                return 400, Html(texts.form_page(inst, message=texts.MSG["retry"], token=botcheck.issue(installer=inst["id"]), values=form, sample=not config.get()["LIVE_AI"]), 400)
             out = service.run_scan(store, crm, inst["id"], "form", {k: form.get(k, "") for k in ("business", "website", "city", "category", "email", "name")}, ip=ip)
             if out["ok"]:
-                return 200, Html(texts.result_page(inst, out["business"], out["score"], out["per_question"], out["report_url"]))
+                return 200, Html(texts.result_page(inst, out["business"], out["score"], out["per_question"], out["report_url"], live=out["live"]))
             return out["status"], Html(texts.error_page(inst, out["message"]), out["status"])
     if (method, parts) == ("POST", ["action", "run"]):
         secret = config.get()["ACTION_SECRET"]
@@ -137,10 +141,23 @@ def route(method, path, query, headers, body, ip):
             data = json.loads(body or b"{}")
             if not isinstance(data, dict):
                 raise ValueError
+            ex = data.get("extras")
+            if "extras" in data:                    # HighLevel's real envelope: data{...}, extras{locationId, contactId}
+                inner = data.get("data", {})
+                if not isinstance(ex, dict) or not isinstance(inner, dict):
+                    raise ValueError
         except ValueError:
             return 400, err("invalid", texts.MSG["invalid"])
-        fields = {k: data.get(k) for k in ("contact_id", "business", "website", "city", "category")}
-        out = service.run_scan(store, crm, str(data.get("installer_id") or ""), "action", fields)
+        if "extras" in data:
+            loc, cid = ex.get("locationId"), ex.get("contactId")
+            if not (isinstance(loc, str) and loc.strip() and len(loc) <= 200 and isinstance(cid, str) and cid.strip() and len(cid) <= 200):
+                return 422, err("invalid", texts.MSG["invalid"])
+            fields = {k: (inner.get(k) if isinstance(inner.get(k), str) else "") for k in ("business", "website", "city", "category")}
+            fields["contact_id"], installer_id = cid.strip(), loc.strip()
+        else:
+            fields = {k: data.get(k) for k in ("contact_id", "business", "website", "city", "category")}
+            installer_id = str(data.get("installer_id") or "")
+        out = service.run_scan(store, crm, installer_id, "action", fields)
         if out["ok"]:
             return 200, {"ok": True, "scan_id": out["scan_id"], "score": out["score"], "report_url": out["report_url"]}
         return out["status"], err(out["code"], out["message"])
@@ -197,9 +214,10 @@ class H(http.server.BaseHTTPRequestHandler):
             raw, ctype = json.dumps(payload).encode(), "application/json"
         self.send_response(status)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Security-Policy", CSP)
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
+        hdrs = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+                **(payload.headers if isinstance(payload, Html) else {})}
+        for k, v in hdrs.items():
+            self.send_header(k, v)
         if isinstance(payload, Html) and payload.location:
             self.send_header("Location", payload.location)
         self.send_header("Content-Length", str(len(raw)))

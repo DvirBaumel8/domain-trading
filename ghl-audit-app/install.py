@@ -309,10 +309,10 @@ class Installs:
         try:
             status, data = self.http("GET", f"{API}/locations/{urllib.parse.quote(location_id, safe='')}", headers={"Authorization": "Bearer " + token})
         except (OSError, ValueError):
-            return "Your agency"
+            return "Your business"
         loc = data.get("location") if isinstance(data.get("location"), dict) else data
         name = loc.get("name") if status == 200 else None
-        return " ".join(name.split())[:80] if isinstance(name, str) and name.strip() else "Your agency"
+        return " ".join(name.split())[:80] if isinstance(name, str) and name.strip() else "Your business"
 
     def _connect_from_company(self, company_id, location_id):
         company_token = self._company_token(company_id)

@@ -8,7 +8,7 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 
 | File | Job |
 |---|---|
-| `app.py` | Server and routes: `/f/<installer>` form, `POST /f/<installer>/scan`, `POST /action/run` (header `X-Audit-Action-Secret`), `POST /trigger/subscribe` (header `X-Audit-Trigger-Secret`, from `AUDIT_TRIGGER_SECRET`; 503 when unset), `/r/<scan>?k=` report, `/usage/<installer>?k=` scans used versus caps |
+| `app.py` | Server and routes: `/f/<installer>` form, `POST /f/<installer>/scan`, `POST /action/run` (header `X-Audit-Action-Secret`; accepts HighLevel's envelope `data{business,website,city,category}` + `extras{locationId,contactId}`, or the flat form when there is no `extras`), `GET /privacy`, `/terms`, `/support` (`legal.py`, byte-exact files in `static/`) and `GET /` (302 to `/support`), `POST /trigger/subscribe` (header `X-Audit-Trigger-Secret`, from `AUDIT_TRIGGER_SECRET`; 503 when unset), `/r/<scan>?k=` report, `/usage/<installer>?k=` scans used versus caps |
 | `service.py` | One scan in order: limits and reservation, scan, delivery, one charge, one event. Blocked, failed or undelivered scans stop before the charge and the event |
 | `botcheck.py` | Public-form bot check: hidden field plus signed timestamp (4 s minimum; `AUDIT_FORM_SECRET` or a per-process key). No third party |
 | `install.py` | Install and connection: `GET /oauth/callback`, `POST /webhooks/ghl` (Ed25519 `X-GHL-Signature`), `GET /setup/<location>?k=` (signed setup page: status, form link, embed snippet), `Installs.token(location)` (refresh before expiry, tokens encrypted per location) |
@@ -17,7 +17,8 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `llm.py`, `livescan.py` | The two engine clients (Gemini without search, Claude with web search), the cost table and the per-scan meter; `LiveScanner` and the name parser |
 | `crm.py` | CRM calls through one injectable transport (contact, note, tag, field, charge, webhook, event). The API transport uses no proxy and follows no redirect |
 | `netguard.py` | Outbound POST to installer-supplied or trigger URLs: https, port 443, no userinfo, no redirects (any 3xx fails), host resolved once and every address vetted, connect to the vetted IP with TLS and Host kept on the name. Block list copied from `ai-visibility-check/engine/aivis/safe_fetch.py` (a test fails if it drifts) |
-| `texts.py` | Every visitor and installer-client string; the one place the wording test reads |
+| `texts.py` | Every visitor and installer-client string; the one place the wording test reads. `SAMPLE_NOTE` is shown on the form, result, report and CRM note when the scan was not live; event and lead payloads carry `sample` (true/false) |
+| `legal.py`, `static/` | The three public pages; `Dockerfile` and `requirements.txt` build the container (port 8090, non-root) |
 | `scheduler.py` | `tick(store, installs, crm, now)`: the two scheduler jobs, the lease, the status (see Scheduler) |
 | `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |
