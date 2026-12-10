@@ -1,6 +1,6 @@
 # CR-chrome-ext-store-assets-2026-12-10: final icons in the extension zip, and a privacy page for the Chrome extension
 
-Status: written 10 Dec 2026 by DOM Architect, from Gavriel's draft (`/workspace/company/chrome-ext-store/draft-CR-chrome-ext-store-assets.md`) and his privacy text (`privacy-final.md`, same folder), checked against main `4429c640` (#318 copy-leftovers is merged). **Code, tests and text only.** Nothing is uploaded or submitted to the Chrome Web Store, nothing is deployed, no spend, no AI call. All switches stay as they are (off). One `@claude` issue, one PR, at most 2 rounds.
+Status: written 10 Dec 2026 by DOM Architect, from Gavriel's draft (`/workspace/company/chrome-ext-store/draft-CR-chrome-ext-store-assets.md`) and his privacy text (`privacy-final.md`, same folder), checked against main `a65b9700` (#318 copy-leftovers and #322 GHL App 2 part 2 are merged). **Code, tests and text only.** Nothing is uploaded or submitted to the Chrome Web Store, nothing is deployed, no spend, no AI call. All switches stay as they are (off). One `@claude` issue, one PR, at most 2 rounds.
 
 ## Why
 1. `chrome-ext/icons/icon-{16,48,128}.png` are placeholders (a blue square with a white ring) drawn by `npm run make-icons`. The store listing shows the 128 icon, and that script would overwrite final art if anyone ran it.
@@ -42,7 +42,7 @@ Do not touch `docs/internal/code-map.md` (B2 and the runbook edit it; its `chrom
 ## Collisions
 - **#318 copy-leftovers:** merged (`4429c640`). No open PR touches these files now.
 - **B2 and the go-live runbook:** they edit `server.py` `render_page` and `docs/internal/code-map.md`, not `PUBLIC_FILES`. This PR edits only the `PUBLIC_FILES` line and skips the code map, so no conflict is expected. If one appears, merge `origin/main` (no rebase, no force-push) and keep both sides.
-- **GHL App 2 part 2 (#321, `ghl-audit-app/`)** and **the WordPress plugin (`wp-plugin/`, reads `chrome-ext/src/` and fixtures only):** no shared file.
+- **GHL App 2 part 2 (#321, merged as #322, `ghl-audit-app/`)** and **the WordPress plugin (`wp-plugin/`, reads `chrome-ext/src/` and fixtures only):** no shared file.
 
 ## Acceptance (the tests are the contract; all offline)
 
@@ -53,7 +53,7 @@ Chrome extension, in `chrome-ext/tests/build.test.js`:
 - **I4 The 128 icon keeps its padding.** Decode the PNG with `node:zlib` only (8-bit RGBA): the top 13 rows are fully transparent (alpha 0). This tells the final art from the placeholder, which has no transparent edge.
 - **I5 The placeholder generator is gone.** `scripts/make-icons.mjs` does not exist and `package.json` has no `make-icons` script.
 
-**Zip SHA-256: report it, do not pin it.** `scripts/build-zip.mjs` is deterministic (sorted entries, fixed 1980-01-01 date), so the whole-zip hash is stable on one machine. But the deflate stream comes from Node's zlib, and CI runs Node 26 while the box runs Node 24, so a pinned whole-zip hash could fail in CI for a reason that is not a bug. The per-icon hashes (I1, I3) pin what this CR changes. In the PR description give the zip SHA-256 from two builds. Expected when only the icons change: `2ca9ffaa62e176683423955b3599b251380798cce38b93d52f2206a52ca74829` (15 files; DOM built it twice on main `4429c640` with the three final icons). If it differs, say which zlib/Node you used; the icon tests decide.
+**Zip SHA-256: report it, do not pin it.** `scripts/build-zip.mjs` is deterministic (sorted entries, fixed 1980-01-01 date), so the whole-zip hash is stable on one machine. But the deflate stream comes from Node's zlib, and CI runs Node 26 while the box runs Node 24, so a pinned whole-zip hash could fail in CI for a reason that is not a bug. The per-icon hashes (I1, I3) pin what this CR changes. In the PR description give the zip SHA-256 from two builds. Expected when only the icons change: `2ca9ffaa62e176683423955b3599b251380798cce38b93d52f2206a52ca74829` (15 files; DOM built it twice on main `a65b9700` with the three final icons). If it differs, say which zlib/Node you used; the icon tests decide.
 
 AVC site, new `ai-visibility-check/tests/test_chrome_ext_privacy.py`:
 - **P1 Served.** `GET /chrome-ext-privacy.html` is 200, `Content-Type` starts with `text/html`. `GET /chrome-ext-privacy` is 404.
