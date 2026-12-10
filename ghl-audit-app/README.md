@@ -4,7 +4,7 @@ A one-off lead-magnet scan. A visitor fills a funnel form, or a workflow action 
 
 Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install cryptography`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
 
-**No live AI, no live billing.** The only scanner reads stored answers (`fixtures/stored_answers.json`). `AUDIT_LIVE_AI=1` makes every scan fail with `live_ai_not_approved`; no live scanner exists. `AUDIT_LIVE_BILLING` defaults to off (the charge is recorded as `disabled` and never posted). Both need Dvir's later written approval and a spend cap.
+**Every switch is off by default.** With them off the app needs no key, makes no AI call, books no cost, posts no charge and answers from `fixtures/stored_answers.json`. `AUDIT_LIVE_AI=1` turns on the live scanner (see "Live scanner"); with no key every scan fails (`502 failed`, nothing booked or charged). `AUDIT_LIVE_BILLING` defaults to off (the charge is recorded as `disabled`). Both need Dvir's own written approval and the $20 cap.
 
 | File | Job |
 |---|---|
@@ -13,15 +13,43 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `botcheck.py` | Public-form bot check: hidden field plus signed timestamp (4 s minimum; `AUDIT_FORM_SECRET` or a per-process key). No third party |
 | `install.py` | Install and connection: `GET /oauth/callback`, `POST /webhooks/ghl` (Ed25519 `X-GHL-Signature`), `GET /setup/<location>?k=` (signed setup page: status, form link, embed snippet), `Installs.token(location)` (refresh before expiry, tokens encrypted per location) |
 | `store.py` | SQLite: installer settings, scan ledger, `installs`, `company_tokens`, `webhooks_seen`. Visitor email is never stored (hash only) |
-| `scan.py` | Questions, named / not named, score = share of questions that name the business. Stored-answer scanner only |
+| `scan.py` | Questions, named / not named / no answer, score = share of answered questions that name the business; `make_scanner` (stored answers, or the live scanner when `AUDIT_LIVE_AI` is on and a key is set) |
+| `llm.py`, `livescan.py` | The two engine clients (Gemini without search, Claude with web search), the cost table and the per-scan meter; `LiveScanner` and the name parser |
 | `crm.py` | CRM calls through one injectable transport (contact, note, tag, field, charge, webhook, event). The API transport uses no proxy and follows no redirect |
 | `netguard.py` | Outbound POST to installer-supplied or trigger URLs: https, port 443, no userinfo, no redirects (any 3xx fails), host resolved once and every address vetted, connect to the vetted IP with TLS and Host kept on the name. Block list copied from `ai-visibility-check/engine/aivis/safe_fetch.py` (a test fails if it drifts) |
 | `texts.py` | Every visitor and installer-client string; the one place the wording test reads |
 | `scheduler.py` | `tick(store, installs, crm, now)`: the two scheduler jobs, the lease, the status (see Scheduler) |
 | `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |
-| `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_concurrency.py` (lock isolation with writers, no raw `.db.` access, app-level token isolation), `test_webhook_replay.py` (replay rules, named reinstall sequences, migration), `test_scheduler.py` (7-day runs, notices, alert delivery status, lease, status), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_copy.py` (forbidden words, no promises, distinct from app 1) |
+| `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_concurrency.py` (lock isolation with writers, no raw `.db.` access, app-level token isolation), `test_webhook_replay.py` (replay rules, named reinstall sequences, migration), `test_scheduler.py` (7-day runs, notices, alert delivery status, lease, status), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_livescan.py`, `test_live_flags.py`, `test_parse_names.py` (live scanner offline: fake opener, cost, ceiling, deadline, keys, parser), `test_cost_cap.py`, `test_switches.py`, `test_copy.py` (forbidden words, no promises, distinct from app 1) |
 | `listing/LISTING.md`, `SCOPES.md`, `ci/audit-app-tests.yml` | Draft listing, scopes and why, CI source copy (installed as `.github/workflows/audit-app-tests.yml`; the check is `audit-app-tests`, Python 3.12) |
+
+## Live scanner
+
+`AUDIT_LIVE_AI=1` plus at least one key. Per scan: 3 generic questions (`Who are the best <category> businesses in <city>?` and two more), asked of both engines, 6 calls. The prompt is the question plus "Answer with a short numbered list of business names only. If you do not know, say so." It never contains the business name, website, visitor name or email, or the contact id; `category` and `city` are cleaned first (letters, digits, space and `& ' - . , /`, at most 60 characters).
+
+- **Gemini** answers from its own knowledge: the request has no `tools` key, ever. A reply that carries grounding data is discarded (its measured cost is still booked). **Claude** may search the web (at most 2 searches a call; one retry with a bigger token budget when the answer ran out of tokens and the scan still has room).
+- Keys: `AUDIT_GEMINI_API_KEY`, `AUDIT_ANTHROPIC_API_KEY` (fall back to `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`), read from the environment on every scan, never stored, logged or returned. An engine with no key is skipped; with neither key every scan fails closed. `/health` shows `ai_ready` (true when at least one key is set), never a key.
+- A blank, failed, timed-out or "I do not know" reply is "No answer received", never "Not named", and is left out of the score. A scan needs `ceil(2n/3)` answered questions (2 of 3), else it fails and is not charged; what the calls cost is still booked.
+- Cost: the meter reserves the projected cost of a call before it is made and refuses a call that would take the scan past `COST_PER_SCAN_USD` ($0.25). The real cost (from the reply's token counts and searches) is what is booked. A vendor 4xx books 0; a timeout, 5xx or unreadable reply books the per-call estimate.
+- Time: `AUDIT_SCAN_TIMEOUT_S` (default 60, 5 to 300) is the whole-scan deadline; one call times out at `min(25, time left)`. `AUDIT_MODEL_GEMINI`, `AUDIT_MODEL_CLAUDE` override the models.
+- The report, CRM note and payload say the answers come from two assistants, one from its own knowledge and one that may search the web. No model text is stored, only the parsed names shown as "Named instead" (at most 3 a question).
+- `llm.py` is a copy of the engine's numbers (the app deploys alone and does not import `aivis`); `tests/test_livescan.py` fails if they drift from `ai-visibility-check/engine/aivis/config.py`.
+
+## Switches and cost
+
+| Name | Default | Effect |
+|---|---|---|
+| `AUDIT_LIVE_AI` | off | The live scanner. On with no key: every scan fails before any call |
+| `AUDIT_LIVE_BILLING` | off | The usage charge (needs `AUDIT_APP_ID` and `AUDIT_METER_ID` too). On with AI off, `/health` warns `billing_on_ai_off` (it would charge for fixture answers); flip both together |
+| `AUDIT_AI_PAUSE` | off | Kill switch: `1` answers `503 paused` before any row, call or cost (needs a restart) |
+| `AUDIT_AI_KILL_FILE` | `ai.kill` next to `AUDIT_DB` | Kill switch: if the file exists the scan answers `503 paused`; checked on every scan. The operator runs `touch <file>`; `rm` resumes |
+| `AUDIT_GEMINI_API_KEY`, `AUDIT_ANTHROPIC_API_KEY` | unset | Engine keys (secrets, env only) |
+| `AUDIT_SCAN_TIMEOUT_S` | 60 | Whole-scan deadline |
+| `AUDIT_COST_PER_SCAN_USD` | 0.25 | Reserved before a scan and the per-scan ceiling; with live AI on, never below 0.25 |
+| `AUDIT_GLOBAL_SPEND_CAP_USD` | 20 | Per UTC month, all installers: at $0.25 a scan, 80 scans a month and the 81st is refused |
+
+Pause and the kill file only matter when `AUDIT_LIVE_AI` is on. Failed scans book what their calls really cost, so the cap fails closed.
 
 ## Limits (all env, all enforced before any work)
 

@@ -25,6 +25,16 @@ def limits_for(inst, cfg):
             "spend_micro": round(cfg["GLOBAL_SPEND_CAP_USD"] * 1e6)}
 
 
+_KEEP = set(" &'-.,/")
+
+
+def clean_text(s):
+    """Visitor text that goes into an AI prompt: letters (any script), digits, space and & ' - . , / only, at most 60 characters."""
+    s = re.sub(r"\s+", " ", s or "")
+    s = "".join(c for c in s if c.isalnum() or c in _KEEP)
+    return re.sub(r" +", " ", s).strip()[:60]
+
+
 def _booked(scanner, cfg):
     """Micro-dollars to book: the scanner's own cost when it is a finite number >= 0, else the reservation."""
     c = getattr(scanner, "cost_usd", None)
@@ -59,12 +69,13 @@ def _active(store, crm, inst, source):
     return store.install_status(inst["id"]) is None and source == "form" and bool(inst.get("webhook_url")) and _webhook_usable(inst["webhook_url"])
 
 
-def _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url):
+def _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url, live=False):
     """True when the installer has the lead. A note on the contact or a webhook delivery counts; a lone tag does not."""
-    iid, delivered, note = inst["id"], False, texts.crm_note(lead["business"], score, per, report_url)
+    iid, delivered, note = inst["id"], False, texts.crm_note(lead["business"], score, per, report_url, live)
     payload = {"event": "audit.completed", "name": lead.get("name", ""), "email": lead["email"], "business": lead["business"],
                "website": lead.get("website", ""), "score": score, "report_url": report_url,
-               "summary": [{"question": p["question"], "named": p["named"]} for p in per], "note": texts.VARY_NOTE}
+               "summary": [{"question": p["question"], "named": p["named"], "answered": p.get("answered", True)} for p in per],
+               "note": texts.VARY_NOTE + (" " + texts.SOURCE_NOTE if live else "")}
     try:
         cid = contact_id or crm.upsert_contact(iid, iid, lead)      # the installer id is the HighLevel location id
         crm.add_note(iid, cid, note)
@@ -158,6 +169,8 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
     inst = store.installer(installer_id)
     if not inst:
         return _fail("unknown_form", 404)
+    if _paused(cfg):
+        return _fail("paused", 503)                 # right after the installer lookup: no CRM call, row, scanner or cost
     fields = {k: (v or "").strip()[:200] for k, v in fields.items() if isinstance(v, str) or v is None}
     contact_id = fields.get("contact_id") or None
     if not _active(store, crm, inst, source):
@@ -176,8 +189,8 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         return _fail("invalid", 422)
     if not business:
         business = scan.host_of(website)
-    if _paused(cfg):
-        return _fail("paused", 503)                 # before any row, scanner or cost
+    category, city = clean_text(fields.get("category")), clean_text(fields.get("city"))
+    questions = [q[:300] for q in inst["questions"]] or texts.default_questions(category, city)
     scan_id = secrets.token_hex(16)
     visitor = st.h(email or contact_id)
     code = store.begin(scan_id, installer_id, source, st.h(ip) if ip else None, visitor,
@@ -186,21 +199,20 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         return _fail(code, 429)
     try:
         scanner = scanner or scan.make_scanner()
-        score, per = scan.run(scanner, business, website, fields.get("city", ""), fields.get("category", ""),
-                              inst["questions"] or texts.default_questions(fields.get("category"), fields.get("city")))
+        score, per = scan.run(scanner, business, website, city, category, questions)
     except Exception:                           # ScanError or anything unexpected: no charge, no event, no result
         store.update(scan_id, status="failed", cost_micro=_booked(scanner, cfg) if scanner is not None else 0)     # what it really spent, so the cap fails closed
         return _fail("failed", 502, scan_id)
-    cost = _booked(scanner, cfg)
+    cost, live = _booked(scanner, cfg), bool(getattr(scanner, "live", False))
     token = secrets.token_urlsafe(24)
     report_url = f'{cfg["BASE_URL"]}/r/{scan_id}?k={token}'
     lead = {"name": fields.get("name", ""), "email": email, "business": business, "website": website}
-    delivered, payload = _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url)
+    delivered, payload = _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url, live)
     if not delivered:
         store.update(scan_id, status="failed", cost_micro=cost)     # the work was paid for, so the spend stays counted
         return _fail("delivery", 502, scan_id)
     store.update(scan_id, status="done", cost_micro=cost, score=score, report_token=token,
-                 result=json.dumps({"business": business, "per": per}))
+                 result=json.dumps({"business": business, "per": per, "live": live}))
     _charge(store, crm, inst, scan_id, cfg)
     _event(store, crm, inst, scan_id, cfg, payload)
     return Outcome(ok=True, status=200, scan_id=scan_id, score=score, per_question=per, business=business, report_url=report_url)
