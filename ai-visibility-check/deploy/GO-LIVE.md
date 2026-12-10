@@ -1,0 +1,395 @@
+# AVC go-live runbook (CR-AVC-GOLIVE)
+
+One checklist per switch group: what Dvir must say yes to, what to check first, the lines to add, how to see it work, the lines to remove, and what a customer sees if it is undone. Gavriel runs it. DOM never deploys and never sets a switch.
+
+Every "Roll back" below is tested without a paid run, in `tests/test_golive.py`: the public pages, `/health`, the script and `/api/stats` after "on, then off" equal the never-on run, except the data rows written while on (each test names them). The "What a customer in flight sees" text is what the tests pin, not a guess.
+
+Placeholders in this file: `<site>` (the public site address), `<vm>` (the host), `<restart command>` (the one Gavriel uses), `<previous commit id>`, `<from Dvir>` (a secret or a stamp Dvir gives; never written in the repo, a chat or a log). No real address, host name, user name, mailbox, token or key is ever written here.
+
+The offline checker, run on a copy of the settings file before and after every change:
+
+```
+python3 ai-visibility-check/deploy/golive_check.py --env <path of a copy of the settings file>
+```
+
+It prints one line per group, for example:
+
+```
+G1 FREEMIUM A: off
+G2 TRACK-INTERNAL: off
+G3 COST-1/COST-2: off
+G4 monthly: off
+G5 suppression retention: off
+paid runner: off
+```
+
+A group is `on` when its first switch is set (G3: when any of `AIVIS_ROUNDS`, `AIVIS_PROMPTS`, `AIVIS_GEMINI_MODE`, `AIVIS_ANSWER_POOL_DIR` is set), `off` when nothing of it is set, and `broken: <reason>` when a value would make the site fail or quietly do something else (a switch set to anything but exactly `1`, a token too short, an invalid number, a name set twice, and more). It prints names only, never a value or a value's length, and exits 1 if any group is broken (2 if the file cannot be read). It reads the file as text: nothing is run or sourced, and it makes no network call.
+
+## Never
+
+- Never a paid smoke run (a real engine call, a real order, a real Polar payment) without Dvir's yes for that run. Every check below uses `/health`, `curl`, the free lane that is already live, or the stub order path of `scripts/testmode_order.py`.
+- Never print, paste or log a secret: no token, key, link id or password in a chat, a ticket, a commit or a log. The checker prints names only; keep it that way.
+- Never edit any file under `/opt/avc` except the `mode.env` lines this runbook names, and only Gavriel does that. Never touch the Caddy files or the image file by hand.
+- Never set `AIVIS_TEST_MODE` or `AIVIS_PREVIEW` on the production service. The stub order runs on a separate checkout.
+- Never turn on a switch, change a cap, a price, a Polar product or a host setting without Dvir's yes for that switch. Deploying with everything off needs none.
+- Never delete data to "undo" a switch. Rows written while a switch was on (counts, leads, subscriptions, orders, pool files, marks) stay; the switch only stops reading and writing more.
+
+## Deploy with everything off
+
+The host runs an 8 Dec build from before #297 (FREEMIUM A), #300 (monthly B1) and #308 (TRACK-INTERNAL). Gavriel deploys the current `main` with every switch below unset. That spends no money and needs no yes from Dvir; every switch going on later still does.
+
+### The switches
+
+Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is what the setting has when it is unset (or the lines are removed). Secrets are named only: they have no example value here. "existing" rows: leave as they are on the host; a row that is not set there stays unset. A new name in the code needs a row here (`tests/test_golive.py` fails otherwise).
+
+| Name | Off value | What it does | Group |
+|---|---|---|---|
+| `AVC_FREEMIUM_UI` | unset | exactly `1`: the free check shows the top 3 names and asks for an email for the rest | G1 FREEMIUM A |
+| `AVC_TRACK` | unset | exactly `1`: usage counts per day and source; needed by G2 | G2 TRACK-INTERNAL |
+| `AVC_TRACK_INTERNAL` | unset | exactly `1` (with `AVC_TRACK=1`): our own traffic is counted in a separate bucket | G2 TRACK-INTERNAL |
+| `AVC_INTERNAL_TOKEN` | unset | secret, from Dvir: the marker header value, 24+ chars | G2 TRACK-INTERNAL |
+| `AVC_TRACK_ORIGIN_KEY` | unset | secret, from Dvir, optional: salts the origin hash, 32+ chars (shorter counts as unset) | G2 TRACK-INTERNAL |
+| `AVC_INTERNAL_REFS` | unset | comma list of referral ids that count as internal | G2 TRACK-INTERNAL |
+| `AVC_STATS_TOKEN` | unset | secret: bearer token of `GET /api/stats`, 24+ chars; without it the route answers 404 | existing, leave as is (G2 needs it) |
+| `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | G3 COST-1/COST-2 |
+| `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | G3 COST-1/COST-2 |
+| `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | G3 COST-1/COST-2 |
+| `AIVIS_GEMINI_MODE` | unset (= `grounded`) | `grounded` or `memory`: Gemini with or without Google Search; any other value is an error | G3 COST-1/COST-2 |
+| `AIVIS_GEMINI_THINKING` | unset (= `medium`) | `low`, `medium` or `high`; any other value is an error | G3 COST-1/COST-2 |
+| `AIVIS_CLAUDE_MAX_TOKENS` | unset (= 2048) | whole number 1024 to 4096; else 2048 | G3 COST-1/COST-2 |
+| `AIVIS_ORDER_CAP_USD` | unset (= the default cap) | dollars one paid order may spend; the checker never changes it, it only checks it is a positive number | G3 COST-1/COST-2 |
+| `AIVIS_HOLD_RATIO` | unset (= the default ratio) | share of the cap above which an order is held; above 0 and at most 1 | G3 COST-1/COST-2 |
+| `AIVIS_ANSWER_POOL_DIR` | unset (= pool off) | absolute folder of the shared answer pool | G3 COST-1/COST-2 |
+| `AIVIS_POOL_DAYS` | unset (= 7) | days a pooled answer may be reused, 0 to 365; 0 turns the pool off | G3 COST-1/COST-2 |
+| `AIVIS_COST_<ENGINE>` | unset (= measured price) | estimated dollars per call for one engine; leave unset | existing, leave as is |
+| `AIVIS_RATE_<ENGINE>_<PART>` | unset (= measured rates) | dollars per million tokens in or out, or per 1,000 searches, for one engine; leave unset | existing, leave as is |
+| `AIVIS_MODEL_<ENGINE>` | unset (= default model) | model id for one engine; leave unset | existing, leave as is |
+| `AVC_MONTHLY` | unset | exactly `1`: sells and shows the monthly plan; off still serves existing subscribers | G4 monthly |
+| `AIVIS_MONTHLY_PRODUCT` | unset | the Polar product id of the plan (a UUID) | G4 monthly |
+| `AIVIS_MONTHLY_LINK` | unset | the Polar checkout link of the plan (`https://buy.polar.sh/polar_cl_...`) | G4 monthly |
+| `AIVIS_MONTHLY_PLAN_CAP_USD` | unset | dollars of engine spend per UTC month for all monthly runs; unset = monthly runs wait | G4 monthly |
+| `AIVIS_MONTHLY_PORTAL_URL` | unset | optional, an https address on polar.sh: the customer portal for cancelling | G4 monthly |
+| `AIVIS_MONTHLY_EFFECTIVE` | unset | a real date `YYYY-MM-DD`: the day Dvir approved the plan wording; no card or wording without it | G4 monthly |
+| `AVC_SUPPRESS_RETENTION` | unset | exactly `1`: delete `bounced` do-not-contact marks 12 months after they were made | G5 suppression retention |
+| `AVC_FINDINGS` | unset | exactly `1`: the outreach findings lane (needed by G5) | existing, leave as is (G5 needs it) |
+| `AVC_FINDINGS_TOKEN` | unset | secret: bearer token of the findings routes | existing, leave as is |
+| `AVC_FINDINGS_DAILY_MAX` | unset (= 25) | findings runs per day | existing, leave as is |
+| `AVC_FINDINGS_MONTHLY_USD` | unset (= 4.00) | findings budget per month | existing, leave as is |
+| `AIVIS_ALLOW_PAID` | unset | exactly `1`: the paid runner may start; every paid run needs it | existing, leave as is (G3 and G4 need it) |
+| `AIVIS_AUTORUN` | unset | exactly `1`: a paid order starts its run by itself | existing, leave as is (G4 needs it) |
+| `AIVIS_BUYER_EMAIL` | unset | exactly `1`: the ready email to the buyer; off means the thanks page promises none | existing, leave as is |
+| `AIVIS_AGENCY` | unset | exactly `1`: agency bundles | existing, leave as is |
+| `AIVIS_AGENCY_PRODUCT_<N>` | unset | Polar product id of bundle size N | existing, leave as is |
+| `AIVIS_AGENCY_LINK_<N>` | unset | checkout link of bundle size N | existing, leave as is |
+| `AIVIS_PACK_DAILY_CAP_USD` | unset | daily dollars all agency runs may spend | existing, leave as is |
+| `AIVIS_FREE_RUN` | unset | exactly `1`: the free check runs for real (the same as the server's `--free-run` option) | existing, leave as is |
+| `AIVIS_PUBLIC_BASE_URL` | unset | the public address used in links in emails and alerts | existing, leave as is |
+| `AIVIS_REDIRECT_TO` | unset | an https origin: every page redirects there | existing, leave as is |
+| `AIVIS_PREVIEW` | unset | exactly `1`: preview mode; never set on the live site | existing, leave unset |
+| `AIVIS_TEST_MODE` | unset | exactly `1`: the $0 test order walk; never set on the live site | existing, leave unset |
+| `AVC_TEST_TOKEN` | unset | secret: bearer token of the test order route (test mode only) | existing, leave as is |
+| `AVC_TEST_INBOX` | unset | the one recipient the test order may email (test mode only) | existing, leave as is |
+| `AVC_TEST_BYPASS_TOKEN` | unset | secret: header value that lets our own checks skip the free limits | existing, leave as is |
+| `AVC_OUTBOX_DIR` | unset | folder for test emails (test mode only) | existing, leave as is |
+| `AVC_SMTP_HOST` | unset | test mail server (test mode only) | existing, leave as is |
+| `AVC_SMTP_PORT` | unset | test mail server port (test mode only) | existing, leave as is |
+| `AVC_SMTP_USER` | unset | secret: test mail login (test mode only) | existing, leave as is |
+| `AVC_SMTP_PASSWORD` | unset | secret: test mail password (test mode only) | existing, leave as is |
+| `AVC_MAIL_FROM` | unset | sender of test emails (test mode only) | existing, leave as is |
+| `AVC_RUN_DIR` | unset (= the site data folder) | folder the server writes at run time | existing, leave as is |
+| `AVC_FREE_DAILY_CAP_USD` | unset | dollars per day of the free check lane | existing, leave as is |
+| `AVC_FREE_DAILY_MAX_CHECKS` | unset | free checks per day | existing, leave as is |
+| `AVC_FREE_PACING_S` | unset | seconds between free provider calls | existing, leave as is |
+| `AVC_GEMINI_MODEL` | unset | model of the free lane (Gemini) | existing, leave as is |
+| `AVC_OPENAI_MODEL` | unset | model of the free lane (OpenAI) | existing, leave as is |
+
+The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
+
+### What changes with everything off
+
+The new build is not byte-identical to the 8 Dec build, by design. Each change, with the check that shows it (`<site>` is the public address; run the "before" half on the old build and save it):
+
+1. `/health` has new boolean keys, all `false` with everything off: `freemium_ui`, `monthly`, `monthly_ready`, `monthly_public`. Check: `curl -s <site>/health` shows each of them as `false`. The key set is pinned in `tests/test_round2_customer_path.py`.
+2. The thanks page promises the report "on a private page within 2 business days after payment and completed intake" and tells the buyer to keep the link. Check: `curl -s <site>/thanks.html | grep -c "private page within 2 business days"` prints `1`. The old sentence "we email nothing automatically" is gone.
+3. The terms page no longer carries the monthly fix pack sentence while `AVC_MONTHLY` is off. Check: `curl -s <site>/terms.html | grep -c "fix pack"` prints `0`.
+4. `refunds.html` and `privacy.html` carry an HTML comment after `<body>` that says the live text differs from the file. Check: `curl -s <site>/refunds.html | grep -c "Live text differs"` prints `1`.
+5. Short legal addresses answer 301 to the page: `/terms`, `/privacy`, `/refunds`, `/faq` (one optional trailing slash, the query kept). Check: `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' <site>/terms` prints `301` and the `.html` address.
+6. `?ref=` now carries over on `/for/`, `/city` and `/ai-answers/` pages (such a page is sent `no-store`). Check: `curl -s -D - -o /dev/null "<site>/city?ref=x-test-deploy" | grep -i cache-control` shows `no-store`.
+7. `/api/stats` (only with `AVC_TRACK=1` and `AVC_STATS_TOKEN` set) has the same keys as before while `AVC_TRACK_INTERNAL` is off: the new keys `internal`, `all`, `origins` appear only when G2 is on. Check: the key list of `curl -s -H "Authorization: Bearer <stats token>" <site>/api/stats` equals the saved one.
+
+Everything else equals the old build. This section was written from the code on `main`, not from a diff against the 8 Dec build (the working copy used to write it holds no history); if one of the checks above shows something else, stop and tell DOM.
+
+### After the deploy
+
+1. `curl -s <site>/health`: the four new keys above are `false`; the old keys (`ok`, `autorun`, `allow_paid`, `alerts`, `cap_usd`, `hold_at`, `tracking`, `findings`) are what they were.
+2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>` shows `off` for every group and exit code 0.
+3. The short legal addresses answer 301 (check 5 above).
+4. `assets/app.js` equals the pre-deploy bytes: `curl -s <site>/assets/app.js | sha256sum` against the value saved before the deploy.
+5. The pages of check 2 to 4 above show the expected text.
+
+### Roll back the deploy
+
+Check out `<previous commit id>`, rebuild, `<restart command>`. Nothing in the settings changes, because every switch is off. Confirm with `curl -s <site>/health` that the old key set is back.
+
+## G1 FREEMIUM A
+
+Switch: `AVC_FREEMIUM_UI` (exactly `1`; `true`, `yes` and `0` are not on).
+
+### Dvir's yes needed
+
+- The free check shows the top 3 names and asks for an email (and consent) for the rest: on, and its wording.
+- Nothing else. No cost: the gate adds no provider call.
+
+### Before
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G1 is `off`, nothing is `broken`.
+2. `curl -s <site>/health`: `freemium_ui` is `false`.
+3. Save `curl -s <site>/assets/app.js | sha256sum` (the script that is served while off).
+4. If counts are on (`AVC_TRACK=1`), save the day totals: `curl -s -H "Authorization: Bearer <stats token>" <site>/api/stats`.
+
+### Turn on
+
+Add to the settings file, then `<restart command>`:
+
+```
+AVC_FREEMIUM_UI=1
+```
+
+### Verify
+
+1. `curl -s <site>/health`: `freemium_ui` is `true`.
+2. `curl -s <site>/assets/app.js | sha256sum` differs from the saved value (the gate code is appended while on).
+3. `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' <site>/api/check/does-not-exist/unlock` prints `404` (an unknown check; a known one is unlocked by a visitor in the browser).
+4. Gavriel runs one free check in the browser (the free lane that is already live, no paid engine): the result shows 3 names and the email box; after the email and consent the rest appears.
+5. No paid run, no stub order is needed.
+
+### Roll back
+
+1. Remove the line `AVC_FREEMIUM_UI=1` (do not set it to `0`), `<restart command>`.
+2. `curl -s <site>/health`: `freemium_ui` is `false`.
+3. `curl -s <site>/assets/app.js | sha256sum` equals the saved value; `curl -s -o /dev/null -w '%{http_code}\n' -X POST <site>/api/check/anything/unlock` prints `404`.
+4. The public pages, `/health` and `/api/stats` equal the never-on run (tested). Leads taken while on stay in the private store.
+
+### What a customer in flight sees
+
+(Tested in `G1Freemium`.) A restart ends nothing the customer can see except the held part below: the held part of a result lives in memory only.
+
+- Check finished with the gate on, first poll after the switch went off: the answer is 200 with the same teaser (3 names, `gate` true, no sources). The unlock route answers 404 `{"error": "not found"}`, so the rest of the names cannot be fetched: that visitor has to run the check again. A second poll is the short "done" answer without names. Never a 500.
+- A visitor who already has the teaser and clicks unlock after the switch went off: 404 with the plain not-found error; no lead is taken and nothing of the gated part is shown. If the switch is turned on again before a restart, the same visitor can unlock.
+- A visitor who starts a check after the switch went off sees the old full result once, as before.
+
+Because of the first two lines, turn G1 off when few checks are running, and expect a few visitors to run a check again.
+
+## G2 TRACK-INTERNAL
+
+Switches: `AVC_TRACK_INTERNAL` (exactly `1`), `AVC_INTERNAL_TOKEN` (24+ chars), `AVC_TRACK_ORIGIN_KEY` (optional, 32+ chars), `AVC_INTERNAL_REFS` (optional). Needs `AVC_TRACK=1` and `AVC_STATS_TOKEN` (24+ chars).
+
+### Dvir's yes needed
+
+- Our own traffic (marker header, our test bypass, `x-test` and `x-deploy` referrals, listed referrals, test orders) is counted apart from real visitors: on.
+- Whether origins (a hashed network name per count) are kept: yes or no. Without `AVC_TRACK_ORIGIN_KEY` they are not.
+
+### Before
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G2 is `off`.
+2. `curl -s <site>/health`: `tracking` is `true` (counts on).
+3. Save the day totals: `curl -s -H "Authorization: Bearer <stats token>" <site>/api/stats`.
+4. Secrets come from Dvir: `AVC_INTERNAL_TOKEN` and, if origins are wanted, `AVC_TRACK_ORIGIN_KEY`. They go into the settings file only.
+
+### Turn on
+
+In this order, then `<restart command>`:
+
+```
+AVC_TRACK=1
+AVC_STATS_TOKEN=<from Dvir>
+AVC_INTERNAL_TOKEN=<from Dvir>
+AVC_TRACK_ORIGIN_KEY=<from Dvir>
+AVC_INTERNAL_REFS=<comma list>
+AVC_TRACK_INTERNAL=1
+```
+
+Leave out `AVC_TRACK_ORIGIN_KEY` and `AVC_INTERNAL_REFS` if not wanted. Lines that are already set on the host stay as they are.
+
+### Verify
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G2 is `on`.
+2. `curl -s -o /dev/null -H "X-AVC-Internal: <internal token>" <site>/` then `curl -s -H "Authorization: Bearer <stats token>" <site>/api/stats`: the answer has the keys `internal` and `all` (and `origins` with a key), and the internal views went up by one while the real visitors' did not.
+3. A request with a wrong marker changes no answer and is counted as a real visitor.
+4. No paid run.
+
+### Roll back
+
+1. Wait for the next flush (30 seconds; or until `curl` shows the internal numbers in `/api/stats`), then remove the line `AVC_TRACK_INTERNAL=1`, `<restart command>`. Leave `AVC_TRACK`, `AVC_STATS_TOKEN` and the other G2 lines alone unless Dvir says otherwise; with the switch removed they do nothing.
+2. `curl -s -H "Authorization: Bearer <stats token>" <site>/api/stats` has main's keys again (no `internal`, `all`, `origins`).
+3. The public pages and `/health` equal the never-on run (tested).
+
+### What a customer in flight sees
+
+(Tested in `G2TrackInternal`.) Customers see nothing: this group only changes counting.
+
+- A check queued with the marker and finished after the switch is off is counted as main would: the finish is a real-visitor count (`check_done`, `check_done_email`); the start that was counted while on stays in the internal rows.
+- Internal counts still in memory when the switch goes off (the flush runs every 30 seconds) are not written; they are lost at a restart. That is why the roll back waits for a flush. Rows already on disk stay in their tables (`internal_counts`, `origins`) and are not read.
+- A marked request after the switch is off is counted as a real visitor.
+
+## G3 COST-1/COST-2
+
+Switches: `AIVIS_ROUNDS`, `AIVIS_PROMPTS`, `AIVIS_GEMINI_MODE`, `AIVIS_ORDER_CAP_USD`, `AIVIS_HOLD_RATIO`, `AIVIS_ANSWER_POOL_DIR`, `AIVIS_POOL_DAYS` (and `AIVIS_CONFIRM_MAX`, `AIVIS_GEMINI_THINKING`, `AIVIS_CLAUDE_MAX_TOKENS`). Depends on the paid runner: `AIVIS_ALLOW_PAID=1`.
+
+### Dvir's yes needed
+
+- Which cheaper run mode: `AIVIS_ROUNDS` (`single` or `adaptive`), `AIVIS_PROMPTS` (20 to 30), `AIVIS_GEMINI_MODE=memory`. These change what the customer's report says about how it was made.
+- The shared answer pool: on or off, and for how many days. A pooled answer is reused for other customers in the same city and trade, and the report says so.
+- Any change of `AIVIS_ORDER_CAP_USD` or `AIVIS_HOLD_RATIO`. The checker never changes a cap; it only checks the number.
+- Any paid smoke run (a real engine call): a separate yes, never part of this list.
+
+### Before
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G3 is `off` (or `on` for what is already set), nothing is `broken`; `paid runner` shows what you expect.
+2. `curl -s <site>/health`: save `cap_usd`, `hold_at` and `allow_paid`.
+3. No order is `running` (change these lines only when none is).
+4. If the pool is wanted: the folder exists, is writable by the service and is an absolute path.
+
+### Turn on
+
+In this order, then `<restart command>`. Engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) must be present on the host: with adaptive rounds and the pool on, the real engines are built even when round 1 is fully pooled (the COST-2 build's choice), so a missing engine key stops the run instead of being skipped.
+
+```
+AIVIS_ROUNDS=adaptive
+AIVIS_PROMPTS=<20 to 30>
+AIVIS_GEMINI_MODE=memory
+AIVIS_ANSWER_POOL_DIR=/<pool folder>
+AIVIS_POOL_DAYS=<days>
+```
+
+Only the lines Dvir said yes to. Do not touch `AIVIS_ORDER_CAP_USD` or `AIVIS_HOLD_RATIO` without his yes.
+
+### Verify
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G3 is `on`.
+2. `curl -s <site>/health`: `cap_usd` and `hold_at` are what Dvir approved (they move with a changed cap).
+3. `curl -s <site>/ | sha256sum` differs from the saved never-on page: the method sentence changes with the mode (`AIVIS_ROUNDS`, `AIVIS_PROMPTS`, `AIVIS_GEMINI_MODE`).
+4. The stub order, on a separate checkout and never on the host service: `AIVIS_TEST_MODE=1 AVC_TEST_INBOX=<test inbox> python3 ai-visibility-check/scripts/testmode_order.py --out <empty folder>`, with the same G3 lines exported in that shell. It exits 0 when the order is `ready`. It makes no network call and no paid engine call.
+5. No real order, no paid smoke run.
+
+### Roll back
+
+1. Remove the G3 lines you added (`AIVIS_ROUNDS`, `AIVIS_PROMPTS`, `AIVIS_GEMINI_MODE`, `AIVIS_ANSWER_POOL_DIR`, `AIVIS_POOL_DAYS`, and any other you set) when no order is `running`, `<restart command>`. Put `AIVIS_ORDER_CAP_USD` and `AIVIS_HOLD_RATIO` back to what the "Before" step saved.
+2. `curl -s <site>/health` equals the saved one; `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>` shows G3 `off`.
+3. The public pages equal the never-on run (tested).
+4. The pool folder stays on disk; nothing deletes it.
+
+### What a customer in flight sees
+
+(Tested in `G3Cost`.) The settings are read when a run starts. Change them only when no order is `running`; a run that is already going is not covered by a test.
+
+- Pool on, then off: the files stay on disk, none is read, none is written or changed. The next order is asked and priced in full, and its order log and report are identical to those of a run that never had the pool: no `pool_` fields, no "Answers collected on" line.
+- A report made while the pool was on keeps its "Answers collected on ..." line; it is not rewritten.
+- The home page, the pages and `/health` are the never-on ones again.
+
+## G4 monthly
+
+Switches: `AVC_MONTHLY`, `AIVIS_MONTHLY_PRODUCT`, `AIVIS_MONTHLY_LINK`, `AIVIS_MONTHLY_PLAN_CAP_USD`, `AIVIS_MONTHLY_PORTAL_URL`, `AIVIS_MONTHLY_EFFECTIVE`. Depends on a Polar product and the paid runner (`AIVIS_ALLOW_PAID=1` and `AIVIS_AUTORUN=1`). `AIVIS_GEMINI_MODE=memory` is recommended (G3).
+
+### Dvir's yes needed
+
+- The $29 monthly plan on sale, and its wording (W1 to W5 and the four rules of `docs/requests/CR-avc-freemium-b2-2026-12-09.md`: no part-month refund after cancelling, a month not delivered in 5 business days is refunded in full, a refund does not cancel the plan, an emailed cancel is carried out within 2 business days and a payment taken after it is refunded). Gavriel sets `AIVIS_MONTHLY_EFFECTIVE` to the day of the yes.
+- The Polar product and its checkout link (a Polar action, by hand).
+- The monthly dollar ceiling `AIVIS_MONTHLY_PLAN_CAP_USD`.
+- A refund or a cancel in Polar is Dvir's yes for each one, done by hand in Polar.
+
+### Before
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G4 is `off`.
+2. `curl -s <site>/health`: `monthly`, `monthly_ready`, `monthly_public` are `false`; the paid runner is on (`autorun` is `on`).
+3. Check in Polar that the customer portal cancel works before setting `AIVIS_MONTHLY_PORTAL_URL`; unset means the "cancel by email" wording.
+4. Save the home, `terms.html`, `privacy.html`, `refunds.html` and `thanks.html` pages (`curl -s <site>/<page> | sha256sum`).
+
+### Turn on
+
+In this order, then `<restart command>`:
+
+```
+AIVIS_GEMINI_MODE=memory
+AIVIS_MONTHLY_PRODUCT=<from Dvir>
+AIVIS_MONTHLY_LINK=<from Dvir>
+AIVIS_MONTHLY_PLAN_CAP_USD=<from Dvir>
+AIVIS_MONTHLY_PORTAL_URL=<from Dvir>
+AVC_MONTHLY=1
+AIVIS_MONTHLY_EFFECTIVE=YYYY-MM-DD
+```
+
+`AIVIS_MONTHLY_PORTAL_URL` is optional. `AIVIS_MONTHLY_EFFECTIVE` goes last, on the day of Dvir's yes to the wording; without it no card or wording is shown.
+
+### Verify
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G4 is `on` and nothing is `broken`.
+2. `curl -s <site>/health`: `monthly` is `true`, `monthly_ready` is `true`, `monthly_public` is `true`.
+3. `curl -s -o /dev/null -w '%{http_code}\n' <site>/go/payLinkMonthly` prints a redirect (`302`) to the Polar link, and the home page shows the plan card.
+4. The stub order, on a separate checkout and never on the host service: `AIVIS_TEST_MODE=1 AVC_TEST_INBOX=<test inbox> python3 ai-visibility-check/scripts/testmode_order.py --out <empty folder>` with the same G4 lines exported there. No real Polar payment and no paid engine run.
+
+### Roll back
+
+Three levers (Part L of the B2 contract), use the one that fits:
+
+1. Stop new sign-ups: remove `AIVIS_MONTHLY_LINK`, `<restart command>`. The plan card and `/go/payLinkMonthly` disappear; subscribers are unaffected.
+2. Make monthly runs wait with no spend: remove `AIVIS_MONTHLY_PLAN_CAP_USD`, `<restart command>`. A renewal is recorded, its order waits "monthly limit not set", no engine is called. Put the line back and the waiting orders run.
+3. Hide the plan but keep serving subscribers: remove the line `AVC_MONTHLY=1` (and `AIVIS_MONTHLY_EFFECTIVE`), `<restart command>`.
+
+If the flag is turned off while subscribers exist, leave `AIVIS_MONTHLY_PRODUCT`, `AIVIS_MONTHLY_LINK`, `AIVIS_MONTHLY_PLAN_CAP_USD` and `AIVIS_MONTHLY_PORTAL_URL` set (except the link when you use lever 1): without the product an existing subscriber's renewal is held as an unknown product. Remove all of them only when no subscription exists.
+
+With the flag off, a new sign-up is not run: it is held with one alert `MONTHLY PLAN OFF` and Dvir refunds it by hand in Polar.
+
+After the roll back: `curl -s <site>/health` shows `monthly` and `monthly_public` as `false`; the home, `terms.html`, `privacy.html`, `refunds.html`, `thanks.html` and `/llms.txt` equal the saved never-on pages (tested). Subscription records, their orders and their reports stay. A refund of a payment stays Dvir's yes and is done by hand in Polar.
+
+### What a customer in flight sees
+
+(Tested in `G4Monthly`; B2 Part L.)
+
+- A subscriber who paid before the flag went off: their next renewal is served: one order and one run, a replay changes nothing, the plan page `/sub/<token>` still answers, a cancel event still updates their plan.
+- A refund of a cycle made while the plan was on, applied after the flag went off: the order and the cycle are marked refunded, a replay is a duplicate and sends nothing again.
+- A cancel event for an unknown subscription writes nothing.
+- A new sign-up after the flag went off (a payment on the plan product with no matched subscriber): nothing is run and no order is made; one alert `MONTHLY PLAN OFF` is sent, a replay sends no second one, and a later intake with the same email does not pick it up. Dvir refunds it by hand in Polar, or turns the plan on and matches it by hand.
+- With the plan cap unset a renewal waits: the order is `queued` with the note "monthly limit not set" and no engine is called.
+- With the link unset `/go/payLinkMonthly` answers 404 and no card is shown; a subscriber still has their plan page.
+
+## G5 suppression retention
+
+Switch: `AVC_SUPPRESS_RETENTION` (exactly `1`). Depends on `AVC_FINDINGS=1`.
+
+### Dvir's yes needed
+
+- Delete the do-not-contact marks of reason `bounced` 12 months after they were made (`suppressed_at`), and nothing else: marks of any other reason (unsubscribed and the rest) are never deleted, and a mark with no readable date is kept. A deleted mark means that address can be contacted again, so this is Dvir's yes.
+
+### Before
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `off`.
+2. `curl -s <site>/health`: `findings` is `true` (`AVC_FINDINGS` is on).
+3. Note that a deleted mark cannot be brought back from the repo: the marks live in the private store.
+
+### Turn on
+
+Then `<restart command>`:
+
+```
+AVC_SUPPRESS_RETENTION=1
+```
+
+### Verify
+
+1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `on`.
+2. After the next retention run the service log has one line `findings: suppression retention deleted N bounced marks` (counts only, never a name or an address).
+3. No paid run.
+
+### Roll back
+
+1. Remove the line `AVC_SUPPRESS_RETENTION=1`, `<restart command>`. The switch is read once at the start of each run, so the next run deletes nothing.
+2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `off`.
+3. Marks already deleted stay deleted: that is data the switch changed while on, and there is no way back.
+
+### What a customer in flight sees
+
+(Tested in `G5Retention`.) Nothing: no page, answer or email changes.
+
+- The switch cannot change in the middle of a run (it is read once). If the store stops between two marks, the marks already deleted are gone, the others are whole and unchanged (never a half-written mark). A run with the switch off then deletes nothing more; a later run with it on finishes the job, and a third run changes nothing.
+- Marks of any reason other than `bounced`, and bounced marks younger than 12 months, are never deleted.
