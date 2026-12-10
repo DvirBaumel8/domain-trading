@@ -41,7 +41,7 @@ App 3: **Q1 bulk install: not in phase 1**, but the install must be handled clea
 - **Timeout.** The RapidAPI gateway waits at most 180 s (https://docs.rapidapi.com/v1.0/docs/security-threat-protection). Two web-search engine calls in a row can come close when a provider is slow; the existing `rapidapi_caps.py` already budgets 40 s cold start + 30 s retry. Needs a hard per-call deadline and a clean error.
 - **Abuse and cost runaway.** A RapidAPI buyer can call in a loop. Needed: a hard monthly USD cap for this API, a per-key daily call limit, a per-minute limit, a check of the `X-RapidAPI-Proxy-Secret` header so only RapidAPI can call us, and a cache of identical questions for a short time (only where the engine's terms allow). The cap must be separate from the AVC free-check caps and needs Dvir's yes.
 - **Alternative (recommended):** drop 2b for now. If Gavriel still wants an API, do it as **one engine, one question, our derived verdict only (named / not named / unclear), no answer text, no Gemini grounding**, price at least $0.50 a call, with the caps above. That is about 3 DOM-days. Or keep the engine for the R1 report only, where $39 covers the cost many times.
-- **Payout:** RapidAPI pays via PayPal (Dvir has one).
+- **Payout:** RapidAPI pays via PayPal.
 
 ### Item 3: monday.com "Domain & Website Check" app
 
