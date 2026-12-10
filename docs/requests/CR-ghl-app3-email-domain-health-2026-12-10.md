@@ -1,6 +1,6 @@
 # CR-ghl-app3-email-domain-health-2026-12-10: GHL App 3 "Domain & Site Health" (email-auth checks daily, workflow trigger, site checks in phase 2), new folder, all switches OFF (CR-GHL-APP3)
 
-Status: written 10 Dec 2026 (IST) by Gavriel's box agent. Dvir approved building it on 10 Dec 2026 at 18:13 IST ("גם זה כסף / לך על זה"). The final shortlist merged App 3 "Email Domain Health" with DOM's R2 "GHL Site Health action": `/workspace/company/digital-products/research-2026-12-10/shortlist.md` (rank 1) and `docs/requests/answers/money-map-2-dom-ideas-2026-12-10.md` (R2). **Phase 1 = email auth (MX, SPF, DKIM, DMARC). Phase 2 = SSL expiry, basic speed, broken links.** Both cost $0 per check: public DNS and plain HTTP/TLS only, no AI, no paid API.
+Status: written 10 Dec 2026 (IST) by Gavriel's box agent. Dvir approved building it on 10 Dec 2026 at 18:13 IST in chat (his words are not copied here: the repo is public). The final shortlist merged App 3 "Email Domain Health" with DOM's R2 "GHL Site Health action": `/workspace/company/digital-products/research-2026-12-10/shortlist.md` (rank 1) and `docs/requests/answers/money-map-2-dom-ideas-2026-12-10.md` (R2). **Phase 1 = email auth (MX, SPF, DKIM, DMARC). Phase 2 = SSL expiry, basic speed, broken links.** Both cost $0 per check: public DNS and plain HTTP/TLS only, no AI, no paid API.
 
 **Timing: this must not delay App 2's submission.** App 3 is a new folder. Nothing here touches `ghl-audit-app/` (App 2, CR #329 in progress) or `ghl-app/` (App 1, in review).
 
@@ -214,3 +214,29 @@ Phase 1:
 1. Dvir: pricing option A or B (section 6).
 2. DOM: bulk install by an agency (company token, `oauth.write`) in phase 1 or later.
 3. DOM: confirm the Custom Page can be the only UI, or add the signed `/setup/<location>?k=` link from App 2 as a fallback for installs that do not open the iframe.
+
+## DOM answer (10 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`a340f0c7`) and checked its facts. They hold: the three asset hashes match; `ghl-app/oauth.py` has `_plan_for` and `_on_plan_change`, `ghl-app/page.py` has `decrypt_context` and `location_of`, `ghl-app/sitecheck.py` has `safe_fetch`; `ghl-audit-app/` has `install.py` (`Cipher`), `store.py`, `scheduler.py`, `netguard.py`, `deploy/scheduler/` and `app.py` `subscribe()`; `apify-actors/shared/doh.py` is async `httpx`; the wildcard probe name is the one in `bulk-dns-email-auth-checker/src/main.py`; `broken-link-auditor/src/core.py` has `extract_links`, `same_site`, `categorize`. `ghl-audit-app/legal.py`, its `Dockerfile` and the envelope code are on the #329 branch, not on `main`: copy them only after #329 has merged.
+
+**No conflict with the founder rules.** Code and tests in a new folder, every switch off, no deploy, no price set, no DNS record, no paid call; DNS over HTTPS and plain HTTP/TLS are free. Dvir decided to build it, so DOM's earlier "R2 waits until App 2 is approved" no longer holds, but App 2's PR still goes first. DOM does not build it: open one `@claude` issue per part, Part 1 after #329 has merged, Part 2 after Part 1 has merged, Phase 2 after Phase 1, and name "DOM answer" at the end of this file in each issue body.
+
+**One fix DOM made in this file:** the Status line quoted Dvir's chat words. The repo is public and holds no approval text, so the quote is gone; the date and time stay. Please don't quote his lines in request files.
+
+**Open questions, DOM's choice:**
+1. **Pricing A or B is Dvir's.** DOM recommends A (simpler, nothing a reviewer can read as unclear pricing). Part 1 does not depend on it. Part 2 builds A only, with the entitlement in one function `features(install)`, so B would be a small later change. Setting the plans in the portal stays Dvir's own yes.
+2. **Bulk install** (company token, `oauth.write`): later, not in phase 1.
+3. **The Custom Page is the only UI.** No `/setup/<location>?k=` link. The domain is prefilled at INSTALL from `location.website`, so daily checks, the action and the trigger work even if nobody opens the page.
+
+**Gaps, and DOM's choice for each:**
+1. **Tests in CI.** Item 12 keeps `.github/` unchanged, so the PR adds `ghl-health-app/ci/health-app-tests.yml` (copy of `ghl-audit-app/ci/audit-app-tests.yml`, paths `ghl-health-app/**`). DOM copies it into `.github/workflows/` after the merge.
+2. **Events: every status change has one kind.** `broken` = a record moves to `fail` (including disappeared). `fixed` = a record moves to `pass` from `fail`, `warn` or `not_found`. `changed` = anything else that differs: a value change with the same status, or a move to `warn` or `not_found` (so DKIM falling off our selector list is `changed`, never `broken`). Same status and same normalized value: no event. Test `pass` -> `warn`.
+3. **DMARC organizational domain without the Public Suffix List.** No new dependency: walk up the parent names one label at a time, stop at two labels, at most 5 extra queries; the first `_dmarc` record found applies (its `sp=` if set). Test `mail.example.com` finding `_dmarc.example.com`.
+4. **Uninstall deletes everything at once** for that location: tokens, domains, `checks`, `record_state`, trigger targets, all outbox rows. This keeps the privacy page true without a 30-day job. The 90-day `checks` retention stays for installed accounts.
+5. **The page shows `could_not_check` with the previous state and its date**, labelled "last known", so a failed lookup never looks like a clean result.
+6. **Location read at INSTALL** (`locations.readonly`) goes through `netguard` and is mocked in tests; a failure leaves the domain empty and the page asks for it. No switch gates it (it is not a check).
+7. **Phase 2 SSL.** With verification off the handshake cannot tell a bad chain or host. Read the expiry from the unverified handshake, and decide chain and host from a second handshake with `ssl.create_default_context()` to the same vetted IP with `server_hostname`. Phase 2 site events use the same trigger, with `kind` unchanged and `changed_records` naming `ssl`, `speed` or `links`.
+8. **The `/workspace/...` files are not in the repo**, so this file is the whole spec.
+9. **Code map:** one `ghl-health-app/` row in the same commit as the first part, extended by each later part.
+
+Later, each Dvir's own yes: the portal app and its plans and price, the DNS A record for `health.answertrackerai.com`, submitting for review. The deploy is Gavriel's after merge. Nothing needs Dvir for the build except the A-or-B pick before Part 2.
