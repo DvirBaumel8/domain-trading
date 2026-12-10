@@ -98,3 +98,21 @@ The app does not schedule itself: an external timer (`deploy/scheduler/`, system
 - INSTALL and UNINSTALL payload fields (`type`, `locationId`, `companyId`, `webhookId`) and that a company-level UNINSTALL carries `companyId` without `locationId`.
 - That the INSTALL webhook may arrive before the OAuth callback (handled: it waits for the callback unless a company token exists).
 - Token lifetimes: the 10-minute refresh margin assumes access tokens last about a day.
+
+## Switches and cost
+
+Every switch is OFF by default. With all of them off the app needs no key, makes no AI call, posts no charge and answers from `fixtures/stored_answers.json`.
+
+| Name | Default | Effect | On `/health` |
+|---|---|---|---|
+| `AUDIT_LIVE_AI` | off | The live scanner (arrives in a later part; today a scan with it on is refused `502 failed`, nothing booked) | `live_ai` |
+| `AUDIT_LIVE_BILLING` | off | The usage charge to HighLevel (also needs `AUDIT_APP_ID` and `AUDIT_METER_ID`) | `live_billing` |
+| `AUDIT_AI_PAUSE` | off | Kill switch, env form: `1` makes every scan answer `503 paused` before a row is reserved or a cost booked. Needs a restart. Only acts while `AUDIT_LIVE_AI` is on | `ai_paused` |
+| `AUDIT_AI_KILL_FILE` | `ai.kill` in the folder of `AUDIT_DB` (none for `:memory:`) | Kill switch, file form: if the file exists, scans answer `503 paused`. Checked on every scan, no restart | `ai_paused` |
+| `AUDIT_COST_PER_SCAN_USD` | 0.25 | Reserved before a scan and the booking when the scanner reports no valid cost. With `AUDIT_LIVE_AI` on, a lower value is raised to 0.25 | `cost_per_scan_usd` |
+| `AUDIT_GLOBAL_SPEND_CAP_USD` | 20 | Monthly (UTC) cap on spend, all installers. `0` refuses every scan; an unparseable value is 20, never "no cap" | `spend_cap_usd`, `spend_month_usd` |
+
+- **Cost.** About $0.25 a scan (3 questions x 2 engines). $20 / $0.25 = **80 scans a month; the 81st is refused** (`429 global_cap`).
+- **Booking.** A finished scan books what the scanner really spent; a failed scan books what it spent before failing (a scanner with no or invalid cost books the reservation); stored-answer scans book 0. The reservation is still checked at the start, so a cap below $0.25 refuses even free scans.
+- **Kill step (the operator's):** `touch <folder of AUDIT_DB>/ai.kill` (or the path in `AUDIT_AI_KILL_FILE`); `rm` it to resume.
+- **Warnings.** `/health` lists `warnings`; `billing_on_ai_off` appears when `AUDIT_LIVE_BILLING` is on and `AUDIT_LIVE_AI` is off (it would charge for fixture answers). `/health` shows only booleans and numbers, never a key or secret.

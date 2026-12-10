@@ -113,6 +113,32 @@ class TestPages(Configured):
         self.assertIn(f"{store.MAX_EXCERPT} characters", body)
 
 
+def served_text(path):
+    """Tags stripped, each whitespace run one space: the source line wrap and the mailto markup do not matter."""
+    return " ".join(re.sub(r"<[^>]+>", "", get(path)[1].body.decode()).split())
+
+
+class TestSupportAndBilling(Configured):
+    def test_support_wording(self):
+        t = served_text("/support")
+        self.assertEqual(t.count("answers every message, and the first response comes within 24 hours"), 1)
+        self.assertEqual(t.count("Email " + EMAIL + "."), 1)
+        self.assertNotIn("itself", t)
+
+    def test_terms_billing_section(self):
+        t = served_text("/terms")
+        para = ("Billing and refunds Payments for the app are handled by the platform you subscribed on. "
+                "For a billing question or refund request, email " + EMAIL + ".")
+        self.assertIn(para, t)
+        self.assertLess(t.index("Billing and refunds"), t.index("Changes and contact"))
+
+    def test_billing_email_escaped_in_raw_html(self):
+        os.environ["GHL_SUPPORT_EMAIL"] = 'a&"b@example.com'
+        raw = get("/terms")[1].body.decode()
+        self.assertIn("a&amp;&quot;b@example.com", raw)
+        self.assertNotIn('a&"b@example.com', raw)
+
+
 class TestEscaping(Configured):
     def test_values_are_escaped(self):
         os.environ["GHL_PUBLISHER_NAME"] = 'Tom & "Jerry" Co'

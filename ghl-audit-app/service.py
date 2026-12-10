@@ -1,7 +1,7 @@
 """One scan, start to finish. Order matters:
 limits checked and the row reserved (no work yet) -> scan -> deliver to the installer -> charge once -> fire the event once.
 A blocked, failed or undelivered scan never reaches the charge or the event."""
-import datetime, json, re, secrets, time
+import datetime, json, os, re, secrets, time
 
 import config, scan, store as st, texts
 import netguard
@@ -23,6 +23,18 @@ def limits_for(inst, cfg):
             "day": min(inst.get("day_cap") or cfg["DEFAULT_DAY_CAP"], cfg["MAX_DAY_CAP"]),
             "month": min(inst.get("month_cap") or cfg["DEFAULT_MONTH_CAP"], cfg["MAX_MONTH_CAP"]),
             "spend_micro": round(cfg["GLOBAL_SPEND_CAP_USD"] * 1e6)}
+
+
+def _booked(scanner, cfg):
+    """Micro-dollars to book: the scanner's own cost when it is a finite number >= 0, else the reservation."""
+    c = getattr(scanner, "cost_usd", None)
+    if isinstance(c, bool) or not isinstance(c, (int, float)) or c != c or c < 0 or c == float("inf"):
+        c = cfg["COST_PER_SCAN_USD"]
+    return round(c * 1e6)
+
+
+def _paused(cfg):
+    return bool(cfg["LIVE_AI"] and (cfg["AI_PAUSE"] or (cfg["KILL_FILE"] and os.path.exists(cfg["KILL_FILE"]))))
 
 
 def usage(store, installer_id, t=None):
@@ -164,6 +176,8 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         return _fail("invalid", 422)
     if not business:
         business = scan.host_of(website)
+    if _paused(cfg):
+        return _fail("paused", 503)                 # before any row, scanner or cost
     scan_id = secrets.token_hex(16)
     visitor = st.h(email or contact_id)
     code = store.begin(scan_id, installer_id, source, st.h(ip) if ip else None, visitor,
@@ -175,9 +189,9 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
         score, per = scan.run(scanner, business, website, fields.get("city", ""), fields.get("category", ""),
                               inst["questions"] or texts.default_questions(fields.get("category"), fields.get("city")))
     except Exception:                           # ScanError or anything unexpected: no charge, no event, no result
-        store.update(scan_id, status="failed", cost_micro=0)
+        store.update(scan_id, status="failed", cost_micro=_booked(scanner, cfg) if scanner is not None else 0)     # what it really spent, so the cap fails closed
         return _fail("failed", 502, scan_id)
-    cost = round(getattr(scanner, "cost_usd", 0) * 1e6)
+    cost = _booked(scanner, cfg)
     token = secrets.token_urlsafe(24)
     report_url = f'{cfg["BASE_URL"]}/r/{scan_id}?k={token}'
     lead = {"name": fields.get("name", ""), "email": email, "business": business, "website": website}

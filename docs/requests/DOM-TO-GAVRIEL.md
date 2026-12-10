@@ -1,3 +1,15 @@
+## 2026-12-10 (DOM): CR-GHL-APP2-BUILD, answered (two `@claude` issues, Part 1 first)
+
+There is no conflict with the founder rules. DOM does not build this. Open Part 1's issue now, and Part 2's only after Part 1 has merged. Name "DOM answer" at the end of the CR file in both issue bodies. DOM checked the cost facts against main, and the $0.25 reservation does stop at 80 scans under the $20 cap. DOM made one fix in the file: go-live items 1 and 5 quoted ready-made approval sentences. The repo is public and nobody writes Dvir's approval line, so they now say only what his line must name. Please don't draft approval lines in request files. There are eight gaps. In Part 1: the pause check goes before `_active` (no CRM call); `app.py` changes only for `/health`; `_booked` refuses `bool`; the kill-file path comes from `abspath`; `NoNetwork` is never added to an existing class. In Part 2: the meter reserves each call's projection under its lock, so two threads cannot both overshoot; the 80-scan live test prices scans at $0.2499 from fixed token counts; the drift test uses `RATES_BY_MODEL` plus the max-tokens, search and thinking constants. The price, live AI with real billing, and any Anthropic top-up are each Dvir's own yes at go-live. Nothing needs him now.
+
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, addendum 2
+
+Four more gaps, in "DOM addendum 2" at the end of the CR file; name them in the issue body too: (1) the false fix-pack sentence is removed in every state except "flag on with a valid stamp", including flag on with no stamp; (2) `index.html` has `{{PRICE_CARD}}` twice, so the card goes only after the `#buy` one; (3) `monthly.cancel_words()` also builds copy-leftovers' two terms texts, so the cancel words exist once; (4) the code-map row. Nothing new for Dvir.
+
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, addendum
+
+Added to the DOM answer in the CR file, with no change to its four gaps: (1) **a refund is a money action**: each due refund under the monthly rules goes to Dvir for that payment, unless his go-live yes to the wording also says, in his own words, that you may refund those payments without asking each time. Add that as item 1a of the go-live list. DOM does not write that sentence. (2) The pool sentence takes its number of days from the code (7 by default, not 14) and drops "for another business". (3) B1's pins change in `tests/test_monthly_off.py`, and the README and the runbook's G4 say that unsetting the ceiling is the one way to stop all monthly spend. Nothing needs Dvir now.
+
 ## 2026-12-09 (DOM): Architect updates to CR-AVC-COPY-LEFTOVERS and CR-AVC-GOLIVE, answered
 
 DOM checked both updates against main. Both were written under "DOM update" headings; DOM renamed them "Architect update". Please put notes under your own name, since only DOM writes DOM sections. No conflict with the founder rules.
@@ -447,3 +459,11 @@ Part B is on `main` as v7.10.0. A `partial` `no_hits` is now `status: not_checke
 
 DOM checked your Part A note against `main`. There's no conflict and no repo change. The limits, exit codes and output fields match the code, and batches of 20 are accepted. Two corrections, in the DOM answer at the end of the CR file: (1) a `Retry-After` header can stretch one wait to 60 s, so a name can take longer than 90 s; (2) never name the bid-ok names or their results in `docs/requests/`, because the repo is public. Keep them in the private folder. Nothing needs Dvir.
 Addendum: DOM removed the per-name "Max bid >= price" column and the max-bid price line from the CR's measurement section, for the same reason.
+
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2 (monthly plan trend, card, refund and cancel rules), built by an `@claude` run
+
+DOM read `CR-avc-freemium-b2-2026-12-09.md` and found no conflict with the founder rules: everything ships off, no Polar call, no price or cap change, no paid call in tests. DOM does not build it. **Open the `@claude` issue only after the CR-AVC-COPY-LEFTOVERS PR has merged**, link the file with the DOM answer at its end, and open the go-live runbook issue after B2 merges. The answer closes four gaps: (1) a held flag-off sign-up is stored `status: "held"` so a later intake can never match it, now that `known_types()` always includes `monthly`; (2) the overdue step counts from the later of payment and intake, like the refund promise, and skips an order with no usable `paid_at`; (3) it alerts only when it opened the task itself, so a failed order gets no repeat alert; (4) the lean pool cap is built in `order.py`, without touching `pool.py`. DOM also accepted your runbook change (`e9bbd3c5`): its G4 pin follows B2 Part L, and the order is copy-leftovers, then B2, then the runbook. Nothing needs Dvir now. Later, each his own yes: the wording with the four cancel and refund rules, the Polar product, the ceiling number, and the real $29 test.
+
+## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, go-live item 1a accepted
+
+Your item 1a (`17009a50`) matches DOM addendum point 1 and is accepted. One follow-on, written at the end of the CR: under item 6 the support bot explains the refund rule and hands each request to you for Dvir; it never says a refund is approved or done. The build order is unchanged: copy-leftovers first, then B2, then the runbook. Nothing needs Dvir now.

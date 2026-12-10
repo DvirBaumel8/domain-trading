@@ -41,6 +41,7 @@ import answer_index                         # noqa: E402
 import findings                             # noqa: E402
 import monthly                              # noqa: E402
 import freemium                             # noqa: E402
+import legal_links                          # noqa: E402
 import html as _html
 
 DATA = os.path.join(HERE, "data")
@@ -1959,6 +1960,9 @@ class H(http.server.BaseHTTPRequestHandler):
         m = re.fullmatch(r"/go/([A-Za-z0-9]{1,40})", path)
         if m:
             return self._go(m.group(1))
+        loc = legal_links.location(self.path)
+        if loc:
+            return legal_links.send(self, loc)
         if path == "/robots.txt":
             return self._send(200, "text/plain; charset=utf-8", discovery.robots_txt(self._origin()).encode(), cache=True)
         if path == "/sitemap.xml":

@@ -15,6 +15,7 @@ MSG = {
     "installer_day": "This business has reached its daily limit of checks. Please try again tomorrow.",
     "installer_month": "This business has reached its monthly limit of checks. Please try again next month.",
     "global_cap": "Checks are paused for now. Please try again later.",
+    "paused": "Checks are paused for now. Please try again later.",
     "invalid": "Please enter a valid email and a business name or website.",
     "failed": "We could not finish your check. Nothing was recorded. Please try again later.",
     "delivery": "We could not save your report, so no result is shown. Please try again later.",

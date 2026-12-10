@@ -8,7 +8,8 @@ ENV = [k for k in ("AUDIT_DB", "AUDIT_LIVE_AI", "AUDIT_LIVE_BILLING", "AUDIT_APP
                    "AUDIT_GLOBAL_SPEND_CAP_USD", "AUDIT_COST_PER_SCAN_USD", "AUDIT_TRUST_PROXY", "AUDIT_BASE_URL", "AUDIT_ACTION_SECRET",
                    "AUDIT_TRIGGER_SECRET", "AUDIT_STORED_ANSWERS", "AUDIT_FORM_SECRET", "AUDIT_GHL_CLIENT_ID", "AUDIT_GHL_CLIENT_SECRET",
                    "AUDIT_TOKEN_KEY", "AUDIT_SETUP_SECRET", "AUDIT_WEBHOOK_ED25519_KEYS", "AUDIT_WEBHOOK_MAX_AGE", "AUDIT_CRON_SECRET", "AUDIT_REFRESH_AHEAD",
-                   "AUDIT_CHARGE_RETRY_DAYS", "AUDIT_CHARGE_RETRY_MIN", "AUDIT_CHARGE_MAX_TRIES", "AUDIT_ALERT_WEBHOOK_URL")]
+                   "AUDIT_CHARGE_RETRY_DAYS", "AUDIT_CHARGE_RETRY_MIN", "AUDIT_CHARGE_MAX_TRIES", "AUDIT_ALERT_WEBHOOK_URL",
+                   "AUDIT_AI_PAUSE", "AUDIT_AI_KILL_FILE", "AUDIT_GEMINI_API_KEY", "AUDIT_ANTHROPIC_API_KEY", "AUDIT_SCAN_TIMEOUT_S")]
 
 
 TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/execute/app1/trig1"
@@ -43,6 +44,23 @@ class CostScanner(scan.StoredScanner):
     def __init__(self, cost, **kw):
         super().__init__(**kw)
         self.cost_usd = cost
+
+
+class NoNetwork:
+    """Opt-in mixin (list it before Base): any socket connect or urlopen raises AssertionError("network in test")."""
+    def setUp(self):
+        import socket, urllib.request
+        super().setUp()
+        self._net = (socket.socket.connect, urllib.request.urlopen)
+
+        def boom(*a, **k):
+            raise AssertionError("network in test")
+        socket.socket.connect, urllib.request.urlopen = boom, boom
+
+    def tearDown(self):
+        import socket, urllib.request
+        socket.socket.connect, urllib.request.urlopen = self._net
+        super().tearDown()
 
 
 class Base(unittest.TestCase):
