@@ -1,4 +1,4 @@
-# CR-GHL-APP2-PORTAL-READINESS-2026-12-10: four gaps in `ghl-audit-app` found while preparing the HighLevel portal draft and review
+# CR-GHL-APP2-PORTAL-READINESS-2026-12-10: five gaps in `ghl-audit-app` found while preparing the HighLevel portal draft and review
 
 Status: written 10 Dec 2026 by the box agent that deployed app 2 on the Oracle VM (all switches off), after Dvir approved the price ($0.99 a scan, $20 a month AI cap), a second draft app, and the review submit. Base: main `f6025036` (#320 and #322 merged, 205 tests green, checked on the box).
 
@@ -9,7 +9,8 @@ Nothing here turns on live AI, live billing or any flag. App 1 (`ghl-app/`, in r
 1. **The workflow action cannot work as built.** HighLevel's action execution POSTs `{"data": {<one key per field "Reference">}, "extras": {"locationId": ..., "contactId": ..., "workflowId": ...}, "meta": {"key": ..., "version": ...}}` (https://marketplace.gohighlevel.com/docs/marketplace-modules/CustomActions, "Action Execution", "Sample Payload"). `POST /action/run` in `app.py` reads flat top-level keys (`installer_id`, `contact_id`, `business`, `website`, `city`, `category`). With HighLevel's real payload `installer_id` is empty, so every action run answers `404 unknown_form`. A portal action field cannot flatten the envelope, so the app must read it.
 2. **Review mode shows stored sample names as if they were AI answers.** With every switch off the scanner is `StoredScanner`, so every visitor, every reviewer and every lead gets the same fixture names ("Bright Smile Dental", "Example Pro Services") with no label. `texts.SOURCE_NOTE` ("These answers come from two AI assistants...") is shown only when `live` is true. A reviewer, or a real installer's lead, would read invented names as a real result. HighLevel rejects an app whose behaviour "differs materially from the marketplace description or demo" (App Review Guidelines 5.1), and the report must not state something untrue.
 3. **No public pages and no container recipe in the repo.** `ghl-audit-app` has no `/privacy`, `/terms`, `/support` and no Dockerfile or requirements file. The portal wants support, privacy and terms URLs, and reviewers open them. They are served today from a VM-only static container (pages in this CR's assets), which is fragile and not in git.
-4. **A visible forbidden word.** `install.py` `_brand()` falls back to the label `"Your agency"` when the location name cannot be read. That label becomes the form header a visitor sees. `texts.py` forbids "agency" in anything a visitor reads.
+4. **The trigger subscription call is refused.** HighLevel's subscription POST names the event inside the trigger data: `{"triggerData": {"id", "key", "filters", "eventType": "CREATED"|"UPDATED"|"DELETED", "targetUrl"}, "meta": {...}, "extras": {"locationId", "workflowId", "companyId"}}` (https://marketplace.gohighlevel.com/docs/marketplace-modules/CustomTriggers, "Set Up Subscription URL"). `subscribe()` in `app.py` reads the event only from the top level (`event`, `type` or `eventType`), so it is empty for HighLevel's real payload and the answer is `422 invalid`; the stored target never arrives and "report ready" can never fire. The existing test passes only because it puts `event` at the top level.
+5. **A visible forbidden word.** `install.py` `_brand()` falls back to the label `"Your agency"` when the location name cannot be read. That label becomes the form header a visitor sees. `texts.py` forbids "agency" in anything a visitor reads.
 
 ## Assets (committed under `docs/requests/`, copy as bytes, do not edit)
 
@@ -19,24 +20,28 @@ Nothing here turns on live AI, live billing or any flag. App 1 (`ghl-app/`, in r
 | `docs/requests/assets/ghl-app2-legal-2026-12-10/terms.html` | `7f1b31fff59fd93cfe3d1ddb65affce0de548ea4f848a534728f3405c027d7f5` |
 | `docs/requests/assets/ghl-app2-legal-2026-12-10/support.html` | `88276de264b8deeac1d7b18ae6d5ae1f427170e54ee42e0b8a3ebf995c819422` |
 
-## Change 1: accept HighLevel's action envelope (`app.py`, `service.py` only if needed)
+## Change 1: accept HighLevel's action envelope (gap 1) (`app.py`, `service.py` only if needed)
 1. In `POST /action/run`, when the JSON body has an `extras` object, read: `installer_id` = `extras.locationId`, `contact_id` = `extras.contactId`, and `business`, `website`, `city`, `category` from `data.<same name>` (a missing or non-string value is empty). The existing flat form stays supported when there is no `extras` key (the current tests use it).
 2. When `extras` is present, a missing or malformed `locationId` or `contactId` answers `422 invalid` before any reservation, scan, charge or event. A body that is not an object, or a `data` or `extras` that is not an object, answers `400 invalid`.
 3. Same secret header (`X-Audit-Action-Secret`), same limits, same one-charge-per-scan rule. Nothing else about the scan changes.
 4. Tests (offline, stored scanner): the envelope scan writes the same note, tag and score as the flat scan and fires "report ready" once; `extras` without `locationId` is 422 and nothing is booked; `data` as a list is 400; the flat form still works; a wrong secret is still 401.
 
-## Change 2: label stored-answer (sample) results everywhere a result is shown
+## Change 1b (gap 4): read the event name from `triggerData.eventType` (`app.py`, `subscribe()`)
+1. Event name = `triggerData.eventType` first; if absent, fall back to the top-level `event`, `type` or `eventType` as today. Accept only CREATED, UPDATED, DELETED (case-insensitive). Everything else in `subscribe()` stays (secret header, `extras.locationId` and `workflowId`, https `services.leadconnectorhq.com` target check).
+2. Tests: HighLevel's documented shape (event only inside `triggerData`) stores the target and a later scan fires "report ready" once; DELETED removes it; an unknown event is 422; the old top-level `event` shape still works; wrong secret is 401.
+
+## Change 2: label stored-answer (sample) results everywhere a result is shown (gap 2)
 1. New constant in `texts.py`: `SAMPLE_NOTE = "Sample mode: these results come from stored examples, not from a live check of your business. A live check is not switched on yet."` (no forbidden words, no promise).
 2. When the scan was not live (`live` false): show `SAMPLE_NOTE` on the form page (above the form), on the result page, on the report page `/r/<scan>?k=` (it already reads `live` from the stored result), and as a line in the CRM note (`crm_note`). When live: unchanged (`SOURCE_NOTE` only), and `SAMPLE_NOTE` never appears.
 3. The "report ready" event payload and the lead webhook payload carry `"sample": true` when the scan was not live, `false` when it was.
 4. Tests: stored mode shows the note on form, result, report and in the note, and `sample` is true in both payloads; with the live scanner stub (existing fake opener) none of them shows it and `sample` is false; `tests/test_copy.py` still passes (forbidden words, no ranking promise).
 
-## Change 3: public pages and container recipe
+## Change 3: public pages and container recipe (gap 3)
 1. New `ghl-audit-app/legal.py` (stdlib): `GET /privacy`, `/terms`, `/support` return the three HTML assets above byte for byte (read them from a new folder `ghl-audit-app/static/`, copied from the assets; `Content-Type: text/html; charset=utf-8`, `Cache-Control: public, max-age=300`, `X-Content-Type-Options: nosniff`, a CSP with `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`, no `frame-ancestors`). `GET /` answers `302` to `/support`. No other route changes.
 2. New `ghl-audit-app/Dockerfile` and `ghl-audit-app/requirements.txt` (`cryptography>=42,<46`): `python:3.12-slim`, non-root user, `/data` owned by that user, `CMD ["python3", "app.py", "--host", "0.0.0.0", "--port", "8090"]`. Same pattern as `ghl-app/Dockerfile`.
 3. Tests: the three pages answer 200 with the right content type, `$0.99` is in terms, the support email is in all three, none of HighLevel, GHL, sub-account, agency, location, LeadConnector appears, and each page equals its asset file byte for byte; `GET /` is 302 to `/support`.
 
-## Change 4: neutral brand fallback
+## Change 4: neutral brand fallback (gap 5)
 `install.py` `_brand()`: the two fallbacks `"Your agency"` become `"Your business"`. Test: with the location read failing, the stored brand has none of the forbidden words.
 
 ## Files this PR may touch
