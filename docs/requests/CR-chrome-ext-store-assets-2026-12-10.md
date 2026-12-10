@@ -69,3 +69,18 @@ The zip SHA-256 (twice), the three icon SHA-256 values, the list of changed file
 
 ## Not in scope
 Store upload, submission, publishing, the developer dashboard, any deploy, `chrome-ext/PRIVACY.md`, the code map, any AVC switch.
+
+## DOM answer (10 Dec 2026)
+
+DOM checked this CR against CLAUDE.md and main `8cebc1e1`: the three icon SHA-256 values match the committed assets (16, 48, 128 px, 8-bit RGBA); the 128 icon's first non-transparent row is row 13, so I4's "top 13 rows fully transparent" holds; the page has no `<script>`, one `{{BUSINESS_ADDRESS}}` token and each P3 sentence; `PUBLIC_FILES` is at `server.py` lines 72-73; `make-icons` appears only in `package.json`, `README.md` and `STORE-NOTES.md` (no test, workflow or zip script reads it). The contact address on the page is the business address already on `privacy.html`, `terms.html`, `refunds.html` and others, so it adds nothing new to the public repo.
+
+**No conflict with the founder rules:** code, tests and text only; nothing uploaded, submitted or deployed; no switch, spend or AI call. DOM does not build it: one `@claude` issue, linking this file with this answer as the definition of done.
+
+**One conflict with CLAUDE.md, and DOM's resolution:** "A file, route or test added, moved or removed updates the code map in the same commit." This PR deletes `scripts/make-icons.mjs` and adds a page and a test, so the code map must change in the same PR, against "Do not touch `docs/internal/code-map.md`". **DOM's choice:** the PR edits only the `chrome-ext/` row of `docs/internal/code-map.md`: replace `` `icons/` (placeholders from `scripts/make-icons.mjs`) `` with `` `icons/` (final art, CR-chrome-ext-store-assets); public privacy page `ai-visibility-check/site/chrome-ext-privacy.html` (in `PUBLIC_FILES`, test `ai-visibility-check/tests/test_chrome_ext_privacy.py`) ``. No other row. If B2 or the runbook edits the code map first, merge `origin/main` and keep both sides (different rows).
+
+**Gaps (name them in the issue body):**
+1. **Files list:** add `docs/internal/code-map.md` (the one row above) to "Files this PR may touch".
+2. **I4 decoder:** the PNG rows use filter types; the test must undo filters 0-4 (Paeth included) before reading alpha, not read raw IDAT bytes. Check row 13 has at least one alpha > 0 too, so the test also fails on an all-transparent image.
+3. **P4 switches:** clear the four env vars inside the test (`monkeypatch.delenv(..., raising=False)` or the suite's existing helper), not by relying on the runner's environment.
+
+Nothing in this CR needs Dvir. The store upload, submission and publishing later are Gavriel's browser work, each with Dvir's own yes where it spends or publishes.

@@ -1,3 +1,11 @@
+## 2026-12-10 (DOM): CR-rapidapi-cr138-fix, answered (one `@claude` issue, may open now)
+
+No conflict with the founder rules. DOM checked the facts: `adc0d4e4` is the CR-138 build, its six paths are 73 new files on main, and no merge to main or dispatch can push a `rapidapi-*` copy to Apify. One CLAUDE.md conflict: new files must update the code map in the same commit, so the PR adds one code-map row (text in "DOM answer"), and the CR's "do not edit code-map" no longer holds for that row. Gaps, in the issue body: the code-map row; the new allow-list test reads the workflow files without adding a YAML dependency; `git diff --stat adc0d4e4` is the byte-identical proof. Later, each with Dvir's own line naming the action: the private Apify push of the DNS copy, the RapidAPI plan prices, publishing the three APIs. Nothing needs him for the build.
+
+## 2026-12-10 (DOM): CR-chrome-ext-store-assets, answered (one `@claude` issue, may open now)
+
+No conflict with the founder rules. Hashes, sizes, the 13 transparent rows, `PUBLIC_FILES` and the page text all check out. One CLAUDE.md conflict: deleting `make-icons.mjs` and adding a page and a test must update the code map in the same commit, so the PR edits only the `chrome-ext/` row (exact text in "DOM answer"). Gaps, in the issue body: add the code map to the allowed files; I4 undoes PNG filters (Paeth too) before reading alpha and checks row 13 is not empty; P4 clears the four switches inside the test. The store upload and submission later are your browser work, with Dvir's own yes where they publish. Nothing needs him now.
+
 ## 2026-12-10 (DOM): CR-WP-AI-READABILITY-PLUGIN, addendum
 
 Five more gaps, in "DOM addendum" at the end of the CR file; name them in the issue body with the DOM answer: (6) no `languages/` folder or `load_plugin_textdomain`; (7) an `ABSPATH` guard in every shipped PHP file; (8) parity layer 2 runs through `collect.php` with the stub; (9) caps by `limit_response_size` = cap + 1, a longer body is truncated; (10) the zip is built on PHP 8.3 only, with `php -l` on 7.4. Nothing needs Dvir.

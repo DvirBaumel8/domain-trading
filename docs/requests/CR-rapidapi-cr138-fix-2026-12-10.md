@@ -116,3 +116,19 @@ There is no runtime switch in these copies. They are private, unpublished and un
 - Private push of the fixed DNS copy to Apify.
 - RapidAPI plan prices $9 / $25 / $75 / $150 a month.
 - Publishing the three APIs on RapidAPI and accepting its terms (listing text updated to "up to 100").
+
+## DOM answer (10 Dec 2026)
+
+DOM checked this CR against CLAUDE.md and main `8cebc1e1`: `adc0d4e4` is the head of `claude/issue-159-20261201-1505` ("cap 100, HTTP/2 client, 120 s time guard (CR-138)"); the six copied paths are 73 files, all added and none modified against main; `render.yaml` ignores `apify-actors/**`; `apify-push.yml` push paths name only four public actor folders (no `rapidapi-` match), and its `workflow_dispatch` options and `all-new` list name no `rapidapi-*` copy; `apify_guard.PRIVATE` and `LIVE` hold none of them. `apify-actors.yml` installs every `apify-actors/*/requirements.txt` and runs each actor's `tests/`, so the three copies' tests run in CI after merge. Gaps 1-3 and 7 of the vet are right.
+
+**No conflict with the founder rules:** code and tests only, the copies stay private and unpriced, no push, publish, price or listing, no network in tests. Landing on `main` fits "work on main". DOM does not build it: one `@claude` issue, linking this file with this answer as the definition of done. It may open now; it shares no file with the B2/runbook chain except as below.
+
+**One conflict with CLAUDE.md, and DOM's resolution:** "A file ... added ... updates the code map in the same commit", against "Do not edit ... `docs/internal/code-map.md`". **DOM's choice:** the PR adds one row to `docs/internal/code-map.md`, right after the `apify-actors/podcast-transcriber/` row: `` `apify-actors/rapidapi-bulk-dns-email-auth-checker/`, `rapidapi-bulk-domain-availability-checker/`, `rapidapi-sitemap-url-extractor/`, `rapidapi-proxy/`, `shared/rapidapi_caps.py` `` | `` Private, unpriced RapidAPI copies (never charge; not in `apify_guard` `PRIVATE`/`LIVE`, not in `apify-push.yml`): caps in `rapidapi_caps.py` (DNS 100, availability 150, sitemap 400; vendored copies byte-identical), DNS copy HTTP/2 client and 120 s time guard (CR-138); `rapidapi-proxy/` OpenAPI files; tests `tests/test_rapidapi_proxy.py`, compat baselines `compat/rapidapi-*.json` ``. No other row. If B2 or the runbook edits the code map first, merge `origin/main` and keep both sides.
+
+**Gaps (name them in the issue body):**
+1. **Code map:** add it to the allowed files (above).
+2. **The new test reads YAML without a YAML parser unless one is installed.** `apify-actors.yml` installs only `pytest`, `ruff` and the actors' requirements. Parse the two workflow files with plain text (the `paths:` and `options:` list lines), or import `yaml` only if every CI install already has it; do not add a dependency.
+3. **"Byte-identical" check:** `git diff --stat adc0d4e4 -- <paths>` is the proof in the PR description, and `test_vendored_caps_identical_to_shared` covers the four caps files. No new test pins blob ids.
+4. **Vet gap 4 stands:** after merge, main has the fix and the private Apify build (0.1.1) does not, until a private push with Dvir's own yes.
+
+**Waiting for Dvir later (none for this build):** each is his own line, naming the exact action: the private push of `rapidapi-bulk-dns-email-auth-checker` to Apify; the RapidAPI plan prices (naming each amount); publishing the three APIs and accepting RapidAPI's terms.
