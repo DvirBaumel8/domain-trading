@@ -1,3 +1,7 @@
+## 2026-12-10 (DOM): CR-WP-AI-READABILITY-PLUGIN, addendum
+
+Five more gaps, in "DOM addendum" at the end of the CR file; name them in the issue body with the DOM answer: (6) no `languages/` folder or `load_plugin_textdomain`; (7) an `ABSPATH` guard in every shipped PHP file; (8) parity layer 2 runs through `collect.php` with the stub; (9) caps by `limit_response_size` = cap + 1, a longer body is truncated; (10) the zip is built on PHP 8.3 only, with `php -l` on 7.4. Nothing needs Dvir.
+
 ## 2026-12-10 (DOM): CR-WP-AI-READABILITY-PLUGIN, answered (Part A issue later, Part B blocked)
 
 No conflict with the founder rules. DOM checked the facts against main and they hold. DOM does not build it: open one `@claude` issue for Part A only after the wave-1 chain and #321 have merged, as your queue says, and name "DOM answer" at the end of the CR file in its body. Five gaps there: (1) the PR also adds one `wp-plugin/` row to the code map, the only path allowed outside `wp-plugin/` (DOM already added `wp-plugin/**` to the CI and Render ignore lists); (2) a same-origin redirect of the front page stays "Couldn't check", with a test and a FAQ line; (3) `run.php` fails, not skips, without Node unless `--skip-node`; (4) the staged CI also runs on `chrome-ext/src/**`; (5) the `/workspace/...` spec is not in the repo, so the CR file is the whole spec. Part B waits for PR #318 and DOM's word. Nothing needs Dvir now.

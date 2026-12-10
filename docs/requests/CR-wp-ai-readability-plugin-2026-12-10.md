@@ -105,3 +105,12 @@ DOM read this CR against CLAUDE.md and `main` (`863d8caf`) and checked its facts
 5. **Context file.** `/workspace/company/line-review-2026-12/wave3-wp-plugin-spec.md` is not in this repo. The builder cannot read it; this file alone is the spec.
 
 Nothing in this build needs Dvir now. A click on the link counts under "other" until Part B, as the CR says.
+
+## DOM addendum (10 Dec 2026)
+
+Five more gaps, with no change to the DOM answer above; name them in the issue body too:
+6. **No `languages/` folder, no `load_plugin_textdomain`.** Git cannot hold an empty folder, and the sentences are plain strings (not wrapped for translation), so loading a text domain does nothing; wordpress.org loads translations itself. Keep the `Text Domain` header only; no `Domain Path`.
+7. **Direct-access guard.** Every shipped PHP file starts with `defined( 'ABSPATH' ) || exit;`; `tests/run.php` defines `ABSPATH` first. The L7 test also checks every shipped `.php` file has the guard.
+8. **Parity layer 2 goes through `collect.php`**, not hand-built facts: the recording stub of `wp_remote_get` serves each case's page and robots answer (404, 500, an HTML soft 404 with `text/html`, a `WP_Error` for "throws"), so the plugin's own failure mapping is what is compared.
+9. **Size caps.** `limit_response_size` cuts the body silently. Ask for cap + 1 byte and treat a longer body as truncated (front page state `truncated`; files as the extension treats them). One test per cap.
+10. **The zip on PHP 7.4.** `ZipArchive::setMtimeName` (the fixed date) needs PHP 8.0. The builder needs PHP 8.0 or later; CI builds the zip twice on the 8.3 leg only, runs the tests on both legs, and lints every shipped file with `php -l` on 7.4. The plugin stays `Requires PHP: 7.4`.
