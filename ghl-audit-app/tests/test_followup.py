@@ -2,7 +2,7 @@
 import os, time
 
 import texts
-from tests.base import Base, FakeCRM, app, botcheck, service, st
+from tests.base import Base, CostScanner, FakeCRM, app, botcheck, service, st
 
 
 class NotInstalled(Base):
@@ -112,7 +112,7 @@ class NameField(Base):
 class SpendCapStoredAnswers(Base):
     def test_cap_reached_on_stored_answers(self):
         os.environ.update({"AUDIT_GLOBAL_SPEND_CAP_USD": "0.10", "AUDIT_COST_PER_SCAN_USD": "0.05"})
-        run = lambda i: service.run_scan(self.store, self.crm, "inst1", "form", {"business": "Bright Smile Dental", "email": f"s{i}@x.co"}, ip=f"9.9.9.{i}")
+        run = lambda i: service.run_scan(self.store, self.crm, "inst1", "form", {"business": "Bright Smile Dental", "email": f"s{i}@x.co"}, ip=f"9.9.9.{i}", scanner=CostScanner(0.05))
         self.assertTrue(run(1)["ok"]); self.assertTrue(run(2)["ok"])
         self.assertEqual(self.store.spend_micro(st.month_of(st.now())), 100000)
         third = run(3)
