@@ -40,6 +40,7 @@ import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import findings                             # noqa: E402
 import monthly                              # noqa: E402
+import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
 import legal_links                          # noqa: E402
 import html as _html
@@ -151,22 +152,24 @@ AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your c
 
 THANKS_EMAIL_ANCHOR = b"Your AI Visibility Check report appears on a private page within 2 business days after payment and completed intake."
 TERMS_MONTHLY = b"The monthly plan renews until you cancel by email."
-TERMS_MONTHLY_ON = (b"The monthly plan renews each month until you cancel. You can cancel any time by emailing {{SUPPORT_EMAIL}}; "
-                    b"cancelling stops the next payment and the current month's report stays.")
-TERMS_MONTHLY_ON_PORTAL = (b"The monthly plan renews each month until you cancel. You can cancel any time from the link on your plan "
-                           b"page or by emailing {{SUPPORT_EMAIL}}; cancelling stops the next payment and the current month's report stays.")
+
+
+def terms_monthly_on():
+    """C3's text for the terms (flag on, no stamp), built from the one cancel function."""
+    return (b"The monthly plan renews each month until you cancel. You can " + monthly.cancel_words().encode()
+            + b"; cancelling stops the next payment and the current month's report stays.")
 
 
 def render_page(raw, origin="", counted=True, ref=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
+    raw = monthly_copy.card_page(raw, ref if refs.clean_ref(ref) == ref and ref and track.enabled() else "")
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html also says the ready email is sent (the file keeps the flag-off words)
         raw = raw.replace(THANKS_EMAIL_ANCHOR, THANKS_EMAIL_ANCHOR + b" When it is ready we also email you the link and the PDF.")
-    if products.monthly_on():           # AVC_MONTHLY=1: the terms monthly sentence says how to cancel; off: it is not served
-        raw = raw.replace(TERMS_MONTHLY, TERMS_MONTHLY_ON_PORTAL if monthly.portal_url() else TERMS_MONTHLY_ON)
-    else:
-        raw = raw.replace(b" " + TERMS_MONTHLY, b"")
+    if monthly_copy.TERMS_FIXPACK in raw or TERMS_MONTHLY in raw:   # terms.html: the false fix-pack sentence goes in every state
+        raw = monthly_copy.terms_page(raw, terms_monthly_on() if products.monthly_on() else b"", TERMS_MONTHLY)
+    raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
     if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
@@ -177,6 +180,7 @@ def render_page(raw, origin="", counted=True, ref=""):
         raw = track_page(raw, ref)
     if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
         raw = freemium.privacy_page(raw)
+    raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -933,8 +937,9 @@ def _process_paid(store, d, eid):
             if store.put(f"paid_marks/{ref}.json", {"ref": ref, "kind": kind, "at": now().isoformat(timespec="seconds")}):
                 paid_count(kind, attr_ref, internal)
         return res
-    if info is None and len(ids) == 1:
-        info = products.monthly_info(ids[0])        # None unless AVC_MONTHLY=1 and this is the monthly product
+    if info is None and len(ids) == 1:      # None unless AVC_MONTHLY=1 and this is the monthly product, or (flag off) a renewal of a known plan
+        info = products.monthly_info(ids[0]) or monthly.existing_info(store, d, ids[0])
+    off_signup = info is None and len(ids) == 1 and monthly.off_signup(d, ids[0])   # a new $29 sign-up while AVC_MONTHLY is off
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
         return {"status": "duplicate"}
@@ -943,8 +948,10 @@ def _process_paid(store, d, eid):
         if info:
             ok, why = products.check_payment(d, info)
             status = "ok" if ok else "held"
+        if off_signup:      # held: type monthly and no email_key, so no later intake can match it
+            status, why = "held", "monthly_off"
         rec = {"ref": ref, "product_id": clean_ref(",".join(ids)) if len(ids) != 1 else clean_ref(ids[0]),
-               "type": info["type"] if info else "unknown", "status": status, "reason": why,
+               "type": info["type"] if info else "monthly" if off_signup else "unknown", "status": status, "reason": why,
                "email_key": email_key(email) if email and status == "ok" else "",
                "paid_at": now().isoformat(timespec="seconds"), "order_id": "", "manual_orders": [], "done": False}
         if attr_ref:
@@ -956,7 +963,8 @@ def _process_paid(store, d, eid):
         if store.put(f"purchases/{ref}.json", rec):     # created now (a replay finds it): count once, held or not
             paid_count(kind, attr_ref, internal)
         rec, _ = store.get(f"purchases/{ref}.json")
-    if not info:
+    held_off = rec.get("status") == "held" and rec.get("reason") == "monthly_off" and rec.get("type") == "monthly"
+    if not info and not held_off:
         alert(f"UNKNOWN Polar product {rec['product_id'] or '(none)'} on Polar order {ref}: nothing was run and no order "
               "was marked paid. Check it by hand.")
         notify_event("unknown_product", ref=ref, ptype="unknown")
@@ -964,7 +972,9 @@ def _process_paid(store, d, eid):
         store.put(f"purchases/{ref}.json", rec, overwrite=True)
         return {"status": "unknown_product"}
     if rec.get("status", "ok") == "held":
-        alert(f"Polar order {ref}: payment needs manual review ({rec.get('reason', '')}). Product type {rec['type']}; "
+        alert(f"MONTHLY PLAN OFF: Polar order {ref} is a $29 plan sign-up (subscription_create) but AVC_MONTHLY is off; nothing "
+              "was run and no order was made. Refund it in Polar, or turn the plan on and match it by hand." if held_off else
+              f"Polar order {ref}: payment needs manual review ({rec.get('reason', '')}). Product type {rec['type']}; "
               "nothing was run, no order was marked paid and no task was created.")
         notify_event("held", ref=ref, ptype=rec["type"])
         rec["done"] = True
@@ -1054,10 +1064,9 @@ def run_event(store, d, eid, etype, reraise=False):
     """Order matching, status changes and delivery start for one claimed event. A failure marks the event
     `failed` (payload kept) and alerts, so a retry or a human can pick it up."""
     try:
-        if products.monthly_on():
-            mon = monthly.run(store, d, etype)    # subscription events and monthly refunds
-        elif etype == "order.refunded" and isinstance(d, dict) and monthly.has_monthly_record(store, d):
-            mon = monthly.refund(store, d)        # flag off: an existing monthly cycle is still marked refunded; nothing else runs
+        if isinstance(d, dict) and (products.monthly_on() or etype == "order.refunded"
+                                    or (etype in monthly.EVENTS and monthly.known(store, d.get("id")))):
+            mon = monthly.run(store, d, etype)    # subscription events and monthly refunds (an existing plan is served whatever the flag)
         else:
             mon = None
         base_oid = delivery.refund_base_order(store, clean_ref(d.get("id"))) if mon is None and etype == "order.refunded" and isinstance(d, dict) and clean_ref(d.get("id")) else ""
@@ -1135,7 +1144,7 @@ def handle_polar(headers, body, secret=None):
     if isinstance(d, dict) and not d.get("metadata") and isinstance(ev.get("metadata"), dict):
         d = dict(d, metadata=ev["metadata"])      # tolerate metadata on the envelope; Polar itself sends data.metadata
     etype = str(ev.get("type", ""))
-    if not claim_event(store, eid, etype, d if etype in ("order.paid", "order.refunded") or (etype in monthly.EVENTS and products.monthly_on()) else None):
+    if not claim_event(store, eid, etype, d if etype in ("order.paid", "order.refunded") or (etype in monthly.EVENTS and isinstance(d, dict) and (products.monthly_on() or monthly.known(store, d.get("id")))) else None):
         return 200, {"status": "duplicate"}
     if delivery.SYNC:
         return 200, run_event(store, d, eid, etype, reraise=True)
@@ -1573,7 +1582,7 @@ def health():
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
-            "monthly": monthly.on(), "monthly_ready": monthly.ready(),
+            "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
 
 
@@ -1614,6 +1623,7 @@ def maintenance_tick():
     """Resume lost runs, retry failed events and alerts, sweep stuck orders. One step failing never stops the rest."""
     store = Store()
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
+                 lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
                  lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store)):
         try:
@@ -1783,8 +1793,8 @@ class H(http.server.BaseHTTPRequestHandler):
         """The subscriber page and its unsubscribe (AVC_MONTHLY=1 only). False (nothing sent) when the flag is off or the
         path is not one of theirs, so the answer is then the same as on main. 30 requests a minute per address."""
         path = urllib.parse.urlsplit(self.path).path
-        if not path.startswith("/sub/") or not products.monthly_on():
-            return False
+        if not path.startswith("/sub/") or not (products.monthly_on() or monthly.token_known(Store(), path)):
+            return False                 # flag off: only a valid plan token is served; every other path is main's 404
         if not monthly.limit_ok(client_ip(self.headers, self.client_address[0])):
             self._json(429, {"error": "Too many requests, try again in a minute."})
             return True

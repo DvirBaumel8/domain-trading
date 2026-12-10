@@ -39,10 +39,16 @@ class Constants(MonthlyBase):
         self.assertEqual(products.AUTORUN_TYPES, frozenset({"base", "bundle"}))
         self.assertEqual(set(products.TYPES), {"base", "bundle", "content", "listings", "listings_check", "maps"})
 
-    def test_functions_add_monthly_only_with_the_flag(self):
-        self.assertIn("monthly", products.autorun_types()); self.assertIn("monthly", products.known_types())
-        os.environ["AVC_MONTHLY"] = "0"
-        self.assertIs(products.autorun_types(), products.AUTORUN_TYPES); self.assertIs(products.known_types(), products.TYPES)
+    def test_functions_add_monthly_whatever_the_flag_and_the_constants_are_unchanged(self):
+        """B2 (Part L): a monthly purchase record is matched whatever the flag; PRODUCTS, AUTORUN_TYPES and TYPES stay as on main."""
+        for flag in ("1", "0", None):
+            os.environ.pop("AVC_MONTHLY", None)
+            if flag:
+                os.environ["AVC_MONTHLY"] = flag
+            self.assertIn("monthly", products.autorun_types()); self.assertIn("monthly", products.known_types())
+        self.assertEqual(products.AUTORUN_TYPES, frozenset({"base", "bundle"}))
+        self.assertEqual(set(products.TYPES), {"base", "maps", "listings_check", "listings", "content", "bundle"})
+        self.assertEqual(len(products.PRODUCTS), 6)
 
     def test_price_lives_in_one_constant(self):
         self.assertEqual(products.MONTHLY_PRICE_USD, 29)

@@ -4,7 +4,7 @@ import contextlib, io, json, os, re, hashlib, unittest
 import track_base as tb
 import findings_base as fb
 import monthly_base as mb
-import findings, freemium, monthly, server
+import findings, freemium, monthly, monthly_copy, server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(os.path.dirname(HERE), "site")
@@ -89,8 +89,8 @@ class TermsMonthly(WithEnv):
         from site_config import SUPPORT_EMAIL
         os.environ.update({"AVC_MONTHLY": "1", "AIVIS_MONTHLY_PORTAL_URL": "https://polar.sh/acme/portal"})
         t = render("terms.html")
-        self.assertIn("The monthly plan renews each month until you cancel. You can cancel any time from the link on your plan page "
-                      f"or by emailing {SUPPORT_EMAIL}; cancelling stops the next payment and the current month's report stays.", t)
+        self.assertIn("The monthly plan renews each month until you cancel. You can cancel from your plan page "
+                      f"or by emailing {SUPPORT_EMAIL} from the address you ordered with; cancelling stops the next payment and the current month's report stays.", t)
         self.assertNotIn("until you cancel by email", t)
 
     def test_flag_on_without_a_valid_portal_url_says_email_only(self):
@@ -101,15 +101,21 @@ class TermsMonthly(WithEnv):
             if url:
                 os.environ["AIVIS_MONTHLY_PORTAL_URL"] = url
             t = render("terms.html")
-            self.assertIn(f"You can cancel any time by emailing {SUPPORT_EMAIL}; cancelling stops the next payment", t, url)
+            self.assertIn(f"You can cancel by emailing {SUPPORT_EMAIL} from the address you ordered with (or from the link in your Polar "
+                          "receipt); cancelling stops the next payment", t, url)
             self.assertNotIn("link on your plan page", t)
 
 
 # ---------------------------------------------------------------- C5
 def swap_anchors():
     """Every byte string that render_page, freemium.privacy_page and track_page look for in refunds.html / privacy.html."""
-    return {"refunds.html": [server.REFUND_SUBSTITUTE_GROUNDED],
-            "privacy.html": [freemium.PRIVACY_ANCHOR, server.PRIVACY_ANCHOR]}
+    mc = monthly_copy
+    return {"refunds.html": [server.REFUND_SUBSTITUTE_GROUNDED, mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR],
+            "privacy.html": [freemium.PRIVACY_ANCHOR, server.PRIVACY_ANCHOR, mc.PRIVACY_PARA_ANCHOR],
+            "terms.html": [server.TERMS_MONTHLY, mc.TERMS_FIXPACK, mc.TERMS_SECTION_ANCHOR],
+            "thanks.html": [mc.THANKS_ANCHOR, server.THANKS_EMAIL_ANCHOR],
+            "index.html": [mc.INDEX_ANCHOR],
+            "more.html": [mc.MORE_ANCHOR]}
 
 
 def missing_anchors(read):
@@ -118,7 +124,7 @@ def missing_anchors(read):
         raw = read(name)
         for a in anchors:
             i = raw.find(a)
-            if i < 0 or (name == "privacy.html" and raw.find(b"</ul>", i) < 0):
+            if i < 0 or (name == "privacy.html" and a in (freemium.PRIVACY_ANCHOR, server.PRIVACY_ANCHOR) and raw.find(b"</ul>", i) < 0):
                 out.append((name, a))
     return out
 
@@ -134,7 +140,7 @@ class SwapAnchors(unittest.TestCase):
                 self.assertIn((name, a), missing_anchors(edited))
 
     def test_the_comment_is_in_both_files(self):
-        for n in swap_anchors():
+        for n in ("refunds.html", "privacy.html"):
             raw = site_file(n)
             self.assertIn(b"<!-- Live text differs from this file: server.render_page swaps sentences at serve time", raw)
             self.assertLess(raw.find(b"<!-- Live text"), raw.find(b"</body>"))

@@ -38,9 +38,9 @@ class FlagOff(MonthlyBase):
         for p in PATHS:
             self.assertNotIn(b"payLinkMonthly", unset[p][1]); self.assertNotIn(b"/sub/", unset[p][1])
 
-    def test_health_has_the_two_booleans_as_false(self):
+    def test_health_has_the_three_booleans_as_false(self):
         h = json.loads(self.call("GET", "/health")[1])
-        self.assertIs(h["monthly"], False); self.assertIs(h["monthly_ready"], False)
+        self.assertIs(h["monthly"], False); self.assertIs(h["monthly_ready"], False); self.assertIs(h["monthly_public"], False)
         os.environ["AVC_MONTHLY"] = "1"
         h = json.loads(self.call("GET", "/health")[1])
         self.assertIs(h["monthly"], True); self.assertIs(h["monthly_ready"], True)
@@ -52,14 +52,18 @@ class FlagOff(MonthlyBase):
             self.assertNotIsInstance(v, (dict, list))
         self.assertNotIn(MPID, json.dumps(h))
 
-    def test_subscription_payments_are_unknown_products_exactly_as_on_main(self):
+    def test_subscription_payments_of_an_unknown_product_are_held_as_on_main(self):
+        """B2 (Part L): the configured product's new sign-up is held with its own alert (tests/test_monthly_flagoff.py);
+        any other product is still an unknown product, exactly as on main."""
         self.intake()
-        for pid in (MPID, "00000000-0000-4000-8000-0000000000cc"):      # the configured one is unknown while the flag is off
-            code, res = self.mpay("pol_off_" + pid[-2:], pid=pid)
-            self.assertEqual((code, res), (200, {"status": "unknown_product"}))
+        code, res = self.mpay("pol_off_cc", pid="00000000-0000-4000-8000-0000000000cc")
+        self.assertEqual((code, res), (200, {"status": "unknown_product"}))
+        code, res = self.mpay("pol_off_aa", pid=MPID)
+        self.assertEqual((code, res), (200, {"status": "held"}))
         self.assertEqual(self.engine_calls, []); self.assertFalse(any(o.get("paid") for o in self.orders()))
-        self.assertEqual(len([t for t in self.texts() if "UNKNOWN Polar product" in t]), 2)
-        rec = self.store().get("purchases/pol_off_aa.json")[0]
+        self.assertEqual(len([t for t in self.texts() if "UNKNOWN Polar product" in t]), 1)
+        self.assertEqual(len([t for t in self.texts() if "MONTHLY PLAN OFF" in t]), 1)
+        rec = self.store().get("purchases/pol_off_cc.json")[0]
         self.assertEqual((rec["type"], "subscription_id" in rec), ("unknown", False))
 
     def test_subscription_events_are_ignored_and_nothing_is_written(self):
@@ -74,7 +78,8 @@ class FlagOff(MonthlyBase):
         self.assertEqual(self.refund("pol_x")[1], {"status": "ignored"})
 
     def test_constants_hooks_and_orders_are_as_on_main(self):
-        self.assertIs(products.autorun_types(), products.AUTORUN_TYPES); self.assertIs(products.known_types(), products.TYPES)
+        self.assertEqual(products.autorun_types(), products.AUTORUN_TYPES | {"monthly"})      # B2: a monthly record is matched whatever the flag
+        self.assertEqual(set(products.known_types()), set(products.TYPES) | {"monthly"})
         self.assertEqual(products.monthly_pay_links(), {}); self.assertIsNone(products.monthly_info(MPID))
         self.assertFalse(monthly.on()); self.assertFalse(monthly.ready())
         st = self.store()

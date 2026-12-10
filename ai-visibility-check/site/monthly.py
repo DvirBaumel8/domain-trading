@@ -14,7 +14,8 @@ import datetime, hashlib, hmac, html as _html, math, os, re, secrets, sys, threa
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
-import delivery, products   # noqa: E402
+import delivery, products, monthly_copy, monthly_trend   # noqa: E402
+from site_config import SUPPORT_EMAIL   # noqa: E402
 
 EVENTS = ("subscription.canceled", "subscription.uncanceled", "subscription.revoked", "subscription.past_due",
           "subscription.active")
@@ -64,6 +65,48 @@ def plan_cap_usd():
 def ready():
     """Could a monthly payment start a run right now: flag, product id, link and ceiling are all valid."""
     return bool(on() and products.monthly_product_id() and products.monthly_link() and plan_cap_usd() > 0)
+
+
+def public_on():
+    """May the site sell the plan: ready(), a valid AIVIS_MONTHLY_EFFECTIVE stamp, and the paid runner on (a customer who
+    pays must get a run). Anything less: no card anywhere."""
+    return bool(ready() and monthly_copy.effective() is not None and delivery.autorun_state() == "on")
+
+
+def cancel_words():
+    """The one place the cancel words live (plan page, legal text). `{{SUPPORT_EMAIL}}` is filled by render_page; the plan
+    page fills it with the escaped address. Never promises the portal when portal_url() is not valid."""
+    if portal_url():
+        return "cancel from your plan page or by emailing {{SUPPORT_EMAIL}} from the address you ordered with"
+    return ("cancel by emailing {{SUPPORT_EMAIL}} from the address you ordered with (or from the link in your Polar "
+            "receipt)")
+
+
+def known(store, sid):
+    """A subscription whose first payment was matched to an intake: subscriptions/<sid>.json with a profile business."""
+    if not valid_id(sid):
+        return False
+    rec = store.get(_path(sid))[0]
+    return bool(isinstance(rec, dict) and (rec.get("profile") or {}).get("business"))
+
+
+def off_signup(d, product_id):
+    """A new sign-up (subscription_create) of the configured monthly product while AVC_MONTHLY is off."""
+    pid = products.monthly_product_id()
+    return bool(not on() and pid and isinstance(product_id, str) and product_id.strip().lower() == pid
+                and d.get("billing_reason") == "subscription_create")
+
+
+def existing_info(store, d, product_id):
+    """The monthly product dict for a renewal of a known subscription while the flag is off (a paying customer is always
+    served); None otherwise. Needs AIVIS_MONTHLY_PRODUCT: it is the only link between a Polar product and ours."""
+    pid = products.monthly_product_id()
+    if on() or not pid or not isinstance(product_id, str) or product_id.strip().lower() != pid:
+        return None
+    if d.get("billing_reason") != "subscription_cycle" or not known(store, products.subscription_id(d)):
+        return None
+    return {"type": "monthly", "name": "AI Visibility monthly plan", "price_usd": products.MONTHLY_PRICE_USD,
+            "autorun": True, "manual": ()}
 
 
 def _iso():
@@ -124,13 +167,20 @@ def _cycle(rec, ref):
     return next((c for c in rec.get("cycles", []) if c.get("ref") == ref), None)
 
 
+def clean_competitors(v):
+    """Up to 5 names, each stripped and at most 120 characters (the intake form's own cleaning). A list or a comma string."""
+    items = v.split(",") if isinstance(v, str) else v if isinstance(v, list) else []
+    return [str(c).strip()[:120] for c in items if str(c).strip()][:5]
+
+
 def add_cycle(store, sid, ref, oid, n, reason, profile_from=None):
     with LOCK:
         rec = ensure_sub(store, sid)
         if profile_from is not None and not (rec.get("profile") or {}).get("business"):
             rec["profile"] = {"business": profile_from.get("business_name", ""), "city": profile_from.get("city", ""),
                               "niche": profile_from.get("niche", ""), "website": profile_from.get("website", ""),
-                              "email_key": _S.email_key(profile_from.get("email", "")) if profile_from.get("email") else ""}
+                              "email_key": _S.email_key(profile_from.get("email", "")) if profile_from.get("email") else "",
+                              "competitors": clean_competitors(profile_from.get("competitors"))}
             rec["first_order"] = profile_from.get("order_id", "")
         if _cycle(rec, ref) is None:
             rec["cycles"] = rec.get("cycles", []) + [{"ref": ref, "order_id": oid, "n": n, "billing_reason": reason,
@@ -238,7 +288,8 @@ def _next_cycle(store, d, rec, ref, sub, reason):
         store.put(f"orders/{oid}.json", {
             "order_id": oid, "business_name": prof["business"], "city": prof["city"], "niche": prof["niche"],
             "website": prof.get("website", ""), "email": email, "token": delivery.new_token(), "plan": "lean",
-            "order_type": "base", "ref": "", "paid_ref": "", "paid": False, "created_at": _iso(), "competitors": [],
+            "order_type": "base", "ref": "", "paid_ref": "", "paid": False, "created_at": _iso(),
+            "competitors": clean_competitors(prof.get("competitors")),
             "subscription_id": sub["sub_id"], "cycle": n})
         o, _ = store.get(f"orders/{oid}.json")
     delivery.register_token(store, oid, o["token"])         # create-only; repairs a crash after the order write
@@ -264,6 +315,8 @@ def subscription_event(store, d, etype):
         print("monthly: subscription event with an unusable id ignored", file=sys.stderr)
         return {"status": "ignored"}
     with LOCK:
+        if not on() and not known(store, sid):      # flag off: only an existing subscription is updated; none is created
+            return {"status": "ignored"}
         rec = ensure_sub(store, sid)
         mod, seen = _when(d.get("modified_at")), _when(rec.get("modified_at"))
         if mod and seen and mod < seen:
@@ -286,19 +339,6 @@ def subscription_event(store, d, etype):
             new["state_at"] = str(d.get("modified_at") or _iso())[:40]
             _save(store, new)
     return {"status": "subscription", "event": etype.split(".", 1)[1]}
-
-
-def has_monthly_record(store, d):
-    """True when the refunded Polar order belongs to an existing monthly record (purchase record with a subscription
-    id, or subscriptions/<sid>.json). Reads only; used while AVC_MONTHLY is off so old cycles can still be marked."""
-    ref = _S.clean_ref(d.get("id"))
-    rec = store.get(f"purchases/{ref}.json")[0] if ref else None
-    if not rec:
-        return False
-    if rec.get("subscription_id"):
-        return True
-    sid = products.subscription_id(d)
-    return bool(valid_id(sid) and store.get(_path(sid))[0] is not None)
 
 
 def refund(store, d):
@@ -337,6 +377,51 @@ def refund(store, d):
     S.alert(f"Order {oid}: refunded (monthly plan payment); the subscription is not cancelled, cancel it in Polar if needed")
     S.notify_event("refunded", oid=oid, status="refunded", ptype="monthly")
     return {"status": "refunded", "order_id": oid}
+
+
+# ---------------------------------------------------------------- overdue months: a refund task, never a refund
+def _today():
+    """The date in Asia/Jerusalem from the server clock (a naive server clock is already local time)."""
+    t = _S.now()
+    if t.tzinfo is not None:
+        try:
+            import zoneinfo
+            t = t.astimezone(zoneinfo.ZoneInfo("Asia/Jerusalem"))
+        except Exception:
+            pass
+    return t.date()
+
+
+def overdue(store, alert):
+    """maintenance_tick step (own step, no flag read): a paid subscription order that is not ready and not refunded 5
+    business days after the refund clock starts gets the existing refund task (reason overdue) and one alert. It acts
+    only when the order has no refund task yet, never refunds, never changes the order's status, never calls Polar."""
+    today, opened = _today(), []
+    for o in delivery.list_orders(store):
+        oid = o.get("order_id")
+        if (not valid_id(o.get("subscription_id")) or o.get("paid") is not True
+                or o.get("status") in ("ready", "refunded")):
+            continue
+        try:
+            datetime.datetime.fromisoformat(o.get("paid_at") or "")
+        except (TypeError, ValueError):
+            print("monthly: an order with an unusable paid_at was skipped by the overdue step", file=sys.stderr)
+            continue
+        try:
+            if products.add_business_days(delivery._refund_clock_start(o), monthly_copy.REFUND_BUSINESS_DAYS) > today:
+                continue
+            if store.get(f"refund_tasks/{oid}.json")[0] is not None:
+                continue
+            due = delivery.open_refund_task(store, oid, "overdue")
+        except Exception as e:      # one order never stops the others
+            print("monthly: overdue step failed for one order:", type(e).__name__, file=sys.stderr)
+            continue
+        if due:
+            alert(f"Order {oid}: the monthly re-check was not delivered {monthly_copy.REFUND_BUSINESS_DAYS} business days "
+                  f"after payment. A refund of that payment is due under the refund policy; a refund task is open (due "
+                  f"{due}). Nothing was refunded.")
+            opened.append(oid)
+    return opened
 
 
 # ---------------------------------------------------------------- the monthly ceiling: gate and settle
@@ -401,8 +486,8 @@ def opted_out(store, o):
 
 
 def status_link(store, o):
-    """The extra line on a cycle order's status page (flag on only): a link to the subscriber page."""
-    if not on() or not valid_id(o.get("subscription_id")):
+    """The extra line on a cycle order's status page: a link to the subscriber page (a known subscription, whatever the flag)."""
+    if not valid_id(o.get("subscription_id")):
         return ""
     sub = store.get(_path(o["subscription_id"]))[0]
     if not sub or not SUB_TOKEN_RE.fullmatch(str(sub.get("token", ""))):
@@ -451,8 +536,13 @@ def _state_words(sub):
     return words
 
 
-def _cycle_row(store, c):
-    o = store.get(f"orders/{c.get('order_id')}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", str(c.get("order_id"))) else None
+def _order_of(store, c):
+    return store.get(f"orders/{c.get('order_id')}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", str(c.get("order_id"))) else None
+
+
+def _cycle_row(store, c, o=...):
+    if o is ...:
+        o = _order_of(store, c)
     st = (o or {}).get("status") or "queued"
     if c.get("state") == "refunded" or st == "refunded":
         word, link = "refunded", ""
@@ -473,14 +563,24 @@ def _page(body):
     return delivery._page(body).replace("<title>Your report</title>", "<title>Your monthly plan</title>", 1)
 
 
+REFUND_NOTE = ("A refund covers that month only. It does not cancel the plan; to stop the next payment, cancel (see below).")
+
+
 def sub_page(store, sub):
-    cycles = "".join(_cycle_row(store, c) for c in reversed(sub.get("cycles", []))) or "<li>No payment yet.</li>"
+    orders = {c.get("order_id"): _order_of(store, c) for c in sub.get("cycles", [])}
+    cycles = "".join(_cycle_row(store, c, orders.get(c.get("order_id"))) for c in reversed(sub.get("cycles", []))) \
+        or "<li>No payment yet.</li>"
+    refunded = any(c.get("state") == "refunded" or (orders.get(c.get("order_id")) or {}).get("status") == "refunded"
+                   for c in sub.get("cycles", []))
+    refund_note = f"<p>{_html.escape(REFUND_NOTE)}</p>" if refunded and sub.get("status") != "ended" else ""
+    words = cancel_words().replace("{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL))
     url = portal_url()
     cancel = (f'<p><a href="{_html.escape(url, quote=True)}">Cancel or manage your plan in Polar</a></p>' if url else
               "<p>Cancel from the link in your Polar receipt.</p>")
     tok = _html.escape(sub["token"])
-    return _page(f"<h2>Your monthly plan</h2><p>{_html.escape(PLAN_TEXT)}</p><p>{_state_words(sub)}</p>"
-                 f"<h3>Your monthly re-checks</h3><ul>{cycles}</ul>{cancel}"
+    return _page(f"<h2>Your monthly plan</h2><p>{_html.escape(PLAN_TEXT)}</p><p>{_state_words(sub)}</p>{refund_note}"
+                 f"{monthly_trend.section(store, sub, orders)}"
+                 f"<h3>Your monthly re-checks</h3><ul>{cycles}</ul>{cancel}<p>To stop the next payment, you can {words}.</p>"
                  f'<p><a href="/sub/{tok}/unsubscribe">Stop emails about this plan</a></p>')
 
 
@@ -492,6 +592,13 @@ def unsub_page(sub, done=False):
         return _page("<h2>No more emails about this plan</h2>" + note)
     return _page("<h2>Stop emails about this plan?</h2>" + note +
                  f'<form method="post" action="/sub/{tok}/unsubscribe"><button type="submit">Stop emails</button></form>')
+
+
+def token_known(store, path):
+    """True when `path` is /sub/<token>[/unsubscribe] with a valid token (used while the flag is off, so any other
+    path keeps main's answer)."""
+    m = re.fullmatch(r"/sub/([^/]{1,100})(/unsubscribe)?", path)
+    return bool(m and sub_for_token(store, m.group(1)) is not None)
 
 
 def route(method, path, store, read_body):
