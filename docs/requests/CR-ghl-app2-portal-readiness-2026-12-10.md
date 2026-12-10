@@ -52,3 +52,22 @@ Do not touch `ghl-app/`, `ai-visibility-check/`, `.github/`, `chrome-ext/`, `api
 - There is no installer settings screen: brand, logo, colours, questions, tag and caps come from defaults or `Store.put_installer`. The default form works (brand = the business account name, three default questions); this is stated honestly in the listing.
 - The "report ready" trigger payload and the exact field naming the event are still UNVERIFIED against a real draft app (README, "Not built yet").
 - Deploy of the merged result: Gavriel on the Oracle VM with `/opt/audit/up.sh <sha>`, then the VM-only static pages container is removed in a separate step.
+
+## DOM answer (10 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`2479ff37`) and checked its facts. They hold. `POST /action/run` reads the flat keys `installer_id`, `contact_id`, `business`, `website`, `city`, `category`. `SOURCE_NOTE` shows only when `live` is true. `install._brand()` falls back to `"Your agency"` in two places. `GET /` answers 404 today. The three asset hashes match.
+
+**No conflict with the founder rules.** The change is code and tests in `ghl-audit-app/`, every switch stays off, no price or cap changes, there is no deploy and no paid call. Issue #329 already started an `@claude` run before this answer, so DOM does not build it. DOM checks the PR against the gaps below. If the PR misses one, a follow-up comment on the PR names it.
+
+**One point DOM checked and accepts:** the pages carry the support address in plain text, while `ghl-app/` reads it from an env var. That address is the business support inbox, already public on `main` in the AVC pages, so it is not a personal detail. Byte-for-byte pages are accepted. `ghl-app/` keeps its env var.
+
+**Gaps, and DOM's choice for each:**
+1. **The result page after a scan never learns `live`.** `run_scan` returns an `Outcome` without `live`, and the form route calls `texts.result_page(...)` without it. So today a live form scan also loses `SOURCE_NOTE`. Add `live` to `Outcome`, and pass it from the form route. Test it in both modes.
+2. **The form page shows the note before any scan.** It must not build a scanner, read a key or reach the network to decide. Add one helper in `scan.py` that gives the same yes or no as `make_scanner()` (flag and key presence, true or false only). Use it in both places, so the form and the scan cannot disagree.
+3. **One field in one place.** `sample` goes into the `_deliver` payload. The event payload is built from that payload, so it carries `sample` with no second edit. A test pins both.
+4. **Headers on the legal pages.** `H._go` sends the app's own CSP on every answer, and that CSP includes `frame-ancestors https:`. The three pages need their own CSP and `Cache-Control`, so `Html` gets an optional headers override, used only by `legal.py`. Every other route keeps its headers byte for byte. A test reads the real headers through a loopback socket, in a class without `NoNetwork`.
+5. **The envelope is never mixed.** When `extras` is present, top-level flat keys are ignored. `locationId` and `contactId` must be non-empty strings of at most 128 characters, or the answer is 422. A known `locationId` with no install answers what the flat path answers today. Test one body with both a flat `installer_id` and `extras`: `extras` wins.
+6. **Where the data lives in the container.** `AUDIT_DB` defaults to `audit-app.db` in the working folder, so in the image the store and the default kill file would sit in `/app` and be lost on every rebuild. The Dockerfile sets `ENV AUDIT_DB=/data/audit-app.db` and `EXPOSE 8090`, and adds a `.dockerignore` (`tests/`, `__pycache__/`, `*.db`). This is a recipe default, not a host setting. Before the first deploy, Gavriel checks that `/opt/audit/up.sh` mounts `/data` and does not set `AUDIT_DB` elsewhere.
+7. **Code map.** The new `legal.py`, `static/`, `Dockerfile`, `requirements.txt` and new tests go into the one `ghl-audit-app/` row in the same commit, as the CR allows.
+
+Nothing here needs Dvir. The review submit and the deploy are Gavriel's, as the CR says.
