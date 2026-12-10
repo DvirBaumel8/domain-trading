@@ -18,7 +18,6 @@ Definition of done: `docs/requests/CR-chrome-ext-ai-readable-2026-12-08.md` (wit
 npm ci
 npm test            # vitest + jsdom, offline: a stray request fails
 npm run build:zip   # dist/can-ai-read-my-site-<version>.zip, deterministic, uploads nothing
-npm run make-icons  # placeholder icons (stdlib only)
 npm run make-about  # regenerates about.html from src/bots.js (a test checks it is current)
 ```
 
