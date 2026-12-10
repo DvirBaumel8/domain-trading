@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: rapidapi-sitemap-url-extractor (private RapidAPI proxy)
+  version: '0.1'
+  description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 3 start
+    URLs, maxSitemaps over 10, maxUrlsPerSite over 400 or over 80 with checkStatus) fails the run before any network. The
+    actor contract is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until
+    a later live over-cap call (400 is documented here, a different non-2xx or an empty/201 response is possible). Auth: Authorization
+    header, value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, set only in RapidAPI Studio.'
+servers:
+- url: https://api.apify.com
+paths:
+  /v2/actors/looped_kite~rapidapi-sitemap-url-extractor/run-sync-get-dataset-items:
+    post:
+      operationId: run_sitemap_url_extractor
+      summary: Run rapidapi-sitemap-url-extractor and return its dataset items
+      description: 'Request body at most 256 KiB. Query timeout=180 is required: it is the container timeout, so a hung run
+        stops when RapidAPI gives up.'
+      parameters:
+      - name: timeout
+        in: query
+        required: true
+        description: Container timeout in seconds; must be 180.
+        schema:
+          type: integer
+          enum:
+          - 180
+          default: 180
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startUrls:
+                  description: 'Required. One per line: a website (https://example.com, or just example.com) to find its sitemaps
+                    in robots.txt and at common paths such as /sitemap.xml, or a direct sitemap, sitemap index or .xml.gz
+                    URL. Only http and https addresses are accepted. Anything else (for example mailto:, ftp: or text that
+                    is not an address) is skipped and saved to INVALID_INPUTS. At most 3 start URLs.'
+                  maxItems: 3
+                  type: array
+                maxUrlsPerSite:
+                  description: Stop after this many page URLs per start entry, and in total. Default 400, allowed 1 to 400;
+                    allowed 1 to 80 when Check HTTP status is on. A larger value is rejected, not clamped.
+                  default: 400
+                  minimum: 1
+                  maximum: 400
+                  type: integer
+                includeRegex:
+                  description: Optional regular expression. Only URLs that match are kept, for example /blog/ or /products/.
+                    An invalid expression stops the run with a message.
+                  type: string
+                excludeRegex:
+                  description: Optional regular expression. URLs that match are dropped, for example /tag/|/author/. An invalid
+                    expression stops the run with a message.
+                  type: string
+                modifiedSince:
+                  description: 'Optional date: keep only URLs whose lastmod is on or after it. Use YYYY-MM-DD (2026-01-31)
+                    or a full ISO date-time (2026-01-31T10:00:00Z); only the date part is compared. URLs with no lastmod are
+                    dropped when this is set. Any other format fails the run at once with ''modifiedSince must look like 2026-01-31''.'
+                  type: string
+                checkStatus:
+                  description: 'When on, sends a HEAD request (GET if HEAD is refused) to every kept URL and adds statusCode
+                    and finalUrl to its row. Slower. Default: off. With it on, at most 80 URLs per site and in total.'
+                  default: false
+                  type: boolean
+                maxSitemaps:
+                  description: Cap on how many sitemap files are read for one start entry. Default 10, allowed 1 to 10. A
+                    larger value is rejected.
+                  default: 10
+                  minimum: 1
+                  maximum: 10
+                  type: integer
+              additionalProperties: false
+              required:
+              - startUrls
+      responses:
+        '201':
+          description: Dataset items (Apify run-sync success status).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    url:
+                      description: Page URL listed in the sitemap
+                      type: string
+                      nullable: true
+                    lastmod:
+                      description: Last modification date from the sitemap
+                      type: string
+                      nullable: true
+                    changefreq:
+                      description: Change frequency hint
+                      type: string
+                      nullable: true
+                    priority:
+                      description: Priority hint 0.0-1.0
+                      type: number
+                      nullable: true
+                    imageCount:
+                      description: Number of image entries published for this URL (0 if none)
+                      type: integer
+                      nullable: true
+                    hreflang:
+                      description: Alternate-language versions published with the URL, each {lang, url}; empty list if none
+                      type: array
+                      nullable: true
+                    sitemapUrl:
+                      description: Sitemap file the URL came from
+                      type: string
+                      nullable: true
+                    site:
+                      description: The start entry this URL was found for (as you gave it; a missing https:// is added)
+                      type: string
+                      nullable: true
+                    statusCode:
+                      description: HTTP status of the page; null unless Check HTTP status is on (or the request failed)
+                      type: integer
+                      nullable: true
+                    finalUrl:
+                      description: URL after redirects; null unless Check HTTP status is on (or the request failed)
+                      type: string
+                      nullable: true
+                  required:
+                  - url
+                  - lastmod
+                  - changefreq
+                  - priority
+                  - imageCount
+                  - hreflang
+                  - sitemapUrl
+                  - site
+                  - statusCode
+                  - finalUrl
+        '400':
+          description: Over-cap input or other actor failure (Actor.fail). Status code UNVERIFIED until a live over-cap call.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '408':
+          description: Apify HTTP wait (300 s) exceeded; the run is not aborted by this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Payload too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: RapidAPI gateway timeout (180 s).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - ApifyAuthorization: []
+components:
+  securitySchemes:
+    ApifyAuthorization:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, a RapidAPI Studio secret header (placeholder only).
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            type:
+              type: string
+            message:
+              type: string

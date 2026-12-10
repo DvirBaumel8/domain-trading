@@ -1,0 +1,188 @@
+{
+  "actor": "rapidapi-bulk-dns-email-auth-checker",
+  "charge_events": [],
+  "input": {
+    "properties": {
+      "concurrency": {
+        "default": 10,
+        "type": "integer"
+      },
+      "dkimSelectors": {
+        "default": [
+          "google",
+          "selector1",
+          "selector2",
+          "default",
+          "k1",
+          "k2",
+          "s1",
+          "s2",
+          "mail",
+          "dkim",
+          "smtp",
+          "mandrill",
+          "mxvault",
+          "everlytickey1",
+          "zoho",
+          "sendgrid",
+          "sig1"
+        ],
+        "type": "array"
+      },
+      "domains": {
+        "type": "array"
+      },
+      "includeRecords": {
+        "default": true,
+        "type": "boolean"
+      },
+      "maxDomains": {
+        "default": 100,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "domains"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "a": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "aaaa": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "bimi": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "caa": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "checkedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "dkimSelectorsFound": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "dmarc": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "dmarcPolicy": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "dmarcRua": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "domain": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "emailProvider": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "emailScore": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "issues": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "mtaSts": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "mx": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "ns": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "parkedOrForSale": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "resolves": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "spf": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "spfAll": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "spfLookups": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

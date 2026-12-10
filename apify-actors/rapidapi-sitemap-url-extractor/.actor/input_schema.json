@@ -1,0 +1,63 @@
+{
+  "title": "Sitemap URL extractor (private RapidAPI proxy) input",
+  "type": "object",
+  "schemaVersion": 1,
+  "description": "Hard caps, over-cap input is rejected, not truncated: 3 start URLs, 10 sitemap files per site, 400 page URLs per site and in total (80 when Check HTTP status is on). Request body at most 256 KiB.",
+  "properties": {
+    "startUrls": {
+      "title": "Websites or sitemap URLs",
+      "type": "array",
+      "description": "Required. One per line: a website (https://example.com, or just example.com) to find its sitemaps in robots.txt and at common paths such as /sitemap.xml, or a direct sitemap, sitemap index or .xml.gz URL. Only http and https addresses are accepted. Anything else (for example mailto:, ftp: or text that is not an address) is skipped and saved to INVALID_INPUTS. At most 3 start URLs.",
+      "editor": "stringList",
+      "prefill": [
+        "https://docs.apify.com/sitemap.xml"
+      ],
+      "maxItems": 3
+    },
+    "maxUrlsPerSite": {
+      "sectionCaption": "Filters and limits",
+      "sectionDescription": "Use these to keep only the URLs you need. Filters run before results are saved.",
+      "title": "Max URLs per site",
+      "type": "integer",
+      "description": "Stop after this many page URLs per start entry, and in total. Default 400, allowed 1 to 400; allowed 1 to 80 when Check HTTP status is on. A larger value is rejected, not clamped.",
+      "default": 400,
+      "minimum": 1,
+      "maximum": 400
+    },
+    "includeRegex": {
+      "title": "Include only URLs matching (regex)",
+      "type": "string",
+      "description": "Optional regular expression. Only URLs that match are kept, for example /blog/ or /products/. An invalid expression stops the run with a message.",
+      "editor": "textfield"
+    },
+    "excludeRegex": {
+      "title": "Exclude URLs matching (regex)",
+      "type": "string",
+      "description": "Optional regular expression. URLs that match are dropped, for example /tag/|/author/. An invalid expression stops the run with a message.",
+      "editor": "textfield"
+    },
+    "modifiedSince": {
+      "title": "Only URLs modified since (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional date: keep only URLs whose lastmod is on or after it. Use YYYY-MM-DD (2026-01-31) or a full ISO date-time (2026-01-31T10:00:00Z); only the date part is compared. URLs with no lastmod are dropped when this is set. Any other format fails the run at once with 'modifiedSince must look like 2026-01-31'.",
+      "editor": "textfield"
+    },
+    "checkStatus": {
+      "title": "Check HTTP status of each URL",
+      "type": "boolean",
+      "description": "When on, sends a HEAD request (GET if HEAD is refused) to every kept URL and adds statusCode and finalUrl to its row. Slower. Default: off. With it on, at most 80 URLs per site and in total.",
+      "default": false
+    },
+    "maxSitemaps": {
+      "title": "Max sitemap files per site",
+      "type": "integer",
+      "description": "Cap on how many sitemap files are read for one start entry. Default 10, allowed 1 to 10. A larger value is rejected.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 10
+    }
+  },
+  "required": [
+    "startUrls"
+  ]
+}

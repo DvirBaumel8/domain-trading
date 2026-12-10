@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTORS = sorted(p.parent.parent.name for p in ROOT.glob("*/.actor/actor.json"))
 CHARGES_VIA_BILLING = {"podcast-transcriber"}  # charges per event through src/billing.py, not one charged push_data
 CLEAN_EXIT = {"broken-link-auditor", "bulk-domain-availability-checker", "sitemap-url-extractor"}
+UNPRICED_RAPIDAPI_COPIES = {
+    "rapidapi-bulk-domain-availability-checker",
+    "rapidapi-bulk-dns-email-auth-checker",
+    "rapidapi-sitemap-url-extractor",
+}  # private RapidAPI copies; must never charge. Do not add public Store actors here.
 PRICE = re.compile(r"(?<!\\)\$\s?\d|eventTieredPricingUsd|pricePerUnit|pricingPerEvent")
 
 
@@ -21,6 +26,10 @@ def test_charge_once_per_row_and_empty_input_fails(name):
         assert "charged_event_name=" not in code
         billing = (ROOT / name / "src" / "billing.py").read_text()
         assert code.count("Actor.charge(") == billing.count("Actor.charge(") == 1, "billing.py is the only place that charges"
+    elif name in UNPRICED_RAPIDAPI_COPIES:
+        code = "".join(p.read_text() for p in (ROOT / name / "src").glob("*.py"))
+        assert "charged_event_name=" not in code
+        assert "Actor.charge(" not in code
     else:
         assert len(re.findall(r"charged_event_name=", src)) == 1, "one charged push_data call"
         assert re.search(r"charged_event_name='(result|report)'", src)

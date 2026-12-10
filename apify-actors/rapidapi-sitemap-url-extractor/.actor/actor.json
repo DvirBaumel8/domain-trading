@@ -1,0 +1,25 @@
+{
+  "actorSpecification": 1,
+  "name": "rapidapi-sitemap-url-extractor",
+  "title": "Private RapidAPI proxy: sitemap URL extractor (capped)",
+  "description": "Private, unpublished RapidAPI proxy copy of sitemap-url-extractor with hard input caps that reject over-cap input. Not for the Store.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "defaultRunOptions": {
+    "memoryMbytes": 256,
+    "timeoutSecs": 180
+  },
+  "_comment": "timeoutSecs 180 is documentation: apify push ignores it, so a post-push PUT of the default run options is needed later. Callers must also pass timeout=180 on the run-sync URL."
+}
