@@ -160,6 +160,18 @@ class TestNoNetworkGuard(NoNetwork, Base):
         with self.assertRaises(AssertionError):
             urllib.request.urlopen("https://example.invalid")
 
+    def test_p2_ambient_keys_are_ignored_by_tests(self):
+        from tests import base
+        for k in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AUDIT_MODEL_GEMINI", "AUDIT_MODEL_CLAUDE"):
+            self.assertIn(k, base.ENV)
+        os.environ["GEMINI_API_KEY"], os.environ["ANTHROPIC_API_KEY"] = "zz-fake", "zz-fake"
+        fresh = Base()
+        fresh.setUp()
+        try:
+            self.assertEqual(config.get()["GEMINI_KEY"], "")
+        finally:
+            fresh.tearDown()
+
 
 if __name__ == "__main__":
     unittest.main()
