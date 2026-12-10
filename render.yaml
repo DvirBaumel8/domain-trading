@@ -20,6 +20,7 @@ services:
         - ai-visibility-check/**
         - apify-actors/**
         - chrome-ext/**
+        - wp-plugin/**
         - .github/workflows/apify-*.yml
         - .github/workflows/avc-tests.yml
         - .github/workflows/claude*.yml

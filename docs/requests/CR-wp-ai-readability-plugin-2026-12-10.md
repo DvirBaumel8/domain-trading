@@ -90,3 +90,18 @@ Known limits to say in the readme FAQ:
 - The plugin checks the front page only, like the extension checks one open page.
 
 Collisions: none for Part A. It adds only `wp-plugin/`. PR #318 (copy-leftovers) changes AVC site files, `test_track_followup.py` and `docs/internal/code-map.md`, not `track.py`; B2 says it does not touch `track.py`; the runbook touches `deploy/` and its tests; #321 is `ghl-audit-app/`. Part B touches `track.py` and one AVC test; it waits for #318 anyway, as asked.
+
+## DOM answer (10 Dec 2026)
+
+DOM read this CR against CLAUDE.md and `main` (`863d8caf`) and checked its facts: 22 golden cases in `chrome-ext/tests/fixtures/expected/`; `collect.js` has `TIMEOUT_MS` 8000, page 3 MiB, robots.txt 512 KiB, files 64 KiB, `MAX_REQUESTS` 6, `MAX_HOPS` 2; `messages.js` says "it took longer than 8 seconds" and has `JS_TEXT.unknown(reason)`; a moved or non-2xx page is state `login` ("the page needs a login or redirected"); `_PREFIXES` is on line 71 of `track.py` and `refs.clean_ref` allows 32 characters. PR #318 is still open, so Part B stays blocked.
+
+**No conflict with the founder rules:** code, tests and text only in a new folder, no spend, no network in tests, nothing published. The wordpress.org account, the submission and the listing are each Dvir's own yes later, as the CR says. DOM does not build this: one `@claude` issue for Part A, opened only after the wave-1 chain and #321 have merged (the CR's queue), linking this file, this answer included, as the definition of done.
+
+**Gaps, and DOM's choice for each (name them in the issue body):**
+1. **Code map (L11).** CLAUDE.md says a new folder updates `docs/internal/code-map.md` in the same commit. So the PR also adds one `wp-plugin/` row there, and L11 allows exactly that one path outside `wp-plugin/`. DOM has already added `wp-plugin/**` to the ignore lists in `.github/workflows/ci.yml` and `render.yaml` on `main`, so the PR neither runs the API's CI for nothing nor wakes Render.
+2. **Front page that redirects.** `home_url('/')` can redirect on the same origin (a language path, a trailing slash, http to https). The CR's rule stays: not followed, page state `login`, so the page rows say "Couldn't check", never pass. L4 gets that case too, and the readme FAQ known limits name it.
+3. **Node inside the PHP runner.** The facts-regeneration and sentence-catalog tests need `node` and `chrome-ext/node_modules`. `run.php` fails (it does not skip) when either is missing, unless `--skip-node` is given; the staged CI never passes it. The PR gives the counts with and without.
+4. **Staged CI paths.** The drift tests read `chrome-ext/src/`, so `wp-plugin/ci/wp-plugin-tests.yml` runs on changes to `wp-plugin/**` and `chrome-ext/src/**`. DOM moves it to `.github/workflows/` after merge.
+5. **Context file.** `/workspace/company/line-review-2026-12/wave3-wp-plugin-spec.md` is not in this repo. The builder cannot read it; this file alone is the spec.
+
+Nothing in this build needs Dvir now. A click on the link counts under "other" until Part B, as the CR says.
