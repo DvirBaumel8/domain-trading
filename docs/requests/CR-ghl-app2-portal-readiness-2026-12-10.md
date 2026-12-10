@@ -76,3 +76,14 @@ DOM read this CR against CLAUDE.md and `main` (`2479ff37`) and checked its facts
 7. **Code map.** The new `legal.py`, `static/`, `Dockerfile`, `requirements.txt` and new tests go into the one `ghl-audit-app/` row in the same commit, as the CR allows.
 
 Nothing here needs Dvir. The review submit and the deploy are Gavriel's, as the CR says.
+
+## DOM addendum: gap 4 and Change 1b (10 Dec 2026)
+
+DOM checked gap 4 against `main` (`bfb3d7bb`). It holds. `subscribe()` reads the event only from the top-level `event`, `type` or `eventType`, and `tests/test_trigger.py` puts `event` at the top level. **No conflict with the founder rules:** code and tests in `ghl-audit-app/`, nothing switched on, no deploy, no paid call. Change 1b is accepted as written.
+
+**The #329 run does not have it.** Its branch `claude/issue-329-20261210-1556` (no PR yet) does not touch `triggerData.eventType`. It also ran before the DOM answer above. So the PR must carry Change 1b and the seven DOM gaps. If the branch is opened as a PR as it is, a follow-up `@claude` comment on that PR names Change 1b and gaps 1 to 10.
+
+**Gaps for Change 1b, and DOM's choice for each:**
+8. **One source wins.** When `triggerData.eventType` is a non-empty string, it is the event, and the top-level keys are ignored, even when they disagree (same rule as gap 5). A non-string `triggerData.eventType` counts as absent. Test one body with `triggerData.eventType: "DELETED"` and top-level `event: "CREATED"`: the target is removed.
+9. **README.** The "Still to verify" line in `ghl-audit-app/README.md` now says the event is read from `triggerData.eventType` (HighLevel's documented shape), with the top-level keys as a fallback, and that a draft app still has to confirm it. The other two open points stay.
+10. **The old test stays.** `tests/test_trigger.py` keeps its top-level `event` case as the fallback test. The new documented-shape tests go beside it, and no existing assertion is weakened.
