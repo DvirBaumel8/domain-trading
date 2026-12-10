@@ -3,6 +3,7 @@ import os
 
 VERSION = "0.1.0"
 APP_NAME = "AI Visibility Prospect Audit"
+COST_FLOOR_USD = 0.25      # real cost of one live scan (6 calls); the default and the live minimum
 
 
 def _s(name, default=""):
@@ -29,11 +30,27 @@ def _flag(name):
     return _s(name, "0").lower() in ("1", "true", "yes")
 
 
+def _kill_file():
+    explicit = _s("AUDIT_AI_KILL_FILE")
+    if explicit:
+        return explicit
+    db = _s("AUDIT_DB", "audit-app.db")
+    if db == ":memory:" or db.startswith("file:"):
+        return ""
+    return os.path.join(os.path.dirname(db), "ai.kill")
+
+
 def get():
+    live_ai = _flag("AUDIT_LIVE_AI")
+    cost = _usd("AUDIT_COST_PER_SCAN_USD", COST_FLOOR_USD)
+    if live_ai and cost < COST_FLOOR_USD:
+        cost = COST_FLOOR_USD         # a mis-set low value must not re-open the cap (real cost is about $0.25 a scan)
     return {
         "DB_PATH": _s("AUDIT_DB", "audit-app.db"),
         # Live switches stay off until Dvir approves them in writing. Nothing in this build can call a paid AI.
-        "LIVE_AI": _flag("AUDIT_LIVE_AI"),
+        "LIVE_AI": live_ai,
+        "AI_PAUSE": _flag("AUDIT_AI_PAUSE"),             # kill switch, env form (needs a restart)
+        "KILL_FILE": _kill_file(),                       # kill switch, file form (checked on every scan)
         "LIVE_BILLING": _flag("AUDIT_LIVE_BILLING"),
         "STORED_ANSWERS": _s("AUDIT_STORED_ANSWERS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "stored_answers.json")),
         # Billing (configurable, never charged in tests)
@@ -48,7 +65,7 @@ def get():
         "MAX_DAY_CAP": _int("AUDIT_MAX_DAY_CAP", 200, 1),          # an installer's own cap cannot go above these
         "MAX_MONTH_CAP": _int("AUDIT_MAX_MONTH_CAP", 2000, 1),
         "GLOBAL_SPEND_CAP_USD": _usd("AUDIT_GLOBAL_SPEND_CAP_USD", 20),   # per UTC month, all installers
-        "COST_PER_SCAN_USD": _usd("AUDIT_COST_PER_SCAN_USD", 0.04),       # reserved before work, settled after
+        "COST_PER_SCAN_USD": cost,       # reserved before work, settled after
         "FORM_SECRET": _s("AUDIT_FORM_SECRET"),
         "TRUST_PROXY": _flag("AUDIT_TRUST_PROXY"),
         "BASE_URL": _s("AUDIT_BASE_URL", "http://localhost:8090").rstrip("/"),
