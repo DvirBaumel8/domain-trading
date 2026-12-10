@@ -37,7 +37,16 @@ def _kill_file():
     db = _s("AUDIT_DB", "audit-app.db")
     if db == ":memory:" or db.startswith("file:"):
         return ""
-    return os.path.join(os.path.dirname(db), "ai.kill")
+    return os.path.join(os.path.dirname(os.path.abspath(db)), "ai.kill")
+
+
+def _key(name, fallback):
+    """An engine key: env only, read on every call. Never written anywhere."""
+    return _s(name) or _s(fallback)
+
+
+def _timeout():
+    return min(300, _int("AUDIT_SCAN_TIMEOUT_S", 60, 5))
 
 
 def get():
@@ -66,6 +75,11 @@ def get():
         "MAX_MONTH_CAP": _int("AUDIT_MAX_MONTH_CAP", 2000, 1),
         "GLOBAL_SPEND_CAP_USD": _usd("AUDIT_GLOBAL_SPEND_CAP_USD", 20),   # per UTC month, all installers
         "COST_PER_SCAN_USD": cost,       # reserved before work, settled after
+        "GEMINI_KEY": _key("AUDIT_GEMINI_API_KEY", "GEMINI_API_KEY"),            # secrets: never logged, stored or returned
+        "ANTHROPIC_KEY": _key("AUDIT_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"),
+        "SCAN_TIMEOUT_S": _timeout(),                    # whole-scan deadline; one call times out at min(25, time left)
+        "MODEL_GEMINI": _s("AUDIT_MODEL_GEMINI"),        # blank = llm.DEFAULT_MODELS
+        "MODEL_CLAUDE": _s("AUDIT_MODEL_CLAUDE"),
         "FORM_SECRET": _s("AUDIT_FORM_SECRET"),
         "TRUST_PROXY": _flag("AUDIT_TRUST_PROXY"),
         "BASE_URL": _s("AUDIT_BASE_URL", "http://localhost:8090").rstrip("/"),

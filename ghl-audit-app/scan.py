@@ -1,6 +1,5 @@
-"""The scan: questions in, who is named out. Only a stored-answer scanner exists in this build.
-A live scanner needs Dvir's written approval of paid AI and a spend cap; until then LIVE_AI refuses to run."""
-import json, re
+"""The scan: questions in, who is named out. StoredScanner (fixtures, free) or LiveScanner (livescan.py, paid, only with AUDIT_LIVE_AI)."""
+import json, math, re
 
 import config
 import texts
@@ -36,6 +35,10 @@ def is_named(business, website, names):
     return False
 
 
+class NoAnswer(ScanError):
+    """A question that got no usable answer (blank, failed, timed out, refused). Never the same as "not named"."""
+
+
 class StoredScanner:
     """Answers come from a JSON file keyed by category. Deterministic and free: books 0, but the reservation at begin still checks the cap."""
     def __init__(self, path=None, fail=False):
@@ -56,20 +59,31 @@ class StoredScanner:
         return [str(n) for n in names]
 
 
-def make_scanner():
-    if config.get()["LIVE_AI"]:
-        raise ScanError("live_ai_not_approved")     # no live scanner exists in this build
-    return StoredScanner()
+def make_scanner(opener=None):
+    cfg = config.get()
+    if not cfg["LIVE_AI"]:
+        return StoredScanner()
+    if not (cfg["GEMINI_KEY"] or cfg["ANTHROPIC_KEY"]):
+        raise ScanError("live_ai_not_configured")     # never a fallback to stored answers when live is on
+    import livescan
+    return livescan.LiveScanner(cfg, opener=opener)
 
 
 def run(scanner, business, website, city, category, questions):
-    """Returns (score 0-100, per_question). Raises ScanError; a half-done scan is never returned."""
+    """Returns (score 0-100, per_question). Raises ScanError; a half-done scan is never returned.
+    A question with no answer is recorded as unanswered (named None) and ignored by the score; too many of them fail the scan."""
     qs = [q for q in (questions or []) if q and q.strip()][:3] or texts.default_questions(category, city)
     per = []
     for q in qs:
-        names = scanner.answer(q, category)
+        try:
+            names = scanner.answer(q, category)
+        except NoAnswer:
+            per.append({"question": q, "named": None, "others": [], "answered": False})
+            continue
         named = is_named(business, website, names)
         others = [] if named else [n for n in names if norm(n) != norm(business)][:3]
-        per.append({"question": q, "named": named, "others": others})
-    score = round(100 * sum(1 for p in per if p["named"]) / len(per))
-    return score, per
+        per.append({"question": q, "named": named, "others": others, "answered": True})
+    answered = [p for p in per if p["answered"]]
+    if len(answered) < math.ceil(2 * len(per) / 3):
+        raise ScanError("too_few_answers")
+    return round(100 * sum(1 for p in answered if p["named"]) / len(answered)), per

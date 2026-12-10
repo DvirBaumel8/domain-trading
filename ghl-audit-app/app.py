@@ -100,7 +100,7 @@ def route(method, path, query, headers, body, ip):
         spend = store.spend_micro(st.month_of(st.now())) / 1e6
         paused = bool(c["AI_PAUSE"] or (c["KILL_FILE"] and os.path.exists(c["KILL_FILE"])))
         return 200, {"ok": True, "version": config.VERSION, "live_ai": c["LIVE_AI"], "live_billing": c["LIVE_BILLING"],
-                     "ai_paused": paused, "ai_ready": False,        # ai_ready: no live scanner yet
+                     "ai_paused": paused, "ai_ready": bool(c["GEMINI_KEY"] or c["ANTHROPIC_KEY"]),        # true/false only, never the key
                      "cost_per_scan_usd": c["COST_PER_SCAN_USD"], "spend_cap_usd": c["GLOBAL_SPEND_CAP_USD"], "spend_month_usd": spend,
                      "warnings": ["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []}
     if (method, parts) == ("GET", ["oauth", "callback"]):
@@ -161,7 +161,7 @@ def route(method, path, query, headers, body, ip):
         if not s or s["status"] != "done" or not hmac.compare_digest(k.encode(), (s["report_token"] or "").encode()):
             return 404, err("not_found", "Report not found")
         r = json.loads(s["result"])
-        return 200, Html(texts.result_page(store.installer(s["installer_id"]), r["business"], s["score"], r["per"]))
+        return 200, Html(texts.result_page(store.installer(s["installer_id"]), r["business"], s["score"], r["per"], live=bool(r.get("live"))))
     if method == "GET" and len(parts) == 2 and parts[0] == "usage":
         inst = store.installer(parts[1])
         k = (query.get("k") or [""])[0]

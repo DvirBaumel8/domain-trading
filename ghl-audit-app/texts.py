@@ -5,6 +5,9 @@ import html, re
 PRODUCT = "AI Visibility Prospect Audit"
 VARY_NOTE = ("AI answers vary: the same question can get a different answer on another day or from another assistant. "
              "This is a snapshot of one moment, not a promise of future results.")
+SOURCE_NOTE = ("These answers come from two AI assistants. One answers from its own knowledge; the other may also search the web. "
+               "Answers vary between asks and between assistants, so this is a snapshot of one moment.")
+NO_ANSWER = "No answer received"
 NAMED, NOT_NAMED = "Named", "Not named"
 INSTEAD = "Named instead"
 DEFAULT_TAG = "ai-visibility-audit"
@@ -87,7 +90,7 @@ def _style(inst, body):
 def result_blocks(business, per_question):
     out = [f"<h2>{esc(business)}</h2>"]
     for q in per_question:
-        status = NAMED if q["named"] else NOT_NAMED
+        status = NO_ANSWER if q["named"] is None else NAMED if q["named"] else NOT_NAMED
         instead = ""
         if q["others"]:
             instead = f'<p>{INSTEAD}: {esc(", ".join(q["others"]))}</p>'
@@ -95,10 +98,10 @@ def result_blocks(business, per_question):
     return "".join(out)
 
 
-def result_page(inst, business, score, per_question, report_url=None):
+def result_page(inst, business, score, per_question, report_url=None, live=False):
     link = f'<p><a href="{esc(report_url)}">Open your report</a></p>' if report_url else ""
     body = (result_blocks(business, per_question) + f"<p>Score: {int(score)} out of 100</p>{link}"
-            f'<p class="note">{esc(VARY_NOTE)}</p>')
+            f'<p class="note">{esc(VARY_NOTE)}</p>' + (f'<p class="note">{esc(SOURCE_NOTE)}</p>' if live else ""))
     return _style(inst, body)
 
 
@@ -106,9 +109,11 @@ def error_page(inst, message):
     return _style(inst, f'<p class="card" role="alert">{esc(message)}</p><p class="note">{esc(VARY_NOTE)}</p>')
 
 
-def crm_note(business, score, per_question, report_url):
+def crm_note(business, score, per_question, report_url, live=False):
     lines = [f"{PRODUCT}: {business}", f"Score: {int(score)} out of 100", f"Report: {report_url}"]
     for q in per_question:
-        lines.append(f'- {q["question"]} -> {NAMED if q["named"] else NOT_NAMED}' + (f' ({INSTEAD}: {", ".join(q["others"])})' if q["others"] else ""))
+        lines.append(f'- {q["question"]} -> {NO_ANSWER if q["named"] is None else NAMED if q["named"] else NOT_NAMED}' + (f' ({INSTEAD}: {", ".join(q["others"])})' if q["others"] else ""))
     lines.append(VARY_NOTE)
+    if live:
+        lines.append(SOURCE_NOTE)
     return "\n".join(lines)

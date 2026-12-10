@@ -101,10 +101,10 @@ class TestCostCap(NoNetwork, Base):
         self.assertEqual(self.store.spend_micro(month()), 100_000)
 
     def test_p1_unknown_cost_books_reservation(self):
-        for i, sc in enumerate((NoCost(), BadCost(float("nan")), BadCost(-1), BadCost("x"))):
+        for i, sc in enumerate((NoCost(), BadCost(float("nan")), BadCost(-1), BadCost("x"), BadCost(True))):
             self.assertTrue(self.run_one(i, sc)["ok"])
         costs = [r[0] for r in self.store.db.execute("SELECT cost_micro FROM scans")]
-        self.assertEqual(costs, [250_000] * 4)
+        self.assertEqual(costs, [250_000] * 5)
 
     def test_p1_cap_fails_closed(self):
         os.environ["AUDIT_GLOBAL_SPEND_CAP_USD"] = "0"

@@ -1,5 +1,5 @@
 import json, os
-from tests.base import Base, CostScanner, app, config, crm_mod, scan, service, st
+from tests.base import Base, CostScanner, NoNetwork, app, config, crm_mod, scan, service, st
 
 
 class TestFormAndAction(Base):
@@ -60,7 +60,7 @@ class TestFormAndAction(Base):
         self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM scans").fetchone()[0], 0)
 
 
-class TestFailures(Base):
+class TestFailures(NoNetwork, Base):
     def assert_nothing_happened(self):
         for n in ("charge", "event", "note", "tag", "webhook"):
             self.assertEqual(self.crm.names(n), [], n)
@@ -95,8 +95,9 @@ class TestFailures(Base):
 
     def test_live_ai_refused(self):
         os.environ["AUDIT_LIVE_AI"] = "1"
-        with self.assertRaises(scan.ScanError):
+        with self.assertRaises(scan.ScanError) as cm:
             scan.make_scanner()
+        self.assertEqual(str(cm.exception), "live_ai_not_configured")      # Part 2: the code says "no key", not "not approved"
         self.assertEqual(self.post_form()[0], 502)
         self.assert_nothing_happened()
 
