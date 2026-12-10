@@ -56,6 +56,27 @@ class ThanksCopy(WithEnv):
                         self.assertNotIn(needle, fh.read(), f)
 
 
+class ThanksOnlyEmail(tb.TrackCase):
+    """The ready-email sentence is for thanks.html only: the same words sit in the price card and the generated pages."""
+    SENT = "we also email you"
+
+    def page(self, path):
+        st, body, _ = self.raw("GET", path)
+        self.assertEqual(st, 200, path)
+        return body.decode()
+
+    def test_flag_on_only_the_thanks_page_gets_it_once(self):
+        os.environ["AIVIS_BUYER_EMAIL"] = "1"
+        for path in ("/", "/more.html", "/for/plumbers"):
+            self.assertNotIn(self.SENT, self.page(path), path)
+        self.assertEqual(self.page("/thanks.html").count(self.SENT), 1)
+
+    def test_flag_off_no_page_has_it(self):
+        os.environ.pop("AIVIS_BUYER_EMAIL", None)
+        for path in ("/", "/more.html", "/for/plumbers", "/thanks.html"):
+            self.assertNotIn(self.SENT, self.page(path), path)
+
+
 # ---------------------------------------------------------------- C3
 class TermsMonthly(WithEnv):
     def test_flag_off_removes_the_sentence_and_leaves_no_double_space(self):

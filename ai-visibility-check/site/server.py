@@ -149,7 +149,7 @@ AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
 AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
 
 
-THANKS_EMAIL_ANCHOR = b"after payment and completed intake."
+THANKS_EMAIL_ANCHOR = b"Your AI Visibility Check report appears on a private page within 2 business days after payment and completed intake."
 TERMS_MONTHLY = b"The monthly plan renews until you cancel by email."
 TERMS_MONTHLY_ON = (b"The monthly plan renews each month until you cancel. You can cancel any time by emailing {{SUPPORT_EMAIL}}; "
                     b"cancelling stops the next payment and the current month's report stays.")
