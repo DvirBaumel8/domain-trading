@@ -1,0 +1,606 @@
+{
+  "account": {
+    "plan": "FREE",
+    "username": "looped_kite"
+  },
+  "actors": [
+    {
+      "earnings": "unavailable",
+      "id": "VnrYq91nbRYrRMmS1",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "bulk-dns-email-auth-checker",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.0016,
+              "DIAMOND": 0.001,
+              "FREE": 0.002,
+              "GOLD": 0.001,
+              "PLATINUM": 0.001,
+              "SILVER": 0.0013
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-26T09:29:33.956Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:23:17.905Z",
+        "others_all_time": 14,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 16
+      },
+      "users": {
+        "active_30d": 1,
+        "active_7d": 1,
+        "active_90d": 1,
+        "total_includes_owner": 2
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "HcsxPAYrb95rOsOrQ",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "sitemap-url-extractor",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.0003,
+              "DIAMOND": 0.0001,
+              "FREE": 0.0005,
+              "GOLD": 0.0001,
+              "PLATINUM": 0.0001,
+              "SILVER": 0.0002
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-26T09:29:35.882Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:23:35.370Z",
+        "others_all_time": 22,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 24
+      },
+      "users": {
+        "active_30d": 1,
+        "active_7d": 1,
+        "active_90d": 1,
+        "total_includes_owner": 2
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "mKqSGmlx8krmtqgpU",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "bulk-domain-availability-checker",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.002,
+              "DIAMOND": 0.0012,
+              "FREE": 0.0025,
+              "GOLD": 0.0012,
+              "PLATINUM": 0.0012,
+              "SILVER": 0.0015
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-26T09:29:38.036Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:23:07.181Z",
+        "others_all_time": 21,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 23
+      },
+      "users": {
+        "active_30d": 1,
+        "active_7d": 1,
+        "active_90d": 1,
+        "total_includes_owner": 2
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "Hfr4MI0LjpkjEYXcA",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "domain-checkup-report",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "report": {
+              "BRONZE": 0.022,
+              "DIAMOND": 0.016,
+              "FREE": 0.025,
+              "GOLD": 0.016,
+              "PLATINUM": 0.016,
+              "SILVER": 0.019
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-25T11:01:33.024Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:23:23.818Z",
+        "others_all_time": 15,
+        "ours": 1,
+        "ours_by_status": {
+          "SUCCEEDED": 1
+        },
+        "total": 16
+      },
+      "users": {
+        "active_30d": 1,
+        "active_7d": 1,
+        "active_90d": 1,
+        "total_includes_owner": 2
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "IkdbAa0f9FDvlmidW",
+      "isPublic": false,
+      "issues": {
+        "total": null
+      },
+      "name": "wayback-domain-history",
+      "prices": {
+        "current": null,
+        "pending": []
+      },
+      "reviews": {
+        "rating": null,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:29:29.838Z",
+        "others_all_time": 3,
+        "ours": 3,
+        "ours_by_status": {
+          "SUCCEEDED": 2,
+          "TIMED-OUT": 1
+        },
+        "total": 6
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "LMy1jvSaxBuRsQzYd",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "broken-link-auditor",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.0005,
+              "DIAMOND": 0.0004,
+              "FREE": 0.0006,
+              "GOLD": 0.0004,
+              "PLATINUM": 0.0004,
+              "SILVER": 0.00045
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-26T13:08:29.881Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T13:53:48.025Z",
+        "others_all_time": 22,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 24
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "N3kP7mY8JfUQ1LsDo",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "bulk-pagespeed-checker",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.0014,
+              "DIAMOND": 0.0012,
+              "FREE": 0.0015,
+              "GOLD": 0.0012,
+              "PLATINUM": 0.0012,
+              "SILVER": 0.0013
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-26T13:36:41.295Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T08:24:36.093Z",
+        "others_all_time": 14,
+        "ours": 1,
+        "ours_by_status": {
+          "SUCCEEDED": 1
+        },
+        "total": 15
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "mRBZmcvl4GYbW1zqn",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "ai-brand-mention-check",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "result": {
+              "BRONZE": 0.06,
+              "DIAMOND": 0.05,
+              "FREE": 0.06,
+              "GOLD": 0.05,
+              "PLATINUM": 0.05,
+              "SILVER": 0.06
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-28T22:15:30.061Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": null,
+        "others_all_time": 8,
+        "ours": 0,
+        "ours_by_status": {},
+        "total": 8
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "UmFPTSBE8dWmESgmP",
+      "isPublic": true,
+      "issues": {
+        "total": null
+      },
+      "name": "podcast-transcriber",
+      "prices": {
+        "current": {
+          "events": {
+            "apify-actor-start": 5e-05,
+            "audio-minute": {
+              "BRONZE": 0.006,
+              "DIAMOND": 0.006,
+              "FREE": 0.006,
+              "GOLD": 0.006,
+              "PLATINUM": 0.006,
+              "SILVER": 0.006
+            },
+            "publisher-transcript": {
+              "BRONZE": 0.002,
+              "DIAMOND": 0.002,
+              "FREE": 0.002,
+              "GOLD": 0.002,
+              "PLATINUM": 0.002,
+              "SILVER": 0.002
+            },
+            "speaker-minute": {
+              "BRONZE": 0.003,
+              "DIAMOND": 0.003,
+              "FREE": 0.003,
+              "GOLD": 0.003,
+              "PLATINUM": 0.003,
+              "SILVER": 0.003
+            },
+            "summary": {
+              "BRONZE": 0.01,
+              "DIAMOND": 0.01,
+              "FREE": 0.01,
+              "GOLD": 0.01,
+              "PLATINUM": 0.01,
+              "SILVER": 0.01
+            }
+          },
+          "pricingModel": "PAY_PER_EVENT",
+          "startedAt": "2026-11-29T05:23:20.669Z"
+        },
+        "pending": []
+      },
+      "reviews": {
+        "rating": 0,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-06T13:49:38.426Z",
+        "others_all_time": 8,
+        "ours": 6,
+        "ours_by_status": {
+          "FAILED": 1,
+          "SUCCEEDED": 5
+        },
+        "total": 14
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "gMl9VMInDYgvqeGz5",
+      "isPublic": false,
+      "issues": {
+        "total": null
+      },
+      "name": "rapidapi-bulk-domain-availability-checker",
+      "prices": {
+        "current": null,
+        "pending": []
+      },
+      "reviews": {
+        "rating": null,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-10T04:48:49.706Z",
+        "others_all_time": 7,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 9
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "24QRNGR7CUeiDnXgJ",
+      "isPublic": false,
+      "issues": {
+        "total": null
+      },
+      "name": "rapidapi-bulk-dns-email-auth-checker",
+      "prices": {
+        "current": null,
+        "pending": []
+      },
+      "reviews": {
+        "rating": null,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-10T04:47:40.719Z",
+        "others_all_time": 7,
+        "ours": 3,
+        "ours_by_status": {
+          "SUCCEEDED": 3
+        },
+        "total": 10
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    },
+    {
+      "earnings": "unavailable",
+      "id": "JyXS6VEcq5mJUBu6G",
+      "isPublic": false,
+      "issues": {
+        "total": null
+      },
+      "name": "rapidapi-sitemap-url-extractor",
+      "prices": {
+        "current": null,
+        "pending": []
+      },
+      "reviews": {
+        "rating": null,
+        "total": null
+      },
+      "runs": {
+        "last_started_at": "2026-12-10T04:49:19.082Z",
+        "others_all_time": 5,
+        "ours": 2,
+        "ours_by_status": {
+          "SUCCEEDED": 2
+        },
+        "total": 7
+      },
+      "users": {
+        "active_30d": 0,
+        "active_7d": 0,
+        "active_90d": 0,
+        "total_includes_owner": 1
+      }
+    }
+  ],
+  "date": "2026-12-12",
+  "deltas": {
+    "24QRNGR7CUeiDnXgJ": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "HcsxPAYrb95rOsOrQ": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "Hfr4MI0LjpkjEYXcA": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "IkdbAa0f9FDvlmidW": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "JyXS6VEcq5mJUBu6G": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "LMy1jvSaxBuRsQzYd": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "N3kP7mY8JfUQ1LsDo": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "UmFPTSBE8dWmESgmP": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "VnrYq91nbRYrRMmS1": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "gMl9VMInDYgvqeGz5": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "mKqSGmlx8krmtqgpU": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    },
+    "mRBZmcvl4GYbW1zqn": {
+      "new_issues": null,
+      "new_reviews": null,
+      "new_runs_by_others": 0,
+      "new_users": 0
+    }
+  },
+  "earnings_note": "Earnings and other users' charged events are not available through the official Apify API; none are reported. Source: Console > Insights > Analytics and Payouts.",
+  "generatedAt": "2026-12-12T01:13:17+02:00",
+  "our_platform_usage_usd_this_cycle": 0.25814606271243223
+}
