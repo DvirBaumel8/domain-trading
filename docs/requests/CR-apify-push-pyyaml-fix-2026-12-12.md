@@ -65,3 +65,11 @@ Repo facts on `origin/main`:
 ## Out of scope
 
 No price, listing, visibility or env change. No `workflow_dispatch`. No paid runs. No change to actor behaviour.
+
+## DOM answer (12 Dec 2026)
+
+Built as asked, in one commit on `main`. No conflict with the founder rules: CI and test only, no price, listing, visibility or env change, no paid run.
+- Both `apify-push.yml` copies now install every `apify-actors/*/requirements.txt` before the tests, as `apify-actors.yml` does. Nothing else in the workflow changed.
+- New test `test_push_workflow_pytest_step_installs_every_actor_requirements` in `apify-actors/tests/test_push_and_usage.py`: the two copies are identical and the loop comes before `python -m pytest`. It failed before the fix and passes after. In a clean venv with every requirements file: 378 passed, 1 skipped; the 4 actor suites 18, 26, 46, 25.
+- One "no behaviour change" line in the `CHANGELOG.md` of each of the 4 live actors, so this commit's `apify-push` run selects the same 4 and rebuilds them. The result of that run is reported in `DOM-TO-GAVRIEL.md`.
+- Section 4 accepted: `bulk-dns-email-auth-checker` is not added to any list and not pushed. Ask Dvir which way he wants it live.

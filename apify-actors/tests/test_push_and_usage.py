@@ -773,3 +773,15 @@ def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
     assert push_source.main(["broken-link-auditor"], fetch_fn=lambda n, t: {"id": "a2"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 1
     err = capsys.readouterr().err
     assert "0.1.11 FAILED" in err
+
+
+def test_push_workflow_pytest_step_installs_every_actor_requirements():
+    # Repo-level tests import packages from other actors (yaml from rapidapi-proxy): install them all before pytest.
+    installed = ROOT.parent / ".github" / "workflows" / "apify-push.yml"
+    staged = ROOT / "ci" / "apify-push.yml"
+    assert installed.read_text() == staged.read_text()  # the two copies stay identical
+    for p in (installed, staged):
+        step = p.read_text().split("- name: Pytest first")[1].split("\n      - name:")[0]
+        loop = "for r in apify-actors/*/requirements.txt; do pip install -r \"$r\"; done"
+        assert loop in step, p
+        assert step.index(loop) < step.index("python -m pytest")

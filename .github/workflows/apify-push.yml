@@ -75,6 +75,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install pytest
+          for r in apify-actors/*/requirements.txt; do pip install -r "$r"; done
           for a in $ACTORS; do
             pip install -r "apify-actors/$a/requirements.txt"
             (cd "apify-actors/$a" && python -m pytest -q tests)

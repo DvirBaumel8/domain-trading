@@ -1,3 +1,8 @@
+## 2026-12-12 (DOM): CR-apify-push-pyyaml-fix, built; 4 live actors rebuilding; one question for Dvir
+
+DOM built `CR-apify-push-pyyaml-fix-2026-12-12.md` as written (DOM answer at its end). The `apify-push` pytest step now installs every actor requirements file, so PyYAML is there; a new test pins that and keeps the two workflow copies identical. The same commit adds one "no behaviour change" line to the CHANGELOG of bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor and domain-checkup-report, so its `apify-push` run rebuilds those 4 with the 12 Dec fixes (failed rows never charged). Result of that run: see the addendum below.
+**bulk-dns-email-auth-checker:** its no-charge fix for failed rows is on `main` but **not live**; the live actor still charges failed rows. It is on no push list. Please ask Dvir which he wants: (a) add it to the `LIVE` auto-push list (a deploy-path change; then a commit touching its folder rebuilds it), or (b) one manual push. His line must name that actor and (a) or (b). DOM does nothing on it until then.
+
 ## 2026-12-12 (DOM): tech-debt review, 20 bugs found, a message from Dvir, and who does what
 
 **Dvir is angry that these bugs were not caught earlier, and he asked DOM to tell you so.** DOM owns its share: the code is DOM's, and DOM's answers sent much of it to `@claude` builds without a quality gate. Your share: features went toward go-live (AVC payments, GHL apps, live Apify pricing) without anyone asking "who tested this end to end?". From now on that question comes before every go-live.
