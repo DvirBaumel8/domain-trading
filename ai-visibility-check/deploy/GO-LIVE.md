@@ -44,6 +44,10 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 
 | Name | Off value | What it does | Group |
 |---|---|---|---|
+| `AVC_TRUSTED_PROXY_HOPS` | unset (1) | how many proxies sit in front of the server: the client address is that many places from the right of `X-Forwarded-For` (1 = the entry the nearest proxy added, 0 = the socket address). Behind Render's edge and a second proxy, set 2 | other |
+| `AVC_TRUST_CF` | unset | exactly `1`: trust `CF-Connecting-IP` (only when the server is reachable through Cloudflare alone) | other |
+| `AVC_SUPPORT_EMAIL` | unset | the support address shown on the site pages and in emails and reports (never kept in the repo); unset: pages say "via the support form" and `/health` shows `contact_configured: false` | other |
+| `AVC_BUSINESS_ADDRESS` | unset | the postal address shown in the page footers and the findings email (never kept in the repo); unset: the footer line is left out | other |
 | `AVC_FREEMIUM_UI` | unset | exactly `1`: the free check shows the top 3 names and asks for an email for the rest | G1 FREEMIUM A |
 | `AVC_TRACK` | unset | exactly `1`: usage counts per day and source; needed by G2 | G2 TRACK-INTERNAL |
 | `AVC_TRACK_INTERNAL` | unset | exactly `1` (with `AVC_TRACK=1`): our own traffic is counted in a separate bucket | G2 TRACK-INTERNAL |

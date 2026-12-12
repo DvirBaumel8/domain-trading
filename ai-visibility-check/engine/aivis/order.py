@@ -883,6 +883,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if masked:
         log["provider_failures"] = masked      # reason codes per provider, including ones a fallback hid
     real_spent = log["usage"]["total"]["cost_usd"] if log["usage"]["calls"] else (guard.spent if guard else res.cost_usd)
+    if guard:       # calls that were billed but gave no answer (timeouts, discarded answers) are on the guard only
+        real_spent = max(real_spent, guard.spent)
     if pool:
         log.update(_pool.summary(res.records, pool))
     if res.stopped:
@@ -892,7 +894,13 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                    answers=res.score.total_answers, errors=len(res.errors), spent_usd=round(real_spent, 4))
         nxt = st.get("next_call_usd")
         valid = sum(1 for a, _, _ in res.records if (a.text or "").strip())
-        if mode == "paid" and valid >= 1:
+        per_engine = {}
+        for a, _, _ in res.records:
+            if (a.text or "").strip():
+                per_engine[a.provider] = per_engine.get(a.provider, 0) + 1
+        # a partial report needs at least 20% of ALL planned answers and one engine with at least 20% of its own share
+        usable = any(c >= 0.2 * n * r for c in per_engine.values())
+        if mode == "paid" and valid >= 1 and valid >= 0.2 * n * r * len(order.engines) and usable:
             # a cap stop with at least one valid answer still delivers: a partial report from what was collected
             expected_all = n * r * len(order.engines)
             note = (f"Partial report: we stopped after {res.score.total_answers} of {expected_all} answers because the "
@@ -934,7 +942,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         if confirm_recs:
             log["usage"] = usage_report(res.records + confirm_recs)
             _cost_fields(log, order, mode, log["usage"])
-            real_spent = log["usage"]["total"]["cost_usd"]
+            real_spent = max(log["usage"]["total"]["cost_usd"], guard.spent if guard else 0.0)
         log["new_calls"] += log.get("confirm_calls", 0)
     if pool:
         pooled = res.records + confirm_recs
@@ -991,6 +999,9 @@ def _confirm_round(order, res, providers, names, log, round1_spent, cap_usd, sto
                     log["confirm_skipped"] = "cap"
                     break
                 continue
+            except FreshPaidNotApproved:    # a re-run whose round 1 was all stored: no key, no call, no new confirmations
+                log["confirm_skipped"] = "stored"
+                break
             except BaseException as e:
                 on_error(e)
                 raise

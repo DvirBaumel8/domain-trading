@@ -29,6 +29,7 @@ Sources (official, checked 26 Nov 2026; docs/requests/avc-mock-run/model-plan.md
   GEMINI_MEMORY_COST_PER_CALL is a CEILING (the grounded answer's tokens, no searches) until one memory order is measured.
 - Estimates per call: MEASURED, see PAID_COST_PER_CALL.
 """
+import math
 import os
 
 # Engines in a paid report by default. Perplexity was dropped (owner decision, 26 Nov 2026).
@@ -164,6 +165,8 @@ def _num(env_name, default):
     try:
         v = float(raw)
     except ValueError:
+        raise ValueError(f"{env_name} must be a number")
+    if not math.isfinite(v):
         raise ValueError(f"{env_name} must be a number")
     if v < 0:
         raise ValueError(f"{env_name} must not be negative")

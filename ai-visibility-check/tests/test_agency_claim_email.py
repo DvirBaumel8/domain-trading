@@ -1,4 +1,4 @@
-"""Claim by purchase email alone (order id optional), the email index, the /agency-thanks alias, small copy fixes.
+"""Claim by purchase email plus order id (both required), the email index, the /agency-thanks alias, small copy fixes.
 Offline. No real email, token or id: test addresses only."""
 import datetime, os, pathlib, shutil, sys, unittest
 
@@ -19,18 +19,18 @@ class ClaimByEmail(ab.AgencyBase):
     def claim(self, body, n=1):
         return self.call("POST", "/agency/claim", body, ip(n))
 
-    def test_email_only_opens_the_portal(self):
+    def test_email_and_order_id_open_the_portal(self):
         self.pay(BUNDLE5, "pol_e1")
-        st, j = self.jcall("POST", "/agency/claim", {"email": "  " + BUYER.upper() + " "})
+        st, j = self.jcall("POST", "/agency/claim", {"email": "  " + BUYER.upper() + " ", "order_id": "pol_e1"})
         self.assertEqual(st, 200)
         self.assertEqual(list(j), ["portal"])
         self.assertTrue(j["portal"].startswith("/agency/p/"))
 
-    def test_order_id_only_narrows(self):
+    def test_order_id_must_match(self):
         self.pay(BUNDLE5, "pol_e2")
         self.assertEqual(self.jcall("POST", "/agency/claim", {"email": BUYER, "order_id": "pol_e2"})[0], 200)   # old path
         wrong = self.claim({"email": BUYER, "order_id": "pol_nope"}, 2)
-        unknown = self.claim({"email": "nobody@example.com"}, 3)
+        unknown = self.claim({"email": BUYER}, 3)                 # no order id
         old_wrong = self.claim({"email": "nobody@example.com", "order_id": "pol_e2"}, 4)
         self.assertEqual((wrong[0], unknown[0], old_wrong[0]), (404, 404, 404))
         self.assertEqual(wrong[1], NOMATCH)
@@ -40,17 +40,13 @@ class ClaimByEmail(ab.AgencyBase):
         self.pay(BUNDLE5, "pol_e3")
         self.clock = self.clock + datetime.timedelta(minutes=5)
         self.pay(BUNDLE1, "pol_e4")
-        st, j = self.jcall("POST", "/agency/claim", {"email": BUYER})
-        self.assertEqual(st, 200)
-        self.assertEqual([(p["reports"], p["left"]) for p in j["portals"]], [(1, 1), (5, 5)])
-        self.assertTrue(all(p["portal"].startswith("/agency/p/") for p in j["portals"]))
         one = self.jcall("POST", "/agency/claim", {"email": BUYER, "order_id": "pol_e3"}, ip(9))
-        self.assertEqual(list(one[1]), ["portal"])                    # an order id narrows to that bundle
+        self.assertEqual(list(one[1]), ["portal"])                    # an order id opens only that bundle
 
     def test_refunded_bundle_is_still_listed(self):
         self.pay(BUNDLE5, "pol_e5")
         self.refund("pol_e5")
-        st, j = self.jcall("POST", "/agency/claim", {"email": BUYER})
+        st, j = self.jcall("POST", "/agency/claim", {"email": BUYER, "order_id": "pol_e5"})
         self.assertEqual(st, 200)
         self.assertIn("portal", j)
 
@@ -62,10 +58,10 @@ class ClaimByEmail(ab.AgencyBase):
         agency.reset_limits()
         codes = [self.claim({"email": "x@example.com"}, n)[0] for n in range(1, 12)]   # one email, many addresses
         self.assertEqual(codes, [404] * 10 + [429])
-        known = [self.claim({"email": BUYER}, n)[0] for n in range(1, 12)]
+        known = [self.claim({"email": BUYER, "order_id": "pol_e6"}, n)[0] for n in range(1, 12)]
         self.assertEqual(known, [200] * 10 + [429])
         a = self.claim({"email": "x@example.com"}, 30)
-        b = self.claim({"email": BUYER}, 31)
+        b = self.claim({"email": BUYER, "order_id": "pol_e6"}, 31)
         self.assertEqual((a[0], b[0], a[1]), (429, 429, b[1]))        # same body for known and unknown
         self.assertEqual(self.bundles()[0]["token"] != "", True)
 
@@ -81,7 +77,7 @@ class ClaimByEmail(ab.AgencyBase):
         self.pay(BUNDLE5, "pol_e8")
         shutil.rmtree(os.path.join(self.tmp, "bundle_emails"))                  # what a bundle from before the index looks like
         agency._backfilled = False
-        st, j = self.jcall("POST", "/agency/claim", {"email": BUYER})
+        st, j = self.jcall("POST", "/agency/claim", {"email": BUYER, "order_id": "pol_e8"})
         self.assertEqual(st, 200)
         self.assertIn("portal", j)
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "bundle_emails", agency.email_key(BUYER) + ".json")))   # index filled
@@ -112,10 +108,12 @@ class ThanksAlias(ab.AgencyBase):
         for path in ("/agency-terms", "/agency"):  # /privacy is covered by test_legal_links.py
             self.assertEqual(self.call("GET", path)[0], 404, path)
 
-    def test_page_asks_only_for_the_email(self):
+    def test_page_asks_for_email_and_order_id(self):
         raw = pathlib.Path(SITE, "agency-thanks.html").read_text(encoding="utf-8")
-        self.assertEqual(raw.count(" required"), 1)
+        self.assertEqual(raw.count(" required"), 2)
         self.assertIn('name="email" type="email" maxlength="200" required', raw)
+        self.assertIn('name="order_id" maxlength="120" required', raw)
+        self.assertNotIn("(optional)", raw)
 
 
 class SmallCopy(ab.AgencyBase):

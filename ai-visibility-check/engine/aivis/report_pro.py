@@ -266,16 +266,16 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     blank_line = rp.blank_sentence(s.blank_answers)
     if blank_line:
         h.append(f"<div class='notice'><b>{E(blank_line)}</b> Every rate below uses only the answers that came back with text.</div>")
-    support = support_email or rp.SUPPORT_EMAIL
+    support = support_email or rp.support_email()
     if getattr(result, "register_unavailable", False):
         h.append(f"<div class='notice'><b>{E(rp.register_outage_line(support))}</b></div>")
     if getattr(result, "website_line", ""):
         h.append(f"<div class='notice'>{E(result.website_line)}</div>")
     if not agency:
         h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
-                 f"{E(report_id or rp.report_id(result, date))} · Support: "
-                 f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a> · "
-                 f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
+                 f"{E(report_id or rp.report_id(result, date))} · "
+                 + (f"Support: <a href='mailto:{E(support)}'>{E(support)}</a> · " if support else "")
+                 + f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     else:
         h.append(f"<div class='sub'><a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")

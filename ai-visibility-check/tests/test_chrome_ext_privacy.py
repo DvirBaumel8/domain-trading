@@ -15,7 +15,7 @@ PHRASES = [
     "It does not send the page, its address or anything about you to us or to anyone else, and it stores nothing.",
     "ref=ext-chrome",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
-    'Contact: <a href="mailto:dvir.domains@gmail.com">dvir.domains@gmail.com</a>',
+    'Contact: <a href="mailto:support@example.com">support@example.com</a>',
 ]
 
 
@@ -42,8 +42,11 @@ class ChromeExtPrivacy(ServerCase):
         self.assertEqual(self.get("/chrome-ext-privacy")[0], 404)
 
     def test_p2_same_file(self):
+        import re
         with open(os.path.join(SITE, "chrome-ext-privacy.html"), "rb") as a, open(ASSET, "rb") as b:
-            self.assertEqual(a.read(), b.read())
+            # the store copy carries the real address; the site file holds the token (the repo holds no contact details)
+            asset = re.sub(rb"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", b"{{SUPPORT_EMAIL}}", b.read())
+            self.assertEqual(a.read(), asset)
 
     def test_p3_text(self):
         _, _, body = self.get("/chrome-ext-privacy.html")
