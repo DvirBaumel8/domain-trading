@@ -88,7 +88,7 @@ def order_for_token(store, token):
 
 def report_html(store, token):
     """The ready report for this token, else None. A one-order report (not an agency bundle report) gets a PDF
-    download button; the stored file itself is not changed."""
+    download button (base: after <div class='page'>; R1: after its accuracy-report marker); the stored file is not changed."""
     oid, o = order_for_token(store, token)
     if o and o.get("status") == "refunded":
         return _page("<h2>This order was refunded</h2><p>The report for this order is no longer available.</p>"
@@ -96,10 +96,14 @@ def report_html(store, token):
     if not o or o.get("status") != "ready":
         return None
     page = store.get_text(f"reports/{oid}/report.html")
-    if page and not o.get("bundle_id") and "<div class='page'>" in page:
-        btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
-               "style='font-weight:700'>Download this report as a PDF</a></p>")
-        page = page.replace("<div class='page'>", "<div class='page'>" + btn, 1)
+    if not page or o.get("bundle_id"):
+        return page
+    btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
+           "style='font-weight:700'>Download this report as a PDF</a></p>")
+    # an R1 page has its own marker (aivis.accuracy.report.PAGE_MARKER); every other page keeps the base rule
+    marker = "<div class='accuracy-report'>" if o.get("order_type") == "accuracy" else "<div class='page'>"
+    if marker in page:
+        page = page.replace(marker, marker + btn, 1)
     return page
 
 

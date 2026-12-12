@@ -150,16 +150,46 @@ class Dispatch(AccBase):
         pin = json.load(open(PINS))
         self.assertEqual(hashlib.sha256(base_pdf_bytes()).hexdigest(), pin["sha256"])
 
-    def test_the_served_report_has_no_pdf_button_yet_but_the_pdf_route_works(self):
-        """Part 2's tests (test_accuracy_payment, test_accuracy_testmode) forbid a PDF link on a served R1 report, so the marker is
-        in the stored report and delivery.report_html does not act on it. Turning the button on is one hunk, see the PR text."""
+    def test_the_served_report_has_the_pdf_button_and_the_pdf_route_works(self):
+        """delivery.report_html adds the PDF button after the R1 marker at serve time, once."""
         oid, token, page, acc = _store_ready(self)
         code, _, body = http("GET", f"/r/{token}")
         self.assertEqual(code, 200)
         self.assertIn(report.PAGE_MARKER, body.decode())
-        self.assertNotIn(f"/r/{token}.pdf", body.decode())
+        self.assertEqual(body.decode().count(f"/r/{token}.pdf"), 1)
         self.assertNotIn("<div class='page'>", body.decode())
         self.assertEqual(http("GET", f"/r/{token}.pdf")[0], 200)
+
+    def test_the_button_is_added_at_serve_time_only_and_the_pdf_has_the_notice(self):
+        oid, token, page, acc = _store_ready(self)
+        body = http("GET", f"/r/{token}")[2].decode()
+        btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
+               "style='font-weight:700'>Download this report as a PDF</a></p>")
+        self.assertEqual(body.count(btn), 1)
+        self.assertIn(report.PAGE_MARKER + btn, body)
+        stored = self.store().get_text(f"reports/{oid}/report.html")
+        self.assertEqual(stored, page)
+        self.assertNotIn(f"/r/{token}.pdf", stored)
+        code, _, data = http("GET", f"/r/{token}.pdf")
+        self.assertEqual(code, 200)
+        self.assertTrue(data.startswith(b"%PDF"))
+        self.assertIn(flat(texts.notice(acc["asked_at"])), flat(pdf_pages(data)[0]))
+
+    def test_base_and_bundle_served_reports_are_unchanged(self):
+        """Base: the button after <div class='page'>, as before; bundle: no button; an R1 bundle order gets none either."""
+        st = self.store()
+        tok = "T" * 32
+        btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{tok}.pdf' "
+               "style='font-weight:700'>Download this report as a PDF</a></p>")
+        base = "<html><body><div class='page'><h1>R</h1>" + report.PAGE_MARKER + "</div></body></html>"
+        for oid, extra, want in (
+                ("ORD-BASE1", {}, base.replace("<div class='page'>", "<div class='page'>" + btn, 1)),
+                ("ORD-BUND1", {"bundle_id": "B-1"}, base),
+                ("ORD-ACCB1", {"bundle_id": "B-1", "order_type": "accuracy"}, base)):
+            st.put(f"orders/{oid}.json", {"token": tok, "status": "ready", **extra}, overwrite=True)
+            st.put_text(f"reports/{oid}/report.html", base)
+            st.put(f"tokens/{delivery._tkey(tok)}.json", {"order_id": oid}, overwrite=True)
+            self.assertEqual(delivery.report_html(st, tok), want, oid)
 
     def test_the_report_carries_its_own_marker_and_never_the_base_one(self):
         page = report.render(sample.evaluation())

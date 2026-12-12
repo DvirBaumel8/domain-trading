@@ -66,7 +66,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 | `AIVIS_MODEL_<ENGINE>` | unset (= default model) | model id for one engine; leave unset | existing, leave as is |
 | `AVC_ACCURACY` | unset or `0` | the R1 accuracy audit switch; off (unset or `0`) the intake route answers 404, a payment for the R1 product is an unknown product and `/health` has no `accuracy` key; only the exact value `1` turns it on | existing, leave as is |
 | `AIVIS_ACCURACY_PRODUCT` | unset | the Polar product id of R1, ignored unless a valid id | existing, leave as is |
-| `AIVIS_ACCURACY_LINK` | unset | the R1 checkout link, read only for the `/health` readiness flag in this part | existing, leave as is |
+| `AIVIS_ACCURACY_LINK` | unset | the R1 checkout link (`https://buy.polar.sh/polar_cl_...`); read for the `/health` readiness flag and served as `/go/payLinkAccuracy` only when `AVC_ACCURACY=1`; leave unset | existing, leave as is |
 | `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | existing, leave as is |
 | `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | existing, leave as is |
 | `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | existing, leave as is |
