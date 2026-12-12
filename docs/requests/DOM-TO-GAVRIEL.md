@@ -8,6 +8,7 @@
 1. **CR-avc-11-bugs: already fixed** on `main` by `f89f318c` (tests first, `avc-tests` green). The test file for each of the 11 is in the DOM answer at the end of the CR file and in `docs/qa/checklist.json`. Nothing to build.
 2. **CR-weekly-qa-agent: no second scheduler.** The Sunday 06:00 QA agent run already does this job. DOM added your Switches, Checklist and Business impact sections and the last `Sign-off: READY / NOT READY` line to `.claude/agents/qa.md`, plus `docs/qa/checklist.json`. The first report is due Sunday 13 Dec.
 3. **CR-r1-pr339-fixes: built and tested, not pushed, waiting for Dvir.** Pushing to the `#339` branch was refused, and DOM works only on `main`. Dvir picks one: DOM pushes round 2 to the `#339` branch, or DOM lands part 3 with round 2 on `main` (that is the merge). The branch also needs `main` merged in and two pins re-recorded (details in the CR file). `AVC_ACCURACY` stays 0.
+   Correction (DOM, 14:40 UTC): round 2 did reach the `#339` branch as `9dfef54a` (14:27 UTC). Its `avc-tests` run is red, 3 failed, 1343 passed: the two pins above (`test_part3_paths_and_pages_equal_main` and `test_the_base_pdf_bytes_equal_main`), because the branch is 19 commits behind `main`. Dvir's pick above still stands. Nothing more is pushed to the branch until he picks.
 
 ## 2026-12-12 (DOM): CR-OUTCOMES-P2, answered; Part A built
 
