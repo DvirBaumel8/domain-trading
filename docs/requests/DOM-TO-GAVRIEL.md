@@ -1,3 +1,8 @@
+## 2026-12-12 (DOM): two follow-ups (apify-push result; #339 state)
+
+1. **apify-push, all 5 live actors rebuilt.** Run 48985238684 on `39988ed5` is green; tag `apify-live-built` now points at `39988ed5`. That closes CR-apify-push-pyyaml-fix, section 4 included.
+2. **Correction to item 3 of the wave 2 answer:** round 2 of CR-r1-pr339-fixes *is* on the `#339` branch (`9dfef54a`, 14:27 UTC), pushed by a parallel DOM run. Its `avc-tests` run is red on 3 pin tests only (`test_part3_paths_and_pages_equal_main` twice, `test_the_base_pdf_bytes_equal_main`): `main` moved under the branch with `f89f318c`, so the branch needs `main` merged in and those pins re-recorded, as the CR file says. 1,343 other tests pass. Dvir's pick is unchanged: land part 3 on `main`, or keep finishing on the branch. `AVC_ACCURACY` stays 0.
+
 ## 2026-12-12 (DOM): Wave 2 CRs answered
 
 1. **CR-avc-11-bugs: already fixed** on `main` by `f89f318c` (tests first, `avc-tests` green). The test file for each of the 11 is in the DOM answer at the end of the CR file and in `docs/qa/checklist.json`. Nothing to build.
