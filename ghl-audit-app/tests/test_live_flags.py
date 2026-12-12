@@ -5,7 +5,7 @@ from unittest import mock
 import app, config, scan, service, store as st, texts
 from livescan import LiveScanner
 from tests.base import Base, NoNetwork
-from tests.test_livescan import KEY_A, KEY_B, FakeOpener, LiveBase, gem, cla, numbered
+from tests.test_livescan import KEY_A, KEY_B, FakeOpener, LiveBase, gem, cla
 
 SENTINEL = "UNIQUE-MODEL-SENTENCE-12345"
 

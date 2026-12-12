@@ -75,6 +75,7 @@ def _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url,
     payload = {"event": "audit.completed", "name": lead.get("name", ""), "email": lead["email"], "business": lead["business"],
                "website": lead.get("website", ""), "score": score, "report_url": report_url,
                "summary": [{"question": p["question"], "named": p["named"], "answered": p.get("answered", True)} for p in per],
+               "sample": not live,
                "note": texts.VARY_NOTE + (" " + texts.SOURCE_NOTE if live else "")}
     try:
         cid = contact_id or crm.upsert_contact(iid, iid, lead)      # the installer id is the HighLevel location id
@@ -219,4 +220,4 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
                  result=json.dumps({"business": business, "per": per, "live": live}), **({"charge_status": "pending"} if _billing_on(cfg) else {}))
     _charge(store, crm, inst, scan_id, cfg)
     _event(store, crm, inst, scan_id, cfg, payload)
-    return Outcome(ok=True, status=200, scan_id=scan_id, score=score, per_question=per, business=business, report_url=report_url)
+    return Outcome(ok=True, status=200, scan_id=scan_id, score=score, per_question=per, business=business, report_url=report_url, live=live)
