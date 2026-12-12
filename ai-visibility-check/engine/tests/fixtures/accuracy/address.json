@@ -1,0 +1,202 @@
+[
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Austin, TX 78701",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main Street, Austin, TX",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main Street Austin TX 78701",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St., Austin, TX 78701-1234",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St Ste 200, Austin, TX 78701",
+  "expected": "RIGHT",
+  "note": "differs only in suite or ZIP"
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main Street, Suite 4, Austin, TX 78701",
+  "expected": "RIGHT",
+  "note": "differs only in suite or ZIP"
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Austin, TX 78702",
+  "expected": "RIGHT",
+  "note": "differs only in suite or ZIP"
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 main street, austin, tx",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 MAIN STREET, AUSTIN, TX 78701",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Austin",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "124 Main St, Austin, TX 78701",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "321 Main St, Austin, TX",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Oak St, Austin, TX 78701",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Round Rock, TX 78664",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Dallas, TX",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "123 Main St, Austin, MN 55912",
+  "expected": "DIFFERS",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "none",
+  "expected": "NOT_STATED",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "",
+  "expected": "NOT_STATED",
+  "note": ""
+ },
+ {
+  "typed_street": "123 Main Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "downtown Austin near the capitol",
+  "expected": "COULD_NOT_TELL",
+  "note": ""
+ },
+ {
+  "typed_street": "456 N Congress Avenue",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "456 North Congress Ave, Austin, TX 78701",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "456 N Congress Avenue",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "456 Congress Ave, Austin, TX",
+  "expected": "COULD_NOT_TELL",
+  "note": "direction differs"
+ },
+ {
+  "typed_street": "789 5th Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "789 Fifth Street, Austin, TX",
+  "expected": "RIGHT",
+  "note": ""
+ },
+ {
+  "typed_street": "789 5th Street",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78701",
+  "said": "789 Fifth St Apt 3B, Austin, TX 78701",
+  "expected": "RIGHT",
+  "note": "differs only in suite or ZIP"
+ },
+ {
+  "typed_street": "1000 S Lamar Blvd",
+  "typed_city": "Austin, TX",
+  "typed_zip": "78704",
+  "said": "1000 South Lamar Boulevard, Austin, Texas 78704",
+  "expected": "RIGHT",
+  "note": ""
+ }
+]

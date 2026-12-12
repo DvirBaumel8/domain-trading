@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy - Domain &amp; Site Health</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330;line-height:1.5}main{max-width:720px;margin:0 auto;padding:24px}
+h1{font-size:26px}h2{font-size:19px;margin-top:28px}.muted{color:#4a5365}.small{font-size:14px}li{margin:4px 0}</style></head><body><main>
+<h1>Privacy policy</h1><p class="muted small">Domain &amp; Site Health, published by AI Services Dvir. Last updated 10 December 2026.</p>
+
+<h2>What this app does</h2>
+<p>Domain &amp; Site Health checks, once a day, the public DNS records that decide whether email from a business's sending domain is authenticated: MX, SPF, DKIM (on common selector names) and DMARC. It shows the result on a status page inside the CRM account where it is installed, and it can start a workflow when a record breaks or changes. A later version can also check the website's SSL certificate expiry, its response time and broken links on its home page. The app uses no AI.</p>
+<h2>What we store</h2>
+<ul>
+<li><b>Install data:</b> the identifiers the platform gives us for the business account and the company that installed the app, the granted access scope, the install date and the chosen pricing plan. Access tokens are stored encrypted with a key that is kept only as a server secret.</li>
+<li><b>Account details:</b> the display name and the website of the business account, read from the CRM account, used to suggest the domain to check.</li>
+<li><b>Domains to check:</b> the sending domain (and, later, the website) set for the business account, and any DKIM selector names added.</li>
+<li><b>Check results:</b> for each check, the DNS records found, a status for each record (pass, warning, fail, not found or could not check), the issues found, and the time of the check. Results are kept for 90 days so the status page can show changes.</li>
+<li><b>Workflow triggers:</b> the addresses the platform gives us to start a workflow when our trigger is added to it.</li>
+</ul>
+<p>We do not read contacts, conversations, calendars or opportunities, and we do not open any mailbox. We do not store payment card details; billing runs through the platform the company installed the app from.</p>
+<h2>Who receives data</h2>
+<p>To check a domain we send the domain name to public DNS resolvers: Cloudflare (1.1.1.1, DNS over HTTPS) and Google Public DNS (8.8.8.8, DNS over HTTPS). These resolvers see the domain name and our server's network address, under their own terms. We call the CRM platform's API to read the business account's name and website. When a record breaks or changes and a workflow uses our trigger, we send the event (domain, which record, what changed) to the platform's workflow address. We do not sell data and we use no advertising or tracking cookies.</p>
+<h2>How long we keep it</h2>
+<p>Install data and domain settings are kept while the app is installed. Check results are kept for 90 days.</p>
+<h2>Uninstall and deletion</h2>
+<p>When the app is uninstalled, the platform tells us. We then delete the stored access tokens, the domain settings and any workflow trigger addresses for that account, and checks stop. To have any remaining records for your account deleted sooner, write to dvir.domains@gmail.com and we will delete them within 30 days. Billing is handled by the platform and is cancelled separately where the app was subscribed.</p>
+<h2>Security</h2>
+<p>All pages and API calls use HTTPS. Tokens and keys are never shown in a page or written to logs. The status page inside the CRM account is opened only with the platform's signed user information.</p>
+<h2>Contact</h2>
+<p>Questions about privacy: dvir.domains@gmail.com . We answer within 24 hours.</p>
+
+<hr><p class="muted small">This app uses public DNS data from Cloudflare and Google public DNS resolvers. It is not affiliated with or endorsed by Cloudflare, Google or any email provider.</p>
+<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | <a href="/support">Support</a></p></main></body></html>

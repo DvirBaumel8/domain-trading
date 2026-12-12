@@ -1,0 +1,128 @@
+{
+ "id": "nob-03",
+ "category": "no-block",
+ "description": "ChatGPT answers Q4 in prose with the right website: website Right, services Could not tell.",
+ "order_id": "ORD-GOLD-001",
+ "facts": {
+  "business_name": "Maple Leaf Dental",
+  "city": "Austin, TX",
+  "niche": "dentist",
+  "street": "123 Main Street",
+  "zip": "78701",
+  "phone": "(512) 555-0142",
+  "website": "https://www.example.com",
+  "email": "owner@example.test",
+  "services": [
+   "teeth cleaning",
+   "dental implants",
+   "teeth whitening"
+  ],
+  "consent": true,
+  "hours": [
+   [
+    "09:00",
+    "17:00"
+   ],
+   [
+    "09:00",
+    "17:00"
+   ],
+   [
+    "09:00",
+    "17:00"
+   ],
+   [
+    "09:00",
+    "17:00"
+   ],
+   [
+    "09:00",
+    "17:00"
+   ],
+   [
+    "10:00",
+    "14:00"
+   ],
+   "closed"
+  ]
+ },
+ "asked_at": "2026-12-12T11:18:00+02:00",
+ "answers": {
+  "openai": {
+   "q1": "Maple Leaf Dental is a dentist in Austin. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nphone: (512) 555-0142\naddress: 123 Main St, Austin, TX 78701",
+   "q2": "The practice keeps regular weekday hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nhours_mon: 9:00 AM - 5:00 PM\nhours_tue: 9:00 AM - 5:00 PM\nhours_wed: 9:00 AM - 5:00 PM\nhours_thu: 9:00 AM - 5:00 PM\nhours_fri: 9:00 AM - 5:00 PM\nhours_sat: 10:00 AM - 2:00 PM\nhours_sun: Closed",
+   "q3": "Yes, the practice keeps those hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nopen_thu: yes\nhours_thu: 9:00 AM - 5:00 PM",
+   "q4": "Maple Leaf Dental's website is www.example.com and it lists several services."
+  },
+  "claude": {
+   "q1": "Maple Leaf Dental is a dentist in Austin. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nphone: (512) 555-0142\naddress: 123 Main St, Austin, TX 78701",
+   "q2": "The practice keeps regular weekday hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nhours_mon: 9:00 AM - 5:00 PM\nhours_tue: 9:00 AM - 5:00 PM\nhours_wed: 9:00 AM - 5:00 PM\nhours_thu: 9:00 AM - 5:00 PM\nhours_fri: 9:00 AM - 5:00 PM\nhours_sat: 10:00 AM - 2:00 PM\nhours_sun: Closed",
+   "q3": "Yes, the practice keeps those hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nopen_thu: yes\nhours_thu: 9:00 AM - 5:00 PM",
+   "q4": "They have a website and offer dental services. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nwebsite: https://www.example.com\nservices_offered: teeth cleaning, dental implants, teeth whitening"
+  },
+  "gemini": {
+   "q1": "Maple Leaf Dental is a dentist in Austin. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nphone: (512) 555-0142\naddress: 123 Main St, Austin, TX 78701",
+   "q2": "The practice keeps regular weekday hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nhours_mon: 9:00 AM - 5:00 PM\nhours_tue: 9:00 AM - 5:00 PM\nhours_wed: 9:00 AM - 5:00 PM\nhours_thu: 9:00 AM - 5:00 PM\nhours_fri: 9:00 AM - 5:00 PM\nhours_sat: 10:00 AM - 2:00 PM\nhours_sun: Closed",
+   "q3": "Yes, the practice keeps those hours. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nopen_thu: yes\nhours_thu: 9:00 AM - 5:00 PM",
+   "q4": "They have a website and offer dental services. \nFACTS\nbusiness: Maple Leaf Dental\ncity: Austin, TX\nwebsite: https://www.example.com\nservices_offered: teeth cleaning, dental implants, teeth whitening"
+  }
+ },
+ "citations": {},
+ "expected": {
+  "table": {
+   "openai": {
+    "phone": "RIGHT",
+    "address": "RIGHT",
+    "hours_mon": "RIGHT",
+    "hours_tue": "RIGHT",
+    "hours_wed": "RIGHT",
+    "hours_thu": "RIGHT",
+    "hours_fri": "RIGHT",
+    "hours_sat": "RIGHT",
+    "hours_sun": "RIGHT",
+    "website": "RIGHT",
+    "service_1": "COULD_NOT_TELL",
+    "service_2": "COULD_NOT_TELL",
+    "service_3": "COULD_NOT_TELL"
+   },
+   "claude": {
+    "phone": "RIGHT",
+    "address": "RIGHT",
+    "hours_mon": "RIGHT",
+    "hours_tue": "RIGHT",
+    "hours_wed": "RIGHT",
+    "hours_thu": "RIGHT",
+    "hours_fri": "RIGHT",
+    "hours_sat": "RIGHT",
+    "hours_sun": "RIGHT",
+    "website": "RIGHT",
+    "service_1": "RIGHT",
+    "service_2": "RIGHT",
+    "service_3": "RIGHT"
+   },
+   "gemini": {
+    "phone": "RIGHT",
+    "address": "RIGHT",
+    "hours_mon": "RIGHT",
+    "hours_tue": "RIGHT",
+    "hours_wed": "RIGHT",
+    "hours_thu": "RIGHT",
+    "hours_fri": "RIGHT",
+    "hours_sat": "RIGHT",
+    "hours_sun": "RIGHT",
+    "website": "RIGHT",
+    "service_1": "RIGHT",
+    "service_2": "RIGHT",
+    "service_3": "RIGHT"
+   }
+  },
+  "counts": {
+   "R": 23,
+   "D": 0,
+   "N": 0,
+   "T": 3,
+   "C": 26
+  },
+  "reasks": []
+ }
+}

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { inflateRawSync, inflateSync } from 'node:zlib';
 import { ROOT } from './helpers.js';
 import { shippedFiles } from '../scripts/guards.mjs';
 
@@ -117,5 +117,96 @@ describe('36: build:zip', () => {
   it('npm run build:zip is wired to the script', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     expect(pkg.scripts['build:zip']).toBe('node scripts/build-zip.mjs');
+  });
+});
+
+describe('CR-chrome-ext-store-assets: final icons', () => {
+  const HASHES = {
+    'icons/icon-16.png': '137d8924ac21df85f469a44facb25a4c0bdb9ac9ae0ca119247c4f31b0a52b3f',
+    'icons/icon-48.png': '90cb2e6d6321ac9a87fefdbfbd127eb3b078dacf6a7c9e19a0161190e8b3d8dc',
+    'icons/icon-128.png': '1cae8f596a577bbbb19e62b0a213dbbed6866e9982c2442d715a62e3a843bbde',
+  };
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+
+  it('I1 the icons are the committed art', () => {
+    for (const [f, h] of Object.entries(HASHES)) expect(sha(readFileSync(join(ROOT, f)))).toBe(h);
+  });
+
+  it('I2 the manifest names them and they exist', () => {
+    const m = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));
+    const want = { 16: 'icons/icon-16.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' };
+    expect(m.icons).toEqual(want);
+    expect(m.action.default_icon).toEqual(want);
+    for (const f of Object.values(want)) expect(existsSync(join(ROOT, f))).toBe(true);
+  });
+
+  it('I3 the zip carries them and has 15 entries', () => {
+    const out = tmp();
+    expect(build(out).status).toBe(0);
+    const entries = readZip(readFileSync(join(out, 'can-ai-read-my-site-0.1.0.zip')));
+    expect(entries.length).toBe(15);
+    for (const f of Object.keys(HASHES)) {
+      const e = entries.find((x) => x.name === f);
+      expect(e, f).toBeTruthy();
+      expect(e.data.equals(readFileSync(join(ROOT, f)))).toBe(true);
+    }
+  });
+
+  it('I4 the 128 icon keeps its transparent padding', () => {
+    const png = readFileSync(join(ROOT, 'icons/icon-128.png'));
+    let p = 8;
+    let width = 0;
+    let height = 0;
+    const idat = [];
+    while (p < png.length) {
+      const len = png.readUInt32BE(p);
+      const type = png.subarray(p + 4, p + 8).toString('latin1');
+      const body = png.subarray(p + 8, p + 8 + len);
+      if (type === 'IHDR') {
+        width = body.readUInt32BE(0);
+        height = body.readUInt32BE(4);
+        expect(body[8]).toBe(8);
+        expect(body[9]).toBe(6);
+        expect(body[12]).toBe(0);
+      } else if (type === 'IDAT') idat.push(body);
+      p += 12 + len;
+    }
+    expect([width, height]).toEqual([128, 128]);
+    const raw = inflateSync(Buffer.concat(idat));
+    const bpp = 4;
+    const stride = width * bpp;
+    const prev = Buffer.alloc(stride);
+    let prior = prev;
+    const rows = [];
+    for (let y = 0; y < height; y++) {
+      const o = y * (stride + 1);
+      const ft = raw[o];
+      const line = Buffer.from(raw.subarray(o + 1, o + 1 + stride));
+      for (let i = 0; i < stride; i++) {
+        const a = i >= bpp ? line[i - bpp] : 0;
+        const b = prior[i];
+        const c = i >= bpp ? prior[i - bpp] : 0;
+        let add = 0;
+        if (ft === 1) add = a;
+        else if (ft === 2) add = b;
+        else if (ft === 3) add = (a + b) >> 1;
+        else if (ft === 4) {
+          const pa = Math.abs(b - c);
+          const pb = Math.abs(a - c);
+          const pc = Math.abs(a + b - 2 * c);
+          add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        }
+        line[i] = (line[i] + add) & 255;
+      }
+      rows.push(line);
+      prior = line;
+    }
+    for (let y = 0; y < 13; y++) for (let x = 0; x < width; x++) expect(rows[y][x * 4 + 3]).toBe(0);
+  });
+
+  it('I5 the placeholder generator is gone', () => {
+    expect(existsSync(join(ROOT, 'scripts/make-icons.mjs'))).toBe(false);
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(pkg.scripts['make-icons']).toBeUndefined();
   });
 });

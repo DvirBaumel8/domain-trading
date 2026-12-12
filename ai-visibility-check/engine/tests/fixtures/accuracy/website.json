@@ -1,0 +1,102 @@
+[
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.com",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "http://example.com",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "example.com",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "www.example.com",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.com/",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.com/contact?utm_source=google&utm_medium=cpc",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://example.com:443/about",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "HTTPS://WWW.EXAMPLE.COM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.com.",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "Their website is www.example.com.",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.com/#hours",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://book.example.com/appointments",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.org",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.example.net",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "https://www.examp1e.com",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "www.example.com and www.example.org",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "none",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "https://www.example.com",
+  "said": "",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "https://www.EXAMPLE_CO_UK",
+  "said": "http://EXAMPLE_CO_UK/",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "https://www.EXAMPLE_CO_UK",
+  "said": "https://www.OTHER_CO_UK",
+  "expected": "DIFFERS"
+ }
+]
