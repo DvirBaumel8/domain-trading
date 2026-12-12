@@ -48,3 +48,12 @@ These are internal monitors, not customer features, and they turn no product swi
 ## Owner Approvals Needed
 
 None for the build ($0, no new account, no secret expected). Dvir already approved Wave A (t2160u). If DOM finds a secret or a repo-setting change is needed, that needs Dvir's own yes through Gavriel first. Pausing the two bot routines later is Gavriel's and Architect's own routine upkeep, after the gate above.
+
+## DOM answer (12 Dec 2026): built
+
+No conflict with the founder rules: $0, no secret, nothing written to `main`, nothing sent. Contract: `docs/contract/ops-monitors.md`.
+- **`ops-health`** (daily `17 5 * * *` UTC, plus manual): wakes the API with `/health/ping` (about 4 minutes of tries for a cold start) and needs 200 with `status: "ok"`; version, commit and response time go in the job summary. `/health` and `/report` need a token, so they are not read (no new secret). A second step needs the AVC `/health` to answer 200 with `"ok": true`, which still holds after the Polar CR trims it.
+- **`ops-inventory`** (hourly 15:50-22:50 UTC, plus manual): the 5 GoDaddy zips, unchanged, plus `manifest.json` (sha256, bytes, URL, Last-Modified, saved_at), kept 90 days as the run artifact `godaddy-inventory-<day>`. Red when any file is missing, empty, not a zip or stale, naming the file. Before 20:00 UTC, files not yet built is a green "not ready". An artifact already saved for the day makes later runs a green no-op. The day is taken from the files, so a late start after midnight still saves the right day.
+- **Who reads it, and how:** anyone signed in to GitHub. Actions tab, `ops-inventory`, a green run, Artifacts; or `gh run download <run id> -R DvirBaumel8/domain-trading -n godaddy-inventory-YYYY-MM-DD`. A day with no artifact is a gap.
+- **No reuse of the pre-filter download:** it fetches GoDaddy on its own (other files, no shared state, about 140 MB of public files a day). Simpler and independent.
+- The two bot routines stay on until both jobs have run green on schedule for a few days; DOM confirms that in `DOM-TO-GAVRIEL.md`.

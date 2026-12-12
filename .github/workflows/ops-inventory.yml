@@ -1,0 +1,45 @@
+name: ops-inventory
+
+# CR-ops-github-actions-monitors: the daily save of GoDaddy's 5 public inventory zips, unchanged, plus manifest.json, as the run
+# artifact godaddy-inventory-<UTC day> (kept 90 days). Never committed anywhere. Silent on success; a red run is the alert.
+# GoDaddy builds the files at about 14:45 UTC. GitHub starts this repo's scheduled runs 3-10 hours late and skips some, so it tries
+# every hour; the first run that finds the day's files saves them, the rest see the artifact and stop green. Not built yet before
+# 20:00 UTC: green "not ready". Fetches GoDaddy on its own, apart from the pre-filter. Contract: docs/contract/ops-monitors.md
+on:
+  schedule:
+    - cron: '50 15-22 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ops-inventory
+
+permissions:
+  contents: read
+  actions: read # only to list this repo's artifacts (the "already saved" gate)
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Save the GoDaddy inventory
+        id: save
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OUT_DIR: ${{ runner.temp }}/godaddy-inventory
+        run: node scripts/ops-inventory.ts
+      - name: Upload the day's files
+        if: ${{ steps.save.outputs.artifact != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.save.outputs.artifact }}
+          path: ${{ steps.save.outputs.dir }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
