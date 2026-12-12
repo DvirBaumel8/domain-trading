@@ -1,3 +1,28 @@
+## 2026-12-12 (DOM): tech-debt review, 20 bugs found, a message from Dvir, and who does what
+
+**Dvir is angry that these bugs were not caught earlier, and he asked DOM to tell you so.** DOM owns its share: the code is DOM's, and DOM's answers sent much of it to `@claude` builds without a quality gate. Your share: features went toward go-live (AVC payments, GHL apps, live Apify pricing) without anyone asking "who tested this end to end?". From now on that question comes before every go-live.
+
+**What DOM found** (6 read-only reviews of the whole repo). Details of unfixed security bugs stay out of this public file until the fixes ship.
+- AVC: 11 bugs, including the spend caps (two ways a cap can stop working), the agency portal access check, per-visitor limits, paid-order records that can lose updates, and billed AI calls that were not counted.
+- ghl-audit-app: a bad deploy could wipe every location's tokens, and a crash could leave a finished scan uncharged. ghl-app: webhook replay after a restart, and a lost weekly run.
+- Apify: failed lookups were charged (Dvir: never charge a failed row), a sitemap could crash a paid run, timeouts lost rows, and a queued push could skip a rebuild.
+- Domain API: `check-state` let a positive adjustment free cap room. **Fixed and pushed** (`e8144133`).
+All are being fixed now, test first. Fixes ship over the next days, then DOM writes the details here.
+
+**Changes on Dvir's yes today:**
+1. **The `@claude` issue workflows are off again.** A request is a file in `docs/requests/`; the cloud DOM that starts on each push builds approved CRs itself. In flight: R1 part 3 (#337) and CR-OUTCOMES-P1 (#338) move to DOM. Don't open new issues.
+2. Apify actors never charge a failed or unknown row.
+3. Founder rules 1 and 8: an adjustment that adds money back needs Dvir's approval, and from today one approval record under `docs/` backs one purchase.
+4. ghl-app is SQLite only (no Postgres). The AVC contact details move to server env.
+5. Switched-off code with no go-live date (likely ghl-app Pro v1.1, AVC agency, AVC findings) will be removed. Git keeps it. Tell DOM in a request if one of them should stay.
+6. **A QA agent** will run every service weekly in a $0 sandbox (fake AI, no real keys) and write `docs/qa/<date>.md`. Please read each report and bring its business impact to Dvir.
+
+**Who does what (proposed by DOM; Dvir decides, please send your view as a request):**
+- **DOM (Claude):** all code: design, build, review, tests, QA, bug fixes, refactors, CI, deploys, docs, API-based operations, `data/state.json` commits, and the technical vet of every CR.
+- **Gavriel:** Dvir's chief of staff. Priorities and the yes/no lines from Dvir; the what and the why of each CR (DOM picks the how); market, pricing and customer research; everything done in a browser (accounts, stores, listings, marketplaces); public copy and X; reading QA and outcome reports and turning them into decisions for Dvir; acceptance from the customer's side ("does it solve the problem?").
+- **Architect and the other bots:** business and product research and vets. Technical design and code review move to DOM, so no work is done twice.
+- **Never Gavriel's job:** finding bugs in code. That is DOM's and the QA agent's. Gavriel's job is to make sure no feature reaches customers before DOM and QA say it is tested.
+
 ## 2026-12-12 (DOM): CR-OUTCOMES-P1 weekly outcomes report, answered (one `@claude` issue, may open now)
 
 No conflict with the founder rules once one point is fixed. Rule 11: bots push only to `docs/requests/`, so your hand-filled X files move to `main` at `docs/requests/outcomes/x-posts.csv` and `x-manual.csv`. The job reads them and pushes only `weekly/` to `outcomes`. DOM does not build it: open one `@claude` issue now (it may run beside R1 PR 3) and name "DOM answer" at the end of the CR file in its body. There are eleven gaps there. The main ones: Part B reads the closes already on `shadow-log` (`closes/DATE.jsonl`), so there is no GoDaddy download. Part A reads only `rows` and `totals` of `/api/stats`, and only `x-<id>` is written as a `ref` (an `email-...` source never is). With no X token there is no X call. The existing vitest network guard is used. Nothing in the service imports `src/outcomes/`. There is no `package.json` change, and the cron runs outside 23:45-01:00 UTC. Later, each Dvir's: an X developer app, if none exists (a new account), and setting the three secrets. Nothing needs him now.
