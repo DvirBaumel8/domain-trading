@@ -1,0 +1,337 @@
+{
+ "note": "qa baseline; regenerate with: python3 qa/compare.py --update",
+ "scenarios": {
+  "test_actor_run[ai-brand-mention-check]": {
+   "status": "pass",
+   "duration": 0.44
+  },
+  "test_actor_run[broken-link-auditor]": {
+   "status": "pass",
+   "duration": 0.412
+  },
+  "test_actor_run[bulk-dns-email-auth-checker]": {
+   "status": "pass",
+   "duration": 0.475
+  },
+  "test_actor_run[bulk-domain-availability-checker]": {
+   "status": "pass",
+   "duration": 0.777
+  },
+  "test_actor_run[bulk-pagespeed-checker]": {
+   "status": "pass",
+   "duration": 0.418
+  },
+  "test_actor_run[domain-checkup-report]": {
+   "status": "pass",
+   "duration": 0.429
+  },
+  "test_actor_run[podcast-transcriber]": {
+   "status": "pass",
+   "duration": 2.63
+  },
+  "test_actor_run[rapidapi-bulk-dns-email-auth-checker]": {
+   "status": "pass",
+   "duration": 0.53
+  },
+  "test_actor_run[rapidapi-bulk-domain-availability-checker]": {
+   "status": "pass",
+   "duration": 0.415
+  },
+  "test_actor_run[rapidapi-sitemap-url-extractor]": {
+   "status": "pass",
+   "duration": 0.421
+  },
+  "test_actor_run[sitemap-url-extractor]": {
+   "status": "pass",
+   "duration": 0.422
+  },
+  "test_actor_run[wayback-domain-history]": {
+   "status": "pass",
+   "duration": 0.415
+  },
+  "test_audit_01_health_ai_off": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_audit_02_oauth_errors_and_setup_link": {
+   "status": "pass",
+   "duration": 0.005
+  },
+  "test_audit_03_unsigned_and_bad_webhooks": {
+   "status": "pass",
+   "duration": 0.006
+  },
+  "test_audit_04_scan_delivers_and_charges_once": {
+   "status": "pass",
+   "duration": 4.539
+  },
+  "test_audit_05_form_bot_checks": {
+   "status": "pass",
+   "duration": 0.013
+  },
+  "test_audit_06_workflow_action_secret": {
+   "status": "pass",
+   "duration": 0.013
+  },
+  "test_audit_07_report_and_usage_need_key": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_audit_08_scheduler_and_trigger_secrets": {
+   "status": "pass",
+   "duration": 0.003
+  },
+  "test_audit_09_unknown_route_and_oversize": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_01_health": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_02_static_pages[/]": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_avc_02_static_pages[/assets/app.js]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/assets/style.css]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/faq.html]": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_02_static_pages[/favicon.ico]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/llms.txt]": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_02_static_pages[/more.html]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/privacy.html]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/refunds.html]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/robots.txt]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/sample-report.html]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_02_static_pages[/sitemap.xml]": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_02_static_pages[/terms.html]": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_03_unknown_and_traversal_404": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_avc_03b_unknown_job_id_says_unknown": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_avc_04_free_check_end_to_end": {
+   "status": "pass",
+   "duration": 0.521
+  },
+  "test_avc_05_free_check_bad_input": {
+   "status": "pass",
+   "duration": 0.01
+  },
+  "test_avc_06_free_check_vendor_failures_degrade_cleanly": {
+   "status": "pass",
+   "duration": 14.768
+  },
+  "test_avc_07_test_mode_paid_order_to_report": {
+   "status": "pass",
+   "duration": 0.28
+  },
+  "test_avc_08_test_endpoint_needs_token": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_avc_09_signed_webhook_real_order_never_spends": {
+   "status": "pass",
+   "duration": 4.016
+  },
+  "test_avc_10_bad_signature_rejected": {
+   "status": "pass",
+   "duration": 0.009
+  },
+  "test_avc_11_oversized_bodies": {
+   "status": "pass",
+   "duration": 0.009
+  },
+  "test_avc_12_unknown_tokens_and_methods": {
+   "status": "pass",
+   "duration": 0.008
+  },
+  "test_avc_13_no_paid_engine_traffic_from_avc": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_br_01_avc_home_loads_clean": {
+   "status": "pass",
+   "duration": 0.921
+  },
+  "test_br_02_avc_free_check_in_browser": {
+   "status": "pass",
+   "duration": 6.674
+  },
+  "test_br_03_avc_report_page_renders": {
+   "status": "pass",
+   "duration": 0.761
+  },
+  "test_br_04_avc_legal_and_sample_pages": {
+   "status": "pass",
+   "duration": 2.729
+  },
+  "test_br_05_ghlapp_in_app_page_renders_chart": {
+   "status": "pass",
+   "duration": 0.661
+  },
+  "test_br_06_ghlapp_page_without_context_shows_notice": {
+   "status": "pass",
+   "duration": 0.563
+  },
+  "test_br_07_audit_form_renders": {
+   "status": "pass",
+   "duration": 0.613
+  },
+  "test_br_08_no_real_site_was_reached": {
+   "status": "pass",
+   "duration": 0.045
+  },
+  "test_dom_01_ping_public": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_dom_02_no_token_401": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_dom_03_wrong_token_401": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_dom_04_health_with_token_and_no_keys": {
+   "status": "pass",
+   "duration": 0.0
+  },
+  "test_dom_05_read_routes": {
+   "status": "pass",
+   "duration": 0.003
+  },
+  "test_dom_06_portfolio_one_domain_and_unknown": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_dom_07_check_uses_fake_rdap": {
+   "status": "pass",
+   "duration": 0.01
+  },
+  "test_dom_08_keyless_sources_say_so": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_dom_09_validation_errors_have_the_error_shape": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_dom_10_no_write_routes": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_dom_11_rate_limit_after_failures": {
+   "status": "pass",
+   "duration": 0.006
+  },
+  "test_ghlapp_01_health_features": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_ghlapp_02_legal_pages": {
+   "status": "pass",
+   "duration": 0.001
+  },
+  "test_ghlapp_03_oauth_errors": {
+   "status": "pass",
+   "duration": 0.009
+  },
+  "test_ghlapp_04_webhook_signature_rules": {
+   "status": "pass",
+   "duration": 0.01
+  },
+  "test_ghlapp_05_install_then_webhook_duplicate": {
+   "status": "pass",
+   "duration": 0.004
+  },
+  "test_ghlapp_06_page_needs_context": {
+   "status": "pass",
+   "duration": 0.002
+  },
+  "test_ghlapp_07_prompts_validation_and_run_now_with_fake_ai": {
+   "status": "pass",
+   "duration": 2.041
+  },
+  "test_ghlapp_08_page_renders_results": {
+   "status": "pass",
+   "duration": 0.017
+  },
+  "test_ghlapp_09_cron_tick_secret": {
+   "status": "pass",
+   "duration": 0.054
+  },
+  "test_ghlapp_10_vendor_errors_do_not_crash_run": {
+   "status": "pass",
+   "duration": 1.015
+  },
+  "test_ghlapp_11_uninstall_webhook": {
+   "status": "pass",
+   "duration": 0.006
+  },
+  "test_ng_01_vendor_url_lands_on_fake_urllib": {
+   "status": "pass",
+   "duration": 0.072
+  },
+  "test_ng_02_real_url_refused": {
+   "status": "pass",
+   "duration": 0.065
+  },
+  "test_ng_03_raw_ip_and_socket_refused": {
+   "status": "pass",
+   "duration": 0.056
+  },
+  "test_ng_04_httpx_sync_and_async_redirected_and_refused": {
+   "status": "pass",
+   "duration": 0.1
+  },
+  "test_ng_05_node_guard_redirects_and_refuses": {
+   "status": "pass",
+   "duration": 0.049
+  },
+  "test_ng_06_services_run_with_clean_env": {
+   "status": "pass",
+   "duration": 0.011
+  }
+ }
+}

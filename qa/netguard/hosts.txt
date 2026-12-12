@@ -1,0 +1,48 @@
+# Hosts the netguard redirects to the local fake server (exact name, or *.suffix). Everything else non-loopback is REFUSED.
+# AI vendors
+api.openai.com
+api.anthropic.com
+generativelanguage.googleapis.com
+api.perplexity.ai
+text.pollinations.ai
+api.groq.com
+api.assemblyai.com
+cdn.assemblyai.com
+# GitHub (AVC remote Store, alerts) and GHL
+api.github.com
+services.leadconnectorhq.com
+marketplace.gohighlevel.com
+# Polar (payment; AVC only redirects customers there, the QA never calls it)
+api.polar.sh
+buy.polar.sh
+sandbox-api.polar.sh
+# Apify platform
+api.apify.com
+# DNS-over-HTTPS and RDAP
+dns.google
+cloudflare-dns.com
+data.iana.org
+rdap.verisign.com
+rdap.nominet.uk
+rdap.identitydigital.services
+rdap.registry.co
+rdap.denic.de
+rdap.org
+# Registrars / aftermarket / sources used by the domain API
+api.godaddy.com
+api.afternic.com
+api.porkbun.com
+archive.org
+web.archive.org
+index.commoncrawl.org
+tsdrapi.uspto.gov
+webrisk.googleapis.com
+www.googleapis.com
+itunes.apple.com
+# Fake customer websites (the fake server renders them)
+*.qa-sites.test
+# Public registers the AVC roster step reads
+npiregistry.cms.hhs.gov
+www2.census.gov
+security.cloudflare-dns.com
+dns.quad9.net
