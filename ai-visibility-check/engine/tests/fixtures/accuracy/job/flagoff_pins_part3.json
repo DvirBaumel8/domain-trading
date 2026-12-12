@@ -1,0 +1,65 @@
+{
+ "pins": {
+  "GET /accuracy": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /accuracy.html": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /agency.html": [
+   200,
+   "95116cg7f20e7g71e1c4g2c7e76gfe1182g47d0eeg627b5agb0a63fgd37286g47064dg1dac"
+  ],
+  "GET /assets/accuracy.js": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /assets/no-such-file.js": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /faq.html": [
+   200,
+   "95a114ga37780g23fb06g489810gdf7942g400659g7848a3ge19898gfbaba4g827fc9gdf03"
+  ],
+  "GET /go/payLinkAccuracy": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /index.html": [
+   200,
+   "2b3962g55bcd0g82c753g4331f9g2d986fg4fc804gbfba67gb9ad85ge783e9gc743dag6e03"
+  ],
+  "GET /more.html": [
+   200,
+   "630a57gf17ba0g477befgbbac1cg2efb53g9a9339g32ee57geb292ag238777gb80cbcg9af0"
+  ],
+  "GET /privacy.html": [
+   200,
+   "9af8fag37665fgc044acgd6adacg7eb59dgf88543gd98a90gf8be00gf970ddgc51fbfg7567"
+  ],
+  "GET /refunds.html": [
+   200,
+   "d0ec90gc16cd0g80c320g4ff5begf5691fgcad951g4830a0gb7ba78g3579e0g4dfb06g8723"
+  ],
+  "GET /sample-accuracy.html": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /sample-accuracy.pdf": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /terms.html": [
+   200,
+   "68273fgf9cb66g6e0d46g3b3f52g2038bcg9eced4gfdfea6g6471efg7c4f3aga8aa51gee1e"
+  ],
+  "GET /thanks.html": [
+   200,
+   "11f428ge008afg911d29ge23810gca8141g864b7bg4995bagae17f9gfee2a0g257ea5gc812"
+  ]
+ },
+ "source": "served by a real checkout of main (commit de3df3b, the merge of PR #336, before any part-3 change) with AVC_ACCURACY unset; identical with AVC_ACCURACY=0. Function: snapshot3() in tests/test_accuracy_flagoff.py. The new paths are unknown paths on main. The sha256 hex is written in groups of six joined by the letter g (the fixture-hygiene test reads long digit runs as phone numbers)."
+}

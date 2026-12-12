@@ -113,6 +113,10 @@ def report_pdf(store, token):
 
 def _pdf_of(store, oid, o):
     import json
+    if o.get("order_type") == "accuracy":       # R1: built from accuracy.json alone (no engine call); base and bundle below
+        from aivis.accuracy import report_pdf as apdf
+        text = store.get_text(f"reports/{oid}/accuracy.json")
+        return apdf.build(json.loads(text)) if text else None
     from aivis import report_pdf as rpdf, stored
     text = store.get_text(f"reports/{oid}/result.json")
     if not text:
@@ -170,9 +174,10 @@ def send_buyer_email(store, oid, alert=None):
     MAIL_STATUS()                                  # forget any earlier call's status
     try:
         pdf = _pdf_of(store, oid, o)
-        if o.get("order_type") == "accuracy":       # R1: its own subject; no PDF yet (part 3)
-            ok = bool(MAILER(to=to, subject="Your AI Accuracy Audit report is ready",
-                             text=f"Your report is ready: {link}\nQuestions? Email {SUPPORT_EMAIL}.", attachments=[]))
+        if o.get("order_type") == "accuracy":       # R1: its own subject and text (accuracy_copy): the link and a link to the PDF, no attachment
+            import accuracy_copy
+            ok = bool(MAILER(to=to, subject=accuracy_copy.EMAIL_SUBJECT, text=accuracy_copy.email_text(link, SUPPORT_EMAIL),
+                             attachments=[]))
         else:
             ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
                              text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
@@ -778,6 +783,8 @@ def status_page(store, token):
         if o.get("partial"):
             body += ("<p><b>This is a partial report.</b> " + _html.escape(o.get("partial_note") or "") +
                      " Questions? Email " + f'<a href="mailto:{_html.escape(SUPPORT_EMAIL)}">{_html.escape(SUPPORT_EMAIL)}</a>.</p>')
+        if o.get("order_type") == "accuracy":       # R1: the A.11 notice, with the stored ask time (never the render clock)
+            body += _accuracy_notice(store, oid)
     elif st == "refunded":
         body = f"<h2>This order was refunded</h2><p>The report for this order is no longer available. Questions? Email {_mail()}.</p>"
     elif st == "failed":
@@ -815,6 +822,17 @@ def status_page(store, token):
                  f"within the number of business days shown ({products.MANUAL_DELIVERY_BUSINESS_DAYS}), counted from "
                  f"your payment and your details.</p><ul>{items}</ul>")
     return _page(body)
+
+
+def _accuracy_notice(store, oid):
+    """The A.11 notice of a ready R1 order, character for character, dated from the stored ask time. "" if that is missing."""
+    import json
+    from aivis.accuracy import texts as atexts
+    try:
+        asked = json.loads(store.get_text(f"reports/{oid}/accuracy.json") or "{}").get("asked_at") or ""
+        return f'<p class="notice">{_html.escape(atexts.notice(asked), quote=False)}</p>' if asked else ""
+    except ValueError:
+        return ""
 
 
 def _mail():
