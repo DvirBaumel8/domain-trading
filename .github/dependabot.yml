@@ -1,4 +1,6 @@
 # Free. Weekly, minor and patch grouped into one PR per ecosystem; at most 3 open PRs each.
+# Major versions are not proposed (DOM upgrades them on purpose in the weekly pass). Apify actor base images are pinned
+# by the actor tests and are not tracked here (a Dockerfile change there rebuilds a live actor).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +10,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -33,6 +38,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -48,21 +56,12 @@ updates:
     directories:
       - "/ghl-app"
       - "/ai-visibility-check/deploy/vm"
-      - "/apify-actors/ai-brand-mention-check"
-      - "/apify-actors/broken-link-auditor"
-      - "/apify-actors/bulk-dns-email-auth-checker"
-      - "/apify-actors/bulk-domain-availability-checker"
-      - "/apify-actors/bulk-pagespeed-checker"
-      - "/apify-actors/domain-checkup-report"
-      - "/apify-actors/podcast-transcriber"
-      - "/apify-actors/rapidapi-bulk-dns-email-auth-checker"
-      - "/apify-actors/rapidapi-bulk-domain-availability-checker"
-      - "/apify-actors/rapidapi-sitemap-url-extractor"
-      - "/apify-actors/sitemap-url-extractor"
-      - "/apify-actors/wayback-domain-history"
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
