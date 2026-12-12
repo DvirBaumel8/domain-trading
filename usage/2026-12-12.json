@@ -601,6 +601,6 @@
     }
   },
   "earnings_note": "Earnings and other users' charged events are not available through the official Apify API; none are reported. Source: Console > Insights > Analytics and Payouts.",
-  "generatedAt": "2026-12-12T01:13:17+02:00",
-  "our_platform_usage_usd_this_cycle": 0.25814606271243223
+  "generatedAt": "2026-12-12T23:56:43+02:00",
+  "our_platform_usage_usd_this_cycle": 0.2770122833480846
 }
