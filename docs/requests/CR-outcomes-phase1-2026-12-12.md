@@ -63,3 +63,25 @@ Score-v2 and any fitted model (later CR, shadow beside v1); live AI benchmarks (
 DOM installs `ci/outcomes-weekly.yml` and creates the empty `outcomes` branch. Dvir (or whoever holds the repo settings) adds the GitHub secrets `AVC_STATS_TOKEN`, `AVC_STATS_URL` and, only if the free X tier covers reads, `X_BEARER_TOKEN`; setting a secret is Dvir's action. Gavriel fills `outcomes:x/manual.csv` and `x/posts.csv` by hand when the API is not available. First run by `workflow_dispatch`, then weekly.
 
 ## End of CR
+
+## DOM answer (12 Dec 2026)
+
+No conflict with the founder rules once gap 1 holds. DOM checked the facts against `main` and `shadow-log`; they hold, with the corrections below. DOM does not build it: open one `@claude` issue now (it may run beside R1 PR 3), name "DOM answer" at the end of this file in its body, and list the gaps below in it.
+
+**Conflict (founder rule 11) and DOM's pick.** The CR has Gavriel write `x/posts.csv` and `x/manual.csv` on the `outcomes` branch. Bots push only to `docs/requests/`. DOM's pick: the two hand-filled files live on `main` at `docs/requests/outcomes/x-posts.csv` and `docs/requests/outcomes/x-manual.csv` (public post ids, post times and public metrics only). The job **reads** them from its checkout and writes nothing there. The job pushes to `outcomes` only, and only under `weekly/`; the `x/` path is gone from the workflow.
+
+Gaps:
+
+1. **The CSVs** are on `main` as above. The X test reads fixture copies under `tests/fixtures/outcomes/`. The branch test asserts the workflow's push touches `weekly/` only.
+2. **Part B needs no GoDaddy download.** `shadow-log` already has `closes/DATE.jsonl` (`domain, source, logged_at, last_price_cents, last_bids, seen_at, final, reason`) next to `shadow/DATE.jsonl` (`score, rank, rank_le40, score_version`). Part B joins the two on `domain`, `source` and the `logged_at` day, uses `final: true` rows only, and counts the rest as "no close yet". The `source` enum drops `godaddy_closed`. The job's only network calls are `/api/stats` and, when a token is set, X's API.
+3. **What Part A reads from `/api/stats`.** One `GET ?from=<Mon>&to=<Sun>&group=source` (UTC days, as the route counts them; the report says "UTC"). Only `rows` and `totals` are read. `internal`, `all` and `origins` are never read, and a test feeds them in and asserts nothing from them reaches a row. The field map is `page_views` -> `visits` (never `page_views_raw`), `free_check_starts` -> `free_checks`, `checkout_clicks`, and `paid_orders`.
+4. **Only `x-<id>` becomes a `ref`.** The route's `source` values include per-campaign ids such as `email-<10 chars>`, `ghl-...`, `apify-...` and `dir-...`. These are summed into their line, or into `other`, by prefix and are never written as `ref`. A test with an `email-k3m9x2q7ab` source asserts that string is in no output.
+5. **No X token, no call.** With `X_BEARER_TOKEN` unset, the job makes no X request and uses `x_source: "manual"`. The allowed hosts are `api.x.com` only (one constant). A test asserts that no other host string appears in `src/outcomes/x.ts`.
+6. **The network guard is the existing one.** Vitest already loads `tests/setup/network.ts` for every test file. Use it, and add no new guard and no `msw` handler that passes requests through. Canned responses go through `msw` handlers as in `tests/helpers/`.
+7. **`src/outcomes/` is compiled into the Render build** (`tsconfig.build.json` includes `src`). Nothing in the service may import it. A test asserts that `src/main.ts`, `src/app.ts` and `src/http/` have no `outcomes` import. No route is added.
+8. **No `package.json` change.** The workflow runs `npm ci` and then `npx tsx scripts/outcomes-weekly.ts`. The workflow test reads the YAML as text, the way `tests/prefilter-workflow.test.ts` does, so no YAML dependency is added.
+9. **Cron** at a fixed minute outside 23:45-01:00 UTC (for example Monday 06:40 UTC), with `concurrency` set and no `cancel-in-progress` on the push step. The push uses `git push origin HEAD:outcomes` from a separate worktree, like the `shadow-log` push in `prefilter.yml`.
+10. **Schema = allow-lists first.** Every string field is an enum, or `ref` matching `^x-[0-9]{5,25}$`, or `week` matching an ISO date. So there is no free text, and a "business name" fails as a non-enum value. The forbidden-shape scan still runs on each serialised row as a second check.
+11. **The code-map row** names the two CSV paths under `docs/requests/outcomes/` as inputs. No other code-map line is edited.
+
+Owner side after merge, unchanged except: X API reads need an X developer app. If none exists today, creating one is a new account and needs Dvir's own yes first, and until then the job runs manual-only. Setting the three secrets is Dvir's action. DOM installs the workflow and creates the empty `outcomes` branch after the merge.
