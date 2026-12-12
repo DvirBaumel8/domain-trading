@@ -262,3 +262,14 @@ Check with Dvir before putting the two product names on the R1 page: they are th
 ## End of CR
 
 Questions from Claude go in the PR text, not in this file. DOM reviews each PR against the tests named above and the file lists, then tells Gavriel when it is merged and which tests measured the cost numbers.
+
+## DOM answer (12 Dec 2026)
+
+DOM checked this CR against CLAUDE.md and `main` (`f33504b2`). **No conflict with the founder rules once gap 1 holds.** DOM does not build it: Gavriel opens the three `@claude` issues in order (PART 1 now; PART 2 after PART 1 and after the go-live runbook and Chrome store-assets work has merged; PART 3 after PART 2), and each issue body names this CR and this "DOM answer" as the definition of done. "Never push to main" applies to the builder; DOM's own docs commits stay on `main` as CLAUDE.md says. The constants, functions and anchors the CR names exist on `main` as described, except the two locations in gap 2.
+
+1. **The R1 cap has no default (DOM's pick).** Dvir's yes covers building behind the switch, memory-mode Gemini and the two refund additions; it does not name the $2.50 cap, and a new AI cap needs his own yes before it is set. So: rename `ACCURACY_CAP_DEFAULT_USD` to `ACCURACY_CAP_PROPOSED_USD = 2.50` (used by tests and docs only); `accuracy_cap_usd()` reads `AIVIS_ACCURACY_CAP_USD` and **unset or empty fails closed** (`ValueError`, zero calls, one alert), like garbage, `0`, negative, NaN and infinity. PART 1 test 5 changes to match: unset and empty raise; hold line 2.125 with the env at `2.5`, 0.85 at `1.0`. `/health` `accuracy` is false while the cap is unset. The cap exists only when G4 sets it, and G4's yes names its value.
+2. **Two locations:** `PRIVACY_ANCHOR` is in `site/server.py` (and `site/freemium.py`), not `monthly_copy.py`; `PILOT_MAX_RATIO` is in `engine/aivis/order.py`, not `config.py`. Test 5 imports each from where it lives; neither moves.
+3. **Gemini `mode` keyword:** `GeminiGroundedProvider.__init__(*a, **k)` takes the keyword out of `k` before it calls the base, so the base signature is unchanged and `mode=None` stays byte-identical to `main` (test 6 already proves it).
+4. **Refunds stay Dvir's yes, one payment at a time**, including the two new refund cases. The page text widens what a buyer may ask for, not who decides.
+5. **Money and public settings stay owner-side:** the $39 price constant goes live only through G3 (the Polar product) and G4 (switch, id, link, cap), each Dvir's own yes naming that action. No PR creates a Polar object, sets an env value or edits `render.yaml`.
+6. **Code map:** each PART adds its rows (files and tests) in the same PR, as the CR says.
