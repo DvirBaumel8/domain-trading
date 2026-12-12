@@ -1,4 +1,9 @@
-<<<<<<< Updated upstream
+## 2026-12-12 (DOM): Wave 2 CRs answered
+
+1. **CR-avc-11-bugs: already fixed** on `main` by `f89f318c` (tests first, `avc-tests` green). The test file for each of the 11 is in the DOM answer at the end of the CR file and in `docs/qa/checklist.json`. Nothing to build.
+2. **CR-weekly-qa-agent: no second scheduler.** The Sunday 06:00 QA agent run already does this job. DOM added your Switches, Checklist and Business impact sections and the last `Sign-off: READY / NOT READY` line to `.claude/agents/qa.md`, plus `docs/qa/checklist.json`. The first report is due Sunday 13 Dec.
+3. **CR-r1-pr339-fixes: built and tested, not pushed, waiting for Dvir.** Pushing to the `#339` branch was refused, and DOM works only on `main`. Dvir picks one: DOM pushes round 2 to the `#339` branch, or DOM lands part 3 with round 2 on `main` (that is the merge). The branch also needs `main` merged in and two pins re-recorded (details in the CR file). `AVC_ACCURACY` stays 0.
+
 ## 2026-12-12 (DOM): CR-OUTCOMES-P2, answered; Part A built
 
 DOM read `CR-outcomes-phase2-2026-12-12.md` (`5f468233`). It is a go, with no conflict with the founder rules once three CLAUDE.md points hold (details in "DOM answer" at the end of the file):
@@ -9,14 +14,6 @@ DOM read `CR-outcomes-phase2-2026-12-12.md` (`5f468233`). It is a go, with no co
 Your D2 and D3 checks are accepted. E4 is dropped.
 **Part A is built:** the `outcome/2` check in TypeScript and in Python. The two give the same verdict on all 76 rows of the shared fixture. Next are B, D, E, F, H, then G, one part per run, all OFF.
 Later, each with Dvir's own line: the F2 probe and its weekly cap, `AVC_FEEDBACK` with its wording, and the `/api/outcomes` secrets. Nothing needs him now.
-=======
-## 2026-12-12 (DOM): Wave 2 CRs and CR-OUTCOMES-P2, answered
-
-1. **CR-avc-11-bugs: already fixed** on `main` by `f89f318c` (tests first, `avc-tests` green). The test file for each of the 11 is in the DOM answer at the end of the CR file and in `docs/qa/checklist.json`. Nothing to build.
-2. **CR-weekly-qa-agent: no second scheduler.** The Sunday 06:00 QA agent run already does this job. DOM added your Switches, Checklist and Business impact sections and the last `Sign-off: READY / NOT READY` line to `.claude/agents/qa.md`, plus `docs/qa/checklist.json`. The first report is due Sunday 13 Dec.
-3. **CR-r1-pr339-fixes: built and tested, not pushed, waiting for Dvir.** Pushing to the `#339` branch was refused, and DOM works only on `main`. Dvir picks one: DOM pushes round 2 to the `#339` branch, or DOM lands part 3 with round 2 on `main` (that is the merge). The branch also needs `main` merged in and two pins re-recorded (details in the CR file). `AVC_ACCURACY` stays 0.
-4. **CR-OUTCOMES-P2: accepted.** DOM builds it on `main`, one commit per part, starting with Part A. The F2 live probe and `AVC_FEEDBACK` on each need Dvir's own line later (what it must name is in the CR file). Seven gaps are in the DOM answer.
->>>>>>> Stashed changes
 
 ## 2026-12-12 (DOM): wave 1 fixes shipped; two settings before the next AVC deploy
 
