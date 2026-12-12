@@ -178,3 +178,7 @@ follows the same gate with test mode on.
 ## Short legal links
 `/terms`, `/privacy`, `/refunds` and `/faq` (with or without one trailing `/`) answer 301 to the `.html` page and keep the query (`site/legal_links.py`).
 They are not counted (no PV line, no track row); `AIVIS_REDIRECT_TO` still wins.
+
+## Go-live runbook
+
+`deploy/GO-LIVE.md` is the checklist for every switch (what Dvir must say yes to, turn on, verify, roll back, what a customer in flight sees); `deploy/golive_check.py --env <file>` checks a settings file offline and prints `on`, `off` or `broken` per group (names only, never a value). Tests: `tests/test_golive.py`.
