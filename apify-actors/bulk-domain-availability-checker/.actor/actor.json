@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "bulk-domain-availability-checker",
-  "title": "Check 1,000 Startup Name Ideas at Once (DNS + RDAP)",
-  "description": "Check 1,000 startup-name ideas at once: names x TLDs, a fast DNS pre-check and RDAP registry confirmation. Per domain: available or registered, registrar, creation and expiry dates, parked or for-sale flag. Unknown TLDs are rejected, never reported as available. Export CSV, Excel or JSON.",
+  "title": "Bulk Domain Availability Checker (RDAP)",
+  "description": "Bulk domain availability checker: names x TLDs, a fast DNS pre-check and RDAP confirmation. Per domain: available or registered, registrar, creation and expiry, parked or for-sale flag. Unknown TLDs are rejected, never reported as available. Export CSV, Excel or JSON.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -20,6 +20,6 @@
   "defaultRunOptions": {
     "memoryMbytes": 256
   },
-  "seoTitle": "Startup Name Checker: 1,000 Domain Ideas at Once",
-  "seoDescription": "Check 1,000 startup-name ideas across TLDs at once. DNS pre-check, RDAP confirmation, registrar and expiry dates, for-sale flag. No API keys."
+  "seoTitle": "Bulk Domain Availability Checker: DNS and RDAP",
+  "seoDescription": "Domain availability checker: DNS pre-check and RDAP confirmation. Names x TLDs, registrar, expiry, for-sale flag. Unknown TLDs are never reported as available."
 }

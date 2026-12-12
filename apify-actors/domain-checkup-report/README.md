@@ -1,6 +1,6 @@
-# Domain Due Diligence Report: Check a Domain Before You Buy
+# Domain Due Diligence: Check Before You Buy
 
-Due diligence before you buy a domain: paste domains, URLs or emails and get one report row per domain with its age, registrar, expiry, DNS, for-sale signals, email auth and safety check.
+Domain Due Diligence Report checks a domain before you buy it. Paste domains, URLs or emails and get one report row per domain: registration age, registrar and expiry from RDAP, DNS and provider, for-sale signals, SPF and DMARC, a safety check, a trademark-risk hint, and a 0-100 score. This is not a legal trademark search. Export JSON, CSV or Excel. No API keys.
 
 **Returns** one row per domain: `domain`, `status`, `createdDate`, `domainAgeYears`, `expiryDate`, `daysUntilExpiry`, `registrar`, `rdapStatus`, DNS facts (`hasA`, `hasMx`, `hasNs`, `nameservers`, `nameserverProvider`, `emailProvider`), for-sale signals (`isParkedOrForSale`, `parkedOrForSaleReason`, `forSaleUrl`, `askingPrice`), landing page (`httpStatus`, `httpsValid`, `finalUrl`, `pageTitle`), email auth (`hasSpf`, `spfPolicy`, `hasDmarc`, `dmarcPolicy`), `safetyStatus`, a `trademarkRisk` hint, a 0-100 `score` with `scoreReasons`, and a one-line `summary`.
 

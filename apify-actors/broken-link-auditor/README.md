@@ -1,6 +1,6 @@
-# Site Migration QA: Check Old URLs Redirect to Live Pages
+# Broken Link Checker for Site Migrations
 
-Site migration QA: check that every old URL redirects to a live page. Give a list of old URLs (or a sitemap) and get, for each one, the final status, the redirect chain and any 404.
+This broken link checker is built for site migrations and SEO audits. Give a list of old URLs, a sitemap, or a site address. For each URL it records the final HTTP status, the 301/302 redirect chain, redirect loops and 404s. In crawl mode it also reports the page and anchor text that point to each broken URL.
 
 **Returns** one row per URL: `url`, `category`, `statusCode`, `finalUrl`, `redirectChain`, `redirectLoop`, `error`, `responseTimeMs`, `contentType`, `sources` (crawl mode: the pages that link to it), `checkedAt`.
 

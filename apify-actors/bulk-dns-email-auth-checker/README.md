@@ -1,6 +1,6 @@
-# Cold-Email List Pre-Check: DMARC, SPF & MX in Bulk
+# Bulk DMARC, SPF and DKIM Checker for Email
 
-Pre-send check for cold-email lead lists: paste a list of prospect domains and find which ones have no DMARC or no MX before you send. It is also a bulk email-auth audit (SPF, DKIM, DMARC, MX) for agencies.
+This bulk DMARC, SPF and DKIM checker audits email authentication for many domains at once. Paste domains, URLs or emails. You get SPF, DKIM, DMARC, MX and the email provider per domain, a 0-100 score, and plain-English issues. For cold-email lists, it also flags prospect domains with no DMARC or no MX before you send. It uses public DNS. No API keys.
 
 **Returns** one row per domain: `domain`, `resolves`, `mx`, `emailProvider`, `spf`, `spfAll`, `dmarc`, `dmarcPolicy`, `dmarcRua`, `dkimSelectorsFound`, `mtaSts`, `bimi`, `emailScore` (0-100), `issues` (plain English), plus `ns`, `a`, `aaaa`, `caa`, `parkedOrForSale`, `error`, `checkedAt`.
 
