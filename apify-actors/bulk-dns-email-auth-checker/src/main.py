@@ -110,7 +110,11 @@ async def main() -> None:
                     except Exception as e:  # noqa: BLE001
                         row = {'domain': d, 'error': f'{type(e).__name__}: {e}', 'issues': []}
                     row['checkedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
-                    res = await Actor.push_data(row, charged_event_name='result')
+                    res = None
+                    if row.get('error'):
+                        await Actor.push_data(row)  # failed lookup: returned, never charged
+                    else:
+                        res = await Actor.push_data(row, charged_event_name='result')
                     done += 1
                     if res is not None and getattr(res, 'event_charge_limit_reached', False):
                         stop.set()

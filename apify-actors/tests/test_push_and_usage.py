@@ -207,6 +207,17 @@ def test_changed_files_from_a_real_fake_main(tmp_path):
         assert changed.select(changed.changed_files(base, live)) == ["sitemap-url-extractor"]
         assert changed.select(changed.changed_files(live, head)) == []
         assert changed.select(changed.changed_files(changed.ZERO, live)) == ["sitemap-url-extractor"]  # new-branch fallback
+        # a replaced queued run: before..after sees only the private change, the built tag still sees the live one
+        git("tag", "apify-live-built", base)
+        assert changed.select(changed.changed_files(live, head)) == []
+        assert changed.select(changed.changed_files(live, head, "apify-live-built")) == ["sitemap-url-extractor"]
+        assert changed.select(changed.changed_files(live, head, "no-such-ref")) == []  # missing ref: before..after
+        git("tag", "apify-live-built", head, "-f")
+        assert changed.select(changed.changed_files(base, head, "apify-live-built")) == []  # nothing new since the last build
+        git("checkout", "-q", "-b", "other", base)
+        (tmp_path / "x.txt").write_text("x")
+        git("add", "."), git("commit", "-qm", "unrelated")
+        assert changed.usable_base("apify-live-built", "other") is None  # not an ancestor: fall back
     finally:
         os.chdir(cwd)
 
@@ -253,6 +264,8 @@ def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
     assert "apify_env_fill.py" not in wf  # must not bake live values into uploaded source
     assert "apify push" not in wf  # CLI would replace env vars / require a CLI secret
     assert "--live" in wf and "secrets.APIFY_TOKEN" in wf
+    assert "apify-live-built" in wf and "contents: write" in wf  # diff base = last green build, moved only after a green push
+    assert wf.index("apify_guard.py") < wf.rindex("apify-live-built")
 
 
 def test_push_workflow_never_publishes_or_prices():

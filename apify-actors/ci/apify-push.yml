@@ -32,7 +32,7 @@ on:
           - all-new
 
 permissions:
-  contents: read
+  contents: write  # only to move the apify-live-built tag after a green live push
 
 concurrency:
   group: apify-push
@@ -55,9 +55,10 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
+          # base = last successfully built commit (tag apify-live-built), so a queued run replaced by a newer one skips nothing; falls back to before..after
           if [ "$EVENT" = "push" ]; then
             echo "MODE=live" >> "$GITHUB_ENV"
-            echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER")" >> "$GITHUB_ENV"
+            echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER" apify-live-built)" >> "$GITHUB_ENV"
           else
             case "$ACTOR" in
               bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|podcast-transcriber) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
@@ -113,3 +114,8 @@ jobs:
           name: dom-to-gavriel-line
           path: dom-to-gavriel-line.md
           if-no-files-found: ignore
+      - name: Move the apify-live-built tag to this commit (merge runs only, after every step above was green)
+        if: success() && github.event_name == 'push'
+        run: |
+          git tag -f apify-live-built "$GITHUB_SHA"
+          git push -f origin refs/tags/apify-live-built

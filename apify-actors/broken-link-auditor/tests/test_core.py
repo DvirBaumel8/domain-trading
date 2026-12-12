@@ -385,3 +385,10 @@ def test_debug_network_is_opt_in_and_logs_no_path_headers_or_bodies():
     assert off == [] and on
     text = " ".join(on)
     assert "ex.com" in text and "dns_failure" in text and "secret" not in text and "token" not in text
+
+
+def test_gzip_bomb_sitemap_is_bounded_while_decompressing(monkeypatch):
+    monkeypatch.setattr(core, "MAX_SITEMAP_BYTES", 1024 * 1024)
+    bomb = gzip.compress(b"\0" * (5 * 1024 * 1024))
+    assert core.parse_sitemap(bomb) == ("invalid", [])
+    assert core.gunzip_bounded(bomb) is not None and len(core.gunzip_bounded(bomb)) == 1024 * 1024
