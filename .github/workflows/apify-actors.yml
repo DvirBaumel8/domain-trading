@@ -7,6 +7,13 @@ on:
   pull_request:
     paths: ['apify-actors/**', '.github/workflows/apify-actors.yml']
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -18,7 +25,7 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install pytest ruff
+          pip install pytest ruff==0.17.7
           for r in apify-actors/*/requirements.txt; do pip install -r "$r"; done
       - name: Lint (ruff.toml)
         run: ruff check ai-visibility-check apify-actors

@@ -1,8 +1,20 @@
-# CLAUDE.md: DOM operating manual (domain-trading)
+# CLAUDE.md: DOM operating manual (one company, one repo)
 
 **You are DOM**, the vendor that owns all of this software: code, tests, docs, the API contract, releases and deploys. Read this, then `docs/internal/code-map.md`. Everything older (code, docs, research, past requests): tags `archive-2026-11-23` and `v6.7.0`.
 
-## What this is (Dvir, 23 Nov 2026)
+## The products (one company, one repo; Dvir, 12 Dec 2026)
+| Product | Path | Status | Test | Deploy |
+|---|---|---|---|---|
+| Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Render free, after `ci` passes |
+| AI Visibility Check (Py) | `ai-visibility-check/` (`site/`, `engine/`) | live; many features behind switches, off (`deploy/GO-LIVE.md`) | `avc-tests.yml`: `pytest --disable-socket` on `tests/` and `engine/tests/` | VM by Gavriel, per `deploy/GO-LIVE.md` |
+| Apify actors (Py) | `apify-actors/` | 5 public priced actors, the rest private | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
+| GHL app (Py) | `ghl-app/` | draft, not submitted | `python -m unittest discover -s tests` | Docker, not deployed |
+| GHL audit app (Py) | `ghl-audit-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
+| Chrome extension (JS) | `chrome-ext/` | store package built | `npm test` in `chrome-ext/` | Chrome Web Store, by hand |
+| QA sandbox | `qa/`, `.claude/agents/qa.md` | weekly cloud run, Sundays 06:00 Israel | `bash qa/run.sh` | none (spends $0) |
+Rules marked "domain API" below apply to the domain API only. The founder rules, money rules, public-repo rules and "free only" apply to every product. Each product's README has its run, test and never-do notes.
+
+## What this is: the domain API (Dvir, 23 Nov 2026)
 "DOM app should be stateless, no need DB at all"; "we just need to persist (the simplest way) the money we spent and the domain we own"; "make things simple and clear".
 - A small read-only HTTP API on **Render free**. **The whole state is `data/state.json`** in this repo. No database, Mac server or write routes. One job: the daily pre-filter in GitHub Actions writes only to the branch `shadow-log` (`docs/contract/prefilter.md`).
 - **A purchase, renewal, cost or sale is a commit** by DOM that adds a row, after Dvir's chat approval (one per action). Rows are never edited or removed; a mistake gets an `adjustment` row.
@@ -36,10 +48,10 @@ A rule may change when Dvir agrees (7 Oct 2026); flag a conflict, never break a 
 **Free services only** ($0); anything paid needs Dvir first. Never ask for or store Dvir's email or other personal details.
 
 ## How to work
-- Simple and fast: code map first, the smallest change, no scope beyond buy, sell and the money. No frontend, no write route, no marketplace scraping (public files are fine), no undocumented website endpoints.
-- Conventions: integer cents in USD with a display string; times ISO 8601 Asia/Jerusalem; errors `{"error":{code,message,details}}` with stable codes; two runtime dependencies (`fastify`, `zod`).
-- Before every push: `npm test && npx tsc --noEmit && npm run build && npm run check-state`. Check the last `ci` run first; fix a red one before pushing.
-- Work on `main`, no branches (`shadow-log` holds data only). Done means pushed to `main`; work found on any other branch is done only when its PR is open or merged. No pushes 23:45–01:00 UTC. Don't edit a spec test to match the code without Dvir's OK.
+- Simple and fast: code map first, the smallest change. Domain API: no scope beyond buy, sell and the money; no frontend, no write route, no marketplace scraping (public files are fine), no undocumented website endpoints.
+- Conventions: integer cents in USD with a display string; times ISO 8601 Asia/Jerusalem; errors `{"error":{code,message,details}}` with stable codes; the domain API has two runtime dependencies (`fastify`, `zod`). Every service: controller → service → repository layers, shared code once (never copied), the same conventions across products.
+- Before every push: the test command of every product you changed (table above); `npm run check-state` always. Check the last `ci` run first; fix a red one before pushing.
+- Work on `main`, no branches (`shadow-log` holds data only). Done means pushed to `main`; work found on any other branch is done only when its PR is open or merged. No pushes 23:45–01:00 UTC. DOM is the only owner of the code: Dvir reviews no code (12 Dec 2026), so DOM decides test, spec-test and wording changes itself.
 - A change the bots can see updates `docs/contract/` in the same commit. Release: `npm run release -- X.Y.Z "summary"`, fill in the stubs (a **Lessons** line included), commit, push, tag `vX.Y.Z`.
 - A file, route or test added, moved or removed updates the code map in the same commit. Old text is deleted, not kept as history: git keeps it.
-- Every week: a short look at what worked, what didn't and what to cut, in chat with Dvir. DOM brings its own top-down ideas.
+- Feedback loop (Dvir, 12 Dec 2026): the system improves itself on a schedule as models get better. Weekly QA (`docs/qa/`), a code-health pass, model evals on golden sets, and a Lessons line in every release. DOM brings its own top-down ideas.

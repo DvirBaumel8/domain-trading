@@ -1,0 +1,68 @@
+# Free. Weekly, minor and patch grouped into one PR per ecosystem; at most 3 open PRs each.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/chrome-ext"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directories:
+      - "/ai-visibility-check"
+      - "/ghl-app"
+      - "/ghl-audit-app"
+      - "/qa"
+      - "/apify-actors/ai-brand-mention-check"
+      - "/apify-actors/broken-link-auditor"
+      - "/apify-actors/bulk-dns-email-auth-checker"
+      - "/apify-actors/bulk-domain-availability-checker"
+      - "/apify-actors/bulk-pagespeed-checker"
+      - "/apify-actors/domain-checkup-report"
+      - "/apify-actors/podcast-transcriber"
+      - "/apify-actors/rapidapi-bulk-dns-email-auth-checker"
+      - "/apify-actors/rapidapi-bulk-domain-availability-checker"
+      - "/apify-actors/rapidapi-proxy"
+      - "/apify-actors/rapidapi-sitemap-url-extractor"
+      - "/apify-actors/sitemap-url-extractor"
+      - "/apify-actors/wayback-domain-history"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories:
+      - "/ghl-app"
+      - "/ai-visibility-check/deploy/vm"
+      - "/apify-actors/ai-brand-mention-check"
+      - "/apify-actors/broken-link-auditor"
+      - "/apify-actors/bulk-dns-email-auth-checker"
+      - "/apify-actors/bulk-domain-availability-checker"
+      - "/apify-actors/bulk-pagespeed-checker"
+      - "/apify-actors/domain-checkup-report"
+      - "/apify-actors/podcast-transcriber"
+      - "/apify-actors/rapidapi-bulk-dns-email-auth-checker"
+      - "/apify-actors/rapidapi-bulk-domain-availability-checker"
+      - "/apify-actors/rapidapi-sitemap-url-extractor"
+      - "/apify-actors/sitemap-url-extractor"
+      - "/apify-actors/wayback-domain-history"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

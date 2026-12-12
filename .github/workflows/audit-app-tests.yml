@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   audit-app-tests:
     name: audit-app-tests
@@ -20,9 +24,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install cryptography
-        run: pip install cryptography
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: ghl-audit-app
+        run: pip install -r requirements.txt
       - name: Tests
         working-directory: ghl-audit-app
         run: python3 -m unittest discover -s tests -t .

@@ -2,7 +2,7 @@
 
 A one-off lead-magnet scan. A visitor fills a funnel form, or a workflow action runs on a contact; the business is checked once; the installer gets the lead with a score and a report link; the installer is charged for each completed scan. It is **not** a monitor of an installed account (that is `ghl-app/`, "AI Visibility Tracker"). Separate folder, name, listing, scopes and host; nothing here touches app 1.
 
-Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install cryptography`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
+Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install -r requirements.txt`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
 
 **Every switch is off by default.** With them off the app needs no key, makes no AI call, books no cost, posts no charge and answers from `fixtures/stored_answers.json`. `AUDIT_LIVE_AI=1` turns on the live scanner (see "Live scanner"); with no key every scan fails (`502 failed`, nothing booked or charged). `AUDIT_LIVE_BILLING` defaults to off (the charge is recorded as `disabled`). Both need Dvir's own written approval and the $20 cap.
 
@@ -22,7 +22,7 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |
 | `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_concurrency.py` (lock isolation with writers, no raw `.db.` access, app-level token isolation), `test_webhook_replay.py` (replay rules, named reinstall sequences, migration), `test_scheduler.py` (7-day runs, notices, alert delivery status, lease, status), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_livescan.py`, `test_live_flags.py`, `test_parse_names.py` (live scanner offline: fake opener, cost, ceiling, deadline, keys, parser), `test_cost_cap.py`, `test_switches.py`, `test_copy.py` (forbidden words, no promises, distinct from app 1) |
-| `listing/LISTING.md`, `SCOPES.md`, `ci/audit-app-tests.yml` | Draft listing, scopes and why, CI source copy (installed as `.github/workflows/audit-app-tests.yml`; the check is `audit-app-tests`, Python 3.12) |
+| `listing/LISTING.md`, `SCOPES.md`, `requirements.txt` | Draft listing, scopes and why, runtime dependency (CI: `.github/workflows/audit-app-tests.yml`, check `audit-app-tests`, Python 3.12) |
 
 ## Live scanner
 

@@ -30,13 +30,13 @@ describe('37: the text files', () => {
   });
 
   it('no file in the folder holds a key, token or address', () => {
-    for (const f of ['README.md', 'PRIVACY.md', 'STORE-NOTES.md', 'manifest.json', 'ci/chrome-ext-tests.yml', 'package.json']) {
+    for (const f of ['README.md', 'PRIVACY.md', 'STORE-NOTES.md', 'manifest.json', '../.github/workflows/chrome-ext-tests.yml', 'package.json']) {
       expect(read(f), f).not.toMatch(SECRETS);
     }
   });
 
-  it('the staged workflow matches the contract', () => {
-    const y = read('ci/chrome-ext-tests.yml');
+  it('the workflow matches the contract', () => {
+    const y = read('../.github/workflows/chrome-ext-tests.yml');
     for (const s of ['name: chrome-ext-tests', 'contents: read', 'node-version: 26', 'working-directory: chrome-ext', 'npm ci', 'npm test', 'npm run build:zip']) {
       expect(y).toContain(s);
     }

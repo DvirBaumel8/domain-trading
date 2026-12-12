@@ -225,11 +225,9 @@ def test_changed_files_from_a_real_fake_main(tmp_path):
 
 # ---- push workflow (static)
 def read_workflow(name):
-    """Installed copy in .github/workflows first, then apify-actors/ci; fail if neither exists."""
-    for p in (ROOT.parent / ".github" / "workflows" / name, ROOT / "ci" / name):
-        if p.is_file():
-            return p.read_text()
-    pytest.fail(f"workflow {name} not found in .github/workflows or apify-actors/ci")
+    p = ROOT.parent / ".github" / "workflows" / name
+    assert p.is_file(), f"workflow {name} not found in .github/workflows"
+    return p.read_text()
 
 
 WF = read_workflow("apify-push.yml")
@@ -239,12 +237,11 @@ def test_push_workflow_triggers_manual_and_main_merge_only():
     on_block = WF.split("\non:")[1].split("\npermissions:")[0]
     assert "schedule" not in WF and "pull_request" not in WF
     assert "workflow_dispatch" in WF
-    if re.search(r"^ +push *:", on_block, re.M):  # the installed copy may still be the old manual-only file
-        assert "branches: [main]" in on_block
-        staged = (ROOT / "ci" / "apify-push.yml").read_text().split("\non:")[1].split("\npermissions:")[0]
-        for n in LIVE - MANUAL_ONLY:  # the staged copy is the source; the installed one may lag until installed
-            assert f"'apify-actors/{n}/**'" in staged
-        assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE | MANUAL_ONLY)
+    assert re.search(r"^ +push *:", on_block, re.M)
+    assert "branches: [main]" in on_block
+    for n in LIVE - MANUAL_ONLY:
+        assert f"'apify-actors/{n}/**'" in on_block
+    assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE | MANUAL_ONLY)
 
 
 def _options(text):
@@ -252,13 +249,11 @@ def _options(text):
 
 
 def test_push_workflow_allow_list_exactly_live_and_private_actors():
-    # The ci/ copy is the source; the installed copy may lag behind but must never list anything else.
-    assert _options((ROOT / "ci" / "apify-push.yml").read_text()) == LIVE | PRIVATE | {"all-new"}
-    assert _options(WF) <= LIVE | PRIVATE | {"all-new"}
+    assert _options(WF) == LIVE | PRIVATE | {"all-new"}
 
 
 def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     assert "apify_changed.py" in wf and "actor not allowed" in wf
     assert wf.index("python -m pytest") < wf.index("apify_push_source.py")  # pytest before any push
     assert wf.index("apify_baseline.py") < wf.index("apify_push_source.py")  # live baseline before the push
@@ -503,22 +498,13 @@ def test_memory_put_body_never_has_forbidden_fields():
 
 
 def test_push_workflow_sets_memory_before_guard():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     assert "apify_memory.py" in wf and wf.index("apify_memory.py") < wf.index("apify_guard.py")
 
 
 # ---- domain-checkup-report is LIVE (U2)
 def test_select_domain_checkup_report():
     assert changed.select(["apify-actors/domain-checkup-report/src/main.py"]) == ["domain-checkup-report"]
-
-
-def test_staged_push_workflow_includes_domain_checkup_report():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
-    on_block = wf.split("\non:")[1].split("\npermissions:")[0]
-    assert "'apify-actors/domain-checkup-report/**'" in on_block
-    live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
-    assert any("|domain-checkup-report|" in ln or "|domain-checkup-report)" in ln for ln in live_case)
-    assert _options(wf) == LIVE | PRIVATE | {"all-new"}
 
 
 def test_memory_live_domain_checkup_report_sets_memory_only(monkeypatch):
@@ -549,16 +535,16 @@ def test_select_bulk_dns_email_auth_checker():
     assert changed.select(["apify-actors/rapidapi-bulk-dns-email-auth-checker/src/main.py"]) == []
 
 
-@pytest.mark.parametrize("path", [ROOT / "ci" / "apify-push.yml", ROOT.parent / ".github" / "workflows" / "apify-push.yml"])
-def test_both_push_workflows_list_bulk_dns_email_auth_checker(path):
-    wf = path.read_text()
+@pytest.mark.parametrize("actor", ["domain-checkup-report", DNS])
+def test_push_workflow_lists_live_actor(actor):
+    wf = WF
     on_block = wf.split("\non:")[1].split("\npermissions:")[0]
-    assert f"'apify-actors/{DNS}/**'" in on_block
+    assert f"'apify-actors/{actor}/**'" in on_block
     live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
-    assert any(f"|{DNS}|" in ln or f"|{DNS})" in ln or f"{DNS}|" in ln for ln in live_case)
+    assert any(f"|{actor}|" in ln or f"|{actor})" in ln or f"{actor}|" in ln for ln in live_case)
     assert _options(wf) == LIVE | PRIVATE | {"all-new"}
-    assert DNS in wf.split("\non:")[0]  # header comment
-    assert wf == (ROOT / "ci" / "apify-push.yml").read_text()
+    if actor == DNS:
+        assert DNS in wf.split("\non:")[0]  # header comment
 
 
 def test_guard_bulk_dns_live_path_ok_private_path_rejected(monkeypatch):
@@ -670,7 +656,7 @@ def test_podcast_transcriber_memory_1024_and_7200_live_others_256(monkeypatch):
 
 def test_podcast_transcriber_manual_only_in_workflow_and_selector():
     assert changed.select(["apify-actors/podcast-transcriber/src/main.py"]) == []
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
     assert any("|podcast-transcriber)" in ln for ln in live_case)
     assert not any("podcast-transcriber" in ln for ln in wf.splitlines() if 'MODE=private' in ln)
@@ -818,11 +804,7 @@ def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
 
 def test_push_workflow_pytest_step_installs_every_actor_requirements():
     # Repo-level tests import packages from other actors (yaml from rapidapi-proxy): install them all before pytest.
-    installed = ROOT.parent / ".github" / "workflows" / "apify-push.yml"
-    staged = ROOT / "ci" / "apify-push.yml"
-    assert installed.read_text() == staged.read_text()  # the two copies stay identical
-    for p in (installed, staged):
-        step = p.read_text().split("- name: Pytest first")[1].split("\n      - name:")[0]
-        loop = "for r in apify-actors/*/requirements.txt; do pip install -r \"$r\"; done"
-        assert loop in step, p
-        assert step.index(loop) < step.index("python -m pytest")
+    step = WF.split("- name: Pytest first")[1].split("\n      - name:")[0]
+    loop = "for r in apify-actors/*/requirements.txt; do pip install -r \"$r\"; done"
+    assert loop in step
+    assert step.index(loop) < step.index("python -m pytest")

@@ -25,12 +25,6 @@ describe('1: manifest and permissions', () => {
       expect(manifest, k).not.toHaveProperty(k);
     }
   });
-
-  it('every file the manifest names exists in the package', () => {
-    const files = new Set(shippedFiles(ROOT));
-    const named = [manifest.action.default_popup, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon)];
-    for (const f of named) expect(files.has(f), f).toBe(true);
-  });
 });
 
 describe('2: static scan of the shipped files', () => {

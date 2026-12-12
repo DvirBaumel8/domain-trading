@@ -31,7 +31,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     trustProxy: (_addr: string, hop: number) => hop < 1, // exactly one proxy hop (Render); more would trust a forged X-Forwarded-For
     bodyLimit: 1024,
   });
-  registerErrorHandling(app);
+  registerErrorHandling(app, config.version);
   registerAuth(app, config.tokens, now);
 
   const adapters = deps.adapters ?? createAdapters(config);

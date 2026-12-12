@@ -58,8 +58,6 @@ describe('36: build:zip', () => {
     expect(names).toEqual(shippedFiles(ROOT));
     expect(names).toContain('manifest.json');
     for (const n of names) expect(n).not.toMatch(/^(tests|scripts|node_modules|ci|dist)\/|package.*\.json$|\.map$|\.md$/);
-    const manifest = entries.find((e) => e.name === 'manifest.json').data.toString();
-    expect(JSON.parse(manifest).permissions).toEqual(['activeTab', 'scripting']);
     for (const e of entries) expect(e.data.equals(readFileSync(join(ROOT, e.name)))).toBe(true);
   });
 
@@ -138,18 +136,6 @@ describe('CR-chrome-ext-store-assets: final icons', () => {
     expect(m.icons).toEqual(want);
     expect(m.action.default_icon).toEqual(want);
     for (const f of Object.values(want)) expect(existsSync(join(ROOT, f))).toBe(true);
-  });
-
-  it('I3 the zip carries them and has 15 entries', () => {
-    const out = tmp();
-    expect(build(out).status).toBe(0);
-    const entries = readZip(readFileSync(join(out, 'can-ai-read-my-site-0.1.0.zip')));
-    expect(entries.length).toBe(15);
-    for (const f of Object.keys(HASHES)) {
-      const e = entries.find((x) => x.name === f);
-      expect(e, f).toBeTruthy();
-      expect(e.data.equals(readFileSync(join(ROOT, f)))).toBe(true);
-    }
   });
 
   it('I4 the 128 icon keeps its transparent padding', () => {

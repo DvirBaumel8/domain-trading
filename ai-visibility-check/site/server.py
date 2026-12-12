@@ -1,4 +1,4 @@
-"""Local preview server for the landing site + form endpoints. NOT deployed.
+"""The AI Visibility Check web server: landing site, form endpoints, webhooks and reports. Runs in production on the VM (deploy/GO-LIVE.md) and locally for previews.
 
 python3 server.py [--port 8080] [--free-run]
 

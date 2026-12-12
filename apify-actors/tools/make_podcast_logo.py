@@ -35,9 +35,13 @@ def colour(x: float, y: float) -> tuple[int, int, int]:
 
 def render() -> bytes:
     rows = []
+    bg = bytes(BG)
     for y in range(SIZE):
         row = bytearray([0])
         for x in range(SIZE):
+            if not (63 <= x <= 453 and 150 <= y <= 362):  # outside every shape's box: plain background, same bytes
+                row += bg
+                continue
             acc = [0, 0, 0]
             for i in range(SS):
                 for j in range(SS):

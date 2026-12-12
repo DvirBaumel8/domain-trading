@@ -69,10 +69,9 @@ def test_no_prices_and_no_charging(name):
 
 
 def test_allow_lists_and_public_actors_untouched_by_name():
-    for p in [ROOT.parent / ".github" / "workflows", ROOT / "ci"]:
-        for f in p.rglob("*"):
-            if f.is_file():
-                assert "rapidapi-" not in f.read_text(errors="ignore"), f
+    for f in (ROOT.parent / ".github" / "workflows").rglob("*"):
+        if f.is_file():
+            assert "rapidapi-" not in f.read_text(errors="ignore"), f
 
 
 # ---- OpenAPI -------------------------------------------------------------------------------------------------------
@@ -268,7 +267,7 @@ def test_rapidapi_copies_not_in_push_allow_lists():
         sys.path.remove(str(ROOT / "tools"))
     for n in PRIVATE:
         assert n not in guard.PRIVATE and n not in guard.LIVE, n
-    for f in (ROOT.parent / ".github" / "workflows" / "apify-push.yml", ROOT / "ci" / "apify-push.yml"):
+    for f in (ROOT.parent / ".github" / "workflows" / "apify-push.yml",):
         wf = yaml.safe_load(f.read_text())
         on = wf.get("on", wf.get(True))
         options = on["workflow_dispatch"]["inputs"]["actor"]["options"]

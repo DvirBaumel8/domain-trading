@@ -15,6 +15,10 @@ describe('npm run comps (CR-143)', () => {
     expect(parsed.map((p) => p.name)).toEqual(['labcloud', 'scopelab', 'relaxgear', 'jobfather']);
     expect(parsed[0]).toMatchObject({ comp: 2000, tier: 0 });
     expect(parsed[2]).toMatchObject({ comp: null, tier: null });
+    // CR-dom-comps-split-guard: the key order, then split, splitReal and weak
+    expect(Object.keys(parsed[0]!)).toEqual(['name', 'comp', 'tier', 'oneSided', 'cap', 'capped', 'words', 'split', 'splitReal', 'weak']);
+    expect(parsed[0]).toMatchObject({ split: ['lab', 'cloud'], splitReal: true, weak: null });
+    expect(parsed[2]).toMatchObject({ splitReal: null, weak: null });
     for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
   }, 30_000);
   it('CR-144: fangig and freefoodfacts print their capped comps', () => {
@@ -24,15 +28,6 @@ describe('npm run comps (CR-143)', () => {
       { name: 'fangig', comp: 3500, oneSided: true, capped: true, cap: 3500 },
       { name: 'freefoodfacts', comp: 1700, oneSided: true, capped: true, cap: 1700 },
     ]);
-    for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
-  }, 30_000);
-  it('CR-dom-comps-split-guard: split, splitReal and weak follow words, in that order', () => {
-    const out = execFileSync('npm', ['run', '--silent', 'comps', '--', '--sales', 'docs/requests/CR-143/comps-fixture-sales.csv', 'labcloud', 'relaxgear'], { encoding: 'utf8' });
-    const lines = out.trim().split('\n');
-    const [a, b] = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
-    expect(Object.keys(a!)).toEqual(['name', 'comp', 'tier', 'oneSided', 'cap', 'capped', 'words', 'split', 'splitReal', 'weak']);
-    expect(a).toMatchObject({ comp: 2000, split: ['lab', 'cloud'], splitReal: true, weak: null });
-    expect(b).toMatchObject({ comp: null, splitReal: null, weak: null });
     for (const l of lines) expect(l.toLowerCase()).not.toContain('bid');
   }, 30_000);
 });

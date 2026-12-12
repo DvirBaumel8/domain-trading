@@ -7,6 +7,14 @@ name: requests-only
 on:
   push:
     branches: [main]
+    paths: ['docs/requests/**', 'apify-actors/**', '.github/workflows/requests-only.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:

@@ -31,7 +31,7 @@ Click the icon on: (1) a server-rendered business site, (2) a JavaScript-only si
 
 ## CI
 
-`ci/chrome-ext-tests.yml` is the staged workflow; it is installed as `.github/workflows/chrome-ext-tests.yml` by DOM after merge (bots cannot write that folder).
+`.github/workflows/chrome-ext-tests.yml` runs the tests and the reproducible-zip check.
 
 ## Not here
 

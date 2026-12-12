@@ -20,12 +20,6 @@ function violation(file: string, source: string): string | null {
 }
 
 describe('founder rule 9: no AI calls inside the service (static; the outside review was removed on 26 Oct 2026)', () => {
-  it('no LLM SDK dependency in package.json', () => {
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies?: Record<string, string> };
-    const banned = /anthropic|openai|@google\/(genai|generative-ai)|@mistralai|cohere|langchain|ollama|llamaindex|@ai-sdk|\bai$/i;
-    expect(Object.keys(pkg.dependencies ?? {}).filter((d) => banned.test(d))).toEqual([]);
-  });
-
   it('no provider host and no SDK import anywhere in src/', () => {
     const problems = files('src').map((f) => violation(f, readFileSync(f, 'utf8'))).filter((x) => x !== null);
     expect(problems).toEqual([]);

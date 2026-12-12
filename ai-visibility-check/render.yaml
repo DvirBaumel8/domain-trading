@@ -1,6 +1,5 @@
 # Render Blueprint for AI Visibility Check. plan is explicitly free.
-# Do not apply this in a public repo. Intended private repo: DvirBaumel8/ai-visibility-check
-# (not created until deploy is confirmed).
+# Lives in the public company monorepo; keys are Render env secrets only (never in this file). The live site runs on the VM (deploy/GO-LIVE.md).
 services:
   - type: web
     name: ai-visibility-check
