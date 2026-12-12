@@ -10,7 +10,7 @@
   ],
   "GET /agency.html": [
    200,
-   "95116cg7f20e7g71e1c4g2c7e76gfe1182g47d0eeg627b5agb0a63fgd37286g47064dg1dac"
+   "c0e1abga4ed04gedc1e7gedc81dg3f8640geaa0bbgf51caag58f116g3e42bag212005gb138"
   ],
   "GET /assets/accuracy.js": [
    404,
@@ -22,7 +22,7 @@
   ],
   "GET /faq.html": [
    200,
-   "95a114ga37780g23fb06g489810gdf7942g400659g7848a3ge19898gfbaba4g827fc9gdf03"
+   "8953e8g00df1egaab69bg039adagf503b1g620b14gfc60e9g19a8e1g6e365agc65ed0g16a0"
   ],
   "GET /go/payLinkAccuracy": [
    404,
@@ -30,19 +30,19 @@
   ],
   "GET /index.html": [
    200,
-   "2b3962g55bcd0g82c753g4331f9g2d986fg4fc804gbfba67gb9ad85ge783e9gc743dag6e03"
+   "cc1489g44ec2dg7d6ddbg30f791g2b0519g211f96g34f049g651958g383ea4ge28c63g0392"
   ],
   "GET /more.html": [
    200,
-   "630a57gf17ba0g477befgbbac1cg2efb53g9a9339g32ee57geb292ag238777gb80cbcg9af0"
+   "595027g780d6dg34048eg33cff3gd26132g5288dbg131698g4d175eg3ab064g3c9c97ge008"
   ],
   "GET /privacy.html": [
    200,
-   "9af8fag37665fgc044acgd6adacg7eb59dgf88543gd98a90gf8be00gf970ddgc51fbfg7567"
+   "f9ea5age19cd4g6fc0d2g722438g7a9198gb55632gabc194gcd2effg1641ecgbaed2fg54b7"
   ],
   "GET /refunds.html": [
    200,
-   "d0ec90gc16cd0g80c320g4ff5begf5691fgcad951g4830a0gb7ba78g3579e0g4dfb06g8723"
+   "f969b5g9f0531g8ed60eg30a70dga1ce75g9ff19bg4a7901g748d2ag88a9c5gcbf534g7da0"
   ],
   "GET /sample-accuracy.html": [
    404,
@@ -54,12 +54,12 @@
   ],
   "GET /terms.html": [
    200,
-   "68273fgf9cb66g6e0d46g3b3f52g2038bcg9eced4gfdfea6g6471efg7c4f3aga8aa51gee1e"
+   "cd1e82g2fd519g986b21g12bc7bg6ff4b5g8cfad7gf2c065g9fb5aag6fb448g35b13eg10d2"
   ],
   "GET /thanks.html": [
    200,
-   "11f428ge008afg911d29ge23810gca8141g864b7bg4995bagae17f9gfee2a0g257ea5gc812"
+   "bb34abg197c4ag545917g4c699egd96d00g264b80g9a3135gf00a75g41ad16g7d7c86g485a"
   ]
  },
- "source": "served by a real checkout of main (commit de3df3b, the merge of PR #336, before any part-3 change) with AVC_ACCURACY unset; identical with AVC_ACCURACY=0. Function: snapshot3() in tests/test_accuracy_flagoff.py. The new paths are unknown paths on main. The sha256 hex is written in groups of six joined by the letter g (the fixture-hygiene test reads long digit runs as phone numbers)."
+ "source": "served by a real checkout of main (commit f2a07e29, after the 12 Dec AVC fixes f89f318c; part 3 not merged) with AVC_ACCURACY unset; identical with AVC_ACCURACY=0. Function: snapshot3() in tests/test_accuracy_flagoff.py. The new paths are unknown paths on main. The sha256 hex is written in groups of six joined by the letter g (the fixture-hygiene test reads long digit runs as phone numbers)."
 }
