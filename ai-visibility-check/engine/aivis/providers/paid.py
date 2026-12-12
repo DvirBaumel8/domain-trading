@@ -88,12 +88,18 @@ class OpenAIWebSearchProvider(_PaidBase):
 class GeminiGroundedProvider(_PaidBase):
     name, env_key = "gemini", "GEMINI_API_KEY"
 
-    def __init__(self, *a, **k):
+    def __init__(self, *a, mode=None, **k):
         # the mode is fixed at construction so the estimate, the label and the request agree for the whole order
-        self.gemini_mode = config.gemini_mode()
+        # mode=None: today's behaviour (AIVIS_GEMINI_MODE). mode="memory": pinned, whatever the env says (R1).
+        if mode not in (None, "memory"):
+            raise ProviderError("gemini: mode must be None or 'memory'")
+        self.gemini_mode = config.gemini_mode() if mode is None else "memory"
         if self.gemini_mode == "memory":
             self.mode = "model-memory"
         super().__init__(*a, **k)
+        if mode == "memory":
+            self.est_cost_per_call = config._num("AIVIS_COST_GEMINI", config.GEMINI_MEMORY_COST_PER_CALL)
+            self.budget.estimates[self.name] = self.est_cost_per_call
 
     def ask(self, prompt, city="", run=0):
         memory = self.gemini_mode == "memory"

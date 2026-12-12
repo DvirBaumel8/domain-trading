@@ -239,3 +239,30 @@ def rates_for(engine: str, model: str = "") -> dict:
 def usage_cost(engine: str, input_tokens: int, output_tokens: int, searches: int, model: str = "") -> float:
     r = rates_for(engine, model)
     return round(input_tokens * r["in"] / 1e6 + output_tokens * r["out"] / 1e6 + searches * r["search"] / 1000, 6)
+
+
+# ---- R1 AI Accuracy Audit (CR-R1-ACCURACY, part 1; switch AVC_ACCURACY is off and nothing imports this yet) ----
+# The cap has NO default: ACCURACY_CAP_PROPOSED_USD is a proposal for tests and docs only. A new AI cap needs Dvir's own
+# yes naming its value, so accuracy_cap_usd() fails closed (ValueError) until AIVIS_ACCURACY_CAP_USD is set.
+ACCURACY_CAP_PROPOSED_USD = 2.50
+ACCURACY_CONFIRM_MAX = 6            # re-asks of the R1 confirmation round (not AIVIS_CONFIRM_MAX)
+ACCURACY_MAX_SECONDS_DEFAULT = 600
+ACCURACY_MAX_SECONDS_RANGE = (60, 1200)
+
+
+def accuracy_cap_usd() -> float:
+    """AIVIS_ACCURACY_CAP_USD: the R1 per-order cap, read now. Unset, empty, not a number, NaN, infinity, 0 or negative
+    raise ValueError (fail closed: the job calls nothing)."""
+    raw = os.environ.get("AIVIS_ACCURACY_CAP_USD", "").strip()
+    try:
+        v = float(raw)
+    except ValueError:
+        raise ValueError("AIVIS_ACCURACY_CAP_USD must be set to a number above 0") from None
+    if not (v == v and v not in (float("inf"), float("-inf")) and v > 0):
+        raise ValueError("AIVIS_ACCURACY_CAP_USD must be a finite number above 0")
+    return v
+
+
+def accuracy_max_seconds() -> int:
+    """AIVIS_ACCURACY_MAX_SECONDS: wall-clock stop of one R1 run, a whole number 60 to 1200, else 600."""
+    return _whole("AIVIS_ACCURACY_MAX_SECONDS", ACCURACY_MAX_SECONDS_RANGE, ACCURACY_MAX_SECONDS_DEFAULT)
