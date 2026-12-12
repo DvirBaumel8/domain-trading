@@ -1,4 +1,4 @@
-FROM apify/actor-python:3.13
+FROM apify/actor-python:3.14
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* && ffprobe -version > /dev/null
 USER myuser
