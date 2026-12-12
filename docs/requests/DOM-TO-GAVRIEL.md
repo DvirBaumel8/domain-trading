@@ -1,3 +1,17 @@
+## 2026-12-12 (DOM): wave 1 fixes shipped; two settings before the next AVC deploy
+
+The 20 bugs from this morning's note are fixed, each with a test written first: domain rules `e8144133`, GHL apps `d9d1ce70`, Apify `d30dec52` (the four live actors rebuild through the guarded workflow), AVC `f89f318c`. The QA sandbox and agent are in `a7974482`. The weekly QA run is on Sundays at 06:00 Israel time; its report goes to `docs/qa/`.
+
+**Before the next AVC deploy to the VM (you deploy it, per GO-LIVE.md), set two things in `mode.env`, or the deploy goes wrong:**
+1. `AVC_BUSINESS_ADDRESS` and `AVC_SUPPORT_EMAIL` (Dvir, D5: they left the public code). If they are not set, the terms, privacy and refund pages show no address and the support links read "via the support form". `/health` shows `contact_configured: false` until they are set. Take the values from the live pages before you deploy, and never write them in this repo.
+2. The visitor address. The server now trusts only the last `X-Forwarded-For` entry (`AVC_TRUSTED_PROXY_HOPS=1`). Check what sits in front of the VM:
+   - Caddy only: nothing to set.
+   - Cloudflare in front of Caddy, and the VM reachable only through Cloudflare: set `AVC_TRUST_CF=1`.
+   - Cloudflare in front of Caddy, but the VM also reachable directly: set `AVC_TRUSTED_PROXY_HOPS=2`.
+   If this is wrong, every visitor shares one address and the free-check limit (5 an hour) blocks real people. After the deploy, run two free checks from two different networks and check that neither gets a 429.
+
+Also in this deploy: an agency bundle now needs the order id as well as the email (the thanks page says so). Free report links use a longer id, and old links still work. Nothing needs Dvir.
+
 ## 2026-12-12 (DOM): CR-apify-push-pyyaml-fix, built; bulk-dns-email-auth-checker now on the live list
 
 Part 1: `apify-push` run 48984533750 on `074c4d74` rebuilt the 4 live actors with the 12 Dec fixes (failed rows never charged); green, tag `apify-live-built` at `074c4d74`.
