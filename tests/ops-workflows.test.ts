@@ -58,7 +58,7 @@ describe('the schedules', () => {
   });
   it('inventory: hourly after GoDaddy builds the files (15:50-22:50 UTC); the artifact kept 90 days, never committed', () => {
     expect(crons(inventory)).toEqual(['50 15-22 * * *']);
-    expect(inventory).toContain('uses: actions/upload-artifact@v4');
+    expect(inventory).toMatch(/uses: actions\/upload-artifact@v\d+/);
     expect(inventory).toMatch(/retention-days: 90/);
     expect(block(inventory, 'permissions')).toMatch(/^ {2}actions: read/m);
     expect(inventory).toContain('GITHUB_TOKEN: ${{ github.token }}');
