@@ -78,8 +78,8 @@ class FlagOff(MonthlyBase):
         self.assertEqual(self.refund("pol_x")[1], {"status": "ignored"})
 
     def test_constants_hooks_and_orders_are_as_on_main(self):
-        self.assertEqual(products.autorun_types(), products.AUTORUN_TYPES | {"monthly"})      # B2: a monthly record is matched whatever the flag
-        self.assertEqual(set(products.known_types()), set(products.TYPES) | {"monthly"})
+        self.assertEqual(products.autorun_types(), products.AUTORUN_TYPES | {"monthly", "accuracy"})      # B2: a monthly record is matched whatever the flag
+        self.assertEqual(set(products.known_types()), set(products.TYPES) | {"monthly", "accuracy"})
         self.assertEqual(products.monthly_pay_links(), {}); self.assertIsNone(products.monthly_info(MPID))
         self.assertFalse(monthly.on()); self.assertFalse(monthly.ready())
         st = self.store()

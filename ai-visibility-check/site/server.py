@@ -43,6 +43,9 @@ import monthly                              # noqa: E402
 import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
 import legal_links                          # noqa: E402
+import accuracy_purge                       # noqa: E402
+from aivis.accuracy.facts import validate_facts as accuracy_facts   # noqa: E402
+from aivis.order import OrderError as _OrderError                   # noqa: E402
 import html as _html
 
 DATA = os.path.join(HERE, "data")
@@ -51,6 +54,9 @@ LOCK = threading.Lock()
 FREE_RUN = False
 MAX_BODY = 4096
 MAX_HOOK_BODY = 65536
+ACCURACY_MAX_BODY = 8192    # POST /api/intake-accuracy (R1, AVC_ACCURACY=1 only)
+ACCURACY_FIELD_MAX = {"business_name": 120, "city": 80, "niche": 40, "street": 100, "zip": 10, "phone": 40, "email": 120,
+                      "website": 200}
 BAD_FORM_MSG = "Please send the form again."
 BUSY_MSG = "Too many checks right now, try again in a few minutes."
 FREE_PER_HOUR = 5           # free checks per client address per hour
@@ -875,15 +881,25 @@ def find_intake(store, rec, meta_oid):
     then the email's only eligible intake. -> (order id or "", why not)."""
     ref, report = rec["ref"], rec["type"] in products.autorun_types()
 
+    def order_of(oid):
+        return store.get(f"orders/{oid}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", oid or "") else None
+
+    def type_ok(o):         # R1: an accuracy payment matches only an accuracy intake, and the reverse (base and bundle: as before)
+        return (rec["type"] == "accuracy") == (o.get("order_type") == "accuracy")
+
     def usable(oid):
-        o = store.get(f"orders/{oid}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", oid or "") else None
-        return o is not None and not (report and o.get("paid"))
+        o = order_of(oid)
+        return o is not None and not (report and o.get("paid")) and type_ok(o)
+
+    def refused(oid):
+        o = order_of(oid)
+        return "order type does not match this payment" if o is not None and not type_ok(o) else "order already paid"
 
     if re.fullmatch(r"ORD-\d{6}-[a-f0-9]{6}", meta_oid) and store.get(f"orders/{meta_oid}.json")[0] is not None:
-        return (meta_oid, "") if usable(meta_oid) else ("", "order already paid")
+        return (meta_oid, "") if usable(meta_oid) else ("", refused(meta_oid))
     typed = (store.get(f"intake_refs/{ref}.json")[0] or {}).get("order_id", "")
     if typed:
-        return (typed, "") if usable(typed) else ("", "order already paid")
+        return (typed, "") if usable(typed) else ("", refused(typed))
     if rec.get("email_key"):
         cands = [o for o in intake_orders(store, rec["email_key"]) if usable(o)]
         if len(cands) == 1:
@@ -938,7 +954,7 @@ def _process_paid(store, d, eid):
                 paid_count(kind, attr_ref, internal)
         return res
     if info is None and len(ids) == 1:      # None unless AVC_MONTHLY=1 and this is the monthly product, or (flag off) a renewal of a known plan
-        info = products.monthly_info(ids[0]) or monthly.existing_info(store, d, ids[0])
+        info = products.monthly_info(ids[0]) or products.accuracy_info(ids[0]) or monthly.existing_info(store, d, ids[0])
     off_signup = info is None and len(ids) == 1 and monthly.off_signup(d, ids[0])   # a new $29 sign-up while AVC_MONTHLY is off
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
@@ -1156,7 +1172,8 @@ def handle_polar(headers, body, secret=None):
     return 200, {"status": "accepted"}
 
 
-def new_order(d, req):
+def new_order(d, req, accuracy=None):
+    """accuracy: the validated R1 record (Facts.to_record()) for POST /api/intake-accuracy; None for the base order."""
     store = Store()
     oid = "ORD-" + now().strftime("%y%m%d") + "-" + uuid.uuid4().hex[:6]
     token = delivery.new_token()
@@ -1166,6 +1183,9 @@ def new_order(d, req):
               "token": token, "plan": "check", "order_type": "base", "ref": refs.clean_ref(d.get("ref")), "paid_ref": str(d.get("paid_ref", ""))[:60],
               "paid": False, "created_at": now().isoformat(timespec="seconds"),
               "competitors": [c.strip()[:120] for c in str(d.get("competitors", "")).split(",") if c.strip()][:5]}
+    if accuracy is not None:
+        intake.pop("competitors")
+        intake.update(accuracy, plan="accuracy", order_type="accuracy")
     store.put(f"orders/{oid}.json", intake)
     delivery.register_token(store, oid, token)
     manual, run, note = [], False, ""
@@ -1179,13 +1199,14 @@ def new_order(d, req):
             for ref in (store.get(f"payments/{ek}.json")[0] or {}).get("refs", []):
                 r, _ = store.get(f"purchases/{clean_ref(ref)}.json")
                 if r and r.get("status", "ok") == "ok" and r.get("type") in products.known_types() \
-                        and not monthly.cycle_payment(r):
+                        and not monthly.cycle_payment(r) and (r.get("type") == "accuracy") == (accuracy is not None):
                     recs.append(r)
         typed_rec = None
         if typed:
             typed_rec = next((r for r in recs if r["ref"] == typed), None) or store.get(f"purchases/{typed}.json")[0]
             if typed_rec and not (typed_rec.get("status", "ok") == "ok" and typed_rec.get("type") in products.known_types()) \
-                    or (typed_rec and monthly.cycle_payment(typed_rec)):
+                    or (typed_rec and monthly.cycle_payment(typed_rec)) \
+                    or (typed_rec and (typed_rec.get("type") == "accuracy") != (accuracy is not None)):
                 typed_rec = None
         free = [r for r in recs if not consumer(store, r["ref"])]
         picked = {}
@@ -1583,7 +1604,18 @@ def health():
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
+            **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
+
+
+def accuracy_ready():
+    """R1 is ready: a valid product id, a valid checkout link and a valid cap. True or False, never a value."""
+    from aivis import config
+    try:
+        config.accuracy_cap_usd()
+    except ValueError:
+        return False
+    return bool(products.accuracy_product_id()) and products.accuracy_link_valid()
 
 
 def test_order_endpoint(headers, body, origin):
@@ -1625,7 +1657,8 @@ def maintenance_tick():
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
-                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store)):
+                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store),
+                 lambda: accuracy_purge.purge(store)):
         try:
             step()
         except Exception as e:
@@ -1872,6 +1905,32 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(500, {"ok": False, "errors": {"form": "Something went wrong. Please try again."}}, no_store=True)
         notify_event("reservation", oid=rid, webhook=True)
         return self._reserve_reply(html, 200, {"ok": True, "id": rid})
+
+    def _intake_accuracy(self):
+        """POST /api/intake-accuracy (AVC_ACCURACY=1): JSON or urlencoded; its own body limit; D1 validation before payment.
+        Stores an unpaid R1 intake and returns {order_id, status_url}. Nothing typed is echoed."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        raw = self._bounded(ACCURACY_MAX_BODY)
+        if ctype == "application/x-www-form-urlencoded":
+            q = urllib.parse.parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+            d = {k: (v if k in ("services", "hours") else v[0]) for k, v in q.items()}
+        else:
+            try:
+                d = json.loads(raw.decode("utf-8"))
+            except ValueError:
+                d = None
+            if not isinstance(d, dict):
+                raise ValueError(BAD_FORM_MSG)
+        for k, limit in ACCURACY_FIELD_MAX.items():
+            if len(str(d.get(k) or "")) > limit:
+                raise ValueError("One of the fields is too long.")
+        try:
+            facts = accuracy_facts(d)
+        except _OrderError as e:
+            raise ValueError(str(e)) from None
+        oid, token = new_order(d, {"business": facts.business_name, "city": facts.city, "niche": facts.niche,
+                                   "email": facts.email, "website": facts.website}, accuracy=facts.to_record())
+        return self._json(200, {"order_id": oid, "status_url": "/status/" + token}, no_store=True)
 
     def _reserve_reply(self, html, code, obj):
         if not html:
@@ -2213,6 +2272,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/reserve":
                 return self._reserve_post()
+            if self.path == "/api/intake-accuracy" and products.accuracy_on():     # off: the 404 of any unknown path
+                return self._intake_accuracy()
             if self.path == "/api/intake":
                 d = self._form()
                 oid, token = new_order(d, clean(d))

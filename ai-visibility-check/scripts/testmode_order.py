@@ -28,8 +28,11 @@ EXTERNAL = ("ORDERS_REPO", "ORDERS_GITHUB_TOKEN", "ALERT_GITHUB_TOKEN", "ORDER_A
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--case", default="synthetic-dental-often")
+    ap.add_argument("--case", default=None, help="a golden case id (default: synthetic-dental-often, or cln-01 for --type accuracy)")
+    ap.add_argument("--type", choices=("base", "accuracy"), default="base",
+                    help="accuracy: the R1 AI Accuracy Audit with scripted answers (sets AVC_ACCURACY=1 for this process only)")
     args = ap.parse_args(argv)
+    args.case = args.case or ("cln-01" if args.type == "accuracy" else "synthetic-dental-often")
     if os.environ.get("AIVIS_TEST_MODE") != "1":
         print("refused: set AIVIS_TEST_MODE=1 (never on the production server)", file=sys.stderr)
         return 2
@@ -52,13 +55,16 @@ def _run(args):
         os.environ.pop(k, None)
     import testmode
     try:
-        testmode.get_case(args.case)
+        (testmode.get_accuracy_case if args.type == "accuracy" else testmode.get_case)(args.case)
     except ValueError as e:
         print(str(e), file=sys.stderr)
         return 2
     secret = testmode.new_secret()                      # random per run; never printed
     os.environ.update({"ORDERS_LOCAL_DIR": store_dir, "POLAR_WEBHOOK_SECRET": secret, "AIVIS_BUYER_EMAIL": "1"})
     os.environ.setdefault("AVC_OUTBOX_DIR", os.path.join(out, "outbox"))
+    if args.type == "accuracy":     # this process only (the environment is restored at the end); a random id, never a real product
+        import uuid
+        os.environ.update({"AVC_ACCURACY": "1", "AIVIS_ACCURACY_PRODUCT": str(uuid.uuid4())})
     import delivery
     import server
     saved = (server.LOCAL_ORDERS, server.alert, delivery.LOCAL_ORIGIN)
@@ -85,7 +91,8 @@ def _run(args):
             return r.status, r.read()
 
         def post_intake(d):
-            code, raw = call("POST", "/api/intake", json.dumps(d).encode(), {"Content-Type": "application/json"})
+            code, raw = call("POST", "/api/intake-accuracy" if args.type == "accuracy" else "/api/intake", json.dumps(d).encode(),
+                             {"Content-Type": "application/json"})
             if code != 200:
                 raise RuntimeError(f"intake refused ({code})")
             return json.loads(raw)
@@ -97,7 +104,8 @@ def _run(args):
         def fetch(path):
             code, raw = call("GET", path)
             return raw if code == 200 else None
-        res = testmode.run_flow(server.Store(), args.case, origin, post_intake, post_webhook, fetch, secret, out)
+        flow = testmode.run_accuracy_flow if args.type == "accuracy" else testmode.run_flow
+        res = flow(server.Store(), args.case, origin, post_intake, post_webhook, fetch, secret, out)
     finally:
         if httpd is not None:
             httpd.shutdown()
