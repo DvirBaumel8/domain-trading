@@ -120,4 +120,4 @@ class TestPortable(Base):
             lines = [l.strip() for l in f if l.strip() and not l.startswith("#")]
         shown = ("GHL_PUBLISHER_NAME", "GHL_SUPPORT_EMAIL")      # example values are the intended production ones
         self.assertTrue(all(l.endswith("=") or l.split("=")[0] in shown for l in lines), "values must be empty")
-        self.assertEqual(sorted(l.split("=")[0] for l in lines), sorted(list(config.get()) + ["POSTGRES_PASSWORD"]))
+        self.assertEqual(sorted(l.split("=")[0] for l in lines), sorted(config.get()))

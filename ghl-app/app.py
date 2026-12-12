@@ -37,6 +37,7 @@ def err(code, message, details=None):
 
 
 class H(http.server.BaseHTTPRequestHandler):
+    timeout = 15                        # a stalled client (slowloris) frees its thread
     server_version = "httpd"            # shown to clients in the Server header: no product name
 
     def version_string(self):

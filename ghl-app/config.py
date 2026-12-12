@@ -142,6 +142,7 @@ def get():
         "GHL_PRICE_GEMINI_USD": _money("GHL_PRICE_GEMINI_USD", PRICE_DEFAULTS["gemini"], True),
         "GHL_PRICE_ANTHROPIC_USD": _money("GHL_PRICE_ANTHROPIC_USD", PRICE_DEFAULTS["anthropic"], True),
         "GHL_PRICE_PERPLEXITY_USD": _money("GHL_PRICE_PERPLEXITY_USD", PRICE_DEFAULTS["perplexity"], True),
+        "GHL_WEBHOOK_MAX_AGE": _count("GHL_WEBHOOK_MAX_AGE", 300),      # seconds; an older (or future-dated) webhook timestamp is refused
         "GHL_TRIAL_MAX_LOCATIONS": _num("GHL_TRIAL_MAX_LOCATIONS", "3", int),
         "PORT": _num("PORT", "8080", int),
         "GHL_FRAME_ANCESTORS": _str("GHL_FRAME_ANCESTORS"),

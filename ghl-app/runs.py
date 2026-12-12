@@ -349,6 +349,8 @@ def execute_run(loc, key, now):
         total += cost
         if capped:
             break
+    if not any(e.get("answers") for e in run["engines"].values()) and not total:
+        st.release_run(loc["id"], key)                  # nothing was written: the week's (or install) run is not lost
     run["status"] = "cap_reached" if capped else "complete"
     run["cost_usd"] = round(total, 6)
     return run

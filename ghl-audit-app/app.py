@@ -102,7 +102,7 @@ def route(method, path, query, headers, body, ip):
         return 200, {"ok": True, "version": config.VERSION, "live_ai": c["LIVE_AI"], "live_billing": c["LIVE_BILLING"],
                      "ai_paused": paused, "ai_ready": bool(c["GEMINI_KEY"] or c["ANTHROPIC_KEY"]),        # true/false only, never the key
                      "cost_per_scan_usd": c["COST_PER_SCAN_USD"], "spend_cap_usd": c["GLOBAL_SPEND_CAP_USD"], "spend_month_usd": spend,
-                     "warnings": ["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []}
+                     "warnings": (["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []) + ([] if get_installs().cipher_ok else ["token_key_missing"])}
     if (method, parts) == ("GET", ["oauth", "callback"]):
         return wrap(*get_installs().callback(query))
     if (method, parts) == ("POST", ["webhooks", "ghl"]):
@@ -173,6 +173,7 @@ def route(method, path, query, headers, body, ip):
 
 class H(http.server.BaseHTTPRequestHandler):
     server_version = "prospect-audit"
+    timeout = 15                    # a stalled client (slowloris) frees its thread
 
     def log_message(self, *a):
         pass
