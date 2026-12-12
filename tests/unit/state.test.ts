@@ -45,7 +45,7 @@ describe('problems', () => {
     expect(problems(over)).toEqual([expect.stringMatching(/\$1500\.01 is spent in total; the cap is \$1500/)]);
     const sold = withRow({ type: 'sale', amount_cents: 148_800, approval: ok }, { ...over, domains: [dom(1, { status: 'sold' }), dom(2)] });
     expect(problems(sold)).toEqual([expect.stringMatching(/spent in total/)]);
-    expect(problems(withRow({ type: 'adjustment', domain: null, amount_cents: 1, approval: null }, over))).toEqual([]);
+    expect(problems(withRow({ type: 'adjustment', domain: null, amount_cents: 1, approval: ok }, over))).toEqual([]);
   });
 
   it('founder rule 5: the closeout pilot is $300, with costs and corrections; other sources do not count', () => {
@@ -54,7 +54,7 @@ describe('problems', () => {
     expect(problems(two(-25_000, -5000))).toEqual([]);
     expect(problems(two(-25_000, -5001))).toEqual([expect.stringMatching(/\$300\.01 is spent on closeouts; the pilot is \$300/)]);
     expect(problems(two(-25_000, -5001, 'auction'))).toEqual([]);
-    expect(problems(withRow({ type: 'adjustment', amount_cents: 1, approval: null }, two(-25_000, -5001)))).toEqual([]);
+    expect(problems(withRow({ type: 'adjustment', amount_cents: 1, approval: ok }, two(-25_000, -5001)))).toEqual([]);
     expect(problems(withRow({ type: 'cost', amount_cents: -1, approval: null }, two(-25_000, -5000)))).toEqual([expect.stringMatching(/closeouts/)]);
     expect(closeoutSpentCents(loadState())).toBe(2419); // mineunited.com, bought before the pilot
   });
@@ -100,7 +100,22 @@ describe('problems', () => {
     expect(problems({ ...base(), ledger: [buy(1), buy(2, { id: 3 })] })).toEqual([expect.stringMatching(/ids run/)]);
     expect(problems(withRow({ type: 'cost', domain: 'other.com' }))).toEqual([expect.stringMatching(/not a listed domain/)]);
     expect(problems(withRow({ type: 'cost', domain: null, amount_cents: -499, approval: null }))).toEqual([]);
-    expect(problems(withRow({ type: 'adjustment', amount_cents: 100, approval: null }))).toEqual([]);
+    expect(problems(withRow({ type: 'adjustment', amount_cents: 100, approval: ok }))).toEqual([]);
+  });
+
+  it('founder rule 2 (Dvir, 12 Dec 2026): an adjustment that adds money back needs his approval; one that adds cost does not', () => {
+    expect(problems(withRow({ type: 'adjustment', amount_cents: 100, approval: null }))).toEqual([expect.stringMatching(/row 3: an adjustment that adds money back needs Dvir's approval/)]);
+    expect(problems(withRow({ type: 'adjustment', amount_cents: -100, approval: null }))).toEqual([]);
+  });
+
+  it('founder rule 1 (Dvir, 12 Dec 2026): since 12 Dec an approval backs one purchase only and is a record under docs/', () => {
+    const late = (n: number, ref: string) => buy(n, { date: '2026-12-12', source: 'auction', approval: { approved_on: '2026-12-12', ref } });
+    const two = (a: string, b: string): State => ({ ...base(), ledger: [late(1, a), late(2, b)] });
+    expect(problems(two('docs/requests/a.md', 'docs/requests/b.md'))).toEqual([]);
+    expect(problems(two('docs/requests/a.md', 'docs/requests/a.md'))).toEqual([expect.stringMatching(/row 2: the approval docs\/requests\/a.md already backs another purchase/)]);
+    expect(problems(two('docs/requests/a.md', 'chat'))).toEqual([expect.stringMatching(/row 2: the approval names its record under docs\//)]);
+    expect(problems({ ...base(), ledger: [buy(1, { approval: { approved_on: '2026-10-09', ref: 'docs/requests/a.md' } }), late(2, 'docs/requests/a.md')] })).toEqual([expect.stringMatching(/row 2: .* already backs another purchase/)]);
+    expect(problems(loadState())).toEqual([]); // rows 2 and 3 share one record from before the rule
   });
 });
 

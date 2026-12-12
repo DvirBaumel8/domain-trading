@@ -18,6 +18,8 @@ const SOURCE_SINCE = '2026-11-24';
 const EARLIER_CLOSEOUTS: readonly string[] = ['mineunited.com'];
 /** Founder rule 1: Dvir's approval is at most 72 hours old at the purchase. */
 const APPROVAL_MAX_AGE_DAYS = 3;
+/** Founder rule 1 (Dvir, 12 Dec 2026): since then one approval record backs one purchase, and it is a file under docs/ (CI checks it exists). */
+const ONE_APPROVAL_SINCE = '2026-12-12';
 /** Founder rule 5: never Cloudflare, never a backorder or catch service. */
 const REFUSED_REGISTRARS: readonly string[] = ['cloudflare', 'namejet', 'snapnames', 'dropcatch'];
 
@@ -96,6 +98,7 @@ export function problems(s: State): string[] {
     if (r.domain === null && ['purchase', 'renewal', 'sale'].includes(r.type)) out.push(`${at}: a ${r.type} names its domain`);
     if (r.amount_cents === 0 || (r.type !== 'adjustment' && r.amount_cents > 0 !== (r.type === 'sale'))) out.push(`${at}: a sale is money in, a purchase, renewal or cost is money out`);
     if (['purchase', 'renewal', 'sale'].includes(r.type) && !r.approval) out.push(`${at}: a ${r.type} needs Dvir's approval`);
+    if (r.type === 'adjustment' && r.amount_cents > 0 && !r.approval) out.push(`${at}: an adjustment that adds money back needs Dvir's approval`);
     if (r.type !== 'purchase' && r.source) out.push(`${at}: only a purchase has a source`);
     const flagged = r.type === 'renewal' && s.domains.find((d) => d.domain === r.domain)?.do_not_renew_since;
     if (flagged && r.date >= flagged) out.push(`${at}: ${r.domain} is marked do not renew`);
@@ -104,6 +107,11 @@ export function problems(s: State): string[] {
       if (-r.amount_cents > MAX_PURCHASE_CENTS) out.push(`${at}: over the $${MAX_PURCHASE_CENTS / 100} cap for one name`);
       const age = r.approval ? daysBetween(r.approval.approved_on, r.date) : 0;
       if (age < 0 || age > APPROVAL_MAX_AGE_DAYS) out.push(`${at}: the approval must be from the ${APPROVAL_MAX_AGE_DAYS} days before the purchase`);
+      if (r.date >= ONE_APPROVAL_SINCE && r.approval) {
+        const ref = r.approval.ref;
+        if (!ref.startsWith('docs/')) out.push(`${at}: the approval names its record under docs/`);
+        else if (s.ledger.slice(0, i).some((o) => o.type === 'purchase' && o.approval?.ref === ref)) out.push(`${at}: the approval ${ref} already backs another purchase`);
+      }
     }
   });
   return out;
