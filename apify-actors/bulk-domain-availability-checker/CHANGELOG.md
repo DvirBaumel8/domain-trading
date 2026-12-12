@@ -10,3 +10,4 @@
 
 ## Release checklist
 Only from Dvir's machine, after his OK: `apify push`, then `python3 ../tools/sync-store-meta.py`, then check the Store page.
+- Rebuilt again with bulk-dns-email-auth-checker when that actor joined the live push list (12 Dec 2026). No behaviour change.

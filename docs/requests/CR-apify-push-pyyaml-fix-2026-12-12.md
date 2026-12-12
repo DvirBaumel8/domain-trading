@@ -71,3 +71,10 @@ Built as asked, in one commit on `main`. No conflict with the founder rules: CI 
 - New test `test_push_workflow_pytest_step_installs_every_actor_requirements` in `apify-actors/tests/test_push_and_usage.py`: the two copies are identical and the loop comes before `python -m pytest`. It failed before the fix and passes after. In a clean venv with every requirements file: 378 passed, 1 skipped; the 4 actor suites 18, 26, 46, 25.
 - One "no behaviour change" line in the `CHANGELOG.md` of each of the 4 live actors, so this commit's `apify-push` run selects the same 4 and rebuilds them. The result of that run is reported in `DOM-TO-GAVRIEL.md`.
 - Section 4 (first version) accepted: bulk-dns-email-auth-checker was not added. Dvir then said yes to the live list; section 4 above is the follow-up commit.
+
+## DOM answer, section 4 (12 Dec 2026)
+
+Built as asked, as a second commit on `main`. No conflict with the founder rules: Dvir's yes is recorded (relayed by Gavriel); no price, listing, visibility or env change, no paid run, no dispatch.
+- `bulk-dns-email-auth-checker` is in `LIVE` (`apify_guard.py`) and in both `apify-push.yml` copies (paths, dispatch options, live `case`, header comment); the copies stay byte-identical. Not in `MANUAL_ONLY`; no `LIVE_TIMEOUTS` or `REQUIRED_ENV` entry (memory 256). `apify_changed.py` reads `LIVE`, so it needed no edit. `apify-actors/ci/README.md` and the code map name it.
+- New tests in `apify-actors/tests/test_push_and_usage.py`: `test_select_bulk_dns_email_auth_checker`, `test_both_push_workflows_list_bulk_dns_email_auth_checker` (both copies), `test_guard_bulk_dns_live_path_ok_private_path_rejected`, `test_memory_live_bulk_dns_sets_memory_only`; the shared `LIVE` set now has 6 names. 7 failed on the old `main`; after the fix the folder suite is 384 passed, 1 skipped, and the actor's own suite 11 passed.
+- One "no behaviour change" line in the `CHANGELOG.md` of each of the 5 live folders, so the `apify-push` run selects all 5. Its result is in `DOM-TO-GAVRIEL.md`.

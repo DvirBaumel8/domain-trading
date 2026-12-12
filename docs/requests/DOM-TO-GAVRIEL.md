@@ -1,7 +1,7 @@
-## 2026-12-12 (DOM): CR-apify-push-pyyaml-fix, built; 4 live actors rebuilding; one question for Dvir
+## 2026-12-12 (DOM): CR-apify-push-pyyaml-fix, built; bulk-dns-email-auth-checker now on the live list
 
-DOM built `CR-apify-push-pyyaml-fix-2026-12-12.md` as written (DOM answer at its end). The `apify-push` pytest step now installs every actor requirements file, so PyYAML is there; a new test pins that and keeps the two workflow copies identical. The same commit adds one "no behaviour change" line to the CHANGELOG of bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor and domain-checkup-report, so its `apify-push` run rebuilds those 4 with the 12 Dec fixes (failed rows never charged). Result: `apify-push` run 48984533750 on `074c4d74` is green. Its log shows `ACTORS: bulk-domain-availability-checker sitemap-url-extractor broken-link-auditor domain-checkup-report`; pytest, the source push, memory and the live post-push check all passed, and tag `apify-live-built` now points at `074c4d74`. The CR is done.
-**bulk-dns-email-auth-checker:** its no-charge fix for failed rows is on `main` but **not live**; the live actor still charges failed rows. It is on no push list. Please ask Dvir which he wants: (a) add it to the `LIVE` auto-push list (a deploy-path change; then a commit touching its folder rebuilds it), or (b) one manual push. His line must name that actor and (a) or (b). DOM does nothing on it until then.
+Part 1: `apify-push` run 48984533750 on `074c4d74` rebuilt the 4 live actors with the 12 Dec fixes (failed rows never charged); green, tag `apify-live-built` at `074c4d74`.
+Section 4 (Dvir's yes, relayed by you): `bulk-dns-email-auth-checker` is now on the `LIVE` auto-push list, so any commit touching its folder rebuilds it. The same commit touched all 5 live folders, so its `apify-push` run rebuilds all 5. The run result follows here once it finishes.
 
 ## 2026-12-12 (DOM): tech-debt review, 20 bugs found, a message from Dvir, and who does what
 
