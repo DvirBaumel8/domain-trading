@@ -1,7 +1,9 @@
 """R1 AI Accuracy Audit: the basic HTML report (CR-R1-ACCURACY part 2). Pure: Evaluation in, one HTML string out.
 All four cell types, the Gemini column, the headline, the notice A.11, the method box, "Where to correct it", the clean and
 mostly-missing copy. Every typed or assistant-written string is escaped; links are http or https only. There is no
-`<div class='page'>` marker and no PDF button yet (part 3). The internal notes of texts.py are mapped to plain words."""
+`<div class='page'>` marker (an existing part-2 test forbids it) and no PDF word: part 3 wraps the report in PAGE_MARKER, which
+delivery.report_html recognises for an accuracy order and puts the PDF download button right after. The internal notes of
+texts.py are mapped to plain words."""
 import html as _html
 import re
 
@@ -28,6 +30,7 @@ METHOD_TEXT = ("For each assistant we asked up to four questions about your busi
                "tell, not Differs. When a ChatGPT or Claude answer differed, we asked the same question once more (at most "
                "six times in all) and the result says whether the second answer agreed.")
 NO_ANSWER_TEXT = "No answer received."
+PAGE_MARKER = "<div class='accuracy-report'>"      # where delivery.report_html puts the PDF download button (R1 orders only)
 
 
 def esc(v) -> str:
@@ -38,6 +41,16 @@ def esc(v) -> str:
 def attr(v) -> str:
     """Attribute value: quotes escaped too."""
     return _html.escape(str(v if v is not None else ""), quote=True)
+
+
+def answer_label(engine: str) -> str:
+    """'AI-generated answer from ChatGPT API' (OpenAI and Anthropic display rules); Gemini has none."""
+    return "" if engine == "gemini" else texts.ANSWER_LABEL.format(engine=engine_name(engine))
+
+
+def _labelled(engine: str) -> str:
+    lab = answer_label(engine)
+    return f"<br><small>{esc(lab)}</small>" if lab else ""
 
 
 def note_text(note: str) -> str:
@@ -103,7 +116,7 @@ def _cell_html(r, facts) -> str:
         bits.append(f"<br><small>{esc(note)}</small>")
     shown = c.quote if c.status in (M.DIFFERS, M.COULD_NOT_TELL) and c.quote else c.said
     if shown:
-        bits.append(f"<blockquote>{esc(shown)}</blockquote>")
+        bits.append(f"<blockquote>{esc(shown)}</blockquote>" + _labelled(r.engine))
     if r.citations and r.engine != "gemini":
         bits.append(f"<small>{links(r.citations)}</small>")
     return f'<td class="cell {STATUS_CLASS[c.status]}">{"".join(bits)}</td>'
@@ -158,7 +171,7 @@ def _came_from(ev) -> str:
             if r and r.cell.status == M.DIFFERS:
                 cites = links(r.citations)
                 rows.append(f"<li><b>{esc(fact_label(fact, ev.facts))}</b>, {esc(engine_name(e))}: "
-                            f"<blockquote>{esc(r.cell.quote)}</blockquote>" + (f"<small>{cites}</small>" if cites else "") + "</li>")
+                            f"<blockquote>{esc(r.cell.quote)}</blockquote>" + _labelled(e) + (f"<small>{cites}</small>" if cites else "") + "</li>")
     return f"<h2>{esc(texts.DIFFERENT_ANSWER_TITLE)}</h2><ul>{''.join(rows)}</ul>" if rows else ""
 
 
@@ -178,6 +191,7 @@ def render(ev, partial=None) -> str:
     parts.append(f"<h2>How this was checked</h2><p>{esc(METHOD_TEXT)}</p>")
     parts.append(f"<p>{esc(texts.WHAT_THIS_IS_NEUTRAL)}</p><p>{esc(texts.NOT_INCLUDED_LINE)}</p>")
     body = "".join(p for p in parts if p)
+    body = f"{PAGE_MARKER}{body}</div>"
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
             '<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(texts.ACCURACY_NAME)}</title><link rel="stylesheet" href="/assets/style.css"></head><body><section>'

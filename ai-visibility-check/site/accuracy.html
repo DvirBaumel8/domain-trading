@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ACC_NAME}}</title><meta name="description" content="{{ACC_SUBHEAD}}"><link rel="stylesheet" href="assets/style.css"></head><body>
+<nav><div class="wrap"><a class="logo" href="index.html"><i></i>AI Visibility Check</a></div></nav>
+<section><div class="wrap" style="max-width:760px">
+<h1>{{ACC_NAME}}</h1>
+<p class="sub"><b>{{ACC_HEADLINE}}</b> {{ACC_SUBHEAD}}</p>
+<p>{{ACC_PAGE_PROMISE}}</p>
+<p>{{ACC_WHAT_THIS_IS}}</p>
+<p>{{ACC_NOT_INCLUDED}}</p>
+<h2>What published tests found</h2>
+<p>{{ACC_EVIDENCE}}</p>
+<p>{{ACC_EXPECT}} {{ACC_NOTHING_DIFFERENT}}</p>
+<p>{{ACC_COMPARISON}}</p>
+<p><a href="{{ACC_SAMPLE_PATH}}">{{ACC_SAMPLE_TEXT}}</a></p>
+<p class="small">{{ACC_GEMINI_NOTE}}</p>
+{{ACC_AVAILABILITY}}
+<h2>Your business</h2>
+<form id="accuracy-form" class="card" method="post" action="/api/intake-accuracy">
+<fieldset id="accuracy-fields" style="border:0;padding:0;margin:0"{{ACC_DISABLED}}>
+ <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div><label for="business_name">Business name (as customers know it)</label><input id="business_name" name="business_name" required minlength="2" maxlength="120"></div>
+  <div><label for="city">City and state (US businesses only)</label><input id="city" name="city" required maxlength="80" placeholder="Austin, TX"></div></div>
+ <label for="niche">Type of business</label><select id="niche" name="niche" required>{{ACC_NICHES}}</select>
+ <div class="row" style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
+  <div><label for="street">Street address (starting with the street number)</label><input id="street" name="street" required maxlength="100" placeholder="123 Main Street"></div>
+  <div><label for="zip">ZIP code (optional)</label><input id="zip" name="zip" maxlength="10" placeholder="78701"></div></div>
+ <label for="phone">Phone number</label><p class="small">{{ACC_PHONE_LINE}}</p><input id="phone" name="phone" type="tel" required maxlength="40" placeholder="(512) 555-0100">
+ <h3>Opening hours</h3>
+ <table class="hours"><thead><tr><th>Day</th><th>Closed</th><th>Opens</th><th>Closes</th></tr></thead><tbody>
+ <tr><th scope="row">Monday</th><td><label class="hrs"><input type="checkbox" name="closed_mon" data-day="mon"> Closed</label></td><td><input type="time" name="open_mon" data-day="mon" data-part="open" aria-label="Monday opens"></td><td><input type="time" name="close_mon" data-day="mon" data-part="close" aria-label="Monday closes"></td></tr>
+ <tr><th scope="row">Tuesday</th><td><label class="hrs"><input type="checkbox" name="closed_tue" data-day="tue"> Closed</label></td><td><input type="time" name="open_tue" data-day="tue" data-part="open" aria-label="Tuesday opens"></td><td><input type="time" name="close_tue" data-day="tue" data-part="close" aria-label="Tuesday closes"></td></tr>
+ <tr><th scope="row">Wednesday</th><td><label class="hrs"><input type="checkbox" name="closed_wed" data-day="wed"> Closed</label></td><td><input type="time" name="open_wed" data-day="wed" data-part="open" aria-label="Wednesday opens"></td><td><input type="time" name="close_wed" data-day="wed" data-part="close" aria-label="Wednesday closes"></td></tr>
+ <tr><th scope="row">Thursday</th><td><label class="hrs"><input type="checkbox" name="closed_thu" data-day="thu"> Closed</label></td><td><input type="time" name="open_thu" data-day="thu" data-part="open" aria-label="Thursday opens"></td><td><input type="time" name="close_thu" data-day="thu" data-part="close" aria-label="Thursday closes"></td></tr>
+ <tr><th scope="row">Friday</th><td><label class="hrs"><input type="checkbox" name="closed_fri" data-day="fri"> Closed</label></td><td><input type="time" name="open_fri" data-day="fri" data-part="open" aria-label="Friday opens"></td><td><input type="time" name="close_fri" data-day="fri" data-part="close" aria-label="Friday closes"></td></tr>
+ <tr><th scope="row">Saturday</th><td><label class="hrs"><input type="checkbox" name="closed_sat" data-day="sat"> Closed</label></td><td><input type="time" name="open_sat" data-day="sat" data-part="open" aria-label="Saturday opens"></td><td><input type="time" name="close_sat" data-day="sat" data-part="close" aria-label="Saturday closes"></td></tr>
+ <tr><th scope="row">Sunday</th><td><label class="hrs"><input type="checkbox" name="closed_sun" data-day="sun"> Closed</label></td><td><input type="time" name="open_sun" data-day="sun" data-part="open" aria-label="Sunday opens"></td><td><input type="time" name="close_sun" data-day="sun" data-part="close" aria-label="Sunday closes"></td></tr>
+</tbody></table>
+ <label for="website">Website (optional)</label><input id="website" name="website" maxlength="200" placeholder="https://www.example.com">
+ <label for="service1">Up to 3 services (optional)</label>
+ <input id="service1" name="service1" maxlength="60"><input id="service2" name="service2" maxlength="60"><input id="service3" name="service3" maxlength="60">
+ <label for="email">Your email address</label><input id="email" name="email" type="email" required maxlength="120">
+ <p><label class="consent"><input type="checkbox" id="consent" name="consent" value="true" required> {{ACC_CONSENT}}</label></p>
+ <p><button class="btn" id="accuracy-submit" type="submit">Save my details</button></p><div id="msg" class="small" role="status"></div>
+</fieldset>
+</form>
+<p class="small"><a href="refunds.html">Refund policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; Secure checkout by Polar.</p>
+</div></section>
+<script src="assets/accuracy.js" defer></script>
+<footer><div class="wrap">
+ <p>&copy; 2026 Dvir Baumel &middot; {{SUPPORT_EMAIL}} &middot; <span class="addr">{{BUSINESS_ADDRESS}}</span></p>
+ <p><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; Not affiliated with OpenAI, Google or Anthropic.</p>
+</div></footer>
+</body></html>

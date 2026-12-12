@@ -44,6 +44,7 @@ import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
 import legal_links                          # noqa: E402
 import accuracy_purge                       # noqa: E402
+import accuracy_copy                        # noqa: E402
 from aivis.accuracy.facts import validate_facts as accuracy_facts   # noqa: E402
 from aivis.order import OrderError as _OrderError                   # noqa: E402
 import html as _html
@@ -77,7 +78,9 @@ JOB_KEEP_SECONDS = 3600     # finished JOBS entries are dropped after this
 JOB_META = {}               # job id -> {"ip", "started", "finished"}; never sent to the browser
 CHECK_LOG = {}              # client address -> start times of recent checks
 PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.html", "agency-terms.html", "agency-thanks.html", "privacy.html", "refunds.html", "sample-report.html",
-                "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico", "chrome-ext-privacy.html"}
+                "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico", "chrome-ext-privacy.html",
+                "accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}
+ACCURACY_FILES = {"accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}   # R1: in PUBLIC_FILES, but served only with AVC_ACCURACY=1
 AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
 LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "private-orders")
@@ -197,6 +200,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
         raw = freemium.privacy_page(raw)
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
+    raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -430,6 +434,8 @@ def public_file(raw):
         p = "agency-thanks.html"
     if p == "reserve":
         p = "reserve.html"
+    if p in ACCURACY_FILES and not products.accuracy_on():      # off: the 404 of any unknown path
+        return None
     if p in PUBLIC_FILES:
         return os.path.join(HERE, p)
     d, _, name = p.rpartition("/")
@@ -451,6 +457,8 @@ def beacon_path_ok(p):
     if m:
         name = m.group(1)
         if name in ("index.html", "agency-thanks.html") or name not in PUBLIC_FILES:
+            return False
+        if name in ACCURACY_FILES and not products.accuracy_on():
             return False
         return products.agency_on() or name not in AGENCY_ONLY_FILES
     m = re.fullmatch(r"/for/([a-z0-9-]{1,80})", p)
@@ -2104,7 +2112,8 @@ class H(http.server.BaseHTTPRequestHandler):
         """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
         when the request has a valid ref. Nothing of the destination comes from the request. One checkout_click per
         GET from a non-bot with the flag on."""
-        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links()}.get(key)
+        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links(),
+               **products.accuracy_pay_links()}.get(key)
         parts = urllib.parse.urlsplit(url or "")
         if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
             return self._json(404, {"error": "not found"})
@@ -2280,6 +2289,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():
+            return self._json(404, {"error": "not found"})
+        if normalize_path(self.path) == "assets/accuracy.js" and not products.accuracy_on():     # R1: off = unknown path
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)

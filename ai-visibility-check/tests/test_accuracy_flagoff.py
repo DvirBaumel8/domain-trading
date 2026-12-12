@@ -22,6 +22,9 @@ def _unpack(v):
 
 
 PINNED = {k: _unpack(v) for k, v in json.load(open(PINS, encoding="utf-8"))["pins"].items()}
+PINS3 = os.path.join(os.path.dirname(PINS), "flagoff_pins_part3.json")      # part 3: recorded from main de3df3b, see snapshot3()
+PART3_PATHS = ("/accuracy.html", "/go/payLinkAccuracy", "/sample-accuracy.html", "/sample-accuracy.pdf", "/assets/accuracy.js",
+               "/accuracy", "/assets/no-such-file.js")
 
 
 def norm(b):
@@ -30,7 +33,7 @@ def norm(b):
 
 
 def snapshot():
-    paths = sorted("/" + n for n in server.PUBLIC_FILES) + [
+    paths = sorted("/" + n for n in server.PUBLIC_FILES if n not in server.ACCURACY_FILES) + [
         "/", "/health", "/healthz", "/robots.txt", "/sitemap.xml", "/llms.txt", "/assets/config.js", "/assets/style.css",
         "/accuracy.html", "/go/payLinkAccuracy", "/go/payLinkCheck", "/no-such-page", "/api/intake-accuracy", "/for/plumber"]
     out = {}
@@ -49,6 +52,34 @@ def snapshot():
         s, head, body = http("GET", "/health")
         out["health_text"] = body.decode()
     return out
+
+
+def snapshot3():
+    """Part 3: the new paths and their neighbours, as served. The same function ran against a real checkout of main
+    (commit de3df3b, the merge of part 2) to record flagoff_pins_part3.json: there they are all unknown paths."""
+    out = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        for p in PART3_PATHS:
+            s, head, body = http("GET", p)
+            out["GET " + p] = [s, hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", body)).hexdigest()]
+        for p in ("/refunds.html", "/terms.html", "/privacy.html", "/thanks.html", "/more.html", "/index.html", "/faq.html",
+                  "/agency.html"):
+            s, head, body = http("GET", p)
+            out["GET " + p] = [s, hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", body)).hexdigest()]
+    return out
+
+
+def record_part3(flag):
+    """Run on a checkout of main: prints the part-3 pins for one flag value (None = unset)."""
+    case = type("Rec", (AccBase,), {"flag": flag, "runTest": lambda s: None})("runTest")
+    case.setUp()
+    try:
+        for k in ("AIVIS_ACCURACY_PRODUCT", "AIVIS_ACCURACY_CAP_USD", "AIVIS_AUTORUN", "AIVIS_ALLOW_PAID", "OPENAI_API_KEY",
+                  "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "ORDER_ALERT_WEBHOOK_URL", "POLAR_WEBHOOK_SECRET"):
+            os.environ.pop(k, None)
+        print(json.dumps(snapshot3(), indent=1, sort_keys=True))
+    finally:
+        case.doCleanups()
 
 
 class FlagUnset(AccBase):
@@ -78,6 +109,34 @@ class FlagUnset(AccBase):
         body = json.loads(http("GET", "/health")[2])
         self.assertNotIn("accuracy", body)
 
+    def test_part3_paths_and_pages_equal_main(self):
+        pins = {k: _unpack(v) for k, v in json.load(open(PINS3, encoding="utf-8"))["pins"].items()}
+        got = snapshot3()
+        self.assertEqual(sorted(got), sorted(pins))
+        for k, v in pins.items():
+            self.assertEqual(got[k], v, k)
+
+    def test_the_sample_and_asset_paths_are_unknown_paths(self):
+        unknown = http("GET", "/no-such-page")
+        for path in ("/accuracy.html", "/sample-accuracy.html", "/sample-accuracy.pdf", "/assets/accuracy.js", "/go/payLinkAccuracy"):
+            self.assertEqual(http("GET", path)[0::2], unknown[0::2], path)
+
+    def test_everything_else_set_does_not_turn_anything_on(self):
+        """The product id, the checkout link and the cap set, the flag still off: the pins hold and /go/ is 404."""
+        os.environ.update({"AIVIS_ACCURACY_PRODUCT": "00000000-0000-4000-8000-0000000000a1",
+                           "AIVIS_ACCURACY_LINK": "https://buy.polar.sh/polar_cl_TESTONLYaccuracyLink01",
+                           "AIVIS_ACCURACY_CAP_USD": "2.5"})
+        for k, v in snapshot().items():
+            if k in ("POST /api/intake", "POST /api/intake bad"):
+                continue
+            self.assertEqual(v, PINNED[k], k)
+        self.assertEqual(http("GET", "/go/payLinkAccuracy")[0], 404)
+        self.assertEqual(http("GET", "/accuracy.html")[0], 404)
+
+    def test_the_files_on_disk_are_the_ones_main_has(self):
+        for name in ("terms.html", "refunds.html", "privacy.html", "index.html", "more.html", "faq.html", "agency.html", "thanks.html"):
+            self.assertNotIn(b"AI Accuracy Audit", open(os.path.join(os.path.dirname(__file__), "..", "site", name), "rb").read())
+
 
 class FlagZero(FlagUnset):
     flag = "0"
@@ -90,7 +149,8 @@ class FlagZero(FlagUnset):
 
 
 class FlagOnChangesOnlyWhatItShould(AccBase):
-    """A sanity check on the pins themselves: with the flag on, /health is the only generated response that differs."""
+    """A sanity check on the pins themselves: with the flag on, only /health, the two R1 routes, /accuracy.html and the three
+    legal pages differ (part 3 widened this list from /health and the intake route; no pin hash changed)."""
 
     def test_only_health_and_the_new_route_differ(self):
         got = snapshot()
@@ -99,7 +159,9 @@ class FlagOnChangesOnlyWhatItShould(AccBase):
         self.assertIn("POST /api/intake-accuracy", diff)
         for k in diff:
             self.assertIn(k, ("health_text", "GET /health", "GET /healthz", "POST /api/intake-accuracy",
-                              "POST /api/intake", "POST /api/intake bad"), k)
+                              "POST /api/intake", "POST /api/intake bad",
+                              # part 3: with the flag on, the page is served and the three legal pages carry the R1 wording
+                              "GET /accuracy.html", "GET /refunds.html", "GET /terms.html", "GET /privacy.html"), k)
 
 
 if __name__ == "__main__":
