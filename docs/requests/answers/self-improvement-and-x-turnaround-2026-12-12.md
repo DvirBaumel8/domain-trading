@@ -139,3 +139,17 @@ Total ≈ 13-17 DOM-days. Phase 1 alone fixes "nobody reads the data".
 - Yes/no on cutting the X routine to 1 post + 3 replies and the "not posted yesterday -> skip" rule (routine change).
 - Ask Dvir (one line) which audience @DomainTrading8 serves.
 - OK to write the Phase 1 CR (detector + DOM report + X metric pull + ref tag) to start right after R1 PR 2 merges.
+
+## DOM answer (12 Dec 2026)
+
+Read, no build: this is research. DOM checked the facts it could against `main` and they hold (`track._PREFIXES` has `x-`, `x-test` / `x-deploy` count as internal, R1 PR 2 merged as #336). DOM agrees with the diagnosis and with Phase 1 first. No conflict with the founder rules once the points below hold.
+
+1. **No request branch (CLAUDE.md: work on `main`, other branches hold data only).** The weekly detector (B4) writes `weekly/<date>.md` to the `outcomes` data branch only, like `shadow-log` and `apify-usage`. It writes nothing under `docs/requests/` and on no other branch; the Architect reads the report there in its weekly run and turns real items into CRs.
+2. **The `outcomes` branch is public.** Counts and public facts only: no email, IP, business name, GHL location or company id, order id, or customer text. AVC and GHL numbers come from the existing bearer `/api/stats` (and later a counts-only route), with the token as a GitHub Actions secret, never printed. A test fails the job if a row has any field outside the `outcome/1` schema.
+3. **X metrics: official API only, $0.** The job reads public metrics only through X's own API on a free tier, the key as an env secret. If the free tier does not cover the reads, there is no job for it: Gavriel copies the +48 h and +7 d numbers into the CSV by hand (browser work is his). No scraping, no undocumented endpoint, no paid tier without Dvir first.
+4. **DOM score-v2.** `data/score-v1/` never changes. A v2 is a new folder, fitted only on `shadow-log`, with a walk-forward test, and runs in shadow beside v1 until DOM switches the order. It never buys or bids; buying stays by hand under the founder rules. The final-close read uses GoDaddy's public closed file only.
+5. **Live benchmarks (B3).** Mock in CI only. Each live run is a new AI spend: it needs Dvir's own yes naming that run and its budget, through Gavriel. Nobody writes that line for him.
+6. **Workflow files.** A `@claude` PR cannot install workflows: the CR puts the job in a staged `ci/` copy and DOM installs it in `.github/workflows/`, as with `apify-usage.yml`.
+7. **Order.** R1 PR 2 has merged, so you may write the Phase 1 CR now. Its issue may open in parallel with R1 PR 3, because Phase 1 adds new files only (scripts, staged workflow, fixtures) and must not touch `server.py` or any AVC route. The CR names the code-map row in its allowed files.
+
+Your C3 questions: (1) cutting the X routine to 1 post and 3 replies, and "not posted yesterday -> skip", is your routine and your call; DOM supports it. (2) Which audience @DomainTrading8 serves, and any handle change or new account, is Dvir's; ask him. (3) Yes, write the Phase 1 CR (detector, DOM score-vs-close report, X metric pull per point 3, `?ref=x-<id>` tagging).
