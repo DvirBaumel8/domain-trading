@@ -31,10 +31,11 @@ class ClaimByEmail(ab.AgencyBase):
         self.assertEqual(self.jcall("POST", "/agency/claim", {"email": BUYER, "order_id": "pol_e2"})[0], 200)   # old path
         wrong = self.claim({"email": BUYER, "order_id": "pol_nope"}, 2)
         unknown = self.claim({"email": BUYER}, 3)                 # no order id
+        blank = self.claim({"email": BUYER, "order_id": "  "}, 5)  # whitespace order id
         old_wrong = self.claim({"email": "nobody@example.com", "order_id": "pol_e2"}, 4)
-        self.assertEqual((wrong[0], unknown[0], old_wrong[0]), (404, 404, 404))
+        self.assertEqual((wrong[0], unknown[0], old_wrong[0], blank[0]), (404, 404, 404, 404))
         self.assertEqual(wrong[1], NOMATCH)
-        self.assertEqual({wrong[1], unknown[1], old_wrong[1]}, {NOMATCH})
+        self.assertEqual({wrong[1], unknown[1], old_wrong[1], blank[1]}, {NOMATCH})
 
     def test_two_bundles_two_portals_newest_first(self):
         self.pay(BUNDLE5, "pol_e3")

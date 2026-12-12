@@ -73,8 +73,14 @@ class Mobile(unittest.TestCase):
 
 
 class Anonymize(unittest.TestCase):
+    _default = None
+
     def html(self, res=None):
-        return render(res or result(), sample=True, anonymize=True, target_label=LABEL, run_note="x")
+        if res is None:                               # the default render is only read: render it once per class
+            if Anonymize._default is None:
+                Anonymize._default = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x")
+            return Anonymize._default
+        return render(res, sample=True, anonymize=True, target_label=LABEL, run_note="x")
 
     def test_no_name_leaks_anywhere(self):
         page = self.html().lower()

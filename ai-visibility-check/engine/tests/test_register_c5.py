@@ -85,8 +85,12 @@ class Headline(unittest.TestCase):
 
 
 class Anonymised(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raleigh_page = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x")
+
     def test_list_uses_aliases_and_no_real_name(self):
-        page = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x")
+        page = self.raleigh_page
         lst = unconfirmed_list(page)
         self.assertTrue(lst)
         self.assertTrue(all(re.fullmatch(r"Practice [A-Z]+", n) for n in lst), lst)

@@ -23,8 +23,15 @@ from test_sample_fixes import LABEL, RUN, TARGET, result
 DATE = "2026-12-04"
 
 
+_SAMPLE_PAGES = {}
+
+
 def sample_page(**kw):
-    return render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE, **kw)
+    """The anonymised Raleigh render; the string is immutable and the fixture fixed, so each kw set and AVC_/AIVIS_ environment renders once."""
+    key = (tuple(sorted(kw.items())), tuple(sorted((k, v) for k, v in os.environ.items() if k.startswith(('AVC_', 'AIVIS_')))))
+    if key not in _SAMPLE_PAGES:
+        _SAMPLE_PAGES[key] = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE, **kw)
+    return _SAMPLE_PAGES[key]
 
 
 def ans(provider, text, prompt="q1", citations=(), mode="web-search"):

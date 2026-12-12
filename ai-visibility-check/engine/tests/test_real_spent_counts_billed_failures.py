@@ -14,7 +14,7 @@ from aivis.order import run_order
 from aivis.report_pro import render
 
 
-class TimeoutsAreSpent(tp.FakeVendors):
+class TimeoutsAreSpent(tp.VendorHarness):
     def test_timed_out_calls_are_in_spent_usd(self):
         n = {"k": 0}
         real = fake_apis.fake_urlopen

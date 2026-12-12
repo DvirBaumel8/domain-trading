@@ -130,6 +130,9 @@ class EventsAndRefundsWhileOff(Flow):
         self.sub_event("revoked", "2026-12-07T10:00:00Z"); self.assertEqual(self.sub()["status"], "ended")
         self.assertEqual((len(self.engine_calls), len(self.orders())), (n, orders))
         self.assertEqual(self.sub()["cycles"][0]["state"], "paid")
+        # an event for a subscription that was never matched writes nothing, even while a known one exists
+        self.assertEqual(self.sub_event("canceled", "2026-12-01T10:00:00Z", sid=SUB2)[1], {"status": "ignored"})
+        self.assertEqual(self.files("subscriptions"), [f"{SUB}.json"])
 
     def test_04_an_unknown_subscription_writes_nothing_and_is_ignored(self):
         self.off()

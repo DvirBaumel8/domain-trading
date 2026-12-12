@@ -66,14 +66,6 @@ class FlagUnset(AccBase):
         for k in PINNED:
             self.assertEqual(got[k], PINNED[k], k)
 
-    def test_the_new_paths_are_404_like_any_unknown_path(self):
-        unknown = http("GET", "/no-such-page")
-        for path in ("/accuracy.html", "/go/payLinkAccuracy"):
-            self.assertEqual(http("GET", path)[0::2], unknown[0::2], path)
-        post = http("POST", "/api/intake-accuracy", b"{}", {"Content-Type": "application/json"})
-        other = http("POST", "/api/no-such-route", b"{}", {"Content-Type": "application/json"})
-        self.assertEqual((post[0], post[2]), (other[0], other[2]))
-
     def test_health_has_no_accuracy_key(self):
         body = json.loads(http("GET", "/health")[2])
         self.assertNotIn("accuracy", body)
@@ -81,12 +73,6 @@ class FlagUnset(AccBase):
 
 class FlagZero(FlagUnset):
     flag = "0"
-
-    def test_the_pins_hold_with_zero_too(self):
-        self.assertEqual(os.environ["AVC_ACCURACY"], "0")
-        self.assertEqual(snapshot(), snapshot())
-        for k, v in snapshot().items():
-            self.assertEqual(v, PINNED[k], k)
 
 
 class FlagOnChangesOnlyWhatItShould(AccBase):

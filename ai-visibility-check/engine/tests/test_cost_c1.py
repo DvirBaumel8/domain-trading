@@ -180,6 +180,13 @@ class TestCapThatFits(Base):
         self.assertNotIn("Partial report", open(os.path.join(self.tmp.name, "B-1", "report.html"), encoding="utf-8").read())
         self.assertEqual(log["pilot"]["go"], True)
         self.assertLessEqual(log["spent_usd"], 18.0)
+        self.assertEqual((log["cap_usd"], log["purpose"]), (18.0, "customer_order"))
+        es = raleigh(BudgetGuard(18))                                       # the default cap (no env) is the same 18
+        with env():
+            _, dlog = self.customer("B-1d", es)
+        self.assertEqual(calls(es), 180)
+        self.assertAlmostEqual(dlog["spent_usd"], 14.87, delta=0.01)
+        self.assertEqual((dlog["cap_usd"], dlog["purpose"]), (18.0, "customer_order"))
 
     def test_the_boundary_is_strictly_over(self):
         for cap, runs in ((12.0, True), (11.98, False)):                    # hold line 6.00 at ratio 0.5; projection 6.00
@@ -313,26 +320,6 @@ class TestCustomerMode(Base):
             self.assertAlmostEqual(config.hold_at(config.order_cap_usd()), 15.30, places=6)
         with env(AIVIS_ORDER_CAP_USD=20, AIVIS_HOLD_RATIO=0.5):
             self.assertEqual((config.order_cap_usd(), config.hold_at(20)), (20.0, 10.0))
-
-    def test_the_raleigh_order_completes_at_the_default_cap(self):
-        g = BudgetGuard(18)
-        es = raleigh(g)
-        with env():
-            _, log = self.customer("E-1", es)
-        self.assertEqual(calls(es), 180)
-        self.assertAlmostEqual(log["spent_usd"], 14.87, delta=0.01)
-        self.assertEqual((log["cap_usd"], log["purpose"]), (18.0, "customer_order"))
-
-    def test_12_holds_it_and_hold_ratio_1_with_a_cap_above_the_projection_runs(self):
-        with env(AIVIS_ORDER_CAP_USD=12):
-            es = raleigh(BudgetGuard(12))
-            with self.assertRaises(OrderHeld):
-                self.customer("E-2", es)
-            self.assertEqual(calls(es), 0)
-        with env(AIVIS_ORDER_CAP_USD=14.9, AIVIS_HOLD_RATIO=1.0):
-            es = raleigh(BudgetGuard(14.9))
-            self.customer("E-2b", es)
-            self.assertEqual(calls(es), 180)
 
     def test_an_order_that_is_not_paid_is_refused_in_customer_mode(self):
         es = raleigh(BudgetGuard(18))

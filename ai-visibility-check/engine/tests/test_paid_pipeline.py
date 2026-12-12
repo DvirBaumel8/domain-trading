@@ -37,7 +37,8 @@ def _order(oid, **k):
                            plan="check", paid_ref="x", paid=True), **k})
 
 
-class FakeVendors(unittest.TestCase):
+class VendorHarness(unittest.TestCase):
+    """Shared setup and helpers (no tests of its own, so subclasses in other files do not re-run FakeVendors' tests)."""
     def setUp(self):
         fake_apis.POOLS["cur"] = POOL
         fake_apis.TARGET["name"] = "DrainMaster"
@@ -70,6 +71,8 @@ class FakeVendors(unittest.TestCase):
     def folder(self, oid):
         return os.path.join(self.tmp.name, oid)
 
+
+class FakeVendors(VendorHarness):
     # item 1 / case J
     def test_J_no_register_trade_lists_names_without_register_wording(self):
         res, _ = self.run_paid(_order("F-J"))

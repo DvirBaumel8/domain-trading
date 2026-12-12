@@ -108,13 +108,19 @@ class Trend(MonthlyBase):
         self.assertEqual(t.count("out of 100"), 2)
         return t
 
-    def test_not_comparable_previous_month_partial(self):
-        self.assertIn("one of these months stopped early because of the spending limit",
-                      self.not_comparable(result("2026-12-27", 31), which="a", partial=True))
-
-    def test_not_comparable_this_month_partial(self):
-        self.assertIn("one of these months stopped early because of the spending limit",
-                      self.not_comparable(result("2026-12-27", 31), which="b", partial=True))
+    def test_not_comparable_when_either_month_is_partial(self):
+        a, b = self.cycles(2)
+        self.put(a, result("2026-11-27", 30)); self.put(b, result("2026-12-27", 31))
+        for which, oid, other in (("previous month", a, b), ("this month", b, a)):
+            with self.subTest(partial=which):
+                monthly_trend.reset()
+                self.set_order(other, partial=False)
+                self.set_order(oid, partial=True)
+                t = self.page()
+                self.assertIn("one of these months stopped early because of the spending limit", t)
+                for gone in ("named more often", "named less often", "within normal variation.", "Nothing changed"):
+                    self.assertNotIn(gone, t)
+                self.assertEqual(t.count("out of 100"), 2)
 
     def test_not_comparable_a_different_set_of_assistants(self):
         self.assertIn("different assistants", self.not_comparable(result("2026-12-27", 31, hits=(("openai", 5), ("gemini", 5)))))

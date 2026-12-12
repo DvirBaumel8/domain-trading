@@ -102,55 +102,45 @@ def allowed(test, answers):
 
 
 class SsrfBlockedRanges(unittest.TestCase):
-    def test_loopback_127_0_0_1(self): refused_for(self, ["127.0.0.1"])
-    def test_loopback_whole_127_8(self):
-        for a in ("127.0.0.2", "127.1.2.3", "127.255.255.255"):
-            refused_for(self, [a])
-    def test_private_10_0_0_0_8(self):
-        for a in ("10.0.0.5", "10.255.255.255"):
-            refused_for(self, [a])
-    def test_private_172_16_0_0_12(self):
-        for a in ("172.16.0.1", "172.31.255.255"):
-            refused_for(self, [a])
-    def test_private_192_168_0_0_16(self): refused_for(self, ["192.168.1.1"])
-    def test_link_local_169_254_0_0_16(self):
-        for a in ("169.254.0.1", "169.254.1.1"):
-            refused_for(self, [a])
-    def test_cloud_metadata_169_254_169_254(self): refused_for(self, ["169.254.169.254"])      # AWS, Google, Azure, Oracle
-    def test_oracle_legacy_metadata_192_0_0_192(self): refused_for(self, ["192.0.0.192"])
-    def test_cgnat_100_64_0_0_10(self):
-        for a in ("100.64.0.1", "100.127.255.255"):
-            refused_for(self, [a])
-        for a in ("100.63.255.255", "100.128.0.1"):
-            allowed(self, [a])
-    def test_unspecified_0_0_0_0(self): refused_for(self, ["0.0.0.0"])
-    def test_whole_0_0_0_0_8(self):
-        for a in ("0.1.2.3", "0.255.255.255"):
-            refused_for(self, [a])
-    def test_multicast_224_0_0_0_4(self):
-        for a in ("224.0.0.1", "239.255.255.255"):
-            refused_for(self, [a])
-    def test_reserved_240_0_0_0_4_and_broadcast(self):
-        for a in ("240.0.0.1", "255.255.255.254", "255.255.255.255"):
-            refused_for(self, [a])
-    def test_ipv6_loopback(self): refused_for(self, ["::1"])
-    def test_ipv6_unspecified(self): refused_for(self, ["::"])
-    def test_ipv6_unique_local_fc00_7(self):
-        for a in ("fc00::1", "fd12:3456::1"):
-            refused_for(self, [a])
-    def test_ipv6_link_local_fe80_10(self):
-        for a in ("fe80::1", "febf::1"):
-            refused_for(self, [a])
-    def test_ipv6_multicast_ff00_8(self): refused_for(self, ["ff02::1"])
-    def test_ipv4_mapped_ipv6_private_loopback_metadata_cgnat(self):
-        for a in ("::ffff:10.0.0.1", "::ffff:127.0.0.1", "::ffff:169.254.169.254", "::ffff:100.64.0.1"):
-            refused_for(self, [a])
-    def test_nat64_and_6to4_embedded_private_ipv4(self):
-        for a in ("64:ff9b::10.0.0.1", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe", "2002:a00:1::1", "2002:7f00:1::", "::10.0.0.1"):
-            refused_for(self, [a])
-    def test_public_addresses_are_allowed(self):
-        for a in ("93.184.216.34", "2606:4700:4700::1111", "11.0.0.1", "172.32.0.1", "::ffff:93.184.216.34"):
-            allowed(self, [a])
+    REFUSED = (
+        ("loopback 127.0.0.1", ["127.0.0.1"]),
+        ("whole 127/8", ["127.0.0.2", "127.1.2.3", "127.255.255.255"]),
+        ("private 10/8", ["10.0.0.5", "10.255.255.255"]),
+        ("private 172.16/12", ["172.16.0.1", "172.31.255.255"]),
+        ("private 192.168/16", ["192.168.1.1"]),
+        ("link-local 169.254/16", ["169.254.0.1", "169.254.1.1"]),
+        ("cloud metadata 169.254.169.254", ["169.254.169.254"]),                  # AWS, Google, Azure, Oracle
+        ("oracle legacy metadata 192.0.0.192", ["192.0.0.192"]),
+        ("cgnat 100.64/10", ["100.64.0.1", "100.127.255.255"]),
+        ("unspecified 0.0.0.0", ["0.0.0.0"]),
+        ("whole 0/8", ["0.1.2.3", "0.255.255.255"]),
+        ("multicast 224/4", ["224.0.0.1", "239.255.255.255"]),
+        ("reserved 240/4 and broadcast", ["240.0.0.1", "255.255.255.254", "255.255.255.255"]),
+        ("ipv6 loopback", ["::1"]),
+        ("ipv6 unspecified", ["::"]),
+        ("ipv6 unique local fc00/7", ["fc00::1", "fd12:3456::1"]),
+        ("ipv6 link-local fe80/10", ["fe80::1", "febf::1"]),
+        ("ipv6 multicast ff00/8", ["ff02::1"]),
+        ("ipv4-mapped private, loopback, metadata, cgnat",
+         ["::ffff:10.0.0.1", "::ffff:127.0.0.1", "::ffff:169.254.169.254", "::ffff:100.64.0.1"]),
+        ("nat64 and 6to4 embedded private ipv4",
+         ["64:ff9b::10.0.0.1", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe", "2002:a00:1::1", "2002:7f00:1::", "::10.0.0.1"]),
+    )
+    ALLOWED = (
+        ("just outside cgnat", ["100.63.255.255", "100.128.0.1"]),
+        ("public addresses", ["93.184.216.34", "2606:4700:4700::1111", "11.0.0.1", "172.32.0.1", "::ffff:93.184.216.34"]),
+    )
+
+    def test_blocked_ranges_are_refused_and_public_addresses_allowed(self):
+        for label, addrs in self.REFUSED:
+            for a in addrs:
+                with self.subTest(range=label, address=a):
+                    refused_for(self, [a])
+        for label, addrs in self.ALLOWED:
+            for a in addrs:
+                with self.subTest(range=label, address=a):
+                    allowed(self, [a])
+
     def test_any_blocked_address_among_several_refuses_the_host(self):
         refused_for(self, [PUBLIC, "10.0.0.5"])
         refused_for(self, ["10.0.0.5", PUBLIC])
@@ -180,13 +170,11 @@ class SsrfUrlRules(unittest.TestCase):
             self.assertTrue(sig.fetched, u)
             self.assertEqual(net.connects[0], (PUBLIC, port))
 
-    def test_userinfo_user_at_host_refused(self):
-        sig, net = self.go("https://user@site.example/")
-        self.assertEqual((sig.error, net.connects, net.resolved), ("blocked:userinfo", [], []))
-
-    def test_userinfo_user_colon_pass_at_host_refused(self):
-        sig, net = self.go("https://user:pass@site.example/")
-        self.assertEqual((sig.error, net.connects, net.resolved), ("blocked:userinfo", [], []))
+    def test_userinfo_refused(self):
+        for u in ("https://user@site.example/", "https://user:pass@site.example/"):
+            with self.subTest(url=u):
+                sig, net = self.go(u)
+                self.assertEqual((sig.error, net.connects, net.resolved), ("blocked:userinfo", [], []))
 
     def test_empty_userinfo_at_host_refused(self):
         sig, net = self.go("https://@site.example/")

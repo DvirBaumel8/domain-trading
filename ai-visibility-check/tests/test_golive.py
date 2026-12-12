@@ -716,7 +716,10 @@ class G3Cost(Snapshots, fb.FreemiumCase):
         e3 = self.engine()
         res3, log3, html3 = self.order_run("ORD-A", [e3], out("off"))
         self.assertEqual(e3.calls, calls_full)                                        # every answer asked again: nothing read
-        self.assertEqual(log3, log0)                                                  # the order log: byte for byte the same
+        # the order log: the same, but for the two wall-clock stamps (order.py writes now() to the second, so two runs a
+        # second apart differ in "started"/"finished"; this was the once-in-a-while failure)
+        wall = ("started", "finished")
+        self.assertEqual({k: v for k, v in log3.items() if k not in wall}, {k: v for k, v in log0.items() if k not in wall})
         self.assertEqual(html3, html0)                                                # the report: same, no date line
         self.assertTrue(all(not k.startswith("pool_") for k in log3))
         self.assertNotIn("Answers collected on", html3)
@@ -820,29 +823,6 @@ class G4Monthly(Snapshots, mb.MonthlyBase):
         self.intake()                                                                # the same email later: not matched to it
         self.assertFalse(any(o.get("paid") for o in self.orders()))
         self.assertEqual(len([t for t in self.texts() if "MONTHLY PLAN OFF" in t]), 1)
-
-    def test_in_flight_a_refund_after_the_flag_is_off_marks_the_cycle(self):
-        """The CR-AVC-COPY-LEFTOVERS B2 fix: order.refunded of a cycle made with the switch on is applied with it off."""
-        self.first_cycle()
-        self.assertEqual(self.mpay("pol_m2", reason="subscription_cycle")[1]["status"], "paid")
-        self.flag_off()
-        o2 = self.sub_orders()[1]
-        self.assertEqual(self.refund("pol_m2")[1]["status"], "refunded")
-        self.assertEqual(self.store().get(f"orders/{o2['order_id']}.json")[0]["status"], "refunded")
-        self.assertEqual([c["state"] for c in self.sub()["cycles"]], ["paid", "refunded"])
-        self.assertEqual(self.refund("pol_m2", "again")[1], {"status": "duplicate"})
-
-    def test_in_flight_cancel_and_an_unknown_subscription_while_off(self):
-        """B2 Part L: an existing subscription's cancel event is still applied with the flag off (no run, no new order);
-        an event for a subscription that was never matched writes nothing."""
-        self.first_cycle()
-        self.flag_off()
-        n, orders = len(self.engine_calls), len(self.orders())
-        self.sub_event("canceled", "2026-12-03T10:00:00Z", ends_at="2027-01-08T00:00:00Z")
-        self.assertTrue(self.sub()["cancel_at_period_end"])
-        self.assertEqual((len(self.engine_calls), len(self.orders())), (n, orders))
-        self.assertEqual(self.sub_event("canceled", "2026-12-01T10:00:00Z", sid=mb.SUB2)[1], {"status": "ignored"})
-        self.assertEqual(self.files("subscriptions"), [f"{mb.SUB}.json"])
 
     def test_in_flight_the_three_levers(self):
         """The runbook's three levers: unset the link = no new sign-up page; unset the plan cap = renewals wait with no

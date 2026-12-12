@@ -46,12 +46,23 @@ def html_text(page):
     return flat(re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>", "", page, flags=re.S)))
 
 
+_ANON = {}
+
+
 def anon_html(res=None):
-    return render(res or result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
+    if res is None:                                   # the default Raleigh render is read-only: render it once
+        if "html" not in _ANON:
+            _ANON["html"] = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
+        return _ANON["html"]
+    return render(res, sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
 
 
 def anon_pdf(res=None):
-    return report_pdf.build(res or result(), DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+    if res is None:
+        if "pdf" not in _ANON:
+            _ANON["pdf"] = report_pdf.build(result(), DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+        return _ANON["pdf"]
+    return report_pdf.build(res, DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
 
 
 class Anonymizer(unittest.TestCase):
