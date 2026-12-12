@@ -170,9 +170,13 @@ def send_buyer_email(store, oid, alert=None):
     MAIL_STATUS()                                  # forget any earlier call's status
     try:
         pdf = _pdf_of(store, oid, o)
-        ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
-                         text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
-                         attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
+        if o.get("order_type") == "accuracy":       # R1: its own subject; no PDF yet (part 3)
+            ok = bool(MAILER(to=to, subject="Your AI Accuracy Audit report is ready",
+                             text=f"Your report is ready: {link}\nQuestions? Email {SUPPORT_EMAIL}.", attachments=[]))
+        else:
+            ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
+                             text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
+                             attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
     except Exception as e:
         log(f"buyer email for {oid} failed: {type(e).__name__}")
     st = MAIL_STATUS()
@@ -291,14 +295,17 @@ def refund_base_order(store, ref):
     return ""
 
 
-def autorun_missing():
-    """Names (never values) of what an automatic run still needs. Empty = it may start."""
+def autorun_missing(o=None):
+    """Names (never values) of what an automatic run still needs. Empty = it may start. An R1 (accuracy) order does not
+    read AIVIS_ORDER_CAP_USD: its own cap is checked by its own hold (run_job), so an unset cap holds it with a note."""
     from aivis import config
     miss = []
     if os.environ.get("AIVIS_ALLOW_PAID") != "1":
         miss.append("AIVIS_ALLOW_PAID")
     miss += [name for name in config.ENV_KEYS.values() if not os.environ.get(name, "").strip()]
-    if cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not
+    if (o or {}).get("order_type") == "accuracy":
+        pass
+    elif cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not
         miss.append("AIVIS_ORDER_CAP_USD")
     if not CHANNEL():
         miss.append("alert channel")
@@ -330,7 +337,7 @@ def on_paid(store, oid, alert, lead=""):
         if lead:
             alert(lead)
         return
-    if o.get("order_type", "base") not in products.AUTORUN_TYPES:     # manual products never run an engine
+    if o.get("order_type", "base") not in products.autorun_types():     # manual products never run an engine
         if lead:
             alert(lead)
         return
@@ -342,7 +349,7 @@ def on_paid(store, oid, alert, lead=""):
     if os.environ.get("AIVIS_AUTORUN") != "1":
         set_status(store, oid, "queued", send, "AIVIS_AUTORUN is off; build the report by hand")
         return
-    missing = autorun_missing()
+    missing = autorun_missing(o)
     if missing:
         block_order(store, oid, alert, missing, send)
         return
@@ -418,8 +425,10 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
     from aivis.jobs import JobBlank, JobFailed, JobHeld, build_report, order_cap_usd
     o, _ = store.get(f"orders/{oid}.json")
-    if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
+    if o is None or o.get("order_type", "base") not in products.autorun_types():
         return
+    if o.get("order_type") == "accuracy":        # R1: its own cap, hold, build and report (the paths below stay as they were)
+        return _run_accuracy(store, oid, alert, o, providers_fn)
     if o.get("test_plan") and not _test_order(o):     # a test plan runs only for a test order in test mode
         set_status(store, oid, "failed", alert, "test order outside test mode")
         return
@@ -440,7 +449,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         return
     for attempt in range(done + 1, MAX_ATTEMPTS + 1):
         o, _ = store.get(f"orders/{oid}.json")
-        if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
+        if o is None or o.get("order_type", "base") not in products.autorun_types():
             return
         if attempt == done + 1 and not may_run(o):
             return
@@ -510,6 +519,100 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         return
 
 
+def _cap_of(o, order_cap_usd):
+    """The per-order cap of this order: R1 has its own (ValueError when unset or invalid), everything else the order cap."""
+    if o.get("order_type") == "accuracy":
+        from aivis import config
+        return config.accuracy_cap_usd()
+    return order_cap_usd()
+
+
+def _run_accuracy(store, oid, alert, o, providers_fn=None):
+    """run_job for an R1 (accuracy) order: its own cap (AIVIS_ACCURACY_CAP_USD, never AIVIS_ORDER_CAP_USD), its own hold
+    message, its own build (aivis.accuracy.job) and report. Attempts and spend are kept in the order record, like run_job.
+    A missing or invalid cap holds the order (queued, one alert, no call). A test order runs on stored answers only."""
+    from aivis import config
+    from aivis.accuracy import job as ajob
+    from aivis.jobs import JobFailed, JobHeld
+    test = _test_order(o)
+    if o.get("test_script") and not test:         # a test script runs only for a test order in test mode
+        set_status(store, oid, "failed", alert, "test order outside test mode")
+        return
+    if test:
+        import testmode
+        providers_fn = lambda: testmode.accuracy_providers_for(o)
+    spent = float(o.get("spent_usd") or 0)
+    done = int(o.get("attempts") or 0)
+    if may_run(o) and done >= MAX_ATTEMPTS:
+        set_status(store, oid, "failed", alert, "attempt limit reached", spent_usd=round(spent, 4))
+        return
+    for attempt in range(done + 1, MAX_ATTEMPTS + 1):
+        o, _ = store.get(f"orders/{oid}.json")
+        if o is None or o.get("order_type") != "accuracy":
+            return
+        if attempt == done + 1 and not may_run(o):
+            return
+        try:
+            cap = 1.0 if test else config.accuracy_cap_usd()      # a test order spends nothing: its cap is never used
+        except ValueError:
+            hold_order(store, oid, alert, ajob.cap_message())
+            return
+        note = _hold_note(store, o, spent)
+        if note:
+            hold_order(store, oid, alert, note)
+            return
+        set_status(store, oid, "running", alert, f"attempt {attempt}", attempts=attempt, spent_usd=round(spent, 4))
+        files = None
+        try:
+            if spent >= cap - 1e-9:
+                raise JobFailed("spend cap reached", retryable=False)
+            kept = _kept_answers(store, oid)
+            files = ajob.build_accuracy_report({**o, "attempts": attempt}, cap - spent,
+                                               providers_fn() if providers_fn else None, answers_json=kept, alert=alert)
+            spent += files.pop("spent_usd")
+            partial = files.pop("partial", None)
+            note = files.pop("blank_alert", None)
+            if note:
+                alert(note)
+            _keep_answers(store, oid, files.get("answers.json"))
+            try:
+                for name, text in files.items():
+                    store.put_text(f"reports/{oid}/{name}", text)
+            except Exception as e:
+                log(f"publish of {oid} failed: {type(e).__name__}")
+                set_status(store, oid, "queued", lambda m: None, PUBLISH_RETRY_NOTE, status_note=PUBLISH_RETRY_NOTE,
+                           spent_usd=round(spent, 4), attempts=attempt)
+                return
+        except JobHeld as e:
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
+            hold_order(store, oid, alert, str(e))
+            return
+        except JobFailed as e:
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            retry = e.retryable and attempt < MAX_ATTEMPTS and spent < cap - 1e-9
+            set_status(store, oid, "failed", alert, str(e)[:120] + ("; retrying" if retry else ""), spent_usd=round(spent, 4))
+            if retry:
+                continue
+            return
+        except Exception as e:
+            _keep_answers(store, oid, files.get("answers.json") if isinstance(files, dict) else None)
+            set_status(store, oid, "failed", alert, "publish/run error " + type(e).__name__, spent_usd=round(spent, 4))
+            return
+        if partial:       # at least two assistants answered: delivered as ready, the first page names the missing ones
+            why = partial.get("reason", "engine_unavailable")
+            set_status(store, oid, "ready", alert, f"PARTIAL, {why}", spent_usd=round(spent, 4), partial=True,
+                       partial_reason=why, partial_note=str(partial.get("note", "")))
+            send_buyer_email(store, oid, alert)
+            return
+        _drop_answers(store, oid)
+        set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
+        send_buyer_email(store, oid, alert)
+        return
+
+
 def _partial_note(partial):
     return (f"Partial report: we stopped after {partial['answers']} of {partial['expected']} answers because the "
             f"spending limit for this report was reached. Numbers below use only those {partial['answers']} answers.")
@@ -518,6 +621,16 @@ def _partial_note(partial):
 def _hold_note(store, o, spent):
     """The hold note when this order's projection is over the hold line now, else "". Never raises."""
     try:
+        if o.get("order_type") == "accuracy":    # R1: its own cap and its own projection; a test order has no cost
+            from aivis import config
+            from aivis.accuracy import job as ajob
+            if _test_order(o):
+                return ""
+            try:
+                cap = config.accuracy_cap_usd()
+            except ValueError:
+                return ajob.cap_message()
+            return ajob.hold_message(o, cap - spent, _kept_answers(store, o["order_id"]))
         from aivis.jobs import hold_message, order_cap_usd
         return hold_message(o, order_cap_usd() - spent, _kept_answers(store, o["order_id"]))
     except Exception:
@@ -528,7 +641,7 @@ def hold_order(store, oid, alert, note):
     """Held, not failed: the order stays queued with the note; one alert (the same note again changes nothing); the
     note names the numbers and the two env names that release it (names only)."""
     note = note if note.startswith("held") else "held: " + note
-    if "AIVIS_ORDER_CAP_USD" not in note:
+    if "AIVIS_ORDER_CAP_USD" not in note and "AIVIS_ACCURACY_CAP_USD" not in note:
         note += " (raise AIVIS_ORDER_CAP_USD or AIVIS_HOLD_RATIO to release)"
     block_order(store, oid, alert, [], note=note)
 
@@ -581,14 +694,14 @@ def resume_orders(store, alert):
     acted = []
     for o in list_orders(store):
         oid, st = o["order_id"], o.get("status")
-        if (o.get("order_type", "base") not in products.AUTORUN_TYPES or o.get("paid") is not True
+        if (o.get("order_type", "base") not in products.autorun_types() or o.get("paid") is not True
                 or o.get("delivery") == "manual_delivery" or st not in ("queued", "running")):
             continue
         if st == "running" and not may_run(o):
             continue
         if oid in _PENDING:
             continue
-        missing = autorun_missing()
+        missing = autorun_missing(o)
         if missing:
             block_order(store, oid, alert, missing)
             acted.append(oid)
@@ -599,7 +712,9 @@ def resume_orders(store, alert):
                 hold_order(store, oid, alert, note)
                 continue
         try:
-            over = float(o.get("spent_usd") or 0) >= order_cap_usd() - 1e-9
+            over = float(o.get("spent_usd") or 0) >= _cap_of(o, order_cap_usd) - 1e-9
+        except ValueError:
+            over = o.get("order_type") != "accuracy"     # R1 with no valid cap is held (above), never failed for it
         except Exception:
             over = True
         if int(o.get("attempts") or 0) >= MAX_ATTEMPTS or over:
@@ -621,7 +736,7 @@ def sweep_orders(store, notify):
         oid, st = o["order_id"], o.get("status") or ("queued" if o.get("paid") else "")
         if o.get("paid") is not True or st in ("ready", "held", "done", "delivered", "completed", "refunded"):
             continue
-        manual = o.get("order_type", "base") not in products.AUTORUN_TYPES
+        manual = o.get("order_type", "base") not in products.autorun_types()
         if manual:
             due = o.get("due_at", "")
             try:

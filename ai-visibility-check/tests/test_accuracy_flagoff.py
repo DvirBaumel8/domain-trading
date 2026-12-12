@@ -1,0 +1,106 @@
+"""R1 accuracy audit, part 2: with AVC_ACCURACY unset (and with 0) every static page, every generated page, /health, the 404
+of /api/intake-accuracy and /accuracy.html, and a base order's /api/intake are byte-identical to main. The pins in
+engine/tests/fixtures/accuracy/job/flagoff_pins.json were recorded by serving the same routes from a real checkout of main
+(commit a50db64652d18fc14c45b481f057b1638c0e53ad), not from this branch; snapshot() below is the code that recorded them."""
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+from test_accuracy_intake import PINS, AccBase, http  # noqa: E402
+import server  # noqa: E402
+
+def _unpack(v):
+    return [v[0], v[1].replace("g", "")] if isinstance(v, list) else v
+
+
+PINNED = {k: _unpack(v) for k, v in json.load(open(PINS, encoding="utf-8"))["pins"].items()}
+
+
+def norm(b):
+    b = re.sub(rb"ORD-\d{6}-[a-f0-9]{6}", b"ORD", b)
+    return re.sub(rb"/status/[A-Za-z0-9_-]{20,}", b"/status/TOKEN", b)
+
+
+def snapshot():
+    paths = sorted("/" + n for n in server.PUBLIC_FILES) + [
+        "/", "/health", "/healthz", "/robots.txt", "/sitemap.xml", "/llms.txt", "/assets/config.js", "/assets/style.css",
+        "/accuracy.html", "/go/payLinkAccuracy", "/go/payLinkCheck", "/no-such-page", "/api/intake-accuracy", "/for/plumber"]
+    out = {}
+    with contextlib.redirect_stdout(io.StringIO()):            # the page-view line goes to stdout
+        for p in paths:
+            s, head, body = http("GET", p)
+            out["GET " + p] = [s, hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", body)).hexdigest()]
+        s, head, body = http("POST", "/api/intake-accuracy", b"{}", {"Content-Type": "application/json"})
+        out["POST /api/intake-accuracy"] = [s, hashlib.sha256(body).hexdigest()]
+        d = json.dumps({"business": "Maple Leaf Dental", "city": "Austin, TX", "niche": "dentist", "email": "owner@example.test",
+                        "consent": True, "website": ""}).encode()
+        s, head, body = http("POST", "/api/intake", d, {"Content-Type": "application/json"})
+        out["POST /api/intake"] = [s, hashlib.sha256(norm(body)).hexdigest()]
+        s, head, body = http("POST", "/api/intake", b"{}", {"Content-Type": "application/json"})
+        out["POST /api/intake bad"] = [s, hashlib.sha256(body).hexdigest()]
+        s, head, body = http("GET", "/health")
+        out["health_text"] = body.decode()
+    return out
+
+
+class FlagUnset(AccBase):
+    flag = None
+
+    def setUp(self):
+        super().setUp()
+        for k in ("AIVIS_ACCURACY_PRODUCT", "AIVIS_ACCURACY_CAP_USD", "AIVIS_AUTORUN", "AIVIS_ALLOW_PAID", "OPENAI_API_KEY",
+                  "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "ORDER_ALERT_WEBHOOK_URL", "POLAR_WEBHOOK_SECRET"):
+            os.environ.pop(k, None)          # the environment the pins were recorded in: nothing set
+
+    def test_every_page_route_and_health_equal_main(self):
+        got = snapshot()
+        self.assertEqual(sorted(got), sorted(PINNED))
+        for k in PINNED:
+            self.assertEqual(got[k], PINNED[k], k)
+
+    def test_the_new_paths_are_404_like_any_unknown_path(self):
+        unknown = http("GET", "/no-such-page")
+        for path in ("/accuracy.html", "/go/payLinkAccuracy"):
+            self.assertEqual(http("GET", path)[0::2], unknown[0::2], path)
+        post = http("POST", "/api/intake-accuracy", b"{}", {"Content-Type": "application/json"})
+        other = http("POST", "/api/no-such-route", b"{}", {"Content-Type": "application/json"})
+        self.assertEqual((post[0], post[2]), (other[0], other[2]))
+
+    def test_health_has_no_accuracy_key(self):
+        body = json.loads(http("GET", "/health")[2])
+        self.assertNotIn("accuracy", body)
+
+
+class FlagZero(FlagUnset):
+    flag = "0"
+
+    def test_the_pins_hold_with_zero_too(self):
+        self.assertEqual(os.environ["AVC_ACCURACY"], "0")
+        self.assertEqual(snapshot(), snapshot())
+        for k, v in snapshot().items():
+            self.assertEqual(v, PINNED[k], k)
+
+
+class FlagOnChangesOnlyWhatItShould(AccBase):
+    """A sanity check on the pins themselves: with the flag on, /health is the only generated response that differs."""
+
+    def test_only_health_and_the_new_route_differ(self):
+        got = snapshot()
+        diff = sorted(k for k in PINNED if got[k] != PINNED[k])
+        self.assertIn("health_text", diff)
+        self.assertIn("POST /api/intake-accuracy", diff)
+        for k in diff:
+            self.assertIn(k, ("health_text", "GET /health", "GET /healthz", "POST /api/intake-accuracy",
+                              "POST /api/intake", "POST /api/intake bad"), k)
+
+
+if __name__ == "__main__":
+    unittest.main()

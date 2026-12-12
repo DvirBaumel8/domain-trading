@@ -102,9 +102,12 @@ class NoLeaks(NoNetworkMixin, unittest.TestCase):
                 self.assertNotRegex(src, r"API_KEY|sk-[A-Za-z0-9]{8}|AIza[0-9A-Za-z_-]{8}|os\.environ")
 
     def test_nothing_on_the_server_imports_the_package(self):
+        """PART 2 added the hooks: only server.py, delivery.py and testmode.py
+        (and accuracy_purge.py, if it ever does) may import aivis.accuracy."""
+        allowed = {"server.py", "delivery.py", "testmode.py", "accuracy_purge.py"}
         site = os.path.join(HERE, "..", "..", "site")
         for name in os.listdir(site):
-            if name.endswith(".py"):
+            if name.endswith(".py") and name not in allowed:
                 self.assertNotIn("aivis.accuracy", open(os.path.join(site, name), encoding="utf-8").read(), name)
         for name in ("order.py", "jobs.py", "report.py", "report_pro.py", "report_parts.py", "report_pdf.py"):
             self.assertNotIn("accuracy", open(os.path.join(HERE, "..", "aivis", name), encoding="utf-8").read(), name)
