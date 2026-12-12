@@ -1,0 +1,35 @@
+[
+ {
+  "typed": "teeth cleaning",
+  "said": "teeth cleaning, dental implants",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "Teeth Cleaning",
+  "said": [
+   "Teeth Cleaning",
+   "Implants"
+  ],
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "teeth cleaning",
+  "said": "TEETH-CLEANING and more",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "dental implants",
+  "said": "implants",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "teeth whitening",
+  "said": "whitening",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "root canal",
+  "said": "none",
+  "expected": "NOT_STATED"
+ }
+]

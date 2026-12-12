@@ -1,0 +1,128 @@
+"""R1 accuracy audit, part 1: the wording rules of Appendix A.3 and every customer-facing text constant of aivis.accuracy.texts.
+`check_text(text, where)` is the helper PART 3 reuses on the page, the form, the PDF text, the email, the status page and the
+Polar name and description. Offline; imports only aivis.accuracy.texts (and ast-reads test_agency_wording.py)."""
+import ast
+import os
+import pathlib
+import re
+import sys
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "engine"))
+
+from aivis.accuracy import texts
+
+BANNED_BASE = ("resell", "credits", "wallet", "balance", "reseller program", "marketplace", "lead generation",
+               "prospect", "pitch", "outreach", "cold email", "top up", "revenue share", "white-label", "white label", "wholesale")
+BANNED = BANNED_BASE + ("we fix", "we will fix", "fix it for you", "done-for-you", "done for you", "guarantee",
+                        "guaranteed ranking", "reviewed by a person", "reviewed by our team", "hand-checked", "hand-done")
+BANNED_WORD = ("earn",)       # whole word only ("learn" is fine)
+NEVER = ("within minutes", "pre-order", "coming soon", "waitlist", "most owners", "no other tool", "soci", "55.6")
+ENGINE_WORDS = ("chatgpt", "claude", "gemini", "openai", "anthropic", "google")
+FAULT_WORDS = ("wrong", "incorrect", "error")
+
+
+def text_of(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).lower()
+
+
+def check_text(text, where, allow_engine_fault=False):
+    """Fail on any banned word (substring, lower-cased: 'outreach' and 'guarantee' fail even inside a 'no X' sentence), on
+    'earn' as a whole word, on wrong/incorrect/error within 40 characters of an assistant or vendor name, on the never-say
+    strings, on 'Different' as a label, and on 'email' used as a delivery channel."""
+    low = text_of(text)
+    for w in BANNED:
+        assert w not in low, f"{where}: banned {w!r}"
+    for w in BANNED_WORD:
+        assert re.search(rf"\b{w}\b", low) is None, f"{where}: banned word {w!r}"
+    for w in NEVER:
+        assert w not in low, f"{where}: never say {w!r}"
+    if not allow_engine_fault:
+        for f in FAULT_WORDS:
+            for m in re.finditer(rf"\b{f}\b", low):
+                window = low[max(0, m.start() - 40): m.end() + 40]
+                for e in ENGINE_WORDS:
+                    assert e not in window, f"{where}: {f!r} within 40 characters of {e!r}"
+    assert not re.search(r"\bdifferent\b\s*(?:\(|:|$)", low) or "different answer" in low, f"{where}: label must be 'Differs'"
+    assert not re.search(r"(?:delivered|sent|arrives?|reaches you|will email you|emailed to you)[^.]{0,40}\bemail\b|\bby email\b|"
+                         r"\bwe email\b", low), f"{where}: email is not a delivery channel"
+
+
+def _boom(*a, **k):
+    raise AssertionError("network")
+
+
+class Wording(unittest.TestCase):
+    def setUp(self):       # the CR's no-network guard
+        for target in ("urllib.request.urlopen", "socket.socket.connect", "socket.create_connection",
+                       "http.client.HTTPConnection.request", "http.client.HTTPSConnection.request"):
+            p = mock.patch(target, side_effect=_boom)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_banned_tuple_matches_the_agency_wording_test(self):
+        src = pathlib.Path(HERE, "test_agency_wording.py").read_text(encoding="utf-8")
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "BANNED":
+                self.assertEqual(tuple(ast.literal_eval(node.value)), BANNED_BASE)
+                break
+        else:
+            self.fail("BANNED not found")
+        self.assertEqual(len(BANNED), 27)
+
+    def test_every_text_passes(self):
+        self.assertGreater(len(texts.REPORT_TEXTS), 20)
+        for name, t in texts.REPORT_TEXTS.items():
+            check_text(t, name)
+
+    def test_rendered_headlines_and_notice_pass(self):
+        iso = "2026-12-12T11:18:00+02:00"
+        for c in ({"R": 20, "D": 3, "N": 2, "T": 1, "C": 26}, {"R": 24, "D": 0, "N": 1, "T": 1, "C": 26}, {"R": 12, "D": 0, "N": 9, "T": 5, "C": 26}):
+            for t in texts.headline(c, iso):
+                check_text(t, "headline")
+        check_text(texts.notice(iso), "notice")
+
+    def test_the_checker_fails_what_it_should(self):
+        for bad in ("Our outreach is none", "no guarantee here", "we fix it", "You can earn more", "wrong answer from ChatGPT",
+                    "Google gave an incorrect answer", "there was an error in the Claude reply", "delivered by email",
+                    "coming soon", "Different", "most owners", "SOCi says", "55.6% of them", "a wallet", "done-for-you"):
+            with self.assertRaises(AssertionError, msg=bad):
+                check_text(bad, "probe")
+        check_text("You can learn more. Differs means the answer differs from what you typed.", "ok")
+
+    def test_label_is_differs(self):
+        self.assertEqual(texts.STATUS_LABELS["DIFFERS"], "Differs")
+        for t in texts.REPORT_TEXTS.values():
+            self.assertNotIn("Different:", t)
+        self.assertEqual(texts.CORRECT_IT_TITLE, "Where to correct it")
+        self.assertEqual(texts.DIFFERENT_ANSWER_TITLE, "Where the different answer came from")
+
+    def test_verbatim_appendix_texts(self):
+        self.assertEqual(texts.PAGE_PROMISE, "Your report appears on a private page, usually within hours; the link is on your status page. "
+                         "If we have not delivered it within 5 business days after payment and your completed form, you get a full refund.")
+        self.assertTrue(texts.NOT_INCLUDED_LINE.startswith("This is an automated report generated by our software. It does not change any listing"))
+        self.assertTrue(texts.NOT_INCLUDED_LINE.endswith("It does not promise any ranking or that a correction will change what an assistant says."))
+        self.assertTrue(texts.POLAR_DESCRIPTION.startswith("Automated report generated by our software. You type your US business's name"))
+        self.assertTrue(texts.POLAR_DESCRIPTION.endswith("One-time purchase. Not a ranking, not consulting."))
+        self.assertTrue(texts.CONSENT_TEXT.startswith("I own this business or am authorised to ask for this check."))
+        self.assertTrue(texts.WHAT_THIS_IS_NEUTRAL.startswith("This checks whether ChatGPT, Claude and Gemini state the facts you typed"))
+        self.assertNotIn("$149", texts.WHAT_THIS_IS_NEUTRAL)
+        self.assertNotIn("$99", texts.WHAT_THIS_IS_NEUTRAL)
+        self.assertIn("$149 AI Visibility Check", texts.WHAT_THIS_IS_NAMED)
+        self.assertEqual(texts.ACCURACY_NAME, "AI Accuracy Audit")
+
+    def test_no_text_says_email_is_how_the_report_arrives(self):
+        self.assertNotIn("email", texts.PAGE_PROMISE.lower())
+        self.assertNotIn("email", texts.POLAR_DESCRIPTION.lower())
+
+    def test_wrong_near_a_vendor_in_the_notice_is_outside_forty_characters(self):
+        low = texts.NOTICE_TEMPLATE.lower()
+        i = low.index("wrong")
+        self.assertGreater(low.index("openai") - (i + 5), 40)
+        check_text(texts.NOTICE_TEMPLATE, "notice")
+
+
+if __name__ == "__main__":
+    unittest.main()
