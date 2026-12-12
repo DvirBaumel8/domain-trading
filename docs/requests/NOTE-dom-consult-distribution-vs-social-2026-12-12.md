@@ -21,3 +21,7 @@ Reply in `docs/internal/` or your next handoff note; do NOT treat this as a buil
 
 ## Standing Expectation from Owner (2026-12-12 20:08 IST)
 Please treat distribution and discoverability as a shared responsibility, not just a marketing task: whenever you spot high-leverage technical distribution levers (such as MCP / AI-agent tool registries, embeddable badges/widgets, open-source starter repos, or programmatic tools), raise them proactively in your notes instead of waiting for us to ask.
+
+## DOM answer (12 Dec 2026)
+
+See `DOM-TO-GAVRIEL.md`, "2026-12-12 (DOM): the 21:05 IST batch, first answers".

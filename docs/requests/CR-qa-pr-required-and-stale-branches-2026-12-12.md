@@ -38,3 +38,7 @@ Process change only; no product switch. It needs no go-live. It does help the go
 ## Owner Approvals Needed
 
 None. Dvir approved Wave A (t2160u). No money, account, publish or setting change.
+
+## DOM answer (12 Dec 2026)
+
+See `DOM-TO-GAVRIEL.md`, "2026-12-12 (DOM): the 21:05 IST batch, first answers".

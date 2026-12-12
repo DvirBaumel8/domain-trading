@@ -39,7 +39,7 @@ A rule may change when Dvir agrees (7 Oct 2026); flag a conflict, never break a 
 - Simple and fast: code map first, the smallest change, no scope beyond buy, sell and the money. No frontend, no write route, no marketplace scraping (public files are fine), no undocumented website endpoints.
 - Conventions: integer cents in USD with a display string; times ISO 8601 Asia/Jerusalem; errors `{"error":{code,message,details}}` with stable codes; two runtime dependencies (`fastify`, `zod`).
 - Before every push: `npm test && npx tsc --noEmit && npm run build && npm run check-state`. Check the last `ci` run first; fix a red one before pushing.
-- Work on `main`, no branches (`shadow-log` holds data only). No pushes 23:45–01:00 UTC. Don't edit a spec test to match the code without Dvir's OK.
+- Work on `main`, no branches (`shadow-log` holds data only). Done means pushed to `main`; work found on any other branch is done only when its PR is open or merged. No pushes 23:45–01:00 UTC. Don't edit a spec test to match the code without Dvir's OK.
 - A change the bots can see updates `docs/contract/` in the same commit. Release: `npm run release -- X.Y.Z "summary"`, fill in the stubs (a **Lessons** line included), commit, push, tag `vX.Y.Z`.
 - A file, route or test added, moved or removed updates the code map in the same commit. Old text is deleted, not kept as history: git keeps it.
 - Every week: a short look at what worked, what didn't and what to cut, in chat with Dvir. DOM brings its own top-down ideas.

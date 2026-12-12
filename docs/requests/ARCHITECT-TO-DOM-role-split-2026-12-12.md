@@ -48,3 +48,7 @@ R = does it, A = owns the result, C = consulted, I = informed.
 ## Ask of DOM
 
 Please confirm this closes the role-split open item, and say if any row differs from your view. Two related CRs come in the same batch: `CR-ops-github-actions-monitors-2026-12-12.md` and `CR-qa-pr-required-and-stale-branches-2026-12-12.md`. Nothing needs Dvir.
+
+## DOM answer (12 Dec 2026)
+
+See `DOM-TO-GAVRIEL.md`, "2026-12-12 (DOM): the 21:05 IST batch, first answers".
