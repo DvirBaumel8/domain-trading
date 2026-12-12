@@ -19,6 +19,10 @@ One JSON object per line with exactly these fields; anything else fails the job 
 
 Every string field is an enum, the ref shape or the ISO week, so there is no free text. A forbidden-shape scan (email, IP, phone, order id, GHL id, token) runs on each serialised row as a second check.
 
+## outcome/2 (CR-OUTCOMES-P2 Part A; nothing writes it yet)
+
+`src/outcomes/schema2.ts` (`problems2`, `problemsAny`: an `outcome/1` row still goes to the check above) and its Python twin `shared/outcomes_rows.py`, with the `dim` lists in `shared/outcomes_dims.json` (each Python service gets a byte-equal copy when it starts to emit rows). Fields: the seven above without `ref` being required, plus optional `ref`, `version` (`^[a-z0-9][a-z0-9._-]{0,39}$`, a code constant) and `dim` (one value from that metric's own list). Lines `avc`, `r1`, `ghl_tracker`, `ghl_audit`, `ghl_domain_health`, `apify`, `rapidapi`, `domains`, `x`, `chrome`; each line has its own metric list (`METRICS2`, the contract), sources add `outcomes_route`, `apify_usage`, `health_probe`, `dom_finals`, `own_ledger`. Values: counts and cents are non-negative integers, seconds and `format_score` non-negative numbers, `rank_corr_final` -1..1, `top_bucket_hit` and `probe_ok` 0..1, `listing_rating_x10` 0..50. The forbidden-shape scan skips allow-listed words and scans `version` on its own without the phone shape (dated model ids). `tests/fixtures/outcomes/conformance.json` (76 rows): both twins give the same verdict on every row.
+
 ## Inputs
 
 - **A** `GET /api/stats?from=<Mon>&to=<Sun>&group=source` (UTC), only `rows` and `totals`; `page_views` is `visits`, `free_check_starts` is `free_checks`, plus `checkout_clicks`, `paid_orders`. `internal`, `all`, `origins` and `page_views_raw` are never read. `x-<id>` is a ref on line `x`; `ghl-` is line `ghl`, `apify-` is `apify`, `email-`, `dir-` and untagged are `avc`, the rest is `other`, summed and never written as a ref.

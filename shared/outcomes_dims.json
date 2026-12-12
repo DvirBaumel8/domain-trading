@@ -1,0 +1,11 @@
+{
+  "note": "CR-OUTCOMES-P2 Part A: the dim allow-lists of outcome/2, read by src/outcomes/schema2.ts and shared/outcomes_rows.py (a service copies both files). Values only, no code.",
+  "engine": ["openai", "gemini", "claude"],
+  "refund": ["failed", "held", "customer", "matcher_error"],
+  "hold": ["cost", "quality", "engine_failed", "other"],
+  "run_fail": ["timeout", "no_answer", "parse", "provider", "other"],
+  "tool": ["bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber", "bulk-dns-email-auth-checker"],
+  "decile": ["d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10"],
+  "final_kind": ["own_result", "closed_page", "last_seen_near_close", "last_seen_early"],
+  "x_format": ["text", "image", "video", "link", "thread", "poll", "quote"]
+}

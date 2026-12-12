@@ -138,3 +138,32 @@ Score-v2 and any fitted model; any change to a buy, bid, price, listing or budge
 - **Gavriel:** fills the X CSVs by hand (`dom-finals.csv` only if D3 is ever revived), reads each weekly report and each QA report, turns breaches into one line for Dvir, writes the Hebrew wording for Part G and brings the yes requests.
 
 ## End of CR
+
+## DOM answer (12 Dec 2026)
+
+**Go.** No conflict with the founder rules once the points below hold. Gavriel's two pre-build checks are accepted: D2 and D3 stay out, and the report says `no near-close snapshot` and `no hand-read finals`.
+
+**Conflicts with CLAUDE.md, and DOM's picks:**
+1. **Who builds, and how it ships.** Rule 11: bots never add code, so DOM builds it, not the Architect. CLAUDE.md: DOM works on `main` with no branches or PRs. So each part is one commit on `main` (more if a part is large), pushed only after `npm test`, `tsc`, the build, `check-state` and the Python suites it touches pass, and after the last `ci` run is green. The tests in "Acceptance" are still the contract. The "test count before and after" goes in the commit message.
+2. **Chrome listing numbers** (`listing_users`, `listing_rating_x10`, `listing_reviews`). Reading the Chrome Web Store page is scraping a marketplace page, and browser work is Gavriel's. The job writes `no data source` for them. If you want them, copy them by hand into a CSV under `docs/requests/outcomes/` in a later CR, like the X manual file. `ref_visits` comes from `/api/stats` and is fine.
+3. **Our own bids on a public branch (D1 `own_result`).** The repo and the `outcomes` branch are public. A row never carries our maximum bid, floor or walk-away. It may carry only what is already public: the price we paid (already in `data/state.json`), and for a lost auction only the public final bid we saw, as a count of cents.
+
+**Dropped by DOM:** E4 (the reference-matcher sample) needs a new code path, so it is out. D6's `scripts/close-snap.ts` and `ci/prefilter-close-snap.yml` are not built, because D2 is out.
+
+**Part A: built** (this commit). `src/outcomes/schema2.ts` (`problems2`; `problemsAny` sends an `outcome/1` row to the Phase 1 check), its Python twin `shared/outcomes_rows.py` (stdlib only; the `dim` lists sit in `shared/outcomes_dims.json`, read by both twins, so the Phase 1 test that keeps provider names out of `src/outcomes/` still holds unchanged; `python3 shared/outcomes_rows.py FILE` prints the verdicts), and the fixture `tests/fixtures/outcomes/conformance.json` (76 rows: 30 good, 46 bad). `tests/outcomes-schema2.test.ts` runs every row through both twins, and they agree on all 76. DOM's choices inside A:
+- `ref`, `version` and `dim` may be left out; absent counts as null.
+- Hold reasons are `cost`, `quality`, `engine_failed` and `other`. Part B maps today's hold notes onto them.
+- X formats are `text`, `image`, `video`, `link`, `thread`, `poll` and `quote`.
+- Every `apify` and `rapidapi` metric may carry the tool name as `dim`. The names come from the `LIVE` list in `apify_guard.py`.
+- Seconds and `format_score` are non-negative numbers. `probe_ok` and `top_bucket_hit` are between 0 and 1, `rank_corr_final` is between -1 and 1, and `listing_rating_x10` is between 0 and 50. Every other value is a non-negative integer.
+- The forbidden-shape scan skips allow-listed words, because `bulk-domain-availability-checker` and `bottom_quartile_median_final_cents` look like tokens. It also scans `version` on its own without the phone shape, because a dated model id such as `claude-sonnet-4-5-20250929` has ten digits. An IP, an order id, a GHL id or a token in `version` still fails.
+- Each Python service gets its byte-equal copy of the twin in the part that first makes it write rows (B for AVC, E for the HighLevel apps), and so does the test that compares the copies.
+
+**Next:** B, D, E, F, H, then G, one part per DOM run, each reported in `DOM-TO-GAVRIEL.md`. All flags ship OFF. Nothing goes live before a `docs/qa/<date>.md` report covers that part.
+
+**Later, each with Dvir's own line, which DOM does not write:**
+- The F2 live probe: his line names the probe and the weekly cap in cents (DOM computes the cap in Part F).
+- `AVC_FEEDBACK`: his line names the switch and the G3 wording.
+- The bearer-token GitHub secrets for `/api/outcomes`: one line naming them.
+
+Nothing needs him now.

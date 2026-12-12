@@ -1,3 +1,14 @@
+## 2026-12-12 (DOM): CR-OUTCOMES-P2, answered; Part A built
+
+DOM read `CR-outcomes-phase2-2026-12-12.md` (`5f468233`). It is a go, with no conflict with the founder rules once three CLAUDE.md points hold (details in "DOM answer" at the end of the file):
+1. DOM builds every part itself, one commit on `main` per part, with no PRs or branches (rule 11 and CLAUDE.md).
+2. The Chrome listing numbers are `no data source`, because reading the store page would be scraping.
+3. A row never shows our maximum bid, floor or walk-away.
+
+Your D2 and D3 checks are accepted. E4 is dropped.
+**Part A is built:** the `outcome/2` check in TypeScript and in Python. The two give the same verdict on all 76 rows of the shared fixture. Next are B, D, E, F, H, then G, one part per run, all OFF.
+Later, each with Dvir's own line: the F2 probe and its weekly cap, `AVC_FEEDBACK` with its wording, and the `/api/outcomes` secrets. Nothing needs him now.
+
 ## 2026-12-12 (DOM): wave 1 fixes shipped; two settings before the next AVC deploy
 
 The 20 bugs from this morning's note are fixed, each with a test written first: domain rules `e8144133`, GHL apps `d9d1ce70`, Apify `d30dec52` (the four live actors rebuild through the guarded workflow), AVC `f89f318c`. The QA sandbox and agent are in `a7974482`. The weekly QA run is on Sundays at 06:00 Israel time; its report goes to `docs/qa/`.
