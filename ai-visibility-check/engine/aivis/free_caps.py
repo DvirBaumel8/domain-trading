@@ -63,17 +63,22 @@ class CapLedger:
         key = (provider, month)
         if key not in self._rec:
             rec = None
+            unreadable = False
             if self._load:
                 try:
                     rec = self._load(provider, month)
                 except Exception as e:      # an unreadable counter must never stop the check or leak anything
                     print("free cap load failed: " + type(e).__name__, file=sys.stderr)
+                    unreadable = True
             base = {"provider": provider, "month": month, "calls": 0, "searches": 0,
                     "input_tokens": 0, "output_tokens": 0, "spent_usd": 0.0, "alerted": False}
             if isinstance(rec, dict):
                 for k in base:
                     if k in rec and type(rec[k]) in (type(base[k]), int, float):
                         base[k] = rec[k]
+            if unreadable:      # fail closed: look capped, alerted, never cached and never written back
+                base["spent_usd"], base["alerted"] = float(self.caps.get(provider, 0.0)) + 1.0, True
+                return base
             self._rec[key] = base
         return self._rec[key]
 
@@ -169,11 +174,13 @@ class CapLedger:
         d = self.day()
         if d not in self._days:
             rec = None
+            unreadable = False
             if self._load_day:
                 try:
                     rec = self._load_day(d)
                 except Exception as e:
                     print("free daily load failed: " + type(e).__name__, file=sys.stderr)
+                    unreadable = True
             base = {"day": d, "checks": 0, "spent_usd": {p: 0.0 for p in self.caps}, "alerted": False}
             if isinstance(rec, dict):
                 if type(rec.get("checks")) is int and rec["checks"] >= 0:
@@ -184,6 +191,8 @@ class CapLedger:
                         if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
                             base["spent_usd"][p] = float(v)
                 base["alerted"] = bool(rec.get("alerted"))
+            if unreadable:      # fail closed: no slots, no money today; never cached, never written back
+                return {"day": d, "checks": 10 ** 9, "spent_usd": {p: 10.0 ** 9 for p in self.caps}, "alerted": True}
             self._days[d] = base
         return self._days[d]
 
@@ -270,11 +279,13 @@ class CapLedger:
         k = (kind, key)
         if k not in self._lane:
             rec = None
+            unreadable = False
             if self._lane_load:
                 try:
                     rec = self._lane_load(kind, key)
                 except Exception as e:
                     print("lane load failed: " + type(e).__name__, file=sys.stderr)
+                    unreadable = True
             base = {kind: key, "calls": 0, "leads": 0, "spent_usd": 0.0}
             if isinstance(rec, dict):
                 for f in ("calls", "leads"):
@@ -283,6 +294,8 @@ class CapLedger:
                 v = rec.get("spent_usd")
                 if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
                     base["spent_usd"] = float(v)
+            if unreadable:      # fail closed: the lane looks used up; never cached, never written back
+                return {kind: key, "calls": 0, "leads": 10 ** 9, "spent_usd": 10.0 ** 9}
             for old in [o for o in self._lane if o[0] == kind and o != k]:
                 del self._lane[old]     # one month and one day at a time (a dirty old record is flushed first)
             self._lane[k] = base
@@ -364,9 +377,9 @@ class CapLedger:
     def flush(self):
         """Write the changed records, once per check. Never raises."""
         with self._lock:
-            todo = [(k, dict(self._rec[k])) for k in sorted(self._dirty)]
+            todo = [(k, dict(self._rec[k])) for k in sorted(self._dirty) if k in self._rec]
             self._dirty.clear()
-            days = [(d, json.loads(json.dumps(self._days[d]))) for d in sorted(self._dirty_days)]
+            days = [(d, json.loads(json.dumps(self._days[d]))) for d in sorted(self._dirty_days) if d in self._days]
             self._dirty_days.clear()
             lanes = [(k, dict(self._lane[k])) for k in sorted(self._lane_dirty) if k in self._lane]
             self._lane_dirty.clear()
@@ -379,6 +392,19 @@ class CapLedger:
         for (provider, m), rec in todo:
             if self._save:
                 try:
+                    if self._load:      # never lower what is stored (another process may have added to it)
+                        try:
+                            stored = self._load(provider, m)
+                        except Exception:       # cannot compare: keep the record for the next flush, write nothing
+                            with self._lock:
+                                self._dirty.add((provider, m))
+                            raise
+                        if isinstance(stored, dict):
+                            for f in ("calls", "searches", "input_tokens", "output_tokens", "spent_usd"):
+                                v = stored.get(f)
+                                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > rec[f]:
+                                    rec[f] = v
+                            rec["alerted"] = bool(rec["alerted"] or stored.get("alerted"))
                     self._save(provider, m, rec)
                 except Exception as e:
                     print("free cap save failed: " + type(e).__name__, file=sys.stderr)

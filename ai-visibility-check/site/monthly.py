@@ -500,8 +500,12 @@ def limit_ok(ip):
     """At most RATE_PER_MINUTE requests a minute per client address for /sub/ (in memory; the address is not stored on disk)."""
     t = mono()
     with LOCK:
-        if len(_HITS) > 5000:
-            _HITS.clear()
+        if len(_HITS) > 5000:       # trim: drop expired addresses first, then the oldest; never everyone at once
+            for k in [k for k, v in _HITS.items() if not v or t - v[-1] >= 60]:
+                del _HITS[k]
+            if len(_HITS) > 5000:
+                for k in sorted(_HITS, key=lambda k: _HITS[k][-1])[:len(_HITS) - 4000]:
+                    del _HITS[k]
         hits = [x for x in _HITS.get(ip, []) if t - x < 60]
         ok = len(hits) < RATE_PER_MINUTE
         if ok:

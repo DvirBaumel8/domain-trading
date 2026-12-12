@@ -95,8 +95,12 @@ def _deliver(store, crm, inst, source, lead, contact_id, per, score, report_url,
     return delivered, payload
 
 
+def _billing_on(cfg):
+    return bool(cfg["LIVE_BILLING"] and cfg["APP_ID"] and cfg["METER_ID"])
+
+
 def _charge(store, crm, inst, scan_id, cfg):
-    if not (cfg["LIVE_BILLING"] and cfg["APP_ID"] and cfg["METER_ID"]):
+    if not _billing_on(cfg):
         return store.update(scan_id, charge_status="disabled")
     body = {"appId": cfg["APP_ID"], "meterId": cfg["METER_ID"], "eventId": scan_id, "locationId": inst["id"],
             "companyId": inst.get("company_id") or "", "description": "Completed prospect audit", "units": 1}
@@ -211,8 +215,8 @@ def run_scan(store, crm, installer_id, source, fields, ip=None, scanner=None, t=
     if not delivered:
         store.update(scan_id, status="failed", cost_micro=cost)     # the work was paid for, so the spend stays counted
         return _fail("delivery", 502, scan_id)
-    store.update(scan_id, status="done", cost_micro=cost, score=score, report_token=token,
-                 result=json.dumps({"business": business, "per": per, "live": live}))
+    store.update(scan_id, status="done", cost_micro=cost, score=score, report_token=token,        # 'pending' in the same write: a crash before _charge still gets retried
+                 result=json.dumps({"business": business, "per": per, "live": live}), **({"charge_status": "pending"} if _billing_on(cfg) else {}))
     _charge(store, crm, inst, scan_id, cfg)
     _event(store, crm, inst, scan_id, cfg, payload)
     return Outcome(ok=True, status=200, scan_id=scan_id, score=score, per_question=per, business=business, report_url=report_url)

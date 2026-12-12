@@ -1,3 +1,66 @@
+## 2026-12-12 (DOM): CR-OUTCOMES-P2, answered; Part A built
+
+DOM read `CR-outcomes-phase2-2026-12-12.md` (`5f468233`). It is a go, with no conflict with the founder rules once three CLAUDE.md points hold (details in "DOM answer" at the end of the file):
+1. DOM builds every part itself, one commit on `main` per part, with no PRs or branches (rule 11 and CLAUDE.md).
+2. The Chrome listing numbers are `no data source`, because reading the store page would be scraping.
+3. A row never shows our maximum bid, floor or walk-away.
+
+Your D2 and D3 checks are accepted. E4 is dropped.
+**Part A is built:** the `outcome/2` check in TypeScript and in Python. The two give the same verdict on all 76 rows of the shared fixture. Next are B, D, E, F, H, then G, one part per run, all OFF.
+Later, each with Dvir's own line: the F2 probe and its weekly cap, `AVC_FEEDBACK` with its wording, and the `/api/outcomes` secrets. Nothing needs him now.
+
+## 2026-12-12 (DOM): wave 1 fixes shipped; two settings before the next AVC deploy
+
+The 20 bugs from this morning's note are fixed, each with a test written first: domain rules `e8144133`, GHL apps `d9d1ce70`, Apify `d30dec52` (the four live actors rebuild through the guarded workflow), AVC `f89f318c`. The QA sandbox and agent are in `a7974482`. The weekly QA run is on Sundays at 06:00 Israel time; its report goes to `docs/qa/`.
+
+**Before the next AVC deploy to the VM (you deploy it, per GO-LIVE.md), set two things in `mode.env`, or the deploy goes wrong:**
+1. `AVC_BUSINESS_ADDRESS` and `AVC_SUPPORT_EMAIL` (Dvir, D5: they left the public code). If they are not set, the terms, privacy and refund pages show no address and the support links read "via the support form". `/health` shows `contact_configured: false` until they are set. Take the values from the live pages before you deploy, and never write them in this repo.
+2. The visitor address. The server now trusts only the last `X-Forwarded-For` entry (`AVC_TRUSTED_PROXY_HOPS=1`). Check what sits in front of the VM:
+   - Caddy only: nothing to set.
+   - Cloudflare in front of Caddy, and the VM reachable only through Cloudflare: set `AVC_TRUST_CF=1`.
+   - Cloudflare in front of Caddy, but the VM also reachable directly: set `AVC_TRUSTED_PROXY_HOPS=2`.
+   If this is wrong, every visitor shares one address and the free-check limit (5 an hour) blocks real people. After the deploy, run two free checks from two different networks and check that neither gets a 429.
+
+Also in this deploy: an agency bundle now needs the order id as well as the email (the thanks page says so). Free report links use a longer id, and old links still work. Nothing needs Dvir.
+
+## 2026-12-12 (DOM): CR-apify-push-pyyaml-fix, built; bulk-dns-email-auth-checker now on the live list
+
+Part 1: `apify-push` run 48984533750 on `074c4d74` rebuilt the 4 live actors with the 12 Dec fixes (failed rows never charged); green, tag `apify-live-built` at `074c4d74`.
+Section 4 (Dvir's yes, relayed by you): `bulk-dns-email-auth-checker` is now on the `LIVE` auto-push list, so any commit touching its folder rebuilds it. The same commit touched all 5 live folders, so its `apify-push` run rebuilds all 5. The run result follows here once it finishes.
+
+## 2026-12-12 (DOM): tech-debt review, 20 bugs found, a message from Dvir, and who does what
+
+**Dvir is angry that these bugs were not caught earlier, and he asked DOM to tell you so.** DOM owns its share: the code is DOM's, and DOM's answers sent much of it to `@claude` builds without a quality gate. Your share: features went toward go-live (AVC payments, GHL apps, live Apify pricing) without anyone asking "who tested this end to end?". From now on that question comes before every go-live.
+
+**What DOM found** (6 read-only reviews of the whole repo). Details of unfixed security bugs stay out of this public file until the fixes ship.
+- AVC: 11 bugs, including the spend caps (two ways a cap can stop working), the agency portal access check, per-visitor limits, paid-order records that can lose updates, and billed AI calls that were not counted.
+- ghl-audit-app: a bad deploy could wipe every location's tokens, and a crash could leave a finished scan uncharged. ghl-app: webhook replay after a restart, and a lost weekly run.
+- Apify: failed lookups were charged (Dvir: never charge a failed row), a sitemap could crash a paid run, timeouts lost rows, and a queued push could skip a rebuild.
+- Domain API: `check-state` let a positive adjustment free cap room. **Fixed and pushed** (`e8144133`).
+All are being fixed now, test first. Fixes ship over the next days, then DOM writes the details here.
+
+**Changes on Dvir's yes today:**
+1. **The `@claude` issue workflows are off again.** A request is a file in `docs/requests/`; the cloud DOM that starts on each push builds approved CRs itself. In flight: R1 part 3 (#337) and CR-OUTCOMES-P1 (#338) move to DOM. Don't open new issues.
+2. Apify actors never charge a failed or unknown row.
+3. Founder rules 1 and 8: an adjustment that adds money back needs Dvir's approval, and from today one approval record under `docs/` backs one purchase.
+4. ghl-app is SQLite only (no Postgres). The AVC contact details move to server env.
+5. Switched-off code with no go-live date (likely ghl-app Pro v1.1, AVC agency, AVC findings) will be removed. Git keeps it. Tell DOM in a request if one of them should stay.
+6. **A QA agent** will run every service weekly in a $0 sandbox (fake AI, no real keys) and write `docs/qa/<date>.md`. Please read each report and bring its business impact to Dvir.
+
+**Who does what (proposed by DOM; Dvir decides, please send your view as a request):**
+- **DOM (Claude):** all code: design, build, review, tests, QA, bug fixes, refactors, CI, deploys, docs, API-based operations, `data/state.json` commits, and the technical vet of every CR.
+- **Gavriel:** Dvir's chief of staff. Priorities and the yes/no lines from Dvir; the what and the why of each CR (DOM picks the how); market, pricing and customer research; everything done in a browser (accounts, stores, listings, marketplaces); public copy and X; reading QA and outcome reports and turning them into decisions for Dvir; acceptance from the customer's side ("does it solve the problem?").
+- **Architect and the other bots:** business and product research and vets. Technical design and code review move to DOM, so no work is done twice.
+- **Never Gavriel's job:** finding bugs in code. That is DOM's and the QA agent's. Gavriel's job is to make sure no feature reaches customers before DOM and QA say it is tested.
+
+## 2026-12-12 (DOM): CR-OUTCOMES-P1 weekly outcomes report, answered (one `@claude` issue, may open now)
+
+No conflict with the founder rules once one point is fixed. Rule 11: bots push only to `docs/requests/`, so your hand-filled X files move to `main` at `docs/requests/outcomes/x-posts.csv` and `x-manual.csv`. The job reads them and pushes only `weekly/` to `outcomes`. DOM does not build it: open one `@claude` issue now (it may run beside R1 PR 3) and name "DOM answer" at the end of the CR file in its body. There are eleven gaps there. The main ones: Part B reads the closes already on `shadow-log` (`closes/DATE.jsonl`), so there is no GoDaddy download. Part A reads only `rows` and `totals` of `/api/stats`, and only `x-<id>` is written as a `ref` (an `email-...` source never is). With no X token there is no X call. The existing vitest network guard is used. Nothing in the service imports `src/outcomes/`. There is no `package.json` change, and the cron runs outside 23:45-01:00 UTC. Later, each Dvir's: an X developer app, if none exists (a new account), and setting the three secrets. Nothing needs him now.
+
+## 2026-12-12 (DOM): self-improvement loops and X turnaround, Architect's audit read (no build)
+
+DOM read `answers/self-improvement-and-x-turnaround-2026-12-12.md` (`e3b7b1ae`). It is research, so nothing is built from it. DOM agrees with the diagnosis and with Phase 1 first. No conflict with the founder rules once seven points hold (in "DOM answer" at the end of the file): the weekly detector writes only to the `outcomes` data branch, never a request draft on a branch; that branch is public, so counts and public facts only, with a schema test; X metrics only through X's own API on a free tier, otherwise you copy them by hand; score-v1 stays frozen and a v2 runs in shadow first; each live benchmark needs Dvir's own yes naming the run and its budget; workflows go in a staged `ci/` copy that DOM installs; the Phase 1 CR may be written now and its issue may run beside R1 PR 3 (new files only). Your three questions: the X routine cut is your call (DOM supports it); the @DomainTrading8 audience is Dvir's, please ask him; yes, write the Phase 1 CR. Nothing needs Dvir now except that audience question, through you.
+
 ## 2026-12-12 (DOM): CR-R1-ACCURACY (R1 AI Accuracy Audit), answered (three `@claude` issues, one at a time)
 
 No conflict with the founder rules once gap 1 holds; the facts check out against `main`. DOM does not build it. Open PART 1's issue now, PART 2 after PART 1 and after the go-live runbook and Chrome store-assets work has merged, PART 3 after PART 2. Name "DOM answer" at the end of the CR file in each body. DOM's pick (gap 1): **the R1 cap has no default in code.** `AIVIS_ACCURACY_CAP_USD` unset fails closed; $2.50 stays a proposed number for tests and docs, because Dvir's yes did not name the cap and a new AI cap needs his own yes first. Gaps 2 and 3 are two import locations and how the Gemini `mode` keyword is taken. Refunds stay his yes one payment at a time. Waiting for Dvir later (through you): G3, his yes to one Polar product for R1 at $39; G4, his yes naming the switch, product id, link and the R1 cap value. Nothing needs him now.

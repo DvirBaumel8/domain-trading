@@ -4,7 +4,7 @@
  "pins": {
   "GET /": [
    200,
-   "2b3962g55bcd0g82c753g4331f9g2d986fg4fc804gbfba67gb9ad85ge783e9gc743dag6e03"
+   "cc148944ec2d7d6ddb30f7912b0519211f9634f049651958383ea4e28c630392"
   ],
   "GET /accuracy.html": [
    404,
@@ -20,7 +20,7 @@
   ],
   "GET /agency.html": [
    200,
-   "95116cg7f20e7g71e1c4g2c7e76gfe1182g47d0eeg627b5agb0a63fgd37286g47064dg1dac"
+   "c0e1aba4ed04edc1e7edc81d3f8640eaa0bbf51caa58f1163e42ba212005b138"
   ],
   "GET /api/intake-accuracy": [
    404,
@@ -28,7 +28,7 @@
   ],
   "GET /assets/config.js": [
    200,
-   "05979ege4cae0gf1c79bg725b26g9608c3g976612g7794c7ga9251eg75b6fdg399672gdb68"
+   "af68414fed507d813d39b935406527d0be4b6918e6c2bebbb97c63348a203000"
   ],
   "GET /assets/style.css": [
    200,
@@ -36,11 +36,11 @@
   ],
   "GET /chrome-ext-privacy.html": [
    200,
-   "54cfe1g2e843dg2d6dfcg7f6ccbg17a10bg671983g3759f7g2c9159ga89e5dgfeb122gdc25"
+   "4b3f6c8e03d4eb141acc32be509d2585ec1c34c75f31a33fc85c1b9ec56f181c"
   ],
   "GET /faq.html": [
    200,
-   "95a114ga37780g23fb06g489810gdf7942g400659g7848a3ge19898gfbaba4g827fc9gdf03"
+   "8953e800df1eaab69b039adaf503b1620b14fc60e919a8e16e365ac65ed016a0"
   ],
   "GET /favicon.ico": [
    200,
@@ -60,23 +60,23 @@
   ],
   "GET /health": [
    200,
-   "35fc53gc55a17gdf690fgd1178dg3aa190g7e47fcg369bb2ga4a089g4dd4ddgac5d71g3a99"
+   "d61da98f3124062e7727eef3e63f16b79413eeefdf5244e2cf34830c3c25a1d8"
   ],
   "GET /healthz": [
    200,
-   "35fc53gc55a17gdf690fgd1178dg3aa190g7e47fcg369bb2ga4a089g4dd4ddgac5d71g3a99"
+   "d61da98f3124062e7727eef3e63f16b79413eeefdf5244e2cf34830c3c25a1d8"
   ],
   "GET /index.html": [
    200,
-   "2b3962g55bcd0g82c753g4331f9g2d986fg4fc804gbfba67gb9ad85ge783e9gc743dag6e03"
+   "cc148944ec2d7d6ddb30f7912b0519211f9634f049651958383ea4e28c630392"
   ],
   "GET /llms.txt": [
    200,
-   "f58231gb89f55g796f3dg5e280cgce11d6gf0f365gd7c9ebgf1863egecf423g437748g8162"
+   "560f669fa2be5e4df7105e9c3d3ce6ff5752d407dae91659b797a2513cb1293c"
   ],
   "GET /more.html": [
    200,
-   "630a57gf17ba0g477befgbbac1cg2efb53g9a9339g32ee57geb292ag238777gb80cbcg9af0"
+   "595027780d6d34048e33cff3d261325288db1316984d175e3ab0643c9c97e008"
   ],
   "GET /no-such-page": [
    404,
@@ -84,15 +84,15 @@
   ],
   "GET /privacy.html": [
    200,
-   "9af8fag37665fgc044acgd6adacg7eb59dgf88543gd98a90gf8be00gf970ddgc51fbfg7567"
+   "f9ea5ae19cd46fc0d27224387a9198b55632abc194cd2eff1641ecbaed2f54b7"
   ],
   "GET /refunds.html": [
    200,
-   "d0ec90gc16cd0g80c320g4ff5begf5691fgcad951g4830a0gb7ba78g3579e0g4dfb06g8723"
+   "f969b59f05318ed60e30a70da1ce759ff19b4a7901748d2a88a9c5cbf5347da0"
   ],
   "GET /reserve.html": [
    200,
-   "16c807g341403g6c989bge97bbeg565afdg3d60b6g994b25gc68607gb4b24dgba5eb9gb6c4"
+   "62b8ecffa3c4c6d9a3712cd3b7dd1a6b0b85e3cad861beae325656ee4302dcee"
   ],
   "GET /robots.txt": [
    200,
@@ -100,11 +100,11 @@
   ],
   "GET /sample-report.html": [
    200,
-   "4b4ac8g5e5bf8g614779g993ee1g6b7cbfg67dd91g002fbbge67a3bg2ef51agecc774gf015"
+   "a9b4068f8446f866e7e2110cac5f016488e9165a199750329a3f58681e5f3e82"
   ],
   "GET /sample-report.pdf": [
    200,
-   "d0e442g4acebegef3eb8g0f6dfbgf220f9g9b70f7g686d9aga8a500g78bf43gc7d73bg0497"
+   "8f523eb5e366c55920f639b0699aaa935f26de453ccd132bb51df37ef240beff"
   ],
   "GET /sitemap.xml": [
    200,
@@ -112,11 +112,11 @@
   ],
   "GET /terms.html": [
    200,
-   "68273fgf9cb66g6e0d46g3b3f52g2038bcg9eced4gfdfea6g6471efg7c4f3aga8aa51gee1e"
+   "cd1e822fd519986b2112bc7b6ff4b58cfad7f2c0659fb5aa6fb44835b13e10d2"
   ],
   "GET /thanks.html": [
    200,
-   "11f428ge008afg911d29ge23810gca8141g864b7bg4995bagae17f9gfee2a0g257ea5gc812"
+   "bb34ab197c4a5459174c699ed96d00264b809a3135f00a7541ad167d7c86485a"
   ],
   "POST /api/intake": [
    200,
@@ -130,6 +130,6 @@
    404,
    "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
   ],
-  "health_text": "{\"ok\": true, \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"findings\": false, \"findings_lane_open\": false, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
+  "health_text": "{\"ok\": true, \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"contact_configured\": true, \"findings\": false, \"findings_lane_open\": false, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
  }
 }

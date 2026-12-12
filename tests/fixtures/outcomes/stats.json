@@ -1,0 +1,15 @@
+{
+  "from": "2026-12-07", "to": "2026-12-13", "group": "source",
+  "rows": [
+    {"source": "x-11111111", "page_views": 40, "page_views_raw": 900, "free_check_starts": 6, "checkout_clicks": 2, "paid_orders": 1},
+    {"source": "email-k3m9x2q7ab", "page_views": 12, "free_check_starts": 3, "checkout_clicks": 1, "paid_orders": 0},
+    {"source": "dir-abc", "page_views": 8, "free_check_starts": 1, "checkout_clicks": 0, "paid_orders": 0},
+    {"source": "ghl-install", "page_views": 20, "free_check_starts": 5, "checkout_clicks": 0, "paid_orders": 0},
+    {"source": "apify-store", "page_views": 5, "free_check_starts": 0, "checkout_clicks": 0, "paid_orders": 0},
+    {"source": "reddit-x", "page_views": 3, "free_check_starts": 0, "checkout_clicks": 0, "paid_orders": 0}
+  ],
+  "totals": {"page_views": 88, "free_check_starts": 15, "checkout_clicks": 3, "paid_orders": 1},
+  "internal": {"page_views": 777, "free_check_starts": 777, "checkout_clicks": 777, "paid_orders": 777},
+  "all": {"page_views": 999, "free_check_starts": 999, "checkout_clicks": 999, "paid_orders": 999},
+  "origins": [{"origin": "https://evil.example", "page_views": 555}]
+}

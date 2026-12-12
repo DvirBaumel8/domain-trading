@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 
+def is_failed(row: dict) -> bool:
+    """A report that could not be produced (unknown status with an error): returned, never charged."""
+    return bool(row.get('error')) and row.get('status') == 'unknown'
+
+
 async def save_row(push_data, row: dict) -> tuple[bool, bool]:
     """Return (saved, limit_reached). A row counts as saved only when the charge result says it was stored."""
     res = await push_data(row)

@@ -1,14 +1,19 @@
 """Private RapidAPI proxy copy: Sitemap URL Extractor: discover sitemaps, walk indexes, output every page URL."""
 from __future__ import annotations
 import asyncio
+import os
 import re
+import time
+from datetime import datetime, timezone
 
 import httpx
 from apify import Actor
 
-from .core import (COMMON_PATHS, failure_reason, looks_like_sitemap, normalize_start, valid_modified_since, parse_sitemap, passes_filters, site_root, sitemaps_from_robots)
+from .core import (COMMON_PATHS, failure_reason, looks_like_sitemap, normalize_start, valid_modified_since, parse_sitemap, passes_filters, site_root, sitemaps_from_robots, time_budget)
 from .rapidapi_caps import CapError, enforce_sitemap, sitemap_url_cap
 
+_clock = time.monotonic
+CHUNK = 500
 UA = 'Mozilla/5.0 (compatible; ApifySitemapExtractor/0.1; +https://apify.com)'
 MAX_BYTES = 60 * 1024 * 1024
 
@@ -17,11 +22,19 @@ async def fetch(client: httpx.AsyncClient, url: str) -> tuple[int | None, bytes]
     last = None
     for attempt in range(3):
         try:
-            r = await client.get(url)
-            if r.status_code in (429, 500, 502, 503, 504):
+            async with client.stream('GET', url) as r:
+                if r.status_code in (429, 500, 502, 503, 504):
+                    wait = True
+                else:
+                    wait, buf = False, bytearray()
+                    async for part in r.aiter_bytes():  # read at most MAX_BYTES, never the whole body
+                        buf += part
+                        if len(buf) >= MAX_BYTES:
+                            break
+                    return r.status_code, bytes(buf[:MAX_BYTES])
+            if wait:
                 await asyncio.sleep(2 * (attempt + 1))
                 continue
-            return r.status_code, r.content[:MAX_BYTES]
         except httpx.HTTPError as e:
             last = e
             await asyncio.sleep(1 + attempt)
@@ -101,8 +114,12 @@ async def main() -> None:
             return
         since = (inp.get('modifiedSince') or '').strip()[:10] or None
         check = bool(inp.get('checkStatus'))
+        budget = time_budget(os.environ, datetime.now(timezone.utc))
+        deadline = None if budget is None else _clock() + budget
         total = 0
         stop = False
+        timed_out = False
+        pushed = 0
         async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers={'User-Agent': UA}) as client:
             for start in starts:
                 if stop or total >= total_cap:
@@ -140,16 +157,24 @@ async def main() -> None:
                                'statusCode': None, 'finalUrl': None}
                         batch.append(row)
                         site_count += 1
-                    if check and batch:
-                        sem = asyncio.Semaphore(8)
+                    for i in range(0, len(batch), CHUNK):
+                        if deadline is not None and _clock() >= deadline:
+                            stop = timed_out = True  # rows already pushed stay in the dataset
+                            break
+                        chunk = batch[i:i + CHUNK]
+                        if check:
+                            sem = asyncio.Semaphore(8)
 
-                        async def one(r, sem=sem):
-                            async with sem:
-                                r['statusCode'], r['finalUrl'] = await check_status(client, r['url'])
-                        await asyncio.gather(*(one(r) for r in batch))
-                    for i in range(0, len(batch), 500):
-                        await Actor.push_data(batch[i:i + 500])
+                            async def one(r, sem=sem):
+                                async with sem:
+                                    r['statusCode'], r['finalUrl'] = await check_status(client, r['url'])
+                            await asyncio.gather(*(one(r) for r in chunk))
+                        await Actor.push_data(chunk)
+                        pushed += len(chunk)
                 total += site_count
                 Actor.log.info(f'{start}: {site_count} URLs from {len(seen_maps)} sitemap file(s).')
                 await Actor.set_status_message(f'{total} URLs so far')
-        await Actor.set_status_message(f'Done: {total} URLs from {len(starts)} site(s).')
+        if timed_out:
+            await Actor.set_status_message(f'Stopped before the run timeout: {pushed} URLs kept. Raise the run timeout or lower Max URLs.')
+        else:
+            await Actor.set_status_message(f'Done: {total} URLs from {len(starts)} site(s).')

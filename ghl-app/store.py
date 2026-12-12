@@ -1,4 +1,4 @@
-"""Data layer: one Store interface, SQLite (default) or Postgres (DATABASE_URL). Never stores Google-Search-grounded Gemini output.
+"""Data layer: one Store interface, SQLite only (file path from DATABASE_URL, default sqlite:///ghl-app.db). Never stores Google-Search-grounded Gemini output.
 
 Retention: the newest 12 runs per location and engine are kept (a run is one engine's pass over the prompts).
 Spend rows keep the global totals after an uninstall: delete_location only unlinks their location id.
@@ -146,6 +146,9 @@ MIGRATIONS = [
         "ALTER TABLE events ADD COLUMN delivered_to TEXT",
         "ALTER TABLE brand_settings ADD COLUMN postal_address TEXT NOT NULL DEFAULT ''",
     ]),
+    (6, [      # webhook replay protection that survives a restart
+        "CREATE TABLE webhooks_seen (id TEXT PRIMARY KEY, at TEXT NOT NULL)",
+    ]),
 ]
 V11_TABLES = ("brand_settings", "events", "trigger_subscriptions", "action_results")
 BRAND_FIELDS = ("brand_name", "logo_url", "recipient", "send_opt_in", "send_day", "watch", "last_sent_period",
@@ -161,21 +164,18 @@ _INSTALL_COLS = ("location_id", "company_id", "business_name", "business_website
 class Store:
     def __init__(self, url=None):
         url = url or config.get()["DATABASE_URL"]
-        self.pg = url.startswith(("postgres://", "postgresql://"))
+        if url.startswith(("postgres://", "postgresql://")):
+            raise StoreError("unsupported_database", "Postgres is not supported; DATABASE_URL must be a sqlite:/// path")
         self._lock = threading.RLock()
-        if self.pg:
-            import psycopg  # only needed for Postgres
-            self.conn = psycopg.connect(url)
-        else:
-            path = url[len("sqlite:///"):] if url.startswith("sqlite:///") else url
-            self.conn = sqlite3.connect(path or ":memory:", check_same_thread=False)
+        path = url[len("sqlite:///"):] if url.startswith("sqlite:///") else url
+        self.conn = sqlite3.connect(path or ":memory:", check_same_thread=False)
         self._migrate()
         if config.get()[KEY_ENV]:
             self.reencrypt_legacy()
 
     # -- plumbing
     def _sql(self, q):
-        return q.replace("?", "%s") if self.pg else q
+        return q
 
     def _exec(self, q, args=()):
         cur = self.conn.cursor()
@@ -193,7 +193,7 @@ class Store:
                 raise
 
     def _migrate(self):
-        ident = "BIGSERIAL PRIMARY KEY" if self.pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        ident = "INTEGER PRIMARY KEY AUTOINCREMENT"
 
         def go():
             self._exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
@@ -374,6 +374,21 @@ class Store:
                              "ON CONFLICT (location_id, run_key) DO NOTHING", (location_id, run_key, _now()))
             return cur.rowcount == 1
         return self._tx(go)
+
+    def release_run(self, location_id, run_key):
+        """Undo claim_run when the run produced nothing (no answers, no cost), so the next tick may try again."""
+        self._tx(lambda: self._exec("DELETE FROM run_claims WHERE location_id=? AND run_key=?", (location_id, run_key)))
+
+    # -- webhook replay protection (persisted: a restart forgets nothing)
+    def claim_webhook(self, key):
+        """True for the first claim of `key` (a webhookId, or "wh:<sha256 of the signed body>")."""
+        def go():
+            cur = self._exec("INSERT INTO webhooks_seen (id, at) VALUES (?, ?) ON CONFLICT (id) DO NOTHING", (key, _now()))
+            return cur.rowcount == 1
+        return self._tx(go)
+
+    def unclaim_webhook(self, key):
+        self._tx(lambda: self._exec("DELETE FROM webhooks_seen WHERE id=?", (key,)))
 
     def has_run(self, location_id, run_key):
         with self._lock:

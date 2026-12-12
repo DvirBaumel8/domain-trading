@@ -169,6 +169,10 @@ def terms_monthly_on():
             + b"; cancelling stops the next payment and the current month's report stays.")
 
 
+_NO_MAIL_LINK = re.compile(rb"""<a [^>]*href=(["'])mailto:\{\{SUPPORT_EMAIL\}\}[^"']*\1[^>]*>(.*?)</a>""", re.S)
+_NO_ADDRESS = re.compile(rb' \xc2\xb7 <span class="addr">\{\{BUSINESS_ADDRESS\}\}</span>')
+
+
 def render_page(raw, origin="", counted=True, ref=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
@@ -183,8 +187,14 @@ def render_page(raw, origin="", counted=True, ref=""):
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
     if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
         raw = raw.replace(AGENCY_METHOD_TODAY, AGENCY_METHOD_COST_CUT)
-    raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
-    raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    if SUPPORT_EMAIL:
+        raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
+    else:       # AVC_SUPPORT_EMAIL unset: mail links become plain text, the address becomes a neutral line
+        raw = _NO_MAIL_LINK.sub(rb"\2", raw).replace(b"{{SUPPORT_EMAIL}}", b"via the support form")
+    if BUSINESS_ADDRESS:
+        raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    else:
+        raw = _NO_ADDRESS.sub(b"", raw).replace(b"{{BUSINESS_ADDRESS}}", b"")
     if counted and track.enabled():
         raw = track_page(raw, ref)
     if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
@@ -242,22 +252,92 @@ def clock():
 
 
 def client_ip(headers, peer):
-    """The client address: CF-Connecting-IP if a valid IP, else the first valid X-Forwarded-For entry,
-    else the socket address. The last X-Forwarded-For entry is an internal address on this host."""
+    """The client address. Forwarded headers are client-controlled unless a trusted proxy added them, so:
+    AVC_TRUSTED_PROXY_HOPS (default 1) is the number of proxies in front of this server; the address is the entry
+    that many places from the RIGHT of X-Forwarded-For (1 = the one the nearest proxy added). 0 = the socket address.
+    CF-Connecting-IP is used only with AVC_TRUST_CF=1 (the server is reachable only through Cloudflare).
+    Anything missing or invalid falls back to the socket address."""
     def valid(v):
         try:
             return str(ipaddress.ip_address(str(v).strip()))
         except ValueError:
             return None
     h = headers or {}
-    ip = valid(h.get("CF-Connecting-IP") or "")
-    if ip:
-        return ip
-    for part in str(h.get("X-Forwarded-For") or "").split(","):
-        ip = valid(part)
+    if os.environ.get("AVC_TRUST_CF") == "1":
+        ip = valid(h.get("CF-Connecting-IP") or "")
+        if ip:
+            return ip
+    try:
+        hops = int(os.environ.get("AVC_TRUSTED_PROXY_HOPS", "1").strip())
+    except ValueError:
+        hops = 1
+    parts = [p for p in str(h.get("X-Forwarded-For") or "").split(",")]
+    if hops >= 1 and len(parts) >= hops:
+        ip = valid(parts[-hops])
         if ip:
             return ip
     return str(peer)
+
+
+# ---- unauthenticated token routes (/r/, /status/, /free/, /sub/): each lookup is a GitHub read, so they are limited
+TOKEN_ROUTE_PER_MINUTE = 30        # requests a minute per client address across these routes
+UNKNOWN_TTL = 600                  # seconds an unknown token is remembered (a repeat costs no read)
+UNKNOWN_MAX = 2000
+_TOKEN_HITS, _UNKNOWN, _TOKEN_LOCK = {}, {}, threading.Lock()
+
+
+def token_route_limited(ip):
+    """True when this address has used its requests for the minute on the token routes (counts this request)."""
+    t = time.monotonic()
+    with _TOKEN_LOCK:
+        if len(_TOKEN_HITS) > 5000:
+            for k in [k for k, v in _TOKEN_HITS.items() if not v or t - v[-1] >= 60]:
+                del _TOKEN_HITS[k]
+            if len(_TOKEN_HITS) > 5000:
+                _TOKEN_HITS.clear()
+        hits = [x for x in _TOKEN_HITS.get(ip, []) if t - x < 60]
+        limited = len(hits) >= TOKEN_ROUTE_PER_MINUTE
+        if not limited:
+            hits.append(t)
+        _TOKEN_HITS[ip] = hits
+        return limited
+
+
+def _unknown_key(kind, token):
+    return hashlib.sha256(f"{kind}|{token}".encode()).hexdigest()[:24]
+
+
+def is_unknown(kind, token):
+    k, t = _unknown_key(kind, token), time.monotonic()
+    with _TOKEN_LOCK:
+        seen = _UNKNOWN.get(k)
+        if seen is None:
+            return False
+        if t - seen > UNKNOWN_TTL:
+            del _UNKNOWN[k]
+            return False
+        return True
+
+
+def remember_unknown(kind, token):
+    t = time.monotonic()
+    with _TOKEN_LOCK:
+        if len(_UNKNOWN) >= UNKNOWN_MAX:
+            for k in [k for k, v in _UNKNOWN.items() if t - v > UNKNOWN_TTL]:
+                del _UNKNOWN[k]
+            for k in sorted(_UNKNOWN, key=_UNKNOWN.get)[:max(0, len(_UNKNOWN) - UNKNOWN_MAX + 1)]:
+                del _UNKNOWN[k]
+        _UNKNOWN[_unknown_key(kind, token)] = t
+
+
+def reset_token_limits():
+    with _TOKEN_LOCK:
+        _TOKEN_HITS.clear(); _UNKNOWN.clear()
+
+
+def free_id(job_id):
+    """The id of a new free report: the whole job uuid (32 hex). Older reports keep their 8-hex ids."""
+    return "FREE-" + str(job_id).replace("-", "")[:32]
 
 
 track.client_ip = client_ip            # the origin hash is made over this same address
@@ -505,18 +585,52 @@ class Store:
             return True
         return self._remote_write(path, json.dumps(obj, indent=1).encode(), overwrite, json_get=True)
 
+    SKIP = delivery.SKIP               # what an update function returns to leave the file as it is
+    _PATH_LOCKS, _PATH_LOCKS_GUARD = {}, threading.Lock()
+
+    def update(self, path, fn, retries=5):
+        """Read-modify-write of one JSON file that does not lose a concurrent change. `fn(obj)` gets the stored object
+        (None when the file is missing), changes it in place or returns a new one, or returns Store.SKIP to write nothing;
+        it may run more than once, so keep side effects (alerts, mail) outside it. -> the object written (SKIP: None).
+        Remote: the write carries the sha that was read; a conflict re-reads and runs fn again, up to `retries` times.
+        Local: one lock per path."""
+        if not self.remote:
+            with self._PATH_LOCKS_GUARD:
+                lock = self._PATH_LOCKS.setdefault(path, threading.RLock())
+            with lock:
+                obj, _ = self.get(path)
+                new = fn(obj)
+                if new is Store.SKIP:
+                    return None
+                new = obj if new is None else new
+                self.put(path, new, overwrite=True)
+                return new
+        for _ in range(max(1, retries)):
+            obj, sha = self.get(path)
+            new = fn(obj)
+            if new is Store.SKIP:
+                return None
+            new = obj if new is None else new
+            if self._remote_write(path, json.dumps(new, indent=1).encode(), True, True, sha=sha, strict=True) is True:
+                return new
+        raise RuntimeError("orders store update kept conflicting")
+
     WRITE_WAITS = (0.3, 0.6, 1.2)      # seconds between the 4 attempts of a remote write, plus jitter
 
-    def _remote_write(self, path, raw, overwrite, json_get):
+    def _remote_write(self, path, raw, overwrite, json_get, sha=None, strict=False):
         """PUT to the contents API. 409 and 422 (an overwrite only), 429 and 5xx are retried up to 4 attempts, the file's sha
-        re-read before each overwrite attempt. A create-only write that meets 409/422 returns False. The error keeps the status."""
+        re-read before each overwrite attempt. A create-only write that meets 409/422 returns False. The error keeps the status.
+        strict (Store.update): the caller's own `sha` is sent and never re-read; a 409/422 returns "conflict" so the caller re-reads."""
         payload = {"message": "order data", "content": base64.b64encode(raw).decode()}
         st = 0
         for attempt in range(len(self.WRITE_WAITS) + 1):
             if attempt:
                 _write_sleep(self.WRITE_WAITS[attempt - 1])
             body = dict(payload)
-            if overwrite:
+            if strict:
+                if sha:
+                    body["sha"] = sha
+            elif overwrite:
                 try:
                     _, sha = self.get(path) if json_get else self.get_raw(path)
                 except Exception:
@@ -529,6 +643,8 @@ class Store:
                                                      headers={**self._hdr(), "Content-Type": "application/json"}))
             if st in (200, 201):
                 return True
+            if st in (409, 422) and strict:
+                return "conflict"
             if st in (409, 422) and not overwrite:
                 return False
             if not (st in (409, 422, 429) or 500 <= st < 600):
@@ -755,14 +871,16 @@ verify_polar = polar_adapter.verify      # the signature check lives in the one 
 
 
 def mark_paid(store, oid, ref):
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is None:
-        return False
-    if not o.get("paid"):
+    found = []
+
+    def mark(o):
+        found[:] = [o is not None]
+        if o is None or o.get("paid"):
+            return delivery.SKIP
         o.update({"paid": True, "paid_ref": ref or o.get("paid_ref", ""),
                   "paid_at": datetime.datetime.now().isoformat(timespec="seconds")})
-        store.put(f"orders/{oid}.json", o, overwrite=True)
-    return True
+    delivery.update_json(store, f"orders/{oid}.json", mark)
+    return bool(found and found[0])
 
 
 def start_delivery(store, oid, lead=""):
@@ -822,17 +940,21 @@ def manual_task(store, rec, part, intake):
 
 def link_manual(store, mid, oid, intake):
     """Intake arrived: fill the business details and re-compute the due date from payment/intake."""
-    m, _ = store.get(f"orders/{mid}.json")
+    def fill(m):
+        if m is None:
+            return delivery.SKIP
+        m.update(intake_fields(intake))
+        m.update({"intake_order": oid, "intake_missing": False,
+                  "due_at": products.due_date(datetime.datetime.fromisoformat(m["paid_at"]), now())})
+    m = delivery.update_json(store, f"orders/{mid}.json", fill)
     if m is None:
         return None
-    m.update(intake_fields(intake))
-    m.update({"intake_order": oid, "intake_missing": False,
-              "due_at": products.due_date(datetime.datetime.fromisoformat(m["paid_at"]), now())})
-    store.put(f"orders/{mid}.json", m, overwrite=True)
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is not None and mid not in o.get("manual_orders", []):
+
+    def add(o):
+        if o is None or mid in o.get("manual_orders", []):
+            return delivery.SKIP
         o["manual_orders"] = o.get("manual_orders", []) + [mid]
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+    delivery.update_json(store, f"orders/{oid}.json", add)
     return m
 
 
@@ -872,8 +994,11 @@ def pay_report(store, oid, ref, lead, order_type):
     if o is None or (o.get("paid") and o.get("paid_ref") != ref):
         return False
     if order_type == "bundle" and o.get("order_type") != "bundle":
-        o["order_type"] = "bundle"
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+        def to_bundle(o):
+            if o is None or o.get("order_type") == "bundle":
+                return delivery.SKIP
+            o["order_type"] = "bundle"
+        delivery.update_json(store, f"orders/{oid}.json", to_bundle)
     if not pay_order(store, oid, ref):
         return False
     start_delivery(store, oid, lead)
@@ -1542,7 +1667,7 @@ def free_job(job_id, req):
     tmp = tempfile.mkdtemp(prefix="free-")
     reasons, masked, answers, expected = {}, {}, 0, FREE_QUESTIONS
     try:
-        o = Order(order_id="FREE-" + job_id[:8], business_name=req["business"], city=req["city"],
+        o = Order(order_id=free_id(job_id), business_name=req["business"], city=req["city"],
                   niche=req["niche"], plan="free")
         register, roster = fetch_roster(get_niche(req["niche"]), req["city"])
 
@@ -1610,6 +1735,7 @@ def health():
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
+            "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
             **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
@@ -1707,6 +1833,8 @@ def redirect_base():
 
 
 class H(http.server.BaseHTTPRequestHandler):
+    timeout = 15        # seconds a connection may stall on a read (slowloris); every body read is length-capped
+
     def _json(self, code, obj, no_store=False, extra=()):
         b = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json")
@@ -1830,12 +1958,29 @@ class H(http.server.BaseHTTPRequestHandler):
         self._send(res[0], res[1], res[2], private=True)
         return True
 
+    def _token_gate(self, kind, token, remember=True):
+        """True (and the answer sent) when this address is over the token-route limit, or the token was found unknown
+        a short while ago. Known tokens pass."""
+        if token_route_limited(client_ip(self.headers, self.client_address[0])):
+            self._json(429, {"error": "Too many requests, try again in a minute."})
+            return True
+        if remember and is_unknown(kind, token):
+            self._json(404, {"error": "not found"})
+            return True
+        return False
+
     def _sub(self, method):
         """The subscriber page and its unsubscribe (AVC_MONTHLY=1 only). False (nothing sent) when the flag is off or the
         path is not one of theirs, so the answer is then the same as on main. 30 requests a minute per address."""
         path = urllib.parse.urlsplit(self.path).path
-        if not path.startswith("/sub/") or not (products.monthly_on() or monthly.token_known(Store(), path)):
-            return False                 # flag off: only a valid plan token is served; every other path is main's 404
+        if not path.startswith("/sub/"):
+            return False
+        if not products.monthly_on():    # flag off: only a valid plan token is served; every other path is main's 404
+            if self._token_gate("sub", path):
+                return True
+            if not monthly.token_known(Store(), path):
+                remember_unknown("sub", path)
+                return False
         if not monthly.limit_ok(client_ip(self.headers, self.client_address[0])):
             self._json(429, {"error": "Too many requests, try again in a minute."})
             return True
@@ -2096,6 +2241,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(200, out)
         m = re.fullmatch(r"/r/([A-Za-z0-9_-]{22,100})\.pdf", path)
         if m:
+            if self._token_gate("pdf", m.group(1), remember=False):     # an agency pdf may be served below: no unknown cache
+                return
             try:
                 data = delivery.report_pdf(Store(), m.group(1))
             except Exception as e:
@@ -2109,6 +2256,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         m = re.fullmatch(r"/(r|status)/(.*)", path)
         if m:
+            if self._token_gate(m.group(1), m.group(2)):
+                return
             try:
                 st = Store()
                 page = (delivery.report_html if m.group(1) == "r" else delivery.status_page)(st, m.group(2))
@@ -2116,10 +2265,13 @@ class H(http.server.BaseHTTPRequestHandler):
                 print("error:", type(e).__name__, file=sys.stderr)
                 page = None
             if page is None:
+                remember_unknown(m.group(1), m.group(2))
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", page.encode(), private=True)
-        m = re.fullmatch(r"/free/(FREE-[a-f0-9]{8})", path)
+        m = re.fullmatch(r"/free/(FREE-[a-f0-9]{8,32})", path)
         if m:
+            if self._token_gate("free", m.group(1)):
+                return
             try:
                 text = Store().get_text(free_report_path(m.group(1)))
             except Exception as e:
@@ -2133,6 +2285,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     with open(p, encoding="utf-8") as fh:
                         text = fh.read()
             if text is None:
+                remember_unknown("free", m.group(1))
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():

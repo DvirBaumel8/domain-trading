@@ -269,6 +269,7 @@ class C4Sources(unittest.TestCase):
 
 
 class C6Presentation(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"AVC_SUPPORT_EMAIL": "support@example.com"})
     def test_everything_on_the_anonymised_raleigh_render(self):
         page = sample_page()
         summary = re.search(r"<p class='q' style='margin-top:14px'>(.*?)</p>", page).group(1)
@@ -280,7 +281,7 @@ class C6Presentation(unittest.TestCase):
         self.assertIn(report_parts.SCORE_DEFINITION, page)
         self.assertNotIn("register-matched names marked", page)
         self.assertIn("not medical advice", page)
-        self.assertRegex(page, r"Report date: 2026-12-04 · Report ID: AVC-[0-9A-F]{8} · Support: <a href='mailto:dvir\.domains@gmail\.com'>")
+        self.assertRegex(page, r"Report date: 2026-12-04 · Report ID: AVC-[0-9A-F]{8} · Support: <a href='mailto:support@example\.com'>")
         self.assertIn(LABEL, page.split("Business: ", 1)[1][:80])
 
     def test_mode_column_kept_when_modes_differ(self):
@@ -298,10 +299,13 @@ class C6Presentation(unittest.TestCase):
         self.assertIn("&lt;b&gt;x&lt;/b&gt;", page)
         self.assertNotIn("<b>x</b>", page)
 
-    def test_support_email_is_the_status_page_address(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "site"))
-        from site_config import SUPPORT_EMAIL
-        self.assertEqual(report_parts.SUPPORT_EMAIL, SUPPORT_EMAIL)
+    def test_support_email_comes_from_the_environment_only(self):
+        with mock.patch.dict(os.environ, {"AVC_SUPPORT_EMAIL": "support@example.com"}):
+            self.assertEqual(report_parts.support_email(), "support@example.com")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("AVC_SUPPORT_EMAIL", None)
+            self.assertEqual(report_parts.support_email(), "")
+            self.assertNotIn("Support:", render(result(), date=DATE))
 
     def test_pdf_has_the_display_names_and_no_mode_concept(self):
         from pypdf import PdfReader

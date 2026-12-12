@@ -14,7 +14,7 @@ NEW_FREE = ("The free quick check asks a single AI model one question, with live
             "That result can differ from what you see in ChatGPT or in a paid report, "
             "because AI answers change from one ask to the next. We label the method on the result.")
 # sha256 of terms.html before this change (with OLD in place of NEW)
-ORIGINAL_SHA256 = "a6f30872b1469d33ce4352317efa57066dbc42f9d936f12dcb215ccd6ef92d03"
+ORIGINAL_SHA256 = "e3d5098db4e4502a96632837282b9b220283ac843914e178780b3f7a1d76f5af"
 
 
 class TermsAgencySentence(unittest.TestCase):

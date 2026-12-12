@@ -10,7 +10,7 @@ from site_config import BUSINESS_ADDRESS
 
 SITE = os.path.join(os.path.dirname(HERE), "site")
 ORDER = {"business": "Acme Dental", "niche": "dentist", "email": ""}
-REFUNDS_SHA256 = "51e58431b8b63e6c7ebbe3c5dc2cb98d14a507e49ac3ecad698003166804d2f6"  # CR-AVC-COPY-LEFTOVERS C5: the one HTML comment after <body>
+REFUNDS_SHA256 = "190febcf48898c8bc264ef9451eae0708dba68b077cc017bf5d61e2ffad4224f"  # CR-AVC-COPY-LEFTOVERS C5: the one HTML comment after <body>
 CHECK_URL = products.PAY_LINKS["payLinkCheck"]
 
 

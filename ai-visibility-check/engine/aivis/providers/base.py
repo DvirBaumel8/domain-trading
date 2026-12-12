@@ -52,7 +52,7 @@ class BudgetGuard:
         self.estimates.setdefault(engine, float(usd))
 
     def projected(self, engine: str) -> float:
-        return self.max_call.get(engine) or self.estimates.get(engine, 0.0)
+        return max(self.max_call.get(engine, 0.0), self.estimates.get(engine, 0.0))
 
     def reserve(self, engine: str):
         nxt = self.projected(engine)

@@ -2,7 +2,7 @@ name: apify-push
 
 # Two paths, one allow-list each (allow-lists live in apify-actors/tools). Never publishes or unpublishes, never sets prices or Store listing.
 # PRIVATE (manual): wayback-domain-history, bulk-pagespeed-checker, ai-brand-mention-check. Pushed private and unpriced; the guard fails if public or priced.
-# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, podcast-transcriber. Already public and priced;
+# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber. Already public and priced;
 #   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber: manual only).
 # Manual runs need Dvir's OK through Gavriel.
 on:
@@ -13,6 +13,7 @@ on:
       - 'apify-actors/sitemap-url-extractor/**'
       - 'apify-actors/broken-link-auditor/**'
       - 'apify-actors/domain-checkup-report/**'
+      - 'apify-actors/bulk-dns-email-auth-checker/**'
       - '.github/workflows/apify-push.yml'
   workflow_dispatch:
     inputs:
@@ -25,6 +26,7 @@ on:
           - sitemap-url-extractor
           - broken-link-auditor
           - domain-checkup-report
+          - bulk-dns-email-auth-checker
           - wayback-domain-history
           - bulk-pagespeed-checker
           - ai-brand-mention-check
@@ -32,7 +34,7 @@ on:
           - all-new
 
 permissions:
-  contents: read
+  contents: write  # only to move the apify-live-built tag after a green live push
 
 concurrency:
   group: apify-push
@@ -55,12 +57,13 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
+          # base = last successfully built commit (tag apify-live-built), so a queued run replaced by a newer one skips nothing; falls back to before..after
           if [ "$EVENT" = "push" ]; then
             echo "MODE=live" >> "$GITHUB_ENV"
-            echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER")" >> "$GITHUB_ENV"
+            echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER" apify-live-built)" >> "$GITHUB_ENV"
           else
             case "$ACTOR" in
-              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|podcast-transcriber) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|bulk-dns-email-auth-checker|podcast-transcriber) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
               wayback-domain-history|bulk-pagespeed-checker|ai-brand-mention-check) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
               all-new) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=wayback-domain-history bulk-pagespeed-checker ai-brand-mention-check" >> "$GITHUB_ENV" ;;
               *) echo "actor not allowed"; exit 1 ;;
@@ -74,6 +77,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install pytest
+          for r in apify-actors/*/requirements.txt; do pip install -r "$r"; done
           for a in $ACTORS; do
             pip install -r "apify-actors/$a/requirements.txt"
             (cd "apify-actors/$a" && python -m pytest -q tests)
@@ -113,3 +117,8 @@ jobs:
           name: dom-to-gavriel-line
           path: dom-to-gavriel-line.md
           if-no-files-found: ignore
+      - name: Move the apify-live-built tag to this commit (merge runs only, after every step above was green)
+        if: success() && github.event_name == 'push'
+        run: |
+          git tag -f apify-live-built "$GITHUB_SHA"
+          git push -f origin refs/tags/apify-live-built

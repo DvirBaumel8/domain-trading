@@ -35,6 +35,23 @@ STATUS_EXTRA = lambda store, o: ""    # monthly.py installs: an extra line for a
 OPTED_OUT = lambda store, o: False    # monthly.py installs: this order's subscription asked for no emails
 
 
+def update_json(store, path, fn):
+    """Store.update when the store has it (no lost update from a concurrent writer), else the plain get, change, put.
+    `fn(obj)` may run more than once (keep side effects outside it) and returns SKIP to write nothing."""
+    if hasattr(store, "update"):
+        return store.update(path, fn)
+    obj, _ = store.get(path)
+    new = fn(obj)
+    if new is SKIP:
+        return None
+    new = obj if new is None else new
+    store.put(path, new, overwrite=True)
+    return new
+
+
+SKIP = object()          # what an update function returns to leave the file as it is (server.Store.SKIP is the same)
+
+
 def chain_hooks(tag, gate, settle):
     """Install a (gate, settle) pair IN FRONT of the one already there: the new gate is asked first, the first
     non-empty note wins, and both settles run. Installing the same tag twice does nothing, so the install order of
@@ -143,11 +160,18 @@ def buyer_email_on():
 
 def _email_not_sent(store, oid, alert):
     """Flag on but nothing was sent: ONE operator alert per order (fixed words, order id only), then it is recorded."""
-    fresh, _ = store.get(f"orders/{oid}.json")
-    if fresh is None or fresh.get("buyer_email_alerted"):
+    fired = []
+
+    def flag(fresh):
+        fired[:] = []
+        if fresh is None or fresh.get("buyer_email_alerted"):
+            return SKIP
+        fresh["buyer_email_alerted"] = True
+        fired.append(fresh)
+    update_json(store, f"orders/{oid}.json", flag)
+    if not fired:
         return
-    fresh["buyer_email_alerted"] = True
-    store.put(f"orders/{oid}.json", fresh, overwrite=True)
+    fresh = fired[0]
     if alert:
         alert(f"Order {oid}: ready email not sent; the report is on its private page")
     EVENT(kind="email_failed", oid=oid, status="ready", ptype=fresh.get("order_type", "base"))
@@ -165,8 +189,11 @@ def send_buyer_email(store, oid, alert=None):
         return False
     if o.get("subscription_id") and OPTED_OUT(store, o):     # a choice, not a failed send: no alert, flagged on the order
         if o.get("buyer_email_skipped") != "optout":
-            o["buyer_email_skipped"] = "optout"
-            store.put(f"orders/{oid}.json", o, overwrite=True)
+            def skipped(x):
+                if x is None or x.get("buyer_email_skipped") == "optout":
+                    return SKIP
+                x["buyer_email_skipped"] = "optout"
+            update_json(store, f"orders/{oid}.json", skipped)
         return False
     to = str(o.get("email") or "").strip()
     if not to:
@@ -190,15 +217,15 @@ def send_buyer_email(store, oid, alert=None):
         log(f"buyer email for {oid} failed: {type(e).__name__}")
     st = MAIL_STATUS()
     if ok or st:
-        fresh, _ = store.get(f"orders/{oid}.json")
-        if ok:
-            fresh["buyer_emailed"] = True
-        if st:      # status word, a sha256 of the recipient and the outbox file name; never the address or credentials
-            fresh["delivery_status"] = st.get("delivery_status", "")
-            fresh["delivery_recipient_sha256"] = st.get("recipient_sha256", "")
-            if st.get("outbox_file"):
-                fresh["delivery_outbox"] = st["outbox_file"]
-        store.put(f"orders/{oid}.json", fresh, overwrite=True)
+        def record(fresh):
+            if ok:
+                fresh["buyer_emailed"] = True
+            if st:      # status word, a sha256 of the recipient and the outbox file name; never the address or credentials
+                fresh["delivery_status"] = st.get("delivery_status", "")
+                fresh["delivery_recipient_sha256"] = st.get("recipient_sha256", "")
+                if st.get("outbox_file"):
+                    fresh["delivery_outbox"] = st["outbox_file"]
+        update_json(store, f"orders/{oid}.json", record)
     if not ok and (st or {}).get("delivery_status") != "refused":    # "refused": the test transport already alerted once
         _email_not_sent(store, oid, alert)
     return ok
@@ -240,8 +267,12 @@ def open_refund_task(store, oid, reason):
            "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
     if not store.put(f"refund_tasks/{oid}.json", rec):
         return (store.get(f"refund_tasks/{oid}.json")[0] or {}).get("due_by", due)
-    o["refund_task_open"], o["refund_due_by"] = True, due
-    store.put(f"orders/{oid}.json", o, overwrite=True)
+
+    def flag(o):
+        if o is None:
+            return SKIP
+        o["refund_task_open"], o["refund_due_by"] = True, due
+    update_json(store, f"orders/{oid}.json", flag)
     return due
 
 
@@ -252,10 +283,11 @@ def set_refund_task_state(store, oid, state):
         return
     cur["state"] = state
     store.put(f"refund_tasks/{oid}.json", cur, overwrite=True)
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is not None:
+    def close(o):
+        if o is None:
+            return SKIP
         o["refund_task_open"] = False
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+    update_json(store, f"orders/{oid}.json", close)
 
 
 def _test_order(o):
@@ -264,16 +296,22 @@ def _test_order(o):
 
 
 def set_status(store, oid, status, alert, note="", **extra):
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is None:
-        return None
-    if o.get("status") == "refunded":        # a refunded order is never moved, re-run or published
-        return o
     final_fail = status == "failed" and not note.endswith("retrying")
-    o.update({"status": status, "status_at": datetime.datetime.now().isoformat(timespec="seconds"), **extra})
-    if status == "failed":
-        o["retrying"] = not final_fail
-    store.put(f"orders/{oid}.json", o, overwrite=True)
+    state = {}
+
+    def move(o):
+        state["o"] = o
+        if o is None or o.get("status") == "refunded":        # a refunded order is never moved, re-run or published
+            state["moved"] = False
+            return SKIP
+        state["moved"] = True
+        o.update({"status": status, "status_at": datetime.datetime.now().isoformat(timespec="seconds"), **extra})
+        if status == "failed":
+            o["retrying"] = not final_fail
+    update_json(store, f"orders/{oid}.json", move)
+    o = state["o"]
+    if o is None or not state["moved"]:
+        return o
     msg = f"Order {oid}: {status}" + (f" ({note})" if note else "") + f", spent ${float(o.get('spent_usd', 0)):.2f}"
     log("order status: " + msg)
     alert(msg)
@@ -764,11 +802,12 @@ def sweep_orders(store, notify):
             continue
         notify(kind=kind, oid=oid, status=st, ptype=o.get("order_type", "base"),
                unique=str(int(o.get("alert_n") or 0) + 1), webhook=True)
-        fresh, _ = store.get(f"orders/{oid}.json")
-        if fresh is not None:
+        def bump(fresh):
+            if fresh is None:
+                return SKIP
             fresh["alert_n"] = int(fresh.get("alert_n") or 0) + 1
             fresh["last_alert_at"] = datetime.datetime.now().isoformat(timespec="seconds")
-            store.put(f"orders/{oid}.json", fresh, overwrite=True)
+        update_json(store, f"orders/{oid}.json", bump)
         sent.append(oid)
     return sent
 

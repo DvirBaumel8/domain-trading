@@ -1,12 +1,17 @@
 """The wording and numbers the HTML report (report_pro) and the PDF (report_pdf) share, so they cannot drift:
 engine display names, the blank-answer sentence, the 3-sentence summary, one row per question, the sources view."""
 import hashlib
+import os
 
 from .score import other_businesses, question_rows, QUESTION_LABEL
 
 FREE_MODEL = "a free AI model"
 ENGINE_NAMES = {"openai": "ChatGPT (OpenAI)", "gemini": "Gemini (Google)", "claude": "Claude (Anthropic)"}
-SUPPORT_EMAIL = "dvir.domains@gmail.com"      # the same address as site/site_config.py (a test keeps them equal)
+
+
+def support_email() -> str:
+    """The support address from AVC_SUPPORT_EMAIL (never in code; the repo is public). Empty when unset."""
+    return os.environ.get("AVC_SUPPORT_EMAIL", "").strip()
 SCORE_DEFINITION = ("The 0-100 score is the average, across the AI assistants, of how often this business was named "
                     "in the answers we counted.")
 NO_PROOF = ("No fix below has a proven, stable effect on whether AI names you; they are reasonable steps tied to what "
@@ -28,8 +33,9 @@ REFUND_LINE = "Refund policy: see the Refunds page (refunds.html) on the site wh
 
 
 def register_outage_line(support_email: str = "") -> str:
+    who = support_email or globals()["support_email"]()
     return ("The official register could not be checked today, so business names were not confirmed. "
-            f"Email {support_email or SUPPORT_EMAIL} and we will re-check them for you.")
+            + (f"Email {who} and we will re-check them for you." if who else "Contact support and we will re-check them for you."))
 
 
 def engine_name(provider: str) -> str:

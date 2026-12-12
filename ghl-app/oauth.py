@@ -13,7 +13,7 @@ Store interface used (the shared Store from store.get_store()):
   update_location(location_id, name, website, city)
   delete_location(location_id): removes the tokens and every stored row of that location (and the company token when it was the company's last install)
 expires_at is epoch seconds. Tokens and secrets are never logged."""
-import base64, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
 
 import config
 import store
@@ -291,25 +291,32 @@ def _header(headers, name):
     return ""
 
 
-_seen = {}
-_seen_guard = threading.Lock()
-MAX_SEEN = 5000
+MAX_SEEN = 5000                 # cap on the in-memory pending-plan map
+FUTURE_SKEW = 60                # seconds a webhook timestamp may be ahead of our clock
 
 
-def _claim(webhook_id):
-    """True if this webhookId is new (and now claimed). In-memory; handlers are idempotent across restarts."""
-    with _seen_guard:
-        if webhook_id in _seen:
-            return False
-        if len(_seen) >= MAX_SEEN:
-            _seen.pop(next(iter(_seen)))
-        _seen[webhook_id] = True
-        return True
-
-
-def _unclaim(webhook_id):
-    with _seen_guard:
-        _seen.pop(webhook_id, None)
+def _event_time(value):
+    """Epoch seconds from a payload timestamp (ISO 8601 string, or epoch seconds or milliseconds, number or digit string); None when absent or unreadable."""
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        if isinstance(value, str):
+            v = value.strip()
+            if not v:
+                return None
+            try:
+                value = float(v)
+            except ValueError:
+                d = datetime.datetime.fromisoformat(v.replace("Z", "+00:00").replace("z", "+00:00"))
+                if d.tzinfo is None:
+                    d = d.replace(tzinfo=datetime.timezone.utc)
+                return d.timestamp()
+        value = float(value)
+        if value != value or value in (float("inf"), float("-inf")) or value <= 0:
+            return None
+        return value / 1000.0 if value >= 1e11 else value
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
 
 
 def _refresh_location_info(location_id, payload):
@@ -370,7 +377,12 @@ def handle_webhook(req):
     except ValueError:
         return 400, _err("bad_json", "body must be a JSON object")
     wid, kind = payload.get("webhookId"), payload.get("type")
-    if wid and not _claim(wid):
+    # Replay: a stale or far-future timestamp is refused; then the webhookId (else the hash of the signed body) is claimed once, persisted.
+    sent = _event_time(payload.get("timestamp"))
+    if sent is not None and not -FUTURE_SKEW <= _now() - sent <= cfg["GHL_WEBHOOK_MAX_AGE"]:
+        return 400, _err("stale_webhook", "the webhook is too old or dated in the future")
+    wid = wid[:200] if isinstance(wid, str) and wid else "wh:" + hashlib.sha256(req.body or b"").hexdigest()
+    if not store.get_store().claim_webhook(wid):
         return 200, {"ok": True, "duplicate": True}
     try:
         location_id = payload.get("locationId") or payload.get("id")
@@ -389,8 +401,7 @@ def handle_webhook(req):
         else:
             return 200, {"ok": True, "ignored": True}
     except Exception as e:
-        if wid:
-            _unclaim(wid)                       # let HighLevel retry
+        store.get_store().unclaim_webhook(wid)  # let HighLevel retry
         log.warning("webhook %s failed: %s", kind, type(e).__name__)
         return 500, _err("webhook_failed", "could not process webhook")
     return 200, {"ok": True}

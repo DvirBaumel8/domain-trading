@@ -216,6 +216,22 @@ class TestBilling(Base):
         self.assertEqual(service.retry_pending_charges(self.store, self.crm), 0)
         self.assertEqual([c[1]["eventId"] for c in self.crm.names("charge")][0], [c[1]["eventId"] for c in self.crm.names("charge")][-1])
 
+    def test_a_crash_between_done_and_charge_still_leaves_the_charge_pending_for_retry(self):
+        os.environ.update({"AUDIT_LIVE_BILLING": "1", "AUDIT_APP_ID": "app", "AUDIT_METER_ID": "m"})
+        orig = service._charge
+        def boom(*a, **k):
+            raise RuntimeError("crash")
+        service._charge = boom
+        try:
+            with self.assertRaises(RuntimeError):
+                self.post_form()
+        finally:
+            service._charge = orig
+        row = self.store.db.execute("SELECT status, charge_status FROM scans").fetchone()
+        self.assertEqual(tuple(row), ("done", "pending"))
+        self.assertEqual(service.retry_pending_charges(self.store, self.crm), 1)
+        self.assertEqual(len(self.crm.names("charge")), 1)
+
     def test_4_event_fires_once_even_if_called_again(self):
         self.post_form()
         sid = self.store.db.execute("SELECT id FROM scans").fetchone()[0]

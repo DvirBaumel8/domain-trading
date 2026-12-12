@@ -191,6 +191,13 @@ class Installs:
     def _cipher(self):
         return Cipher(config.get()["TOKEN_KEY"])
 
+    cipher_ok = True
+
+    def _config_problem(self):
+        if self.cipher_ok:
+            log.error("token key or cryptography module unavailable: tokens are left untouched")
+        self.cipher_ok = False
+
     def configured(self):
         c = config.get()
         try:
@@ -233,10 +240,18 @@ class Installs:
                 return None
             try:
                 cipher = self._cipher()
+            except (InstallError, ImportError):         # configuration problem, not this location's: touch nothing
+                self._config_problem()
+                return None
+            self.cipher_ok = True
+            try:
                 access, refresh = cipher.open(location_id, row["access_enc"]), cipher.open(location_id, row["refresh_enc"])
-            except (InstallError, ImportError):
-                log.warning("tokens for location %s cannot be read; needs reconnect", location_id)
-                self.store.drop_install(location_id, "needs_reconnect")
+            except InstallError as e:
+                log.warning("tokens for location %s cannot be read (%s); needs reconnect", location_id, e)
+                if str(e) == "wrong_owner":
+                    self.store.drop_install(location_id, "needs_reconnect")
+                else:                                   # undecryptable (e.g. a wrong key): flag only, the ciphertext stays
+                    self.store.flag_install(location_id, "needs_reconnect")
                 return None
             if row["expires_at"] - self.clock() >= REFRESH_MARGIN:
                 return access

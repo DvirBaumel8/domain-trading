@@ -99,10 +99,10 @@ def test_rows_match_schema():
     assert set(SCHEMA["properties"]) == set(parked)
 
 
-def test_failure_row_matches_schema_and_is_charged_once(monkeypatch):
+def test_failure_row_matches_schema_and_is_not_charged(monkeypatch):
     (row, event), = fallback_row(monkeypatch)
     check(row)
-    assert event == "report"
+    assert event is None  # D2: a failed row is never charged
 
 
 def test_view_fields_exist():

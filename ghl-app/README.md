@@ -21,7 +21,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | `tests/test_page_polish.py` | Page polish contract on the sample (chart, positions, business name, labels, look, Gemini note) |
 | `tests/test_page_polish_r2.py` | Page polish round 2: stacked cards below 600px, editor rows and auto-grow, distinct chart series, Free cadence (latest run + N weeks), table fit |
 | `tests/test_page_polish_r3.py` | Page polish round 3: trend chart readable at 320-600px (three SVG variants from one function under one role="img" wrapper, one shown by the stylesheet; effective label size 11.3-18 CSS px at every width 320-600, with and without a 15px scrollbar; x-label thinning rule) |
-| `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + Postgres |
+| `Dockerfile`, `docker-compose.yml`, `.env.example` | Portable run: app + SQLite on a volume |
 | `ci/ghl-app-tests.yml` | CI job, to be installed under `.github/workflows/` |
 | `deploy/scheduler/` | VM scheduler: `tick.py` (one `POST /cron/tick`, stdlib only, never prints the secret, flock, failure count and alert), `ghl-tick.service`, `ghl-tick.timer` (every 5 min), `ghl-tick.logrotate`, `INSTALL.md` |
 | `tests/test_scheduler.py` | `tick.py` against a stub on 127.0.0.1 (results, timeout, overlap, alert, secret never echoed) and the unit files |
@@ -33,10 +33,10 @@ New tests go in new files under `tests/`.  Hosting is undecided: the app is port
 ## Run with Docker
 
 1. `cp .env.example .env` and fill in the values you have (empty means `not_configured`).
-2. `docker compose up -d --build` (app on port 8080, Postgres 16 in the `db` service).
+2. `docker compose up -d --build` (app on port 8080, SQLite file on the `ghl-data` volume at `/data`).
 3. `curl localhost:8080/health`.
 
-The database is reached only via `DATABASE_URL` (sqlite file by default for local runs and tests; compose points it at `db`). The app does not schedule itself: an outside caller must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. On the VM that is the systemd timer in `deploy/scheduler/` (see its `INSTALL.md`).
+The database is reached only via `DATABASE_URL` (a `sqlite:///` file path, SQLite is the only store; default `sqlite:///ghl-app.db`, compose puts it on the `ghl-data` volume; a Postgres URL is refused). The app does not schedule itself: an outside caller must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. On the VM that is the systemd timer in `deploy/scheduler/` (see its `INSTALL.md`).
 
 ## Plans (`tiers.py`)
 
