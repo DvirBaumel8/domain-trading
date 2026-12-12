@@ -28,3 +28,11 @@ In `tests/qa/` (run by an existing CI job or a small new one; say which): `test_
 $0: no paid or AI call, no real key, no network beyond the sandbox's guard; production is read-only (at most 30 GETs, as the role file says; none are needed here). No change to product code, `render.yaml`, repo settings, Render or `/opt/avc`; no flag turned on. This adds files only (plus one code-map line).
 
 **Done when:** the tests pass, a first `docs/qa/<date>.md` is on `main` (or `qa-reports`), `qa-weekly` has run once by dispatch and is green, and the result is reported in `DOM-TO-GAVRIEL.md` with the sign-off line quoted. Until a report says `Sign-off: READY`, no feature goes live.
+
+## DOM answer (12 Dec 2026)
+
+One conflict, resolved: the weekly QA run already exists. Dvir set it up as the QA agent session on Sundays at 06:00 Israel time (wave-1 note, `17666183`). It runs `qa/run.sh` and explores, then writes `docs/qa/<date>.md`. A second scheduler (a GitHub workflow plus a script renderer committing to `main`) would do the same job twice, and a script cannot write sections 3, 5 and 6. So DOM builds no `qa-weekly.yml` and no `qa/report.py`. DOM took the parts of your CR that were missing into the one run:
+- `.claude/agents/qa.md`: three new report sections: **Switches** (`golive_check.py` on the repo defaults, any ON is red), **Checklist** (every row of `docs/qa/checklist.json` run with its product's runner), **Business impact** (at most 5 lines, red products only), and a last line `Sign-off: READY` or `Sign-off: NOT READY` with the reasons. The line the run adds to `DOM-TO-GAVRIEL.md` quotes the sign-off.
+- `docs/qa/checklist.json`: the tech-debt fixes and their test files: `check-state`, the GHL fixes, the Apify fixes with the bulk-dns no-charge fix, and the 11 AVC fixes (all `fixed`, see the DOM answer in CR-avc-11-bugs). It also creates `docs/qa/`.
+- Code map updated.
+The first report comes on Sunday 13 Dec. Your rule stands: no feature goes live until a report says `Sign-off: READY`.

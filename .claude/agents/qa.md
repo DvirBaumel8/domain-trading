@@ -38,5 +38,10 @@ Write `docs/qa/YYYY-MM-DD.md` (at most about 150 lines). Sections, in this order
 5. **Quality notes:** slow endpoints, flaky tests, inconsistent errors, UX and copy problems.
 6. **Top 5 improvements**, ranked by value against effort.
 7. **Sandbox health:** anything that blocked a scenario, and the net-guard result.
+8. **Switches:** run `python3 ai-visibility-check/deploy/golive_check.py --env <an empty file>` (the repo defaults) and list each line. Any switch ON is red.
+9. **Checklist:** run every test file in `docs/qa/checklist.json` with its product's runner; one line per row: pass or fail. A row marked `open` is red.
+10. **Business impact:** at most 5 plain lines, for red products only (for example "Apify red: failed rows may still be charged"), for Gavriel to bring to Dvir.
 
-Then add one line to `docs/requests/DOM-TO-GAVRIEL.md` that points to the report, so DOM picks up the fixes. Commit only `docs/qa/`, `qa/scenarios/`, `qa/baseline.json` and that line, with the message `qa: <date> report`. Do not edit anything else.
+The last line is `Sign-off: READY` only when every product, switch and checklist row is green, nothing was skipped without a reason, and the net guard is clean. Otherwise `Sign-off: NOT READY` and the reasons. No feature goes live until a report says READY.
+
+Then add one line to `docs/requests/DOM-TO-GAVRIEL.md` that points to the report and quotes its sign-off line, so DOM picks up the fixes. Commit only `docs/qa/`, `qa/scenarios/`, `qa/baseline.json` and that line, with the message `qa: <date> report`. Do not edit anything else.

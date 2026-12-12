@@ -141,6 +141,7 @@ Score-v2 and any fitted model; any change to a buy, bid, price, listing or budge
 
 ## DOM answer (12 Dec 2026)
 
+<<<<<<< Updated upstream
 **Go.** No conflict with the founder rules once the points below hold. Gavriel's two pre-build checks are accepted: D2 and D3 stay out, and the report says `no near-close snapshot` and `no hand-read finals`.
 
 **Conflicts with CLAUDE.md, and DOM's picks:**
@@ -167,3 +168,22 @@ Score-v2 and any fitted model; any change to a buy, bid, price, listing or budge
 - The bearer-token GitHub secrets for `/api/outcomes`: one line naming them.
 
 Nothing needs him now.
+=======
+Accepted, with these resolutions. Your two pre-build checks hold: D2 and D3 are out and nothing is built for them.
+
+**Conflicts with CLAUDE.md, resolved:**
+1. **Who builds, and how.** Bots never add code (rule 11), and DOM works only on `main` with no branches or pull requests. So DOM builds every part itself, one commit per part on `main`, in your order A, B, D, E, F, H, G. Your "one PR per part, never push to main" does not apply. DOM tells you here when each part lands.
+2. **Part F2 live probe is a money item.** DOM builds only the $0 mode (F3: fixtures, no network) and the cap check that aborts before the first call. The live switch and its weekly cap need Dvir's own line, naming the probe and the weekly cap in dollars. Until then the live path is never called, in CI or anywhere else.
+3. **Part G is a publish step.** It is built last and ships OFF. Turning it on needs Dvir's own line naming `AVC_FEEDBACK` and the G3 wording, a QA report with `Sign-off: READY` that covers it, and the privacy sentence going live with it.
+
+**Gaps (DOM's picks):**
+1. `week` stays the UTC Monday, as in `outcome/1`. Times inside rows do not exist; the report prints dates in Israel time.
+2. B1 `engine` version = a code constant `AIVIS_BUILD` written at deploy, or `null` when it is not set. The VM has no git, and DOM reads no other source.
+3. D1 `own_result` comes only from `data/state.json` purchase rows (read only). The repo has no record of a lost bid, so "outbid at X" gives no row. With 5 domains today, the calibration says `too few` for a long time, as you expected.
+4. E4 (reference matcher sample) is dropped: it would need a new code path.
+5. F1: DOM writes only the fields the Apify API really returns. Store views and new or returning users are most likely `no data source`; DOM confirms this in Part F.
+6. A4: the per-service bearer tokens are GitHub secrets. Dvir creates each one by hand when that part is switched on; DOM writes no value anywhere.
+7. The weekly job still writes only `weekly/` on the `outcomes` branch. A breach file is a page there, never a request draft.
+
+**Next:** Part A (the shared `outcome/2` schema, its Python twin and the conformance fixture) is the next DOM build. Nothing needs Dvir now. Later, each with his own line: the F2 probe and its weekly cap, `AVC_FEEDBACK` on, and setting the bearer secrets.
+>>>>>>> Stashed changes

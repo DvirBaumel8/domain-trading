@@ -1,0 +1,20 @@
+{
+ "note": "Each fixed tech-debt bug (DOM review, 12 Dec 2026) and the test files that prove it. The QA run executes every file with its product's runner and reports pass or fail per row. Categories only: the repo is public.",
+ "rows": [
+  {"product": "domain-api", "fix": "e8144133", "rule": "an adjustment that adds money back needs approval; one approval backs one purchase", "tests": ["tests/unit/state.test.ts"], "status": "fixed"},
+  {"product": "ghl-audit-app", "fix": "d9d1ce70", "rule": "a bad deploy never wipes stored tokens; a failed scan is never charged", "tests": ["ghl-audit-app/tests/test_install.py", "ghl-audit-app/tests/test_scans.py"], "status": "fixed"},
+  {"product": "ghl-app", "fix": "d9d1ce70", "rule": "a webhook replay after a restart is ignored; a weekly run is never lost; SQLite only", "tests": ["ghl-app/tests/test_oauth.py", "ghl-app/tests/test_runs.py", "ghl-app/tests/test_store.py", "ghl-app/tests/test_v11.py"], "status": "fixed"},
+  {"product": "apify", "fix": "d30dec52", "rule": "a failed or unknown row is never charged; bounded gzip; sitemap pushed in chunks; no skipped live rebuild", "tests": ["apify-actors/domain-checkup-report/tests/test_failed_not_charged.py", "apify-actors/bulk-dns-email-auth-checker/tests/test_charging.py", "apify-actors/bulk-domain-availability-checker/tests/test_checker.py", "apify-actors/broken-link-auditor/tests/test_core.py", "apify-actors/sitemap-url-extractor/tests/test_core.py", "apify-actors/tests/test_push_and_usage.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "A1 caps: an unreadable spend counter refuses spend and a write never lowers stored totals", "tests": ["ai-visibility-check/engine/tests/test_free_caps_fail_closed.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "A2 caps: config numbers are finite and the guard projects the largest call", "tests": ["ai-visibility-check/engine/tests/test_config_finite_and_projection.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "B portal: a bundle claim needs the purchase email and the order id", "tests": ["ai-visibility-check/tests/test_agency_claim_needs_order_id.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "C per-visitor limits: one trusted client-address rule; bounded limiter", "tests": ["ai-visibility-check/tests/test_client_ip.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "D records: concurrent updates to one order record both survive", "tests": ["ai-visibility-check/tests/test_store_update.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "E1 billing: every sent call with an unknown or discarded outcome is settled", "tests": ["ai-visibility-check/engine/tests/test_billed_call_settlement.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "E2 billing: real spent is never below the guard's count of billed calls", "tests": ["ai-visibility-check/engine/tests/test_real_spent_counts_billed_failures.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "F1: a slow client is cut off by a socket timeout", "tests": ["ai-visibility-check/tests/test_slow_client_timeout.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "F2: token routes are limited per address; long report ids", "tests": ["ai-visibility-check/tests/test_token_route_limits.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "F3: an adaptive rerun with round 1 stored completes", "tests": ["ai-visibility-check/engine/tests/test_adaptive_rerun_stored.py"], "status": "fixed"},
+  {"product": "avc", "fix": "f89f318c", "rule": "F4: a cap-stop partial report needs a minimum share of answers", "tests": ["ai-visibility-check/engine/tests/test_partial_report_minimum.py"], "status": "fixed"}
+ ]
+}
