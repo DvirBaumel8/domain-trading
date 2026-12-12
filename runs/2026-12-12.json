@@ -1,0 +1,560 @@
+{
+  "date": "2026-12-12",
+  "score_version": "score-v1",
+  "kills": {
+    "read": 1660,
+    "unreadable_lines": 0
+  },
+  "files": {
+    "auction": {
+      "file_built_at": "2026-12-12T15:58:00+02:00",
+      "counts": {
+        "read": 50341,
+        "not_com": 15655,
+        "not_letters": 6143,
+        "too_long": 13851,
+        "unreadable": 0
+      },
+      "dropped": {
+        "no_bid": 14292,
+        "adult": 116,
+        "over_per_name": 10,
+        "over_total": 2
+      },
+      "checked": 272,
+      "logged": 272,
+      "top25": [
+        {
+          "domain": "yamanotsuki.com",
+          "score": 0.9748805898404259,
+          "rank": 1,
+          "price_cents": 20500
+        },
+        {
+          "domain": "zenroku.com",
+          "score": 0.9747217523310616,
+          "rank": 2,
+          "price_cents": 20100
+        },
+        {
+          "domain": "zombieinfo.com",
+          "score": 0.9457030029487979,
+          "rank": 3,
+          "price_cents": 21500
+        },
+        {
+          "domain": "vitalconcept.com",
+          "score": 0.9195549473286827,
+          "rank": 4,
+          "price_cents": 13000
+        },
+        {
+          "domain": "praylive.com",
+          "score": 0.8459661787575689,
+          "rank": 5,
+          "price_cents": 12600
+        },
+        {
+          "domain": "pdbq.com",
+          "score": 0.8403800747488447,
+          "rank": 6,
+          "price_cents": 14000
+        },
+        {
+          "domain": "topfootwear.com",
+          "score": 0.8261115257004088,
+          "rank": 7,
+          "price_cents": 8500
+        },
+        {
+          "domain": "blackatom.com",
+          "score": 0.8171753143289888,
+          "rank": 8,
+          "price_cents": 7500
+        },
+        {
+          "domain": "barnwoodbbq.com",
+          "score": 0.8048070556885076,
+          "rank": 9,
+          "price_cents": 5500
+        },
+        {
+          "domain": "stageslarque.com",
+          "score": 0.7902038724242925,
+          "rank": 10,
+          "price_cents": 3100
+        },
+        {
+          "domain": "terraos.com",
+          "score": 0.7671937830280765,
+          "rank": 11,
+          "price_cents": 3100
+        },
+        {
+          "domain": "langensteins.com",
+          "score": 0.7662761244627906,
+          "rank": 12,
+          "price_cents": 6500
+        },
+        {
+          "domain": "villaging.com",
+          "score": 0.7593579181568283,
+          "rank": 13,
+          "price_cents": 5900
+        },
+        {
+          "domain": "vibewriting.com",
+          "score": 0.7571876759675435,
+          "rank": 14,
+          "price_cents": 2500
+        },
+        {
+          "domain": "theeightapp.com",
+          "score": 0.7419119792364739,
+          "rank": 15,
+          "price_cents": 2500
+        },
+        {
+          "domain": "redmotion.com",
+          "score": 0.7167682993918839,
+          "rank": 16,
+          "price_cents": 5900
+        },
+        {
+          "domain": "lemurzone.com",
+          "score": 0.6933516676404444,
+          "rank": 17,
+          "price_cents": 2600
+        },
+        {
+          "domain": "skinscout.com",
+          "score": 0.6852487187149867,
+          "rank": 18,
+          "price_cents": 2100
+        },
+        {
+          "domain": "astreva.com",
+          "score": 0.675119923342289,
+          "rank": 19,
+          "price_cents": 4100
+        },
+        {
+          "domain": "trukfit.com",
+          "score": 0.6723993174835992,
+          "rank": 20,
+          "price_cents": 5500
+        },
+        {
+          "domain": "whelping.com",
+          "score": 0.6391345912857265,
+          "rank": 21,
+          "price_cents": 7500
+        },
+        {
+          "domain": "enqd.com",
+          "score": 0.6367519497478668,
+          "rank": 22,
+          "price_cents": 12000
+        },
+        {
+          "domain": "liiviundliivi.com",
+          "score": 0.6360118092002477,
+          "rank": 23,
+          "price_cents": 4500
+        },
+        {
+          "domain": "howismyfrench.com",
+          "score": 0.6205574121709332,
+          "rank": 24,
+          "price_cents": 3500
+        },
+        {
+          "domain": "gregorykuodds.com",
+          "score": 0.6113650526781995,
+          "rank": 25,
+          "price_cents": 3500
+        }
+      ],
+      "top25_le40": [
+        {
+          "domain": "stageslarque.com",
+          "score": 0.7902038724242925,
+          "rank": 1,
+          "price_cents": 3100
+        },
+        {
+          "domain": "terraos.com",
+          "score": 0.7671937830280765,
+          "rank": 2,
+          "price_cents": 3100
+        },
+        {
+          "domain": "vibewriting.com",
+          "score": 0.7571876759675435,
+          "rank": 3,
+          "price_cents": 2500
+        },
+        {
+          "domain": "theeightapp.com",
+          "score": 0.7419119792364739,
+          "rank": 4,
+          "price_cents": 2500
+        },
+        {
+          "domain": "lemurzone.com",
+          "score": 0.6933516676404444,
+          "rank": 5,
+          "price_cents": 2600
+        },
+        {
+          "domain": "skinscout.com",
+          "score": 0.6852487187149867,
+          "rank": 6,
+          "price_cents": 2100
+        },
+        {
+          "domain": "howismyfrench.com",
+          "score": 0.6205574121709332,
+          "rank": 7,
+          "price_cents": 3500
+        },
+        {
+          "domain": "gregorykuodds.com",
+          "score": 0.6113650526781995,
+          "rank": 8,
+          "price_cents": 3500
+        },
+        {
+          "domain": "paperdecorum.com",
+          "score": 0.5938984079223424,
+          "rank": 9,
+          "price_cents": 3500
+        },
+        {
+          "domain": "komolthai.com",
+          "score": 0.5880055295027342,
+          "rank": 10,
+          "price_cents": 3500
+        },
+        {
+          "domain": "flbeachhotels.com",
+          "score": 0.5676728615288569,
+          "rank": 11,
+          "price_cents": 3100
+        },
+        {
+          "domain": "tamanbahasa.com",
+          "score": 0.5447805870080339,
+          "rank": 12,
+          "price_cents": 3500
+        },
+        {
+          "domain": "dermaduonyc.com",
+          "score": 0.5396086966661269,
+          "rank": 13,
+          "price_cents": 3500
+        },
+        {
+          "domain": "truthitalian.com",
+          "score": 0.5255762434260448,
+          "rank": 14,
+          "price_cents": 3500
+        },
+        {
+          "domain": "arabkitsch.com",
+          "score": 0.5252151671672255,
+          "rank": 15,
+          "price_cents": 3500
+        },
+        {
+          "domain": "bellbrackley.com",
+          "score": 0.5237001296226945,
+          "rank": 16,
+          "price_cents": 3500
+        },
+        {
+          "domain": "denesvarjon.com",
+          "score": 0.5178072575740355,
+          "rank": 17,
+          "price_cents": 2600
+        },
+        {
+          "domain": "ibelieveinadv.com",
+          "score": 0.5089398917935201,
+          "rank": 18,
+          "price_cents": 1800
+        },
+        {
+          "domain": "smokinstangs.com",
+          "score": 0.49713855404607643,
+          "rank": 19,
+          "price_cents": 1600
+        },
+        {
+          "domain": "littlestarjax.com",
+          "score": 0.477292147486198,
+          "rank": 20,
+          "price_cents": 3500
+        },
+        {
+          "domain": "ezcomclass.com",
+          "score": 0.4748315691180742,
+          "rank": 21,
+          "price_cents": 3500
+        },
+        {
+          "domain": "patricellis.com",
+          "score": 0.47389278638335164,
+          "rank": 22,
+          "price_cents": 3500
+        },
+        {
+          "domain": "castgame.com",
+          "score": 0.47325959880004187,
+          "rank": 23,
+          "price_cents": 2600
+        },
+        {
+          "domain": "veggieflames.com",
+          "score": 0.45995110814650825,
+          "rank": 24,
+          "price_cents": 3500
+        },
+        {
+          "domain": "tokunoyu.com",
+          "score": 0.4517947220119266,
+          "rank": 25,
+          "price_cents": 3500
+        }
+      ]
+    },
+    "closeout": {
+      "file_built_at": "2026-12-12T16:00:49+02:00",
+      "counts": {
+        "read": 278287,
+        "not_com": 101276,
+        "not_letters": 36251,
+        "too_long": 67512,
+        "unreadable": 0
+      },
+      "dropped": {
+        "ended": 6652,
+        "price": 40561,
+        "no_demand_sign": 25194,
+        "already_logged": 196,
+        "adult": 427
+      },
+      "checked": 218,
+      "logged": 218,
+      "top25": [
+        {
+          "domain": "ranfund.com",
+          "score": 0.96165803711731,
+          "rank": 1,
+          "price_cents": 1100
+        },
+        {
+          "domain": "lunchst.com",
+          "score": 0.959327175423421,
+          "rank": 2,
+          "price_cents": 1100
+        },
+        {
+          "domain": "hefactor.com",
+          "score": 0.9532334251228427,
+          "rank": 3,
+          "price_cents": 1100
+        },
+        {
+          "domain": "ayefi.com",
+          "score": 0.9477091005690689,
+          "rank": 4,
+          "price_cents": 1100
+        },
+        {
+          "domain": "airfees.com",
+          "score": 0.942711365791377,
+          "rank": 5,
+          "price_cents": 1100
+        },
+        {
+          "domain": "ixsit.com",
+          "score": 0.9364904505341547,
+          "rank": 6,
+          "price_cents": 1100
+        },
+        {
+          "domain": "sayexpert.com",
+          "score": 0.9255520653800278,
+          "rank": 7,
+          "price_cents": 1100
+        },
+        {
+          "domain": "nhsave.com",
+          "score": 0.9227861253101549,
+          "rank": 8,
+          "price_cents": 1100
+        },
+        {
+          "domain": "soccerda.com",
+          "score": 0.919952135333037,
+          "rank": 9,
+          "price_cents": 1100
+        },
+        {
+          "domain": "lpbond.com",
+          "score": 0.9155411728687819,
+          "rank": 10,
+          "price_cents": 1100
+        },
+        {
+          "domain": "castfort.com",
+          "score": 0.9112683869448852,
+          "rank": 11,
+          "price_cents": 1100
+        },
+        {
+          "domain": "newoj.com",
+          "score": 0.9086029111948749,
+          "rank": 12,
+          "price_cents": 1100
+        },
+        {
+          "domain": "itsempire.com",
+          "score": 0.9084383767273018,
+          "rank": 13,
+          "price_cents": 1100
+        },
+        {
+          "domain": "ringtu.com",
+          "score": 0.907971592987228,
+          "rank": 14,
+          "price_cents": 1100
+        },
+        {
+          "domain": "eraant.com",
+          "score": 0.9079628908311683,
+          "rank": 15,
+          "price_cents": 1100
+        },
+        {
+          "domain": "tasurf.com",
+          "score": 0.9064460512939221,
+          "rank": 16,
+          "price_cents": 1100
+        },
+        {
+          "domain": "biketr.com",
+          "score": 0.902669607481009,
+          "rank": 17,
+          "price_cents": 1100
+        },
+        {
+          "domain": "appaton.com",
+          "score": 0.8987575972725111,
+          "rank": 18,
+          "price_cents": 1100
+        },
+        {
+          "domain": "justsaywe.com",
+          "score": 0.897710544518877,
+          "rank": 19,
+          "price_cents": 1100
+        },
+        {
+          "domain": "namtrip.com",
+          "score": 0.8849716040492598,
+          "rank": 20,
+          "price_cents": 1100
+        },
+        {
+          "domain": "waprop.com",
+          "score": 0.8834107238307967,
+          "rank": 21,
+          "price_cents": 1100
+        },
+        {
+          "domain": "sudoin.com",
+          "score": 0.882684131629456,
+          "rank": 22,
+          "price_cents": 1100
+        },
+        {
+          "domain": "orderwu.com",
+          "score": 0.8818181143447431,
+          "rank": 23,
+          "price_cents": 1100
+        },
+        {
+          "domain": "actliv.com",
+          "score": 0.8773134989924035,
+          "rank": 24,
+          "price_cents": 1100
+        },
+        {
+          "domain": "beyju.com",
+          "score": 0.8730467486348632,
+          "rank": 25,
+          "price_cents": 1100
+        }
+      ]
+    }
+  },
+  "killed": [],
+  "history_coverage": {
+    "checked": 5,
+    "reused": 0,
+    "not_checked": 35,
+    "error": 0,
+    "out_of_scope": 450,
+    "shortlist": [
+      "stageslarque.com",
+      "yamanotsuki.com",
+      "terraos.com",
+      "zenroku.com",
+      "vibewriting.com",
+      "zombieinfo.com",
+      "theeightapp.com",
+      "vitalconcept.com",
+      "lemurzone.com",
+      "praylive.com",
+      "skinscout.com",
+      "pdbq.com",
+      "howismyfrench.com",
+      "topfootwear.com",
+      "gregorykuodds.com",
+      "blackatom.com",
+      "paperdecorum.com",
+      "barnwoodbbq.com",
+      "komolthai.com",
+      "langensteins.com",
+      "flbeachhotels.com",
+      "villaging.com",
+      "tamanbahasa.com",
+      "redmotion.com",
+      "dermaduonyc.com",
+      "astreva.com",
+      "truthitalian.com",
+      "trukfit.com",
+      "arabkitsch.com",
+      "whelping.com",
+      "bellbrackley.com",
+      "enqd.com",
+      "denesvarjon.com",
+      "liiviundliivi.com",
+      "ibelieveinadv.com",
+      "jeanlouispgh.com",
+      "smokinstangs.com",
+      "cartagostereo.com",
+      "littlestarjax.com",
+      "urbanbae.com"
+    ],
+    "max_names": 40
+  },
+  "closes": 414,
+  "totals": {
+    "auctions": 3786,
+    "closeouts": 4596,
+    "with_last_price": 7161
+  }
+}
