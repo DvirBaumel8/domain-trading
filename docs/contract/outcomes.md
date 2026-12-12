@@ -1,0 +1,31 @@
+# Outcomes report (`outcome/1`)
+
+A weekly job writes a public report to the branch `outcomes`: `weekly/<Monday>.md` and `weekly/<Monday>.jsonl`, and nothing else. Counts and public facts only. The service never imports `src/outcomes/` and has no route for it.
+
+## Row
+
+One JSON object per line with exactly these fields; anything else fails the job and nothing is written.
+
+| Field | Values |
+|---|---|
+| `schema` | `outcome/1` |
+| `week` | ISO date of a Monday (UTC) |
+| `line` | `avc`, `ghl`, `apify`, `domains`, `x`, `other` |
+| `metric` | counts: `visits`, `free_checks`, `checkout_clicks`, `paid_orders`, `impressions`, `likes`, `reposts`, `replies`, `clicks`, `names_ranked`, `names_closed`, `no_close_yet`; ratios: `rank_corr` (-1..1), `top_bucket_hit` (0..1) |
+| `ref` | `null` or `x-<id>`, id 5-25 digits. No other source tag is ever a ref |
+| `window` | `48h`, `7d`, `week` |
+| `value` | finite number; a count is a non-negative integer |
+| `source` | `stats`, `x_api`, `x_manual`, `shadow_log` |
+
+Every string field is an enum, the ref shape or the ISO week, so there is no free text. A forbidden-shape scan (email, IP, phone, order id, GHL id, token) runs on each serialised row as a second check.
+
+## Inputs
+
+- **A** `GET /api/stats?from=<Mon>&to=<Sun>&group=source` (UTC), only `rows` and `totals`; `page_views` is `visits`, `free_check_starts` is `free_checks`, plus `checkout_clicks`, `paid_orders`. `internal`, `all`, `origins` and `page_views_raw` are never read. `x-<id>` is a ref on line `x`; `ghl-` is line `ghl`, `apify-` is `apify`, `email-`, `dir-` and untagged are `avc`, the rest is `other`, summed and never written as a ref.
+- **B** `shadow-log` `closes/DATE.jsonl` joined with `shadow/DATE.jsonl` on `domain`, `source` and the `logged_at` day; only `final: true` closes count, the rest are `no_close_yet`. Spearman correlation of the score and the close price, and the share of the top 10 percent by score that closed above the median. Under 30 pairs: `too few`, no ratio rows.
+- **C** `docs/requests/outcomes/x-posts.csv` (`post_id,posted_at`) and `x-manual.csv` (`post_id,window,impressions,likes,reposts,replies,clicks`, window `48h` or `7d`), read on `main`, written never. With `X_BEARER_TOKEN` the job makes one read to `api.x.com`; any non-200 answer or error means `x_source: manual`, no retry.
+- **D** one line per service from the A rows, `no data source` where there are none.
+
+## Never written
+
+Email, IP, business name, GHL or company id, order id, customer text, a token. The job writes only under `weekly/`.
