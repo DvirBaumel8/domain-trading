@@ -92,7 +92,7 @@ class ListPrice(PayBase):
         self.assertEqual(status, 200)
         self.assertIn(b"AI Accuracy Audit", report)
         self.assertNotIn(b"<div class='page'>", report)
-        self.assertNotIn(b"/r/" + o["token"].encode() + b".pdf", report)
+        self.assertEqual(report.count(b"/r/" + o["token"].encode() + b".pdf"), 1)
 
     def test_payment_before_the_intake_waits_and_the_intake_then_runs_it(self):
         code, res = self.pay("pol_r2")

@@ -202,9 +202,24 @@ def accuracy_info(product_id):
     return {"type": "accuracy", "name": ACCURACY_NAME, "price_usd": ACCURACY_PRICE_USD, "autorun": True, "manual": ()}
 
 
+ACCURACY_PAY_KEY = "payLinkAccuracy"
+
+
+def accuracy_link():
+    """AIVIS_ACCURACY_LINK when it is a Polar checkout URL (https://buy.polar.sh/polar_cl_...), else ""."""
+    v = os.environ.get("AIVIS_ACCURACY_LINK", "").strip()
+    return v if _LINK.fullmatch(v) else ""
+
+
 def accuracy_link_valid():
-    """True when AIVIS_ACCURACY_LINK is a Polar checkout URL. Read only for /health; the /go/ link itself is part 3."""
-    return bool(_LINK.fullmatch(os.environ.get("AIVIS_ACCURACY_LINK", "").strip()))
+    """True when AIVIS_ACCURACY_LINK is a Polar checkout URL (also read by /health)."""
+    return bool(accuracy_link())
+
+
+def accuracy_pay_links():
+    """{"payLinkAccuracy": url} only with the flag on and a valid link; served only as /go/payLinkAccuracy."""
+    link = accuracy_link() if accuracy_on() else ""
+    return {ACCURACY_PAY_KEY: link} if link else {}
 
 
 def autorun_types():
