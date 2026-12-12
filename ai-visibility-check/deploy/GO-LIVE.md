@@ -64,6 +64,10 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 | `AIVIS_COST_<ENGINE>` | unset (= measured price) | estimated dollars per call for one engine; leave unset | existing, leave as is |
 | `AIVIS_RATE_<ENGINE>_<PART>` | unset (= measured rates) | dollars per million tokens in or out, or per 1,000 searches, for one engine; leave unset | existing, leave as is |
 | `AIVIS_MODEL_<ENGINE>` | unset (= default model) | model id for one engine; leave unset | existing, leave as is |
+| `AVC_ACCURACY` | unset or `0` | the R1 accuracy audit switch; off, and nothing reads it yet | existing, leave as is |
+| `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | existing, leave as is |
+| `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | existing, leave as is |
+| `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | existing, leave as is |
 | `AVC_MONTHLY` | unset | exactly `1`: sells and shows the monthly plan; off still serves existing subscribers | G4 monthly |
 | `AIVIS_MONTHLY_PRODUCT` | unset | the Polar product id of the plan (a UUID) | G4 monthly |
 | `AIVIS_MONTHLY_LINK` | unset | the Polar checkout link of the plan (`https://buy.polar.sh/polar_cl_...`) | G4 monthly |
