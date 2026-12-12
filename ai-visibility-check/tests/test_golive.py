@@ -415,7 +415,7 @@ class Runbook(unittest.TestCase):
 # 3. Behaviour: never on == on then off, and what a customer in flight gets
 # ---------------------------------------------------------------------------------------------------------------
 PAGES = ["/", "/more.html", "/terms.html", "/privacy.html", "/refunds.html", "/faq.html", "/thanks.html", "/agency.html",
-         "/llms.txt", "/robots.txt", "/sitemap.xml", "/assets/app.js", "/health"]
+         "/llms.txt", "/robots.txt", "/sitemap.xml", "/assets/app.js", "/health", "/health/full"]
 STATS = "/api/stats"
 STATS_TOKEN = "s" * 12 + "t" * 12 + "u" * 8
 
@@ -425,7 +425,7 @@ def digest(body):
 
 
 class Snapshots:
-    """Mixin: `self.fetch(path, headers) -> (status, bytes, headers)`. `snapshot()` records the public pages, /health,
+    """Mixin: `self.fetch(path, headers) -> (status, bytes, headers)`. `snapshot()` records the public pages, /health, /health/full,
     the script and /api/stats (token set), so two runs can be compared."""
     snapshot_paths = PAGES
 
@@ -461,7 +461,7 @@ class G1Freemium(Snapshots, fb.FreemiumCase):
         os.environ["AVC_FREEMIUM_UI"] = "1"
         on = self.snapshot()
         self.assertNotEqual(on["/assets/app.js"], never["/assets/app.js"])        # the gate really changed things while on
-        self.assertEqual(self.jcall("GET", "/health")[1]["freemium_ui"], True)
+        self.assertEqual(self.jcall("GET", "/health/full")[1]["freemium_ui"], True)
         job, post, poll = self.run_check()
         self.assertTrue(poll["gate"])
         self.assertEqual(self.unlock(job)[0], 200)
@@ -469,7 +469,7 @@ class G1Freemium(Snapshots, fb.FreemiumCase):
         os.environ.pop("AVC_FREEMIUM_UI")
         after = self.snapshot()
         self.assertSame(never, after)
-        self.assertEqual(self.jcall("GET", "/health")[1]["freemium_ui"], False)
+        self.assertEqual(self.jcall("GET", "/health/full")[1]["freemium_ui"], False)
         with open(os.path.join(ROOT, "site", "assets", "app.js"), "rb") as fh:
             self.assertEqual(self.call("GET", "/assets/app.js")[1], fh.read())
         self.assertEqual(len(self.leads()), leads_on)                              # the listed rows stay: leads/
@@ -642,14 +642,14 @@ class G3Cost(Snapshots, fb.FreemiumCase):
 
     def test_pages_and_health_on_then_off_equal_never_on(self):
         never = self.snapshot()
-        h0 = self.jcall("GET", "/health")[1]
+        h0 = self.jcall("GET", "/health/full")[1]
         self.set_on(os.path.join(self.tmp, "pool"))
         on = self.snapshot()
-        self.assertNotEqual(on["/health"], never["/health"])                          # cap_usd and hold_at moved while on
+        self.assertNotEqual(on["/health/full"], never["/health/full"])                          # cap_usd and hold_at moved while on
         self.assertNotEqual(on["/"], never["/"])                                      # the method sentence moved too
         self.set_off()
         self.assertSame(never, self.snapshot())
-        self.assertEqual(self.jcall("GET", "/health")[1], h0)
+        self.assertEqual(self.jcall("GET", "/health/full")[1], h0)
 
     # -- an order run with fake engines: never-pool, pool on, pool off ------------------------------------------
     def order_run(self, name, engines, out, **kw):
@@ -739,7 +739,7 @@ class G3Cost(Snapshots, fb.FreemiumCase):
     def test_bad_values_never_reach_a_page_and_health_never_echoes_a_value(self):
         os.environ["AIVIS_ORDER_CAP_USD"] = "bad-cap-FIXTURE"
         os.environ["AIVIS_ROUNDS"] = "weird-FIXTURE"
-        st, body, _ = self.call("GET", "/health")
+        st, body, _ = self.call("GET", "/health/full")
         self.assertEqual(st, 200)
         self.assertNotIn(b"FIXTURE", body)
 
@@ -771,8 +771,8 @@ class G4Monthly(Snapshots, mb.MonthlyBase):
         os.environ.update(saved)
         os.environ["AIVIS_MONTHLY_EFFECTIVE"] = "2026-12-20"
         on = self.snapshot()
-        self.assertTrue(self.jcall("GET", "/health")[1]["monthly"])
-        self.assertNotEqual(on["/health"], never["/health"])
+        self.assertTrue(self.jcall("GET", "/health/full")[1]["monthly"])
+        self.assertNotEqual(on["/health/full"], never["/health/full"])
         self.first_cycle()
         self.assertEqual(self.mpay("pol_m2", reason="subscription_cycle")[1]["status"], "paid")
         self.assertEqual(len(self.sub_orders()), 2)
@@ -795,7 +795,7 @@ class G4Monthly(Snapshots, mb.MonthlyBase):
         os.environ["AIVIS_MONTHLY_EFFECTIVE"] = "2026-12-20"
         st, _, h = self.call("GET", "/go/payLinkMonthly")
         self.assertEqual((st, h["Location"]), (302, mb.MLINK))
-        health = self.jcall("GET", "/health")[1]
+        health = self.jcall("GET", "/health/full")[1]
         self.assertEqual((health["monthly"], health["monthly_ready"], health["monthly_public"]), (True, True, True))
         os.environ.pop("AIVIS_MONTHLY_LINK")
         self.assertEqual(self.call("GET", "/go/payLinkMonthly")[0], 404)

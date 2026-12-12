@@ -30,10 +30,11 @@ CASE = "raleigh-dental"
 LABEL = "A general dental practice in Raleigh, NC"     # the public label; the fixture city never appears
 WIDTH = 900
 RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld): "
-            "three AI assistants with live web search (ChatGPT, Gemini, Claude), 5 customer questions, 1 answer each "
-            "(15 answers; 2 came back empty and are not counted), names checked against the US NPI registry. "
-            "The practice was picked after the run from the businesses the AI named. A paid report asks {q} questions "
-            "with {r} repeats per assistant, so its ranges are much tighter.")
+            "three AI assistants (ChatGPT, Gemini, Claude), all three with live web search on that run, 5 customer questions, "
+            "1 answer each (15 answers; 2 came back empty and are not counted), names checked against the US NPI registry. "
+            "The practice was picked after the run from the businesses the AI named. Today's paid reports ask ChatGPT and "
+            "Claude with web search and Gemini from the model's own knowledge, without web search. A paid report asks {q} "
+            "questions with {r} repeats per assistant, so its ranges are much tighter.")
 REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
                "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
 REF_TAG = '<script src="assets/ref.js"></script></body>'

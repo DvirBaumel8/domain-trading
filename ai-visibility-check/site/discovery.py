@@ -39,7 +39,7 @@ COMING_SOON_PLANS = ("Visibility", "Growth", "Dominate")   # monthly plans: neve
 
 def addon_offers_enabled():
     """The ONE switch for every add-on checkout link and add-on `offers` entry on discovery and city pages.
-    It is main's ADDONS_CHECKOUT helper (on unless the env value is exactly 'off') and nothing else."""
+    It is products.addons_checkout_on (always off since the Polar compliance CR) and nothing else."""
     return products.addons_checkout_on()
 
 

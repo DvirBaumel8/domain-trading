@@ -216,7 +216,7 @@ class Durability(ServerCase):
                 self.assertEqual(fake_apis.CALLS, [])
                 self.assertEqual(delivery.resume_orders(self.store(), server.alert), [oid])   # still blocked, still queued
                 self.assertEqual((self.order(oid)["status"], fake_apis.CALLS), ("queued", []))
-                h = json.loads(self.get("/health")[1])
+                h = json.loads(self.get("/health/full")[1])
                 self.assertEqual(h["ok"], True); self.assertEqual(h["autorun"], "blocked")
                 self.assertEqual(h["allow_paid"], missing != "AIVIS_ALLOW_PAID")
                 self.assertEqual(h["alerts"], missing != "alert channel")
@@ -230,10 +230,10 @@ class Durability(ServerCase):
                 os.environ["ORDERS_REPO"] = REPO if missing != "alert channel" else ""
 
     def test_health_states(self):
-        h = json.loads(self.get("/health")[1])
+        h = json.loads(self.get("/health/full")[1])
         self.assertEqual((h["autorun"], h["allow_paid"], h["alerts"], h["orders_store"]), ("off", True, True, "remote"))
         os.environ["AIVIS_AUTORUN"] = "1"; self.with_webhook()
-        self.assertEqual(json.loads(self.get("/health")[1])["autorun"], "on")
+        self.assertEqual(json.loads(self.get("/health/full")[1])["autorun"], "on")
 
     # 3. sweep
     def test_sweep_alerts_once_per_six_hours(self):

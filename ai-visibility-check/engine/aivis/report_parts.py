@@ -21,6 +21,8 @@ NOT_MEDICAL = ("This report measures how AI assistants name businesses. It is no
                "rating of any provider.")
 NO_REGISTER_NOTE = ("Named by AI, not verified: we could not check these names against a register for this trade. "
                     "Some may be real businesses you should know about.")
+CONFIRMED_NOTE = ("Matched in the official register under the name AI used. A name not matched is often a trade name, "
+                  "another legal name or another town, so it may still be a real business.")   # next to the "confirmed exist" KPI
 
 
 WEBSITE_NOT_READ = "We did not read your website for this report, so it has no website findings."

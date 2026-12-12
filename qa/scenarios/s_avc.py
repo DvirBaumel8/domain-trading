@@ -32,6 +32,8 @@ def _free_check(body=None):
 
 def test_avc_01_health():
     r = qa.call("GET", A("/health"))
+    assert r.status == 200 and r.json() == {"ok": True}         # public: liveness only
+    r = qa.call("GET", A("/health/full"))                        # operator view: loopback peer, no proxy header
     j = r.json()
     assert r.status == 200 and j.get("ok") is True
     assert j.get("allow_paid") is False, "AIVIS_ALLOW_PAID must be off in the sandbox"

@@ -41,7 +41,7 @@ class FlagOff(tb.TrackCase):
         self.raw("GET", "/?ref=x"); self.raw("GET", "/")
         track.flush()
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "track.sqlite3")))
-        self.assertFalse(json.loads(self.raw("GET", "/health")[1])["tracking"])
+        self.assertFalse(json.loads(self.raw("GET", "/health/full")[1])["tracking"])
 
 
 class Views(tb.TrackCase):
@@ -52,7 +52,7 @@ class Views(tb.TrackCase):
         st, data, hd = self.beacon("/")
         self.assertEqual((st, data), (204, b""))
         self.assertEqual((self.count("view_raw"), self.count("view")), (1, 1))
-        self.assertTrue(json.loads(self.raw("GET", "/health")[1])["tracking"])
+        self.assertTrue(json.loads(self.raw("GET", "/health/full")[1])["tracking"])
 
     def test_bot_load_adds_raw_only(self):
         self.raw("GET", "/", headers={"User-Agent": "Googlebot/2.1"})

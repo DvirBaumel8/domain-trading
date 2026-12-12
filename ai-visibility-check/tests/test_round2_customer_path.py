@@ -496,6 +496,8 @@ class Health(Base):
         self.assertNotIn("sk-secret", json.dumps(h))
         self.assertEqual(self.get("/health")[0], 200)
         self.assertNotIn("sk-secret", self.get("/health")[1])
+        self.assertEqual(json.loads(self.get("/health")[1]), {"ok": True})           # public: liveness only
+        self.assertEqual(json.loads(self.get("/health/full")[1])["cap_usd"], 18.0)   # operator view (loopback)
 
     def test_no_key_or_customer_data_in_health(self):
         self.paid_order()

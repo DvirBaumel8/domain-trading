@@ -37,6 +37,7 @@ Write `docs/qa/YYYY-MM-DD.md` (at most about 150 lines). Sections, in this order
 4. **Would-have-cost:** what the fake vendor calls would have cost if real, per product. This shows the spend profile.
 5. **Quality notes:** slow endpoints, flaky tests, inconsistent errors, UX and copy problems.
    End it with the output of `python3 qa/lib/stale_branches.py` (read-only `gh api`): the line `Branches with commits and no PR > 24h: <count>`, then each branch with its last commit date and age. Data branches and branches with an open or merged PR are left out. This line is informational and does not by itself make the sign-off NOT READY. Its test: `python3 -m unittest discover -s qa/tests`.
+   Also list each UTC day of the last 7 with no `shadow log <day>` commit on `shadow-log` (the pre-filter's missed days; `gh api repos/DvirBaumel8/domain-trading/commits?sha=shadow-log`), and how many of the 7 were written by a manual dispatch rather than the schedule (the prefilter runs' `event`).
 6. **Top 5 improvements**, ranked by value against effort.
 7. **Sandbox health:** anything that blocked a scenario, and the net-guard result.
 8. **Switches:** run `python3 ai-visibility-check/deploy/golive_check.py --env <an empty file>` (the repo defaults) and list each line. Any switch ON is red.

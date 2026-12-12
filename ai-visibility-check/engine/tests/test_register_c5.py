@@ -50,6 +50,19 @@ class Headline(unittest.TestCase):
         self.assertEqual(2 + len(lst), 5)
         self.assertEqual(len(other_businesses(res.records, HOME)), 5)
 
+    def test_the_register_line_sits_next_to_the_kpi_only_with_a_register(self):
+        from aivis.report_parts import CONFIRMED_NOTE
+        self.assertEqual(CONFIRMED_NOTE, "Matched in the official register under the name AI used. A name not matched is often "
+                                         "a trade name, another legal name or another town, so it may still be a real business.")
+        page = render(small())
+        self.assertEqual(page.count(CONFIRMED_NOTE), 1)
+        kpi = page.index("<b>2 of 5</b><span>practices AI named that we confirmed exist</span>")
+        self.assertLess(kpi, page.index(CONFIRMED_NOTE))
+        self.assertLess(page.index(CONFIRMED_NOTE), page.index("Engines:"))
+        res = small()
+        res.has_register = False
+        self.assertNotIn(CONFIRMED_NOTE, render(res))
+
     def test_target_is_in_neither_count_nor_list(self):
         page = render(small())
         self.assertNotIn(f"<li>{HOME}</li>", page)

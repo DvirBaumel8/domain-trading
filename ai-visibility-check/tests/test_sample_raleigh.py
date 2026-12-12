@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 import discovery  # noqa: E402
 from aivis.report_pro import CSS  # noqa: E402
 
-CAPTION = "Real sample report: a Raleigh dental practice, 3 AI assistants with live web search, name withheld"
+CAPTION = ("Real sample report (run of 4 Dec 2026): a Raleigh dental practice, name withheld. On that run all 3 AI "
+           "assistants used live web search; today's paid reports ask Gemini from the model's own knowledge, without web search")
 
 
 FIXTURES = os.path.join(HERE, "..", "engine", "tests", "fixtures")

@@ -18,7 +18,7 @@ ADDON_KEYS = products.ADDON_PAY_KEYS
 
 
 class flag:
-    """Set ADDONS_CHECKOUT for a block (None = unset = the shipped default, on)."""
+    """Set ADDONS_CHECKOUT for a block (None = unset). The code no longer reads it: the add-on checkout is off in code."""
     def __init__(self, value):
         self.value = value
 
@@ -109,20 +109,19 @@ class ProductMapTests(Base):
         self.assertIn("Listings Consistency Check", names)       # the two Listings tiers (#79)
         self.assertIn("Listings with fix pack", names)
 
-    def test_schema_prices_equal_products_map_when_addons_on(self):
-        for value in (None, "on", ""):                 # on by default; only the exact value "off" turns it off
+    def test_schema_offers_only_the_base_whatever_the_switch(self):
+        base = products.site_name(products.TYPES["base"])
+        for value in (None, "on", "", "off"):          # the add-ons are done by hand: never an offer (Polar compliance CR)
             with flag(value):
-                got = {p["name"]: p["offers"]["price"] for p in self.graph() if p["@type"] == "Product"}
-            self.assertEqual(got, {products.site_name(p): str(p["price_usd"]) for p in products.PRODUCTS.values()})
-            self.assertEqual(got, {n: str(price) for n, (_, price) in self.visible_table().items()})
-            self.assertEqual(sorted(got.values(), key=int), ["149", "149", "249", "249", "397", "99"][:0] or
-                             sorted(["149", "149", "99", "249", "249", "397"], key=int))
+                got = {p["name"]: p["offers"]["price"] for p in self.graph() if p["@type"] == "Product" and "offers" in p}
+            self.assertEqual(got, {base: str(products.TYPES["base"]["price_usd"])}, value)
+            self.assertEqual(got[base], self.visible_table()[base][1].__str__())
 
     def test_two_listings_tiers_in_schema(self):
         with flag(None):
             by = {p["name"]: p for p in self.graph() if p["@type"] == "Product"}
-        self.assertEqual(by["Listings Consistency Check"]["offers"]["price"], "99")
-        self.assertEqual(by["Listings with fix pack"]["offers"]["price"], "249")
+        self.assertNotIn("offers", by["Listings Consistency Check"])
+        self.assertNotIn("offers", by["Listings with fix pack"])
         self.assertNotIn("corrected-listing pack", by["Listings Consistency Check"]["description"])
         self.assertIn("corrected-listing pack", by["Listings with fix pack"]["description"])
         self.assertIn("Listings with fix pack", by[products.site_name(products.TYPES["bundle"])]["description"])
@@ -191,7 +190,7 @@ class ProductMapTests(Base):
 # ---- add-on switch ---------------------------------------------------------------------------------
 class AddonSwitchTests(Base):
     def test_switch_is_mains_helper_and_single(self):
-        for value, on in ((None, True), ("", True), ("on", True), ("OFF", True), ("off", False)):
+        for value, on in ((None, False), ("", False), ("on", False), ("OFF", False), ("off", False)):
             with flag(value):
                 self.assertEqual(discovery.addon_offers_enabled(), on, value)
                 self.assertEqual(discovery.addon_offers_enabled(), products.addons_checkout_on())
@@ -201,36 +200,38 @@ class AddonSwitchTests(Base):
         self.assertNotIn("ADDONS_CHECKOUT", src.split("def addon_offers_enabled", 1)[1].split("def product_list", 1)[0]
                          .split('"""')[2])                        # no second flag read inside the function body
 
-    def test_flag_on_offers_for_every_product_and_no_monthly_offer(self):
-        with flag(None):
-            graph = self.graph()
-            self.assertEqual(sorted(x["name"] for x in graph if x["@type"] == "Product" and "offers" in x),
-                             sorted(products.site_name(p) for p in products.PRODUCTS.values()))
-            self.assertNotIn("/ month", json.dumps(graph))
-            for plan in discovery.COMING_SOON_PLANS:
-                self.assertFalse([x for x in graph if x.get("name") in (plan, plan + " plan")])
+    def test_no_value_offers_an_addon_and_no_monthly_offer(self):
+        for value in (None, "on"):
+            with flag(value):
+                graph = self.graph()
+                self.assertEqual(sorted(x["name"] for x in graph if x["@type"] == "Product" and "offers" in x),
+                                 [products.site_name(products.TYPES["base"])])
+                self.assertNotIn("/ month", json.dumps(graph))
+                for plan in discovery.COMING_SOON_PLANS:
+                    self.assertFalse([x for x in graph if x.get("name") in (plan, plan + " plan")])
 
     def test_flag_off_no_addon_offers_or_checkout_urls_on_new_pages(self):
         urls = {k: products.PAY_LINKS[k] for k in ADDON_KEYS}
         pages = ["/llms.txt", "/city", "/city/dentists-austin-tx"] + discovery.trade_paths()
-        with flag("off"):
-            for p in pages:
-                body = self.get(p)[1]
-                for k, u in urls.items():
-                    self.assertNotIn(u, body, (p, k))
-                    self.assertNotIn(k, body, (p, k))
-            home = self.get("/")[1]
-            for u in urls.values():
-                self.assertNotIn(u, home)
-            graph = self.ld(home)[0]["@graph"]
-            base = products.site_name(products.TYPES["base"])
-            self.assertEqual([x["name"] for x in graph if x["@type"] == "Product" and "offers" in x], [base])
-            for x in graph:
-                if x["@type"] == "Product" and x["name"] != base:
-                    self.assertNotIn("offers", x)
-                    self.assertNotIn("price", json.dumps(x).lower())
-            self.assertEqual(json.dumps(graph).count("InStock"), 1)
-            self.assertIn(products.PAY_LINKS["payLinkCheck"], self.get("/for/dentists")[1])   # base keeps its buy button
+        for value in ("off", None, "on"):
+            with flag(value):
+                for p in pages:
+                    body = self.get(p)[1]
+                    for k, u in urls.items():
+                        self.assertNotIn(u, body, (p, k))
+                        self.assertNotIn(k, body, (p, k))
+                home = self.get("/")[1]
+                for u in urls.values():
+                    self.assertNotIn(u, home)
+                graph = self.ld(home)[0]["@graph"]
+                base = products.site_name(products.TYPES["base"])
+                self.assertEqual([x["name"] for x in graph if x["@type"] == "Product" and "offers" in x], [base])
+                for x in graph:
+                    if x["@type"] == "Product" and x["name"] != base:
+                        self.assertNotIn("offers", x)
+                        self.assertNotIn("price", json.dumps(x).lower())
+                self.assertEqual(json.dumps(graph).count("InStock"), 1)
+                self.assertIn(products.PAY_LINKS["payLinkCheck"], self.get("/for/dentists")[1])   # base keeps its buy button
 
     def test_flag_on_new_pages_still_only_base_checkout(self):
         with flag(None):

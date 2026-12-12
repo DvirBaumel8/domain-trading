@@ -298,6 +298,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              f"<b>{s.score}</b><span>out of 100<br>AI visibility</span></div></div></div><div><div class='kpis'>"
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
              f"{kpi2}{kpi3}</div>"
+             + (f"<p class='sub' style='margin-top:8px'>{E(rp.CONFIRMED_NOTE)}</p>" if reg else "") +
              f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}.{' ' + E(rp.MODE_NOTE) if not one_mode else ''} We report how often you are named across many "
              f"questions, with a 95% range, because AI answers change every time.</p>"
              f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>")

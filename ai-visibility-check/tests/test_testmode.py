@@ -312,7 +312,7 @@ class EndpointTests(ServerCase):
 
     def health(self):
         c = http.client.HTTPConnection("127.0.0.1", self.port)
-        c.request("GET", "/health")
+        c.request("GET", "/health/full")
         return json.loads(c.getresponse().read())
 
     def test_11_intake_strips_test_fields(self):

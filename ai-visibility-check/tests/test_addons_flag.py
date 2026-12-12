@@ -1,4 +1,5 @@
-"""ADDONS_CHECKOUT flag: on by default; only the exact value 'off' hides add-on checkout URLs and buttons."""
+"""Add-on checkout: off in code (Polar compliance CR, 12 Dec 2026). ADDONS_CHECKOUT is no longer read: whatever its value,
+no add-on checkout URL or buy button is served, and the webhook still delivers add-on orders already paid."""
 import os, re, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,8 +27,8 @@ class FlagTests(ta.Base):
             out[p] = body
         return out
 
-    def test_off_leaks_no_addon_url(self):
-        for flag in ("off",):
+    def test_no_value_leaks_an_addon_url(self):
+        for flag in (None, "", "on", "ON", "true", "1", "OFF", "off ", " off", "Off", "off"):
             pages = self.served(flag)
             everything = "\n".join(pages.values())
             for key, url in ta.URLS.items():
@@ -48,26 +49,6 @@ class FlagTests(ta.Base):
                 self.assertIn(name, html)                        # product rows stay
             self.assertEqual(html.count("Coming soon - join waitlist</a>"), 5)    # the 5 add-ons; monthly plans are a plain line
 
-    def test_on_values_show_exact_urls_and_buttons(self):
-        for flag in (None, "", "on", "ON", "true", "1", "OFF", "off ", " off", "Off"):
-            self.check_on(flag)
-
-    def check_on(self, flag):
-        pages = self.served(flag)
-        cfg = pages["/assets/config.js"]
-        for key, url in ta.URLS.items():
-            self.assertIn(f'"{key}": "{url}"', cfg, flag)
-        self.assertIn(CHECK_URL, cfg)
-        html = pages["/more.html"]
-        for pk, name in NAMES.items():
-            self.assertRegex(html, r'<a class="btn ghost" data-pay="' + pk + r'" href="#pricing">Buy the ' + re.escape(name) + " — \\$")
-        self.assertEqual(html.count("Coming soon - join waitlist</a>"), 0)       # monthly plans are a plain line
-        self.assertIn('data-pay="payLinkCheck"', html)
-
-    def test_flag_read_per_request(self):
-        self.served("off"); self.assertNotIn(ta.URLS["payLinkMaps"], self.served("off")["/assets/config.js"])
-        self.assertIn(ta.URLS["payLinkMaps"], self.served(None)["/assets/config.js"])
-
     def test_config_is_generated_not_static(self):
         self.assertFalse(os.path.exists(os.path.join(os.path.dirname(server.__file__), "assets", "config.js")))
         self.assertEqual(set(products.PAY_LINKS), set(products.PAY_KEYS))
@@ -85,11 +66,14 @@ class FlagTests(ta.Base):
         self.assertEqual(len(self.manual_orders()), 4)
         self.assertEqual(self.runs(), 0)
 
-    def test_default_is_on(self):
-        os.environ.pop("ADDONS_CHECKOUT", None)
-        self.assertTrue(products.addons_checkout_on())
-        os.environ["ADDONS_CHECKOUT"] = "off"
-        self.assertFalse(products.addons_checkout_on())
+    def test_always_off(self):
+        for flag in (None, "", "on", "1", "off"):
+            if flag is None:
+                os.environ.pop("ADDONS_CHECKOUT", None)
+            else:
+                os.environ["ADDONS_CHECKOUT"] = flag
+            self.assertFalse(products.addons_checkout_on(), flag)
+            self.assertEqual(set(products.visible_pay_links()) & set(products.ADDON_PAY_KEYS), set(), flag)
 
 
 if __name__ == "__main__":

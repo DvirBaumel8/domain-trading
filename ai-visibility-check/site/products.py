@@ -54,8 +54,8 @@ PAY_KEYS = {"payLinkCheck": "base", "payLinkMaps": "maps", "payLinkListingsCheck
             "payLinkListings": "listings",
             "payLinkContent": "content", "payLinkBundle": "bundle"}
 
-# The one server-side map of Polar checkout URLs (public once shown, but the add-on ones are served unless
-# the ADDONS_CHECKOUT flag is exactly 'off'). The base check is always served.
+# The one server-side map of Polar checkout URLs. Only the base check (and the agency / monthly links behind their
+# own flags) is served; the add-on ones never are (addons_checkout_on). Kept to recognise the products, not to sell.
 PAY_LINKS = {
     "payLinkCheck": "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv",
     "payLinkMaps": "https://buy.polar.sh/polar_cl_WLbIDFdoECel8rAZTJvC6UaexF6pSCNv9MpoY1vyfj2",
@@ -231,8 +231,11 @@ def subscription_id(data):
 
 
 def addons_checkout_on():
-    """ADDONS_CHECKOUT, read at request time: on by default; only the exact string 'off' hides the add-on buttons."""
-    return os.environ.get("ADDONS_CHECKOUT") != "off"
+    """Always False: the add-ons (maps, listings_check, listings, content, bundle) are done by hand, so no public page,
+    config.js or /go/ link offers their checkout (CR Polar compliance, 12 Dec 2026). ADDONS_CHECKOUT is no longer read:
+    no env value can turn the checkout back on; selling them again is a code change. Paid orders already recorded keep
+    their delivery path (PRODUCTS is unchanged)."""
+    return False
 
 
 def visible_pay_links():

@@ -1,7 +1,10 @@
 """R1 accuracy audit, part 2: with AVC_ACCURACY unset (and with 0) every static page, every generated page, /health, the 404
 of /api/intake-accuracy and /accuracy.html, and a base order's /api/intake are byte-identical to main. The pins in
 engine/tests/fixtures/accuracy/job/flagoff_pins.json were recorded by serving the same routes from a real checkout of main
-(commit a50db64652d18fc14c45b481f057b1638c0e53ad), not from this branch; snapshot() below is the code that recorded them."""
+(commit a50db64652d18fc14c45b481f057b1638c0e53ad), not from this branch; snapshot() below is the code that recorded them.
+The Polar compliance CR (12 Dec 2026) re-recorded seven: GET /, /index.html (dated sample captions), /sample-report.html
+(header and register line), /more.html and /assets/config.js (no add-on checkout), /health and /healthz ({"ok": true});
+health_text now reads the operator view /health/full and still equals main's /health body."""
 import contextlib
 import hashlib
 import io
@@ -46,7 +49,7 @@ def snapshot():
         out["POST /api/intake"] = [s, hashlib.sha256(norm(body)).hexdigest()]
         s, head, body = http("POST", "/api/intake", b"{}", {"Content-Type": "application/json"})
         out["POST /api/intake bad"] = [s, hashlib.sha256(body).hexdigest()]
-        s, head, body = http("GET", "/health")
+        s, head, body = http("GET", "/health/full")             # the operator view (loopback); /health is {"ok": true}
         out["health_text"] = body.decode()
     return out
 
@@ -67,7 +70,7 @@ class FlagUnset(AccBase):
             self.assertEqual(got[k], PINNED[k], k)
 
     def test_health_has_no_accuracy_key(self):
-        body = json.loads(http("GET", "/health")[2])
+        body = json.loads(http("GET", "/health/full")[2])
         self.assertNotIn("accuracy", body)
 
 

@@ -29,14 +29,14 @@ class Card(MonthlyBase):
         return body.decode()
 
     def test_17_every_missing_piece_means_no_card_anywhere(self):
-        self.assertTrue(monthly.public_on()); self.assertIs(json.loads(self.call("GET", "/health")[1])["monthly_public"], True)
+        self.assertTrue(monthly.public_on()); self.assertIs(json.loads(self.call("GET", "/health/full")[1])["monthly_public"], True)
         for name, (key, val) in BREAKERS.items():
             saved = os.environ.get(key)
             os.environ.pop(key, None)
             if val is not None:
                 os.environ[key] = val
             self.assertFalse(monthly.public_on(), name)
-            self.assertIs(json.loads(self.call("GET", "/health")[1])["monthly_public"], False, name)
+            self.assertIs(json.loads(self.call("GET", "/health/full")[1])["monthly_public"], False, name)
             for p in ("/", "/more.html", "/llms.txt"):
                 t = self.txt(p)
                 self.assertNotIn("monthlycard", t, (name, p)); self.assertNotIn("payLinkMonthly", t, (name, p))

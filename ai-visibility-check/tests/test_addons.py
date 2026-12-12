@@ -340,7 +340,7 @@ class BuyButtonTests(unittest.TestCase):
 
     def setUp(self):
         self.saved_env = os.environ.get("ADDONS_CHECKOUT")
-        os.environ["ADDONS_CHECKOUT"] = "on"     # URL/button assertions below describe the flag-on site
+        os.environ["ADDONS_CHECKOUT"] = "on"     # no longer read: the add-on checkout is off in code whatever this says
         self.addCleanup(self.restore_env)
 
     def restore_env(self):
@@ -355,7 +355,8 @@ class BuyButtonTests(unittest.TestCase):
     def test_checkout_urls_exact(self):
         cfg = self.config()
         for k, url in URLS.items():
-            self.assertEqual(cfg[k], url)
+            self.assertEqual(products.PAY_LINKS[k], url)     # the map keeps them, to recognise the products
+            self.assertNotIn(k, cfg)                          # but none is served (Polar compliance CR)
         self.assertEqual(cfg["payLinkCheck"], "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv")
         self.assertNotIn("payLinkMonthly", cfg)
         for page in ("index.html", "more.html", "faq.html"):
@@ -366,10 +367,9 @@ class BuyButtonTests(unittest.TestCase):
         html = open(os.path.join(self.SITE, "more.html"), encoding="utf-8").read()     # the product table lives on /more.html
         keys = set(re.findall(r'data-pay="(\w+)"', html)) - {"payLinkMonthly"}
         self.assertEqual(keys, set(products.PAY_KEYS))
-        cfg = self.config()
         for k in keys:
             otype = products.PAY_KEYS[k]
-            self.assertTrue(cfg[k].startswith("https://buy.polar.sh/polar_cl_"), k)
+            self.assertTrue(products.PAY_LINKS[k].startswith("https://buy.polar.sh/polar_cl_"), k)
             kind = products.delivery_kind(otype)
             self.assertIn(kind, ("auto", "manual", "auto+manual"))
             if "manual" in kind:     # alert + due date + recorded order are asserted in ManualDeliveryTests

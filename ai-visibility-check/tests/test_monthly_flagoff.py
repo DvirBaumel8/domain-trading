@@ -1,6 +1,7 @@
 """CR-AVC-FREEMIUM-B2, Part L: AVC_MONTHLY only gates new sign-ups and display. A subscription that exists is always
 served. Acceptance 1 to 9 and the byte-identical pin against the merge base (tests/fixtures/monthly_b2_pin.json, made
-from the code of the merge base with the flag unset). B1's own flag-off pins that Part L changed are in test_monthly_off.py."""
+from the code of the merge base with the flag unset; "/", "/more.html" and "/assets/config.js" re-recorded by the Polar
+compliance CR, 12 Dec 2026: dated sample captions, no add-on checkout). B1's own flag-off pins that Part L changed are in test_monthly_off.py."""
 import hashlib, inspect, json, os, re
 from unittest import mock
 
@@ -236,6 +237,6 @@ class ByteIdenticalToTheMergeBase(MonthlyBase):
 
     def test_the_only_change_to_terms_is_the_removed_sentence(self):
         raw = open(os.path.join(HERE, "..", "site", "terms.html"), "rb").read()
-        self.assertEqual(raw.count(b"done-for-you fix pack"), 1)       # the file itself keeps the sentence; only serving removes it
+        self.assertNotIn(b"done-for-you", raw); self.assertNotIn(b"fix pack", raw)   # deleted from the file (Polar compliance CR)
         os.environ.pop("AVC_MONTHLY")
         self.assertNotIn(b"fix pack", self.call("GET", "/terms.html")[1])

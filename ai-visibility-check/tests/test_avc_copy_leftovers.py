@@ -112,7 +112,7 @@ def swap_anchors():
     mc = monthly_copy
     return {"refunds.html": [server.REFUND_SUBSTITUTE_GROUNDED, mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR],
             "privacy.html": [freemium.PRIVACY_ANCHOR, server.PRIVACY_ANCHOR, mc.PRIVACY_PARA_ANCHOR],
-            "terms.html": [server.TERMS_MONTHLY, mc.TERMS_FIXPACK, mc.TERMS_SECTION_ANCHOR],
+            "terms.html": [server.TERMS_MONTHLY, mc.TERMS_SERVICE_ANCHOR, mc.TERMS_SECTION_ANCHOR],
             "thanks.html": [mc.THANKS_ANCHOR, server.THANKS_EMAIL_ANCHOR],
             "index.html": [mc.INDEX_ANCHOR],
             "more.html": [mc.MORE_ANCHOR]}

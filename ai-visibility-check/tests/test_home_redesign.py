@@ -140,14 +140,17 @@ class NewPages(PageBase):
         self.assertIn("/more.html", self.get("/llms.txt")[1])
         self.assertIn("/faq.html", self.get("/llms.txt")[1])
 
-    def test_more_page_follows_addons_checkout_flag(self):
-        os.environ["ADDONS_CHECKOUT"] = "off"
-        body = self.get("/more.html")[1]
-        for k in products.ADDON_PAY_KEYS:
-            self.assertNotIn(products.PAY_LINKS[k], body)
-            self.assertNotIn(k, body)
-        os.environ.pop("ADDONS_CHECKOUT")
-        self.assertIn('data-pay="payLinkMaps"', self.get("/more.html")[1])
+    def test_more_page_never_sells_an_addon(self):
+        for value in ("off", None, "on"):           # ADDONS_CHECKOUT is no longer read (Polar compliance CR)
+            if value is None:
+                os.environ.pop("ADDONS_CHECKOUT", None)
+            else:
+                os.environ["ADDONS_CHECKOUT"] = value
+            body = self.get("/more.html")[1]
+            for k in products.ADDON_PAY_KEYS:
+                self.assertNotIn(products.PAY_LINKS[k], body, value)
+                self.assertNotIn(k, body, value)
+            self.assertIn('data-pay="payLinkCheck"', body)
 
     def test_page_view_line_is_printed_for_the_new_pages(self):
         # The handler prints the PV line after it writes the response, on the server thread, so the client can

@@ -32,7 +32,7 @@ class Teaser(fb.FreemiumCase):
         self.assertNotIn("gate", poll)
         again = self.jcall("GET", "/api/check/" + job)[1]
         self.assertNotIn("names", again)                             # shown once, as on main
-        self.assertEqual(self.jcall("GET", "/health")[1]["freemium_ui"], False)
+        self.assertEqual(self.jcall("GET", "/health/full")[1]["freemium_ui"], False)
 
     def test_instant_result_gets_the_same_teaser_and_an_id(self):
         server.FREE_RUN = False
@@ -125,7 +125,7 @@ class Pages(fb.FreemiumCase):
         self.assertIn(b"We do not send anything automatically.", on)
         self.assertIn(b"freemium", self.call("GET", "/assets/app.js")[1].lower())
         self.assertEqual(self.call("GET", "/freemium-app.js")[0], 404)
-        self.assertEqual(self.jcall("GET", "/health")[1]["freemium_ui"], True)
+        self.assertEqual(self.jcall("GET", "/health/full")[1]["freemium_ui"], True)
         fb.os.environ.pop("AVC_FREEMIUM_UI")
         off = self.call("GET", "/privacy.html")[1]
         self.assertNotIn(b"Email gate:", off)

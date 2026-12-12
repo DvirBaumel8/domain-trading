@@ -171,13 +171,13 @@ _NO_ADDRESS = re.compile(rb' \xc2\xb7 <span class="addr">\{\{BUSINESS_ADDRESS\}\
 
 
 def render_page(raw, origin="", counted=True, ref=""):
-    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
+    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow products.addons_checkout_on (off).
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
     raw = monthly_copy.card_page(raw, ref if refs.clean_ref(ref) == ref and ref and track.enabled() else "")
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html also says the ready email is sent (the file keeps the flag-off words)
         raw = raw.replace(THANKS_EMAIL_ANCHOR, THANKS_EMAIL_ANCHOR + b" When it is ready we also email you the link and the PDF.")
-    if monthly_copy.TERMS_FIXPACK in raw or TERMS_MONTHLY in raw:   # terms.html: the false fix-pack sentence goes in every state
+    if monthly_copy.TERMS_SERVICE_ANCHOR in raw or TERMS_MONTHLY in raw:   # terms.html (a stray fix-pack sentence goes in every state)
         raw = monthly_copy.terms_page(raw, terms_monthly_on() if products.monthly_on() else b"", TERMS_MONTHLY)
     raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
@@ -224,14 +224,14 @@ def waitlist_button(key):
 
 
 def render_addon_buttons(raw):
-    """With ADDONS_CHECKOUT off, the add-on buy buttons become plain waitlist mailto links (no data-pay)."""
+    """With the add-on checkout off (always, see products.addons_checkout_on), the add-on buy buttons become plain waitlist mailto links (no data-pay)."""
     if products.addons_checkout_on():
         return raw
     return ADDON_BUTTON.sub(lambda m: waitlist_button(m.group(1)), raw.decode()).encode()
 
 
 def config_js():
-    """The served assets/config.js, generated: add-on checkout URLs only when ADDONS_CHECKOUT is on."""
+    """The served assets/config.js, generated: add-on checkout URLs never (products.addons_checkout_on)."""
     links = {**products.visible_pay_links(), **products.agency_pay_links()}
     if track.enabled():             # AVC_TRACK=1: every checkout link is the same-site /go/<key>
         links = {k: "/go/" + k for k in links}
@@ -1711,8 +1711,25 @@ def free_job(job_id, req):
         free_alert("failed" if answers == 0 else "partial")
 
 
+HEALTH_FULL_PATH = "/health/full"
+PROXY_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "X-Forwarded-Host", "X-Forwarded-Proto")
+
+
+def operator_local(headers, peer):
+    """The operator view (GET /health/full) is for a request made on the host itself: the socket peer is loopback and
+    the request carries no proxy header. Caddy always adds X-Forwarded-For, so nothing that came through the proxy
+    passes, even when the proxy itself connects from loopback. No token: nothing to leak or rotate."""
+    try:
+        if not ipaddress.ip_address(str(peer).split("%", 1)[0]).is_loopback:
+            return False
+    except ValueError:
+        return False
+    return not any(headers.get(h) is not None for h in PROXY_HEADERS)
+
+
 def health():
-    """Booleans and fixed words only: never a value, key or id."""
+    """The operator view (HEALTH_FULL_PATH, loopback only). Booleans and fixed words only: never a value, key or id.
+    The public /health and /healthz answer {"ok": true} and nothing else."""
     try:
         autorun = delivery.autorun_state()
     except Exception:
@@ -2162,8 +2179,12 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
-        if path in ("/health", "/healthz"):
-            return self._json(200, health())
+        if path in ("/health", "/healthz"):     # public: liveness only, no setting (Polar compliance CR, 12 Dec 2026)
+            return self._json(200, {"ok": True})
+        if path == HEALTH_FULL_PATH:
+            if not operator_local(self.headers, self.client_address[0]):
+                return self._json(404, {"error": "not found"})
+            return self._json(200, health(), no_store=True)
         base = redirect_base()
         if base:                    # before any page render, so a redirected hit never logs a PV line
             return self._redirect(base)

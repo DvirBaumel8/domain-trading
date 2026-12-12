@@ -19,7 +19,7 @@ class Health(AccBase):
         os.environ["AIVIS_ACCURACY_LINK"] = LINK
 
     def get(self):
-        code, head, raw = http("GET", "/health")
+        code, head, raw = http("GET", "/health/full")
         self.assertEqual(code, 200)
         return json.loads(raw), raw
 
