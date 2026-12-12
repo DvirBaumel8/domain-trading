@@ -37,5 +37,5 @@ Store reviews, review rejections and user questions go to Gavriel. A code fix is
 ## Before the first upload
 
 - Fill `{{CONTACT_ADDRESS}}` and `{{DATE}}` in `PRIVACY.md`. The address must not be a founder's personal mailbox.
-- Replace the placeholder icons (made by `npm run make-icons`) with final art.
+- The icons in `icons/` are the final art (CR-chrome-ext-store-assets-2026-12-10).
 - Run the manual smoke test in `README.md`.
