@@ -2,7 +2,7 @@
 // The daily job (.github/workflows/prefilter.yml): downloads three GoDaddy public files, runs src/prefilter and writes the day's files in the folder.
 // It never uses git; the workflow pushes the folder to the branch shadow-log only. Any failure writes nothing and exits 1.
 import { spawn } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -10,6 +10,7 @@ import { pipeline } from 'node:stream/promises';
 import { normalizeDomain } from '../src/domain-name.js';
 import { readFeed, type Feed } from '../src/prefilter/feed.js';
 import { createHistory, historyMaxNames, reusable } from '../src/prefilter/history.js';
+import { summaryLine, type Outcome } from '../src/prefilter/deadline.js';
 import { checkFull, dayReady } from '../src/prefilter/peek.js';
 import { metrics, runPrefilter, type CloseRow, type ShadowRow } from '../src/prefilter/run.js';
 import { createWebRisk } from '../src/sources/web-risk.js';
@@ -19,14 +20,16 @@ const BASE = 'https://inventory.auctions.godaddy.com';
 const KILLS = 'docs/requests/kills.txt';
 const FILES = ['auctions_ending_tomorrow', 'auctions_ending_today', 'closeout_listings'] as const;
 
+// The trigger and the outcome go to the job summary, so a short green run reads at a glance.
+const report = (outcome: Outcome) => { if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLine(process.env.GITHUB_EVENT_NAME, outcome)); };
 const out = process.argv[2];
 if (!out || !existsSync(out)) throw new Error('usage: npm run prefilter -- <existing folder of the shadow log>');
 const maxNames = historyMaxNames(process.env.HISTORY_MAX_NAMES); // CR-139: a bad value stops the run before any network
 const today = new Date().toISOString().slice(0, 10);
-if (existsSync(join(out, 'runs', `${today}.json`))) { console.log(`${today} is already logged`); process.exit(0); }
+if (existsSync(join(out, 'runs', `${today}.json`))) { console.log(`${today} is already logged`); report('already logged'); process.exit(0); }
 // CR-136: the day starts when all three files have today's UTC lastBuildDate (an 8 KiB Range read each), never by the clock.
 const ready = await dayReady(fetch, BASE, FILES, today);
-if (!ready.ready) { console.log(`the files of the day are not ready (${ready.reason}); nothing written`); process.exit(0); }
+if (!ready.ready) { console.log(`the files of the day are not ready (${ready.reason}); nothing written`); report('not ready'); process.exit(0); }
 
 const state = loadState(); // throws on an unreadable or rule-breaking ledger: no run without it
 const kills = new Set<string>();
@@ -64,6 +67,7 @@ try {
   const closeouts = await feed('closeout_listings');
   if (checkFull(ready.builtAt, { auctions_ending_tomorrow: auctions.builtAt, auctions_ending_today: endingToday.builtAt, closeout_listings: closeouts.builtAt }, today) === 'stale') {
     console.log('a full file is not from today; nothing written');
+    report('stale');
     rmSync(tmp, { recursive: true, force: true }); // process.exit skips the finally block
     process.exit(0);
   }
@@ -77,6 +81,7 @@ try {
   write('closes', `${today}.jsonl`, lines(result.closes));
   const summary = { date: today, score_version: result.score_version, kills: { read: kills.size, unreadable_lines: badKills }, files: result.summary, killed: result.killed, history_coverage: result.history_coverage, closes: result.closes.length, totals: metrics([...logged, ...result.rows], [...closed, ...result.closes], state) };
   write('runs', `${today}.json`, `${JSON.stringify(summary, null, 2)}\n`); // last: its presence says the day is complete
+  report('wrote');
   const count = (f: (r: ShadowRow) => string) => result.rows.reduce<Record<string, number>>((n, r) => ({ ...n, [f(r)]: (n[f(r)] ?? 0) + 1 }), {});
   console.log(JSON.stringify({ ...summary, killed: result.killed.length, web_risk: count((r) => r.checks.web_risk.status), history: count((r) => r.checks.history.status) }, null, 2));
 } finally {

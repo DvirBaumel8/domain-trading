@@ -14,6 +14,7 @@
     "test": "vitest run",
     "check-state": "tsx scripts/check-state.ts",
     "prefilter": "tsx scripts/prefilter.ts",
+    "prefilter-deadline": "tsx scripts/prefilter-deadline.ts",
     "history-check": "tsx scripts/history-check.ts",
     "comps": "tsx scripts/comps.ts",
     "release": "tsx scripts/release.ts"

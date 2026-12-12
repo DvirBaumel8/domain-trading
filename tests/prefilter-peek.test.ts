@@ -130,9 +130,9 @@ describe('after the full read (CR-136)', () => {
 
 describe('the job keeps its shape (CR-136)', () => {
   const script = readFileSync('scripts/prefilter.ts', 'utf8');
-  it('the cron is still every hour 05:25-15:25 UTC plus by hand', () => {
+  it('the cron is every hour 05:25-21:25 UTC plus by hand (CR-domain-prefilter-and-comps-path)', () => {
     const workflow = readFileSync('.github/workflows/prefilter.yml', 'utf8');
-    expect(workflow).toMatch(/cron: '25 5-15 \* \* \*'/);
+    expect(workflow).toMatch(/cron: '25 5-21 \* \* \*'/);
     expect(workflow).toMatch(/workflow_dispatch:/);
   });
   it('no clock gate; the order is already-logged, peek, ledger, full reads, then the after-read check', () => {

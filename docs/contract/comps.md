@@ -1,6 +1,8 @@
 # Comps helper (CR-143)
 
-`npm run comps -- --sales <path.csv> name1 name2 ...` prints one JSON line per name: `{name, comp, tier, oneSided, cap, capped, words, split, splitReal, weak}`. It reads a sales CSV that is **not** in this repo (columns `domain`, `price_usd`, `sale_date`; others ignored), prints a comp, and writes nothing. **No max bid is in this repo**: the bid formula stays a hand rule in Gavriel's notes. Code: `src/prefilter/comps-tiers.ts`.
+`npm run comps -- [--sales <path.csv>] name1 name2 ...` prints one JSON line per name: `{name, comp, tier, oneSided, cap, capped, words, split, splitReal, weak}`. It reads a sales CSV that is **not** in this repo (columns `domain`, `price_usd`, `sale_date`; others ignored), prints a comp, and writes nothing.
+
+**Sales file:** `--sales <path>` when given; else the env `COMPS_SALES` (for tests); else the one default, `/workspace/company/domain-data/sales/sales-graded.r2-wc.csv`. There is no other fallback. **It fails loudly:** exit 1, a `comps: ...` line on stderr and nothing on stdout when the file is missing or unreadable, its header lacks `domain`, `price_usd` or `sale_date`, or it has 0 usable sales rows (an empty file and a header only included). A non-zero exit is never "no comp". **No max bid is in this repo**: the bid formula stays a hand rule in Gavriel's notes. Code: `src/prefilter/comps-tiers.ts`.
 
 **Sales used:** `.com`, letters only, a positive price, sold on or after 2023-10-01, split by score-v1 (`split`) into 2 or 3 words. Other rows are skipped. A sale of the name itself is never used for its own comp.
 
