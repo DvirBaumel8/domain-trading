@@ -161,7 +161,7 @@ class Fake:
                 pass
         self.srv = HTTPServer(("127.0.0.1", 0), H)
         self.base = f"http://127.0.0.1:{self.srv.server_port}"
-        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        threading.Thread(target=self.srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
 
     def close(self):
         self.srv.shutdown()
