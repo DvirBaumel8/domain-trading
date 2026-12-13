@@ -1,5 +1,6 @@
 FROM python:3.13-slim
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ARG GIT_SHA=unknown
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 GIT_SHA=$GIT_SHA
 WORKDIR /app
 COPY repo/ai-visibility-check/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt

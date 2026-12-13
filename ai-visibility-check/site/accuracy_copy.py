@@ -177,7 +177,7 @@ def availability_block():
     'This service is not available yet.' and nothing to click."""
     if available():
         return ('<div id="pay" class="card" hidden><p id="saved">' + _e(SAVED_LINE) + '</p><p>' + _e(PAY_LINE % products.ACCURACY_PRICE_USD)
-                + f'</p><p><a class="btn" id="paylink" href="{PAY_PATH}">' + _e(PAY_BUTTON % products.ACCURACY_PRICE_USD)
+                + f'</p><p><a class="btn" id="paylink" href="{PAY_PATH}" rel="nofollow noopener">' + _e(PAY_BUTTON % products.ACCURACY_PRICE_USD)
                 + '</a></p><p><a id="statuslink" href="#">Your private status page</a></p></div>')
     return f'<p class="sub" id="unavailable"><b>{_e(UNAVAILABLE_LINE)}</b></p>'
 

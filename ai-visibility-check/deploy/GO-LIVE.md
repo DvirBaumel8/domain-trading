@@ -12,6 +12,8 @@ Placeholders in this file: `<site>` (the public site address), `<vm>` (the host)
 docker exec <container> python3 -c "import urllib.request;print(urllib.request.urlopen('http://localhost:8080/health/full').read().decode())"
 ```
 
+`/health/full` also shows `git_sha`, the commit the image was built from: build with `docker compose build --build-arg GIT_SHA=$(git -C /opt/avc/repo rev-parse --short HEAD)` (see `deploy/vm/README.md`); without it the value is `"unknown"`. Weekly QA compares it with `origin/main`. Public `/health` never shows it.
+
 The offline checker, run on a copy of the settings file before and after every change:
 
 ```
@@ -52,6 +54,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 |---|---|---|---|
 | `AVC_TRUSTED_PROXY_HOPS` | unset (1) | how many proxies sit in front of the server: the client address is that many places from the right of `X-Forwarded-For` (1 = the entry the nearest proxy added, 0 = the socket address). Behind Render's edge and a second proxy, set 2 | other |
 | `AVC_TRUST_CF` | unset | exactly `1`: trust `CF-Connecting-IP` (only when the server is reachable through Cloudflare alone) | other |
+| `AVC_GIT_SHA` | unset | the deployed commit shown as `git_sha` on `/health/full` only, when the image's `GIT_SHA` build arg is not set; hex only, else `"unknown"`; never on public `/health` | other |
 | `AVC_SUPPORT_EMAIL` | unset | the support address shown on the site pages and in emails and reports (never kept in the repo); unset: pages say "via the support form" and `/health/full` shows `contact_configured: false` | other |
 | `AVC_BUSINESS_ADDRESS` | unset | the postal address shown in the page footers and the findings email (never kept in the repo); unset: the footer line is left out | other |
 | `AVC_FREEMIUM_UI` | unset | exactly `1`: the free check shows the top 3 names and asks for an email for the rest | G1 FREEMIUM A |

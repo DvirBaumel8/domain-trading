@@ -1,5 +1,6 @@
 """CR-AVC-FREEMIUM-B2, Part C: the public $29 card. Shown only when public_on(): flag, product, link, ceiling, a valid
 AIVIS_MONTHLY_EFFECTIVE and the paid runner. No network."""
+from server_base import go_dest  # noqa: E402
 import json, os, re
 from urllib.parse import urlsplit
 
@@ -113,15 +114,15 @@ class Card(MonthlyBase):
         self.assertEqual(len(a), len(b))
         diff = [(x, y) for x, y in zip(a, b) if x != y]
         self.assertEqual(len(diff), 1)
-        self.assertTrue(diff[0][0].endswith("the one-time add-on products; a $29 a month light re-check is on the home page"))
-        self.assertTrue(diff[0][1].endswith("the one-time add-on products; monthly plans are coming soon"))
+        self.assertTrue(diff[0][0].endswith("the check and the reports not on sale yet; a $29 a month light re-check is on the home page"))
+        self.assertTrue(diff[0][1].endswith("the check and the reports not on sale yet; monthly plans are coming soon"))
 
-    def test_20_go_link_redirects_with_the_reference_and_counts_a_click(self):
+    def test_20_go_link_page_carries_the_reference(self):
         os.environ["AVC_TRACK"] = "1"
-        st, _, h = self.call("GET", "/go/payLinkMonthly?ref=abc")
-        self.assertEqual(st, 302)
-        self.assertEqual(h["Location"], products.monthly_link() + "?reference_id=abc")
-        self.assertEqual(urlsplit(h["Location"]).hostname, "buy.polar.sh")
+        st, body, h = self.call("GET", "/go/payLinkMonthly?ref=abc")
+        self.assertEqual(st, 200); self.assertNotIn("Location", h)
+        self.assertEqual(go_dest(body), products.monthly_link() + "?reference_id=abc")
+        self.assertEqual(urlsplit(go_dest(body)).hostname, "buy.polar.sh")
         self.assertEqual(self.call("GET", "/go/nope")[0], 404)
 
     def test_the_card_module_reads_no_store_and_imports_no_free_check_code(self):

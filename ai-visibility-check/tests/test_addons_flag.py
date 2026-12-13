@@ -42,12 +42,13 @@ class FlagTests(ta.Base):
             self.assertIn('data-pay="payLinkCheck"', pages["/"])
             for pk, name in NAMES.items():
                 self.assertNotIn(f'data-pay="{pk}"', html, (flag, pk))
-                m = re.search(r'<a [^>]*href="(mailto:[^"]+)"[^>]*>' + re.escape(name) + r": Coming soon - join waitlist</a>", html)
-                self.assertIsNotNone(m, (flag, name))
-                self.assertIn("mailto:" + server.SUPPORT_EMAIL + "?subject=AVC%20waitlist%3A%20", m.group(1))
-                self.assertIn(name.replace(" ", "%20"), m.group(1))
-                self.assertIn(name, html)                        # product rows stay
-            self.assertEqual(html.count("Coming soon - join waitlist</a>"), 5)    # the 5 add-ons; monthly plans are a plain line
+            # CR-avc-go-interstitial part C (13 Dec 2026): no fix pack or bundle; three reports are one "not on sale yet" line
+            self.assertNotIn("Listings with fix pack", html); self.assertNotIn("AI Visibility Bundle", html)
+            line = re.search(r"Not on sale yet: (.*?)</p>", html).group(1)
+            for name in ("Google Maps Visibility Check", "Listings Consistency Check", "AI Content Pack"):
+                self.assertIn(name, line)
+            self.assertIn('href="mailto:' + server.SUPPORT_EMAIL + '?subject=AVC%20other%20reports"', line)
+            self.assertNotIn("$", line)
 
     def test_config_is_generated_not_static(self):
         self.assertFalse(os.path.exists(os.path.join(os.path.dirname(server.__file__), "assets", "config.js")))

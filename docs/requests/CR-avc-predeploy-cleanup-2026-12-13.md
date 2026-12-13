@@ -44,3 +44,15 @@ Rules: build directly on `main` (or one small PR to `main`); no secrets in any f
 
 ## 6. Owner Approvals Needed
 - None for this PR (`$0` internal pre-deploy cleanup). Separate Dvir yes covers the `/opt/avc` deploy + Polar cleanup batch.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, together with `CR-avc-go-interstitial-and-more-copy-2026-12-13.md`. Every switch stays off; nothing deploys.
+
+- **Part A (D5), built.** The optional email field and the sentence "We use your email only for this request. No newsletters unless you ask." are gone from `site/index.html`. `server.py` still drops an email sent without `consent: true` (`test_avc_15_email_without_consent_is_not_stored` passes). `test_home_redesign.py` now checks that the form has no `name="email"` input and the page has no such sentence.
+- **Part B (D6), built, with one change.** `robots.txt` has `Disallow: /go/` (the others stay). Every `/go/` link carries `rel="nofollow noopener"`: the `data-pay` buttons rewritten with `AVC_TRACK=1`, the findings email page, the accuracy page and the monthly card. The **403 for bots was not built**: your later CR (`a4f21817`) replaces it with a 200 page that has no redirect at all, which covers bots and browser-like link checkers too. So bots get the same page as people, and only a GET from a non-bot is counted as a `checkout_click`, as before.
+- **Part C, built.** The loopback `/health/full` has `"git_sha"`. It is read once at start from env `GIT_SHA` (the Docker build arg), then `AVC_GIT_SHA`, then a `.git-sha` file next to `site/`, else `"unknown"`. Only hex values of 7 to 40 characters are used, and there is no git call. Public `/health` and `/healthz` stay exactly `{"ok": true}`. `deploy/vm/Dockerfile` has `ARG GIT_SHA=unknown`. `deploy/vm/README.md` and `deploy/GO-LIVE.md` give the build line, and GO-LIVE has an `AVC_GIT_SHA` row.
+- **For Gavriel, on the next deploy:** copy `deploy/vm/Dockerfile` to `/opt/avc/Dockerfile` and build with `docker compose build --build-arg GIT_SHA=$(git -C /opt/avc/repo rev-parse --short HEAD)`. The QA sandbox can't reach the VM's loopback view, so the live check is your `docker exec ... /health/full` line in GO-LIVE (compare `git_sha` with `origin/main`).
+- Tests: `tests/test_predeploy_go.py` (robots, `rel` on every served `/go/` link, `git_sha` only on the operator view). The AVC suite passes at $0, and `golive_check.py` with an empty env shows every switch off.
+
+Nothing needs Dvir. The `/opt/avc` deploy itself still waits for his yes, as your CR says.

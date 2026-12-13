@@ -210,11 +210,11 @@ class HomeStructuredData(Base):
                    for q, a in re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", sec, re.S)]
         self.assertEqual(visible, [(x["name"], x["acceptedAnswer"]["text"]) for x in faq])
 
-    def test_more_page_has_every_product_and_only_the_base_offer(self):
+    def test_more_page_has_only_the_sold_product_with_its_offer(self):
         _, body, _ = self.get("/more.html", {"Host": "example.org"})
         graph = [x for b in self.ld(body) for x in b["@graph"]]
-        self.assertEqual({p["name"] for p in graph if p["@type"] == "Product"},
-                         {products.site_name(p) for p in products.PRODUCTS.values()})
+        self.assertEqual({p["name"] for p in graph if p["@type"] == "Product"},      # the page table (CR 13 Dec 2026)
+                         {products.site_name(products.TYPES["base"])})
         got = {p["name"]: p["offers"]["price"] for p in graph if p["@type"] == "Product" and "offers" in p}
         self.assertEqual(got, {products.site_name(products.TYPES["base"]): str(products.TYPES["base"]["price_usd"])})
 

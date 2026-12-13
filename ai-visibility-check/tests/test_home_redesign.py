@@ -105,7 +105,8 @@ class HomeCheckout(PageBase):
         self.assertNotIn("pattern=", form)
         visible = re.sub(r'<details class="opt">.*?</details>', "", form, flags=re.S)
         self.assertEqual(re.findall(r'<(?:input|select)[^>]*name="(\w+)"', visible), ["business", "city", "niche"])
-        self.assertRegex(form, r'<details class="opt"><summary>Add your email \(optional\)</summary>.*name="email"')
+        self.assertNotIn('name="email"', form)           # D5 (13 Dec 2026): no email field, so none is dropped silently
+        self.assertNotIn("We use your email only for this request", body)
         self.assertIn("One AI model with web search is asked once, so this is a preview, not the paid report.", form)
 
     def test_footer_keeps_legal_links_address_and_disclaimer(self):

@@ -52,3 +52,19 @@ Rules: build directly on `main` (or one small PR to `main`); no secrets in any f
 
 ## 6. Owner Approvals Needed
 - None for this PR (`$0` code-only compliance fix behind `AVC_SHARE=0`).
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, code and tests only. `AVC_SHARE` stays `0`; with it off every page and route is as before (pinned by a test: `share.legal_page` returns the privacy and terms bytes unchanged).
+
+- **A (Gemini grounding):** each free-check answer now records its vendor and whether Google Search grounding was used (`share.sources()`, from the vendor the free provider chain already writes on each answer: `gemini` = grounded, `openai` = not, anything else = unknown). This stays in memory with the job and is never written into a share record. `POST /api/share` refuses with `422` and `code: "sharing_unavailable_for_source"` when any answer was grounded or unknown, or there is no answer at all, and writes nothing. Consequence to know: Gemini is first in the free chain, so today most free checks cannot be shared; only checks answered fully by the OpenAI fallback can.
+- **B (deny list):** whole-word and phrase matching after normalising (lowercase, accents dropped, punctuation = space), on the business name **and** the city. `site/data/share-deny.txt` has a baseline in five groups: impersonation (every term the CR names), legal-risk words (scam, fraud, rip off, ...), profanity, explicit sexual terms, slurs and hate terms. Tests pin that Scunthorpe Dental, Essex Plumbing, Hancock Law, Dickinson Orthodontics and Classy Cuts pass, and Google Official Dental, Verified AnswerTracker and a blocked word in the city are refused. Known trade-off: `claude` and `gemini` are whole words, so a business named "Claude's Bakery" cannot get a link; that is only the share link, the free check is unaffected.
+- **C (copy):** badge and page label "AI Visibility Check — AnswerTrackerAI"; the embed `<a>` has `rel="nofollow noopener"`; with no support address the page says "through the contact on our Privacy page" (linked) instead of a support form that does not exist; `/s/<id>` has a collapsed "Remove this shared page" form that calls the existing `DELETE /api/share/<id>` with the removal code.
+- **D (privacy and terms, switch on only):** the public-link item on `/privacy.html` and the paragraph on `/terms.html` now state all four points: anyone with the link or badge can see it (noindex), an automated point-in-time snapshot and not a verification, certification or endorsement, the named business can ask for removal through the support contact (besides the removal code), and automatic expiry after 90 days.
+
+**Deviations, and why:**
+1. `terms.html:21` is **not** changed. The free check is one structured call to one model with live web search (`FREE_QUESTIONS = 1`, Gemini then OpenAI), so "a single AI model one question, with live web search" is true, and a free result is always "named in X of 1". Changing it would also break Part D's byte-identical rule for no gain.
+2. Error shape: the AVC site's existing shape is flat `{"error": "<plain message>"}`, so the refusal is `{"error": "Results from this AI source cannot be shared as a public link.", "code": "sharing_unavailable_for_source"}`, not the error code as the message.
+3. Out of scope, noted: with `AVC_SUPPORT_EMAIL` unset, the site-wide renderer still writes "via the support form" on the legal pages (`server.render_page`, pinned by `test_contact_from_env.py`). Go-live requires the address to be set, so it does not show in production; a later cleanup can change that line everywhere.
+
+**Later, for Dvir:** turning on `AVC_SHARE=1` needs a new Risk & Review pass and Dvir's own yes. Nothing here deploys, publishes or spends.

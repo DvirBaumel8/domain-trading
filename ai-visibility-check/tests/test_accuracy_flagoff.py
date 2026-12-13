@@ -4,7 +4,9 @@ engine/tests/fixtures/accuracy/job/flagoff_pins.json were recorded by serving th
 (commit a50db64652d18fc14c45b481f057b1638c0e53ad), not from this branch; snapshot() below is the code that recorded them.
 The Polar compliance CR (12 Dec 2026) re-recorded seven: GET /, /index.html (dated sample captions), /sample-report.html
 (header and register line), /more.html and /assets/config.js (no add-on checkout), /health and /healthz ({"ok": true});
-health_text now reads the operator view /health/full and still equals main's /health body."""
+health_text now reads the operator view /health/full and still equals main's /health body.
+The 13 Dec 2026 pre-deploy CRs re-recorded six and health_text: GET / and /index.html (no email field), /more.html (only
+the check is sold), /robots.txt and /llms.txt, /go/payLinkCheck (a 200 page, never a redirect); health_text gains git_sha."""
 import contextlib
 import hashlib
 import io

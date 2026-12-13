@@ -105,9 +105,8 @@ class ProductMapTests(Base):
         table = self.visible_table()
         names = [p["name"] for p in self.graph() if p["@type"] == "Product"]
         self.assertEqual(sorted(names), sorted(table))
-        self.assertEqual(sorted(names), sorted(products.site_name(p) for p in products.PRODUCTS.values()))
-        self.assertIn("Listings Consistency Check", names)       # the two Listings tiers (#79)
-        self.assertIn("Listings with fix pack", names)
+        self.assertEqual(names, [products.site_name(products.TYPES[t]) for t in discovery.MORE_TABLE])   # only what is sold
+        self.assertLessEqual(set(names), {products.site_name(p) for p in products.PRODUCTS.values()})
 
     def test_schema_offers_only_the_base_whatever_the_switch(self):
         base = products.site_name(products.TYPES["base"])
@@ -117,14 +116,13 @@ class ProductMapTests(Base):
             self.assertEqual(got, {base: str(products.TYPES["base"]["price_usd"])}, value)
             self.assertEqual(got[base], self.visible_table()[base][1].__str__())
 
-    def test_two_listings_tiers_in_schema(self):
-        with flag(None):
-            by = {p["name"]: p for p in self.graph() if p["@type"] == "Product"}
-        self.assertNotIn("offers", by["Listings Consistency Check"])
-        self.assertNotIn("offers", by["Listings with fix pack"])
-        self.assertNotIn("corrected-listing pack", by["Listings Consistency Check"]["description"])
-        self.assertIn("corrected-listing pack", by["Listings with fix pack"]["description"])
-        self.assertIn("Listings with fix pack", by[products.site_name(products.TYPES["bundle"])]["description"])
+    def test_no_fix_pack_or_bundle_in_schema(self):
+        """CR-avc-go-interstitial part C (13 Dec 2026): /more.html promises no fix pack and no hand-made work."""
+        for value in (None, "on"):
+            with flag(value):
+                text = json.dumps(self.graph())
+            for gone in ("fix pack", "corrected-listing pack", "AI Visibility Bundle", "business days"):
+                self.assertNotIn(gone, text, value)
 
     def test_base_offer_price_equals_products_map(self):
         base = [p for p in self.graph() if p["@type"] == "Product" and p["name"] == products.site_name(products.TYPES["base"])][0]
@@ -171,10 +169,7 @@ class ProductMapTests(Base):
         self.assertIn("No, and nobody honestly can", text)
 
     def test_maps_description_not_stronger_than_table(self):
-        maps = [p for p in self.graph() if p.get("name") == products.site_name(products.TYPES["maps"])][0]
-        self.assertIn("once we have access", maps["description"])
-        row = self.visible_table()[products.site_name(products.TYPES["maps"])][0]
-        self.assertIn(maps["description"].rstrip("."), row)          # the table text says the same, in full
+        self.assertNotIn(products.site_name(products.TYPES["maps"]), self.visible_table())   # not sold, not in the table
         for page in ("/llms.txt", "/for/dentists", "/city/dentists-austin-tx"):
             body = self.get(page)[1].lower()
             if "map-visibility baseline" in body:

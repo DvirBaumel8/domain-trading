@@ -33,8 +33,9 @@ class PriceTests(unittest.TestCase):
 
     def test_table_has_each_product_with_exact_price(self):
         rows = {r[0]: r for r in table_rows(read("more.html"))}
-        self.assertEqual(set(rows), {products.site_name(p) for p in products.PRODUCTS.values()})
-        for p in products.PRODUCTS.values():
+        sold = [products.TYPES["base"]]             # /more.html sells only the check (CR-avc-go-interstitial part C)
+        self.assertEqual(set(rows), {products.site_name(p) for p in sold})
+        for p in sold:
             amount = rows[products.site_name(p)][2]
             self.assertEqual(re.findall(r"\$([\d,]+)", amount)[0], str(p["price_usd"]), p["name"])
 
@@ -42,10 +43,8 @@ class PriceTests(unittest.TestCase):
         t = by_type()
         parts = sum(t[k]["price_usd"] for k in ("base", "maps", "listings", "content"))
         saving = parts - t["bundle"]["price_usd"]
-        row = next(r for r in table_rows(read("more.html")) if r[0] == products.site_name(t["bundle"]))
-        self.assertIn("would be $%d separately" % parts, row[1])
-        self.assertIn("save $%d" % saving, row[2])
-        self.assertEqual((parts, saving), (796, 399))
+        self.assertEqual((parts, saving), (796, 399))      # paid bundle orders already recorded; no longer on the page
+        self.assertNotIn(products.site_name(t["bundle"]), read("more.html"))
 
     def test_buttons_and_ctas_carry_mapped_price(self):
         html, js = read("index.html") + read("more.html"), read("assets", "app.js")

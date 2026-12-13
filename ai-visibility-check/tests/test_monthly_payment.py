@@ -1,4 +1,5 @@
 """Monthly plan, B1: the product from the environment, check_payment, the constants, /go/payLinkMonthly, TRACK."""
+from server_base import go_dest  # noqa: E402
 import os
 from unittest import mock
 
@@ -82,10 +83,10 @@ class Webhook(MonthlyBase):
         self.assertEqual(self.mpay("pol_n", sid=None)[1]["status"], "held")
         self.assertEqual(self.engine_calls, [])
 
-    def test_go_redirects_with_the_ref(self):
-        st, _, h = self.call("GET", "/go/payLinkMonthly?ref=li-test")
-        self.assertEqual(st, 302)
-        self.assertEqual(h["Location"], MLINK + "?reference_id=li-test")
+    def test_go_page_carries_the_ref(self):
+        st, body, h = self.call("GET", "/go/payLinkMonthly?ref=li-test")
+        self.assertEqual(st, 200); self.assertNotIn("Location", h)
+        self.assertEqual(go_dest(body), MLINK + "?reference_id=li-test")
 
     def test_track_counts_once_each(self):
         with mock.patch.object(server.track, "record") as rec:

@@ -4,6 +4,7 @@ raises when it must not be asked), no change to any host.
 
 Layout: 1 the checker (fixtures, output rules, every rule pinned to the real module); 2 the runbook text (headings,
 the switch table, public-repo greps); 3 per group "never on == on then off" and the in-flight cases (G1 to G5)."""
+from server_base import go_dest  # noqa: E402
 import contextlib, hashlib, importlib.util, io, json, os, re, subprocess, sys, threading, time, unittest
 from unittest import mock
 
@@ -793,8 +794,8 @@ class G4Monthly(Snapshots, mb.MonthlyBase):
         """The 'Verify' curl lines of the runbook: with the flag and a link the pay link redirects to Polar; without the
         link it is a 404; /health shows the three booleans."""
         os.environ["AIVIS_MONTHLY_EFFECTIVE"] = "2026-12-20"
-        st, _, h = self.call("GET", "/go/payLinkMonthly")
-        self.assertEqual((st, h["Location"]), (302, mb.MLINK))
+        st, body, h = self.call("GET", "/go/payLinkMonthly")
+        self.assertEqual((st, go_dest(body), h.get("Location")), (200, mb.MLINK, None))
         health = self.jcall("GET", "/health/full")[1]
         self.assertEqual((health["monthly"], health["monthly_ready"], health["monthly_public"]), (True, True, True))
         os.environ.pop("AIVIS_MONTHLY_LINK")

@@ -1,2 +1,85 @@
-# CR-dist-2 share deny list. Risk & Review writes it: one word or name per line, case-insensitive; a business whose
-# name contains a line here cannot get a public link. Lines starting with # are comments.
+# CR-dist-2 share deny list (baseline 13 Dec 2026; Risk & Review may extend it). One word or phrase per line.
+# Matching (share.denied): lowercase, accents dropped, punctuation = a space, then WHOLE words or phrases in the
+# business name OR the city. "Scunthorpe", "Essex", "Hancock", "Dickinson" and "Classy" are therefore allowed.
+# A line here only stops a public share link; the free check itself is unaffected. Lines starting with # are comments.
+
+# --- impersonation: we, an AI vendor, a platform or an authority seem to vouch for the business
+official
+verified
+certified by google
+google
+answertracker
+answertrackerai
+chatgpt
+openai
+anthropic
+claude
+gemini
+government
+irs
+fbi
+police
+
+# --- legal risk and defamation: claims about someone else's business
+scam
+scammer
+scammers
+fraud
+fraudster
+ripoff
+rip off
+con artist
+con artists
+criminal
+criminals
+
+# --- profanity
+fuck
+fucking
+fucker
+shit
+shitty
+bullshit
+bitch
+bastard
+asshole
+ass
+cunt
+cock
+piss
+wanker
+twat
+motherfucker
+
+# --- explicit sexual terms
+sex
+porn
+porno
+xxx
+nude
+nudes
+hentai
+blowjob
+milf
+escort service
+erotic massage
+
+# --- slurs and hate speech
+nigger
+nigga
+faggot
+fag
+dyke
+tranny
+retard
+retarded
+kike
+spic
+chink
+gook
+wetback
+raghead
+nazi
+kkk
+white power
+heil hitler

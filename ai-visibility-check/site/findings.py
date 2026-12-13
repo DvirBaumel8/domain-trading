@@ -493,7 +493,7 @@ def lead_page(rec):
             + (f"<h2>Sources it used</h2><ul>{cites}</ul>" if cites else "")
             + f"<p><small>One AI model, one web search, one question, on {E(day)}; AI output, not verified; answers vary between runs.</small></p>"
             + f"<p><a href=\"/?ref={ref}\"><button type=\"button\">Run your own free check</button></a></p>"
-            + (f"<p><a href=\"{E(pay, quote=True)}\">Get the full $149 report</a></p>" if pay else "")
+            + (f"<p><a href=\"{E(pay, quote=True)}\" rel=\"nofollow noopener\">Get the full $149 report</a></p>" if pay else "")
             + f"<hr><p><small>{E(BUSINESS_ADDRESS)}<br><a href=\"/u/{E(rec['token'])}\">Unsubscribe</a></small></p>")
     return _page("What AI answered", body)
 

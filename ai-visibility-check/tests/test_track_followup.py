@@ -1,5 +1,6 @@
 """TRACK follow-ups of CR-AVC-FREEMIUM: README tag, ref on /go/ links without JavaScript, held agency bundle counted once,
 suppression kept after delete and purge. Offline."""
+from server_base import go_dest  # noqa: E402
 import json, os, re, shutil, tempfile
 import track_base as tb
 import findings_base as fb
@@ -49,7 +50,7 @@ class RefOnBuyLinks(tb.TrackCase):
 
     def test_the_go_link_with_the_ref_reaches_polar_with_reference_id(self):
         st, body, hd = self.raw("GET", "/go/payLinkCheck?ref=x")
-        self.assertEqual((st, hd["Location"]), (302, products.PAY_LINKS["payLinkCheck"] + "?reference_id=x"))
+        self.assertEqual((st, go_dest(body), hd.get("Location")), (200, products.PAY_LINKS["payLinkCheck"] + "?reference_id=x", None))
 
     def test_one_visitors_ref_never_reaches_the_next(self):
         self.hrefs("/?ref=visitor-one")

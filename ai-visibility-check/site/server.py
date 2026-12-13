@@ -116,6 +116,7 @@ track.data_dir = lambda: run_dir()     # read at call time, so a test that swaps
 
 _REF_TAG = re.compile(rb'<script src="/?assets/ref\.js"></script>')
 _PAY_HREF = re.compile(rb'(data-pay=")([A-Za-z0-9]{1,40})(" href=")[^"]*(")')
+GO_REL = b' rel="nofollow noopener"'    # every /go/ link: crawlers and link checkers do not follow it (CR 13 Dec 2026)
 
 
 PRIVACY_ANCHOR = b"<li><b>Free check:</b>"
@@ -152,7 +153,7 @@ def track_page(raw, ref=""):
         raw = raw[:j] + item + raw[j:]
     tail = b"?ref=" + urllib.parse.quote(ref, safe="").encode() if refs.clean_ref(ref) == ref and ref else b""
     return _PAY_HREF.sub(lambda m: m.group(0) if m.group(2).decode() not in shown
-                         else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + tail + m.group(4), raw)
+                         else m.group(1) + m.group(2) + m.group(3) + b"/go/" + m.group(2) + tail + m.group(4) + GO_REL, raw)
 
 
 REFUND_SUBSTITUTE_GROUNDED = (b"we will not substitute a free-model or memory-only result and call it the paid report. "
@@ -185,7 +186,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow products.addons_checkout_on (off).
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
     raw = monthly_copy.card_page(raw, ref if refs.clean_ref(ref) == ref and ref and track.enabled() else "")
-    raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
+    raw = discovery.fill_tokens(raw, origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html also says the ready email is sent (the file keeps the flag-off words)
         raw = raw.replace(THANKS_EMAIL_ANCHOR, THANKS_EMAIL_ANCHOR + b" When it is ready we also email you the link and the PDF.")
     if monthly_copy.TERMS_SERVICE_ANCHOR in raw or TERMS_MONTHLY in raw:   # terms.html (a stray fix-pack sentence goes in every state)
@@ -222,25 +223,6 @@ def preview_page(raw):
     """AIVIS_PREVIEW=1 only: a thin strip at the top of the body and noindex, nofollow in the head."""
     raw = re.sub(rb"(<body[^>]*>)", lambda m: m.group(1) + PREVIEW_STRIP, raw, count=1)
     return raw.replace(b"</head>", PREVIEW_META + b"</head>", 1)
-
-
-ADDON_BUTTON = re.compile(r'<a class="btn ghost" data-pay="(payLinkMaps|payLinkListingsCheck|payLinkListings|payLinkContent|payLinkBundle)" href="#pricing">[^<]*</a>')
-ADDON_NAMES = {"payLinkMaps": "Google Maps Visibility Check", "payLinkListingsCheck": "Listings Consistency Check",
-               "payLinkListings": "Listings with fix pack",
-               "payLinkContent": "AI Content Pack", "payLinkBundle": "AI Visibility Bundle"}
-
-
-def waitlist_button(key):
-    name = ADDON_NAMES[key]
-    href = "mailto:" + SUPPORT_EMAIL + "?subject=" + urllib.parse.quote("AVC waitlist: " + name, safe="")
-    return f'<a class="btn ghost" href="{href}">{_html.escape(name)}: Coming soon - join waitlist</a>'
-
-
-def render_addon_buttons(raw):
-    """With the add-on checkout off (always, see products.addons_checkout_on), the add-on buy buttons become plain waitlist mailto links (no data-pay)."""
-    if products.addons_checkout_on():
-        return raw
-    return ADDON_BUTTON.sub(lambda m: waitlist_button(m.group(1)), raw.decode()).encode()
 
 
 def config_js():
@@ -1709,7 +1691,7 @@ def free_job(job_id, req):
         else:
             out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
             share.remember(job_id, req["business"], req["city"], get_niche(req["niche"]).label, out["named_in"],
-                           answers, out["method"], asked_on())     # CR-dist-2: switch off = nothing kept
+                           answers, out["method"], asked_on(), share.sources(records))     # CR-dist-2: switch off = nothing kept
             if freemium.on() and "names" in out:    # AVC_FREEMIUM_UI=1: the teaser is published, the rest stays in memory
                 out = freemium.gate_job(job_id, out, req, asked_on(), clock() + JOB_KEEP_SECONDS)
         finish_job(job_id, out)
@@ -1735,7 +1717,37 @@ def free_job(job_id, req):
         free_alert("failed" if answers == 0 else "partial")
 
 
+def go_page(dest):
+    """The /go/<key> page: one plain link to the checkout and one back home. No refresh, no script, no Location."""
+    href = _html.escape(dest, quote=True)
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
+            'initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Checkout — AI Visibility Check</title>'
+            '<link rel="stylesheet" href="/assets/style.css"></head>\n<body><main><section><div class="wrap">'
+            '<h1 class="h2like">Secure checkout</h1><p>Payment is handled by Polar.</p>'
+            f'<p><a class="btn" href="{href}" rel="nofollow noopener">Continue to secure checkout</a></p>'
+            '<p class="small"><a href="/">Back to the home page</a></p></div></section></main></body></html>\n').encode()
+
+
 HEALTH_FULL_PATH = "/health/full"
+
+
+def resolve_git_sha():
+    """The deployed commit for /health/full (CR-avc-predeploy-cleanup part C): env GIT_SHA (the Docker build arg) or
+    AVC_GIT_SHA, else a baked .git-sha file next to site/, else "unknown". Hex only, 7 to 40 characters. Read once."""
+    vals = [os.environ.get("GIT_SHA"), os.environ.get("AVC_GIT_SHA")]
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".git-sha"), encoding="ascii") as f:
+            vals.append(f.read(64))
+    except (OSError, ValueError):
+        pass
+    for v in vals:
+        v = (v or "").strip().lower()
+        if 7 <= len(v) <= 40 and all(c in "0123456789abcdef" for c in v):
+            return v
+    return "unknown"
+
+
+GIT_SHA = resolve_git_sha()
 PROXY_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "X-Forwarded-Host", "X-Forwarded-Proto")
 
 
@@ -1765,7 +1777,7 @@ def health():
     except Exception:           # an invalid env value must not break /health, and is never echoed
         cap = float(config.DEFAULT_ORDER_CAP_USD)
         hold = round(cap * config.DEFAULT_HOLD_RATIO, 6)
-    return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
+    return {"ok": True, "git_sha": GIT_SHA, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
@@ -2222,9 +2234,10 @@ class H(http.server.BaseHTTPRequestHandler):
         return self._json(code, obj, no_store=True)
 
     def _go(self, key):
-        """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
-        when the request has a valid ref. Nothing of the destination comes from the request. One checkout_click per
-        GET from a non-bot with the flag on."""
+        """GET /go/<key>: a 200 page with one plain link to that Polar checkout (only a key the site shows right now),
+        reference_id added when the request has a valid ref. Never a redirect, so a crawler, link checker or `curl -L`
+        can not open a Polar checkout session (INC-2026-12-13-01). Nothing of the destination comes from the request.
+        One checkout_click per GET from a non-bot with the flag on."""
         url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links(),
                **products.accuracy_pay_links()}.get(key)
         parts = urllib.parse.urlsplit(url or "")
@@ -2241,9 +2254,7 @@ class H(http.server.BaseHTTPRequestHandler):
             track.record("checkout_click", ref, *track.mark(self.headers, self.client_address[0]))
         if self.command == "GET":       # CR-dist-1: reads only ft= of the query (off: nothing)
             self._attrib("checkout_click", (q.get("ft") or [""])[0], ref, track.mark(self.headers, self.client_address[0])[0])
-        self.send_response(302); self.send_header("Location", dest)
-        self.send_header("Cache-Control", "no-store"); self.send_header("X-Robots-Tag", "noindex")
-        self.send_header("Content-Length", "0"); self.end_headers()
+        self._send(200, "text/html; charset=utf-8", go_page(dest), private=True)
 
     def _beacon(self):
         """POST /api/t: one page view from track.js. Flag off: 404. Flag on: always 204 and an empty body."""

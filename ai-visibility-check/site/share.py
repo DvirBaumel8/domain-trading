@@ -5,13 +5,13 @@ the business at least once. Kept in the private store as `shares/<id>.json` with
 header, ref, lead path, order data, the raw delete token, the answers, other names or citations.
 Counting (needs AVC_TRACK=1): share_create, share_view, badge_load and the host of a badge page's Referer, per UTC day,
 non-bot only, in table `share_counts` of the same SQLite file as track.py. Stdlib only."""
-import datetime, hashlib, hmac, html, os, re, secrets, sqlite3, threading, urllib.parse
+import datetime, hashlib, hmac, html, os, re, secrets, sqlite3, threading, unicodedata, urllib.parse
 
 import track
 
 FLAG = "AVC_SHARE"
 ORIGIN = "https://check.answertrackerai.com"
-LABEL = "AI Visibility Score — AnswerTrackerAI"
+LABEL = "AI Visibility Check — AnswerTrackerAI"
 FIELDS = ("id", "business", "city", "niche_label", "named_in", "answers", "method", "data_date", "created", "delete_sha256")
 ID_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 TEXT_RE = re.compile(r"[A-Za-z0-9 .,&'-]{2,80}")
@@ -29,13 +29,20 @@ BADGE_HEADERS = (("Cache-Control", "public, max-age=3600"), ("X-Content-Type-Opt
 
 PRIVACY_ANCHOR = b"<li><b>Free check:</b>"
 PRIVACY_ITEM = ("<li><b>Public result link:</b> only if you tick the box and ask for it, we make a public page that shows the "
-                "business name, city and the free result (named in X of Y answers), and a small badge without the name. It "
-                "stays until you remove it with the removal code shown once when you made it, you ask us to remove it, or "
-                "90 days pass. We keep no email, IP address or other detail with it.</li>\n").encode()
+                "business name, city and the free result (named in X of Y answers), and a small badge without the name. "
+                "Anyone who has the link, or sees the badge on a website, can view that summary; the page is marked noindex "
+                "so search engines are asked not to list it. It is an automated snapshot of one check on one day, not a "
+                "verification, certification or endorsement of any business. It stays until you remove it with the "
+                "removal code shown once when you made it, or until the named business or you ask us to remove it through "
+                "the contact below, and it expires automatically after 90 days. We keep no email, IP address or other "
+                "detail with it.</li>\n").encode()
 TERMS_ANCHOR = b"We label the method on the result.</p>"
 TERMS_SENTENCE = (b"\n<p>If you choose to make a public link to a free result, the page shows the business name, city and that "
-                  b"result until you remove it with the removal code, ask us to remove it, or 90 days pass. Only make a link "
-                  b"for a business you are allowed to speak for.</p>")
+                  b"result to anyone who has the link or sees the badge (the page is marked noindex). A shared result or "
+                  b"badge is an automated point-in-time snapshot, not a verification, certification or endorsement of any "
+                  b"business. It stays until you remove it with the removal code, or the named business or you ask us to "
+                  b"remove it through our support contact, and it expires automatically after 90 days. Only make a link for "
+                  b"a business you are allowed to speak for.</p>")
 
 clock = lambda: datetime.datetime.now(datetime.timezone.utc).timestamp()     # noqa: E731  tests replace it
 LOCK = threading.Lock()
@@ -68,13 +75,34 @@ def reset():
 
 
 # ------------------------------------------------------------------ memory
-def remember(job, business, city, niche_label, named_in, answers, method, data_date):
-    """A free check ended `done`: keep only what a share may show. Switch off: nothing."""
+def sources(records):
+    """Per answer of a free check: (vendor, grounded). Gemini answers always run with Google Search grounding
+    (free_search.GeminiSearchProvider refuses an ungrounded one), OpenAI's web search is not Gemini grounding, and
+    anything else is unknown (None), which create() treats as grounded."""
+    out = []
+    for rec in records or ():
+        u = getattr(rec[0] if isinstance(rec, tuple) else rec, "usage", None)
+        vendor = u.get("vendor") if isinstance(u, dict) else None
+        out.append((str(vendor or ""), True if vendor == "gemini" else False if vendor == "openai" else None))
+    return tuple(out)
+
+
+def remember(job, business, city, niche_label, named_in, answers, method, data_date, sources=()):
+    """A free check ended `done`: keep only what a share may show, and which provider gave each answer (never stored
+    in a share). Switch off: nothing."""
     if not on():
         return
     with LOCK:
         PUBLIC[job] = {"business": str(business), "city": str(city), "niche_label": str(niche_label),
-                       "named_in": int(named_in), "answers": int(answers), "method": str(method), "data_date": str(data_date)}
+                       "named_in": int(named_in), "answers": int(answers), "method": str(method), "data_date": str(data_date),
+                       "sources": tuple(sources or ())}
+
+
+def shareable_source(pub):
+    """Gemini API Grounding terms: Grounded Results are shown only to the person who asked. So a share needs at least one
+    answer, and every answer known to be ungrounded; a grounded or unknown answer refuses (fail closed)."""
+    src = pub.get("sources") or ()
+    return bool(src) and all(g is False for _, g in src)
 
 
 def prune(alive):
@@ -84,15 +112,22 @@ def prune(alive):
             PUBLIC.pop(j, None)
 
 
-def denied(business):
-    """True when the business text contains a line of share-deny.txt (case-insensitive; # starts a comment)."""
+def norm(text):
+    """Lowercase ASCII words separated by one space: accents dropped, every other character a word break."""
+    t = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.split(r"[^a-z0-9]+", t)).strip()
+
+
+def denied(*texts):
+    """True when a line of share-deny.txt appears as whole words in any of the texts (business, city). Matching is on
+    word boundaries after norm(), so "Scunthorpe" or "Essex" never match a shorter blocked word. # starts a comment."""
     try:
         with open(DENY_FILE, encoding="utf-8") as fh:
-            lines = [ln.split("#", 1)[0].strip().lower() for ln in fh]
+            lines = [norm(ln.split("#", 1)[0]) for ln in fh]
     except OSError:
         return False
-    b = business.lower()
-    return any(ln and ln in b for ln in lines)
+    hay = [f" {norm(t)} " for t in texts]
+    return any(ln and f" {ln} " in h for ln in lines for h in hay)
 
 
 # ------------------------------------------------------------------ create / read / delete
@@ -112,7 +147,7 @@ def snippets(sid, named_in, answers):
     alt = f"{LABEL}: named in {int(named_in)} of {int(answers)} AI answers"
     link = ORIGIN + "/?utm_source=badge&utm_medium=embed"
     img = f"{ORIGIN}/s/{sid}/badge.svg"
-    return (f'<a href="{link}"><img src="{img}" alt="{alt}" width="260" height="28"></a>', f"[![{alt}]({img})]({link})")
+    return (f'<a href="{link}" rel="nofollow noopener"><img src="{img}" alt="{alt}" width="260" height="28"></a>', f"[![{alt}]({img})]({link})")
 
 
 def create(job, body, ip, store, job_status):
@@ -126,8 +161,11 @@ def create(job, body, ip, store, job_status):
         return 404, {"error": "This check expired. Run it again."}
     if st != "done" or pub["named_in"] < 1:
         return 409, {"error": "Only a finished check that named your business can be shared."}
-    if not TEXT_RE.fullmatch(pub["business"]) or not TEXT_RE.fullmatch(pub["city"]) or denied(pub["business"]):
+    if not TEXT_RE.fullmatch(pub["business"]) or not TEXT_RE.fullmatch(pub["city"]) or denied(pub["business"], pub["city"]):
         return 422, {"error": "This result cannot be shared."}
+    if not shareable_source(pub):
+        return 422, {"error": "Results from this AI source cannot be shared as a public link.",
+                     "code": "sharing_unavailable_for_source"}
     now = clock()
     with LOCK:
         recent = [t for t in MADE.get(ip, ()) if now - t < 86400]
@@ -195,7 +233,8 @@ def page(rec, support_email):
     E = html.escape
     n, m = int(rec["named_in"]), int(rec["answers"])
     note = NOTES.get(rec.get("method"), NOTES["model-memory"])
-    mail = (f'<a href="mailto:{E(support_email)}">{E(support_email)}</a>' if support_email else "via the support form")
+    mail = (f'at <a href="mailto:{E(support_email)}">{E(support_email)}</a>' if support_email
+            else "through the contact on our <a href='/privacy.html'>Privacy page</a>")
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='robots' content='noindex, nofollow'>"
             f"<title>{E(LABEL)}</title></head><body style='font-family:system-ui,sans-serif;max-width:640px;margin:2em auto;"
@@ -204,8 +243,17 @@ def page(rec, support_email):
             f"{E(rec['niche_label'])} questions on {E(rec['data_date'])}.</h1>"
             f"<p>{E(note)}. AI output, not verified, and not an endorsement.</p>"
             "<p><a href='/?utm_source=shared_result&amp;utm_medium=page'>Check your own business free.</a></p>"
-            f"<footer><p><small>To ask for this page to be removed, write to us {mail}.</small></p></footer>"
+            f"<footer><p><small>To ask for this page to be removed, write to us {mail}.</small></p>{REMOVE_FORM}</footer>"
             "</body></html>").encode()
+
+
+REMOVE_FORM = ("<details><summary><small>Remove this shared page</small></summary><form id='rm'><label>Removal code "
+               "<input name='code' autocomplete='off' required></label> <button type='submit'>Remove</button>"
+               "<p id='rm-out' role='status'></p></form><script>document.getElementById('rm').addEventListener('submit',"
+               "async e=>{e.preventDefault();const o=document.getElementById('rm-out');try{const r=await fetch("
+               "'/api/share/'+location.pathname.split('/')[2],{method:'DELETE',headers:{Authorization:'Bearer '+"
+               "e.target.code.value.trim()}});o.textContent=r.ok?'Removed.':'That code did not match.';}catch(x)"
+               "{o.textContent='Could not remove it. Try again.';}});</script></details>")
 
 
 def badge(named_in, answers):

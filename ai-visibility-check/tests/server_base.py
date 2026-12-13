@@ -2,8 +2,19 @@
 
 Starts `server.H` on a free loopback port in a daemon thread. `serve_forever(poll_interval=0.05)` keeps
 `shutdown()` fast (the 0.5 s default cost ~0.5 s per test class)."""
+import html
+import re
 import threading
 import unittest
+
+
+GO_LINK = re.compile(r'<a class="btn" href="([^"]*)" rel="nofollow noopener">Continue to secure checkout</a>')
+
+
+def go_dest(body):
+    """The checkout URL on a /go/<key> page (a 200 page, never a redirect), or None when the page has no such link."""
+    m = GO_LINK.search(body.decode("utf-8") if isinstance(body, bytes) else body or "")
+    return html.unescape(m.group(1)) if m else None
 
 
 def start_server():

@@ -259,13 +259,17 @@ def home_jsonld(origin=""):
     return _ld_script({"@context": "https://schema.org", "@graph": [org, _product_ld(base, offer_types()), faq_ld(HOME_FAQ)]})
 
 
+MORE_TABLE = ("base",)      # /more.html sells only the check; the add-ons are a "not on sale yet" line (CR 13 Dec 2026)
+
+
 def more_jsonld(origin=""):
-    """/more.html: every product of the table (offers follow the add-on switch)."""
+    """/more.html: the products of its table (offers follow the add-on switch)."""
     org = _org_ld()
     if origin:
         org["url"] = origin + "/"
     priced = offer_types()
-    return _ld_script({"@context": "https://schema.org", "@graph": [org, *[_product_ld(p, priced) for p in product_list()]]})
+    return _ld_script({"@context": "https://schema.org", "@graph": [org, *[_product_ld(p, priced) for p in product_list()
+                                                                          if p["type"] in MORE_TABLE]]})
 
 
 def faq_page_jsonld(origin=""):
@@ -378,7 +382,7 @@ def preview_on():
 def robots_txt(origin=""):
     if preview_on():
         return "User-agent: *\nDisallow: /\n"
-    lines = ["User-agent: *", "Allow: /"] + [f"Disallow: /{d}/" for d in ("data", "api", "r", "status", "free")]
+    lines = ["User-agent: *", "Allow: /"] + [f"Disallow: /{d}/" for d in ("data", "api", "r", "status", "free", "go")]
     if origin:
         lines.append(f"Sitemap: {origin}/sitemap.xml")
     return "\n".join(lines) + "\n"
@@ -401,7 +405,7 @@ def llms_txt(origin=""):
              "recommendation, who they name instead, and what to fix.", "",
              "## Product",
              f"- [{cfg['brand']}]({o}/): what the check does and the free quick check",
-             f"- [Other services]({o}/more.html): the one-time add-on products; " + _monthly_line(),
+             f"- [Other services]({o}/more.html): the check and the reports not on sale yet; " + _monthly_line(),
              f"- [Sample report]({o}/sample-report.html): an example report with business names hidden",
              f"- [For agencies]({o}/agency.html): reports under your own logo", "",
              "## Trades"]

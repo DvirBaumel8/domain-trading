@@ -136,8 +136,8 @@ class Pages(tb.TrackCase):
         os.environ["AIVIS_AGENCY"] = "1"
         self.assertNotIn("track.js", self.raw("GET", "/agency-thanks.html")[1].decode())
 
-    def test_addons_off_keeps_waitlist_buttons(self):
-        os.environ["ADDONS_CHECKOUT"] = "off"
+    def test_more_page_sells_only_the_check(self):
+        os.environ["ADDONS_CHECKOUT"] = "on"
         m = self.raw("GET", "/more.html")[1].decode()
         self.assertNotIn("/go/payLinkMaps", m); self.assertIn("mailto:", m)
         self.assertIn("/go/payLinkCheck", m)

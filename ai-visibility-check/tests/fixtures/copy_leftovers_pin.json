@@ -41,12 +41,12 @@
  },
  "on /city/dentists-austin-tx": {
   "cache_control": null,
-  "sha256": "f6c32ef18bded786ff0e03b21caf502eda21d60102a3725c1c764c55a5d723ec",
+  "sha256": "6e3afd646786e97f1ec0300be244636c79c7263cca01b2a04d8dc33b2080a160",
   "status": 200
  },
  "on /for/plumbers": {
   "cache_control": "public, max-age=3600",
-  "sha256": "0c9e873ea286e5c6c24e3733e83f98180b63a668af3bee82ad476b57e822a03d",
+  "sha256": "87b9b664ac50c5a57a74e90c5985847d39c0a2fb390fe7c1ad8797c28a551230",
   "status": 200
  }
 }

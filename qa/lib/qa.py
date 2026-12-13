@@ -7,6 +7,9 @@ Signing:
 """
 import base64, hashlib, hmac, json, os, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import safe_http  # noqa: E402
+
 QA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(QA)
 
@@ -60,6 +63,7 @@ def call(method, full_url, body=None, headers=None, form=None, json_body=None, t
     host = urllib.parse.urlsplit(full_url).hostname
     if host not in ("127.0.0.1", "localhost"):
         raise RuntimeError("qa.call refuses non-loopback url " + full_url)
+    safe_http.assert_safe_url(full_url)         # never a /go/ or Polar checkout URL, even on loopback (INC-2026-12-13-01)
     h = dict(headers or {})
     if json_body is not None:
         body = json.dumps(json_body).encode(); h.setdefault("Content-Type", "application/json")

@@ -1,5 +1,6 @@
 """R1 accuracy audit, part 3: /accuracy.html, the form, the checkout link, the ownership checkbox, the A.14 box, the clean and
 mostly-missing copy. Flag on in the test environment only; offline (the no-network guard of AccBase); fictional data only."""
+from server_base import go_dest  # noqa: E402
 import html
 import json
 import os
@@ -181,9 +182,10 @@ class Checkout(PageBase):
         self.assertNotIn("buy.polar.sh", page)
         self.assertNotIn("This service is not available yet.", page)
         self.assertNotIn(" disabled", re.search(r'<fieldset[^>]*>', page).group(0))
-        code, head, _ = http("GET", "/go/payLinkAccuracy")
-        self.assertEqual(code, 302)
-        self.assertIn(f"Location: {LINK}", head)
+        code, head, body = http("GET", "/go/payLinkAccuracy")
+        self.assertEqual(code, 200)
+        self.assertNotIn("Location:", head)
+        self.assertEqual(go_dest(body), LINK)
 
     def test_the_checkout_block_is_hidden_until_the_details_are_saved(self):
         self.assertIn('<div id="pay" class="card" hidden>', self.page())
@@ -197,7 +199,7 @@ class Checkout(PageBase):
         low = text_of(page).lower()
         for w in ("pre-order", "coming soon", "waitlist"):
             self.assertNotIn(w, low)
-        self.assertEqual(http("GET", "/go/payLinkAccuracy")[0], 404 if not os.environ.get("AIVIS_ACCURACY_LINK") else 302)
+        self.assertEqual(http("GET", "/go/payLinkAccuracy")[0], 404 if not os.environ.get("AIVIS_ACCURACY_LINK") else 200)
 
     def test_no_product_id_means_not_available(self):
         os.environ.pop("AIVIS_ACCURACY_PRODUCT")

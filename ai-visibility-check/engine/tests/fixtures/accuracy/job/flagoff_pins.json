@@ -4,7 +4,7 @@
  "pins": {
   "GET /": [
    200,
-   "b5e168g7f1e3fgd4cf5fg6b1c26g171b99ga9292dg97f6a3g64a7fbg17dd00g07287fg71fc"
+   "a5088cg54057bg1ea7cegec9f42g93d4bbg6919b7g625300g8dd8d7gde53d6g45200egd1d5"
   ],
   "GET /accuracy.html": [
    404,
@@ -55,8 +55,8 @@
    "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
   ],
   "GET /go/payLinkCheck": [
-   302,
-   "e3b0c4g4298fcg1c149agfbf4c8g996fb9g2427aeg41e464g9b934cga49599g1b7852gb855"
+   200,
+   "ba14f5gd285bfgf9ddbdgd2df25g68242dgfe832dgb376d0gb39911g46fbecgba8263g09a5"
   ],
   "GET /health": [
    200,
@@ -68,15 +68,15 @@
   ],
   "GET /index.html": [
    200,
-   "b5e168g7f1e3fgd4cf5fg6b1c26g171b99ga9292dg97f6a3g64a7fbg17dd00g07287fg71fc"
+   "a5088cg54057bg1ea7cegec9f42g93d4bbg6919b7g625300g8dd8d7gde53d6g45200egd1d5"
   ],
   "GET /llms.txt": [
    200,
-   "560f669fa2be5e4df7105e9c3d3ce6ff5752d407dae91659b797a2513cb1293c"
+   "fd461ega2906bg6b4267gaea76bgd05470g901af9gcba27cgcc8710g83c393gdb36fag1d68"
   ],
   "GET /more.html": [
    200,
-   "564642g7bfc30g482f48g7f70dbgf0532egd7a878g121e00g4f4278g4de141g174505gb253"
+   "dc8c0dg1d8846g19d45agedc8e0g6fde84g6ff6fdg90ba39gf9bac9g313003ge6d938g5391"
   ],
   "GET /no-such-page": [
    404,
@@ -96,7 +96,7 @@
   ],
   "GET /robots.txt": [
    200,
-   "9c8769gfe1678gf7adb2g79e9cdge05acbg77dd39g05bf16gb6ad2dgdffe5fg248c95gd4d2"
+   "512633g12d20dge77f31g68f339ge595d7gf7d9c8g66c315g3cb2dcgb0f7f9g77beb0g1add"
   ],
   "GET /sample-report.html": [
    200,
@@ -130,6 +130,6 @@
    404,
    "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
   ],
-  "health_text": "{\"ok\": true, \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"contact_configured\": true, \"findings\": false, \"findings_lane_open\": false, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
+  "health_text": "{\"ok\": true, \"git_sha\": \"unknown\", \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"contact_configured\": true, \"findings\": false, \"findings_lane_open\": false, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
  }
 }

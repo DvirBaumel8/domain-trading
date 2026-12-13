@@ -20,12 +20,12 @@ class ShareCase(tb.TrackCase):
         self.addCleanup(lambda: setattr(share, "clock", self.saved_clock))
         self.addCleanup(share.reset)
 
-    def job(self, status="done", named_in=3, answers=5, business=BIZ, city=CITY):
+    def job(self, status="done", named_in=3, answers=5, business=BIZ, city=CITY, sources=(("openai", False),)):
         j = str(uuid.uuid4())
         server.JOBS[j] = {"status": status, "named_in": named_in, "answers": answers}
         server.JOB_META[j] = {"ip": "x", "started": server.clock(), "finished": server.clock()}
         if status == "done":
-            share.remember(j, business, city, "dentist", named_in, answers, "model-memory", "13 Dec 2026")
+            share.remember(j, business, city, "dentist", named_in, answers, "model-memory", "13 Dec 2026", sources)
         return j
 
     def post(self, body, ip="203.0.113.9"):
@@ -158,7 +158,7 @@ class Escaping(ShareCase):
     def test_page_escapes_if_bad_text_ever_passes(self):
         rec = {"id": "abcdefghijk", "business": "<script>alert(1)</script>", "city": '"onload=x', "niche_label": "</svg>",
                "named_in": 1, "answers": 2, "method": "web-search", "data_date": "<b>", "created": "", "delete_sha256": ""}
-        page = share.page(rec, "help@example.com").decode()
+        page = share.page(rec, "help@example.com").decode().replace(share.REMOVE_FORM, "")    # our own fixed removal form
         for raw in ("<script>", '"onload', "</svg>", "<b>"):
             self.assertNotIn(raw, page)
 
@@ -266,19 +266,102 @@ class Snippets(ShareCase):
         obj = self.make()
         sid = self.sid(obj)
         link = "https://check.answertrackerai.com/?utm_source=badge&utm_medium=embed"
-        alt = "AI Visibility Score — AnswerTrackerAI: named in 3 of 5 AI answers"
+        alt = "AI Visibility Check — AnswerTrackerAI: named in 3 of 5 AI answers"
         got = []
 
         class P(HTMLParser):
             def handle_starttag(self, tag, attrs):
                 got.append((tag, dict(attrs)))
         P().feed(obj["badge_html"])
-        self.assertEqual(got[0], ("a", {"href": link}))
+        self.assertEqual(got[0], ("a", {"href": link, "rel": "nofollow noopener"}))
         self.assertEqual(got[1][1], {"src": f"https://check.answertrackerai.com/s/{sid}/badge.svg", "alt": alt,
                                      "width": "260", "height": "28"})
         self.assertEqual(obj["badge_md"], f"[![{alt}](https://check.answertrackerai.com/s/{sid}/badge.svg)]({link})")
         for s in (obj["badge_html"], obj["badge_md"]):
             self.assertNotIn("Marker", s)
+
+
+# ---------------------------------------------------------------- CR-dist-2-share-risk-fixes-2026-12-13
+class GroundingBlock(ShareCase):
+    """Part A: Gemini Grounded Results are never shown to anyone but the asker, so such a check is never shared."""
+    def test_grounded_or_unknown_is_refused_and_writes_nothing(self):
+        for src in ((("gemini", True),), (("openai", False), ("gemini", True)), (("", None),), ()):
+            st, obj, _ = self.post({"id": self.job(sources=src), "confirm": True})
+            self.assertEqual((st, obj.get("code")), (422, "sharing_unavailable_for_source"), src)
+            self.assertTrue(obj["error"])
+        self.assertEqual(self.files(), [])
+
+    def test_ungrounded_shares_and_the_record_has_no_provider(self):
+        obj = self.make(sources=(("openai", False), ("openai", False)))
+        rec = json.load(open(os.path.join(server.LOCAL_ORDERS, "shares", self.sid(obj) + ".json")))
+        self.assertEqual(tuple(rec), share.FIELDS)
+
+    def test_sources_from_answer_records(self):
+        class A:
+            def __init__(self, usage):
+                self.usage = usage
+        got = share.sources([(A({"vendor": "gemini"}), 0, 0), (A({"vendor": "openai"}), 0, 0), (A({}), 0, 0), (A(None), 0, 0)])
+        self.assertEqual(got, (("gemini", True), ("openai", False), ("", None), ("", None)))
+
+
+class DenyWords(ShareCase):
+    """Part B: whole words and phrases, in the business name or the city, with the shipped list."""
+    def test_shipped_list_blocks_and_allows(self):
+        for biz, city in (("Scunthorpe Dental", "Scunthorpe"), ("Essex Plumbing", "Essex, VT"), ("Hancock Law", "Boise, ID"),
+                          ("Dickinson Orthodontics", "Dickinson, ND"), ("Classy Cuts", "Boise, ID"),
+                          ("Assisted Living Co", "Sussex"), ("Shitake Farm", "Penistone")):
+            self.assertFalse(share.denied(biz, city), (biz, city))
+        for biz, city in (("Google Official Dental", "Boise, ID"), ("Verified AnswerTracker", "Boise, ID"),
+                          ("Acme Scam Plumbing", "Boise, ID"), ("Acme Plumbing", "Fuck City"), ("Rip-Off Repairs", "Boise"),
+                          ("ChatGPT Dentists", "Boise"), ("Acme", "Police Dept")):
+            self.assertTrue(share.denied(biz, city), (biz, city))
+
+    def test_city_is_checked_on_create(self):
+        self.assertEqual(self.post({"id": self.job(city="Scam Town"), "confirm": True})[0], 422)
+        self.assertEqual(self.post({"id": self.job(business="Classy Cuts", city="Scunthorpe"), "confirm": True})[0], 200)
+
+    def test_normalising(self):
+        self.assertEqual(share.norm("  Café-GOOGLE's  & Co."), "cafe google s co")
+
+
+class CopyAndRemoval(ShareCase):
+    """Part C: label, embed rel, truthful no-email line, the removal form."""
+    def test_badge_label_and_no_support_form_line(self):
+        obj = self.make()
+        sid = self.sid(obj)
+        st, svg, _ = self.raw("GET", f"/s/{sid}/badge.svg")
+        self.assertIn(b"AI Visibility Check \xe2\x80\x94 AnswerTrackerAI", svg)
+        self.assertNotIn(b"Score", svg)
+        self.assertIn('rel="nofollow noopener"', obj["badge_html"])
+        rec = json.load(open(os.path.join(server.LOCAL_ORDERS, "shares", sid + ".json")))
+        page = share.page(rec, "").decode()
+        self.assertNotIn("support form", page)
+        self.assertIn("href='/privacy.html'", page)
+        self.assertIn("Remove this shared page", page)
+        self.assertIn("method:'DELETE'", page)
+
+    def test_removal_form_call_removes_the_page(self):
+        obj = self.make()
+        sid = self.sid(obj)
+        st, _, _ = self.raw("DELETE", f"/api/share/{sid}", b"", {"Authorization": "Bearer " + obj["delete_token"]})
+        self.assertEqual(st, 200)
+        self.assertEqual(self.raw("GET", f"/s/{sid}")[0], 404)
+
+
+class LegalCopy(ShareCase):
+    """Part D: the four disclosures with the switch on; the pages unchanged with it off."""
+    def test_four_points_on_and_byte_identical_off(self):
+        os.environ["AVC_SHARE"] = "0"
+        off = {p: self.raw("GET", p)[1] for p in ("/privacy.html", "/terms.html")}
+        for raw in off.values():
+            self.assertEqual(share.legal_page(raw), raw)
+        os.environ["AVC_SHARE"] = "1"
+        for p in ("/privacy.html", "/terms.html"):
+            page = re.sub(r"\s+", " ", self.raw("GET", p)[1].decode()).lower()
+            for words in ("anyone who has the link", "noindex", "not a verification, certification or endorsement",
+                          "named business", "expires automatically after 90 days"):
+                self.assertIn(words, page, (p, words))
+            self.assertNotEqual(page.encode(), re.sub(rb"\s+", b" ", off[p]).lower())
 
 
 # ---------------------------------------------------------------- free_job keeps the public fields
@@ -292,7 +375,10 @@ class FromFreeJob(tf.Base):
         r, _ = self.free(["1. **Zed Co**\n2. **Beta Smiles**"], niche="dentist", jid="abcdef12-1111")
         self.assertEqual(r["status"], "done")
         pub = share.PUBLIC["abcdef12-1111"]
-        self.assertEqual(sorted(pub), ["answers", "business", "city", "data_date", "method", "named_in", "niche_label"])
+        self.assertEqual(sorted(pub), ["answers", "business", "city", "data_date", "method", "named_in", "niche_label",
+                                       "sources"])
+        self.assertTrue(pub["sources"])         # one entry per answer; a fake vendor is unknown, so this one cannot be shared
+        self.assertFalse(share.shareable_source(pub))
         self.assertEqual((pub["business"], pub["niche_label"], pub["named_in"]), ("Zed Co", "dentist", 1))
 
     def test_partial_is_not_remembered(self):

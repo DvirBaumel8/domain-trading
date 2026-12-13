@@ -94,7 +94,7 @@ class Live(ServerCase):
                 self.assertNotIn(k, cfg, (value, k))
                 self.assertNotIn(products.PAY_LINKS[k].rsplit("/", 1)[1], cfg, (value, k))
                 st, _, h = self.get("/go/" + k)
-                self.assertNotEqual(st, 302, (value, k))
+                self.assertEqual(st, 404, (value, k))
                 self.assertNotIn("buy.polar.sh", h.get("Location", ""))
             for p in PUBLIC_PAGES:
                 body = self.text(p)
@@ -106,7 +106,7 @@ class Live(ServerCase):
             addon_names = {products.site_name(products.TYPES[t]) for t in ("maps", "listings_check", "listings", "content",
                                                                             "bundle")}
             seen = {n["name"] for n in graph if n.get("@type") == "Product"}
-            self.assertTrue(addon_names <= seen, value)          # the rows stay, described, with no offer
+            self.assertFalse(addon_names & seen, value)          # not sold, so not on the page (CR 13 Dec 2026)
             for node in graph:
                 if node.get("name") in addon_names and node.get("@type") == "Product":
                     self.assertNotIn("offers", node, (value, node["name"]))

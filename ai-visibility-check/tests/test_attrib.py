@@ -1,5 +1,6 @@
 """CR-dist-1 (AVC attribution plumbing): first-touch channel counts behind AVC_ATTRIB. Acceptance 1 to 8.
 Offline, fake data, $0: a loopback server, an injected clock, no AI call."""
+from server_base import go_dest  # noqa: E402
 import json, os, random, sqlite3, string, unittest
 from unittest import mock
 import test_free_check as tf
@@ -225,8 +226,8 @@ class EndToEnd(AttribCase):
         self.ft_beacon(NEWS_FT)
         st, _, _ = self.check(NEWS_FT)
         self.assertEqual(st, 200)
-        st, _, hd = self.raw("GET", "/go/payLinkCheck?ft=%7Cnewsletter%7Cemail%7C%2F&other=ignored")
-        self.assertEqual(st, 302); self.assertNotIn("ft=", hd["Location"]); self.assertNotIn("other", hd["Location"])
+        st, body, hd = self.raw("GET", "/go/payLinkCheck?ft=%7Cnewsletter%7Cemail%7C%2F&other=ignored")
+        self.assertEqual(st, 200); self.assertNotIn("ft=", go_dest(body)); self.assertNotIn("other", go_dest(body))
         server.paid_count("paid_order", "", False)                  # no reference_id: direct, not newsletter
         rows = self.rows()
         r = rows[(tb.DAY, "newsletter", "", "newsletter", "email", "/")]
@@ -334,7 +335,7 @@ class Durability(AttribCase):
             st, body, _ = self.ft_beacon("google.com|||/")
             self.assertEqual((st, body), (204, b""))
             st, _, hd = self.raw("GET", "/go/payLinkCheck?ft=x")
-            self.assertEqual(st, 302)
+            self.assertEqual(st, 200)
             self.assertEqual(self.check("google.com|||/")[0], 200)
             self.assertEqual(self.raw("GET", "/health")[0], 200)
         self.assertFalse(attrib.record("no-such-kind", "|||/"))

@@ -366,7 +366,8 @@ class BuyButtonTests(unittest.TestCase):
     def test_every_button_belongs_to_a_working_delivery_path(self):
         html = open(os.path.join(self.SITE, "more.html"), encoding="utf-8").read()     # the product table lives on /more.html
         keys = set(re.findall(r'data-pay="(\w+)"', html)) - {"payLinkMonthly"}
-        self.assertEqual(keys, set(products.PAY_KEYS))
+        self.assertEqual(keys, {"payLinkCheck"})          # only the check is sold (CR-avc-go-interstitial part C)
+        keys = set(products.PAY_KEYS)                     # paid add-on orders already recorded keep their delivery path
         for k in keys:
             otype = products.PAY_KEYS[k]
             self.assertTrue(products.PAY_LINKS[k].startswith("https://buy.polar.sh/polar_cl_"), k)
@@ -382,9 +383,11 @@ class BuyButtonTests(unittest.TestCase):
 
     def test_site_names_match_polar_products_and_honest_timing(self):
         html = open(os.path.join(self.SITE, "more.html"), encoding="utf-8").read()     # the product table lives on /more.html
-        for name in ("Google Maps Visibility Check", "Listings Consistency Check", "Listings with fix pack", "AI Content Pack", "AI Visibility Bundle"):
+        for name in ("Google Maps Visibility Check", "Listings Consistency Check", "AI Content Pack"):
             self.assertIn(name, html)
-        self.assertEqual(html.count("within 3 business days"), 5)
+        for gone in ("Listings with fix pack", "AI Visibility Bundle", "fix pack"):   # CR-avc-go-interstitial part C
+            self.assertNotIn(gone, html)
+        self.assertNotRegex(html.lower(), r"3 business days")
         for banned in ("we claim and fix", "re-check after 30 days"):
             self.assertNotIn(banned, html)
         self.assertIn("3 business days", open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read())
