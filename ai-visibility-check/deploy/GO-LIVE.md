@@ -63,6 +63,9 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 | `AVC_STATS_TOKEN` | unset | secret: bearer token of `GET /api/stats`, 24+ chars; without it the route answers 404 | existing, leave as is (G2 needs it) |
 | `AVC_ATTRIB` | unset | exactly `1` (with `AVC_TRACK=1`): first-touch channel counts (referrer host, utm tags, landing path; totals only) and `GET /api/stats?by=`; adds one privacy sentence. Needs Dvir's yes (CR-dist-1) | other |
 | `AVC_GSC_VERIFICATION_TOKEN` | unset | the Google Search Console verification token (20 to 100 of `A-Za-z0-9_-`); set: one `google-site-verification` meta on `/` only. Needs Dvir's yes (CR-dist-1) | other |
+| `AVC_SHARE` | unset | exactly `1`: the opt-in public result link `/s/<id>`, its badge `/s/<id>/badge.svg`, `POST`/`DELETE /api/share`, the share box in `app.js`, one privacy item and one terms paragraph; counts (with `AVC_TRACK=1`) under `GET /api/stats?by=share`. A visitor-chosen business name becomes public: needs Risk & Review's OK on the page and deny list, and Dvir's yes (CR-dist-2) | other |
+| `AVC_SHARE_MAX` | unset (= 500) | whole number: most share records kept at once; past it new shares get 429 | other |
+| `AVC_SHARE_TTL_DAYS` | unset (= 90) | whole number 1 or more: days a share lives; then 410 and the maintenance purge removes it | other |
 | `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | G3 COST-1/COST-2 |
 | `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | G3 COST-1/COST-2 |
 | `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | G3 COST-1/COST-2 |

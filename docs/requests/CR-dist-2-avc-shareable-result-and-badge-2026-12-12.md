@@ -60,3 +60,19 @@ New `ai-visibility-check/tests/test_share.py`.
 1. Dvir's one-tap yes to turn `AVC_SHARE=1` on the live site (a visitor-chosen business name becomes public).
 2. Dvir's yes on the new privacy and terms sentences.
 3. Any outreach that asks people to embed the badge is a separate send and needs its own yes. No money, no new account.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, Parts A, B and C in one commit, all behind `AVC_SHARE=0` (default). Nothing deployed, $0, no AI call in any test. New `site/share.py` (stdlib), `site/assets/share.js`, `site/data/share-deny.txt` (empty, for Risk & Review), `tests/test_share.py` (acceptance 1 to 8 plus the `free_job` hand-off, 20 tests, offline). Details in the AVC README section "Shareable result and badge"; switch rows in `deploy/GO-LIVE.md`; counts route in `docs/contract/outcomes.md` (A3).
+
+Choices and conflicts, with the resolution DOM picked:
+1. **One commit to `main`, not one PR per part.** CLAUDE.md: DOM works on `main` with no branches. Same as CR-dist-1.
+2. **`/health/full` has no `share` key when off** (acceptance 1 says `share:false`). The flag-off pin of the operator view (`test_accuracy_flagoff`) must stay byte-equal to `main`, so DOM follows the CR-dist-1 pattern: the key `share: true` appears only when on. The public `/health` stays `{"ok": true}`.
+3. **`app.js` is not edited.** The box lives in `assets/share.js`, appended to `app.js` by the server only when on (after the freemium gate when that is on too); `/assets/share.js` alone is always 404. It reads the check through `/api/check/<id>` and shows the box only for `done` with `named_in >= 1`.
+4. **Refusal codes:** 400 confirm missing or not JSON `true`; 404 job gone, partial, failed or unavailable (no public fields are ever kept for those); 409 a done job with `named_in == 0`; 422 business or city outside the charset, or a deny-list hit; 429 the 6th share a day from one address, or the global cap.
+5. **City also has to match the charset**, because it is shown publicly too. **Deny list match** is case-insensitive "the business contains the line", so Risk & Review can block a word as well as a full name.
+6. **Badge text:** the full label "AI Visibility Score — AnswerTrackerAI" on the left and "named in X of Y" on the right, squeezed into 260x28 with SVG `textLength`. No business name, no score out of 100.
+7. **Counts need `AVC_TRACK=1`** (they are usage counts) and are kept in table `share_counts` of `track.sqlite3`, written per event (low volume). Read with `GET /api/stats?by=share`. A badge click is a landing with `utm_source=badge` (CR-dist-1 channel `badge`); the shared page's CTA gives channel `shared_result`.
+8. **Snippet host:** fixed `https://check.answertrackerai.com`, as the CR says.
+
+Go-live (unchanged from section 5): Risk & Review's written OK on the page text and deny list, a clean weekly QA newer than this commit, Dvir's yes on `AVC_SHARE=1` and on the new privacy and terms sentences; then Gavriel sets the env on the VM.

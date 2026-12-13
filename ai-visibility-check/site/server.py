@@ -46,6 +46,7 @@ import freemium                             # noqa: E402
 import legal_links                          # noqa: E402
 import accuracy_purge                       # noqa: E402
 import accuracy_copy                        # noqa: E402
+import share                                # noqa: E402
 from aivis.accuracy.facts import validate_facts as accuracy_facts   # noqa: E402
 from aivis.order import OrderError as _OrderError                   # noqa: E402
 import html as _html
@@ -207,6 +208,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
         raw = freemium.privacy_page(raw)
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
+    raw = share.legal_page(raw)             # CR-dist-2, AVC_SHARE=1 only: the public-link item and terms paragraph
     raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
     return preview_page(raw) if discovery.preview_on() else raw
 
@@ -365,7 +367,9 @@ def prune_jobs(t=None):
             ts[:] = [x for x in ts if t - x < 3600]
             if not ts:
                 CHECK_LOG.pop(ip, None)
+        alive = set(JOBS)
     freemium.prune(t)       # the held gated parts go with their jobs
+    share.prune(alive)      # CR-dist-2: so do the shareable fields
 
 
 def bypass_ok(headers):
@@ -1704,6 +1708,8 @@ def free_job(job_id, req):
             out.update({"status": "partial", "message": "Partial result: no usable answer"})
         else:
             out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
+            share.remember(job_id, req["business"], req["city"], get_niche(req["niche"]).label, out["named_in"],
+                           answers, out["method"], asked_on())     # CR-dist-2: switch off = nothing kept
             if freemium.on() and "names" in out:    # AVC_FREEMIUM_UI=1: the teaser is published, the rest stays in memory
                 out = freemium.gate_job(job_id, out, req, asked_on(), clock() + JOB_KEEP_SECONDS)
         finish_job(job_id, out)
@@ -1765,6 +1771,7 @@ def health():
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
+            **({"share": True} if share.on() else {}),       # CR-dist-2: off = no key (the flag-off health pin stays)
             **({"attrib": True} if attrib.on() else {}),     # CR-dist-1: the key exists only when AVC_ATTRIB is on
             **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
@@ -1820,7 +1827,7 @@ def maintenance_tick():
                  lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
                  lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store),
-                 lambda: accuracy_purge.purge(store)):
+                 lambda: accuracy_purge.purge(store), lambda: share.purge(store)):
         try:
             step()
         except Exception as e:
@@ -2140,7 +2147,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(404, {"error": "not found"})
         q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True,
                                                        max_num_fields=50).items()}
-        if "by" in q:               # CR-dist-1: the channel summary; AVC_ATTRIB off = the 404 of any unknown query
+        if q.get("by") == "share" and share.on():      # CR-dist-2: share and badge counts
+            code, obj = share.stats(q)
+        elif "by" in q:               # CR-dist-1: the channel summary; AVC_ATTRIB off = the 404 of any unknown query
             if not attrib.on():
                 return self._json(404, {"error": "not found"})
             code, obj = attrib.stats(q)
@@ -2166,6 +2175,51 @@ class H(http.server.BaseHTTPRequestHandler):
             attrib.event(kind, self.headers.get("User-Agent"), ft, ref, internal, limited, self._own_hosts())
         except Exception:
             pass
+
+    def _share_get(self, path):
+        """CR-dist-2: GET /s/<id> and /s/<id>/badge.svg. True when this request was answered."""
+        m = re.fullmatch(r"/s/([^/]{1,64})(/badge\.svg)?", path)
+        if not m:
+            return False
+        try:
+            code, rec = share.load(Store(), m.group(1))
+        except Exception as e:
+            print("error:", type(e).__name__, file=sys.stderr)
+            code, rec = 500, None
+        if code != 200:
+            self._json(code, {"error": "gone" if code == 410 else "not found" if code == 404 else "Something went wrong."})
+            return True
+        ua = self.headers.get("User-Agent")
+        if m.group(2):
+            body, ctype, extra = share.badge(rec["named_in"], rec["answers"]), "image/svg+xml", share.BADGE_HEADERS
+            if self.command == "GET":
+                share.count("badge_load", ua, share.host_of(self.headers.get("Referer"), self._own_hosts()))
+        else:
+            body, ctype, extra = share.page(rec, SUPPORT_EMAIL), "text/html; charset=utf-8", share.PAGE_HEADERS
+            if self.command == "GET":
+                share.count("share_view", ua)
+        self.send_response(200); self.send_header("Content-Type", ctype)
+        for k, v in extra:
+            if k != "X-Content-Type-Options":       # end_headers adds nosniff to every response
+                self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body))); self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+        return True
+
+    def _share_post(self):
+        """CR-dist-2: POST /api/share {id, confirm: true} -> the link, the badge snippets and the removal code (once)."""
+        d = self._form()
+        job = d.get("id") if isinstance(d.get("id"), str) else ""
+
+        def status(j):
+            prune_jobs()
+            with LOCK:
+                return JOBS.get(j, {}).get("status") if re.fullmatch(r"[a-f0-9-]{36}", j or "") else None
+        code, obj = share.create(job, d, client_ip(self.headers, self.client_address[0]), Store(), status)
+        if code == 200:
+            share.count("share_create", self.headers.get("User-Agent"))
+        return self._json(code, obj, no_store=True)
 
     def _go(self, key):
         """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
@@ -2219,6 +2273,14 @@ class H(http.server.BaseHTTPRequestHandler):
         if self._findings("DELETE"):
             return
         path = urllib.parse.urlsplit(self.path).path
+        m = re.fullmatch(r"/api/share/([^/]{1,64})", path)
+        if m and share.on():                # CR-dist-2: the removal code, or the operator's stats bearer
+            try:
+                code, obj = share.delete(Store(), m.group(1), self.headers, track.token_ok(self.headers))
+            except Exception as e:
+                print("error:", type(e).__name__, file=sys.stderr)
+                code, obj = 500, {"error": "Something went wrong."}
+            return self._json(code, obj, no_store=True)
         m = re.fullmatch(r"/api/reservations/(.*)", path)
         if not m:
             return self._json(404, {"error": "not found"})
@@ -2361,6 +2423,10 @@ class H(http.server.BaseHTTPRequestHandler):
                 remember_unknown("free", m.group(1))
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
+        if share.on() and self._share_get(path):       # CR-dist-2: off = the 404 of any unknown path
+            return
+        if normalize_path(self.path) == "assets/share.js":     # CR-dist-2: only inside app.js, and only when on
+            return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/attrib.js":    # CR-dist-1: only inside track.js, and only when on
@@ -2372,10 +2438,13 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)
-        if normalize_path(self.path) == "assets/app.js" and freemium.on():     # AVC_FREEMIUM_UI=1: the script with the gate
-            with open(os.path.join(HERE, "assets", "app.js"), "rb") as fh, \
-                    open(os.path.join(HERE, "assets", "freemium-gate.js"), "rb") as gate:
-                return self._send(200, "text/javascript; charset=utf-8", fh.read() + b"\n" + gate.read())
+        if normalize_path(self.path) == "assets/app.js" and (freemium.on() or share.on()):
+            parts = ["app.js"] + (["freemium-gate.js"] if freemium.on() else []) + (["share.js"] if share.on() else [])
+            js = []         # AVC_FREEMIUM_UI=1: the gate; AVC_SHARE=1: the share box (CR-dist-2)
+            for name in parts:
+                with open(os.path.join(HERE, "assets", name), "rb") as fh:
+                    js.append(fh.read())
+            return self._send(200, "text/javascript; charset=utf-8", b"\n".join(js))
         f = public_file(self.path)
         if f is None:
             return self._json(404, {"error": "not found"})
@@ -2519,6 +2588,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 self._attrib("check_start", body.get("ft"), rec["ref"], mark[0] or bypass)
                 save_lead({**rec, "result": "saved"})
                 return self._json(200, {"status": "saved"})
+            if self.path == "/api/share" and share.on():       # CR-dist-2: off = the 404 of any unknown path
+                return self._share_post()
             if self.path == "/api/reserve":
                 return self._reserve_post()
             if self.path == "/api/intake-accuracy" and products.accuracy_on():     # off: the 404 of any unknown path

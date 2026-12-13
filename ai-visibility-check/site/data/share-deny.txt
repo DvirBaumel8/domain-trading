@@ -1,0 +1,2 @@
+# CR-dist-2 share deny list. Risk & Review writes it: one word or name per line, case-insensitive; a business whose
+# name contains a line here cannot get a public link. Lines starting with # are comments.
