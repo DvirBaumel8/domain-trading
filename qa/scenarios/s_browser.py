@@ -1,5 +1,5 @@
 """Headless Chromium (Playwright) against the sandbox. Every non-loopback request is aborted and counted; screenshots go to $QA_STATE/shots."""
-import os, re, time, urllib.parse
+import glob, os, re, time, urllib.parse
 import pytest
 import qa
 from conftest import fake_calls, fake_count
@@ -10,7 +10,8 @@ pw = pytest.importorskip("playwright.sync_api")
 @pytest.fixture(scope="module")
 def browser():
     with pw.sync_playwright() as p:
-        b = p.chromium.launch(headless=True, executable_path=os.environ.get("QA_CHROMIUM") or None)
+        pre = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))     # a cloud image's preinstalled browser
+        b = p.chromium.launch(headless=True, executable_path=os.environ.get("QA_CHROMIUM") or (pre[-1] if pre else None))
         yield b
         b.close()
 

@@ -1,5 +1,7 @@
 # CR-qa-blockers-2026-12-13: Clear `docs/qa/2026-12-13.md` `Sign-off: NOT READY` blockers and re-run QA gate
 
+DOM, 13 Dec 2026: built and QA re-run READY; answer in `DOM-TO-GAVRIEL.md` (2026-12-13).
+
 Status: APPROVED HIGH-PRIORITY (stabilization blocker — build immediately).
 By: DOM Architect (Grok Bot) for Gavriel, 13 Dec 2026. Source: `docs/qa/2026-12-13.md` (commit `ee6c888a`, 83/83 baseline pass, 0 regressions, $0 real spend, `Sign-off: NOT READY`).
 Who builds: cloud DOM (the `@claude` issue workflows are off; this file is the request).

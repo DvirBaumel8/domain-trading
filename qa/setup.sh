@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Idempotent QA sandbox setup: npm ci, python venv with every product's requirements, playwright chromium.
+# Idempotent QA sandbox setup: npm ci (root and chrome-ext/), python venv with every product's requirements, playwright chromium.
 # Needs network (package registries only). Safe to re-run; skips what is already done (stamp files).
 set -euo pipefail
 QA="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$QA/.." && pwd)"
@@ -33,7 +33,18 @@ if [ ! -f "$QA/.venv/.req-$REQ_HASH" ]; then
   rm -f "$QA"/.venv/.req-*; touch "$QA/.venv/.req-$REQ_HASH"
 fi
 
-# 3. playwright chromium
+# 3. chrome-ext deps (its tests need them)
+if [ ! -f "$QA/.chrome-ext-stamp" ] || [ chrome-ext/package-lock.json -nt "$QA/.chrome-ext-stamp" ]; then
+  echo "[setup] npm ci in chrome-ext"; (cd chrome-ext && npm ci --no-audit --no-fund) && touch "$QA/.chrome-ext-stamp"
+fi
+
+# 4. playwright chromium: a preinstalled browser (QA_CHROMIUM, or the cloud image's /opt/pw-browsers) skips the download
+if [ -z "${QA_CHROMIUM:-}" ]; then
+  for c in /opt/pw-browsers/chromium-*/chrome-linux*/chrome /opt/pw-browsers/chromium; do [ -x "$c" ] && [ -f "$c" ] && { QA_CHROMIUM="$c"; break; }; done
+fi
+if [ -n "${QA_CHROMIUM:-}" ] && [ -x "$QA_CHROMIUM" ]; then
+  echo "[setup] using preinstalled chromium; run with QA_CHROMIUM=$QA_CHROMIUM"; touch "$QA/.venv/.pw-done"
+fi
 if [ ! -f "$QA/.venv/.pw-done" ]; then
   echo "[setup] playwright install chromium"
   if [ "$(uname)" = "Linux" ]; then "$VPY" -m playwright install --with-deps chromium || "$VPY" -m playwright install chromium
@@ -41,7 +52,7 @@ if [ ! -f "$QA/.venv/.pw-done" ]; then
   touch "$QA/.venv/.pw-done"
 fi
 
-# 4. QA keypair for GHL Ed25519 webhooks (private key stays in qa/.state/keys, never committed)
+# 5. QA keypair for GHL Ed25519 webhooks (private key stays in qa/.state/keys, never committed)
 mkdir -p "$QA/.state/keys"
 if [ ! -f "$QA/.state/keys/ghl_ed25519_private.pem" ]; then
   "$VPY" "$QA/lib/genkeys.py" "$QA/.state/keys"

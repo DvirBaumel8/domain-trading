@@ -1472,7 +1472,7 @@ def clean(d):
     city = parse_city(city)
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("That email doesn't look right.")
-    return {"business": biz, "city": city, "niche": niche, "email": email, "consent": bool(d.get("consent")),
+    return {"business": biz, "city": city, "niche": niche, "email": email, "consent": d.get("consent") is True,
             "website": intake_website(d.get("website", ""))}
 
 
@@ -1862,6 +1862,13 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(b)
+
+    def send_error(self, code, message=None, explain=None):
+        """Every stdlib error (501 unsupported method such as TRACE or PUT, 400 bad request line, 414) gets the JSON
+        error shape, never Python's HTML page (QA 13 Dec 2026)."""
+        self.close_connection = True
+        short = self.responses.get(code, ("Error", ""))[0]
+        self._json(code, {"error": message or short}, no_store=True, extra=(("Connection", "close"),))
 
     def end_headers(self):      # every response, whatever route or error produced it
         for k, v in (("Strict-Transport-Security", "max-age=31536000"), ("X-Content-Type-Options", "nosniff"),
@@ -2420,6 +2427,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(429, {"error": BUSY_MSG})
                 rec = {**req, "at": datetime.datetime.now().isoformat(timespec="seconds"), "ip": ip,
                        "ref": refs.clean_ref(body.get("ref"))}
+                if not req["consent"]:
+                    rec["email"] = ""   # QA 13 Dec 2026: no email is stored without an explicit consent: true
                 if bypass:
                     rec["bypass"] = True
                     log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")

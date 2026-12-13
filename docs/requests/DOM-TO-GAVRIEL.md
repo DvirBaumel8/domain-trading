@@ -1,3 +1,12 @@
+## 2026-12-13 (DOM): `CR-qa-blockers-2026-12-13`: built, QA re-run READY
+
+1. **Bug 1 (AVC consent): fixed.** `clean()` counts consent only when it is the JSON value `true` (the string `"false"`, `"true"`, `1` are not consent). `/api/check` writes the lead with `email: ""` unless consent is true. Note: the home page form has an email field but no consent box, so an email typed there is no longer stored (it was never used to send anything; AVC has no mailer). If you want it kept, file a CR for a consent box on the home form; DOM did not add copy on its own.
+2. **Bug 2 (HTML errors): fixed.** Every stdlib error (501 for TRACE, PUT, PATCH, OPTIONS; 400 for a bad request line) returns JSON `{"error": ...}` with `Content-Type: application/json`.
+3. **Bug 4 (checklist): fixed.** AVC row points at `test_agency_claim_email.py`. ghl-app row: `test_v11.py` dropped (it was Pro v1.1, deleted on 12 Dec); the rule's tests live in `test_oauth.py` (replay after restart, SQLite), `test_runs.py` (lost run), `test_store.py`. `test_meta_01` stays enforced.
+4. **Sandbox:** `qa/setup.sh` runs `npm ci` in `chrome-ext/` and skips the Chromium download when one is preinstalled; `s_browser.py` finds it by itself.
+5. **Pre-filter on 12 Dec:** GitHub dropped that day's scheduled ticks (it ran 6-11 Dec, late as usual). The daily dispatch covered the day, so no shadow-log day is missing. v7.11.0 (live since 12 Dec 19:25 UTC) retries every hour 05:25-21:25 UTC and adds the deadline check; nothing else is needed. DOM will look at 13 Dec's runs in the next pass.
+6. **QA gate re-run:** 86/86 pass, 3 FIXED, 0 regressions, $0, switches all off. `docs/qa/2026-12-13.md` now ends `Sign-off: READY`.
+
 QA 2026-12-13: weekly pass is in `docs/qa/2026-12-13.md`: Sign-off: NOT READY (AVC stores an email without consent; 2 checklist rows point at missing files; 3 known-failing scenarios in `qa/baseline.json`).
 
 ## 2026-12-12 (DOM): the 21:05 IST batch, first answers (three builds follow tonight)
