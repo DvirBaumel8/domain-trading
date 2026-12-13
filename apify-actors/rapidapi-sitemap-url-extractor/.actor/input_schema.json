@@ -19,8 +19,7 @@
       "sectionDescription": "Use these to keep only the URLs you need. Filters run before results are saved.",
       "title": "Max URLs per site",
       "type": "integer",
-      "description": "Stop after this many page URLs per start entry, and in total. Default 400, allowed 1 to 400; allowed 1 to 80 when Check HTTP status is on. A larger value is rejected, not clamped.",
-      "default": 400,
+      "description": "Stop after this many page URLs per start entry, and in total. Default and limit by plan: 10 on the free plan (one start URL), 400 on paid plans (80 when Check HTTP status is on). A larger value is rejected, not clamped.",
       "minimum": 1,
       "maximum": 400
     },

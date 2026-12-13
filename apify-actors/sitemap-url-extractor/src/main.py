@@ -5,10 +5,12 @@ import os
 import re
 import time
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import httpx
 from apify import Actor
 
+from . import ssrf_guard
 from .core import (COMMON_PATHS, failure_reason, looks_like_sitemap, normalize_start, valid_modified_since, parse_sitemap, passes_filters, site_root, sitemaps_from_robots, time_budget)
 
 _clock = time.monotonic
@@ -17,11 +19,12 @@ UA = 'Mozilla/5.0 (compatible; ApifySitemapExtractor/0.1; +https://apify.com)'
 MAX_BYTES = 60 * 1024 * 1024
 
 
-async def fetch(client: httpx.AsyncClient, url: str) -> tuple[int | None, bytes]:
+async def fetch(client: httpx.AsyncClient, url: str, site: str) -> tuple[int | None, bytearray]:
+    """GET at most MAX_BYTES. Only public addresses on `site` (robots.txt, sitemaps, every redirect hop)."""
     last = None
     for attempt in range(3):
         try:
-            async with client.stream('GET', url) as r:
+            async with ssrf_guard.stream(client, 'GET', url, site=site) as r:
                 if r.status_code in (429, 500, 502, 503, 504):
                     wait = True
                 else:
@@ -30,42 +33,51 @@ async def fetch(client: httpx.AsyncClient, url: str) -> tuple[int | None, bytes]
                         buf += part
                         if len(buf) >= MAX_BYTES:
                             break
-                    return r.status_code, bytes(buf[:MAX_BYTES])
+                    del buf[MAX_BYTES:]
+                    return r.status_code, buf  # no copy: one body in memory at a time
             if wait:
                 await asyncio.sleep(2 * (attempt + 1))
                 continue
+        except ssrf_guard.Blocked:
+            Actor.log.warning(f'{url}: {ssrf_guard.MESSAGE} on this site')
+            return None, bytearray()
         except httpx.HTTPError as e:
             last = e
             await asyncio.sleep(1 + attempt)
     if last is not None:
         Actor.log.warning(f'{url}: could not connect ({failure_reason(last)})')
-    return None, b''
+    return None, bytearray()
+
+
+def site_host(start: str) -> str:
+    return urlsplit(site_root(start)).hostname or ''
 
 
 async def discover(client, start: str) -> list[str]:
     if looks_like_sitemap(start) and start.startswith('http'):
         return [start]
-    root = site_root(start)
+    root, site = site_root(start), site_host(start)
     found: list[str] = []
-    code, body = await fetch(client, root + '/robots.txt')
+    code, body = await fetch(client, root + '/robots.txt', site)
     if code == 200:
         found = sitemaps_from_robots(body.decode('utf-8', 'ignore'), root)
     if not found:
         for p in COMMON_PATHS:
-            code, body = await fetch(client, root + p)
-            if code == 200 and parse_sitemap(body)[0] != 'invalid':
+            code, body = await fetch(client, root + p, site)
+            if code == 200 and parse_sitemap(body, limit=1)[0] != 'invalid':
                 found.append(root + p)
                 break
     return found
 
 
 async def check_status(client, url: str) -> tuple[int | None, str | None]:
+    """Status and final URL; (None, None) for a blocked address (never contacted) or a failed request."""
     try:
-        r = await client.head(url)
-        if r.status_code in (405, 403, 501):
-            r = await client.get(url)
-        return r.status_code, str(r.url)
-    except httpx.HTTPError:
+        for method in ('HEAD', 'GET'):
+            async with ssrf_guard.stream(client, method, url) as r:
+                if method == 'GET' or r.status_code not in (405, 403, 501):
+                    return r.status_code, r.final_url
+    except (ssrf_guard.Blocked, httpx.HTTPError):
         return None, None
 
 
@@ -113,7 +125,7 @@ async def main() -> None:
         stop = False
         timed_out = False
         pushed = 0
-        async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers={'User-Agent': UA}) as client:
+        async with httpx.AsyncClient(timeout=30, follow_redirects=False, headers={'User-Agent': UA}) as client:
             for start in starts:
                 if stop:
                     break
@@ -127,12 +139,20 @@ async def main() -> None:
                     if sm in seen_maps:
                         continue
                     seen_maps.add(sm)
-                    code, body = await fetch(client, sm)
+                    code, body = await fetch(client, sm, site_host(start))
                     if code != 200:
                         if code is not None:  # a failed connection was already logged by fetch()
                             Actor.log.warning(f'{sm}: HTTP {code}')
                         continue
-                    kind, items = parse_sitemap(body)
+                    picked: set[str] = set()
+
+                    def accept(e, picked=picked, seen=seen_urls):
+                        if e['url'] in seen or e['url'] in picked or not passes_filters(e, include, exclude, since):
+                            return False
+                        picked.add(e['url'])
+                        return True
+                    kind, items = parse_sitemap(body, accept=accept, limit=max_urls - site_count)
+                    del body
                     if kind == 'index':
                         queue.extend(u for u in items if u not in seen_maps)
                         continue

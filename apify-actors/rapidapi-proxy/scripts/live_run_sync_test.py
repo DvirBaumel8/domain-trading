@@ -25,7 +25,7 @@ PRIVATE_NAMES = {'rapidapi-' + n for n in PUBLIC_NAMES}
 CASES = {
     'rapidapi-bulk-domain-availability-checker': {'domains': ['google.com', 'example.com'], 'maxDomains': 10, 'concurrency': 5},
     'rapidapi-bulk-dns-email-auth-checker': {'domains': ['google.com'], 'includeRecords': True, 'maxDomains': 5},
-    'rapidapi-sitemap-url-extractor': {'startUrls': ['https://docs.apify.com/sitemap.xml'], 'maxUrlsPerSite': 20, 'checkStatus': False},
+    'rapidapi-sitemap-url-extractor': {'startUrls': ['https://docs.apify.com/sitemap.xml'], 'maxUrlsPerSite': 10, 'checkStatus': False},
 }
 
 
@@ -64,7 +64,7 @@ def check_rows(name: str, rows) -> None:
     else:
         urls = [r for r in rows if r.get('url')]
         assert urls, 'expected at least one url row (an empty [] is a failure)'
-        assert len(urls) <= 20, 'maxUrlsPerSite 20 not respected'
+        assert len(urls) <= 10, 'maxUrlsPerSite 10 not respected'
 
 
 def main(env=None) -> int:

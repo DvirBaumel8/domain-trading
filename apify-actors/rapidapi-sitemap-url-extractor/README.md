@@ -9,6 +9,8 @@
 - discovery of the next start URL does not begin once the total is reached
 - Request body: at most 256 KiB of JSON.
 
+**Plans** (CR-rapidapi-free-tier-caps, 13 Dec 2026): the caps below are the paid-plan caps (Pro, Ultra, Mega). The free Basic plan (50 requests a month, hard limit) gets 1 start URL and at most 10 page URLs (an omitted `maxUrlsPerSite` means 10). The plan is read from the `rapidapiTier` field only when the actor's environment has `RAPIDAPI_TRUST_INPUT_TIER=1`, which is set only once the verifying relay (`../shared/rapidapi_relay.py`) is the one path in; otherwise every call gets the free caps. A per-plan daily compute breaker (`RAPIDAPI_CU_BREAKER_ENABLED=1`, off by default) fails a run with "Daily capacity reached for this plan" before any work.
+
 **Run options:** 256 MB memory. `.actor/actor.json` sets `defaultRunOptions.timeoutSecs` to 180, but `apify push` ignores it, so a post-push PUT of the default run options is needed later. Always pass `timeout=180` on the run-sync URL as well.
 
 **Returns** one row per URL: `url`, `lastmod`, `changefreq`, `priority`, `imageCount`, `hreflang`, `sitemapUrl` (the sitemap file it came from), `site`, and `statusCode` and `finalUrl` when **Check HTTP status** is on.
@@ -58,7 +60,7 @@ Export the dataset as CSV, JSON or Excel, or read the `url` column through the A
 | Field | Meaning |
 |---|---|
 | `startUrls` (required) | Websites or sitemap URLs, one per line |
-| `maxUrlsPerSite` | Cap per start entry, 1-400, or 1-80 with `checkStatus` (default 400) |
+| `maxUrlsPerSite` | Cap per start entry: 1-10 on the free plan; 1-400, or 1-80 with `checkStatus`, on paid plans (default: the plan's cap) |
 | `includeRegex`, `excludeRegex` | Keep or drop URLs by pattern |
 | `modifiedSince` | `YYYY-MM-DD` or a full ISO date-time; URLs with no `lastmod` are dropped when set |
 | `checkStatus` | Add `statusCode` and `finalUrl` (default off) |
@@ -80,7 +82,7 @@ Input is checked before any request is made:
 
 **Can I watch a site for new pages?** Yes. Schedule the Actor with Apify Schedules and set **modifiedSince** to a recent date.
 
-**How big can a site be?** At most 400 URLs per run (80 with `checkStatus`); more is rejected.
+**How big can a site be?** At most 10 URLs per run on the free plan, 400 (80 with `checkStatus`) on paid plans; more is rejected. Only public addresses on the start site are fetched (robots.txt, sitemaps and every redirect); a private or local address is never contacted.
 
 **What if I leave the start URLs empty?** The run stops with a message. Add at least one website or sitemap URL.
 

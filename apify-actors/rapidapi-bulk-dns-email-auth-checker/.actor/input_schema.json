@@ -63,10 +63,9 @@
     "maxDomains": {
       "title": "Max domains per run",
       "type": "integer",
-      "default": 100,
       "minimum": 1,
       "maximum": 100,
-      "description": "Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this value (or over 100) the run is rejected; nothing is truncated."
+      "description": "Optional cap. Default and limit by plan: 10 on the free plan, 100 on paid plans. If the unique valid domain count is over this value (or over the plan limit) the run is rejected; nothing is truncated."
     }
   },
   "required": [

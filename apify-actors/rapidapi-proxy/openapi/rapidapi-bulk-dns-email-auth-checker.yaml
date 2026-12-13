@@ -5,7 +5,9 @@ info:
   description: 'Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 100 unique
     domains, 17 DKIM selectors, maxDomains/concurrency out of range) fails the run before any network. The actor contract
     is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until a later live over-cap
-    call (400 is documented here, a different non-2xx or an empty/201 response is possible). Auth: Authorization header, value
+    call (400 is documented here, a different non-2xx or an empty/201 response is possible). Plans: the free Basic plan is 50 requests a month, a hard limit with no overage, and at most 10 domains a request; the paid Pro, Ultra
+    and Mega plans keep the limits above. The plan comes only from the relay after it verifies X-RapidAPI-Proxy-Secret;
+    a client value is never trusted, and without the relay every call gets the free limits. Auth: Authorization header, value
     Bearer RAPIDAPI_SECRET_APIFY_TOKEN, set only in RapidAPI Studio.'
 servers:
 - url: https://api.apify.com
@@ -78,11 +80,9 @@ paths:
                   maximum: 10
                   type: integer
                 maxDomains:
-                  default: 100
                   minimum: 1
                   maximum: 100
-                  description: Optional cap. Default 100, allowed 1 to 100. If the unique valid domain count is over this
-                    value (or over 100) the run is rejected; nothing is truncated.
+                  description: 'Optional cap. Default and limit by plan: 10 on the free plan, 100 on paid plans. If the unique valid domain count is over this value (or over the plan limit) the run is rejected; nothing is truncated.'
                   type: integer
               additionalProperties: false
               required:

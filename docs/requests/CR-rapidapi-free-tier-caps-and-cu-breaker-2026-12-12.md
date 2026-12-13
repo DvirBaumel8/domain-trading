@@ -62,3 +62,37 @@ Rules: at most 2 rounds; ONE PR to `main`; no secrets in any file; no AI call in
 - Free-tier policy (50 req/mo hard cap, `<= 10` items/req, daily CU breaker): **ALREADY APPROVED** by Dvir (`t2228u`, 12 Dec 2026 22:09 IST).
 - **Pending Dvir decision:** Direct self-host of the 3 lightweight endpoints vs. requesting Apify's written AUP §9 approval.
 - Separate one-tap yes still needed before any live deploy or publishing the RapidAPI listings.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main` (one commit, no PR: CLAUDE.md says work on `main`). Nothing deployed, pushed to Apify or published on RapidAPI. Offline tests only, $0.
+
+**Built**
+- **Part B, caps by tier** (`apify-actors/shared/rapidapi_caps.py`, vendored byte-identical into the 3 private actors). Free: DNS 10, availability 10, sitemap 1 start URL and 10 URLs (also with `checkStatus`). Paid `pro` / `ultra` / `mega`: 100 / 150 / 400 (80 with `checkStatus`), as before. No tier, `BASIC` or anything unknown is free. Over-cap input still fails before any network with `CapError`. An omitted `maxDomains` / `maxUrlsPerSite` now means the plan's cap. The `default` was removed from those three schema fields, because Apify fills a schema default in and that would turn every free call into a 100/150/400 request. OpenAPI and mapping files describe the plans. The compat baselines of the 3 private actors were re-snapshotted for that one removal.
+- **Part A, relay** (`apify-actors/shared/rapidapi_relay.py`, stdlib only, code only). `X-RapidAPI-Proxy-Secret` is checked against env `RAPIDAPI_PROXY_SECRET` with `hmac.compare_digest`. Missing, wrong or unconfigured gives 403, and nothing else in the request is read first. Only then does `X-RapidAPI-Subscription` set the tier. Any client `rapidapiTier` is overwritten. Caps give 400 before the upstream call and the breaker gives 429. Every upstream failure becomes a fixed message (502, or 504 for a timeout), so no Apify text, run id or actor id gets out.
+- **How the actor learns the tier.** The relay puts `rapidapiTier` in the input. The actor trusts it only with `RAPIDAPI_TRUST_INPUT_TIER=1` in its own environment, set only once the relay is the one way in. Until then a forged `rapidapiTier: MEGA` sent straight through today's RapidAPI → Apify path still gets the free caps.
+- **Part C, per-plan breaker** (`apify-actors/shared/rapidapi_cu_breaker.py`, vendored byte-identical). It estimates compute units per UTC day for `free` and `paid` separately. Limits are `RAPIDAPI_FREE_DAILY_CU_LIMIT` (default 1.0) and `RAPIDAPI_PAID_DAILY_CU_LIMIT` (default 20). Each private actor checks it before any work (`RunMeter`, Apify key-value store `rapidapi-cu-breaker`). A full plan fails the run with "Daily capacity reached for this plan" and logs one `RAPIDAPI_BREAKER_ALERT` line a day per plan. The public Store actors never import it.
+- **Part D, sitemap SSRF and memory** (`apify-actors/shared/ssrf_guard.py`, vendored byte-identical into `sitemap-url-extractor` and `rapidapi-sitemap-url-extractor`, same rules as `podcast-transcriber/src/net.py`):
+  - only public addresses are fetched; private, loopback, link-local, metadata, unique-local, multicast, reserved and IPv4-mapped forms are blocked before any connection;
+  - redirects are followed by hand, with every hop checked again;
+  - robots.txt, discovered sitemaps and nested sitemaps must stay on the start site (the same host, or a subdomain either way after `www.`);
+  - `checkStatus` gives `statusCode`/`finalUrl` = `null` for a blocked page and never contacts it.
+  `parse_sitemap` now streams. Each `<url>` is dropped once read, rows the filters turn down are not kept, and parsing stops at the URL cap. A 60 MB sitemap parses with a peak of under 16 MB on top of the body, and a full 60 MB run stays under 160 MB (test).
+
+**Conflicts and resolutions**
+1. *Error shape.* The CR asks for `{"error": "...", "code": "..."}`. CLAUDE.md sets one convention for every product, `{"error": {code, message, details}}`, so the relay uses that. The 429 message is the CR's exact text, under `error.message`, with code `daily_capacity`.
+2. *`RAPIDAPI_CU_BREAKER_ENABLED=1` in live env.* It ships off (default `0`). Turning it on is part of the live setup that needs Dvir's yes below.
+3. *Public actor rebuild.* The SSRF fix also changes the live public `sitemap-url-extractor`, so `apify-push.yml` rebuilds it on this merge. Slug, input/output/dataset schemas, the `result` charge event, price and listing are unchanged, and the guard checks all of these. This is a security fix to an actor already live, not a new publish.
+4. *DNS rebinding.* The guard resolves and checks each address, then httpx resolves again to connect. A name that changes its answer between the two is not covered. That is the same limit as the podcast actor, and Apify's container network is the outer wall.
+5. *Relay cap count.* The relay counts the raw list as sent, before normalising. `Example.com` and `example.com` count as 2 at the relay, and the actor then counts exact unique names. The relay can only be stricter, never looser.
+
+**Tests (offline)**
+- `apify-actors/tests/test_rapidapi_tiers.py` covers the byte-identical copies, tier parsing, free and paid caps, breaker isolation, alert-once and UTC rollover. For the relay it covers 403 cases, a forged MEGA tier, masking, 429 for free while paid goes on, and stdlib-only imports.
+- Each private actor has `tests/test_free_tier.py`: 10 pass and 11 fail before any network, a client tier is ignored without the relay, a relay tier unlocks paid caps, and the breaker blocks free but not paid.
+- `sitemap-url-extractor/tests/test_ssrf.py` covers 13 private targets, a redirect to metadata, cross-host robots and nested sitemaps, `checkStatus` leaks, and the 60 MB memory tests.
+
+**Waiting for Dvir** (DOM does nothing here until he answers)
+1. Where the relay runs: (a) our own host calling the tool code directly (no Apify compute, no AUP section 9 question; DOM recommends this), or (b) Apify-backed after Apify's written AUP section 9 approval. Nothing is built for either live path.
+2. A separate yes before any live deploy or RapidAPI listing: publishing the 3 tools, creating the free Basic plan in RapidAPI Studio, setting `RAPIDAPI_PROXY_SECRET`, `RAPIDAPI_TRUST_INPUT_TIER=1` and `RAPIDAPI_CU_BREAKER_ENABLED=1`.
+
+Gavriel: the RapidAPI Studio steps (plan, secret header) are browser work, yours, after both answers.

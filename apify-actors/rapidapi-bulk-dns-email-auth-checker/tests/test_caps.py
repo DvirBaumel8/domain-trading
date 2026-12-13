@@ -95,9 +95,10 @@ def test_schema_and_openapi_match_cap():
     root = pathlib.Path(__file__).resolve().parents[1]
     sch = json.loads((root / '.actor' / 'input_schema.json').read_text())
     p = sch['properties']
-    assert (p['domains']['maxItems'], p['maxDomains']['maximum'], p['maxDomains']['default']) == (cap, cap, cap)
+    assert (p['domains']['maxItems'], p['maxDomains']['maximum']) == (cap, cap)
+    assert 'default' not in p['maxDomains'], 'a schema default would be applied on the free plan too'
     yml = (root.parent / 'rapidapi-proxy' / 'openapi' / 'rapidapi-bulk-dns-email-auth-checker.yaml').read_text()
-    assert f'maxItems: {cap}' in yml and f'maximum: {cap}' in yml and f'default: {cap}' in yml
+    assert f'maxItems: {cap}' in yml and f'maximum: {cap}' in yml and f'default: {cap}' not in yml
     texts = [json.dumps(sch), yml, (root / 'README.md').read_text()]
     for t in texts:
         assert not re.search(r'\b200\b(?! OK)[^\n]{0,20}(unique )?domains|1-200|1 to 200|over 200', t)

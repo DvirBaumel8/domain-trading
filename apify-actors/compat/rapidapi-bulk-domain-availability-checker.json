@@ -22,7 +22,6 @@
         "type": "boolean"
       },
       "maxDomains": {
-        "default": 150,
         "type": "integer"
       },
       "onlyAvailable": {

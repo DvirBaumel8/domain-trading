@@ -7,6 +7,11 @@ Timing basis: RapidAPI gateway timeout 180 s = 40 s cold start (unmeasured) + 30
 buffer + 110 s work. Over-cap input is rejected, never clamped: every enforce_* function
 raises CapError, and the actor then calls Actor.fail with that message before any network.
 Pure functions, no I/O.
+
+Tiers (CR-rapidapi-free-tier-caps 12 Dec 2026): 'free' (RapidAPI BASIC, 50 requests a month, no
+overage) and the paid 'pro' / 'ultra' / 'mega'. Anything else, or no tier, is 'free' (fail-safe).
+The free caps are 10 domains or names, and 1 start URL with at most 10 URLs for the sitemap tool.
+A paid tier is honoured only when the verified relay set it (see tier_from_input).
 """
 from __future__ import annotations
 
@@ -30,9 +35,37 @@ SITEMAP_MAX_SITEMAPS = 10
 SITEMAP_MAX_URLS = 400
 SITEMAP_MAX_URLS_CHECKED = 80  # when checkStatus is true
 
+FREE_MAX_ITEMS = 10
+DNS_FREE_MAX_DOMAINS = FREE_MAX_ITEMS
+AVAILABILITY_FREE_MAX_NAMES = FREE_MAX_ITEMS
+SITEMAP_FREE_MAX_START_URLS = 1
+SITEMAP_FREE_MAX_URLS = 10
+
+FREE = 'free'
+PAID_TIERS = ('pro', 'ultra', 'mega')
+TIER_FIELD = 'rapidapiTier'  # set by the verified relay only; a client value is never trusted on its own
+TRUST_ENV = 'RAPIDAPI_TRUST_INPUT_TIER'  # '1' only once the relay is the one path to the actor
+
 
 class CapError(ValueError):
     """Input is over a hard cap. The message is shown as the run's failure status."""
+
+
+def tier_of(raw) -> str:
+    """'pro', 'ultra' or 'mega' when named exactly (any case); everything else is 'free'."""
+    t = raw.strip().lower() if isinstance(raw, str) else ''
+    return t if t in PAID_TIERS else FREE
+
+
+def is_paid(tier: str) -> bool:
+    return tier in PAID_TIERS
+
+
+def tier_from_input(inp: dict | None, environ) -> str:
+    """The tier for this run: the relay's field when TRUST_ENV is '1', else 'free'."""
+    if (environ or {}).get(TRUST_ENV) != '1':
+        return FREE
+    return tier_of((inp or {}).get(TIER_FIELD))
 
 
 def check_body_size(inp) -> None:
@@ -71,51 +104,70 @@ def _int_in_range(inp: dict, key: str, default: int, lo: int, hi: int) -> int:
     return n
 
 
-def enforce_availability_input(inp: dict | None) -> int:
+def availability_names_cap(tier: str = FREE) -> int:
+    return AVAILABILITY_MAX_NAMES if is_paid(tier) else AVAILABILITY_FREE_MAX_NAMES
+
+
+def dns_domains_cap(tier: str = FREE) -> int:
+    return DNS_MAX_DOMAINS if is_paid(tier) else DNS_FREE_MAX_DOMAINS
+
+
+def enforce_availability_input(inp: dict | None, tier: str = FREE) -> int:
     """Input-only checks (body size, list and number limits); no name generation. Returns maxDomains."""
     inp = inp or {}
+    cap = availability_names_cap(tier)
     check_body_size(inp)
     _limit_list(inp, 'keywords', AVAILABILITY_MAX_KEYWORDS)
     _limit_list(inp, 'tlds', AVAILABILITY_MAX_TLDS)
     _limit_list(inp, 'prefixes', AVAILABILITY_MAX_PREFIXES)
     _limit_list(inp, 'suffixes', AVAILABILITY_MAX_SUFFIXES)
-    max_domains = _int_in_range(inp, 'maxDomains', AVAILABILITY_MAX_NAMES, 1, AVAILABILITY_MAX_NAMES)
+    max_domains = _int_in_range(inp, 'maxDomains', cap, 1, cap)
     _int_in_range(inp, 'concurrency', AVAILABILITY_MAX_CONCURRENCY, 1, AVAILABILITY_MAX_CONCURRENCY)
     return max_domains
 
 
-def enforce_availability(inp: dict | None, unique_count: int) -> None:
+def enforce_availability(inp: dict | None, unique_count: int, tier: str = FREE) -> None:
     """unique_count: unique names after combining `domains` with the keyword generator."""
-    max_domains = enforce_availability_input(inp)
-    if unique_count > AVAILABILITY_MAX_NAMES:
-        raise CapError(f'{unique_count} unique names; the limit is {AVAILABILITY_MAX_NAMES}.')
+    max_domains = enforce_availability_input(inp, tier)
+    cap = availability_names_cap(tier)
+    if unique_count > cap:
+        raise CapError(f'{unique_count} unique names; the limit is {cap}.')
     if unique_count > max_domains:
         raise CapError(f'{unique_count} unique names is over maxDomains ({max_domains}); this actor does not truncate.')
 
 
-def enforce_dns(inp: dict | None, unique_count: int) -> None:
+def enforce_dns(inp: dict | None, unique_count: int, tier: str = FREE) -> None:
     """unique_count: unique valid domains after normalisation."""
     inp = inp or {}
+    cap = dns_domains_cap(tier)
     check_body_size(inp)
     _limit_list(inp, 'dkimSelectors', DNS_MAX_SELECTORS)
-    max_domains = _int_in_range(inp, 'maxDomains', DNS_MAX_DOMAINS, 1, DNS_MAX_DOMAINS)
+    max_domains = _int_in_range(inp, 'maxDomains', cap, 1, cap)
     _int_in_range(inp, 'concurrency', DNS_MAX_CONCURRENCY, 1, DNS_MAX_CONCURRENCY)
-    if unique_count > DNS_MAX_DOMAINS:
-        raise CapError(f'{unique_count} unique domains; the limit is {DNS_MAX_DOMAINS}.')
+    if unique_count > cap:
+        raise CapError(f'{unique_count} unique domains; the limit is {cap}.')
     if unique_count > max_domains:
         raise CapError(f'{unique_count} unique domains is over maxDomains ({max_domains}); this actor does not truncate.')
 
 
-def sitemap_url_cap(inp: dict | None) -> int:
+def sitemap_url_cap(inp: dict | None, tier: str = FREE) -> int:
+    """Per site and in total. Also the default for an omitted maxUrlsPerSite (10 on free, never 400)."""
+    if not is_paid(tier):
+        return SITEMAP_FREE_MAX_URLS
     return SITEMAP_MAX_URLS_CHECKED if (inp or {}).get('checkStatus') else SITEMAP_MAX_URLS
 
 
-def enforce_sitemap(inp: dict | None, start_count: int) -> None:
+def sitemap_start_cap(tier: str = FREE) -> int:
+    return SITEMAP_MAX_START_URLS if is_paid(tier) else SITEMAP_FREE_MAX_START_URLS
+
+
+def enforce_sitemap(inp: dict | None, start_count: int, tier: str = FREE) -> None:
     """start_count: unique valid start URLs after normalisation."""
     inp = inp or {}
     check_body_size(inp)
-    cap = sitemap_url_cap(inp)
-    if start_count > SITEMAP_MAX_START_URLS:
-        raise CapError(f'{start_count} start URLs; the limit is {SITEMAP_MAX_START_URLS}.')
+    cap = sitemap_url_cap(inp, tier)
+    starts = sitemap_start_cap(tier)
+    if start_count > starts:
+        raise CapError(f'{start_count} start URLs; the limit is {starts}.')
     _int_in_range(inp, 'maxUrlsPerSite', cap, 1, cap)
     _int_in_range(inp, 'maxSitemaps', SITEMAP_MAX_SITEMAPS, 1, SITEMAP_MAX_SITEMAPS)

@@ -63,62 +63,104 @@ def _local(tag: str) -> str:
     return tag.rsplit('}', 1)[-1].lower() if isinstance(tag, str) else ''
 
 
-def parse_sitemap(content: bytes):
-    """Return ('index', [sitemap urls]) or ('urlset', [entries]) or ('text', [urls]) or ('invalid', [])."""
+class _Reader:
+    """A file-like view over bytes for iterparse: reads slices, never copies the whole body."""
+
+    def __init__(self, data):
+        self.mv, self.pos = memoryview(data), 0
+
+    def read(self, n: int = -1) -> bytes:
+        end = len(self.mv) if n is None or n < 0 else min(len(self.mv), self.pos + n)
+        out = bytes(self.mv[self.pos:end])
+        self.pos = end
+        return out
+
+
+def _lines(data):
+    start, n = 0, len(data)
+    while start < n:
+        end = data.find(b'\n', start)
+        end = n if end < 0 else end
+        yield bytes(data[start:end])
+        start = end + 1
+
+
+def _entry(u) -> dict:
+    e = {'url': None, 'lastmod': None, 'changefreq': None, 'priority': None, 'imageCount': 0, 'hreflang': []}
+    for c in u:
+        t = _local(c.tag)
+        if t == 'loc' and c.text:
+            e['url'] = c.text.strip()
+        elif t == 'lastmod' and c.text:
+            e['lastmod'] = c.text.strip()
+        elif t == 'changefreq' and c.text:
+            e['changefreq'] = c.text.strip()
+        elif t == 'priority' and c.text:
+            try:
+                e['priority'] = float(c.text.strip())
+            except ValueError:
+                pass
+        elif t == 'image':
+            e['imageCount'] += 1
+        elif t == 'link' and c.get('rel') == 'alternate' and c.get('href'):
+            e['hreflang'].append({'lang': c.get('hreflang'), 'url': c.get('href')})
+    return e
+
+
+def parse_sitemap(content: bytes, accept=None, limit: int | None = None):
+    """Return ('index', [sitemap urls]) or ('urlset', [entries]) or ('text', [urls]) or ('invalid', []).
+
+    Streamed: each <url> is dropped from the tree once read, so memory stays near the body size however many
+    entries a file has. Page entries that `accept` turns down are not kept; parsing stops once `limit` are kept.
+    """
     content = maybe_gunzip(content)
-    head = content[:1000].lstrip()
+
+    def keep(e, out) -> bool:
+        if accept is None or accept(e):
+            out.append(e)
+        return limit is not None and len(out) >= limit
+
+    head = bytes(content[:1000]).lstrip()
     if not head.startswith(b'<'):
         # plain-text sitemap: one URL per line
-        urls = [l.strip() for l in content.decode('utf-8', 'ignore').splitlines() if re.match(r'^https?://', l.strip())]
-        return ('text', [{'url': u} for u in urls]) if urls else ('invalid', [])
+        urls = []
+        for raw in _lines(content):
+            line = raw.decode('utf-8', 'ignore').strip()
+            if re.match(r'^https?://', line) and keep({'url': line}, urls):
+                break
+        return ('text', urls) if urls else ('invalid', [])
+    kind, out, stack = None, [], []
     try:
-        root = ET.fromstring(content)
+        for ev, el in ET.iterparse(_Reader(content), events=('start', 'end')):
+            if ev == 'start':
+                if kind is None:
+                    kind = _local(el.tag)
+                    if kind not in ('sitemapindex', 'urlset', 'rss', 'feed'):
+                        return 'invalid', []
+                stack.append(el)
+                continue
+            stack.pop()
+            parent = stack[-1] if stack else None
+            if kind in ('rss', 'feed'):
+                if _local(el.tag) == 'link':
+                    href = el.get('href') or (el.text or '').strip()
+                    if href.startswith('http') and keep({'url': href}, out):
+                        break
+                if parent is not None:
+                    parent.remove(el)
+            elif len(stack) == 1:  # a child of <urlset> or <sitemapindex>
+                if kind == 'sitemapindex':
+                    out += [c.text.strip() for c in el if _local(c.tag) == 'loc' and c.text]
+                elif _local(el.tag) == 'url':
+                    e = _entry(el)
+                    if e['url'] and keep(e, out):
+                        break
+                parent.remove(el)
     except Exception:
         return 'invalid', []
-    kind = _local(root.tag)
-    if kind == 'sitemapindex':
-        locs = []
-        for sm in root:
-            for c in sm:
-                if _local(c.tag) == 'loc' and c.text:
-                    locs.append(c.text.strip())
-        return 'index', locs
-    if kind == 'urlset':
-        entries = []
-        for u in root:
-            if _local(u.tag) != 'url':
-                continue
-            e = {'url': None, 'lastmod': None, 'changefreq': None, 'priority': None, 'imageCount': 0, 'hreflang': []}
-            for c in u:
-                t = _local(c.tag)
-                if t == 'loc' and c.text:
-                    e['url'] = c.text.strip()
-                elif t == 'lastmod' and c.text:
-                    e['lastmod'] = c.text.strip()
-                elif t == 'changefreq' and c.text:
-                    e['changefreq'] = c.text.strip()
-                elif t == 'priority' and c.text:
-                    try:
-                        e['priority'] = float(c.text.strip())
-                    except ValueError:
-                        pass
-                elif t == 'image':
-                    e['imageCount'] += 1
-                elif t == 'link' and c.get('rel') == 'alternate' and c.get('href'):
-                    e['hreflang'].append({'lang': c.get('hreflang'), 'url': c.get('href')})
-            if e['url']:
-                entries.append(e)
-        return 'urlset', entries
-    if kind in ('rss', 'feed'):
-        urls = []
-        for el in root.iter():
-            t = _local(el.tag)
-            if t == 'link':
-                href = el.get('href') or (el.text or '').strip()
-                if href.startswith('http'):
-                    urls.append({'url': href})
-        return 'text', urls
-    return 'invalid', []
+    if kind is None:
+        return 'invalid', []
+    return {'sitemapindex': 'index', 'urlset': 'urlset'}.get(kind, 'text'), out
 
 
 def passes_filters(entry: dict, include: re.Pattern | None, exclude: re.Pattern | None, since: str | None) -> bool:

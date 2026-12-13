@@ -9,6 +9,8 @@
 - `maxDomains` 1-100, `concurrency` 1-10
 - Request body: at most 256 KiB of JSON.
 
+**Plans** (CR-rapidapi-free-tier-caps, 13 Dec 2026): the caps below are the paid-plan caps (Pro, Ultra, Mega). The free Basic plan (50 requests a month, hard limit) gets 10 unique domains (an omitted `maxDomains` means 10). The plan is read from the `rapidapiTier` field only when the actor's environment has `RAPIDAPI_TRUST_INPUT_TIER=1`, which is set only once the verifying relay (`../shared/rapidapi_relay.py`) is the one path in; otherwise every call gets the free caps. A per-plan daily compute breaker (`RAPIDAPI_CU_BREAKER_ENABLED=1`, off by default) fails a run with "Daily capacity reached for this plan" before any work.
+
 **Run options:** 256 MB memory. `.actor/actor.json` sets `defaultRunOptions.timeoutSecs` to 180, but `apify push` ignores it, so a post-push PUT of the default run options is needed later. Always pass `timeout=180` on the run-sync URL as well.
 
 **Returns** one row per domain: `domain`, `resolves`, `mx`, `emailProvider`, `spf`, `spfAll`, `dmarc`, `dmarcPolicy`, `dmarcRua`, `dkimSelectorsFound`, `mtaSts`, `bimi`, `emailScore` (0-100), `issues` (plain English), plus `ns`, `a`, `aaaa`, `caa`, `parkedOrForSale`, `error`, `checkedAt`.
@@ -115,7 +117,7 @@ It reads public DNS only (DNS over HTTPS, Cloudflare with Google as fallback). I
 | `dkimSelectors` | DKIM selectors to test (default: 17 common ones) |
 | `includeRecords` | Also return A, AAAA and CAA records (default on) |
 | `concurrency` | Parallel lookups, 1-10 (default 10) |
-| `maxDomains` | Cap, 1-100 (default 100); over it the run is rejected |
+| `maxDomains` | Cap: 1-10 on the free plan, 1-100 on paid plans (default: the plan's cap); over it the run is rejected |
 
 Lines that are not a domain are skipped. If nothing valid is left, the run stops with a message.
 

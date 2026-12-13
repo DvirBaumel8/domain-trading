@@ -230,7 +230,7 @@ def test_live_script_runs_private_target_and_sends_expected_request(fake, capsys
     assert path == f"/v2/actors/looped_kite~{name}/run-sync-get-dataset-items?timeout=180"
     assert auth == f"Bearer {TOKEN}"
     if "sitemap" in name:
-        assert body["startUrls"] == ["https://docs.apify.com/sitemap.xml"] and body["maxUrlsPerSite"] <= 20 and body["checkStatus"] is False
+        assert body["startUrls"] == ["https://docs.apify.com/sitemap.xml"] and body["maxUrlsPerSite"] <= 10 and body["checkStatus"] is False
     out = capsys.readouterr()
     assert TOKEN not in out.out + out.err
 
