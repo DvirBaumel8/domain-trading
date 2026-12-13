@@ -6,6 +6,10 @@ reviews, issues, live prices (current vs pending, every tier) and day-over-day d
 latest earlier file in --prev. Nothing is written unless every call succeeded (no partial file).
 Earnings are not in the Apify API: the file says so and never guesses. Prices are read live, never hard-coded.
 Token: APIFY_TOKEN env only; never printed, and errors never echo a URL.
+Outside users (CR-apify-limited-permissions part C): each actor's `outside` block splits the listed runs by
+`run.userId` against the owner id (from /v2/users/me, else env APIFY_OWNER_USER_ID). Without an owner id, or with a
+listed run that has no userId, the block is `status: "unverified"` with null counts and a stderr line: mixed counts are
+never reported as outside users. `active_30d_outside` = Store users in 30 days minus 1 when the owner ran it then.
 """
 from __future__ import annotations
 
@@ -117,6 +121,25 @@ def price_view(actor: dict, now: datetime) -> dict:
     return {"current": view(past[-1]) if past else None, "pending": [view(i) for i in future]}
 
 
+def owner_id(me: dict) -> str | None:
+    """The account id from /v2/users/me, else env APIFY_OWNER_USER_ID; None when neither is set."""
+    return me.get("id") or os.environ.get("APIFY_OWNER_USER_ID", "").strip() or None
+
+
+def outside_view(runs: list, stats: dict, owner: str | None, now: datetime) -> dict:
+    """Owner runs vs outside runs and users from the listed runs. Unverified (null counts) when owner or a userId is unknown."""
+    if not owner or any(not r.get("userId") for r in runs):
+        return {"status": "unverified", "owner_runs": None, "outside_runs": None, "outside_unique_users": None,
+                "active_30d_outside": None}
+    outside = [r for r in runs if r["userId"] != owner]
+    since = now.timestamp() - 30 * 86400
+    owner_30d = any(r["userId"] == owner and _parse(r.get("startedAt")).timestamp() >= since for r in runs)
+    users_30d = stats.get("totalUsers30Days")
+    return {"status": "verified", "owner_runs": len(runs) - len(outside), "outside_runs": len(outside),
+            "outside_unique_users": len({r["userId"] for r in outside}),
+            "active_30d_outside": None if users_30d is None else max(0, users_30d - (1 if owner_30d else 0))}
+
+
 def actor_report(item: dict, token: str, now: datetime, our_id, **kw) -> dict:
     """Per-actor calls tolerate a 404: that field is None (unavailable) and the report goes on."""
     kw = {**kw, "soft404": True}
@@ -141,6 +164,7 @@ def actor_report(item: dict, token: str, now: datetime, our_id, **kw) -> dict:
                  "ours_by_status": by_status, "last_started_at": runs[0].get("startedAt") if runs else None},
         "reviews": {"total": reviews_total, "rating": stats.get("actorReviewRating")},
         "issues": {"total": issues_total},
+        "outside": outside_view(runs, stats, our_id, now),
         "earnings": "unavailable",
     }
 
@@ -168,14 +192,18 @@ def collect(token: str, now: datetime, prev: dict | None = None, **kw) -> dict:
     me = get("/v2/users/me", token, **kw) or {}
     usage = get("/v2/users/me/usage/monthly", token, soft=True, **kw) or {}
     items, _ = paginate("/v2/acts?my=1", token, **kw)
+    owner = owner_id(me)
     report = {
         "date": now.astimezone(TZ).strftime("%Y-%m-%d"),
         "generatedAt": now.astimezone(TZ).isoformat(timespec="seconds"),
         "account": {"username": me.get("username"), "plan": (me.get("plan") or {}).get("id")},
         "our_platform_usage_usd_this_cycle": usage.get("totalUsageCreditsUsdAfterVolumeDiscount"),
         "earnings_note": EARNINGS_NOTE,
-        "actors": [actor_report(i, token, now, me.get("id"), **kw) for i in items],
+        "actors": [actor_report(i, token, now, owner, **kw) for i in items],
     }
+    unverified = [a["name"] or a["id"] for a in report["actors"] if a["outside"]["status"] != "verified"]
+    if unverified:
+        print(f"outside users UNVERIFIED for {len(unverified)} actor(s): owner id or a run's userId unknown", file=sys.stderr)
     report["deltas"] = deltas(prev, report)
     return report
 

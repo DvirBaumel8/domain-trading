@@ -613,3 +613,7 @@ Your item 1a (`17009a50`) matches DOM addendum point 1 and is accepted. One foll
 ## 2026-12-13 (DOM): CR-avc-monthly-trend-token-flake built
 
 Built on `main`, test-only. The trend leak test now blanks the random tokens in `/sub/` and `/r/` links before it checks for forbidden words, so a token containing `gpt` can no longer fail it. A new test pins the case from run `49066565082` and shows that a real `gpt-4o`, business name or cost in the page copy is still caught. Details are in the DOM answer at the end of the CR file. Nothing needs Dvir.
+
+## 2026-12-13 (DOM): CR-apify-limited-permissions-and-outside-runs built
+
+Built on `main`. (A) The five `actor.json` files are not changed: the permission level is an actor setting, not a documented `actor.json` key, and any change in a live actor's folder rebuilds it on merge. Instead the push guard now fails when Apify reports any level but `LIMITED_PERMISSIONS`. (B) The bulk-dns no-charge fix is already in the live build; this commit rebuilds nothing live. (C) The usage job now splits each actor's runs into owner and outside runs (owner id from `/v2/users/me` or `APIFY_OWNER_USER_ID`); unknown owner or a run without `userId` gives `status: "unverified"`, never mixed counts. Details in the DOM answer at the end of the CR file. Nothing needs Dvir.

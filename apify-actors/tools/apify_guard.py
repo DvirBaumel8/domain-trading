@@ -8,6 +8,8 @@ Live path (--live, LIVE allow-list, already public and priced): fails if isPubli
 (title, description, SEO text, categories, pricing) differs from the baseline taken before the push, if memory != 256
 (podcast-transcriber: 1024), if broken-link-auditor or podcast-transcriber timeoutSecs != 7200, or if an env var name went
 missing or changed (podcast-transcriber also needs its three required names; only names are printed, never values). Being public or priced is fine there.
+Both paths: fails if the actor's permission level is anything but LIMITED_PERMISSIONS (CR-apify-limited-permissions, 13 Dec 2026).
+The level is an actor setting, not an actor.json key; an API answer without the field is not a failure.
 Prints id, name and build version, and writes them to the job summary plus a ready line for docs/requests/DOM-TO-GAVRIEL.md.
 """
 from __future__ import annotations
@@ -31,6 +33,8 @@ LIVE_TIMEOUTS = {"broken-link-auditor": 7200, "podcast-transcriber": 7200}  # ti
 REQUIRED_ENV = {"podcast-transcriber": ("ASSEMBLYAI_API_KEY", "STT_ENGINE_ORDER", "OPERATOR_USER_IDS")}  # names that must exist on the live actor
 LISTING_FIELDS = ("isPublic", "title", "description", "seoTitle", "seoDescription", "categories", "pricingInfos")
 PRICE_KEY_HINTS = ("pric", "monetiz")
+LIMITED = "LIMITED_PERMISSIONS"  # every actor here reads its input and writes its own default storages, nothing more
+PERMISSION_KEYS = ("actorPermissionLevel", "permissionLevel")
 TARGET_MEMORY_MB = 256
 MEMORY_MB = {"podcast-transcriber": 1024}  # ffmpeg and audio files; every other actor stays at TARGET_MEMORY_MB
 PRIVATE_TIMEOUTS = {"wayback-domain-history": 300}  # timeoutSecs the private path sets and checks
@@ -40,9 +44,14 @@ def target_memory(name: str) -> int:
     return MEMORY_MB.get(name, TARGET_MEMORY_MB)
 
 
+def permission_problems(actor: dict) -> list[str]:
+    """The permission level drifted from LIMITED_PERMISSIONS (empty list = ok or not reported by the API)."""
+    return [f"{k} is {actor[k]}, expected {LIMITED}" for k in PERMISSION_KEYS if k in actor and actor[k] != LIMITED]
+
+
 def problems(actor: dict, name: str = "") -> list[str]:
     """Reasons this actor is not private-and-unpriced (empty list = ok)."""
-    out = []
+    out = permission_problems(actor)
     if actor.get("isPublic") is True:
         out.append("isPublic is true")
     if actor.get("pricingInfos"):
@@ -99,7 +108,7 @@ def listing_view(actor: dict) -> dict:
 
 def live_problems(actor: dict, baseline: dict, name: str = "") -> list[str]:
     """Reasons a live rebuild went wrong (empty list = ok). Public and priced are expected, not problems."""
-    out = []
+    out = permission_problems(actor)
     if actor.get("isPublic") is not True:
         out.append("isPublic is not true")
     now = listing_view(actor)

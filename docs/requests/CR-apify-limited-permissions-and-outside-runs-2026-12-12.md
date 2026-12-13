@@ -43,3 +43,15 @@ Rules: at most 2 rounds; ONE PR to main; no secrets in any file; no AI call in a
 
 ## 6. Owner Approvals Needed
 - None for this PR/hygiene update (live push of the 5 actors and `bulk-dns` no-charge fix already approved by Dvir `t2154s11381`). Any future README/price edit gets its own yes.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main` (tools and tests only). No live actor folder changed, so this merge rebuilds no live actor.
+
+**Part A: built differently, on purpose.** The permission level is an actor setting (the live API reports it on the actor), not a documented `actor.json` key. Two reasons not to add a key to the five `actor.json` files: (1) an unknown key could fail the next live build; (2) any change under a live actor's folder makes `apify-push` rebuild that actor on the merge, which §5 of this CR does not allow yet. Instead, `tools/apify_guard.py` now fails, on both the private and the live path, whenever the actor reports `actorPermissionLevel` (or `permissionLevel`) as anything but `LIMITED_PERMISSIONS`. The guard runs after every push, so a drift back to full permissions turns that push red. An API answer without the field does not fail. Tests: `apify-actors/tests/test_permissions_and_outside.py`. They check that each of the five `actor.json` files parses with its input, output and dataset schemas, that no `actor.json` holds a permission key, and that the guard passes or fails as it should. Slugs, schemas and event names are unchanged.
+
+**Part B: done, nothing to push.** The no-charge-on-failure fix is already live. The `apify-live-built` tag (`e107b326`, 12 Dec) contains it, and `bulk-dns-email-auth-checker/` has no diff from that tag to `main`. Its offline suite passes (11 tests, including `test_error_rows_are_not_charged`). `apify_changed.py` selects no actor for this change.
+
+**Part C: built, with one caveat.** `tools/apify_usage.py` adds an `outside` block per actor: `owner_runs`, `outside_runs` and `outside_unique_users` (by `run.userId` against the owner id), plus `active_30d_outside`. That field is the Store's 30-day user count minus 1 when the owner ran the actor in those 30 days. The owner id comes from `/v2/users/me`, else from env `APIFY_OWNER_USER_ID`. When the owner id is unknown, or a listed run has no `userId`, the block says `status: "unverified"` with null counts and one stderr line. The token is never printed. Caveat: the existing job treats `/v2/acts/<id>/runs` as the caller's own runs, because Apify does not show an owner other users' runs. If so, `outside_runs` from that list stays 0, and the real outside signals are `active_30d_outside` and the existing `runs.others_all_time`. The first daily file will show which is true. Read the two fields together.
+
+**Conflicts.** "ONE PR" is replaced by DOM working straight on `main` (CLAUDE.md). The live push stays under §5's gate; this change triggers none. Nothing needs Dvir.
