@@ -1,0 +1,9 @@
+# Smithery configuration for a local stdio server (see registry/SOURCES.md). Nothing here is submitted yet.
+# The tools are discovered by Smithery from the running server (tools/list); none are listed here.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'uvx', args: ['looped-kite-mcp'], env: { MCP_REF: 'smithery' } })

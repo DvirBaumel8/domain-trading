@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DvirBaumel8/looped-kite-mcp",
+  "title": "Looped Kite domain checks",
+  "description": "Read-only checks: email auth (SPF, DKIM, DMARC, MX) for a domain, and links on one web page",
+  "repository": {
+    "url": "https://github.com/DvirBaumel8/looped-kite-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "looped-kite-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MCP_REF",
+          "description": "Listing tag for attribution (no identity); fixed by this listing",
+          "value": "official",
+          "isRequired": false
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "tools": [
+        {
+          "name": "check_email_auth",
+          "description": "Read-only check of one domain's email setup over public DNS-over-HTTPS: SPF, DKIM (common selectors only), DMARC, MX, a 0-100 score and plain-English issues.",
+          "readOnlyHint": true
+        },
+        {
+          "name": "check_url_links",
+          "description": "Read-only check of one URL: status and redirect chain, sitemaps declared in robots.txt, and the status of at most 25 links found on that one page. Respects robots.txt.",
+          "readOnlyHint": true
+        }
+      ]
+    }
+  }
+}

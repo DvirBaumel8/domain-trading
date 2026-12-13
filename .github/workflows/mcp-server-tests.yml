@@ -1,0 +1,41 @@
+# CR-dist-3: the read-only MCP server in mcp-server/. Offline: outbound sockets blocked, no install of the package.
+name: mcp-server-tests
+
+on:
+  pull_request:
+    paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
+            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+  push:
+    branches: [main]
+    paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
+            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mcp-server-tests:
+    name: mcp-server-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-socket ruff==0.17.7
+      - name: Lint (ruff.toml)
+        run: ruff check mcp-server
+      - name: Vendored code matches the actor sources
+        run: python mcp-server/scripts/sync_core.py --check
+      - name: Tests (sockets blocked)
+        run: python -m pytest -q --disable-socket mcp-server/tests
+      - name: Smoke over stdio ($0, canned fixtures)
+        run: python mcp-server/scripts/smoke.py

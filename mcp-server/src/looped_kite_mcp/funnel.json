@@ -1,0 +1,23 @@
+{
+  "allowed_hosts": ["apify.com", "rapidapi.com", "check.answertrackerai.com"],
+  "entries": [
+    {"id": "apify-bulk-dns-email-auth-checker", "tools": ["check_email_auth"], "enabled": true,
+     "text": "Check up to 10,000 domains in one run, or on a schedule (Apify, paid per result)",
+     "url": "https://apify.com/looped_kite/bulk-dns-email-auth-checker"},
+    {"id": "rapidapi-bulk-dns-email-auth-checker", "tools": ["check_email_auth"], "enabled": false,
+     "text": "The same email-auth check as an HTTP API (RapidAPI)",
+     "url": "https://rapidapi.com/", "note": "set the listing URL when the RapidAPI listing is public"},
+    {"id": "apify-broken-link-auditor", "tools": ["check_url_links"], "enabled": true,
+     "text": "Check a whole list of URLs or a sitemap for broken links and redirects, or on a schedule (Apify, paid per result)",
+     "url": "https://apify.com/looped_kite/broken-link-auditor"},
+    {"id": "apify-sitemap-url-extractor", "tools": ["check_url_links"], "enabled": true,
+     "text": "List every URL a site's sitemaps publish (Apify, paid per result)",
+     "url": "https://apify.com/looped_kite/sitemap-url-extractor"},
+    {"id": "rapidapi-sitemap-url-extractor", "tools": ["check_url_links"], "enabled": false,
+     "text": "Sitemap URL extraction as an HTTP API (RapidAPI)",
+     "url": "https://rapidapi.com/", "note": "set the listing URL when the RapidAPI listing is public"},
+    {"id": "avc-report", "tools": ["check_ai_visibility"], "enabled": true,
+     "text": "Full AI visibility report for one business ($149)",
+     "url": "https://check.answertrackerai.com/"}
+  ]
+}

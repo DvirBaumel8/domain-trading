@@ -1,0 +1,119 @@
+{
+  "files": {
+    "email_core.py": {
+      "sha256": "b769458b2a29c0bd83b36a5ee64d205bbcf984220e536e65c2d0e4a949c1ac50",
+      "blocks": [
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "LABEL_RE",
+          "sha256": "648f69a4d9fd34cc090d8f4405f3ffc25c509c8d4f8ff4441892a9515a4c3df6"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "normalize_domain",
+          "sha256": "ea2bdf8edfd92d9af04502d13066e2d2a3a92fb84f5e590787392edfb740c8d3"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "unquote_txt",
+          "sha256": "cbd8bff014c00a00ace206861d3e76a72eac32ad4fb1100cda5f0720f78510e4"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "parse_mx",
+          "sha256": "9588551969deb38e1cba87b5fedab4781ec2e7b9e1f257b3de9f15272e765cbc"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "is_null_mx",
+          "sha256": "332efd55893ae1b1239fb4acf65c0d2368ec9e3a2acfef7cac25512880417df2"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "analyse_spf",
+          "sha256": "a9e5d1b61b94cd964783b152eb1d521f0bef04781174c33965e2c8c5275a58aa"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "analyse_dmarc",
+          "sha256": "1629728e7dd814e1dd2a4a18880854535de89d2894a7f56f84a6291d2e562d16"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "email_score",
+          "sha256": "01ebd13d4bd8d95b60f9c526b67498ebb50161a3ef376978754369a3877adc00"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "name": "dkim_has_key",
+          "sha256": "92b8c20115131449958627403756fd26dcd3fe295ac371e2f7fb5446e51e6e60"
+        },
+        {
+          "source": "apify-actors/bulk-dns-email-auth-checker/src/doh.py",
+          "name": "DOH_ENDPOINTS",
+          "sha256": "b9ec343e0645d1b3927a6aa507e147a4f9fb5f6b9c916551faada11dbddbbf60"
+        }
+      ]
+    },
+    "link_core.py": {
+      "sha256": "6e2278ca47ec5ef8bbc68924b1b3e15bf621a4b393e97493a8c6de020ebe47bc",
+      "blocks": [
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "MAX_REDIRECTS",
+          "sha256": "2ccdfafea7badc2b0df037a3331e87a41c1c474af406ad0fea6f880cd9726328"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "normalize_url",
+          "sha256": "37918b2a5882b6afa053088bdd9e1f138a08705d6bdc514f104abf0775d3a01d"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "parse_robots",
+          "sha256": "153b318dfb2e18c643d9426e9c7ed67b9245f02d6359e7f9bdc6ab62ac392633"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "robots_sitemaps",
+          "sha256": "fa9a8cd0cb6934198e505954792821a6a9ab2b90243c259a2860cfe67f9acdef"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "_Links",
+          "sha256": "61b72a5cda51b2f8c7d1deb9c9107e8747eb529a23d9918f55170e43334f1ec4"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "extract_links",
+          "sha256": "8033250e5cd6b4bd826531e27a229557f1edf8f5abc66677b80bb404570726cb"
+        },
+        {
+          "source": "apify-actors/broken-link-auditor/src/core.py",
+          "name": "categorize",
+          "sha256": "44c718737604c7769cb350bfe315a78884dcb10f286f26191090224db23a8d78"
+        }
+      ]
+    },
+    "ssrf.py": {
+      "sha256": "c5d6aa1ed072bee0c91517e0dbf31e1241f29f63b5532b29ab2e3ff92f755d31",
+      "blocks": [
+        {
+          "source": "apify-actors/shared/ssrf_guard.py",
+          "name": "MESSAGE",
+          "sha256": "88dcc529a2d00c4b605f067289422654f6035d0bdbf7b42684edce5424214154"
+        },
+        {
+          "source": "apify-actors/shared/ssrf_guard.py",
+          "name": "_UNIQUE_LOCAL",
+          "sha256": "0726eaa366225d89e7a9e14b0a3f71808130ef48bf8a51e9c62109b18089a451"
+        },
+        {
+          "source": "apify-actors/shared/ssrf_guard.py",
+          "name": "ip_blocked",
+          "sha256": "65be8835f8e600999fc08d87db2efe0df1ba50e0c47863b4692486d20be34296"
+        }
+      ]
+    }
+  }
+}

@@ -59,3 +59,19 @@ Who builds: cloud DOM. Rules: at most 2 rounds per part; ONE PR per part, to mai
 2. Creating a PyPI account/token and publishing the package.
 3. Registry submissions: Official MCP Registry (GitHub login), Smithery, Glama, PulseMCP (account actions).
 4. Enabling RapidAPI funnel links once that listing is public. No money is spent; no setup step for Dvir.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, Parts A, B and C in one commit. Nothing published: no repo, account, token, PyPI upload or registry submit. New folder `mcp-server/` (Python stdlib only, stdio), `docs/mcp-release-checklist.md` (commands staged, not run), CI `.github/workflows/mcp-server-tests.yml` (ruff, vendored-copy check, `pytest --disable-socket`, stdio smoke). 38 offline tests cover acceptance 1 to 8; smoke 6/6, $0.
+
+Choices and conflicts, with the resolution DOM picked:
+1. **One commit to `main`, not one PR per part** (CLAUDE.md: no branches).
+2. **No MCP SDK dependency.** The server speaks the stdio JSON-RPC subset itself (`initialize`, `ping`, `tools/list`, `tools/call`), so tests and users need nothing installed.
+3. **Vendoring:** every function the CR names exists and is copied, plus the few helpers the tools need (`parse_mx`, `is_null_mx`, `unquote_txt`, `robots_sitemaps`, the SSRF guard's `ip_blocked`). None of the named functions is in `doh.py`; its resolver is async `httpx`, so only `DOH_ENDPOINTS` is copied and the resolver is rewritten with stdlib. The drift test hashes each named block, so an unrelated actor edit does not fail it.
+4. **Names (not claimed):** package `looped-kite-mcp` (free on PyPI on 13 Dec 2026), registry name `io.github.DvirBaumel8/looped-kite-mcp`, assuming a future public repo of that name under Dvir's GitHub account. If the name or owner changes, three files change together and a test keeps them in step.
+5. **Registry docs:** the Official Registry rules were read from its source repo (`github.com/modelcontextprotocol/registry`, 11 Dec 2026; PyPI ownership is an `mcp-name:` line in the README) and its 2025-12-11 `server.json` schema is vendored. Smithery, Glama and PulseMCP pages could not be opened from DOM's network; their formats come from search summaries only and are marked **unverified** in `registry/SOURCES.md`. The release checklist has a "verify sources" step before any submit.
+6. **Tool list in manifests:** `smithery.yaml` and `glama.json` have no field for it, so the list lives in `server.json` `_meta` and the README table; tests check both against the server's `tools/list`.
+7. **Known gap, documented:** DNS rebinding between the SSRF check and the connect, the same as the shared actor guard.
+8. **Funnel claim** "Check up to 10,000 domains in one run" matches the actor's `maxDomains` default. RapidAPI entries stay `enabled: false` with no listing URL yet.
+
+Go-live (section 5 and 6): DOM sign-off, a clean weekly QA newer than this commit, Risk & Review's OK on the README and tool descriptions, then Dvir's yes for each of: the public GitHub repo, the PyPI account and publish, each registry submit (Gavriel does the click paths).
