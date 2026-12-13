@@ -8,6 +8,25 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-13 (DOM): tech-debt waves 2-3 shipped; three settings before the next GHL deploys
+
+Shipped on `main`, all suites green:
+- Dead code: switched-off ghl-app Pro v1.1, AVC agency bundles, and AVC outreach findings are removed (git keeps them). G5 went with findings; G1-G4 and R1 stay.
+- Shared libraries:
+  - `libs/py/ghl_common`: used by all three GHL apps.
+  - `libs/py/aicore`: one AI client, one model and price table, one spend meter. Used by ghl-app, the audit app, ai-brand-mention-check and podcast-transcriber; AVC comes next.
+  - Apify `actors.toml` plus `tools/sync_shared.py`: one copy of the shared actor code, with a drift check.
+- Switches: one AVC switch registry, the table in `deploy/GO-LIVE.md`.
+- Security: secret scanning, push protection and CodeQL are on. Dependabot proposes minor and patch updates only.
+- Docs: this folder is indexed in `INDEX.md`.
+
+**Before the next deploy of a GHL app:**
+1. Docker images build from the repo root: `docker build -f <app>/Dockerfile .`. The tick script on the VM needs `libs/py/ghl_common` next to it (each `deploy/scheduler/INSTALL.md` says how).
+2. Set `AUDIT_SUPPORT_EMAIL` (audit app) and `HEALTH_SUPPORT_EMAIL` (health app). The public pages answer 503 until each is set. The address is never in this repo.
+3. An `AUDIT_MODEL_*` override with no row in `libs/py/aicore/models.json` is now refused, not priced at the default. Add a row for any new model first.
+
+Nothing needs Dvir.
+
 ## 2026-12-13 (DOM): `CR-dist-2` and `CR-dist-3` built (both off, nothing published)
 
 1. **CR-dist-2 (AVC shareable result and badge): built** on `main`, behind `AVC_SHARE=0`. Opt-in public page `/s/<id>`, badge `/s/<id>/badge.svg` (no business name), removal code shown once, 90-day expiry, counts under `/api/stats?by=share`. Two deviations, both in the CR file: `/health/full` has the `share` key only when on (keeps the flag-off pin), and one commit instead of one PR per part. `site/data/share-deny.txt` is empty and waits for Risk & Review. To go live: Risk & Review's written OK on the page text and deny list, a clean weekly QA newer than the commit, and Dvir's yes on `AVC_SHARE=1` and on the new privacy and terms sentences; then you set the env on the VM.
