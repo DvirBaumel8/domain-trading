@@ -2,6 +2,8 @@
 
 A weekly job writes a public report to the branch `outcomes`: `weekly/<Monday>.md` and `weekly/<Monday>.jsonl`, and nothing else. Counts and public facts only. The service never imports `src/outcomes/` and has no route for it.
 
+**Retention:** the job's own commit deletes `weekly/` files dated more than 365 days before the run (`tools/prune_dated.mjs --days 365 --keep-newest 8 weekly`); nothing reads an older week, and git keeps them.
+
 ## Row
 
 One JSON object per line with exactly these fields; anything else fails the job and nothing is written.

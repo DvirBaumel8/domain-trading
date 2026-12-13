@@ -51,6 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd ../outcomes
+          node "$GITHUB_WORKSPACE/tools/prune_dated.mjs" --days 365 --keep-newest 8 weekly # retention: one year of weekly reports
           git add weekly
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name='outcomes job' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "outcomes $(date -u +%F)"

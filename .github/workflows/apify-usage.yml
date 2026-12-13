@@ -37,6 +37,7 @@ jobs:
           cd ../log
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node "$GITHUB_WORKSPACE/tools/prune_dated.mjs" --days 90 --keep-newest 30 usage # retention: no reader looks back; 90 days
           git add usage
           git diff --cached --quiet && exit 0
           git commit -q -m "usage $(date -u +%F)"

@@ -16,6 +16,8 @@ Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so
 | `shadow/DATE.jsonl` | One line a name: `domain, source, auction_id, logged_at, file_built_at, ends_at, price_cents, bids, age, exact_match_tlds, developed_tlds, valuation, keyword_registrations, budget, checks, open_checks, score, rank, rank_le40, score_version` |
 | `closes/DATE.jsonl` | The day after: `domain, source, logged_at, last_price_cents, last_bids, seen_at, final, reason` |
 
+**Retention:** none yet. `totals` in `runs/DATE.json` are all-time counts over every file on the branch, so the branch is not pruned until those totals are kept in their own file (the branch grows about 0.45 MB a day).
+
 **The log is public.** Never put our maximum, planned price or Buyer's view in it. Gavriel keeps those.
 
 ## The gates, in order
