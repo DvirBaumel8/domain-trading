@@ -1,3 +1,5 @@
+Status: done
+
 # GHL app: temporary hosting on the Mac mini
 
 **Status:** setup pack, docs only. Not a CR. Do not write or change application code, do not open a PR, do not touch Render, and do not run anything on the Mac from a bot. Dvir runs the steps himself. Filed 1 Dec 2026 by DOM Architect, from Gavriel after Dvir suggested the Mac mini until an Oracle server is ready.

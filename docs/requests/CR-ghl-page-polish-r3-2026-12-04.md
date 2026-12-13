@@ -1,3 +1,5 @@
+Status: done
+
 Status: Gavriel contract 2026-12-04, round 3 on the in-app page (rounds 1 and 2 are on main: 07c69d58, 94c313a7). Code only, no deploy. Open a PR to main, do not push to main. At most 2 rounds.
 
 Who: DOM Architect, via Gavriel.

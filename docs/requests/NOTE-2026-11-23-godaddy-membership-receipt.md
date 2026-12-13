@@ -1,3 +1,5 @@
+Status: done
+
 # GoDaddy Auctions membership receipt (for ledger, S-7)
 
 Facts for DOM or Claude Code to add a cost row. This note does not change `data/state.json`.

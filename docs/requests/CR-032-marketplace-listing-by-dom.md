@@ -1,3 +1,5 @@
+Status: done
+
 # CR-032: DOM does the Afternic and removed-provider listing steps on Dvir's computer
 
 From: Gavriel, 2026-10-09 14:45 IDT. Dvir asked for this ("Claude Code controls my computer, worth asking him").

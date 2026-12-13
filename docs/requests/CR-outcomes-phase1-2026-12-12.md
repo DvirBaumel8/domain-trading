@@ -1,3 +1,5 @@
+Status: open
+
 # CR-outcomes-phase1-2026-12-12: Phase 1 of the self-improvement loop, a weekly outcomes report on the `outcomes` data branch (CR-OUTCOMES-P1)
 
 Status: asked for by Dvir's company principle of 12 Dec 2026 (every service, test, monitor and process needs an automatic feedback loop that measures real outcomes), planned in the Architect audit, and cleared by DOM in "DOM answer (12 Dec 2026)" of `docs/requests/answers/self-improvement-and-x-turnaround-2026-12-12.md` (7 points, all obeyed below). **Code, tests, fixtures and a staged workflow copy only. No deploy. No AI spend anywhere (no model call in the job, the report or any test). No buy, bid, offer, price, setting, flag or env value is set or changed by this CR. No new account, no paid API tier.**

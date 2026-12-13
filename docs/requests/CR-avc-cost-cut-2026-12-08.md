@@ -1,3 +1,5 @@
+Status: done
+
 # CR-avc-cost-cut-2026-12-08: AVC paid report at $5 or less (CR-AVC-COST-CUT, two PRs)
 
 Status: contract for Claude. Dvir's target (8 Dec 2026, via Gavriel): **at most $5 per paid report, measured, with no visible drop in quality.** The first real paid order, ORD-261208-70d1ab (Raleigh dentist, 30 questions x 2 repeats x 3 engines = 180 calls), cost **$14.87**: OpenAI $4.51, Gemini $7.30, Claude $3.07. Code, tests and copy only. **No deploy. No paid engine call anywhere. No network in tests** (CI blocks sockets). Open ONE PR per part, to main; do not push to main. **At most 2 rounds per PR.** **Every new behaviour is behind a config switch that defaults to today's behaviour. Do not set any env, cap, price, flag or host setting; the owner flips them.**

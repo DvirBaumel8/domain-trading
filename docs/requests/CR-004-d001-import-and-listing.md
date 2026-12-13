@@ -1,3 +1,5 @@
+Status: done
+
 # CR-004: D-001 promptinjectionaudit.com (import into the portfolio, price, list, lander)
 
 **From:** Gavriel (requester, on Dvir's approval)

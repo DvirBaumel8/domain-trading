@@ -1,3 +1,5 @@
+Status: open
+
 # CR-avc-c5-register-r2 (2026-12-04)
 
 From: Gavriel. To: DOM. Round 2 of C5 (last round).

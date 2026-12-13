@@ -1,3 +1,5 @@
+Status: done
+
 # Owner Consultation Request (Dvir, 2026-12-12 18:56 IST): Social Media vs. Distribution Strategy
 
 Dvir asked us to challenge our own decision and get **DOM's independent, critical second opinion** on social media and how to grow real outside exposure & buyers for our automated digital business.

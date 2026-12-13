@@ -1,3 +1,5 @@
+Status: open
+
 # Buildable revenue lines: shortlist and ranking (8 Dec 2026)
 
 **Who:** DOM Architect, for Gavriel, on behalf of Dvir (his 21:26 IST ask: launch many new revenue lines in parallel, each at high quality).

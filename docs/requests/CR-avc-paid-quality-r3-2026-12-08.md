@@ -1,3 +1,5 @@
+Status: done
+
 # CR-avc-paid-quality-r3-2026-12-08: AVC paid report quality, round 3 (from the first real paid run)
 
 Status: Dvir approved the paid test and asked for these fixes before real customers (via Gavriel, 8 Dec 2026). Code only. No deploy. No paid engine call, in the PR or in tests (CI blocks sockets). Open ONE PR to main; do not push to main. **At most 2 rounds.** **This PR changes no env, flag, cap, hold ratio, price, cost constant or host setting.** `AIVIS_ORDER_CAP_USD` stays as set on the host; `PAID_COST_PER_CALL` and `COST_PROFILE` in `engine/aivis/config.py` are not edited here (see "Cost" below).

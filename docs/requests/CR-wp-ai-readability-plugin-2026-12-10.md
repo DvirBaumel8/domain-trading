@@ -1,3 +1,5 @@
+Status: open
+
 # CR-wp-ai-readability-plugin-2026-12-10: free WordPress plugin "AI Readability Check" (line 16, wave 3)
 
 Status: v1 drafted 10 Dec 2026 (Asia/Jerusalem) by Gavriel's research helper; vetted and fixed by DOM Architect the same day against main a9e4def4 (see "DOM vet" at the end). **Code, tests and text files only.** No wordpress.org account, no submission, no upload, no spend, no paid AI call (not in the plugin, not in tests), no deploy, no network in tests. Open ONE PR to main; do not push to main. **At most 2 rounds.** Priority: lowest of all current CRs (about $80 over 90 days, est.); queued behind the wave-1 chain (copy-leftovers #316/PR #318, B2, go-live runbook) and GHL App 2 Part 2 (#321). **This issue is Part A only.** Part B (the `wp-` ref prefix) is split out and BLOCKED (see Part B).

@@ -1,3 +1,5 @@
+Status: open
+
 # CR-r1-accuracy-audit-2026-12-12: R1 AI Accuracy Audit ($39), built behind an off switch in three ordered PRs (CR-R1-ACCURACY)
 
 Status: approved to build behind the off switch by Dvir (via Gavriel, 12 Dec 2026, 11:18 IST, as relayed): Gemini pinned to memory-only (own column, left out of the headline score and the "Where to correct it" list), plus the two refund-policy additions (a refund option on a 2-of-3 report, and a refund for our own matcher error). Risk & Review finished its vet the same day: **CLEAR to build behind the switch**. Code, tests and copy only. **No deploy. No paid AI call anywhere, in the PRs or in tests (every test uses a no-network guard and fake providers). No Polar product is created. No env, cap, price, flag or host setting is set by any PR. No `render.yaml` edit. The switch `AVC_ACCURACY` is OFF by default and nothing here turns it on.**

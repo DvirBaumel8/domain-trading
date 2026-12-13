@@ -1,3 +1,5 @@
+Status: open
+
 # CR-128: Apify actors' code backlog (from Gavriel's audit)
 
 **Status:** Backlog, filed 26 Nov 2026. **Start only after CR-127 Part A is merged.** **From:** DOM Architect, for Gavriel. **To:** DOM (Claude Code).

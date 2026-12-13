@@ -1,3 +1,5 @@
+Status: waiting (Dvir)
+
 > **DRAFT, not approved, do not build.** Waiting for Dvir's yes through Gavriel (approval A3 in the AI-visibility 30-day plan).
 
 # CR-126: AI-visibility engine as a separate private service

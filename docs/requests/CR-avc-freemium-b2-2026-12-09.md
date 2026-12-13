@@ -1,3 +1,5 @@
+Status: done
+
 # CR-avc-freemium-b2-2026-12-09: AVC monthly plan part B2, the contract the $29 plan needs before it can go live (CR-AVC-FREEMIUM-B2)
 
 Status: contract for Claude. Part B2 of `docs/requests/CR-avc-freemium-b-2026-12-08.md` (B1 is merged: PR #300, squash `52d00377`, flag `AVC_MONTHLY`). Code, tests and copy only. **No deploy. No paid engine call anywhere, tests included. No live Polar call. No network in tests (CI blocks sockets). No new secret. No Polar product is created. No spend.** Open ONE PR to main; do not push to main. **At most 2 rounds.** **No flag, env, cap, price, Polar or host setting is turned on or changed by this PR.** Everything new is behind `AVC_MONTHLY` (off by default, exactly `1`), and with it off the site is byte-identical to main except the one intended change named in "Flag off" below. The one new setting, `AIVIS_MONTHLY_EFFECTIVE`, ships unset.

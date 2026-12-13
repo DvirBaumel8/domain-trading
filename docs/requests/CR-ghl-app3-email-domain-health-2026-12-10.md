@@ -1,3 +1,5 @@
+Status: open
+
 # CR-ghl-app3-email-domain-health-2026-12-10: GHL App 3 "Domain & Site Health" (email-auth checks daily, workflow trigger, site checks in phase 2), new folder, all switches OFF (CR-GHL-APP3)
 
 Status: written 10 Dec 2026 (IST) by Gavriel's box agent. Dvir approved building it on 10 Dec 2026 at 18:13 IST in chat (his words are not copied here: the repo is public). The final shortlist merged App 3 "Email Domain Health" with DOM's R2 "GHL Site Health action": `/workspace/company/digital-products/research-2026-12-10/shortlist.md` (rank 1) and `docs/requests/answers/money-map-2-dom-ideas-2026-12-10.md` (R2). **Phase 1 = email auth (MX, SPF, DKIM, DMARC). Phase 2 = SSL expiry, basic speed, broken links.** Both cost $0 per check: public DNS and plain HTTP/TLS only, no AI, no paid API.

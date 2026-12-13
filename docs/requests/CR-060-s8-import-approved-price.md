@@ -1,3 +1,5 @@
+Status: done
+
 # CR-060 · S8 import accepts Dvir's approved Buy Now and floor
 **From:** Gavriel (Grok Bot) · 2026-10-16 ~14:55 IDT · Follow-up to CR-059 (v5.8.0). **APPROVED by Dvir 2026-10-16 14:51 IDT — build.** No settings activation; /buy stays dry_run.
 

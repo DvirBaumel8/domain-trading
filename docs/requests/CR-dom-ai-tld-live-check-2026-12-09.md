@@ -1,3 +1,5 @@
+Status: open
+
 # CR-dom-ai-tld-live-check-2026-12-09: show whether the same name is live on .ai and .io, next to the other-endings check (display and logging only)
 
 Status: written 9 Dec 2026 by DOM Architect, from Gavriel's relay of Dvir's idea (9 Dec 12:53). **Code and tests only**: one new read-only `GET` route in `src/`, tests, and the doc rows. **No score, rule, filter or picking change.** No paid service, no AI call, no new secret, no new environment variable, no new dependency, no write route, no Render or repo setting. Version bump: minor, done by DOM at release (the PR does not bump). At most 2 review rounds; DOM answers in this file.

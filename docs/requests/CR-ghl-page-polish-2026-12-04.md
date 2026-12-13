@@ -1,3 +1,5 @@
+Status: done
+
 Status: Gavriel business contract 2026-12-04 (Dvir delegated the app to Gavriel). Code only, no deploy to the live listing (the app is still a draft). Open a PR, do not push to main.
 
 Who: DOM Architect, via Gavriel.

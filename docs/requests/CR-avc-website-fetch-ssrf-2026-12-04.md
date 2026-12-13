@@ -1,3 +1,5 @@
+Status: done
+
 # CR: R2-SSRF, harden the buyer-website fetch (do not remove it)
 
 **From:** DOM Architect. **To:** Claude Code, through one issue that Gavriel opens. **Base:** `main` at `2636a41f` or later (every fact below was read on that commit). **Cost:** $0. No network and no real socket in any test.

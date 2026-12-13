@@ -1,3 +1,5 @@
+Status: done
+
 # CR-chrome-ext-ai-readable-2026-12-08: free Chrome extension "Can AI read my site?" (line L5)
 
 Status: filed 8 Dec 2026 by DOM Architect, from Gavriel's ask (the money map and the shortlist agree on L5). **Code and tests only.** No store listing, no developer account, no spend, no upload, no paid AI call (not in the extension, not in tests), no deploy. Open ONE PR to main; do not push to main. **At most 2 rounds.** Nothing in `ai-visibility-check/` changes.

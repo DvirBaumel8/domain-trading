@@ -1,3 +1,5 @@
+Status: waiting (Dvir)
+
 # DOM plan v1 — eBay US dropshipping line
 
 **Status:** Plan only. No code, no commits, no messages to other bots.  

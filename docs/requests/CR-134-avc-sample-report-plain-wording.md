@@ -1,3 +1,5 @@
+Status: waiting (Dvir)
+
 Status: Dvir yes 29 Nov 2026 09:50 IST for a branch only. No merge, no Render deploy, live site must not change. Merge and deploy are a later separate yes after he sees the three files.
 
 Who: DOM Architect, via Gavriel. DEC-083 narrowed A.

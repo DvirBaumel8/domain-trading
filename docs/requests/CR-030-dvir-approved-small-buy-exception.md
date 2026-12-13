@@ -1,3 +1,5 @@
+Status: done
+
 > Status: DOM: accepted, simplified, v3.6.0. Sent by Gavriel. Dvir chose this path on 2026-10-09 at 13:53 IDT ("of course with dom"). It changes a buying rule, so it was sent only after his OK.
 
 # CR-030: a Dvir-approved small-buy exception to the buy hold

@@ -17,7 +17,8 @@
     "prefilter-deadline": "tsx scripts/prefilter-deadline.ts",
     "history-check": "tsx scripts/history-check.ts",
     "comps": "tsx scripts/comps.ts",
-    "release": "tsx scripts/release.ts"
+    "release": "tsx scripts/release.ts",
+    "requests-index": "node tools/requests_index.mjs"
   },
   "dependencies": {
     "fastify": "^5.12.8",

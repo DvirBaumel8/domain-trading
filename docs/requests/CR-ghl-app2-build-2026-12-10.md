@@ -1,3 +1,5 @@
+Status: open
+
 # CR-ghl-app2-build-2026-12-10: GHL App 2 (prospect audit) live scanner, real cost cap and kill switch, all behind flags that stay OFF (CR-GHL-APP2-BUILD)
 
 Status: requested by Gavriel for Dvir (10 Dec 2026, 05:39 IST: wave 2 runs in parallel with wave 1). Spec: `wave2-ghl-app2-spec.md`, vet: `wave2-vet-2026-12-09.md` (both in Gavriel's `line-review-2026-12/`). Code and tests only, folder `ghl-audit-app/`. **No deploy. No paid AI call anywhere (tests mock every HTTP call). No key, secret, signup, listing, price or HighLevel/portal/host setting is created or changed. App 2 stays a draft, unlisted app.** **At most 2 build rounds per part.** Open ONE PR to main per part; do not push to main.

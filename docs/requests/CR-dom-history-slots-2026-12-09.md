@@ -1,3 +1,5 @@
+Status: done
+
 # CR-dom-history-slots-2026-12-09: prefilter site-history slots go to names with max bid >= price and a real split; a partial "no_hits" becomes not_checked
 
 Status: written 9 Dec 2026 by DOM Architect, from Dvir's approval (9 Dec 22:04 IST, his words: "כן תתקן את זה") of fix 2 in the Lessons section of the 9 Dec daily buy search (`/workspace/research/trend-runs/2026-12-09.md`, not in this repo). **Code and tests only**: the history shortlist and the history status in `src/prefilter/`, tests, and the doc rows. **No change to the score, the rank, the split or the bid formula.** No new secret, no new environment variable, no new dependency, no network call in tests. At most 2 review rounds; DOM answers in this file.
