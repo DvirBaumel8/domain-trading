@@ -161,6 +161,15 @@ def test_polite_copies_identical():
         assert p.read_text() == ref, p
 
 
+@pytest.mark.parametrize("actor,files", [
+    ("sitemap-url-extractor", ["core.py"]),
+    ("bulk-dns-email-auth-checker", ["core.py", "doh.py"]),
+])
+def test_rapidapi_copy_src_identical(actor, files):
+    for f in files:
+        assert (ROOT / actor / "src" / f).read_bytes() == (ROOT / f"rapidapi-{actor}" / "src" / f).read_bytes(), f
+
+
 @pytest.mark.parametrize("name", ACTORS)
 def test_actor_version_is_major_minor(name):
     """Apify CLI rejects anything but MAJOR.MINOR (0-99 each), e.g. 0.1.0 fails the push."""

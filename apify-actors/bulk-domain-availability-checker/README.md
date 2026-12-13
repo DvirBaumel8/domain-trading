@@ -4,7 +4,7 @@ Check 1,000 startup-name ideas at once: combine your name ideas with any TLDs, r
 
 **Returns** one row per domain: `domain`, `status`, `available`, `method`, `registrar`, `createdDate`, `expiryDate`, `domainAgeYears`, `rdapStatus`, `nameservers`, `parkedOrForSale`, `keyword`, `tld`, `length`, `error`, `checkedAt`.
 
-**Cost:** pay per result, one result per domain returned. Rows with status `invalid_tld` are not charged. See the Pricing tab for current prices.
+**Cost:** pay per result, one result per domain returned. Rows with status `invalid_tld` or `unknown` are returned but not charged. See the Pricing tab for current prices.
 
 ```json
 { "keywords": ["rentguitar", "solarpet", "quietfalcon"], "tlds": ["com", "io", "ai"], "prefixes": ["get"], "onlyAvailable": true }
@@ -23,7 +23,7 @@ Already have finished names? Paste them into **Domains** (domains, URLs or email
 | `available` | `true` | DNS has no record and the registry's RDAP server says the name is not registered |
 | `registered` | `false` | The name has nameservers in DNS, or the registry returned a record |
 | `likely_available` | `null` | The TLD is real but has no public RDAP server in the IANA list, and DNS says the name does not exist. The registry could not confirm it, so check at a registrar. Left out when **Return only available domains** is on, unless **Include likely-available names** is on |
-| `unknown` | `null` | The lookups did not give a clear answer (see `error`) |
+| `unknown` | `null` | The lookups did not give a clear answer (see `error`). Not charged |
 | `invalid_tld` | `null` | The TLD is not in the IANA root zone list (for example `.zz`). It is never reported as available and is not charged |
 
 `method` is `dns` when DNS alone decided and `rdap` when the registry answered. The IANA TLD list is fetched once per run; a copy bundled in the Actor is used if it cannot be fetched.

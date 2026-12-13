@@ -406,9 +406,37 @@ class TestIsolation(InstallBase):
 
     def test_the_wrong_key_reads_nothing(self):
         self.install_location("locA")
+        before = self.raw_row("locA")
         os.environ["AUDIT_TOKEN_KEY"] = "another-key"
         self.assertIsNone(self.installs.token("locA"))
         self.assertEqual(self.scan("locA", 1)[0], 503)
+        self.assertEqual(self.raw_row("locA")["access_enc"], before["access_enc"])      # flagged, ciphertext kept
+        os.environ["AUDIT_TOKEN_KEY"] = TOKEN_KEY
+        self.assertEqual(self.installs.status("locA"), "needs_reconnect")
+
+    def test_a_missing_token_key_does_not_wipe_the_stored_tokens(self):
+        self.install_location("locA")
+        before = self.raw_row("locA")
+        key = os.environ.pop("AUDIT_TOKEN_KEY")
+        self.assertIsNone(self.installs.token("locA"))
+        self.assertIsNone(self.installs.token("locA"))
+        after = self.raw_row("locA")
+        self.assertEqual((after["status"], after["access_enc"], after["refresh_enc"]), ("connected", before["access_enc"], before["refresh_enc"]))
+        self.assertEqual(sum("token key" in l for l in self.catcher.lines), 1)         # logged once
+        self.assertIn("token_key_missing", app.route("GET", "/health", {}, {}, b"", None)[1]["warnings"])
+        os.environ["AUDIT_TOKEN_KEY"] = key
+        self.assertIsNotNone(self.installs.token("locA"))
+
+    def test_a_missing_cryptography_module_does_not_wipe_the_stored_tokens(self):
+        self.install_location("locA")
+        before = self.raw_row("locA")
+        orig = self.installs._cipher
+        def no_module():
+            raise ImportError("cryptography")
+        self.installs._cipher = no_module
+        self.assertIsNone(self.installs.token("locA"))
+        self.assertEqual(self.raw_row("locA")["access_enc"], before["access_enc"])
+        self.assertEqual(self.installs.status("locA"), "connected")
 
     def test_odd_ids_never_get_a_token(self):
         for bad in ("", "a/b", "../x", "x" * 65, None, 5):

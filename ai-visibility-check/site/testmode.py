@@ -248,3 +248,92 @@ def run_flow(store, case_id, origin, post_intake, post_webhook, fetch, secret, o
 
 def success(res):
     return res.get("status") == "ready" and res.get("delivery_status") in ("outbox", "sent")
+
+
+# ---- R1 AI Accuracy Audit test mode (CR-R1-ACCURACY): the golden answer sets of engine/tests/fixtures/accuracy/golden -------
+# The order is a real R1 intake; mark_accuracy_order() turns it into a test order whose answers come from a golden set via
+# ScriptedAccuracyProvider (no key, no network, $0). The scripted engines are not paid, so no cap, hold or pilot applies.
+ACCURACY_DEFAULT_CASE = "cln-01"
+ACCURACY_FIXTURES = os.path.join(HERE, "..", "engine", "tests", "fixtures", "accuracy", "golden")
+
+
+def accuracy_case_ids():
+    import glob
+    return [os.path.splitext(os.path.basename(p))[0] for p in sorted(glob.glob(os.path.join(ACCURACY_FIXTURES, "*.json")))]
+
+
+def get_accuracy_case(case_id):
+    if case_id not in accuracy_case_ids():
+        raise ValueError("unknown case: " + str(case_id)[:60])
+    with open(os.path.join(ACCURACY_FIXTURES, case_id + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def mark_accuracy_order(store, oid, case_id):
+    """Turn a stored R1 intake into a test order for a golden set. Refuses unless test mode is on."""
+    if not on():
+        raise RuntimeError("test mode is off")
+    g = get_accuracy_case(case_id)
+    o, _ = store.get(f"orders/{oid}.json")
+    if o is None or o.get("order_type") != "accuracy":
+        raise RuntimeError("no such accuracy order")
+    o.update({"test": True, "test_case": "accuracy:" + g["id"], "plan_id": g["order_id"],
+              "test_script": {"answers": g["answers"], "citations": g.get("citations", {})}})
+    store.put(f"orders/{oid}.json", o, overwrite=True)
+
+
+def accuracy_providers_for(o):
+    """{engine: ScriptedAccuracyProvider} from the order's golden set. Never a paid provider."""
+    from aivis.accuracy.scripted import ScriptedAccuracyProvider
+    script = o.get("test_script") or {}
+    return {e: ScriptedAccuracyProvider(e, (script.get("answers") or {}).get(e, {}), (script.get("citations") or {}).get(e))
+            for e in ("openai", "claude", "gemini")}
+
+
+def accuracy_product_id():
+    return products.accuracy_product_id()
+
+
+def run_accuracy_flow(store, case_id, origin, post_intake, post_webhook, fetch, secret, out_dir, wait=120):
+    """R1: intake (POST /api/intake-accuracy) -> mark as a test order -> signed order.paid at the list price -> wait ->
+    fetch the report page. Needs AVC_ACCURACY=1 and a valid AIVIS_ACCURACY_PRODUCT in this process (the script sets both)."""
+    if not on() or not inbox():
+        raise RuntimeError("test mode needs AIVIS_TEST_MODE=1 and AVC_TEST_INBOX")
+    g = get_accuracy_case(case_id)
+    pid = accuracy_product_id()
+    if not pid:
+        raise RuntimeError("AVC_ACCURACY=1 and a valid AIVIS_ACCURACY_PRODUCT are needed")
+    got = post_intake({**g["facts"], "email": inbox(), "consent": True})
+    oid, token = got["order_id"], got["status_url"].rsplit("/", 1)[-1]
+    mark_accuracy_order(store, oid, g["id"])
+    eid = "evt-test-" + secrets.token_hex(8)
+    body = json.dumps({"type": "order.paid", "data": {
+        "id": "pol_test_" + secrets.token_hex(8), "product_id": pid, "billing_reason": "purchase",
+        "net_amount": products.ACCURACY_PRICE_USD * 100, "metadata": {"order_id": oid},
+        "customer": {"email": inbox()}}}).encode()
+    code, _ = post_webhook(body, sign(secret, body, eid))
+    o = store.get(f"orders/{oid}.json")[0] or {}
+    end, grace = time.time() + wait, None
+    while code == 200 and time.time() < end:
+        if o.get("status") == "failed" or (o.get("status") == "ready" and o.get("delivery_status")):
+            break
+        if o.get("status") == "ready":
+            grace = grace or time.time() + 10
+            if time.time() > grace:
+                break
+        time.sleep(0.1)
+        o = store.get(f"orders/{oid}.json")[0] or {}
+    res = {"order_id": oid, "status": o.get("status") or "queued", "report_url": f"{origin}/r/{token}", "report_path": "",
+           "pdf_path": "", "delivery_status": o.get("delivery_status") or "none", "outbox_file": o.get("delivery_outbox") or "",
+           "polar_event_id": eid, "case": "accuracy:" + g["id"], "engine_calls": 0, "spent_usd": float(o.get("spent_usd") or 0)}
+    if res["status"] == "ready":
+        os.makedirs(out_dir, exist_ok=True)
+        data = fetch("/r/" + token)
+        if data:
+            with open(os.path.join(out_dir, "report.html"), "wb") as f:
+                f.write(data)
+            res["report_path"] = os.path.join(out_dir, "report.html")
+        text = store.get_text(f"reports/{oid}/order-log.json")
+        if text:
+            res["engine_calls"] = int(json.loads(text).get("new_calls") or 0)
+    return res

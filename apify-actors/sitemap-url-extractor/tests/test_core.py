@@ -38,3 +38,15 @@ def test_filters():
     assert passes_filters(e, re.compile('/blog/'), None, None)
     assert not passes_filters(e, None, re.compile('blog'), None)
     assert not passes_filters(e, None, None, '2026-01-01') and passes_filters(e, None, None, '2024-12-31')
+
+
+def test_gzip_bomb_is_cut_at_the_limit_not_expanded():
+    from src.core import maybe_gunzip
+    bomb = gzip.compress(b'\0' * (5 * 1024 * 1024))
+    assert len(bomb) < 20000
+    assert len(maybe_gunzip(bomb, limit=1024 * 1024)) == 1024 * 1024
+
+
+def test_corrupt_gzip_is_an_invalid_sitemap_not_a_crash():
+    bad = gzip.compress(b'<urlset></urlset>')[:-8] + b'\x00' * 8
+    assert parse_sitemap(bad)[0] == 'invalid'

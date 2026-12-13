@@ -35,6 +35,23 @@ STATUS_EXTRA = lambda store, o: ""    # monthly.py installs: an extra line for a
 OPTED_OUT = lambda store, o: False    # monthly.py installs: this order's subscription asked for no emails
 
 
+def update_json(store, path, fn):
+    """Store.update when the store has it (no lost update from a concurrent writer), else the plain get, change, put.
+    `fn(obj)` may run more than once (keep side effects outside it) and returns SKIP to write nothing."""
+    if hasattr(store, "update"):
+        return store.update(path, fn)
+    obj, _ = store.get(path)
+    new = fn(obj)
+    if new is SKIP:
+        return None
+    new = obj if new is None else new
+    store.put(path, new, overwrite=True)
+    return new
+
+
+SKIP = object()          # what an update function returns to leave the file as it is (server.Store.SKIP is the same)
+
+
 def chain_hooks(tag, gate, settle):
     """Install a (gate, settle) pair IN FRONT of the one already there: the new gate is asked first, the first
     non-empty note wins, and both settles run. Installing the same tag twice does nothing, so the install order of
@@ -88,7 +105,7 @@ def order_for_token(store, token):
 
 def report_html(store, token):
     """The ready report for this token, else None. A one-order report (not an agency bundle report) gets a PDF
-    download button; the stored file itself is not changed."""
+    download button (base: after <div class='page'>; R1: after its accuracy-report marker); the stored file is not changed."""
     oid, o = order_for_token(store, token)
     if o and o.get("status") == "refunded":
         return _page("<h2>This order was refunded</h2><p>The report for this order is no longer available.</p>"
@@ -96,10 +113,14 @@ def report_html(store, token):
     if not o or o.get("status") != "ready":
         return None
     page = store.get_text(f"reports/{oid}/report.html")
-    if page and not o.get("bundle_id") and "<div class='page'>" in page:
-        btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
-               "style='font-weight:700'>Download this report as a PDF</a></p>")
-        page = page.replace("<div class='page'>", "<div class='page'>" + btn, 1)
+    if not page or o.get("bundle_id"):
+        return page
+    btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
+           "style='font-weight:700'>Download this report as a PDF</a></p>")
+    # an R1 page has its own marker (aivis.accuracy.report.PAGE_MARKER); every other page keeps the base rule
+    marker = "<div class='accuracy-report'>" if o.get("order_type") == "accuracy" else "<div class='page'>"
+    if marker in page:
+        page = page.replace(marker, marker + btn, 1)
     return page
 
 
@@ -113,6 +134,10 @@ def report_pdf(store, token):
 
 def _pdf_of(store, oid, o):
     import json
+    if o.get("order_type") == "accuracy":       # R1: built from accuracy.json alone (no engine call); base and bundle below
+        from aivis.accuracy import report_pdf as apdf
+        text = store.get_text(f"reports/{oid}/accuracy.json")
+        return apdf.build(json.loads(text)) if text else None
     from aivis import report_pdf as rpdf, stored
     text = store.get_text(f"reports/{oid}/result.json")
     if not text:
@@ -135,11 +160,18 @@ def buyer_email_on():
 
 def _email_not_sent(store, oid, alert):
     """Flag on but nothing was sent: ONE operator alert per order (fixed words, order id only), then it is recorded."""
-    fresh, _ = store.get(f"orders/{oid}.json")
-    if fresh is None or fresh.get("buyer_email_alerted"):
+    fired = []
+
+    def flag(fresh):
+        fired[:] = []
+        if fresh is None or fresh.get("buyer_email_alerted"):
+            return SKIP
+        fresh["buyer_email_alerted"] = True
+        fired.append(fresh)
+    update_json(store, f"orders/{oid}.json", flag)
+    if not fired:
         return
-    fresh["buyer_email_alerted"] = True
-    store.put(f"orders/{oid}.json", fresh, overwrite=True)
+    fresh = fired[0]
     if alert:
         alert(f"Order {oid}: ready email not sent; the report is on its private page")
     EVENT(kind="email_failed", oid=oid, status="ready", ptype=fresh.get("order_type", "base"))
@@ -157,8 +189,11 @@ def send_buyer_email(store, oid, alert=None):
         return False
     if o.get("subscription_id") and OPTED_OUT(store, o):     # a choice, not a failed send: no alert, flagged on the order
         if o.get("buyer_email_skipped") != "optout":
-            o["buyer_email_skipped"] = "optout"
-            store.put(f"orders/{oid}.json", o, overwrite=True)
+            def skipped(x):
+                if x is None or x.get("buyer_email_skipped") == "optout":
+                    return SKIP
+                x["buyer_email_skipped"] = "optout"
+            update_json(store, f"orders/{oid}.json", skipped)
         return False
     to = str(o.get("email") or "").strip()
     if not to:
@@ -170,22 +205,27 @@ def send_buyer_email(store, oid, alert=None):
     MAIL_STATUS()                                  # forget any earlier call's status
     try:
         pdf = _pdf_of(store, oid, o)
-        ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
-                         text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
-                         attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
+        if o.get("order_type") == "accuracy":       # R1: its own subject and text (accuracy_copy): the link and a link to the PDF, no attachment
+            import accuracy_copy
+            ok = bool(MAILER(to=to, subject=accuracy_copy.EMAIL_SUBJECT, text=accuracy_copy.email_text(link, SUPPORT_EMAIL),
+                             attachments=[]))
+        else:
+            ok = bool(MAILER(to=to, subject="Your AI Visibility report is ready",
+                             text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
+                             attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
     except Exception as e:
         log(f"buyer email for {oid} failed: {type(e).__name__}")
     st = MAIL_STATUS()
     if ok or st:
-        fresh, _ = store.get(f"orders/{oid}.json")
-        if ok:
-            fresh["buyer_emailed"] = True
-        if st:      # status word, a sha256 of the recipient and the outbox file name; never the address or credentials
-            fresh["delivery_status"] = st.get("delivery_status", "")
-            fresh["delivery_recipient_sha256"] = st.get("recipient_sha256", "")
-            if st.get("outbox_file"):
-                fresh["delivery_outbox"] = st["outbox_file"]
-        store.put(f"orders/{oid}.json", fresh, overwrite=True)
+        def record(fresh):
+            if ok:
+                fresh["buyer_emailed"] = True
+            if st:      # status word, a sha256 of the recipient and the outbox file name; never the address or credentials
+                fresh["delivery_status"] = st.get("delivery_status", "")
+                fresh["delivery_recipient_sha256"] = st.get("recipient_sha256", "")
+                if st.get("outbox_file"):
+                    fresh["delivery_outbox"] = st["outbox_file"]
+        update_json(store, f"orders/{oid}.json", record)
     if not ok and (st or {}).get("delivery_status") != "refused":    # "refused": the test transport already alerted once
         _email_not_sent(store, oid, alert)
     return ok
@@ -227,8 +267,12 @@ def open_refund_task(store, oid, reason):
            "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
     if not store.put(f"refund_tasks/{oid}.json", rec):
         return (store.get(f"refund_tasks/{oid}.json")[0] or {}).get("due_by", due)
-    o["refund_task_open"], o["refund_due_by"] = True, due
-    store.put(f"orders/{oid}.json", o, overwrite=True)
+
+    def flag(o):
+        if o is None:
+            return SKIP
+        o["refund_task_open"], o["refund_due_by"] = True, due
+    update_json(store, f"orders/{oid}.json", flag)
     return due
 
 
@@ -239,10 +283,11 @@ def set_refund_task_state(store, oid, state):
         return
     cur["state"] = state
     store.put(f"refund_tasks/{oid}.json", cur, overwrite=True)
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is not None:
+    def close(o):
+        if o is None:
+            return SKIP
         o["refund_task_open"] = False
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+    update_json(store, f"orders/{oid}.json", close)
 
 
 def _test_order(o):
@@ -251,16 +296,22 @@ def _test_order(o):
 
 
 def set_status(store, oid, status, alert, note="", **extra):
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is None:
-        return None
-    if o.get("status") == "refunded":        # a refunded order is never moved, re-run or published
-        return o
     final_fail = status == "failed" and not note.endswith("retrying")
-    o.update({"status": status, "status_at": datetime.datetime.now().isoformat(timespec="seconds"), **extra})
-    if status == "failed":
-        o["retrying"] = not final_fail
-    store.put(f"orders/{oid}.json", o, overwrite=True)
+    state = {}
+
+    def move(o):
+        state["o"] = o
+        if o is None or o.get("status") == "refunded":        # a refunded order is never moved, re-run or published
+            state["moved"] = False
+            return SKIP
+        state["moved"] = True
+        o.update({"status": status, "status_at": datetime.datetime.now().isoformat(timespec="seconds"), **extra})
+        if status == "failed":
+            o["retrying"] = not final_fail
+    update_json(store, f"orders/{oid}.json", move)
+    o = state["o"]
+    if o is None or not state["moved"]:
+        return o
     msg = f"Order {oid}: {status}" + (f" ({note})" if note else "") + f", spent ${float(o.get('spent_usd', 0)):.2f}"
     log("order status: " + msg)
     alert(msg)
@@ -291,14 +342,17 @@ def refund_base_order(store, ref):
     return ""
 
 
-def autorun_missing():
-    """Names (never values) of what an automatic run still needs. Empty = it may start."""
+def autorun_missing(o=None):
+    """Names (never values) of what an automatic run still needs. Empty = it may start. An R1 (accuracy) order does not
+    read AIVIS_ORDER_CAP_USD: its own cap is checked by its own hold (run_job), so an unset cap holds it with a note."""
     from aivis import config
     miss = []
     if os.environ.get("AIVIS_ALLOW_PAID") != "1":
         miss.append("AIVIS_ALLOW_PAID")
     miss += [name for name in config.ENV_KEYS.values() if not os.environ.get(name, "").strip()]
-    if cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not
+    if (o or {}).get("order_type") == "accuracy":
+        pass
+    elif cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not
         miss.append("AIVIS_ORDER_CAP_USD")
     if not CHANNEL():
         miss.append("alert channel")
@@ -330,7 +384,7 @@ def on_paid(store, oid, alert, lead=""):
         if lead:
             alert(lead)
         return
-    if o.get("order_type", "base") not in products.AUTORUN_TYPES:     # manual products never run an engine
+    if o.get("order_type", "base") not in products.autorun_types():     # manual products never run an engine
         if lead:
             alert(lead)
         return
@@ -342,7 +396,7 @@ def on_paid(store, oid, alert, lead=""):
     if os.environ.get("AIVIS_AUTORUN") != "1":
         set_status(store, oid, "queued", send, "AIVIS_AUTORUN is off; build the report by hand")
         return
-    missing = autorun_missing()
+    missing = autorun_missing(o)
     if missing:
         block_order(store, oid, alert, missing, send)
         return
@@ -418,8 +472,10 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
     """Attempts and spend are kept in the order record: MAX_ATTEMPTS and the cap hold across restarts."""
     from aivis.jobs import JobBlank, JobFailed, JobHeld, build_report, order_cap_usd
     o, _ = store.get(f"orders/{oid}.json")
-    if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
+    if o is None or o.get("order_type", "base") not in products.autorun_types():
         return
+    if o.get("order_type") == "accuracy":        # R1: its own cap, hold, build and report (the paths below stay as they were)
+        return _run_accuracy(store, oid, alert, o, providers_fn)
     if o.get("test_plan") and not _test_order(o):     # a test plan runs only for a test order in test mode
         set_status(store, oid, "failed", alert, "test order outside test mode")
         return
@@ -440,7 +496,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         return
     for attempt in range(done + 1, MAX_ATTEMPTS + 1):
         o, _ = store.get(f"orders/{oid}.json")
-        if o is None or o.get("order_type", "base") not in products.AUTORUN_TYPES:
+        if o is None or o.get("order_type", "base") not in products.autorun_types():
             return
         if attempt == done + 1 and not may_run(o):
             return
@@ -510,6 +566,100 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         return
 
 
+def _cap_of(o, order_cap_usd):
+    """The per-order cap of this order: R1 has its own (ValueError when unset or invalid), everything else the order cap."""
+    if o.get("order_type") == "accuracy":
+        from aivis import config
+        return config.accuracy_cap_usd()
+    return order_cap_usd()
+
+
+def _run_accuracy(store, oid, alert, o, providers_fn=None):
+    """run_job for an R1 (accuracy) order: its own cap (AIVIS_ACCURACY_CAP_USD, never AIVIS_ORDER_CAP_USD), its own hold
+    message, its own build (aivis.accuracy.job) and report. Attempts and spend are kept in the order record, like run_job.
+    A missing or invalid cap holds the order (queued, one alert, no call). A test order runs on stored answers only."""
+    from aivis import config
+    from aivis.accuracy import job as ajob
+    from aivis.jobs import JobFailed, JobHeld
+    test = _test_order(o)
+    if o.get("test_script") and not test:         # a test script runs only for a test order in test mode
+        set_status(store, oid, "failed", alert, "test order outside test mode")
+        return
+    if test:
+        import testmode
+        providers_fn = lambda: testmode.accuracy_providers_for(o)
+    spent = float(o.get("spent_usd") or 0)
+    done = int(o.get("attempts") or 0)
+    if may_run(o) and done >= MAX_ATTEMPTS:
+        set_status(store, oid, "failed", alert, "attempt limit reached", spent_usd=round(spent, 4))
+        return
+    for attempt in range(done + 1, MAX_ATTEMPTS + 1):
+        o, _ = store.get(f"orders/{oid}.json")
+        if o is None or o.get("order_type") != "accuracy":
+            return
+        if attempt == done + 1 and not may_run(o):
+            return
+        try:
+            cap = 1.0 if test else config.accuracy_cap_usd()      # a test order spends nothing: its cap is never used
+        except ValueError:
+            hold_order(store, oid, alert, ajob.cap_message())
+            return
+        note = _hold_note(store, o, spent)
+        if note:
+            hold_order(store, oid, alert, note)
+            return
+        set_status(store, oid, "running", alert, f"attempt {attempt}", attempts=attempt, spent_usd=round(spent, 4))
+        files = None
+        try:
+            if spent >= cap - 1e-9:
+                raise JobFailed("spend cap reached", retryable=False)
+            kept = _kept_answers(store, oid)
+            files = ajob.build_accuracy_report({**o, "attempts": attempt}, cap - spent,
+                                               providers_fn() if providers_fn else None, answers_json=kept, alert=alert)
+            spent += files.pop("spent_usd")
+            partial = files.pop("partial", None)
+            note = files.pop("blank_alert", None)
+            if note:
+                alert(note)
+            _keep_answers(store, oid, files.get("answers.json"))
+            try:
+                for name, text in files.items():
+                    store.put_text(f"reports/{oid}/{name}", text)
+            except Exception as e:
+                log(f"publish of {oid} failed: {type(e).__name__}")
+                set_status(store, oid, "queued", lambda m: None, PUBLISH_RETRY_NOTE, status_note=PUBLISH_RETRY_NOTE,
+                           spent_usd=round(spent, 4), attempts=attempt)
+                return
+        except JobHeld as e:
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
+            hold_order(store, oid, alert, str(e))
+            return
+        except JobFailed as e:
+            spent += e.spent
+            _keep_answers(store, oid, e.answers_json)
+            retry = e.retryable and attempt < MAX_ATTEMPTS and spent < cap - 1e-9
+            set_status(store, oid, "failed", alert, str(e)[:120] + ("; retrying" if retry else ""), spent_usd=round(spent, 4))
+            if retry:
+                continue
+            return
+        except Exception as e:
+            _keep_answers(store, oid, files.get("answers.json") if isinstance(files, dict) else None)
+            set_status(store, oid, "failed", alert, "publish/run error " + type(e).__name__, spent_usd=round(spent, 4))
+            return
+        if partial:       # at least two assistants answered: delivered as ready, the first page names the missing ones
+            why = partial.get("reason", "engine_unavailable")
+            set_status(store, oid, "ready", alert, f"PARTIAL, {why}", spent_usd=round(spent, 4), partial=True,
+                       partial_reason=why, partial_note=str(partial.get("note", "")))
+            send_buyer_email(store, oid, alert)
+            return
+        _drop_answers(store, oid)
+        set_status(store, oid, "ready", alert, spent_usd=round(spent, 4))
+        send_buyer_email(store, oid, alert)
+        return
+
+
 def _partial_note(partial):
     return (f"Partial report: we stopped after {partial['answers']} of {partial['expected']} answers because the "
             f"spending limit for this report was reached. Numbers below use only those {partial['answers']} answers.")
@@ -518,6 +668,16 @@ def _partial_note(partial):
 def _hold_note(store, o, spent):
     """The hold note when this order's projection is over the hold line now, else "". Never raises."""
     try:
+        if o.get("order_type") == "accuracy":    # R1: its own cap and its own projection; a test order has no cost
+            from aivis import config
+            from aivis.accuracy import job as ajob
+            if _test_order(o):
+                return ""
+            try:
+                cap = config.accuracy_cap_usd()
+            except ValueError:
+                return ajob.cap_message()
+            return ajob.hold_message(o, cap - spent, _kept_answers(store, o["order_id"]))
         from aivis.jobs import hold_message, order_cap_usd
         return hold_message(o, order_cap_usd() - spent, _kept_answers(store, o["order_id"]))
     except Exception:
@@ -528,7 +688,7 @@ def hold_order(store, oid, alert, note):
     """Held, not failed: the order stays queued with the note; one alert (the same note again changes nothing); the
     note names the numbers and the two env names that release it (names only)."""
     note = note if note.startswith("held") else "held: " + note
-    if "AIVIS_ORDER_CAP_USD" not in note:
+    if "AIVIS_ORDER_CAP_USD" not in note and "AIVIS_ACCURACY_CAP_USD" not in note:
         note += " (raise AIVIS_ORDER_CAP_USD or AIVIS_HOLD_RATIO to release)"
     block_order(store, oid, alert, [], note=note)
 
@@ -581,14 +741,14 @@ def resume_orders(store, alert):
     acted = []
     for o in list_orders(store):
         oid, st = o["order_id"], o.get("status")
-        if (o.get("order_type", "base") not in products.AUTORUN_TYPES or o.get("paid") is not True
+        if (o.get("order_type", "base") not in products.autorun_types() or o.get("paid") is not True
                 or o.get("delivery") == "manual_delivery" or st not in ("queued", "running")):
             continue
         if st == "running" and not may_run(o):
             continue
         if oid in _PENDING:
             continue
-        missing = autorun_missing()
+        missing = autorun_missing(o)
         if missing:
             block_order(store, oid, alert, missing)
             acted.append(oid)
@@ -599,7 +759,9 @@ def resume_orders(store, alert):
                 hold_order(store, oid, alert, note)
                 continue
         try:
-            over = float(o.get("spent_usd") or 0) >= order_cap_usd() - 1e-9
+            over = float(o.get("spent_usd") or 0) >= _cap_of(o, order_cap_usd) - 1e-9
+        except ValueError:
+            over = o.get("order_type") != "accuracy"     # R1 with no valid cap is held (above), never failed for it
         except Exception:
             over = True
         if int(o.get("attempts") or 0) >= MAX_ATTEMPTS or over:
@@ -621,7 +783,7 @@ def sweep_orders(store, notify):
         oid, st = o["order_id"], o.get("status") or ("queued" if o.get("paid") else "")
         if o.get("paid") is not True or st in ("ready", "held", "done", "delivered", "completed", "refunded"):
             continue
-        manual = o.get("order_type", "base") not in products.AUTORUN_TYPES
+        manual = o.get("order_type", "base") not in products.autorun_types()
         if manual:
             due = o.get("due_at", "")
             try:
@@ -640,11 +802,12 @@ def sweep_orders(store, notify):
             continue
         notify(kind=kind, oid=oid, status=st, ptype=o.get("order_type", "base"),
                unique=str(int(o.get("alert_n") or 0) + 1), webhook=True)
-        fresh, _ = store.get(f"orders/{oid}.json")
-        if fresh is not None:
+        def bump(fresh):
+            if fresh is None:
+                return SKIP
             fresh["alert_n"] = int(fresh.get("alert_n") or 0) + 1
             fresh["last_alert_at"] = datetime.datetime.now().isoformat(timespec="seconds")
-            store.put(f"orders/{oid}.json", fresh, overwrite=True)
+        update_json(store, f"orders/{oid}.json", bump)
         sent.append(oid)
     return sent
 
@@ -663,6 +826,8 @@ def status_page(store, token):
         if o.get("partial"):
             body += ("<p><b>This is a partial report.</b> " + _html.escape(o.get("partial_note") or "") +
                      " Questions? Email " + f'<a href="mailto:{_html.escape(SUPPORT_EMAIL)}">{_html.escape(SUPPORT_EMAIL)}</a>.</p>')
+        if o.get("order_type") == "accuracy":       # R1: the A.11 notice, with the stored ask time (never the render clock)
+            body += _accuracy_notice(store, oid)
     elif st == "refunded":
         body = f"<h2>This order was refunded</h2><p>The report for this order is no longer available. Questions? Email {_mail()}.</p>"
     elif st == "failed":
@@ -700,6 +865,17 @@ def status_page(store, token):
                  f"within the number of business days shown ({products.MANUAL_DELIVERY_BUSINESS_DAYS}), counted from "
                  f"your payment and your details.</p><ul>{items}</ul>")
     return _page(body)
+
+
+def _accuracy_notice(store, oid):
+    """The A.11 notice of a ready R1 order, character for character, dated from the stored ask time. "" if that is missing."""
+    import json
+    from aivis.accuracy import texts as atexts
+    try:
+        asked = json.loads(store.get_text(f"reports/{oid}/accuracy.json") or "{}").get("asked_at") or ""
+        return f'<p class="notice">{_html.escape(atexts.notice(asked), quote=False)}</p>' if asked else ""
+    except ValueError:
+        return ""
 
 
 def _mail():

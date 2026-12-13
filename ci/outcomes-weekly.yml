@@ -1,0 +1,57 @@
+name: outcomes-weekly
+
+# CR-OUTCOMES-P1: the weekly outcomes report. It reads /api/stats, the shadow-log branch and the two X CSVs on main
+# (docs/requests/outcomes/), and writes weekly/<Monday>.md and weekly/<Monday>.jsonl to the branch outcomes, never to main.
+# Staged copy: DOM installs it as .github/workflows/outcomes-weekly.yml (see ci/outcomes-README.md).
+on:
+  schedule:
+    - cron: '40 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: outcomes-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write # only for the push to outcomes below
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Open the outcomes branch and the shadow log
+        run: |
+          if git ls-remote --exit-code --heads origin outcomes >/dev/null; then
+            git fetch --depth 1 origin outcomes
+            git worktree add --detach ../outcomes FETCH_HEAD
+          else
+            git worktree add --orphan -b outcomes ../outcomes
+          fi
+          if git ls-remote --exit-code --heads origin shadow-log >/dev/null; then
+            git fetch --depth 1 origin shadow-log
+            git worktree add --detach ../shadow-log FETCH_HEAD
+          fi
+      - name: Build the report
+        env:
+          AVC_STATS_TOKEN: ${{ secrets.AVC_STATS_TOKEN }}
+          AVC_STATS_URL: ${{ secrets.AVC_STATS_URL }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: npx tsx scripts/outcomes-weekly.ts ../outcomes ../shadow-log
+      - name: Push the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ../outcomes
+          git add weekly
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name='outcomes job' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "outcomes $(date -u +%F)"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push -q "https://github.com/$GITHUB_REPOSITORY.git" HEAD:outcomes

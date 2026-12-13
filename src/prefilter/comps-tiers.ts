@@ -29,6 +29,15 @@ function fields(line: string): string[] {
   return out.map((f) => f.trim());
 }
 
+export const SALES_COLUMNS = ['domain', 'price_usd', 'sale_date'] as const;
+
+/** The required columns the CSV header lacks (all of them for an empty file). */
+export function missingSalesColumns(csv: string): string[] {
+  const first = csv.split(/\r?\n/).find((l) => l.trim() !== '');
+  const head = first === undefined ? [] : fields(first).map((h) => h.toLowerCase());
+  return SALES_COLUMNS.filter((c) => !head.includes(c));
+}
+
 /** The usable sales: .com, letters only, positive price, sold on or after COMPS_SINCE, 2 or 3 words. Bad rows are skipped. */
 export function parseSales(csv: string): SaleRow[] {
   const lines = csv.split(/\r?\n/).filter((l) => l.trim() !== '');

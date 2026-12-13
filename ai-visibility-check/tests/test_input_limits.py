@@ -5,6 +5,7 @@ import test_server as ts          # sets up the temp orders folder and the no-ne
 server = ts.server
 ROOT = os.path.dirname(HERE)
 OK = dict(ts.ORDER)
+JOB = "12345678-aaaa-4bbb-8ccc-123456789abc"
 
 
 class Reset(ts.Base):
@@ -54,22 +55,23 @@ class BodyTests(Reset):
 
 class LimitTests(Reset):
     def test_client_ip_helper(self):
-        self.assertEqual(server.client_ip({"X-Forwarded-For": "1.2.3.4, 9.9.9.9"}, "10.0.0.1"), "1.2.3.4")
+        # forwarded headers are trusted by position (AVC_TRUSTED_PROXY_HOPS, default 1: the right-most entry); see test_client_ip.py
+        self.assertEqual(server.client_ip({"X-Forwarded-For": "1.2.3.4, 9.9.9.9"}, "10.0.0.1"), "9.9.9.9")
         self.assertEqual(server.client_ip({"X-Forwarded-For": "9.9.9.9"}, "10.0.0.1"), "9.9.9.9")
         self.assertEqual(server.client_ip({"CF-Connecting-IP": "5.6.7.8", "X-Forwarded-For": "1.2.3.4, 10.1.1.1"}, "10.0.0.1"), "5.6.7.8")
-        self.assertEqual(server.client_ip({"CF-Connecting-IP": "bad", "X-Forwarded-For": "1.2.3.4, 10.1.1.1"}, "10.0.0.1"), "1.2.3.4")
+        self.assertEqual(server.client_ip({"CF-Connecting-IP": "bad", "X-Forwarded-For": "1.2.3.4, 10.1.1.1"}, "10.0.0.1"), "10.1.1.1")
         self.assertEqual(server.client_ip({"CF-Connecting-IP": "x", "X-Forwarded-For": "y"}, "10.0.0.1"), "10.0.0.1")
         self.assertEqual(server.client_ip({}, "10.0.0.1"), "10.0.0.1")
         self.assertEqual(server.client_ip({"X-Forwarded-For": "not an ip"}, "10.0.0.1"), "10.0.0.1")
         self.assertEqual(server.client_ip(None, "10.0.0.1"), "10.0.0.1")
 
-    def test_first_forwarded_entries_get_separate_buckets(self):
+    def test_proxy_added_forwarded_entries_get_separate_buckets(self):
         server.FREE_RUN = False
         for ip in ("7.7.7.7", "7.7.7.8"):
             for i in range(5):
-                self.assertEqual(self.post("/api/check", OK, {"X-Forwarded-For": ip + ", 10.9.9.9"})[0], 200, (ip, i))
-        self.assertEqual(self.post("/api/check", OK, {"X-Forwarded-For": "7.7.7.7, 10.9.9.9"})[0], 429)
-        self.assertEqual(self.post("/api/check", OK, {"CF-Connecting-IP": "7.7.7.9", "X-Forwarded-For": "7.7.7.7, 10.9.9.9"})[0], 200)
+                self.assertEqual(self.post("/api/check", OK, {"X-Forwarded-For": "10.9.9.9, " + ip})[0], 200, (ip, i))
+        self.assertEqual(self.post("/api/check", OK, {"X-Forwarded-For": "10.9.9.9, 7.7.7.7"})[0], 429)
+        self.assertEqual(self.post("/api/check", OK, {"CF-Connecting-IP": "7.7.7.9", "X-Forwarded-For": "10.9.9.9, 7.7.7.7"})[0], 200)
 
     def test_sixth_check_in_an_hour_is_429(self):
         server.FREE_RUN = False
@@ -140,12 +142,13 @@ class PersistenceTests(Reset):
             return R(), {}
         order.run_order = fake
         try:
-            server.free_job("12345678-aaaa", dict(ts.ORDER))
+            server.free_job(JOB, dict(ts.ORDER))
         finally:
             order.run_order = orig
-        self.assertEqual(server.JOBS["12345678-aaaa"]["report"], "/free/FREE-12345678")
-        self.assertEqual(server.Store().get_text("free/FREE-12345678/report.html"), "<p>done</p>")
-        self.assertEqual(self.req("GET", "/free/FREE-12345678")[0], 200)
+        fid = "FREE-" + JOB.replace("-", "")          # a new free report id is the whole job uuid
+        self.assertEqual(server.JOBS[JOB]["report"], "/free/" + fid)
+        self.assertEqual(server.Store().get_text(f"free/{fid}/report.html"), "<p>done</p>")
+        self.assertEqual(self.req("GET", "/free/" + fid)[0], 200)
 
     def test_saved_request_lands_in_store(self):
         server.FREE_RUN = False

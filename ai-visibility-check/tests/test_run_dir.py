@@ -46,7 +46,7 @@ class RunDir(tb.TrackCase):
         self.assertEqual(len(lines), 1)
         self.assertNotIn(self.tmp, lines[0])                          # folder name only
         self.assertIs(server.health()["run_dir_writable"], False)
-        st, data, _ = self.raw("GET", "/health")
+        st, data, _ = self.raw("GET", "/health/full")
         self.assertEqual(st, 200)
         self.assertIs(json.loads(data)["run_dir_writable"], False)
         self.assertEqual(self.raw("GET", "/")[0], 200)

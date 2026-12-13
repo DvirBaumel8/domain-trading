@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 import discovery  # noqa: E402
 from aivis.report_pro import CSS  # noqa: E402
 
-CAPTION = "Real sample report: a Raleigh dental practice, 3 AI assistants with live web search, name withheld"
+CAPTION = ("Real sample report (run of 4 Dec 2026): a Raleigh dental practice, name withheld. On that run all 3 AI "
+           "assistants used live web search; today's paid reports ask Gemini from the model's own knowledge, without web search")
 
 
 FIXTURES = os.path.join(HERE, "..", "engine", "tests", "fixtures")
@@ -161,7 +162,12 @@ class SampleSwap(unittest.TestCase):
     def test_build_sample_reproduces_the_public_files(self):
         sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
         import build_sample
-        _, _, _, _, html, pdf = build_sample.build_files()
+        saved = os.environ.pop("AVC_SUPPORT_EMAIL", None)       # the public sample is built without a support address
+        try:
+            _, _, _, _, html, pdf = build_sample.build_files()
+        finally:
+            if saved is not None:
+                os.environ["AVC_SUPPORT_EMAIL"] = saved
         self.assertEqual(html, read("sample-report.html"))
         with open(os.path.join(SITE, "sample-report.pdf"), "rb") as f:
             self.assertEqual(pdf, f.read())

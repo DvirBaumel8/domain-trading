@@ -97,7 +97,6 @@ class OAuthCase(Base):
                   mock.patch.object(oauth, "_now", lambda: NOW)):
             p.start()
             self.addCleanup(p.stop)
-        oauth._seen.clear()
 
     def inst(self, location_id):
         return self.store.get_install(location_id, with_tokens=True)
@@ -193,6 +192,35 @@ class TestWebhooks(OAuthCase):
         self.assertEqual(oauth.handle_webhook(Req("POST", headers={"X-WH-Signature": sign(body)}, body=body))[0], 401)
         self.assertEqual(self.store.list_locations(), [])
 
+    def test_a_replayed_uninstall_with_no_id_is_ignored_even_after_a_restart(self):
+        self.put("loc1")
+        p = {"type": "UNINSTALL", "locationId": "loc1"}
+        self.assertEqual(self.webhook(p), (200, {"ok": True}))
+        self.assertIsNone(self.store.get_install("loc1"))
+        self.put("loc1")                                           # reinstalled; the old captured UNINSTALL comes back
+        self.store.close()
+        self.store = store.Store("sqlite:///" + os.path.join(self.tmp.name, "t.db"))     # a restart: nothing is in memory
+        store.set_store(self.store)
+        self.assertEqual(self.webhook(p), (200, {"ok": True, "duplicate": True}))
+        self.assertIsNotNone(self.store.get_install("loc1"))
+
+    def test_a_replayed_webhook_id_is_ignored_after_a_restart(self):
+        p = {"type": "INSTALL", "webhookId": "wR", "locationId": "loc9", "companyId": "co1"}
+        self.assertEqual(self.webhook(p), (200, {"ok": True}))
+        self.store.close()
+        self.store = store.Store("sqlite:///" + os.path.join(self.tmp.name, "t.db"))
+        store.set_store(self.store)
+        self.assertEqual(self.webhook(p)[1].get("duplicate"), True)
+
+    def test_a_stale_or_future_timestamp_is_refused_and_changes_nothing(self):
+        self.put("loc1")
+        for ts in (NOW - 3600, NOW + 3600, (NOW - 3600) * 1000):
+            r = self.webhook({"type": "UNINSTALL", "webhookId": f"s{ts}", "locationId": "loc1", "timestamp": ts})
+            self.assertEqual((r[0], r[1]["error"]["code"]), (400, "stale_webhook"))
+        self.assertIsNotNone(self.store.get_install("loc1"))
+        self.assertEqual(self.webhook({"type": "UNINSTALL", "webhookId": "fresh", "locationId": "loc1", "timestamp": NOW - 5}), (200, {"ok": True}))
+        self.assertIsNone(self.store.get_install("loc1"))
+
     def test_4_install_creates_install_and_duplicate_processed_once(self):
         p = {"type": "INSTALL", "webhookId": "w1", "locationId": "loc9", "companyId": "co1"}
         self.assertEqual(self.webhook(p), (200, {"ok": True}))
@@ -263,17 +291,14 @@ class TestRoutes(Base):
         self.assertEqual(set(routes), {("GET", "/oauth/callback"), ("GET", "/oauth/success"), ("POST", "/webhooks/ghl")})
 
 
-class TestComposePassword(unittest.TestCase):
-    def test_compose_has_no_default_password(self):
+class TestComposeSqlite(unittest.TestCase):
+    def test_compose_uses_sqlite_on_a_volume_and_no_postgres(self):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docker-compose.yml")
         with open(path) as f:
-            text = f.read()
-        uses = re.findall(r"\$\{POSTGRES_PASSWORD([^}]*)\}", text)
-        self.assertEqual(len(uses), 2)                          # app DATABASE_URL and db service
-        for u in uses:
-            self.assertTrue(u.startswith(":?"), u)              # required, no :- or - default
-        self.assertNotRegex(text, r"(?m)^\s*POSTGRES_PASSWORD:\s*[^$\s]")   # no literal password
-        self.assertNotIn("ghl:ghl@", text)
+            text = f.read().lower()
+        self.assertIn("sqlite:////data/ghl-app.db", text)
+        self.assertIn("ghl-data:/data", text)
+        self.assertNotIn("postgres", text)
 
 
 if __name__ == "__main__":

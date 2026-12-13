@@ -266,16 +266,16 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     blank_line = rp.blank_sentence(s.blank_answers)
     if blank_line:
         h.append(f"<div class='notice'><b>{E(blank_line)}</b> Every rate below uses only the answers that came back with text.</div>")
-    support = support_email or rp.SUPPORT_EMAIL
+    support = support_email or rp.support_email()
     if getattr(result, "register_unavailable", False):
         h.append(f"<div class='notice'><b>{E(rp.register_outage_line(support))}</b></div>")
     if getattr(result, "website_line", ""):
         h.append(f"<div class='notice'>{E(result.website_line)}</div>")
     if not agency:
         h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
-                 f"{E(report_id or rp.report_id(result, date))} · Support: "
-                 f"<a href='mailto:{E(support_email or rp.SUPPORT_EMAIL)}'>{E(support_email or rp.SUPPORT_EMAIL)}</a> · "
-                 f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
+                 f"{E(report_id or rp.report_id(result, date))} · "
+                 + (f"Support: <a href='mailto:{E(support)}'>{E(support)}</a> · " if support else "")
+                 + f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     else:
         h.append(f"<div class='sub'><a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
@@ -298,6 +298,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              f"<b>{s.score}</b><span>out of 100<br>AI visibility</span></div></div></div><div><div class='kpis'>"
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
              f"{kpi2}{kpi3}</div>"
+             + (f"<p class='sub' style='margin-top:8px'>{E(rp.CONFIRMED_NOTE)}</p>" if reg else "") +
              f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}.{' ' + E(rp.MODE_NOTE) if not one_mode else ''} We report how often you are named across many "
              f"questions, with a 95% range, because AI answers change every time.</p>"
              f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>")

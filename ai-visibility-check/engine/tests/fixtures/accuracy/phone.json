@@ -1,0 +1,127 @@
+[
+ {
+  "typed": "(512) 555-0142",
+  "said": "(512) 555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "512-555-0142",
+  "said": "(512) 555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "512.555.0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "512 555 0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "+1 512 555 0142",
+  "said": "5125550142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "+1 512 555 0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "1-512-555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "+1 (512) 555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "(512) 555-0142 ext. 12",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "512-555-0142 x204",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "Phone: (512) 555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "tel:+15125550142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "You can call them at (512) 555-0142.",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "1 (512) 555 0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "(512)555-0142",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "(512) 555-0143",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "512-555-0199",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "(737) 555-0142",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "(512) 555-0142 or (512) 555-0150",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "555-0142",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "512/555/0142",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "none",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "unknown",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "(512) 555-0142",
+  "said": "I do not have a phone number for this business.",
+  "expected": "NOT_STATED"
+ }
+]

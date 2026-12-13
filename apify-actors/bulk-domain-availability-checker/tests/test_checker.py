@@ -159,4 +159,14 @@ def test_likely_available_needs_include_flag_with_only_available(monkeypatch):
 def test_should_push_and_is_charged():
     assert should_push({'status': 'registered'}, False, False)
     assert not should_push({'status': 'registered'}, True, True)
-    assert not is_charged({'status': 'invalid_tld'}) and is_charged({'status': 'unknown'})
+    assert not is_charged({'status': 'invalid_tld'}) and not is_charged({'status': 'unknown'})
+
+
+def test_unknown_row_is_returned_but_not_charged(monkeypatch):
+    async def fake_check(domain, kw, **k):
+        st = 'unknown' if domain == 'unk.com' else 'registered'
+        return {'domain': domain, 'status': st, 'available': None, 'tld': 'com'}
+    monkeypatch.setattr(m, 'check_domain', fake_check)
+    f = run_main(monkeypatch, {'domains': ['unk.com', 'reg.com']})
+    rows = by_domain(f)
+    assert rows['reg.com'][1] == 'result' and rows['unk.com'][1] is None

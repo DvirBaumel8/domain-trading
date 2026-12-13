@@ -58,24 +58,6 @@ class LiveCase(PageBase):
 
 
 class TestRenderedOutput(LiveCase):
-    def test_public_routes(self):
-        for path in ("/", "/page", "/page?context=garbage", "/privacy", "/terms", "/support", "/oauth/success", "/health",
-                     "/page/static/page.js", "/page/static/page.css"):
-            self.assertClean("GET " + path, self.call("GET", path))
-        self.assertClean("404", self.call("GET", "/nope"))
-        self.assertClean("405", self.call("GET", "/page/run"))
-        self.assertClean("405 post", self.call("POST", "/health"))
-
-    def test_fragments_trial_with_and_without_results(self):
-        self.install("trialLoc", plan="trial")
-        body = {"context": self.tok("trialLoc")}
-        st, html_, _ = self.assertClean("trial, no results", self.call("POST", "/page/view", body))
-        self.assertEqual(st, 200)
-        self.call("POST", "/page/prompts", {"context": self.tok("trialLoc"), "prompts": ["best plumber"]})
-        self.assertEqual(self.call("POST", "/page/run", body)[0], 202)
-        st, html_, _ = self.assertClean("trial, with results", self.call("POST", "/page/view", body))
-        self.assertIn("Rival One", html_)
-
     def test_page_errors(self):
         self.assertEqual(self.assertClean("no context view", self.call("POST", "/page/view", {}))[0], 401)
         for p in ("/page/prompts", "/page/run"):
@@ -157,6 +139,7 @@ class TestNoAgencyWording(LiveCase):
         self.assertEqual(banned_in(body), [], f"{label} banned body")
         for k, v in headers:
             self.assertEqual(agency_in(k + ": " + v), [], f"{label} header {k}")
+            self.assertEqual(banned_in(k + ": " + v), [], f"{label} banned header {k}")
         return status, body
 
     def test_public_routes(self):
@@ -187,10 +170,12 @@ class TestNoAgencyWording(LiveCase):
     def test_trial_and_pro_fragments(self):
         self.install("trialLoc", plan="trial")
         body = {"context": self.tok("trialLoc")}
-        self.check("trial, no results", self.call("POST", "/page/view", body))
+        st, _ = self.check("trial, no results", self.call("POST", "/page/view", body))
+        self.assertEqual(st, 200)
         self.call("POST", "/page/prompts", {"context": self.tok("trialLoc"), "prompts": ["best plumber"]})
-        self.call("POST", "/page/run", body)
-        self.check("trial, results", self.call("POST", "/page/view", body))
+        self.assertEqual(self.call("POST", "/page/run", body)[0], 202)
+        _, html_ = self.check("trial, results", self.call("POST", "/page/view", body))
+        self.assertIn("Rival One", html_)
         self.install("proLoc", plan="paid")
         pro = {"context": self.tok("proLoc")}
         self.call("POST", "/page/prompts", {**pro, "prompts": ["best plumber"]})

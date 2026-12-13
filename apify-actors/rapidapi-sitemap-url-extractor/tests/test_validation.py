@@ -119,3 +119,46 @@ def test_dns_failure_logs_could_not_connect(monkeypatch):
                                       ('localhost:8080', None), ('javascript:x', None), ('a b.com', None), ('', None)])
 def test_normalize_start(raw, want):
     assert normalize_start(raw) == want
+
+
+def _big_sitemap(n):
+    rows = ''.join(f'<url><loc>https://ex.com/p{i}</loc></url>' for i in range(n))
+    return f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'.encode()
+
+
+def _checkstatus_handler(heads, seen_pushed_at_head, fake_ref):
+    def handler(req):
+        if req.method == 'HEAD':
+            heads.append(1)
+            seen_pushed_at_head.append(len(fake_ref[0].pushed))
+            return httpx.Response(200)
+        return httpx.Response(200, content=_big_sitemap(80))
+    return handler
+
+
+def _run_checked(monkeypatch, extra=None):
+    heads, seen, ref = [], [], [None]
+    fake = FakeActor({'startUrls': ['https://ex.com/sitemap.xml'], 'maxUrlsPerSite': 80, 'checkStatus': True, **(extra or {})})
+    ref[0] = fake
+    handler = _checkstatus_handler(heads, seen, ref)
+    monkeypatch.setattr(m, 'Actor', fake)
+    monkeypatch.setattr(m.httpx, 'AsyncClient', lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(handler), **kw))
+    return fake, heads, seen
+
+
+def test_check_status_rows_are_pushed_in_chunks_before_the_whole_sitemap_is_checked(monkeypatch):
+    monkeypatch.setattr(m, 'CHUNK', 30)  # the checkStatus cap (80) is below the real chunk size
+    fake, heads, seen = _run_checked(monkeypatch)
+    asyncio.run(m.main())
+    assert [len(r) for r, _ in fake.pushed] == [30, 30, 20]
+    assert seen[40] >= 1 and seen[0] == 0  # chunk 1 was already pushed while chunk 2 was being checked
+
+
+def test_run_timeout_stops_cleanly_and_keeps_the_rows_already_pushed(monkeypatch):
+    monkeypatch.setattr(m, 'CHUNK', 30)
+    fake, heads, seen = _run_checked(monkeypatch)
+    monkeypatch.setattr(m, 'time_budget', lambda *a, **k: 5.0)
+    monkeypatch.setattr(m, '_clock', lambda: 0.0 if len(heads) < 30 else 100.0)
+    asyncio.run(m.main())
+    assert [len(r) for r, _ in fake.pushed] == [30]
+    assert fake.status.startswith('Stopped before the run timeout') and '30' in fake.status

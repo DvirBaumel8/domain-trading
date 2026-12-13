@@ -4,8 +4,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import store
 from store import Store, StoreError
 
-PG_URL = os.environ.get("DATABASE_URL", "")  # captured before other tests clear it
-PG_URL = PG_URL if PG_URL.startswith(("postgres://", "postgresql://")) else ""
+
+
+class TestNoPostgres(unittest.TestCase):
+    def test_a_postgres_url_is_refused(self):
+        for url in ("postgres://u:p@h/d", "postgresql://u:p@h/d"):
+            with self.assertRaises(StoreError):
+                Store(url)
 
 
 class StoreContract:
@@ -279,12 +284,6 @@ class TestSqlite(StoreContract, unittest.TestCase):
         self.s.close()
         self.s = Store("sqlite:///" + self.path)
         self.assertEqual(self.s.schema_version(), store.MIGRATIONS[-1][0])
-
-
-@unittest.skipUnless(PG_URL, "DATABASE_URL (postgres) not set")
-class TestPostgres(StoreContract, unittest.TestCase):
-    def make_store(self):
-        return Store(PG_URL)
 
 
 if __name__ == "__main__":

@@ -99,6 +99,24 @@ class TestEngines(RunsBase):
                          "not_configured")
 
 
+    def test_a_run_that_produced_nothing_gives_its_claim_back(self):
+        self.loc()                                                 # no engine key configured: no answers, no cost
+        loc = self.store.get_location("L1")
+        self.assertEqual(runs.execute_run(loc, "k1", T(2))["engines"]["openai"]["status"], "not_configured")
+        self.assertFalse(self.store.has_run("L1", "k1"))
+        os.environ["OPENAI_API_KEY"] = "k"
+        self.assertEqual(runs.execute_run(loc, "k1", T(3))["engines"]["openai"]["status"], "ok")   # the same key runs once configured
+        self.assertTrue(self.store.has_run("L1", "k1"))
+
+    def test_every_engine_failing_with_no_cost_gives_the_claim_back(self):
+        os.environ["OPENAI_API_KEY"] = "k"
+        self.loc()
+        def boom(prompt, loc):
+            raise RuntimeError("down")
+        runs.CALLERS["openai"] = boom
+        runs.execute_run(self.store.get_location("L1"), "k1", T(2))
+        self.assertFalse(self.store.has_run("L1", "k1"))
+
     def test_parse_and_prompts(self):
         os.environ["OPENAI_API_KEY"] = "k"
         self.loc()

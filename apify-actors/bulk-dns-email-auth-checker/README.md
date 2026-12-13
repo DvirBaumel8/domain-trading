@@ -110,7 +110,7 @@ It reads public DNS only (DNS over HTTPS, Cloudflare with Google as fallback). I
 | `concurrency` | Parallel lookups, 1-30 (default 10) |
 | `maxDomains` | Safety cap, 1-100000 (default 10000) |
 
-Lines that are not a domain are skipped. If nothing valid is left, the run stops with a message and charges nothing.
+Rows with an `error` (the lookup failed) are returned but not charged. Lines that are not a domain are skipped. If nothing valid is left, the run stops with a message and charges nothing.
 
 ## FAQ
 

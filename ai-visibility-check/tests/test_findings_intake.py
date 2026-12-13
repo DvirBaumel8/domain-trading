@@ -28,11 +28,11 @@ class FlagOff(fb.FindingsCase):
 
     def test_health_booleans(self):
         os.environ.pop("AVC_FINDINGS")
-        h = self.jcall("GET", "/health")[1]
+        h = self.jcall("GET", "/health/full")[1]
         self.assertIs(h["findings"], False)
         self.assertIs(h["findings_lane_open"], False)
         os.environ["AVC_FINDINGS"] = "1"
-        h = self.jcall("GET", "/health")[1]
+        h = self.jcall("GET", "/health/full")[1]
         self.assertIs(h["findings"], True)
         self.assertIs(h["findings_lane_open"], True)
 

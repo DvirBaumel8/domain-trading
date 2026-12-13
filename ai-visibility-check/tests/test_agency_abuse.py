@@ -7,7 +7,7 @@ from agency_base import BUYER, CLIENT_A, CLIENT_B, CLIENT_C
 import agency, products, server
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-AGENCY_HTML_SHA = "cfad2f924313e2c17569115ffbb6f578cc93008bf6e6cd128663bc46129290aa"
+AGENCY_HTML_SHA = "bf95c726f6038ebc21d87673f5173e22dc20e9c16dc0b707c1ffef6b7374e1d5"
 BANNED = ("lead generation", "prospect", "pitch", "outreach", "cold email", "credits", "wallet", "balance")
 
 

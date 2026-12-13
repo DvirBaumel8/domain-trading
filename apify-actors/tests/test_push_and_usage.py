@@ -21,7 +21,8 @@ import apify_push_source as push_source  # noqa: E402
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
 PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check"}
-LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber"}
+LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber",
+        "bulk-dns-email-auth-checker"}
 MANUAL_ONLY = {"podcast-transcriber"}  # live, never rebuilt by a merge
 
 
@@ -207,17 +208,26 @@ def test_changed_files_from_a_real_fake_main(tmp_path):
         assert changed.select(changed.changed_files(base, live)) == ["sitemap-url-extractor"]
         assert changed.select(changed.changed_files(live, head)) == []
         assert changed.select(changed.changed_files(changed.ZERO, live)) == ["sitemap-url-extractor"]  # new-branch fallback
+        # a replaced queued run: before..after sees only the private change, the built tag still sees the live one
+        git("tag", "apify-live-built", base)
+        assert changed.select(changed.changed_files(live, head)) == []
+        assert changed.select(changed.changed_files(live, head, "apify-live-built")) == ["sitemap-url-extractor"]
+        assert changed.select(changed.changed_files(live, head, "no-such-ref")) == []  # missing ref: before..after
+        git("tag", "apify-live-built", head, "-f")
+        assert changed.select(changed.changed_files(base, head, "apify-live-built")) == []  # nothing new since the last build
+        git("checkout", "-q", "-b", "other", base)
+        (tmp_path / "x.txt").write_text("x")
+        git("add", "."), git("commit", "-qm", "unrelated")
+        assert changed.usable_base("apify-live-built", "other") is None  # not an ancestor: fall back
     finally:
         os.chdir(cwd)
 
 
 # ---- push workflow (static)
 def read_workflow(name):
-    """Installed copy in .github/workflows first, then apify-actors/ci; fail if neither exists."""
-    for p in (ROOT.parent / ".github" / "workflows" / name, ROOT / "ci" / name):
-        if p.is_file():
-            return p.read_text()
-    pytest.fail(f"workflow {name} not found in .github/workflows or apify-actors/ci")
+    p = ROOT.parent / ".github" / "workflows" / name
+    assert p.is_file(), f"workflow {name} not found in .github/workflows"
+    return p.read_text()
 
 
 WF = read_workflow("apify-push.yml")
@@ -227,12 +237,11 @@ def test_push_workflow_triggers_manual_and_main_merge_only():
     on_block = WF.split("\non:")[1].split("\npermissions:")[0]
     assert "schedule" not in WF and "pull_request" not in WF
     assert "workflow_dispatch" in WF
-    if re.search(r"^ +push *:", on_block, re.M):  # the installed copy may still be the old manual-only file
-        assert "branches: [main]" in on_block
-        staged = (ROOT / "ci" / "apify-push.yml").read_text().split("\non:")[1].split("\npermissions:")[0]
-        for n in LIVE - MANUAL_ONLY:  # the staged copy is the source; the installed one may lag until installed
-            assert f"'apify-actors/{n}/**'" in staged
-        assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE | MANUAL_ONLY)
+    assert re.search(r"^ +push *:", on_block, re.M)
+    assert "branches: [main]" in on_block
+    for n in LIVE - MANUAL_ONLY:
+        assert f"'apify-actors/{n}/**'" in on_block
+    assert not any(f"'apify-actors/{n}/**'" in on_block for n in PRIVATE | MANUAL_ONLY)
 
 
 def _options(text):
@@ -240,19 +249,19 @@ def _options(text):
 
 
 def test_push_workflow_allow_list_exactly_live_and_private_actors():
-    # The ci/ copy is the source; the installed copy may lag behind but must never list anything else.
-    assert _options((ROOT / "ci" / "apify-push.yml").read_text()) == LIVE | PRIVATE | {"all-new"}
-    assert _options(WF) <= LIVE | PRIVATE | {"all-new"}
+    assert _options(WF) == LIVE | PRIVATE | {"all-new"}
 
 
 def test_ci_workflow_selects_changed_live_actors_and_fails_closed():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     assert "apify_changed.py" in wf and "actor not allowed" in wf
     assert wf.index("python -m pytest") < wf.index("apify_push_source.py")  # pytest before any push
     assert wf.index("apify_baseline.py") < wf.index("apify_push_source.py")  # live baseline before the push
     assert "apify_env_fill.py" not in wf  # must not bake live values into uploaded source
     assert "apify push" not in wf  # CLI would replace env vars / require a CLI secret
     assert "--live" in wf and "secrets.APIFY_TOKEN" in wf
+    assert "apify-live-built" in wf and "contents: write" in wf  # diff base = last green build, moved only after a green push
+    assert wf.index("apify_guard.py") < wf.rindex("apify-live-built")
 
 
 def test_push_workflow_never_publishes_or_prices():
@@ -489,22 +498,13 @@ def test_memory_put_body_never_has_forbidden_fields():
 
 
 def test_push_workflow_sets_memory_before_guard():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     assert "apify_memory.py" in wf and wf.index("apify_memory.py") < wf.index("apify_guard.py")
 
 
 # ---- domain-checkup-report is LIVE (U2)
 def test_select_domain_checkup_report():
     assert changed.select(["apify-actors/domain-checkup-report/src/main.py"]) == ["domain-checkup-report"]
-
-
-def test_staged_push_workflow_includes_domain_checkup_report():
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
-    on_block = wf.split("\non:")[1].split("\npermissions:")[0]
-    assert "'apify-actors/domain-checkup-report/**'" in on_block
-    live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
-    assert any("|domain-checkup-report|" in ln or "|domain-checkup-report)" in ln for ln in live_case)
-    assert _options(wf) == LIVE | PRIVATE | {"all-new"}
 
 
 def test_memory_live_domain_checkup_report_sets_memory_only(monkeypatch):
@@ -522,6 +522,46 @@ def test_live_guard_domain_checkup_report_listing_unchanged_and_changed():
     for field, value in (("title", "x"), ("description", "x"), ("seoTitle", "x"), ("seoDescription", "x"),
                          ("categories", ["OTHER"]), ("pricingInfos", [])):
         assert guard.live_problems(live_actor("domain-checkup-report", **{field: value}), base, "domain-checkup-report")
+
+
+# ---- bulk-dns-email-auth-checker is LIVE (Dvir's yes, 12 Dec 2026): a merge touching its folder rebuilds it
+DNS = "bulk-dns-email-auth-checker"
+
+
+def test_select_bulk_dns_email_auth_checker():
+    assert DNS in guard.LIVE and DNS not in guard.MANUAL_ONLY and DNS not in guard.PRIVATE
+    assert changed.select([f"apify-actors/{DNS}/src/main.py"]) == [DNS]
+    assert changed.select(["apify-actors/wayback-domain-history/src/core.py"]) == []
+    assert changed.select(["apify-actors/rapidapi-bulk-dns-email-auth-checker/src/main.py"]) == []
+
+
+@pytest.mark.parametrize("actor", ["domain-checkup-report", DNS])
+def test_push_workflow_lists_live_actor(actor):
+    wf = WF
+    on_block = wf.split("\non:")[1].split("\npermissions:")[0]
+    assert f"'apify-actors/{actor}/**'" in on_block
+    live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
+    assert any(f"|{actor}|" in ln or f"|{actor})" in ln or f"{actor}|" in ln for ln in live_case)
+    assert _options(wf) == LIVE | PRIVATE | {"all-new"}
+    if actor == DNS:
+        assert DNS in wf.split("\non:")[0]  # header comment
+
+
+def test_guard_bulk_dns_live_path_ok_private_path_rejected(monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    a = live_actor(DNS)
+    base = guard.listing_view(a)
+    assert guard.live_problems(a, base, DNS) == []
+    assert guard.live_problems(live_actor(DNS, isPublic=False), base, DNS)
+    assert guard.main([DNS], fetch_fn=lambda n, t: {}) == 2
+
+
+def test_memory_live_bulk_dns_sets_memory_only(monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    fetch_fn, put_fn, calls = _mock({"build": "latest", "memoryMbytes": 4096})
+    assert memory.main(["--live", DNS], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    body = calls[-1][1]["defaultRunOptions"]
+    assert body["memoryMbytes"] == 256 and "timeoutSecs" not in body
 
 
 # ---- podcast-transcriber is LIVE: public, priced, 1024 MB, 7200 s, three env vars (issue 276)
@@ -616,7 +656,7 @@ def test_podcast_transcriber_memory_1024_and_7200_live_others_256(monkeypatch):
 
 def test_podcast_transcriber_manual_only_in_workflow_and_selector():
     assert changed.select(["apify-actors/podcast-transcriber/src/main.py"]) == []
-    wf = (ROOT / "ci" / "apify-push.yml").read_text()
+    wf = WF
     live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
     assert any("|podcast-transcriber)" in ln for ln in live_case)
     assert not any("podcast-transcriber" in ln for ln in wf.splitlines() if 'MODE=private' in ln)
@@ -760,3 +800,11 @@ def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
     assert push_source.main(["broken-link-auditor"], fetch_fn=lambda n, t: {"id": "a2"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 1
     err = capsys.readouterr().err
     assert "0.1.11 FAILED" in err
+
+
+def test_push_workflow_pytest_step_installs_every_actor_requirements():
+    # Repo-level tests import packages from other actors (yaml from rapidapi-proxy): install them all before pytest.
+    step = WF.split("- name: Pytest first")[1].split("\n      - name:")[0]
+    loop = "for r in apify-actors/*/requirements.txt; do pip install -r \"$r\"; done"
+    assert loop in step
+    assert step.index(loop) < step.index("python -m pytest")

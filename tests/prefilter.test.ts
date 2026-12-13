@@ -287,11 +287,10 @@ describe('where it writes', () => {
     expect(workflow.match(/push .*$/gm)!.filter((l) => /refs|HEAD|main/.test(l))).toEqual(['push -q "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/shadow-log']);
     expect(workflow).toMatch(/persist-credentials: false/);
   });
-  it('the script uses no git, writes only in the log folder, and reads the ledger before anything else', () => {
+  it('the script uses no git, and writes only in the log folder', () => {
     const script = readFileSync('scripts/prefilter.ts', 'utf8');
     expect(script.match(/writeFileSync\([^;]*;/g)).toEqual(['writeFileSync(join(out, dir, name), text);']);
     expect(script).not.toMatch(/['"]git['"]|state\.json/);
-    expect(script.indexOf('loadState();')).toBeLessThan(script.indexOf('await feed('));
   });
   it('the kill list is one .com name a line', () => {
     const lines = readFileSync('docs/requests/kills.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));

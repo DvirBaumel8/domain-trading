@@ -2,6 +2,10 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.11.0 (2026-12-12): prefilter schedule and deadline check, comps default path and loud failures, daily ops monitors
+Release note: `docs/releases/v7.11.0.md`.
+MINOR. `comps`: `--sales` is optional (default path, `COMPS_SALES`), and a bad sales file now exits 1. Prefilter: new schedule, job summary and deadline step. New workflows `ops-health` and `ops-inventory` (`ops-monitors.md`). No route changed.
+
 ## 7.10.0 (2026-12-09): prefilter history: a partial no_hits is not_checked, reason partial (CR-dom-history-slots part B)
 Release note: `docs/releases/v7.10.0.md`.
 MINOR (CR-dom-history-slots part B). Prefilter `checks.history`: a `partial` read with no bad address (Wayback availability, Common Crawl, or a CDX read cut at 300) is now `status: not_checked`, `reason: partial` instead of `no_hits`; every other field is kept and `history` stays in `open_checks`. It counts under `history_coverage.not_checked`. A `partial` answer is never reused. Same in `npm run history-check`. Part A (slot order) is not built (`docs/requests/CR-dom-history-slots-2026-12-09.md`). No route changed.

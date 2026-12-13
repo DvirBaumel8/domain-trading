@@ -206,7 +206,7 @@ async def main() -> None:
                             Actor.log.info('Spending limit reached - stopping.')
                             stop.set()
                     else:
-                        await Actor.push_data(row)  # invalid TLD: returned, never charged
+                        await Actor.push_data(row)  # invalid TLD or unknown: returned, never charged
                     if done % 200 == 0:
                         await Actor.set_status_message(f'Checked {done}/{len(items)} - {counts}')
 

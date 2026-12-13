@@ -349,6 +349,8 @@ def execute_run(loc, key, now):
         total += cost
         if capped:
             break
+    if not any(e.get("answers") for e in run["engines"].values()) and not total:
+        st.release_run(loc["id"], key)                  # nothing was written: the week's (or install) run is not lost
     run["status"] = "cap_reached" if capped else "complete"
     run["cost_usd"] = round(total, 6)
     return run
@@ -438,9 +440,6 @@ def tick(now=None):
             if run:
                 out["started"].append({"location_id": l["id"], "key": key, "status": run["status"],
                                        "cost_usd": run["cost_usd"]})
-    if tiers.v11_enabled():                            # Pro v1.1: events and monthly reports; absent when the flag is off
-        import v11
-        out["v11"] = v11.after_tick(now)
     return out
 
 

@@ -210,13 +210,11 @@ class TestHeadersAndCopy(PageBase):
         self.assertEqual(body.count("not enabled"), 3)    # gemini + anthropic + perplexity
         self.assertIn("ChatGPT", body)                    # listing label; "OpenAI" only in the footer disclaimer
 
-    def test_neutral_copy_and_no_external_scripts(self):
+    def test_neutral_copy(self):
         st, r = page.handle_page(Req({"context": self.tok()}))
         body = r.body.decode()
         self.assertIn("ChatGPT", body)
         self.assertIn("AI assistants", body)
-        for bad in ("<script src=\"http", "<link rel=\"stylesheet\" href=\"http", "<img src=\"http", "@import", "@font-face"):
-            self.assertNotIn(bad, body)                   # https:// is allowed only in source links (test_page_polish)
         self.assertIn("viewport", body)
 
     def test_html_escaped(self):

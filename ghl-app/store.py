@@ -1,4 +1,4 @@
-"""Data layer: one Store interface, SQLite (default) or Postgres (DATABASE_URL). Never stores Google-Search-grounded Gemini output.
+"""Data layer: one Store interface, SQLite only (file path from DATABASE_URL, default sqlite:///ghl-app.db). Never stores Google-Search-grounded Gemini output.
 
 Retention: the newest 12 runs per location and engine are kept (a run is one engine's pass over the prompts).
 Spend rows keep the global totals after an uninstall: delete_location only unlinks their location id.
@@ -128,7 +128,7 @@ MIGRATIONS = [
     (3, [
         "ALTER TABLE answers ADD COLUMN list_size INTEGER",     # names listed in the answer; NULL for older rows
     ]),
-    (4, [      # Pro v1.1 tables. Additive and empty until GHL_PRO_V11_ENABLED is turned on.
+    (4, [      # Pro v1.1 tables. The feature was removed (see git history); the tables stay for schema history and are unused.
         """CREATE TABLE brand_settings (
             location_id TEXT PRIMARY KEY, brand_name TEXT NOT NULL DEFAULT '', logo_url TEXT NOT NULL DEFAULT '',
             recipient TEXT NOT NULL DEFAULT '', send_opt_in INTEGER NOT NULL DEFAULT 0, send_day INTEGER NOT NULL DEFAULT 1,
@@ -146,10 +146,12 @@ MIGRATIONS = [
         "ALTER TABLE events ADD COLUMN delivered_to TEXT",
         "ALTER TABLE brand_settings ADD COLUMN postal_address TEXT NOT NULL DEFAULT ''",
     ]),
+    (6, [      # webhook replay protection that survives a restart
+        "CREATE TABLE webhooks_seen (id TEXT PRIMARY KEY, at TEXT NOT NULL)",
+    ]),
 ]
+# Unused tables from the removed Pro v1.1 feature; kept so uninstall still clears any rows they hold.
 V11_TABLES = ("brand_settings", "events", "trigger_subscriptions", "action_results")
-BRAND_FIELDS = ("brand_name", "logo_url", "recipient", "send_opt_in", "send_day", "watch", "last_sent_period",
-                "unsubscribed_at", "postal_address")
 
 INSTALL_FIELDS = ("company_id", "business_name", "business_website", "business_category", "business_city",
                   "trial_started_at", "status", "expires_at", "user_type", "scopes", "plan")
@@ -161,21 +163,18 @@ _INSTALL_COLS = ("location_id", "company_id", "business_name", "business_website
 class Store:
     def __init__(self, url=None):
         url = url or config.get()["DATABASE_URL"]
-        self.pg = url.startswith(("postgres://", "postgresql://"))
+        if url.startswith(("postgres://", "postgresql://")):
+            raise StoreError("unsupported_database", "Postgres is not supported; DATABASE_URL must be a sqlite:/// path")
         self._lock = threading.RLock()
-        if self.pg:
-            import psycopg  # only needed for Postgres
-            self.conn = psycopg.connect(url)
-        else:
-            path = url[len("sqlite:///"):] if url.startswith("sqlite:///") else url
-            self.conn = sqlite3.connect(path or ":memory:", check_same_thread=False)
+        path = url[len("sqlite:///"):] if url.startswith("sqlite:///") else url
+        self.conn = sqlite3.connect(path or ":memory:", check_same_thread=False)
         self._migrate()
         if config.get()[KEY_ENV]:
             self.reencrypt_legacy()
 
     # -- plumbing
     def _sql(self, q):
-        return q.replace("?", "%s") if self.pg else q
+        return q
 
     def _exec(self, q, args=()):
         cur = self.conn.cursor()
@@ -193,7 +192,7 @@ class Store:
                 raise
 
     def _migrate(self):
-        ident = "BIGSERIAL PRIMARY KEY" if self.pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        ident = "INTEGER PRIMARY KEY AUTOINCREMENT"
 
         def go():
             self._exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
@@ -375,6 +374,21 @@ class Store:
             return cur.rowcount == 1
         return self._tx(go)
 
+    def release_run(self, location_id, run_key):
+        """Undo claim_run when the run produced nothing (no answers, no cost), so the next tick may try again."""
+        self._tx(lambda: self._exec("DELETE FROM run_claims WHERE location_id=? AND run_key=?", (location_id, run_key)))
+
+    # -- webhook replay protection (persisted: a restart forgets nothing)
+    def claim_webhook(self, key):
+        """True for the first claim of `key` (a webhookId, or "wh:<sha256 of the signed body>")."""
+        def go():
+            cur = self._exec("INSERT INTO webhooks_seen (id, at) VALUES (?, ?) ON CONFLICT (id) DO NOTHING", (key, _now()))
+            return cur.rowcount == 1
+        return self._tx(go)
+
+    def unclaim_webhook(self, key):
+        self._tx(lambda: self._exec("DELETE FROM webhooks_seen WHERE id=?", (key,)))
+
     def has_run(self, location_id, run_key):
         with self._lock:
             return bool(self._exec("SELECT 1 FROM run_claims WHERE location_id=? AND run_key=?",
@@ -466,124 +480,6 @@ class Store:
             rows = self._exec("SELECT location_id, SUM(usd) FROM spend WHERE date LIKE ? AND location_id IS NOT NULL "
                               "GROUP BY location_id", (month_prefix + "%",)).fetchall()
         return {r[0]: float(r[1]) for r in rows}
-
-    # -- Pro v1.1: brand settings, report sends, events, subscriptions, action results
-    def get_brand(self, location_id):
-        with self._lock:
-            row = self._exec(f"SELECT {', '.join(BRAND_FIELDS)} FROM brand_settings WHERE location_id=?",
-                             (location_id,)).fetchone()
-        if not row:
-            return None
-        d = dict(zip(BRAND_FIELDS, row))
-        d["send_opt_in"] = bool(d["send_opt_in"])
-        d["watch"] = json.loads(d["watch"] or "[]")
-        return d
-
-    def save_brand(self, location_id, **fields):
-        """Create or update the brand row; only the given BRAND_FIELDS change."""
-        bad = set(fields) - set(BRAND_FIELDS)
-        if bad:
-            raise StoreError("bad_field", f"unknown brand fields: {sorted(bad)}")
-        if "watch" in fields:
-            fields["watch"] = json.dumps(list(fields["watch"]))
-        if "send_opt_in" in fields:
-            fields["send_opt_in"] = 1 if fields["send_opt_in"] else 0
-
-        def go():
-            if not self._exec("SELECT 1 FROM brand_settings WHERE location_id=?", (location_id,)).fetchone():
-                self._exec("INSERT INTO brand_settings (location_id, updated_at) VALUES (?, ?)", (location_id, _now()))
-            sets = {**fields, "updated_at": _now()}
-            self._exec(f"UPDATE brand_settings SET {', '.join(f'{k}=?' for k in sets)} WHERE location_id=?",
-                       (*sets.values(), location_id))
-        self._tx(go)
-
-    def list_brands(self):
-        """[(location_id, brand dict)] for every brand row."""
-        with self._lock:
-            ids = [r[0] for r in self._exec("SELECT location_id FROM brand_settings ORDER BY location_id").fetchall()]
-        return [(i, self.get_brand(i)) for i in ids]
-
-    def claim_report(self, location_id, period):
-        """Atomic: True once per (location, period); False if that period was already sent (or is being sent)."""
-        def go():
-            cur = self._exec("UPDATE brand_settings SET last_sent_period=? WHERE location_id=? "
-                             "AND (last_sent_period IS NULL OR last_sent_period<>?)", (period, location_id, period))
-            return cur.rowcount == 1
-        return self._tx(go)
-
-    def release_report(self, location_id, period, previous):
-        """Undo claim_report after a failed send, so the next tick may try again."""
-        self._tx(lambda: self._exec("UPDATE brand_settings SET last_sent_period=? WHERE location_id=? AND last_sent_period=?",
-                                    (previous, location_id, period)))
-
-    def unsubscribe(self, location_id):
-        """Stop the monthly email for good until the installer opts in again. False if there is no brand row."""
-        def go():
-            cur = self._exec("UPDATE brand_settings SET send_opt_in=0, unsubscribed_at=?, updated_at=? WHERE location_id=?",
-                             (_now(), _now(), location_id))
-            return cur.rowcount == 1
-        return self._tx(go)
-
-    def add_event(self, location_id, event_key, type_, payload):
-        """Insert an event once per (location, event_key). True if new, False if it was already stored."""
-        def go():
-            cur = self._exec("INSERT INTO events (location_id, event_key, type, payload, created_at) VALUES (?, ?, ?, ?, ?) "
-                             "ON CONFLICT (location_id, event_key) DO NOTHING",
-                             (location_id, event_key, type_, json.dumps(payload), _now()))
-            return cur.rowcount == 1
-        return self._tx(go)
-
-    def list_events(self, location_id=None, pending=False):
-        q = "SELECT id, location_id, event_key, type, payload, created_at, delivered_at, delivered_to FROM events"
-        where, args = [], []
-        if location_id:
-            where.append("location_id=?"); args.append(location_id)
-        if pending:
-            where.append("delivered_at IS NULL")
-        with self._lock:
-            rows = self._exec(q + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY id", tuple(args)).fetchall()
-        return [{"id": i, "location_id": l, "event_key": k, "type": t, "payload": json.loads(p), "created_at": c,
-                 "delivered_at": d, "delivered_to": json.loads(dt or "[]")} for i, l, k, t, p, c, d, dt in rows]
-
-    def mark_delivered(self, event_id):
-        self._tx(lambda: self._exec("UPDATE events SET delivered_at=? WHERE id=?", (_now(), event_id)))
-
-    def mark_target_delivered(self, event_id, url):
-        """Remember that one target got this event (so a retry never posts to it again)."""
-        def go():
-            row = self._exec("SELECT delivered_to FROM events WHERE id=?", (event_id,)).fetchone()
-            got = json.loads((row and row[0]) or "[]")
-            if url not in got:
-                got.append(url)
-                self._exec("UPDATE events SET delivered_to=? WHERE id=?", (json.dumps(got), event_id))
-        self._tx(go)
-
-    def save_subscription(self, location_id, trigger_key, target_url):
-        def go():
-            self._exec("DELETE FROM trigger_subscriptions WHERE location_id=? AND trigger_key=?", (location_id, trigger_key))
-            self._exec("INSERT INTO trigger_subscriptions (location_id, trigger_key, target_url) VALUES (?, ?, ?)",
-                       (location_id, trigger_key, target_url))
-        self._tx(go)
-
-    def delete_subscription(self, location_id, trigger_key):
-        self._tx(lambda: self._exec("DELETE FROM trigger_subscriptions WHERE location_id=? AND trigger_key=?",
-                                    (location_id, trigger_key)))
-
-    def list_subscriptions(self, location_id):
-        with self._lock:
-            rows = self._exec("SELECT trigger_key, target_url FROM trigger_subscriptions WHERE location_id=? ORDER BY trigger_key",
-                              (location_id,)).fetchall()
-        return [{"trigger_key": k, "target_url": u} for k, u in rows]
-
-    def add_action_result(self, location_id, payload):
-        return self._tx(lambda: self._exec("INSERT INTO action_results (location_id, created_at, payload) VALUES (?, ?, ?) "
-                                           "RETURNING id", (location_id, _now(), json.dumps(payload))).fetchone()[0])
-
-    def get_action_result(self, result_id, location_id):
-        with self._lock:
-            row = self._exec("SELECT payload, created_at FROM action_results WHERE id=? AND location_id=?",
-                             (int(result_id), location_id)).fetchone()
-        return {**json.loads(row[0]), "created_at": row[1]} if row else None
 
     # -- uninstall
     def delete_location(self, location_id):

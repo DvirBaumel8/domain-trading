@@ -39,15 +39,15 @@ class FlagOff(MonthlyBase):
             self.assertNotIn(b"payLinkMonthly", unset[p][1]); self.assertNotIn(b"/sub/", unset[p][1])
 
     def test_health_has_the_three_booleans_as_false(self):
-        h = json.loads(self.call("GET", "/health")[1])
+        h = json.loads(self.call("GET", "/health/full")[1])
         self.assertIs(h["monthly"], False); self.assertIs(h["monthly_ready"], False); self.assertIs(h["monthly_public"], False)
         os.environ["AVC_MONTHLY"] = "1"
-        h = json.loads(self.call("GET", "/health")[1])
+        h = json.loads(self.call("GET", "/health/full")[1])
         self.assertIs(h["monthly"], True); self.assertIs(h["monthly_ready"], True)
         os.environ["AIVIS_MONTHLY_PLAN_CAP_USD"] = "0"
-        self.assertIs(json.loads(self.call("GET", "/health")[1])["monthly_ready"], False)
+        self.assertIs(json.loads(self.call("GET", "/health/full")[1])["monthly_ready"], False)
         os.environ["AIVIS_MONTHLY_PLAN_CAP_USD"] = "30"; os.environ["AIVIS_MONTHLY_LINK"] = "https://x.example/"
-        self.assertIs(json.loads(self.call("GET", "/health")[1])["monthly_ready"], False)
+        self.assertIs(json.loads(self.call("GET", "/health/full")[1])["monthly_ready"], False)
         for v in h.values():
             self.assertNotIsInstance(v, (dict, list))
         self.assertNotIn(MPID, json.dumps(h))
@@ -78,8 +78,8 @@ class FlagOff(MonthlyBase):
         self.assertEqual(self.refund("pol_x")[1], {"status": "ignored"})
 
     def test_constants_hooks_and_orders_are_as_on_main(self):
-        self.assertEqual(products.autorun_types(), products.AUTORUN_TYPES | {"monthly"})      # B2: a monthly record is matched whatever the flag
-        self.assertEqual(set(products.known_types()), set(products.TYPES) | {"monthly"})
+        self.assertEqual(products.autorun_types(), products.AUTORUN_TYPES | {"monthly", "accuracy"})      # B2: a monthly record is matched whatever the flag
+        self.assertEqual(set(products.known_types()), set(products.TYPES) | {"monthly", "accuracy"})
         self.assertEqual(products.monthly_pay_links(), {}); self.assertIsNone(products.monthly_info(MPID))
         self.assertFalse(monthly.on()); self.assertFalse(monthly.ready())
         st = self.store()

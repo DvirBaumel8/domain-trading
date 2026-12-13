@@ -43,17 +43,19 @@ class SiteWording(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_address_comes_from_one_constant(self):
-        self.assertEqual(BUSINESS_ADDRESS, "Dvir Baumel, A.D Gordon 18, Tel Aviv 6340726, Israel")
+        self.assertTrue(BUSINESS_ADDRESS)               # tests/conftest.py sets a placeholder; the repo holds no real one
         for p in SITE.glob("*.html"):
             raw = p.read_text(encoding="utf-8")
-            self.assertNotIn("A.D Gordon", raw, p.name)          # no hard-coded copy
+            self.assertNotIn("dvir.domains", raw, p.name)        # no hard-coded contact copy
             if p.name in {"sample-report.html"}:
                 continue
             self.assertIn("{{BUSINESS_ADDRESS}}", raw, p.name)
             self.assertIn(BUSINESS_ADDRESS, served_pages()[p.name], p.name)
-        for p in ROOT.rglob("*.py"):
-            if p.name not in {"site_config.py", "test_site_wording.py"} and "venv" not in p.parts:
-                self.assertNotIn("A.D Gordon", p.read_text(encoding="utf-8"), str(p))
+        for p in list(ROOT.rglob("*.py")) + list(ROOT.rglob("*.html")):
+            if p.name != "test_site_wording.py" and "venv" not in p.parts and "archive" not in p.parts:
+                text = p.read_text(encoding="utf-8")
+                self.assertNotIn("Gordon 18", text, str(p))
+                self.assertNotIn("dvir.domains", text, str(p))
 
     def test_register_claim_is_qualified_and_no_email_promise(self):
         import re as _re

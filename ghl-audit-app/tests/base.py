@@ -10,7 +10,7 @@ ENV = [k for k in ("AUDIT_DB", "AUDIT_LIVE_AI", "AUDIT_LIVE_BILLING", "AUDIT_APP
                    "AUDIT_TOKEN_KEY", "AUDIT_SETUP_SECRET", "AUDIT_WEBHOOK_ED25519_KEYS", "AUDIT_WEBHOOK_MAX_AGE", "AUDIT_CRON_SECRET", "AUDIT_REFRESH_AHEAD",
                    "AUDIT_CHARGE_RETRY_DAYS", "AUDIT_CHARGE_RETRY_MIN", "AUDIT_CHARGE_MAX_TRIES", "AUDIT_ALERT_WEBHOOK_URL",
                    "AUDIT_AI_PAUSE", "AUDIT_AI_KILL_FILE", "AUDIT_GEMINI_API_KEY", "AUDIT_ANTHROPIC_API_KEY", "AUDIT_SCAN_TIMEOUT_S",
-                   "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AUDIT_MODEL_GEMINI", "AUDIT_MODEL_CLAUDE")]
+                   "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AUDIT_MODEL_GEMINI", "AUDIT_MODEL_CLAUDE", "AUDIT_SUPPORT_EMAIL")]
 
 
 TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/execute/app1/trig1"
@@ -68,7 +68,8 @@ class Base(unittest.TestCase):
     def setUp(self):
         self._saved = {k: os.environ.pop(k, None) for k in ENV}
         os.environ.update({"AUDIT_LIVE_BILLING": "1", "AUDIT_APP_ID": "app1", "AUDIT_METER_ID": "meter1", "AUDIT_BASE_URL": "https://audit.example",
-                           "AUDIT_TRIGGER_SECRET": "t3cret", "AUDIT_ACTION_SECRET": "s3cret"})
+                           "AUDIT_TRIGGER_SECRET": "t3cret", "AUDIT_ACTION_SECRET": "s3cret",
+                           "AUDIT_SUPPORT_EMAIL": "support@example.com"})
         app.STATE["store"], app.STATE["crm"], app.STATE["installs"] = st.Store(":memory:"), FakeCRM(), None
         self.store, self.crm = app.STATE["store"], app.STATE["crm"]
         self.store.put_installer(id="inst1", brand="Bright Marketing", logo_url="https://cdn.example/l.png", colour="#112233", accent="#44aa77",

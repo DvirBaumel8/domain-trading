@@ -62,10 +62,11 @@ class ListingsTierTests(ta.Base):
         self.assertEqual(self.sent, [])
 
     def test_buy_buttons(self):
-        os.environ["ADDONS_CHECKOUT"] = "on"
+        os.environ["ADDONS_CHECKOUT"] = "on"          # no longer read: the add-on checkout is off in code
         cfg = dict(re.findall(r'"(payLink\w+)":\s*"([^"]*)"', server.config_js().decode()))
-        self.assertEqual(cfg["payLinkListingsCheck"], "https://buy.polar.sh/polar_cl_DrKvZJBKUGDt4puhZpW7sRsQTINuzc7QuXYyB3Q7geb")
-        self.assertEqual(cfg["payLinkListings"], "https://buy.polar.sh/polar_cl_m2zedkpR2g1l5AFs08clQMdfhGWqRr94czipg06Tuhk")
+        self.assertNotIn("payLinkListingsCheck", cfg); self.assertNotIn("payLinkListings", cfg)
+        self.assertEqual(products.PAY_LINKS["payLinkListingsCheck"], "https://buy.polar.sh/polar_cl_DrKvZJBKUGDt4puhZpW7sRsQTINuzc7QuXYyB3Q7geb")
+        self.assertEqual(products.PAY_LINKS["payLinkListings"], "https://buy.polar.sh/polar_cl_m2zedkpR2g1l5AFs08clQMdfhGWqRr94czipg06Tuhk")
         for k in ("payLinkListingsCheck", "payLinkListings"):
             self.assertEqual(products.delivery_kind(products.PAY_KEYS[k]), "manual")
 

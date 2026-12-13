@@ -155,5 +155,5 @@ def should_push(row: dict, only_available: bool, include_likely: bool) -> bool:
 
 
 def is_charged(row: dict) -> bool:
-    """Invalid-TLD rows are returned but never charged."""
-    return row.get('status') != 'invalid_tld'
+    """Invalid-TLD and unknown (inconclusive) rows are returned but never charged."""
+    return row.get('status') not in ('invalid_tld', 'unknown')

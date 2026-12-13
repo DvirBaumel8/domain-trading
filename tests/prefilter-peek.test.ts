@@ -130,11 +130,6 @@ describe('after the full read (CR-136)', () => {
 
 describe('the job keeps its shape (CR-136)', () => {
   const script = readFileSync('scripts/prefilter.ts', 'utf8');
-  it('the cron is still every hour 05:25-15:25 UTC plus by hand', () => {
-    const workflow = readFileSync('.github/workflows/prefilter.yml', 'utf8');
-    expect(workflow).toMatch(/cron: '25 5-15 \* \* \*'/);
-    expect(workflow).toMatch(/workflow_dispatch:/);
-  });
   it('no clock gate; the order is already-logged, peek, ledger, full reads, then the after-read check', () => {
     expect(script).not.toMatch(/getUTCHours|before 15:00/);
     const at = (s: string) => { const i = script.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };

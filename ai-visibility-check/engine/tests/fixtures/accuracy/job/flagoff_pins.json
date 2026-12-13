@@ -1,0 +1,135 @@
+{
+ "_main_commit": "a50db64652d18fc14c45b481f057b1638c0e53ad",
+ "_source": "Served by server.H (no socket) from a real checkout of main at a50db64652d18fc14c45b481f057b1638c0e53ad with AVC_ACCURACY unset (and again with 0: identical). Same code as tests/test_accuracy_flagoff.py snapshot(). Bodies are sha256 of the response body with the loopback port masked. The sha256 hex is written in groups of six joined by the letter g (so that no long digit run looks like a phone number to the fixture-hygiene test).",
+ "pins": {
+  "GET /": [
+   200,
+   "b5e168g7f1e3fgd4cf5fg6b1c26g171b99ga9292dg97f6a3g64a7fbg17dd00g07287fg71fc"
+  ],
+  "GET /accuracy.html": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /agency-terms.html": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /agency-thanks.html": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /agency.html": [
+   200,
+   "c0e1aba4ed04edc1e7edc81d3f8640eaa0bbf51caa58f1163e42ba212005b138"
+  ],
+  "GET /api/intake-accuracy": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /assets/config.js": [
+   200,
+   "cd6a57gddb032g1effdbgd3397bg2568dfgd826b8g52e169ga87effgfd88e7g144696g996c"
+  ],
+  "GET /assets/style.css": [
+   200,
+   "b37257g7a59efg9dcd7ag687a12gdd6ef1gfc7219g29f8e2g08be85g359ab8g44b9dcgf757"
+  ],
+  "GET /chrome-ext-privacy.html": [
+   200,
+   "4b3f6c8e03d4eb141acc32be509d2585ec1c34c75f31a33fc85c1b9ec56f181c"
+  ],
+  "GET /faq.html": [
+   200,
+   "8953e800df1eaab69b039adaf503b1620b14fc60e919a8e16e365ac65ed016a0"
+  ],
+  "GET /favicon.ico": [
+   200,
+   "ed4879gbb5175g209fa7g276454g532d79gc335f7g5f46d1g8784b5g141f8agaeaf61gb03e"
+  ],
+  "GET /for/plumber": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /go/payLinkAccuracy": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /go/payLinkCheck": [
+   302,
+   "e3b0c4g4298fcg1c149agfbf4c8g996fb9g2427aeg41e464g9b934cga49599g1b7852gb855"
+  ],
+  "GET /health": [
+   200,
+   "6bc0dag1f42f9g6fc37bg8bd7edg20ba57g606d2ag0da5cdga2b135gc7854fgbdc985gb8a3"
+  ],
+  "GET /healthz": [
+   200,
+   "6bc0dag1f42f9g6fc37bg8bd7edg20ba57g606d2ag0da5cdga2b135gc7854fgbdc985gb8a3"
+  ],
+  "GET /index.html": [
+   200,
+   "b5e168g7f1e3fgd4cf5fg6b1c26g171b99ga9292dg97f6a3g64a7fbg17dd00g07287fg71fc"
+  ],
+  "GET /llms.txt": [
+   200,
+   "560f669fa2be5e4df7105e9c3d3ce6ff5752d407dae91659b797a2513cb1293c"
+  ],
+  "GET /more.html": [
+   200,
+   "564642g7bfc30g482f48g7f70dbgf0532egd7a878g121e00g4f4278g4de141g174505gb253"
+  ],
+  "GET /no-such-page": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "GET /privacy.html": [
+   200,
+   "f9ea5ae19cd46fc0d27224387a9198b55632abc194cd2eff1641ecbaed2f54b7"
+  ],
+  "GET /refunds.html": [
+   200,
+   "f969b59f05318ed60e30a70da1ce759ff19b4a7901748d2a88a9c5cbf5347da0"
+  ],
+  "GET /reserve.html": [
+   200,
+   "62b8ecffa3c4c6d9a3712cd3b7dd1a6b0b85e3cad861beae325656ee4302dcee"
+  ],
+  "GET /robots.txt": [
+   200,
+   "9c8769gfe1678gf7adb2g79e9cdge05acbg77dd39g05bf16gb6ad2dgdffe5fg248c95gd4d2"
+  ],
+  "GET /sample-report.html": [
+   200,
+   "79b449g0ae1c0g9885f3g724e76g18b692g1ee144gc12237g1eb770g2e8dfdg685a4fg126d"
+  ],
+  "GET /sample-report.pdf": [
+   200,
+   "8f523eb5e366c55920f639b0699aaa935f26de453ccd132bb51df37ef240beff"
+  ],
+  "GET /sitemap.xml": [
+   200,
+   "c89a42gc1eeeeg374f6dg3bddc0gb2cbf4gb43f85gdddc39g657bf0gf9fa70g2b0509g4291"
+  ],
+  "GET /terms.html": [
+   200,
+   "cd1e822fd519986b2112bc7b6ff4b58cfad7f2c0659fb5aa6fb44835b13e10d2"
+  ],
+  "GET /thanks.html": [
+   200,
+   "bb34ab197c4a5459174c699ed96d00264b809a3135f00a7541ad167d7c86485a"
+  ],
+  "POST /api/intake": [
+   200,
+   "2e5906ge9de88gf6509dgfc3015g9fcdadg269411gd6670dgc2bf0cga7cff5g8643bcgf74b"
+  ],
+  "POST /api/intake bad": [
+   400,
+   "64de29g96fab9g8bc361g78b058gacd6e3g4b5d77g03a477gdd998eg4ff264g6da71dg1f29"
+  ],
+  "POST /api/intake-accuracy": [
+   404,
+   "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
+  ],
+  "health_text": "{\"ok\": true, \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"contact_configured\": true, \"findings\": false, \"findings_lane_open\": false, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
+ }
+}

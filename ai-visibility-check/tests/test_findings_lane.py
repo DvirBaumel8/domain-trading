@@ -96,12 +96,12 @@ class Lane(fb.FindingsCase):
 
     def test_health_lane_open_follows_the_limits(self):
         os.environ["AVC_FINDINGS_DAILY_MAX"] = "1"
-        self.assertIs(self.jcall("GET", "/health")[1]["findings_lane_open"], True)
+        self.assertIs(self.jcall("GET", "/health/full")[1]["findings_lane_open"], True)
         self.fill(1); self.work()
-        self.assertIs(self.jcall("GET", "/health")[1]["findings_lane_open"], False)
+        self.assertIs(self.jcall("GET", "/health/full")[1]["findings_lane_open"], False)
         os.environ.pop("OPENAI_API_KEY")
         self.now += 86400
-        self.assertIs(self.jcall("GET", "/health")[1]["findings_lane_open"], False)
+        self.assertIs(self.jcall("GET", "/health/full")[1]["findings_lane_open"], False)
 
     def test_worker_needs_a_key(self):
         os.environ.pop("OPENAI_API_KEY")

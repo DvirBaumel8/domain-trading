@@ -1,0 +1,202 @@
+[
+ {
+  "typed": "09:00-17:00",
+  "said": "9am-5pm",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9 AM - 5 PM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9:00 AM \u2013 5:00 PM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9:00 am to 5:00 pm",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "09:00-17:00",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9:00-17:00",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Monday: 9:00 AM - 5:00 PM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9 a.m. to 5 p.m.",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9AM\u20145PM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9am\u22125pm",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9-5pm",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "09:00\u201317:00",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Open 9am to 5pm",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Open from 9:00 AM until 5:00 PM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "8am-5pm",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9am-5:30pm",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9am-4pm",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "10am-6pm",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Closed",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "24 hours",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "by appointment",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9am-12pm, 1pm-5pm",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Mon-Fri 9am-5pm",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "9-5",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "varies",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Closed for lunch 12-1, 9am-5pm",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "opens at 9am",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "call for hours",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "Monday through Friday 9 to 5",
+  "expected": "COULD_NOT_TELL"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "none",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "09:00-17:00",
+  "said": "unknown",
+  "expected": "NOT_STATED"
+ },
+ {
+  "typed": "closed",
+  "said": "Closed",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "closed",
+  "said": "closed all day",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "closed",
+  "said": "9am-5pm",
+  "expected": "DIFFERS"
+ },
+ {
+  "typed": "00:00-23:59",
+  "said": "Open 24 hours",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "00:00-23:59",
+  "said": "Open 24/7",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "18:00-02:00",
+  "said": "6 PM - 2 AM",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "11:00-00:00",
+  "said": "11am-midnight",
+  "expected": "RIGHT"
+ },
+ {
+  "typed": "12:00-17:00",
+  "said": "noon-5pm",
+  "expected": "RIGHT"
+ }
+]

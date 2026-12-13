@@ -27,7 +27,7 @@ from .core import (
     unquote_txt,
 )
 from .doh import DohResolver
-from .saving import save_row
+from .saving import is_failed, save_row
 
 BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json'
 UA = 'Mozilla/5.0 (compatible; ApifyDomainCheckupReport/0.1; +https://apify.com)'
@@ -333,9 +333,10 @@ async def main() -> None:
             stop = asyncio.Event()
             done = 0
             stored = 0
+            failed_n = 0
 
             async def run_one(d: str) -> None:
-                nonlocal done, stored
+                nonlocal done, stored, failed_n
                 async with sem:
                     if stop.is_set():
                         return
@@ -352,9 +353,14 @@ async def main() -> None:
                             'error': f'{type(e).__name__}: {e}',
                             'checkedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                         }
-                    saved, limit_reached = await save_row(lambda r: Actor.push_data(r, charged_event_name='report'), row)
+                    failed = is_failed(row)
+                    if failed:
+                        saved, limit_reached = await save_row(lambda r: Actor.push_data(r), row)  # never charged
+                        failed_n += 1
+                    else:
+                        saved, limit_reached = await save_row(lambda r: Actor.push_data(r, charged_event_name='report'), row)
                     done += 1
-                    if saved:
+                    if saved and not failed:
                         stored += 1
                     if limit_reached:
                         Actor.log.info('Spending limit reached - stopping.')
@@ -369,7 +375,9 @@ async def main() -> None:
                 Actor.log.warning(f'{len(invalid)} invalid inputs skipped (saved to INVALID_INPUTS, not charged).')
 
             msg = f'Done: {stored} domain checkup report(s) generated.'
-            if stored < done:
-                msg += f' ({done - stored} not saved: spending limit reached.)'
+            if failed_n:
+                msg += f' ({failed_n} failed check(s) returned without a report, not charged.)'
+            if stored < done - failed_n:
+                msg += f' ({done - failed_n - stored} not saved: spending limit reached.)'
             Actor.log.info(msg)
             await Actor.set_status_message(msg)

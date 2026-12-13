@@ -20,7 +20,7 @@ const state = parseState(JSON.stringify({
     { id: 2, date: '2026-10-05', type: 'purchase', domain: 'kept.com', amount_cents: -2419, note: 'n', approval },
     { id: 3, date: '2026-10-06', type: 'cost', domain: null, amount_cents: -499, note: 'n', approval: null },
     { id: 4, date: '2026-11-01', type: 'sale', domain: 'sold.com', amount_cents: 148_800, note: 'n', approval },
-    { id: 5, date: '2026-11-02', type: 'adjustment', domain: 'kept.com', amount_cents: 19, note: 'n', approval: null },
+    { id: 5, date: '2026-11-02', type: 'adjustment', domain: 'kept.com', amount_cents: 19, note: 'n', approval },
   ],
 }));
 

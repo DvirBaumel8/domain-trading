@@ -26,6 +26,7 @@ EXTRA_ACTOR_CALLS = {"ai-brand-mention-check": {"get_charging_manager"}, "podcas
 EXTRA_ENV = {
     # CR-141: the platform's own run deadline (ACTOR_TIMEOUT_AT, an ISO date, not a secret), so the Actor can stop before it.
     "broken-link-auditor": {"ACTOR_TIMEOUT_AT"},
+    "sitemap-url-extractor": {"ACTOR_TIMEOUT_AT"},  # same reason: stop cleanly and keep the pushed rows
     "ai-brand-mention-check": {
     "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APIFY_USER_IS_PAYING", "ACTOR_MAX_TOTAL_CHARGE_USD", "FREE_PLAN_MAX_ROWS",
     "MAX_PROVIDER_COST_PER_RUN_USD", "DISABLED_ENGINES", "MODEL_CHATGPT", "MODEL_GEMINI", "MODEL_CLAUDE", "MODEL_EXTRACTOR",

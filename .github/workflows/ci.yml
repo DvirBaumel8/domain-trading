@@ -4,10 +4,10 @@ name: ci
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'CLAUDE.md', 'ai-visibility-check/**', 'apify-actors/**', 'chrome-ext/**', 'wp-plugin/**', '.github/workflows/apify-*.yml', '.github/workflows/avc-tests.yml', '.github/workflows/claude*.yml']
+    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', 'render.yaml', '.github/workflows/ci.yml']
   pull_request:
     branches: [main]
-    paths-ignore: ['docs/**', 'CLAUDE.md', 'ai-visibility-check/**', 'apify-actors/**', 'chrome-ext/**', 'wp-plugin/**', '.github/workflows/apify-*.yml', '.github/workflows/avc-tests.yml', '.github/workflows/claude*.yml']
+    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', 'render.yaml', '.github/workflows/ci.yml']
   workflow_call:
 
 concurrency:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # check-state compares data/state.json with every earlier version
       - uses: actions/setup-node@v4

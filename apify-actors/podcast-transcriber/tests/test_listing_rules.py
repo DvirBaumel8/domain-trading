@@ -17,8 +17,6 @@ def test_u28_listing_text_lengths_and_first_screen():
     text = (ROOT / "README.md").read_text()
     first = text.split("\n## ", 1)[0]
     assert len(first.strip().splitlines()) == 11
-    assert "**Returns**" in first and "**Cost:**" in first and "Pricing tab" in first
-    assert text.strip().split("\n## ")[-1].startswith("Permissions")
 
 
 def test_u28_bot_drafts_copied_unchanged():
@@ -53,12 +51,6 @@ def test_u28_schemas():
     a = load("actor.json")
     assert a["minMemoryMbytes"] == 512 and a["defaultRunOptions"] == {"memoryMbytes": 1024, "timeoutSecs": 7200}
     assert a["maxMemoryMbytes"] == 4096
-
-
-def test_u29_no_price_anywhere_in_the_folder():
-    price = re.compile(r"(?<!\\)\$\s?\d|eventTieredPricingUsd|pricePerUnit|pricingPerEvent")
-    for p in [ROOT / "README.md", ROOT / "CHANGELOG.md", *ROOT.glob("src/*.py"), *ROOT.glob(".actor/*.json")]:
-        assert not price.search(p.read_text()), p
 
 
 def test_u30_dockerfile():

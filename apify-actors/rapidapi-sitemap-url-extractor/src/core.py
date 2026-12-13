@@ -1,7 +1,9 @@
 """Sitemap parsing helpers (pure, testable)."""
 from __future__ import annotations
-import gzip
 import re
+import zlib
+from collections.abc import Mapping
+from datetime import datetime, timezone
 from urllib.parse import urlparse, urljoin
 
 from defusedxml import ElementTree as ET
@@ -30,10 +32,31 @@ def sitemaps_from_robots(text: str, base: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def maybe_gunzip(content: bytes) -> bytes:
+MAX_BYTES = 60 * 1024 * 1024
+
+
+def maybe_gunzip(content: bytes, limit: int = MAX_BYTES) -> bytes:
+    """Gunzip with the output cut at `limit` bytes (a gzip bomb never expands); corrupt data gives b''."""
     if content[:2] == b'\x1f\x8b':
-        return gzip.decompress(content)
+        try:
+            return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(content, limit)
+        except zlib.error:
+            return b''
     return content
+
+
+def time_budget(environ: Mapping, now: datetime, margin: float = 30.0) -> float | None:
+    """Seconds from `now` until ACTOR_TIMEOUT_AT minus `margin`, never below 0; None when it is missing or not a date."""
+    raw = environ.get('ACTOR_TIMEOUT_AT')
+    if not raw:
+        return None
+    try:
+        end = datetime.fromisoformat(str(raw).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    return max(0.0, (end - now).total_seconds() - margin)
 
 
 def _local(tag: str) -> str:

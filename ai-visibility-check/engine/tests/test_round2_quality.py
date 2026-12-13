@@ -46,12 +46,23 @@ def html_text(page):
     return flat(re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>", "", page, flags=re.S)))
 
 
+_ANON = {}
+
+
 def anon_html(res=None):
-    return render(res or result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
+    if res is None:                                   # the default Raleigh render is read-only: render it once
+        if "html" not in _ANON:
+            _ANON["html"] = render(result(), sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
+        return _ANON["html"]
+    return render(res, sample=True, anonymize=True, target_label=LABEL, run_note="x", date=DATE)
 
 
 def anon_pdf(res=None):
-    return report_pdf.build(res or result(), DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+    if res is None:
+        if "pdf" not in _ANON:
+            _ANON["pdf"] = report_pdf.build(result(), DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+        return _ANON["pdf"]
+    return report_pdf.build(res, DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
 
 
 class Anonymizer(unittest.TestCase):
@@ -407,10 +418,11 @@ class RegistryOutage(unittest.TestCase):
         self.assertIn(rp.report_id.__name__, dir(rp))                                  # the report is a real one
         self.assertRegex(files["report.html"], r"\d+ out of 100|<b>\d+</b><span>out of 100")
 
+    @mock.patch.dict(os.environ, {"AVC_SUPPORT_EMAIL": "support@example.com"})
     def test_outage_report_has_the_unavailable_line_and_no_confirmed_claim(self):
         files = build(down)
         line = ("The official register could not be checked today, so business names were not confirmed. "
-                f"Email {rp.SUPPORT_EMAIL} and we will re-check them for you.")
+                f"Email {rp.support_email()} and we will re-check them for you.")
         page = html_text(files["report.html"])
         self.assertIn(line, page)
         for needle in ("confirmed exist", "Could not confirm", "✓ register", "checked against official registers",

@@ -49,10 +49,13 @@ class Go(tb.TrackCase):
         self.assertEqual(self.count("checkout_click"), 0)
 
     def test_hidden_keys_are_404(self):
-        self.assertEqual(self.go("/go/payLinkMaps")[0], 302)
-        os.environ["ADDONS_CHECKOUT"] = "off"
-        for key in ("payLinkMaps", "payLinkBundle", "payLinkContent"):
-            self.assertEqual(self.go("/go/" + key)[0], 404, key)
+        for value in (None, "on", "off"):               # add-ons are never sold (Polar compliance CR), whatever the env
+            if value is None:
+                os.environ.pop("ADDONS_CHECKOUT", None)
+            else:
+                os.environ["ADDONS_CHECKOUT"] = value
+            for key in products.ADDON_PAY_KEYS:
+                self.assertEqual(self.go("/go/" + key)[0], 404, (value, key))
         self.assertEqual(self.go("/go/payLinkCheck")[0], 302)
         self.assertEqual(self.go("/go/payLinkAgency5")[0], 404)                      # agency off
         os.environ["AIVIS_AGENCY"] = "1"

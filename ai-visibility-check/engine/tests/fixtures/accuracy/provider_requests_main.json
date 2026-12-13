@@ -1,0 +1,112 @@
+{
+ "_prompt": "What is the phone number of Maple Leaf Dental, a dentist in Austin, TX?",
+ "claude": {
+  "body": {
+   "max_tokens": 2048,
+   "messages": [
+    {
+     "content": "What is the phone number of Maple Leaf Dental, a dentist in Austin, TX?",
+     "role": "user"
+    }
+   ],
+   "model": "claude-sonnet-5-5",
+   "tools": [
+    {
+     "max_uses": 2,
+     "name": "web_search",
+     "type": "web_search_20250305"
+    }
+   ]
+  },
+  "est_cost_per_call": 0.0511,
+  "headers": {
+   "anthropic-version": "2023-06-01",
+   "content-type": "application/json",
+   "user-agent": "AIVisibilityTracker/0.1.0 (+https://answertrackerai.com)",
+   "x-api-key": "<KEY>"
+  },
+  "method": "POST",
+  "url": "https://api.anthropic.com/v1/messages"
+ },
+ "gemini_grounded": {
+  "body": {
+   "contents": [
+    {
+     "parts": [
+      {
+       "text": "What is the phone number of Maple Leaf Dental, a dentist in Austin, TX?"
+      }
+     ]
+    }
+   ],
+   "generationConfig": {
+    "thinkingConfig": {
+     "thinkingLevel": "medium"
+    }
+   },
+   "tools": [
+    {
+     "google_search": {}
+    }
+   ]
+  },
+  "est_cost_per_call": 0.1217,
+  "headers": {
+   "content-type": "application/json",
+   "user-agent": "AIVisibilityTracker/0.1.0 (+https://answertrackerai.com)",
+   "x-goog-api-key": "<KEY>"
+  },
+  "method": "POST",
+  "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent"
+ },
+ "gemini_memory": {
+  "body": {
+   "contents": [
+    {
+     "parts": [
+      {
+       "text": "What is the phone number of Maple Leaf Dental, a dentist in Austin, TX?"
+      }
+     ]
+    }
+   ],
+   "generationConfig": {
+    "thinkingConfig": {
+     "thinkingLevel": "medium"
+    }
+   }
+  },
+  "est_cost_per_call": 0.0183,
+  "headers": {
+   "content-type": "application/json",
+   "user-agent": "AIVisibilityTracker/0.1.0 (+https://answertrackerai.com)",
+   "x-goog-api-key": "<KEY>"
+  },
+  "method": "POST",
+  "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent"
+ },
+ "openai": {
+  "body": {
+   "input": "What is the phone number of Maple Leaf Dental, a dentist in Austin, TX?",
+   "model": "gpt-6.2-sol",
+   "tools": [
+    {
+     "type": "web_search",
+     "user_location": {
+      "city": "Austin, TX",
+      "country": "US",
+      "type": "approximate"
+     }
+    }
+   ]
+  },
+  "est_cost_per_call": 0.0751,
+  "headers": {
+   "authorization": "<KEY>",
+   "content-type": "application/json",
+   "user-agent": "AIVisibilityTracker/0.1.0 (+https://answertrackerai.com)"
+  },
+  "method": "POST",
+  "url": "https://api.openai.com/v1/responses"
+ }
+}

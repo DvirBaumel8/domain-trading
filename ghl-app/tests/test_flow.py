@@ -38,7 +38,6 @@ class Flow(Base):
         for p in (mock.patch.object(oauth, "_http", self.fake_http), mock.patch.object(oauth, "_now", lambda: NOW)):
             p.start()
             self.addCleanup(p.stop)
-        oauth._seen.clear()
         self.log = io.StringIO()
         h = logging.StreamHandler(self.log)
         root = logging.getLogger()

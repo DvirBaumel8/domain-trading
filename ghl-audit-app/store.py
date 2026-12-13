@@ -148,6 +148,11 @@ class Store:
                             (status, now().isoformat(), location_id))
             db.execute("DELETE FROM trigger_targets WHERE installer_id=?", (location_id,))
 
+    def flag_install(self, location_id, status):
+        """Sets the status only; the ciphertext stays, so fixing the key config can still recover the install."""
+        with self._tx() as db:
+            db.execute("UPDATE installs SET status=?, updated=? WHERE location_id=?", (status, now().isoformat(), location_id))
+
     def company_locations(self, company_id):
         return [r[0] for r in self._all("SELECT location_id FROM installs WHERE company_id=?", (company_id,))]
 

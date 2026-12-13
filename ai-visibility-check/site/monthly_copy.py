@@ -22,8 +22,10 @@ MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augus
           "December")
 
 # The byte anchors render_page looks for (guarded by tests/test_avc_copy_leftovers.py)
+# The old false sentence: deleted from terms.html (CR Polar compliance, 12 Dec 2026); still stripped at serve time as a guard.
 TERMS_FIXPACK = (b" The monthly plan repeats the same questions and includes a done-for-you fix pack as described on the "
                  b"site at the time you order.")
+TERMS_SERVICE_ANCHOR = b"send you a written report and a list of possible fixes.</p>"   # W-T1 goes before its </p>
 TERMS_SECTION_ANCHOR = b"<h2>Intellectual property</h2>"
 REFUNDS_PARA_ANCHOR = b"applies equally to an add-on or bundle deliverable.</p>"
 REFUNDS_SECTION_ANCHOR = b"<h2>What we do not refund</h2>"
@@ -203,10 +205,13 @@ def thanks_paragraph():
 
 # ---------------------------------------------------------------- the swaps (called by server.render_page)
 def terms_page(raw, cancel_c3, term_anchor):
-    """terms.html. Returns raw with: the false fix-pack sentence removed (every state but "on with a valid stamp", where
-    W-T1 replaces it); the monthly renewal sentence; and, with the stamp, the W-T3 section."""
+    """terms.html. Returns raw with: the old fix-pack sentence removed if a file ever carries it again (a guard: the file
+    no longer has it); W-T1 at the end of "The service" only "on with a valid stamp"; the monthly renewal sentence; and,
+    with the stamp, the W-T3 section."""
     on = active()
-    raw = raw.replace(TERMS_FIXPACK, _b(" " + terms_service_sentence()) if on else b"")
+    raw = raw.replace(TERMS_FIXPACK, b"")
+    if on:
+        raw = raw.replace(TERMS_SERVICE_ANCHOR, TERMS_SERVICE_ANCHOR[:-4] + _b(" " + terms_service_sentence()) + b"</p>", 1)
     if products.monthly_on():
         raw = raw.replace(term_anchor, _b(terms_cancel_sentence()) if on else cancel_c3)
     else:

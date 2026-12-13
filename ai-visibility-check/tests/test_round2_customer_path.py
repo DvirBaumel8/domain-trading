@@ -496,13 +496,15 @@ class Health(Base):
         self.assertNotIn("sk-secret", json.dumps(h))
         self.assertEqual(self.get("/health")[0], 200)
         self.assertNotIn("sk-secret", self.get("/health")[1])
+        self.assertEqual(json.loads(self.get("/health")[1]), {"ok": True})           # public: liveness only
+        self.assertEqual(json.loads(self.get("/health/full")[1])["cap_usd"], 18.0)   # operator view (loopback)
 
     def test_no_key_or_customer_data_in_health(self):
         self.paid_order()
         text = json.dumps(self.health())
         for secret in list(td.KEYS.values()) + [td.EMAIL, "test-secret", "alert.invalid"]:
             self.assertNotIn(secret, text)
-        self.assertEqual(set(self.health()), {"ok", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "findings", "findings_lane_open", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
+        self.assertEqual(set(self.health()), {"ok", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "contact_configured", "findings", "findings_lane_open", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
 
 
 if __name__ == "__main__":

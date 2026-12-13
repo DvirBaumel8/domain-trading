@@ -1,4 +1,4 @@
-"""Local preview server for the landing site + form endpoints. NOT deployed.
+"""The AI Visibility Check web server: landing site, form endpoints, webhooks and reports. Runs in production on the VM (deploy/GO-LIVE.md) and locally for previews.
 
 python3 server.py [--port 8080] [--free-run]
 
@@ -43,6 +43,10 @@ import monthly                              # noqa: E402
 import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
 import legal_links                          # noqa: E402
+import accuracy_purge                       # noqa: E402
+import accuracy_copy                        # noqa: E402
+from aivis.accuracy.facts import validate_facts as accuracy_facts   # noqa: E402
+from aivis.order import OrderError as _OrderError                   # noqa: E402
 import html as _html
 
 DATA = os.path.join(HERE, "data")
@@ -51,6 +55,9 @@ LOCK = threading.Lock()
 FREE_RUN = False
 MAX_BODY = 4096
 MAX_HOOK_BODY = 65536
+ACCURACY_MAX_BODY = 8192    # POST /api/intake-accuracy (R1, AVC_ACCURACY=1 only)
+ACCURACY_FIELD_MAX = {"business_name": 120, "city": 80, "niche": 40, "street": 100, "zip": 10, "phone": 40, "email": 120,
+                      "website": 200}
 BAD_FORM_MSG = "Please send the form again."
 BUSY_MSG = "Too many checks right now, try again in a few minutes."
 FREE_PER_HOUR = 5           # free checks per client address per hour
@@ -71,7 +78,9 @@ JOB_KEEP_SECONDS = 3600     # finished JOBS entries are dropped after this
 JOB_META = {}               # job id -> {"ip", "started", "finished"}; never sent to the browser
 CHECK_LOG = {}              # client address -> start times of recent checks
 PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.html", "agency-terms.html", "agency-thanks.html", "privacy.html", "refunds.html", "sample-report.html",
-                "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico"}
+                "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico", "chrome-ext-privacy.html",
+                "accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}
+ACCURACY_FILES = {"accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}   # R1: in PUBLIC_FILES, but served only with AVC_ACCURACY=1
 AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
 LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "private-orders")
@@ -160,27 +169,38 @@ def terms_monthly_on():
             + b"; cancelling stops the next payment and the current month's report stays.")
 
 
+_NO_MAIL_LINK = re.compile(rb"""<a [^>]*href=(["'])mailto:\{\{SUPPORT_EMAIL\}\}[^"']*\1[^>]*>(.*?)</a>""", re.S)
+_NO_ADDRESS = re.compile(rb' \xc2\xb7 <span class="addr">\{\{BUSINESS_ADDRESS\}\}</span>')
+
+
 def render_page(raw, origin="", counted=True, ref=""):
-    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow ADDONS_CHECKOUT.
+    """Fill the {{BUSINESS_ADDRESS}} token (and the discovery tokens) of an HTML page; add-on buttons follow products.addons_checkout_on (off).
     `ref` (a normalised ref of this request, AVC_TRACK=1 only) goes on the /go/ buy links; only uncached pages pass one."""
     raw = monthly_copy.card_page(raw, ref if refs.clean_ref(ref) == ref and ref and track.enabled() else "")
     raw = discovery.fill_tokens(render_addon_buttons(raw), origin)
     if delivery.buyer_email_on():       # C7 on: thanks.html also says the ready email is sent (the file keeps the flag-off words)
         raw = raw.replace(THANKS_EMAIL_ANCHOR, THANKS_EMAIL_ANCHOR + b" When it is ready we also email you the link and the PDF.")
-    if monthly_copy.TERMS_FIXPACK in raw or TERMS_MONTHLY in raw:   # terms.html: the false fix-pack sentence goes in every state
+    if monthly_copy.TERMS_SERVICE_ANCHOR in raw or TERMS_MONTHLY in raw:   # terms.html (a stray fix-pack sentence goes in every state)
         raw = monthly_copy.terms_page(raw, terms_monthly_on() if products.monthly_on() else b"", TERMS_MONTHLY)
     raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
     if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
         raw = raw.replace(AGENCY_METHOD_TODAY, AGENCY_METHOD_COST_CUT)
-    raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
-    raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    if SUPPORT_EMAIL:
+        raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
+    else:       # AVC_SUPPORT_EMAIL unset: mail links become plain text, the address becomes a neutral line
+        raw = _NO_MAIL_LINK.sub(rb"\2", raw).replace(b"{{SUPPORT_EMAIL}}", b"via the support form")
+    if BUSINESS_ADDRESS:
+        raw = raw.replace(b"{{BUSINESS_ADDRESS}}", _html.escape(BUSINESS_ADDRESS).encode())
+    else:
+        raw = _NO_ADDRESS.sub(b"", raw).replace(b"{{BUSINESS_ADDRESS}}", b"")
     if counted and track.enabled():
         raw = track_page(raw, ref)
     if freemium.on():               # AVC_FREEMIUM_UI=1: the email-gate item on privacy.html
         raw = freemium.privacy_page(raw)
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
+    raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -208,14 +228,14 @@ def waitlist_button(key):
 
 
 def render_addon_buttons(raw):
-    """With ADDONS_CHECKOUT off, the add-on buy buttons become plain waitlist mailto links (no data-pay)."""
+    """With the add-on checkout off (always, see products.addons_checkout_on), the add-on buy buttons become plain waitlist mailto links (no data-pay)."""
     if products.addons_checkout_on():
         return raw
     return ADDON_BUTTON.sub(lambda m: waitlist_button(m.group(1)), raw.decode()).encode()
 
 
 def config_js():
-    """The served assets/config.js, generated: add-on checkout URLs only when ADDONS_CHECKOUT is on."""
+    """The served assets/config.js, generated: add-on checkout URLs never (products.addons_checkout_on)."""
     links = {**products.visible_pay_links(), **products.agency_pay_links()}
     if track.enabled():             # AVC_TRACK=1: every checkout link is the same-site /go/<key>
         links = {k: "/go/" + k for k in links}
@@ -232,22 +252,92 @@ def clock():
 
 
 def client_ip(headers, peer):
-    """The client address: CF-Connecting-IP if a valid IP, else the first valid X-Forwarded-For entry,
-    else the socket address. The last X-Forwarded-For entry is an internal address on this host."""
+    """The client address. Forwarded headers are client-controlled unless a trusted proxy added them, so:
+    AVC_TRUSTED_PROXY_HOPS (default 1) is the number of proxies in front of this server; the address is the entry
+    that many places from the RIGHT of X-Forwarded-For (1 = the one the nearest proxy added). 0 = the socket address.
+    CF-Connecting-IP is used only with AVC_TRUST_CF=1 (the server is reachable only through Cloudflare).
+    Anything missing or invalid falls back to the socket address."""
     def valid(v):
         try:
             return str(ipaddress.ip_address(str(v).strip()))
         except ValueError:
             return None
     h = headers or {}
-    ip = valid(h.get("CF-Connecting-IP") or "")
-    if ip:
-        return ip
-    for part in str(h.get("X-Forwarded-For") or "").split(","):
-        ip = valid(part)
+    if os.environ.get("AVC_TRUST_CF") == "1":
+        ip = valid(h.get("CF-Connecting-IP") or "")
+        if ip:
+            return ip
+    try:
+        hops = int(os.environ.get("AVC_TRUSTED_PROXY_HOPS", "1").strip())
+    except ValueError:
+        hops = 1
+    parts = [p for p in str(h.get("X-Forwarded-For") or "").split(",")]
+    if hops >= 1 and len(parts) >= hops:
+        ip = valid(parts[-hops])
         if ip:
             return ip
     return str(peer)
+
+
+# ---- unauthenticated token routes (/r/, /status/, /free/, /sub/): each lookup is a GitHub read, so they are limited
+TOKEN_ROUTE_PER_MINUTE = 30        # requests a minute per client address across these routes
+UNKNOWN_TTL = 600                  # seconds an unknown token is remembered (a repeat costs no read)
+UNKNOWN_MAX = 2000
+_TOKEN_HITS, _UNKNOWN, _TOKEN_LOCK = {}, {}, threading.Lock()
+
+
+def token_route_limited(ip):
+    """True when this address has used its requests for the minute on the token routes (counts this request)."""
+    t = time.monotonic()
+    with _TOKEN_LOCK:
+        if len(_TOKEN_HITS) > 5000:
+            for k in [k for k, v in _TOKEN_HITS.items() if not v or t - v[-1] >= 60]:
+                del _TOKEN_HITS[k]
+            if len(_TOKEN_HITS) > 5000:
+                _TOKEN_HITS.clear()
+        hits = [x for x in _TOKEN_HITS.get(ip, []) if t - x < 60]
+        limited = len(hits) >= TOKEN_ROUTE_PER_MINUTE
+        if not limited:
+            hits.append(t)
+        _TOKEN_HITS[ip] = hits
+        return limited
+
+
+def _unknown_key(kind, token):
+    return hashlib.sha256(f"{kind}|{token}".encode()).hexdigest()[:24]
+
+
+def is_unknown(kind, token):
+    k, t = _unknown_key(kind, token), time.monotonic()
+    with _TOKEN_LOCK:
+        seen = _UNKNOWN.get(k)
+        if seen is None:
+            return False
+        if t - seen > UNKNOWN_TTL:
+            del _UNKNOWN[k]
+            return False
+        return True
+
+
+def remember_unknown(kind, token):
+    t = time.monotonic()
+    with _TOKEN_LOCK:
+        if len(_UNKNOWN) >= UNKNOWN_MAX:
+            for k in [k for k, v in _UNKNOWN.items() if t - v > UNKNOWN_TTL]:
+                del _UNKNOWN[k]
+            for k in sorted(_UNKNOWN, key=_UNKNOWN.get)[:max(0, len(_UNKNOWN) - UNKNOWN_MAX + 1)]:
+                del _UNKNOWN[k]
+        _UNKNOWN[_unknown_key(kind, token)] = t
+
+
+def reset_token_limits():
+    with _TOKEN_LOCK:
+        _TOKEN_HITS.clear(); _UNKNOWN.clear()
+
+
+def free_id(job_id):
+    """The id of a new free report: the whole job uuid (32 hex). Older reports keep their 8-hex ids."""
+    return "FREE-" + str(job_id).replace("-", "")[:32]
 
 
 track.client_ip = client_ip            # the origin hash is made over this same address
@@ -344,6 +434,8 @@ def public_file(raw):
         p = "agency-thanks.html"
     if p == "reserve":
         p = "reserve.html"
+    if p in ACCURACY_FILES and not products.accuracy_on():      # off: the 404 of any unknown path
+        return None
     if p in PUBLIC_FILES:
         return os.path.join(HERE, p)
     d, _, name = p.rpartition("/")
@@ -365,6 +457,8 @@ def beacon_path_ok(p):
     if m:
         name = m.group(1)
         if name in ("index.html", "agency-thanks.html") or name not in PUBLIC_FILES:
+            return False
+        if name in ACCURACY_FILES and not products.accuracy_on():
             return False
         return products.agency_on() or name not in AGENCY_ONLY_FILES
     m = re.fullmatch(r"/for/([a-z0-9-]{1,80})", p)
@@ -491,18 +585,52 @@ class Store:
             return True
         return self._remote_write(path, json.dumps(obj, indent=1).encode(), overwrite, json_get=True)
 
+    SKIP = delivery.SKIP               # what an update function returns to leave the file as it is
+    _PATH_LOCKS, _PATH_LOCKS_GUARD = {}, threading.Lock()
+
+    def update(self, path, fn, retries=5):
+        """Read-modify-write of one JSON file that does not lose a concurrent change. `fn(obj)` gets the stored object
+        (None when the file is missing), changes it in place or returns a new one, or returns Store.SKIP to write nothing;
+        it may run more than once, so keep side effects (alerts, mail) outside it. -> the object written (SKIP: None).
+        Remote: the write carries the sha that was read; a conflict re-reads and runs fn again, up to `retries` times.
+        Local: one lock per path."""
+        if not self.remote:
+            with self._PATH_LOCKS_GUARD:
+                lock = self._PATH_LOCKS.setdefault(path, threading.RLock())
+            with lock:
+                obj, _ = self.get(path)
+                new = fn(obj)
+                if new is Store.SKIP:
+                    return None
+                new = obj if new is None else new
+                self.put(path, new, overwrite=True)
+                return new
+        for _ in range(max(1, retries)):
+            obj, sha = self.get(path)
+            new = fn(obj)
+            if new is Store.SKIP:
+                return None
+            new = obj if new is None else new
+            if self._remote_write(path, json.dumps(new, indent=1).encode(), True, True, sha=sha, strict=True) is True:
+                return new
+        raise RuntimeError("orders store update kept conflicting")
+
     WRITE_WAITS = (0.3, 0.6, 1.2)      # seconds between the 4 attempts of a remote write, plus jitter
 
-    def _remote_write(self, path, raw, overwrite, json_get):
+    def _remote_write(self, path, raw, overwrite, json_get, sha=None, strict=False):
         """PUT to the contents API. 409 and 422 (an overwrite only), 429 and 5xx are retried up to 4 attempts, the file's sha
-        re-read before each overwrite attempt. A create-only write that meets 409/422 returns False. The error keeps the status."""
+        re-read before each overwrite attempt. A create-only write that meets 409/422 returns False. The error keeps the status.
+        strict (Store.update): the caller's own `sha` is sent and never re-read; a 409/422 returns "conflict" so the caller re-reads."""
         payload = {"message": "order data", "content": base64.b64encode(raw).decode()}
         st = 0
         for attempt in range(len(self.WRITE_WAITS) + 1):
             if attempt:
                 _write_sleep(self.WRITE_WAITS[attempt - 1])
             body = dict(payload)
-            if overwrite:
+            if strict:
+                if sha:
+                    body["sha"] = sha
+            elif overwrite:
                 try:
                     _, sha = self.get(path) if json_get else self.get_raw(path)
                 except Exception:
@@ -515,6 +643,8 @@ class Store:
                                                      headers={**self._hdr(), "Content-Type": "application/json"}))
             if st in (200, 201):
                 return True
+            if st in (409, 422) and strict:
+                return "conflict"
             if st in (409, 422) and not overwrite:
                 return False
             if not (st in (409, 422, 429) or 500 <= st < 600):
@@ -741,14 +871,16 @@ verify_polar = polar_adapter.verify      # the signature check lives in the one 
 
 
 def mark_paid(store, oid, ref):
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is None:
-        return False
-    if not o.get("paid"):
+    found = []
+
+    def mark(o):
+        found[:] = [o is not None]
+        if o is None or o.get("paid"):
+            return delivery.SKIP
         o.update({"paid": True, "paid_ref": ref or o.get("paid_ref", ""),
                   "paid_at": datetime.datetime.now().isoformat(timespec="seconds")})
-        store.put(f"orders/{oid}.json", o, overwrite=True)
-    return True
+    delivery.update_json(store, f"orders/{oid}.json", mark)
+    return bool(found and found[0])
 
 
 def start_delivery(store, oid, lead=""):
@@ -808,17 +940,21 @@ def manual_task(store, rec, part, intake):
 
 def link_manual(store, mid, oid, intake):
     """Intake arrived: fill the business details and re-compute the due date from payment/intake."""
-    m, _ = store.get(f"orders/{mid}.json")
+    def fill(m):
+        if m is None:
+            return delivery.SKIP
+        m.update(intake_fields(intake))
+        m.update({"intake_order": oid, "intake_missing": False,
+                  "due_at": products.due_date(datetime.datetime.fromisoformat(m["paid_at"]), now())})
+    m = delivery.update_json(store, f"orders/{mid}.json", fill)
     if m is None:
         return None
-    m.update(intake_fields(intake))
-    m.update({"intake_order": oid, "intake_missing": False,
-              "due_at": products.due_date(datetime.datetime.fromisoformat(m["paid_at"]), now())})
-    store.put(f"orders/{mid}.json", m, overwrite=True)
-    o, _ = store.get(f"orders/{oid}.json")
-    if o is not None and mid not in o.get("manual_orders", []):
+
+    def add(o):
+        if o is None or mid in o.get("manual_orders", []):
+            return delivery.SKIP
         o["manual_orders"] = o.get("manual_orders", []) + [mid]
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+    delivery.update_json(store, f"orders/{oid}.json", add)
     return m
 
 
@@ -858,8 +994,11 @@ def pay_report(store, oid, ref, lead, order_type):
     if o is None or (o.get("paid") and o.get("paid_ref") != ref):
         return False
     if order_type == "bundle" and o.get("order_type") != "bundle":
-        o["order_type"] = "bundle"
-        store.put(f"orders/{oid}.json", o, overwrite=True)
+        def to_bundle(o):
+            if o is None or o.get("order_type") == "bundle":
+                return delivery.SKIP
+            o["order_type"] = "bundle"
+        delivery.update_json(store, f"orders/{oid}.json", to_bundle)
     if not pay_order(store, oid, ref):
         return False
     start_delivery(store, oid, lead)
@@ -875,15 +1014,25 @@ def find_intake(store, rec, meta_oid):
     then the email's only eligible intake. -> (order id or "", why not)."""
     ref, report = rec["ref"], rec["type"] in products.autorun_types()
 
+    def order_of(oid):
+        return store.get(f"orders/{oid}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", oid or "") else None
+
+    def type_ok(o):         # R1: an accuracy payment matches only an accuracy intake, and the reverse (base and bundle: as before)
+        return (rec["type"] == "accuracy") == (o.get("order_type") == "accuracy")
+
     def usable(oid):
-        o = store.get(f"orders/{oid}.json")[0] if re.fullmatch(r"[A-Za-z0-9_-]{3,40}", oid or "") else None
-        return o is not None and not (report and o.get("paid"))
+        o = order_of(oid)
+        return o is not None and not (report and o.get("paid")) and type_ok(o)
+
+    def refused(oid):
+        o = order_of(oid)
+        return "order type does not match this payment" if o is not None and not type_ok(o) else "order already paid"
 
     if re.fullmatch(r"ORD-\d{6}-[a-f0-9]{6}", meta_oid) and store.get(f"orders/{meta_oid}.json")[0] is not None:
-        return (meta_oid, "") if usable(meta_oid) else ("", "order already paid")
+        return (meta_oid, "") if usable(meta_oid) else ("", refused(meta_oid))
     typed = (store.get(f"intake_refs/{ref}.json")[0] or {}).get("order_id", "")
     if typed:
-        return (typed, "") if usable(typed) else ("", "order already paid")
+        return (typed, "") if usable(typed) else ("", refused(typed))
     if rec.get("email_key"):
         cands = [o for o in intake_orders(store, rec["email_key"]) if usable(o)]
         if len(cands) == 1:
@@ -938,7 +1087,7 @@ def _process_paid(store, d, eid):
                 paid_count(kind, attr_ref, internal)
         return res
     if info is None and len(ids) == 1:      # None unless AVC_MONTHLY=1 and this is the monthly product, or (flag off) a renewal of a known plan
-        info = products.monthly_info(ids[0]) or monthly.existing_info(store, d, ids[0])
+        info = products.monthly_info(ids[0]) or products.accuracy_info(ids[0]) or monthly.existing_info(store, d, ids[0])
     off_signup = info is None and len(ids) == 1 and monthly.off_signup(d, ids[0])   # a new $29 sign-up while AVC_MONTHLY is off
     rec, _ = store.get(f"purchases/{ref}.json")
     if rec and rec.get("done"):
@@ -1156,7 +1305,8 @@ def handle_polar(headers, body, secret=None):
     return 200, {"status": "accepted"}
 
 
-def new_order(d, req):
+def new_order(d, req, accuracy=None):
+    """accuracy: the validated R1 record (Facts.to_record()) for POST /api/intake-accuracy; None for the base order."""
     store = Store()
     oid = "ORD-" + now().strftime("%y%m%d") + "-" + uuid.uuid4().hex[:6]
     token = delivery.new_token()
@@ -1166,6 +1316,9 @@ def new_order(d, req):
               "token": token, "plan": "check", "order_type": "base", "ref": refs.clean_ref(d.get("ref")), "paid_ref": str(d.get("paid_ref", ""))[:60],
               "paid": False, "created_at": now().isoformat(timespec="seconds"),
               "competitors": [c.strip()[:120] for c in str(d.get("competitors", "")).split(",") if c.strip()][:5]}
+    if accuracy is not None:
+        intake.pop("competitors")
+        intake.update(accuracy, plan="accuracy", order_type="accuracy")
     store.put(f"orders/{oid}.json", intake)
     delivery.register_token(store, oid, token)
     manual, run, note = [], False, ""
@@ -1179,13 +1332,14 @@ def new_order(d, req):
             for ref in (store.get(f"payments/{ek}.json")[0] or {}).get("refs", []):
                 r, _ = store.get(f"purchases/{clean_ref(ref)}.json")
                 if r and r.get("status", "ok") == "ok" and r.get("type") in products.known_types() \
-                        and not monthly.cycle_payment(r):
+                        and not monthly.cycle_payment(r) and (r.get("type") == "accuracy") == (accuracy is not None):
                     recs.append(r)
         typed_rec = None
         if typed:
             typed_rec = next((r for r in recs if r["ref"] == typed), None) or store.get(f"purchases/{typed}.json")[0]
             if typed_rec and not (typed_rec.get("status", "ok") == "ok" and typed_rec.get("type") in products.known_types()) \
-                    or (typed_rec and monthly.cycle_payment(typed_rec)):
+                    or (typed_rec and monthly.cycle_payment(typed_rec)) \
+                    or (typed_rec and (typed_rec.get("type") == "accuracy") != (accuracy is not None)):
                 typed_rec = None
         free = [r for r in recs if not consumer(store, r["ref"])]
         picked = {}
@@ -1318,7 +1472,7 @@ def clean(d):
     city = parse_city(city)
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("That email doesn't look right.")
-    return {"business": biz, "city": city, "niche": niche, "email": email, "consent": bool(d.get("consent")),
+    return {"business": biz, "city": city, "niche": niche, "email": email, "consent": d.get("consent") is True,
             "website": intake_website(d.get("website", ""))}
 
 
@@ -1513,7 +1667,7 @@ def free_job(job_id, req):
     tmp = tempfile.mkdtemp(prefix="free-")
     reasons, masked, answers, expected = {}, {}, 0, FREE_QUESTIONS
     try:
-        o = Order(order_id="FREE-" + job_id[:8], business_name=req["business"], city=req["city"],
+        o = Order(order_id=free_id(job_id), business_name=req["business"], city=req["city"],
                   niche=req["niche"], plan="free")
         register, roster = fetch_roster(get_niche(req["niche"]), req["city"])
 
@@ -1565,8 +1719,25 @@ def free_job(job_id, req):
         free_alert("failed" if answers == 0 else "partial")
 
 
+HEALTH_FULL_PATH = "/health/full"
+PROXY_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "X-Forwarded-Host", "X-Forwarded-Proto")
+
+
+def operator_local(headers, peer):
+    """The operator view (GET /health/full) is for a request made on the host itself: the socket peer is loopback and
+    the request carries no proxy header. Caddy always adds X-Forwarded-For, so nothing that came through the proxy
+    passes, even when the proxy itself connects from loopback. No token: nothing to leak or rotate."""
+    try:
+        if not ipaddress.ip_address(str(peer).split("%", 1)[0]).is_loopback:
+            return False
+    except ValueError:
+        return False
+    return not any(headers.get(h) is not None for h in PROXY_HEADERS)
+
+
 def health():
-    """Booleans and fixed words only: never a value, key or id."""
+    """The operator view (HEALTH_FULL_PATH, loopback only). Booleans and fixed words only: never a value, key or id.
+    The public /health and /healthz answer {"ok": true} and nothing else."""
     try:
         autorun = delivery.autorun_state()
     except Exception:
@@ -1581,9 +1752,21 @@ def health():
     return {"ok": True, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
+            "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
+            **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
+
+
+def accuracy_ready():
+    """R1 is ready: a valid product id, a valid checkout link and a valid cap. True or False, never a value."""
+    from aivis import config
+    try:
+        config.accuracy_cap_usd()
+    except ValueError:
+        return False
+    return bool(products.accuracy_product_id()) and products.accuracy_link_valid()
 
 
 def test_order_endpoint(headers, body, origin):
@@ -1625,7 +1808,8 @@ def maintenance_tick():
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
-                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store)):
+                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store),
+                 lambda: accuracy_purge.purge(store)):
         try:
             step()
         except Exception as e:
@@ -1666,6 +1850,8 @@ def redirect_base():
 
 
 class H(http.server.BaseHTTPRequestHandler):
+    timeout = 15        # seconds a connection may stall on a read (slowloris); every body read is length-capped
+
     def _json(self, code, obj, no_store=False, extra=()):
         b = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json")
@@ -1676,6 +1862,13 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(b)
+
+    def send_error(self, code, message=None, explain=None):
+        """Every stdlib error (501 unsupported method such as TRACE or PUT, 400 bad request line, 414) gets the JSON
+        error shape, never Python's HTML page (QA 13 Dec 2026)."""
+        self.close_connection = True
+        short = self.responses.get(code, ("Error", ""))[0]
+        self._json(code, {"error": message or short}, no_store=True, extra=(("Connection", "close"),))
 
     def end_headers(self):      # every response, whatever route or error produced it
         for k, v in (("Strict-Transport-Security", "max-age=31536000"), ("X-Content-Type-Options", "nosniff"),
@@ -1789,12 +1982,29 @@ class H(http.server.BaseHTTPRequestHandler):
         self._send(res[0], res[1], res[2], private=True)
         return True
 
+    def _token_gate(self, kind, token, remember=True):
+        """True (and the answer sent) when this address is over the token-route limit, or the token was found unknown
+        a short while ago. Known tokens pass."""
+        if token_route_limited(client_ip(self.headers, self.client_address[0])):
+            self._json(429, {"error": "Too many requests, try again in a minute."})
+            return True
+        if remember and is_unknown(kind, token):
+            self._json(404, {"error": "not found"})
+            return True
+        return False
+
     def _sub(self, method):
         """The subscriber page and its unsubscribe (AVC_MONTHLY=1 only). False (nothing sent) when the flag is off or the
         path is not one of theirs, so the answer is then the same as on main. 30 requests a minute per address."""
         path = urllib.parse.urlsplit(self.path).path
-        if not path.startswith("/sub/") or not (products.monthly_on() or monthly.token_known(Store(), path)):
-            return False                 # flag off: only a valid plan token is served; every other path is main's 404
+        if not path.startswith("/sub/"):
+            return False
+        if not products.monthly_on():    # flag off: only a valid plan token is served; every other path is main's 404
+            if self._token_gate("sub", path):
+                return True
+            if not monthly.token_known(Store(), path):
+                remember_unknown("sub", path)
+                return False
         if not monthly.limit_ok(client_ip(self.headers, self.client_address[0])):
             self._json(429, {"error": "Too many requests, try again in a minute."})
             return True
@@ -1873,6 +2083,32 @@ class H(http.server.BaseHTTPRequestHandler):
         notify_event("reservation", oid=rid, webhook=True)
         return self._reserve_reply(html, 200, {"ok": True, "id": rid})
 
+    def _intake_accuracy(self):
+        """POST /api/intake-accuracy (AVC_ACCURACY=1): JSON or urlencoded; its own body limit; D1 validation before payment.
+        Stores an unpaid R1 intake and returns {order_id, status_url}. Nothing typed is echoed."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        raw = self._bounded(ACCURACY_MAX_BODY)
+        if ctype == "application/x-www-form-urlencoded":
+            q = urllib.parse.parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+            d = {k: (v if k in ("services", "hours") else v[0]) for k, v in q.items()}
+        else:
+            try:
+                d = json.loads(raw.decode("utf-8"))
+            except ValueError:
+                d = None
+            if not isinstance(d, dict):
+                raise ValueError(BAD_FORM_MSG)
+        for k, limit in ACCURACY_FIELD_MAX.items():
+            if len(str(d.get(k) or "")) > limit:
+                raise ValueError("One of the fields is too long.")
+        try:
+            facts = accuracy_facts(d)
+        except _OrderError as e:
+            raise ValueError(str(e)) from None
+        oid, token = new_order(d, {"business": facts.business_name, "city": facts.city, "niche": facts.niche,
+                                   "email": facts.email, "website": facts.website}, accuracy=facts.to_record())
+        return self._json(200, {"order_id": oid, "status_url": "/status/" + token}, no_store=True)
+
     def _reserve_reply(self, html, code, obj):
         if not html:
             return self._json(code, obj, no_store=True)
@@ -1900,7 +2136,8 @@ class H(http.server.BaseHTTPRequestHandler):
         """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
         when the request has a valid ref. Nothing of the destination comes from the request. One checkout_click per
         GET from a non-bot with the flag on."""
-        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links()}.get(key)
+        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links(),
+               **products.accuracy_pay_links()}.get(key)
         parts = urllib.parse.urlsplit(url or "")
         if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
             return self._json(404, {"error": "not found"})
@@ -1958,8 +2195,12 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
-        if path in ("/health", "/healthz"):
-            return self._json(200, health())
+        if path in ("/health", "/healthz"):     # public: liveness only, no setting (Polar compliance CR, 12 Dec 2026)
+            return self._json(200, {"ok": True})
+        if path == HEALTH_FULL_PATH:
+            if not operator_local(self.headers, self.client_address[0]):
+                return self._json(404, {"error": "not found"})
+            return self._json(200, health(), no_store=True)
         base = redirect_base()
         if base:                    # before any page render, so a redirected hit never logs a PV line
             return self._redirect(base)
@@ -2028,6 +2269,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(200, out)
         m = re.fullmatch(r"/r/([A-Za-z0-9_-]{22,100})\.pdf", path)
         if m:
+            if self._token_gate("pdf", m.group(1), remember=False):     # an agency pdf may be served below: no unknown cache
+                return
             try:
                 data = delivery.report_pdf(Store(), m.group(1))
             except Exception as e:
@@ -2041,6 +2284,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         m = re.fullmatch(r"/(r|status)/(.*)", path)
         if m:
+            if self._token_gate(m.group(1), m.group(2)):
+                return
             try:
                 st = Store()
                 page = (delivery.report_html if m.group(1) == "r" else delivery.status_page)(st, m.group(2))
@@ -2048,10 +2293,13 @@ class H(http.server.BaseHTTPRequestHandler):
                 print("error:", type(e).__name__, file=sys.stderr)
                 page = None
             if page is None:
+                remember_unknown(m.group(1), m.group(2))
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", page.encode(), private=True)
-        m = re.fullmatch(r"/free/(FREE-[a-f0-9]{8})", path)
+        m = re.fullmatch(r"/free/(FREE-[a-f0-9]{8,32})", path)
         if m:
+            if self._token_gate("free", m.group(1)):
+                return
             try:
                 text = Store().get_text(free_report_path(m.group(1)))
             except Exception as e:
@@ -2065,9 +2313,12 @@ class H(http.server.BaseHTTPRequestHandler):
                     with open(p, encoding="utf-8") as fh:
                         text = fh.read()
             if text is None:
+                remember_unknown("free", m.group(1))
                 return self._json(404, {"error": "not found"})
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():
+            return self._json(404, {"error": "not found"})
+        if normalize_path(self.path) == "assets/accuracy.js" and not products.accuracy_on():     # R1: off = unknown path
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
             return self._send(200, "application/javascript; charset=utf-8", config_js(), private=False, no_store=True)
@@ -2176,6 +2427,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(429, {"error": BUSY_MSG})
                 rec = {**req, "at": datetime.datetime.now().isoformat(timespec="seconds"), "ip": ip,
                        "ref": refs.clean_ref(body.get("ref"))}
+                if not req["consent"]:
+                    rec["email"] = ""   # QA 13 Dec 2026: no email is stored without an explicit consent: true
                 if bypass:
                     rec["bypass"] = True
                     log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")
@@ -2213,6 +2466,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/reserve":
                 return self._reserve_post()
+            if self.path == "/api/intake-accuracy" and products.accuracy_on():     # off: the 404 of any unknown path
+                return self._intake_accuracy()
             if self.path == "/api/intake":
                 d = self._form()
                 oid, token = new_order(d, clean(d))

@@ -200,7 +200,7 @@ class Wording(MonthlyBase):
     # 26
     def test_26_removing_an_anchor_makes_the_guard_fail_and_every_anchor_is_in_its_file(self):
         self.assertEqual(cl.missing_anchors(cl.site_file), [])
-        mine = {"terms.html": [mc.TERMS_FIXPACK, mc.TERMS_SECTION_ANCHOR], "refunds.html": [mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR],
+        mine = {"terms.html": [mc.TERMS_SERVICE_ANCHOR, mc.TERMS_SECTION_ANCHOR], "refunds.html": [mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR],
                 "privacy.html": [mc.PRIVACY_PARA_ANCHOR], "thanks.html": [mc.THANKS_ANCHOR], "index.html": [mc.INDEX_ANCHOR],
                 "more.html": [mc.MORE_ANCHOR]}
         for name, anchors in mine.items():

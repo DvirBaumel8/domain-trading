@@ -224,9 +224,9 @@ def backfill_index(store):
 
 
 def claim(store, email, order_id=""):
-    """The purchase email is the key; an order id is optional and only narrows. -> list of portal entries,
-    newest first ({"token", "reports", "left"}), empty when nothing matches. Unknown email, wrong email and wrong
-    order id look the same and do the same work."""
+    """The purchase email AND the Polar order id of that bundle are both required. -> list of portal entries,
+    newest first ({"token", "reports", "left"}), empty when nothing matches. Unknown email, wrong email, wrong
+    and missing order id look the same and do the same work."""
     ek = email_key(email or "")
     backfill_index(store)
     ids = list((store.get(_index_path(ek))[0] or {}).get("bundles", []))
@@ -236,7 +236,7 @@ def claim(store, email, order_id=""):
     for bid in ids or [""]:                                    # an unknown email still does one lookup and compare
         b = get_bundle(store, bid)
         same = hmac.compare_digest(str((b or {}).get("email_key") or "0" * 32).encode(), ek.encode()) and b is not None
-        if same and (not given or (want is not None and bid == want)):
+        if same and want is not None and bid == want:
             found.append(b)
     out = []
     with LOCK:

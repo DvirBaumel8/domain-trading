@@ -2,13 +2,13 @@
 
 A one-off lead-magnet scan. A visitor fills a funnel form, or a workflow action runs on a contact; the business is checked once; the installer gets the lead with a score and a report link; the installer is charged for each completed scan. It is **not** a monitor of an installed account (that is `ghl-app/`, "AI Visibility Tracker"). Separate folder, name, listing, scopes and host; nothing here touches app 1.
 
-Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install cryptography`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
+Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install -r requirements.txt`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
 
 **Every switch is off by default.** With them off the app needs no key, makes no AI call, books no cost, posts no charge and answers from `fixtures/stored_answers.json`. `AUDIT_LIVE_AI=1` turns on the live scanner (see "Live scanner"); with no key every scan fails (`502 failed`, nothing booked or charged). `AUDIT_LIVE_BILLING` defaults to off (the charge is recorded as `disabled`). Both need Dvir's own written approval and the $20 cap.
 
 | File | Job |
 |---|---|
-| `app.py` | Server and routes: `/f/<installer>` form, `POST /f/<installer>/scan`, `POST /action/run` (header `X-Audit-Action-Secret`), `POST /trigger/subscribe` (header `X-Audit-Trigger-Secret`, from `AUDIT_TRIGGER_SECRET`; 503 when unset), `/r/<scan>?k=` report, `/usage/<installer>?k=` scans used versus caps |
+| `app.py` | Server and routes: `/f/<installer>` form, `POST /f/<installer>/scan`, `POST /action/run` (header `X-Audit-Action-Secret`; accepts HighLevel's envelope `data{business,website,city,category}` + `extras{locationId,contactId}`, or the flat form when there is no `extras`), `GET /privacy`, `/terms`, `/support` (`legal.py`, files in `static/` with the support address filled from `AUDIT_SUPPORT_EMAIL`; 503 when unset) and `GET /` (302 to `/support`), `POST /trigger/subscribe` (header `X-Audit-Trigger-Secret`, from `AUDIT_TRIGGER_SECRET`; 503 when unset), `/r/<scan>?k=` report, `/usage/<installer>?k=` scans used versus caps |
 | `service.py` | One scan in order: limits and reservation, scan, delivery, one charge, one event. Blocked, failed or undelivered scans stop before the charge and the event |
 | `botcheck.py` | Public-form bot check: hidden field plus signed timestamp (4 s minimum; `AUDIT_FORM_SECRET` or a per-process key). No third party |
 | `install.py` | Install and connection: `GET /oauth/callback`, `POST /webhooks/ghl` (Ed25519 `X-GHL-Signature`), `GET /setup/<location>?k=` (signed setup page: status, form link, embed snippet), `Installs.token(location)` (refresh before expiry, tokens encrypted per location) |
@@ -17,12 +17,13 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `llm.py`, `livescan.py` | The two engine clients (Gemini without search, Claude with web search), the cost table and the per-scan meter; `LiveScanner` and the name parser |
 | `crm.py` | CRM calls through one injectable transport (contact, note, tag, field, charge, webhook, event). The API transport uses no proxy and follows no redirect |
 | `netguard.py` | Outbound POST to installer-supplied or trigger URLs: https, port 443, no userinfo, no redirects (any 3xx fails), host resolved once and every address vetted, connect to the vetted IP with TLS and Host kept on the name. Block list copied from `ai-visibility-check/engine/aivis/safe_fetch.py` (a test fails if it drifts) |
-| `texts.py` | Every visitor and installer-client string; the one place the wording test reads |
+| `texts.py` | Every visitor and installer-client string; the one place the wording test reads. `SAMPLE_NOTE` is shown on the form, result, report and CRM note when the scan was not live; event and lead payloads carry `sample` (true/false) |
+| `legal.py`, `static/` | The three public pages; `Dockerfile` and `requirements.txt` build the container (port 8090, non-root) |
 | `scheduler.py` | `tick(store, installs, crm, now)`: the two scheduler jobs, the lease, the status (see Scheduler) |
 | `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |
 | `tests/` | `test_scans.py` (form, action, failures, limits, billing, safety), `test_netguard.py` (no redirects, vetted IP, drift), `test_followup.py` (not_installed, bot check, name, spend cap on stored answers), `test_trigger.py` (subscribe, fire, delete), `test_concurrency.py` (lock isolation with writers, no raw `.db.` access, app-level token isolation), `test_webhook_replay.py` (replay rules, named reinstall sequences, migration), `test_scheduler.py` (7-day runs, notices, alert delivery status, lease, status), `test_install.py` (install, refresh, failed refresh, uninstall, reinstall, bad signature, isolation, token-free logs; mocked HighLevel), `test_livescan.py`, `test_live_flags.py`, `test_parse_names.py` (live scanner offline: fake opener, cost, ceiling, deadline, keys, parser), `test_cost_cap.py`, `test_switches.py`, `test_copy.py` (forbidden words, no promises, distinct from app 1) |
-| `listing/LISTING.md`, `SCOPES.md`, `ci/audit-app-tests.yml` | Draft listing, scopes and why, CI source copy (installed as `.github/workflows/audit-app-tests.yml`; the check is `audit-app-tests`, Python 3.12) |
+| `listing/LISTING.md`, `SCOPES.md`, `requirements.txt` | Draft listing, scopes and why, runtime dependency (CI: `.github/workflows/audit-app-tests.yml`, check `audit-app-tests`, Python 3.12) |
 
 ## Live scanner
 

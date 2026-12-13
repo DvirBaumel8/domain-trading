@@ -4,7 +4,10 @@ estimates live in aivis/config.py (with dated source comments). Nothing here
 has been run against the live APIs.
 """
 import json
+import http.client
 import os
+import socket
+import urllib.error
 import urllib.request
 
 from .. import USER_AGENT
@@ -58,7 +61,10 @@ class _PaidBase(Provider):
             with self._open(req, timeout=90) as r:
                 return json.loads(r.read().decode())
         except Exception as e:
-            # a failed call settles nothing
+            # A vendor error answer (HTTPError) or a request that never left (refused, DNS) was not billed: nothing to
+            # settle. A timeout, a reset or an unreadable 200 after the send may have been billed: count the projected cost.
+            if _maybe_billed(e):
+                self.budget.settle(self.name, round(self.budget.projected(self.name), 6), measured=False)
             code = getattr(e, "code", None)
             raise ProviderError(f"{self.name} call failed: {type(e).__name__}"
                                 + (f" HTTP {code}" if isinstance(code, int) else "")) from None  # never echo headers
@@ -88,12 +94,18 @@ class OpenAIWebSearchProvider(_PaidBase):
 class GeminiGroundedProvider(_PaidBase):
     name, env_key = "gemini", "GEMINI_API_KEY"
 
-    def __init__(self, *a, **k):
+    def __init__(self, *a, mode=None, **k):
         # the mode is fixed at construction so the estimate, the label and the request agree for the whole order
-        self.gemini_mode = config.gemini_mode()
+        # mode=None: today's behaviour (AIVIS_GEMINI_MODE). mode="memory": pinned, whatever the env says (R1).
+        if mode not in (None, "memory"):
+            raise ProviderError("gemini: mode must be None or 'memory'")
+        self.gemini_mode = config.gemini_mode() if mode is None else "memory"
         if self.gemini_mode == "memory":
             self.mode = "model-memory"
         super().__init__(*a, **k)
+        if mode == "memory":
+            self.est_cost_per_call = config._num("AIVIS_COST_GEMINI", config.GEMINI_MEMORY_COST_PER_CALL)
+            self.budget.estimates[self.name] = self.est_cost_per_call
 
     def ask(self, prompt, city="", run=0):
         memory = self.gemini_mode == "memory"
@@ -119,8 +131,10 @@ class GeminiGroundedProvider(_PaidBase):
             return self._answer(prompt, text, [], run, u.get("promptTokenCount"), out_tok, 0,
                                 {"finish_reason": _word(cand.get("finishReason"))})
         if not chunks and not queries:
+            self._settle_discarded(u, out_tok)      # the call was billed even though the answer is thrown away
             raise ProviderError("gemini: Google Search grounding did not run (operator: the key is probably on the "
-                                "free tier; use a paid AI Studio key). Answer discarded.")
+                                "free tier; use a paid AI Studio key). Answer discarded.",
+                                reason="grounding_missing", permanent=True)
         cites = [c.get("web", {}).get("uri") for c in chunks if c.get("web")]
         return self._answer(prompt, text, cites, run, u.get("promptTokenCount"), out_tok, len(queries) or 1,
                             {"finish_reason": _word(cand.get("finishReason"))})
@@ -191,6 +205,18 @@ class ClaudeWebSearchProvider(_PaidBase):
         usage["prior"] = [prior]
         second.usage = usage
         return second
+
+
+def _maybe_billed(e) -> bool:
+    """True when the request was sent and the outcome is unknown, so the vendor may have billed it: a timeout, a reset or
+    cut connection, or a reply that could not be read. A vendor error status (HTTPError) or a connection that was never
+    made is not billed."""
+    if isinstance(e, urllib.error.HTTPError):
+        return False
+    if isinstance(e, urllib.error.URLError):
+        e = e.reason
+    return isinstance(e, (TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError, BrokenPipeError,
+                          http.client.HTTPException, ValueError))      # ValueError: an unreadable body (JSON, bytes)
 
 
 def _word(v):

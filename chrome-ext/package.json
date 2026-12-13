@@ -7,7 +7,6 @@
   "scripts": {
     "test": "vitest run",
     "build:zip": "node scripts/build-zip.mjs",
-    "make-icons": "node scripts/make-icons.mjs",
     "make-about": "node scripts/make-about.mjs"
   },
   "devDependencies": {

@@ -54,8 +54,8 @@ PAY_KEYS = {"payLinkCheck": "base", "payLinkMaps": "maps", "payLinkListingsCheck
             "payLinkListings": "listings",
             "payLinkContent": "content", "payLinkBundle": "bundle"}
 
-# The one server-side map of Polar checkout URLs (public once shown, but the add-on ones are served unless
-# the ADDONS_CHECKOUT flag is exactly 'off'). The base check is always served.
+# The one server-side map of Polar checkout URLs. Only the base check (and the agency / monthly links behind their
+# own flags) is served; the add-on ones never are (addons_checkout_on). Kept to recognise the products, not to sell.
 PAY_LINKS = {
     "payLinkCheck": "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv",
     "payLinkMaps": "https://buy.polar.sh/polar_cl_WLbIDFdoECel8rAZTJvC6UaexF6pSCNv9MpoY1vyfj2",
@@ -170,16 +170,71 @@ def monthly_pay_links():
     return {MONTHLY_PAY_KEY: link} if link else {}
 
 
+# R1 AI Accuracy Audit (CR-R1-ACCURACY). Behind AVC_ACCURACY: only the exact value '1' turns it on. The product id comes
+# from the environment (AIVIS_ACCURACY_PRODUCT); none is invented here and no checkout link is created or served in this part.
+ACCURACY_PRICE_USD = 39         # the one place the number lives
+ACCURACY_NAME = "AI Accuracy Audit"
+
+
+def accuracy_on():
+    """AVC_ACCURACY, read at request time: only the exact string '1' turns R1 on ('0' and unset are off)."""
+    return os.environ.get("AVC_ACCURACY") == "1"
+
+
+def accuracy_product_id():
+    """AIVIS_ACCURACY_PRODUCT: a valid UUID that is not a PRODUCTS, agency or monthly id, else "" (ignored)."""
+    v = os.environ.get("AIVIS_ACCURACY_PRODUCT", "").strip().lower()
+    if not _UUID.fullmatch(v):
+        return ""
+    if v in {k.lower() for k in PRODUCTS} or v in agency_product_ids().values() or v == monthly_product_id():
+        print("accuracy: 1 clashing product setting ignored", file=sys.stderr)
+        return ""
+    return v
+
+
+def accuracy_info(product_id):
+    """The R1 product for this id, or None (also None while the flag is off: the payment is then an unknown product)."""
+    if not accuracy_on() or not isinstance(product_id, str):
+        return None
+    pid = accuracy_product_id()
+    if not pid or product_id.strip().lower() != pid:
+        return None
+    return {"type": "accuracy", "name": ACCURACY_NAME, "price_usd": ACCURACY_PRICE_USD, "autorun": True, "manual": ()}
+
+
+ACCURACY_PAY_KEY = "payLinkAccuracy"
+
+
+def accuracy_link():
+    """AIVIS_ACCURACY_LINK when it is a Polar checkout URL (https://buy.polar.sh/polar_cl_...), else ""."""
+    v = os.environ.get("AIVIS_ACCURACY_LINK", "").strip()
+    return v if _LINK.fullmatch(v) else ""
+
+
+def accuracy_link_valid():
+    """True when AIVIS_ACCURACY_LINK is a Polar checkout URL (also read by /health)."""
+    return bool(accuracy_link())
+
+
+def accuracy_pay_links():
+    """{"payLinkAccuracy": url} only with the flag on and a valid link; served only as /go/payLinkAccuracy."""
+    link = accuracy_link() if accuracy_on() else ""
+    return {ACCURACY_PAY_KEY: link} if link else {}
+
+
 def autorun_types():
-    """AUTORUN_TYPES plus 'monthly' (a purchase record type), whatever the flag: a monthly purchase record exists only
-    if a payment was recorded, and a first payment whose intake arrives after the flag was turned off must still match."""
-    return AUTORUN_TYPES | {"monthly"}
+    """AUTORUN_TYPES plus 'monthly' and 'accuracy' (purchase record types), whatever the flags: such a record exists only
+    if a payment was recorded, a first payment whose intake arrives after the flag was turned off must still match, and a
+    paid R1 order must finish if the flag is turned off."""
+    return AUTORUN_TYPES | {"monthly", "accuracy"}
 
 
 def known_types():
-    """TYPES plus 'monthly', whatever the flag (see autorun_types)."""
+    """TYPES plus 'monthly' and 'accuracy', whatever the flags (see autorun_types)."""
     return {**TYPES, "monthly": {"type": "monthly", "name": "AI Visibility monthly plan",
-                                 "price_usd": MONTHLY_PRICE_USD, "autorun": True, "manual": ()}}
+                                 "price_usd": MONTHLY_PRICE_USD, "autorun": True, "manual": ()},
+            "accuracy": {"type": "accuracy", "name": ACCURACY_NAME, "price_usd": ACCURACY_PRICE_USD,
+                         "autorun": True, "manual": ()}}
 
 
 def subscription_id(data):
@@ -191,8 +246,11 @@ def subscription_id(data):
 
 
 def addons_checkout_on():
-    """ADDONS_CHECKOUT, read at request time: on by default; only the exact string 'off' hides the add-on buttons."""
-    return os.environ.get("ADDONS_CHECKOUT") != "off"
+    """Always False: the add-ons (maps, listings_check, listings, content, bundle) are done by hand, so no public page,
+    config.js or /go/ link offers their checkout (CR Polar compliance, 12 Dec 2026). ADDONS_CHECKOUT is no longer read:
+    no env value can turn the checkout back on; selling them again is a code change. Paid orders already recorded keep
+    their delivery path (PRODUCTS is unchanged)."""
+    return False
 
 
 def visible_pay_links():

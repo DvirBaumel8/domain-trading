@@ -121,7 +121,7 @@ class FixtureCities(Base):
         self.assertIn('href="/#check"', body)
         self.assertNotIn("payLinkMonthly", body)
         self.assertNotIn("{{BUSINESS_ADDRESS}}", body)
-        self.assertIn("Tel Aviv", body)
+        self.assertIn(server.BUSINESS_ADDRESS, body)
         self.assertIn("/privacy.html", body)
         self.assertNotIn("http://www.", body.replace("http://www.w3.org", ""))
 

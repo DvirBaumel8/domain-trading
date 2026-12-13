@@ -7,12 +7,20 @@ name: requests-only
 on:
   push:
     branches: [main]
+    paths: ['docs/requests/**', 'apify-actors/**', '.github/workflows/requests-only.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Bot commits touch docs/requests/ only

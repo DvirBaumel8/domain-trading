@@ -1,0 +1,1023 @@
+{
+ "note": "CR-OUTCOMES-P2 A3: outcome/2 conformance rows. ok = the row passes. Both twins must agree on every row.",
+ "cases": [
+  {
+   "name": "base row, optional fields absent",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "optional fields null",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "ref": null,
+    "version": null,
+    "dim": null
+   }
+  },
+  {
+   "name": "x ref",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "x",
+    "metric": "likes",
+    "window": "48h",
+    "value": 7,
+    "source": "x_api",
+    "ref": "x-12345678901"
+   }
+  },
+  {
+   "name": "dated model id as version",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "paid_orders",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "claude-sonnet-4-5-20250929"
+   }
+  },
+  {
+   "name": "short sha as version",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "reports_ready",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "9dfef54a"
+   }
+  },
+  {
+   "name": "prompt version",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "qa_holds",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "dim": "cost",
+    "version": "prompt-v3.1"
+   }
+  },
+  {
+   "name": "engine dim on blank answers",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "reports_blank_answers",
+    "window": "week",
+    "value": 0,
+    "source": "outcomes_route",
+    "dim": "gemini"
+   }
+  },
+  {
+   "name": "engine dim on empty free checks",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "free_checks_empty",
+    "window": "week",
+    "value": 3,
+    "source": "outcomes_route",
+    "dim": "openai"
+   }
+  },
+  {
+   "name": "refund dim",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "refunds",
+    "window": "week",
+    "value": 1,
+    "source": "outcomes_route",
+    "dim": "matcher_error"
+   }
+  },
+  {
+   "name": "seconds may be fractional",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "time_to_ready_p90_s",
+    "window": "week",
+    "value": 412.5,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "cost in cents",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "cost_usd_cents",
+    "window": "week",
+    "value": 1487,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "r1 fields right",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "r1",
+    "metric": "fields_right",
+    "window": "week",
+    "value": 40,
+    "source": "outcomes_route",
+    "version": "matcher-1"
+   }
+  },
+  {
+   "name": "r1 refund",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "r1",
+    "metric": "refunds",
+    "window": "week",
+    "value": 0,
+    "source": "outcomes_route",
+    "dim": "customer"
+   }
+  },
+  {
+   "name": "ghl tracker runs failed",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "ghl_tracker",
+    "metric": "runs_failed",
+    "window": "week",
+    "value": 2,
+    "source": "outcomes_route",
+    "dim": "timeout"
+   }
+  },
+  {
+   "name": "ghl audit uncharged scan",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "ghl_audit",
+    "metric": "scans_uncharged_error",
+    "window": "week",
+    "value": 0,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "ghl domain health installs",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "ghl_domain_health",
+    "metric": "installs",
+    "window": "week",
+    "value": 1,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "apify long actor name as dim",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "apify",
+    "metric": "runs_outside",
+    "window": "week",
+    "value": 5,
+    "source": "apify_usage",
+    "dim": "bulk-domain-availability-checker"
+   }
+  },
+  {
+   "name": "apify probe ok",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "apify",
+    "metric": "probe_ok",
+    "window": "week",
+    "value": 1,
+    "source": "health_probe",
+    "dim": "sitemap-url-extractor"
+   }
+  },
+  {
+   "name": "apify no dim",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "apify",
+    "metric": "rows_charged",
+    "window": "week",
+    "value": 300,
+    "source": "apify_usage"
+   }
+  },
+  {
+   "name": "rapidapi probe ms",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "rapidapi",
+    "metric": "probe_ms",
+    "window": "week",
+    "value": 840,
+    "source": "health_probe",
+    "dim": "bulk-dns-email-auth-checker"
+   }
+  },
+  {
+   "name": "domains negative correlation",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "rank_corr_final",
+    "window": "week",
+    "value": -0.31,
+    "source": "shadow_log"
+   }
+  },
+  {
+   "name": "domains bottom quartile (long metric name)",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "bottom_quartile_median_final_cents",
+    "window": "week",
+    "value": 4500,
+    "source": "own_ledger"
+   }
+  },
+  {
+   "name": "domains decile",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "decile_median_final_cents",
+    "window": "week",
+    "value": 12000,
+    "source": "own_ledger",
+    "dim": "d10"
+   }
+  },
+  {
+   "name": "domains finals by kind",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "finals_by_kind",
+    "window": "week",
+    "value": 7478,
+    "source": "shadow_log",
+    "dim": "last_seen_early"
+   }
+  },
+  {
+   "name": "domains hit rate",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "top_bucket_hit",
+    "window": "week",
+    "value": 0.5,
+    "source": "own_ledger"
+   }
+  },
+  {
+   "name": "x format score",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "x",
+    "metric": "format_score",
+    "window": "week",
+    "value": 18.5,
+    "source": "x_manual",
+    "dim": "thread"
+   }
+  },
+  {
+   "name": "chrome rating",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "chrome",
+    "metric": "listing_rating_x10",
+    "window": "week",
+    "value": 47,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "7d window",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "ghl_tracker",
+    "metric": "active_locations_7d",
+    "window": "7d",
+    "value": 3,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "integer written as 3.0",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 3.0,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "zero count",
+   "ok": true,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 0,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "extra field",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "extra": 1
+   }
+  },
+  {
+   "name": "missing value",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "missing source",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12
+   }
+  },
+  {
+   "name": "not an object",
+   "ok": false,
+   "row": [
+    "outcome/2"
+   ]
+  },
+  {
+   "name": "value is a string",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": "5",
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "value is a boolean",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": true,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "value is null",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": null,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "negative count",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": -1,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "fraction count",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 1.5,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "negative seconds",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "time_to_ready_p50_s",
+    "window": "week",
+    "value": -2,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "correlation above 1",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "rank_corr_final",
+    "window": "week",
+    "value": 1.2,
+    "source": "shadow_log"
+   }
+  },
+  {
+   "name": "probe ok is 2",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "apify",
+    "metric": "probe_ok",
+    "window": "week",
+    "value": 2,
+    "source": "health_probe"
+   }
+  },
+  {
+   "name": "rating above 50",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "chrome",
+    "metric": "listing_rating_x10",
+    "window": "week",
+    "value": 51,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "wrong schema",
+   "ok": false,
+   "row": {
+    "schema": "outcome/3",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "outcome/1 schema to the v2 check",
+   "ok": false,
+   "row": {
+    "schema": "outcome/1",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "week not a Monday",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-08",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "week not a date",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-13-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "week as words",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "December",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "line not allowed",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "other",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "line is a business name",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "Acme Plumbing LLC",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "metric not on this line",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "r1",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "metric not allowed",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "email",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "window not allowed",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "1h",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "source not allowed",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "godaddy_closed"
+   }
+  },
+  {
+   "name": "free-text dim",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "qa_holds",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "dim": "customer was angry"
+   }
+  },
+  {
+   "name": "dim on a metric with no dim list",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "dim": "openai"
+   }
+  },
+  {
+   "name": "dim from another metric's list",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "refunds",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "dim": "gemini"
+   }
+  },
+  {
+   "name": "dim on wrong apify tool name",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "apify",
+    "metric": "runs_outside",
+    "window": "week",
+    "value": 12,
+    "source": "apify_usage",
+    "dim": "some-other-actor"
+   }
+  },
+  {
+   "name": "decile out of range",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "domains",
+    "metric": "decile_median_final_cents",
+    "window": "week",
+    "value": 12,
+    "source": "own_ledger",
+    "dim": "d11"
+   }
+  },
+  {
+   "name": "version with a space",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "gpt 5"
+   }
+  },
+  {
+   "name": "version with a slash",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "models/gemini-2.5"
+   }
+  },
+  {
+   "name": "version upper case",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "GPT-5"
+   }
+  },
+  {
+   "name": "version too long",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "version is an ip",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "10.0.0.1"
+   }
+  },
+  {
+   "name": "version is an order id",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "order_ab12cd34"
+   }
+  },
+  {
+   "name": "version is a ghl id",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "ghl_loc1234"
+   }
+  },
+  {
+   "name": "version token shaped",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "version": "sk-abcdefghijkl"
+   }
+  },
+  {
+   "name": "ref not x",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "ref": "email-k3m9x2q7ab"
+   }
+  },
+  {
+   "name": "ref too short",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "ref": "x-1234"
+   }
+  },
+  {
+   "name": "email as dim",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "qa_holds",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "dim": "person@example.com"
+   }
+  },
+  {
+   "name": "email as source",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "person@example.com"
+   }
+  },
+  {
+   "name": "phone as line",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "+1 555 123 4567",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "ip as metric",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "192.168.1.20",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "order id as metric",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "order_ab12cd34",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "token as window",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "ghp_abcdefghijklmnop",
+    "value": 12,
+    "source": "outcomes_route"
+   }
+  },
+  {
+   "name": "extra field holding an email",
+   "ok": false,
+   "row": {
+    "schema": "outcome/2",
+    "week": "2026-12-07",
+    "line": "avc",
+    "metric": "visits",
+    "window": "week",
+    "value": 12,
+    "source": "outcomes_route",
+    "note": "a@b.com"
+   }
+  }
+ ]
+}

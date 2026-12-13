@@ -12,4 +12,4 @@ Rules checked by `python3 apify-actors/tools/apify_compat.py proposal [<actor>]`
 - Input names in backticks (camelCase or snake_case) must exist in the actor's `input_schema.json`.
 - No claim words: `guaranteed`, `#1`, `best`, `unlimited`, `100%`, `official`, `real-time` (unless the current README says it), and no "N users" / "N runs" counts, in the text fields and the README. (`why` may quote evidence, so it is exempt from the claim-word check.)
 
-The compatibility baselines are in `apify-actors/compat/`; see `apify-actors/ci/README.md`.
+The compatibility baselines are in `apify-actors/compat/`.

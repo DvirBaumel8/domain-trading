@@ -1,8 +1,8 @@
 """Pure logic for the Broken Link Auditor."""
 from __future__ import annotations
 
-import gzip
 import re
+import zlib
 from html.parser import HTMLParser
 from urllib.parse import urldefrag, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
@@ -115,12 +115,22 @@ def extract_links(html: str, base: str) -> list[tuple[str, str]]:
     return out
 
 
+MAX_SITEMAP_BYTES = 60 * 1024 * 1024
+
+
+def gunzip_bounded(body: bytes) -> bytes | None:
+    """Gunzip with the output cut at MAX_SITEMAP_BYTES (a gzip bomb never expands); None when the data is corrupt."""
+    try:
+        return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(body, MAX_SITEMAP_BYTES)
+    except zlib.error:
+        return None
+
+
 def parse_sitemap(body: bytes) -> tuple[str, list[str]]:
     """('index'|'urlset'|'invalid', urls). Handles gz, nested indexes and plain-text sitemaps."""
     if body[:2] == b"\x1f\x8b":
-        try:
-            body = gzip.decompress(body)[: 60 * 1024 * 1024]
-        except (OSError, EOFError):
+        body = gunzip_bounded(body)
+        if body is None:
             return "invalid", []
     head = body.lstrip()[:1]
     if head != b"<":

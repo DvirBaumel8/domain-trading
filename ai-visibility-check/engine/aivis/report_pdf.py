@@ -54,7 +54,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     from fpdf import FPDF
     s = result.score
     rid = report_id or rp.report_id(result, date)
-    support = support_email or rp.SUPPORT_EMAIL
+    support = support_email or rp.support_email()
     tl = target_label or result.target
     others = other_businesses(result.records, result.target)     # the same list as the HTML table
     scrub, secret, secret_words, city_name = (_anonymizer(result, others, tl) if anonymize
@@ -113,7 +113,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     if blank_line:
         body(T(blank_line), bold=True)
     if not (logo_png or accent or prepared_for or contact_line or footer):
-        body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid} | Support: {support}"))
+        body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid}" + (f" | Support: {support}" if support else "")))
     body(T(rp.REFUND_LINE))
     outage = getattr(result, "register_unavailable", False)
     if outage:

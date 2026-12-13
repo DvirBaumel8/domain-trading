@@ -2,10 +2,13 @@ name: prefilter
 
 # CR-117: the daily auction pre-filter. It reads public GoDaddy files and writes the shadow log to the branch shadow-log, never to main.
 # GoDaddy finishes the files at about 14:45 UTC; auctions end 16:00-21:30 UTC.
-# GitHub starts this repo's scheduled runs 3-10 hours late, so it tries every hour: the first run that starts after 15:00 UTC does the day's work, the rest stop at once.
+# GitHub starts this repo's scheduled runs 3-10 hours late and drops most ticks, so it tries every hour 05:25-21:25 UTC: the first run that finds
+# the day's files built does the day's work, the rest stop at once. No tick after 21:25 UTC: the day is the UTC date, so a run after midnight
+# only finds yesterday's files and writes nothing, and a later tick could push in the 23:45-01:00 UTC quiet window.
+# The deadline step turns the run red when the files are ready, it is past 16:00 UTC and the day is still not logged.
 on:
   schedule:
-    - cron: '25 5-15 * * *'
+    - cron: '25 5-21 * * *'
   workflow_dispatch:
     inputs:
       history_max_names:
@@ -25,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 80
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -55,3 +58,5 @@ jobs:
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name='prefilter job' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "shadow log $(date -u +%F)"
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push -q "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/shadow-log
+      - name: Deadline check
+        run: npm run -s prefilter-deadline -- ../shadow-log

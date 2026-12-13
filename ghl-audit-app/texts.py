@@ -7,6 +7,8 @@ VARY_NOTE = ("AI answers vary: the same question can get a different answer on a
              "This is a snapshot of one moment, not a promise of future results.")
 SOURCE_NOTE = ("These answers come from two AI assistants. One answers from its own knowledge; the other may also search the web. "
                "Answers vary between asks and between assistants, so this is a snapshot of one moment.")
+SAMPLE_NOTE = ("Sample mode: these results come from stored examples, not from a live check of your business. "
+               "A live check is not switched on yet.")
 NO_ANSWER = "No answer received"
 NAMED, NOT_NAMED = "Named", "Not named"
 INSTEAD = "Named instead"
@@ -64,10 +66,11 @@ def _page(brand, body, colour, accent, logo):
             f'.note{{font-size:14px;color:#4a5365}}</style></head><body><header>{logo_html}<h1>{esc(brand)}</h1></header><main>{body}</main></body></html>')
 
 
-def form_page(inst, message="", token="", values=None):
+def form_page(inst, message="", token="", values=None, sample=False):
     v = lambda k: f' value="{esc((values or {}).get(k, ""))}"'  # noqa: E731
     msg = f'<p class="card" role="alert">{esc(message)}</p>' if message else ""
-    body = (f'{msg}<p>See whether AI assistants name your business when people ask about your area.</p>'
+    smp = f'<p class="card note" role="note">{esc(SAMPLE_NOTE)}</p>' if sample else ""
+    body = (f'{smp}{msg}<p>See whether AI assistants name your business when people ask about your area.</p>'
             f'<form method="post" action="/f/{esc(inst["id"])}/scan">'
             f'<input type="hidden" name="ft" value="{esc(token)}">'
             '<div style="position:absolute;left:-9999px" aria-hidden="true"><label for="fax">Leave this empty</label>'
@@ -101,7 +104,7 @@ def result_blocks(business, per_question):
 def result_page(inst, business, score, per_question, report_url=None, live=False):
     link = f'<p><a href="{esc(report_url)}">Open your report</a></p>' if report_url else ""
     body = (result_blocks(business, per_question) + f"<p>Score: {int(score)} out of 100</p>{link}"
-            f'<p class="note">{esc(VARY_NOTE)}</p>' + (f'<p class="note">{esc(SOURCE_NOTE)}</p>' if live else ""))
+            f'<p class="note">{esc(VARY_NOTE)}</p>' + (f'<p class="note">{esc(SOURCE_NOTE)}</p>' if live else f'<p class="note">{esc(SAMPLE_NOTE)}</p>'))
     return _style(inst, body)
 
 
@@ -114,6 +117,5 @@ def crm_note(business, score, per_question, report_url, live=False):
     for q in per_question:
         lines.append(f'- {q["question"]} -> {NO_ANSWER if q["named"] is None else NAMED if q["named"] else NOT_NAMED}' + (f' ({INSTEAD}: {", ".join(q["others"])})' if q["others"] else ""))
     lines.append(VARY_NOTE)
-    if live:
-        lines.append(SOURCE_NOTE)
+    lines.append(SOURCE_NOTE if live else SAMPLE_NOTE)
     return "\n".join(lines)

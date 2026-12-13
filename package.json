@@ -1,6 +1,6 @@
 {
   "name": "domain-trading",
-  "version": "7.10.0",
+  "version": "7.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,6 +14,7 @@
     "test": "vitest run",
     "check-state": "tsx scripts/check-state.ts",
     "prefilter": "tsx scripts/prefilter.ts",
+    "prefilter-deadline": "tsx scripts/prefilter-deadline.ts",
     "history-check": "tsx scripts/history-check.ts",
     "comps": "tsx scripts/comps.ts",
     "release": "tsx scripts/release.ts"
@@ -23,7 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "msw": "^2.15.0",
     "tsx": "^4.23.15",

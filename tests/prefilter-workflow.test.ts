@@ -16,9 +16,38 @@ describe('prefilter workflow (CR-142)', () => {
     expect(step).toContain('HISTORY_MAX_NAMES: ${{ github.event.inputs.history_max_names || 40 }}');
     expect(step).toContain('GOOGLE_WEB_RISK_API_KEY: ${{ secrets.GOOGLE_WEB_RISK_API_KEY }}');
   });
-  it('the cron is unchanged and no other place sets HISTORY_MAX_NAMES', () => {
-    expect(wf).toContain("- cron: '25 5-15 * * *'");
+  it('no other place sets HISTORY_MAX_NAMES', () => {
     const all = readdirSync('.github/workflows').map((f) => readFileSync(`.github/workflows/${f}`, 'utf8'));
     expect(all.join('\n').match(/HISTORY_MAX_NAMES:/g)).toHaveLength(1);
+  });
+});
+
+// CR-domain-prefilter-and-comps-path: delayed scheduled starts land after the files are built; a missed day turns red.
+describe('prefilter workflow schedule and deadline (CR-domain-prefilter-and-comps-path)', () => {
+  const crons = [...wf.matchAll(/- cron: '([^']+)'/g)].map((m) => m[1]);
+  it('one hourly cron, 05:25-21:25 UTC: past 15:25 UTC, no tick at 22:xx-00:xx or after midnight', () => {
+    expect(crons).toEqual(['25 5-21 * * *']);
+    const [min, hours] = crons[0]!.split(' ');
+    const [from, to] = hours!.split('-').map(Number);
+    expect(min).toBe('25');
+    expect(from).toBe(5);
+    expect(to).toBeGreaterThan(15);
+    expect(to).toBeLessThanOrEqual(21);
+  });
+  it('the manual backup stays, permissions are unchanged, and the job pushes only to shadow-log', () => {
+    expect(wf).toMatch(/\n  workflow_dispatch:\n/);
+    expect(wf).toMatch(/permissions:\n  contents: write # only for the push to shadow-log below\n\njobs:/);
+    expect(wf.match(/permissions:/g)).toHaveLength(1);
+    expect(wf).not.toMatch(/refs\/heads\/main|push[^\n]*\bmain\b/);
+    expect(wf.match(/ push -q /g)).toHaveLength(1);
+    expect(wf).toContain('HEAD:refs/heads/shadow-log');
+  });
+  it('the deadline check is the last step, after the push', () => {
+    const push = wf.indexOf('- name: Push the shadow log');
+    const check = wf.indexOf('- name: Deadline check');
+    expect(push).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(push);
+    expect(wf.slice(check)).toContain('npm run -s prefilter-deadline -- ../shadow-log');
+    expect(wf.slice(check + 1)).not.toContain('- name:');
   });
 });
