@@ -34,3 +34,20 @@ def _fresh_token_route_limits():
     import server
     server.reset_token_limits()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _sqlite_store_rerun(tmp_path, monkeypatch):
+    """AVC_STORE=sqlite in the environment (tests/test_store_rerun.py sets it): every test gets its own empty database file.
+    A test that points server.LOCAL_ORDERS at its own temp folder (many do, in setUp) gets a database inside that folder, so a
+    fresh folder is a fresh store, as it is for the local-folder store."""
+    if os.environ.get("AVC_STORE") != "sqlite":
+        yield
+        return
+    import server, store_sqlite
+    monkeypatch.setenv("AVC_DB_PATH", str(tmp_path / "avc.sqlite"))
+    start = server.LOCAL_ORDERS
+    monkeypatch.setattr(store_sqlite, "db_path", lambda: str(tmp_path / "avc.sqlite") if server.LOCAL_ORDERS == start
+                        else os.path.join(server.LOCAL_ORDERS, "avc.sqlite"))
+    yield
+    store_sqlite.close_all()

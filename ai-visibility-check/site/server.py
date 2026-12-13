@@ -47,6 +47,7 @@ import legal_links                          # noqa: E402
 import accuracy_purge                       # noqa: E402
 import accuracy_copy                        # noqa: E402
 import share                                # noqa: E402
+import store_sqlite                         # noqa: E402
 from aivis.accuracy.facts import validate_facts as accuracy_facts   # noqa: E402
 from aivis.order import OrderError as _OrderError                   # noqa: E402
 import html as _html
@@ -522,8 +523,10 @@ def _write_sleep(sec):
     time.sleep(sec + random.random() * 0.2)
 
 
-class Store:
+class GithubStore:
     """Private order storage. GitHub contents API when configured, else a local folder."""
+    kind = property(lambda self: "remote" if self.remote else "local")
+
     def __init__(self):
         self.repo = os.environ.get("ORDERS_REPO", "").strip()
         self.token = os.environ.get("ORDERS_GITHUB_TOKEN", "").strip()
@@ -538,6 +541,7 @@ class Store:
 
     def get(self, path):
         """-> (obj, sha) or (None, None)."""
+        store_sqlite.check_path(path)
         if not self.remote:
             f = os.path.join(LOCAL_ORDERS, path)
             if not os.path.isfile(f):
@@ -554,6 +558,7 @@ class Store:
 
     def put(self, path, obj, overwrite=False):
         """Create (or replace if overwrite). Returns False if it exists and overwrite is False."""
+        store_sqlite.check_path(path)
         if not self.remote:
             f = os.path.join(LOCAL_ORDERS, path)
             os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -576,6 +581,7 @@ class Store:
         it may run more than once, so keep side effects (alerts, mail) outside it. -> the object written (SKIP: None).
         Remote: the write carries the sha that was read; a conflict re-reads and runs fn again, up to `retries` times.
         Local: one lock per path."""
+        store_sqlite.check_path(path)
         if not self.remote:
             with self._PATH_LOCKS_GUARD:
                 lock = self._PATH_LOCKS.setdefault(path, threading.RLock())
@@ -635,6 +641,7 @@ class Store:
 
     def delete(self, path):
         """Remove one file. True if it existed and is gone, False if there was nothing to remove."""
+        store_sqlite.check_path(path)
         if not self.remote:
             f = os.path.join(LOCAL_ORDERS, path)
             with LOCK:
@@ -680,6 +687,7 @@ class Store:
 
     def put_text(self, path, text):
         """Store a text file (report.html etc.), replacing any older copy."""
+        store_sqlite.check_path(path)
         if not self.remote:
             f = os.path.join(LOCAL_ORDERS, path)
             os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -690,6 +698,7 @@ class Store:
 
     def get_raw(self, path):
         """-> (text, sha) or (None, None)."""
+        store_sqlite.check_path(path)
         if not self.remote:
             f = os.path.join(LOCAL_ORDERS, path)
             if not os.path.isfile(f):
@@ -706,6 +715,41 @@ class Store:
 
     def get_text(self, path):
         return self.get_raw(path)[0]
+
+    def list_open(self, prefix):
+        """-> [(path, obj)] of the open records under a folder (store_sqlite.is_open), sorted by path. Reads every file;
+        the SQLite store answers the same from its index."""
+        folder = prefix.strip("/")
+        out = []
+        for p in self.list_prefix(folder + "/"):
+            o = self.get(p)[0]
+            if store_sqlite.is_open(folder, o):
+                out.append((p, o))
+        return out
+
+
+class Store(GithubStore):
+    """What every caller builds with Store(): the SQLite store when AVC_STORE=sqlite, else GithubStore (GitHub contents API,
+    or the local folder without ORDERS_REPO). AVC_STORE unset or github: no change."""
+    def __new__(cls, *a, **k):
+        if cls is Store:
+            mode = os.environ.get("AVC_STORE", "").strip().lower()
+            if mode == "sqlite":
+                return store_sqlite.SqliteStore()
+            if mode not in ("", "github"):
+                raise RuntimeError("AVC_STORE must be github or sqlite")
+        return super().__new__(cls)
+
+
+def freeze_on():
+    """AVC_FREEZE=1: maintenance window of the storage cutover. Intake and webhooks answer 503 + Retry-After, nothing is resumed."""
+    return os.environ.get("AVC_FREEZE", "").strip() == "1"
+
+
+def frozen_json(handler):
+    """Answer a frozen route (503, Retry-After: 60). Polar retries a 503 webhook."""
+    handler._json(503, {"error": "Temporarily down for maintenance, try again in a minute."}, no_store=True,
+                  extra=(("Retry-After", "60"),))
 
 
 def redact(text):
@@ -1238,8 +1282,9 @@ def _event_loop():
 def retry_events(store):
     """Events whose background run failed, or was lost with a restart (claimed and stale): run them again, at
     most MAX_EVENT_TRIES times in total."""
-    for path in store.list_prefix("events/"):
-        rec = store.get(path)[0]
+    lo = getattr(store, "list_open", None)
+    rows = lo("events/") if lo else [(p, store.get(p)[0]) for p in store.list_prefix("events/")]
+    for path, rec in rows:
         if not isinstance(rec, dict) or not rec.get("data") or int(rec.get("tries", 1)) >= MAX_EVENT_TRIES:
             continue
         if rec.get("status") not in ("failed", "claimed"):
@@ -1738,12 +1783,15 @@ def health():
     except Exception:           # an invalid env value must not break /health, and is never echoed
         cap = float(config.DEFAULT_ORDER_CAP_USD)
         hold = round(cap * config.DEFAULT_HOLD_RATIO, 6)
+    st = Store()
+    kind = getattr(st, "kind", None) or ("remote" if st.remote else "local")
     return {"ok": True, "git_sha": GIT_SHA, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
-            "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
+            "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": kind,
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
+            **({"last_backup_at": store_sqlite.last_backup_at(st.path), "db_bytes": st.db_bytes()} if kind == "sqlite" else {}),
             **({"share": True} if share.on() else {}),       # CR-dist-2: off = no key (the flag-off health pin stays)
             **({"attrib": True} if attrib.on() else {}),     # CR-dist-1: the key exists only when AVC_ATTRIB is on
             **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
@@ -1788,12 +1836,47 @@ def test_order_endpoint(headers, body, origin):
     return 200, res
 
 
+_BACKUP_ALERT_AT = [0.0]
+
+
+def _backup_alert(text):
+    """One backup alert per 6 hours, so a failing backup does not alert on every 10-minute tick."""
+    if clock() - _BACKUP_ALERT_AT[0] >= 6 * 3600:
+        _BACKUP_ALERT_AT[0] = clock()
+        alert(text)
+
+
+def backup_step(store):
+    """SQLite store only: take the 6-hourly backup when one is due (scripts/backup_db.py; encrypted push to the private repo when
+    AVC_BACKUP_KEY is set), and alert when the last good one is older than 13 hours."""
+    if getattr(store, "kind", "") != "sqlite" or freeze_on():
+        return
+    nowu = datetime.datetime.now(datetime.timezone.utc)
+    last = store_sqlite.last_backup_at(store.path)
+    if store_sqlite.backup_due(nowu, last):
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+        import backup_db
+        try:
+            backup_db.run_backup(store.path, do_push=bool(os.environ.get(store_sqlite.BACKUP_KEY_ENV)), now=nowu, alert=_backup_alert)
+        except backup_db.BackupError:
+            pass                    # run_backup has alerted
+    try:
+        old = (nowu - datetime.datetime.fromisoformat(store_sqlite.last_backup_at(store.path) or "")).total_seconds() > store_sqlite.BACKUP_STALE_SECONDS
+    except ValueError:
+        old = True
+    if old:
+        _backup_alert("[AVC] database backup is older than 13 hours or has never run")
+
+
 def maintenance_tick():
     """Resume lost runs, retry failed events and alerts, sweep stuck orders. One step failing never stops the rest."""
+    if freeze_on():             # cutover window: nothing is resumed, retried or swept
+        return
     store = Store()
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
+                 lambda: backup_step(store),
                  lambda: track.snapshot(store),
                  lambda: accuracy_purge.purge(store), lambda: share.purge(store)):
         try:
@@ -2429,6 +2512,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return
             if self.path == "/api/t":
                 return self._beacon()
+            if freeze_on() and self.path in ("/api/polar/webhook", "/api/intake", "/api/intake-accuracy", "/api/test/order"):
+                return frozen_json(self)
             if self.path == "/api/polar/webhook":
                 hdr = {k.lower(): v for k, v in self.headers.items()}
                 code, obj = handle_polar(hdr, self._body(MAX_HOOK_BODY))

@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 import delivery  # noqa: E402
 import products  # noqa: E402
 import server  # noqa: E402
+import store_files as sf  # noqa: E402
 from aivis.order import US_ONLY_MSG  # noqa: E402
 
 GUARDED = ("urllib.request.urlopen", "socket.socket.connect", "socket.create_connection",
@@ -128,12 +129,10 @@ class AccBase(unittest.TestCase):
         return self.store().get(f"orders/{oid}.json")[0]
 
     def orders(self):
-        d = os.path.join(self.tmp, "orders")
-        return [self.store().get(f"orders/{f}")[0] for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
+        return [self.store().get(f"orders/{f}")[0] for f in sf.listdir(self.tmp, "orders")]
 
     def files(self, folder):
-        d = os.path.join(self.tmp, folder)
-        return sorted(os.listdir(d)) if os.path.isdir(d) else []
+        return sf.listdir(self.tmp, folder)
 
     def hook(self, body, mid):
         return server.handle_polar(sign(body, mid), body)
@@ -152,12 +151,7 @@ class AccBase(unittest.TestCase):
 
     def tree_text(self):
         """Every byte of every file under the store."""
-        out = []
-        for root, _, names in os.walk(self.tmp):
-            for n in names:
-                with open(os.path.join(root, n), "rb") as f:
-                    out.append((os.path.join(root, n), f.read().decode("utf-8", "replace")))
-        return out
+        return [(os.path.join(self.tmp, p), b.decode("utf-8", "replace")) for p, b in sf.all_files(self.tmp)]
 
 
 class Valid(AccBase):

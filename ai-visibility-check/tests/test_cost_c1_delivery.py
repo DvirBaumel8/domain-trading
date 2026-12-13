@@ -5,6 +5,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import test_delivery as td  # noqa: E402
+import store_files as sf  # noqa: E402
 from aivis import config  # noqa: E402
 from aivis.providers import BudgetGuard  # noqa: E402
 from aivis.providers.base import Answer, Provider  # noqa: E402
@@ -129,9 +130,9 @@ class DeliveryCost(td.ServerCase):
         self.assertEqual((o["status"], o["partial"], o["partial_reason"], o["attempts"]), ("ready", True, "spend_cap", 1))
         self.assertIn(f"stopped after {n} of 180 answers", o["partial_note"])
         self.assertLessEqual(float(o["spent_usd"]), 14.9 + 1e-9)
-        report = open(os.path.join(self.tmp, "reports", oid, "report.html"), encoding="utf-8").read()
+        report = sf.read(self.tmp, f"reports/{oid}/report.html")
         self.assertIn(f"Partial report: we stopped after {n} of 180 answers", report)
-        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "answers", oid + ".json")))      # kept privately for a top-up
+        self.assertTrue(sf.isfile(self.tmp, "answers/" + oid + ".json"))      # kept privately for a top-up
         self.assertEqual(len([m for m in self.sent if "PARTIAL" in m["text"]]), 1)
         self.assertIn("ready (PARTIAL, spend_cap)", [m["text"] for m in self.sent if "PARTIAL" in m["text"]][0])
         self.assertFalse(any("failed" in m["text"] for m in self.sent))

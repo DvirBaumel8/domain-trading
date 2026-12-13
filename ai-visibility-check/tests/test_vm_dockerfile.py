@@ -26,6 +26,12 @@ class VmDockerfile(unittest.TestCase):
         self.assertIn("COPY repo/libs/py/opslog /app/opslog\n", text)
         self.assertLess(text.index("COPY repo/ai-visibility-check/ /app/"), text.index("COPY repo/libs/py/opslog /app/opslog"))
 
+    def test_image_has_the_openssl_program_for_the_encrypted_db_backup(self):
+        with open(PATH, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("command -v openssl", text)
+        self.assertLess(text.index("command -v openssl"), text.index("USER avc"))
+
     def test_engine_imports_aicore_from_the_image_layout_without_libs(self):
         """/app/engine/aivis + /app/aicore and no <repo>/libs: the layout the Dockerfile builds."""
         import shutil, subprocess, sys, tempfile

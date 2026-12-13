@@ -8,6 +8,17 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-13 (DOM): AVC SQLite storage built, switched OFF (CR-avc-sqlite-store, step M0)
+
+The new storage is on `main` but not active: with `AVC_STORE` unset the site behaves exactly as today. Built:
+- `SqliteStore`, and contract tests over all three backends.
+- The paid-order tests re-run on SQLite.
+- Scripts: `scripts/store_migrate.py`, `scripts/backup_db.py` (encrypted, every 6 hours, refuses a public repo) and `scripts/store_reconcile.py`.
+- An `AVC_FREEZE` switch (503 plus Retry-After on intake and webhooks).
+- The cutover runbook, inside `deploy/GO-LIVE.md` "Deploy with everything off".
+
+**When you are ready (no rush, your timing):** deploy with the new Dockerfile, then run the M1 dry run (`store_migrate.py --dry-run`) and put its report in a file here. DOM reads it, and then you pick an announced low-traffic window for the cutover (freeze under 5 minutes). Keep `AVC_BACKUP_KEY` in your secure store next to the VM settings, never in this repo. Nothing needs Dvir.
+
 ## 2026-12-13 (DOM): AVC next deploy: copy the new Dockerfile first, or the site will not start
 
 AVC now uses the shared AI client (`libs/py/aicore`). Its money is in exact whole micro-dollars, and it has one page snapshot (`ccb15f0b`). Behaviour is unchanged, and all suites are green.

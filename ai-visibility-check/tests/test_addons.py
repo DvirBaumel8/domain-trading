@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_delivery as td  # noqa: E402  (fake_apis, sign, KEYS; sets sys.path and env)
 import server, delivery, products  # noqa: E402
+import store_files as sf  # noqa: E402
 from server_base import ServerCase  # noqa: E402
 
 fake_apis, sign, KEYS = td.fake_apis, td.sign, td.KEYS
@@ -91,8 +92,7 @@ class Base(ServerCase):
         r = c.getresponse(); return r.status, r.read().decode()
 
     def files(self, folder):
-        d = os.path.join(self.tmp, folder)
-        return sorted(os.listdir(d)) if os.path.isdir(d) else []
+        return sf.listdir(self.tmp, folder)
 
     def orders(self):
         return [self.store().get(f"orders/{f}")[0] for f in self.files("orders")]
@@ -165,7 +165,7 @@ class RoutingTests(Base):
             self.intake(f"{t}@x.co")
             self.hook(event(t, "pol_m_" + t, f"{t}@x.co"), "evt-m-" + t)
         self.assertEqual(self.runs(), 0)
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports")))
+        self.assertFalse(sf.exists(self.tmp, "reports"))
         from aivis import jobs
         with mock.patch.object(jobs, "build_report", side_effect=AssertionError("engine called")):
             for m in self.manual_orders():

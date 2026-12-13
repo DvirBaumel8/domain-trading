@@ -87,6 +87,10 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | config | `config.py` | config |
 | `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | config | `config.py` | config |
 | `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | config | `providers/paid.py` | config |
+| `AVC_STORE` | unset (= `github`: the GitHub contents store, or the local folder without `ORDERS_REPO`) | `sqlite`: the order store is one SQLite file on the VM volume (`AVC_DB_PATH`); `github` or unset: as before; any other value is an error | off-planned (no group) | `server.py` | no date; cutover window with Gavriel on the VM (runbook "Storage cutover" below) |
+| `AVC_DB_PATH` | unset (= `/data/avc.sqlite`) | the SQLite store file; its folder also holds `backup/` (local copies and `last-backup.json`) | off-planned (no group) | `store_sqlite.py` | no date; cutover window with Gavriel on the VM |
+| `AVC_BACKUP_KEY` | unset | secret, kept by Gavriel in his secure store next to the VM settings file (never in git, never with Dvir): the passphrase of the encrypted offsite backup; unset = local backup copies only | off-planned (no group) | `store_sqlite.py` | no date; cutover window with Gavriel on the VM |
+| `AVC_FREEZE` | unset | exactly `1`: maintenance window of the cutover; intake, the Polar webhook and the test order answer 503 with `Retry-After: 60`, and the maintenance loop (resume, retry, sweep, backup) does nothing; pages, token reports and `/health` stay up | off-planned (no group) | `server.py` | no date; cutover window with Gavriel on the VM |
 | `AVC_MONTHLY` | unset | exactly `1`: sells and shows the monthly plan; off still serves existing subscribers | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
 | `AIVIS_MONTHLY_PRODUCT` | unset | the Polar product id of the plan (a UUID) | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
 | `AIVIS_MONTHLY_LINK` | unset | the Polar checkout link of the plan (`https://buy.polar.sh/polar_cl_...`) | off-planned G4 monthly | `products.py` | with G4, after Dvir's yes (no date yet) |
@@ -148,6 +152,34 @@ Everything else equals the old build. This section was written from the code on 
 ### Roll back the deploy
 
 Check out `<previous commit id>`, rebuild, `<restart command>`. Nothing in the settings changes, because every switch is off. Confirm with `<operator health>` that the old key set is back.
+
+### Storage cutover (SQLite), M1 to M4
+
+For Gavriel, on `<vm>`. Needs no yes from Dvir (CR-avc-sqlite-store); the switches stay off until the announced window. Everything below runs inside the container (`docker exec <container> ...`, working folder `/app`). The scripts never print a key or a token.
+
+Before: the image is built from a `main` that has this change, with the new `deploy/vm/Dockerfile` copied to `/opt/avc/Dockerfile` (it makes sure the `openssl` program is in the image); the `avc-data` volume has at least 2 GB free and is owned by uid 10001; `ORDERS_REPO` and `ORDERS_GITHUB_TOKEN` are already in the settings file (the migration reads the old store with them).
+
+**M0, deploy with the switches unset.** Nothing changes. Check: `<operator health>` shows the same `orders_store` as before (`remote`) and no `last_backup_at` or `db_bytes`.
+
+**M1, dry run (repeatable, reads GitHub only).**
+1. `docker exec <container> python3 scripts/store_migrate.py --from github --to /data/avc.sqlite --dry-run --sleep 0.2` reads the old store and checks it (counts per folder, every order parses, every token resolves, every `ready` order has its report) without writing. Exit 0 and `RESULT: OK, no diff`. Paste the report into `docs/requests/`.
+2. A full rehearsal copy into a scratch file, in slices if the 5,000-requests-an-hour quota is close (run again until it says `OK`): `docker exec <container> python3 scripts/store_migrate.py --from github --to /data/avc-rehearsal.sqlite --skip-existing --sleep 0.2`. Delete `/data/avc-rehearsal.sqlite` when the report is clean (it is a scratch copy, not live data).
+
+**M2, rehearsal.** QA runs the same copy in the sandbox with seeded data and times it (`qa/`, scenarios a to h of the CR).
+
+**M3, cutover (announced window, not 23:45-01:00 UTC; the freeze stays under 5 minutes).**
+1. Add `AVC_FREEZE=1` to the settings file, `<restart command>`. Intake and webhooks now answer 503 (Polar retries a 503). `<operator health>` still answers.
+2. Wait until no order is `running`: run the M1 dry-run command again and read its `orders by status` line. An order that is still `running` finishes (nothing new starts while frozen; a lost one is re-queued after the restart and keeps its attempts and spend in its record).
+3. `docker exec <container> python3 scripts/store_migrate.py --from github --to /data/avc.sqlite --final`, then the same command again. The second run must print `copied 0, unchanged N` and `RESULT: OK, no diff`. Any problem line: stop, do not go on, tell DOM.
+4. In the settings file add `AVC_STORE=sqlite`, `AVC_DB_PATH=/data/avc.sqlite` and `AVC_BACKUP_KEY=<from Gavriel's secure store>`, remove `AVC_FREEZE`, `<restart command>`. Smoke: `<operator health>` shows `orders_store: "sqlite"`, the new `git_sha`, `last_backup_at` and `db_bytes`; one stub order (`scripts/testmode_order.py`); one existing report token opens; one replay of a `done` webhook answers `duplicate`.
+5. First backup at once: `docker exec <container> python3 scripts/backup_db.py --push`. Check the file `backups/avc-<stamp>.sqlite.gz.enc` on the branch `db-backup` of the private orders repo (the script refuses and alerts if that repo is not private). After this the server backs itself up every 6 hours (03:10, 09:10, 15:10, 21:10 Asia/Jerusalem) and alerts when the last good one is older than 13 hours.
+6. Gap check, now and after the first day: `docker exec <container> python3 scripts/store_reconcile.py --polar-file <Polar order list as JSON> --alert` (or `--polar-live` with `POLAR_API_TOKEN` set, read-only). Every Polar order of the last 30 days must be in `purchases/`, `events/` or `orders/`. A line `MISSING` or `PARTIAL` goes to DOM at once (rebuild from Polar's list, never by editing rows).
+
+**M4, rollback (any time in the first 7 days).**
+1. Freeze as in M3 step 1, then export what SQLite has that the old store lacks: `docker exec <container> python3 scripts/store_migrate.py --from /data/avc.sqlite --to github --reverse --since <cutover time, ISO>`. It writes create-only and never replaces a row; a line with `exists in the old store with other content` is a conflict for DOM, not an error to force.
+2. Set `AVC_STORE=github` (remove `AVC_FREEZE`), `<restart command>`. Never delete the old GitHub data for 30 days, and never delete `/data/avc.sqlite`.
+
+**Restore drill (monthly, in a scratch container).** Download the parts of the newest backup from the branch `db-backup`, then `python3 scripts/backup_db.py --decrypt <part files> --out avc.sqlite.gz` (needs `AVC_BACKUP_KEY`), `gunzip avc.sqlite.gz`, `sqlite3 avc.sqlite 'PRAGMA integrity_check'` must print `ok`, then open one known report token against a scratch container started with `AVC_STORE=sqlite AVC_DB_PATH=<that file>`. To restore the live store: stop the container, move `/data/avc.sqlite` to `/data/avc.sqlite.bad`, copy the restored file in, start, run the gap check (M3 step 6).
 
 ## G1 FREEMIUM A
 

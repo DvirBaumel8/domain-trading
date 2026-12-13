@@ -495,7 +495,7 @@ class Health(Base):
         text = json.dumps(self.health())
         for secret in list(td.KEYS.values()) + [td.EMAIL, "test-secret", "alert.invalid"]:
             self.assertNotIn(secret, text)
-        self.assertEqual(set(self.health()), {"ok", "git_sha", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "contact_configured", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
+        self.assertEqual(set(self.health()) - ({"last_backup_at", "db_bytes"} if os.environ.get("AVC_STORE") == "sqlite" else set()), {"ok", "git_sha", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "contact_configured", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
 
 
 if __name__ == "__main__":

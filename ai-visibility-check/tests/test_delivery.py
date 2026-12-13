@@ -11,6 +11,7 @@ os.environ.setdefault("ORDERS_LOCAL_DIR", tempfile.mkdtemp())
 for k in ("ORDERS_REPO", "ORDERS_GITHUB_TOKEN"):
     os.environ.pop(k, None)
 import server, delivery  # noqa: E402
+import store_files as sf  # noqa: E402
 from server_base import ServerCase  # noqa: E402
 from aivis.reasons import build_findings  # noqa: E402
 from aivis.niches import get_niche  # noqa: E402
@@ -118,7 +119,7 @@ class DeliveryTests(ServerCase):
         n, r = TIERS["check"]
         self.assertEqual(len(fake_apis.CALLS), n * r * len(o["engines"] if o.get("engines") else PAID_ENGINES))
         for f in ("report.html", "answers.json", "order-log.json"):
-            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "reports", oid, f)))
+            self.assertTrue(sf.isfile(self.tmp, f"reports/{oid}/{f}"))
         st, body, h = self.get("/r/" + token)
         self.assertEqual(st, 200); self.assertIn("DrainMaster", body)
         self.assertIn("noindex", h["X-Robots-Tag"])
@@ -134,7 +135,7 @@ class DeliveryTests(ServerCase):
         oid, token = self.paid_order()
         o = self.order(oid)
         self.assertEqual(o["status"], "failed"); self.assertEqual(o["attempts"], 2)   # retried once, no more
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports")))
+        self.assertFalse(sf.exists(self.tmp, "reports"))
         self.assertEqual(self.get("/r/" + token)[0], 404)
         self.assertIn("failed", " ".join(m["text"] for m in self.sent))
 
@@ -144,7 +145,7 @@ class DeliveryTests(ServerCase):
         o = self.order(oid)         # was "failed"; a projection over the hold line is now a hold: queued, no call, no attempt used
         self.assertEqual(o["status"], "queued"); self.assertTrue(o["status_note"].startswith("held"))
         self.assertEqual(fake_apis.CALLS, []); self.assertEqual(int(o.get("attempts") or 0), 0)
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports")))
+        self.assertFalse(sf.exists(self.tmp, "reports"))
 
     def test_failed_run_keeps_paid_answers_privately_and_the_retry_gets_them_back(self):
         from aivis.jobs import JobFailed
@@ -155,14 +156,14 @@ class DeliveryTests(ServerCase):
             seen.append(answers_json)
             if len(seen) == 1:
                 raise JobFailed("engines under-answered", spent=0.5, retryable=True, answers_json='[{"x": 1}]')
-            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "answers", order_dict["order_id"] + ".json")))      # kept until the order is ready
+            self.assertTrue(sf.isfile(self.tmp, "answers/" + order_dict["order_id"] + ".json"))      # kept until the order is ready
             return {"report.html": "<html>R</html>", "answers.json": "[]", "order-log.json": "{}", "spent_usd": 0.1}
         with mock.patch("aivis.jobs.build_report", build):
             oid, token = self.paid_order()
         self.assertEqual(seen, [None, '[{"x": 1}]'])          # the retry reuses what the first attempt paid for
         self.assertEqual(self.order(oid)["status"], "ready")
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "answers", oid + ".json")))      # deleted when ready
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports", oid, "answers.json.kept")))
+        self.assertFalse(sf.exists(self.tmp, "answers/" + oid + ".json"))      # deleted when ready
+        self.assertFalse(sf.exists(self.tmp, f"reports/{oid}/answers.json.kept"))
         self.assertEqual(self.get("/r/" + token)[0], 200)
 
     def test_missing_cap_uses_the_config_default(self):
@@ -190,7 +191,7 @@ class DeliveryTests(ServerCase):
         delivery.run_job(server.Store(), oid, server.alert)
         self.assertEqual(self.order(oid)["status"], "failed")
         self.assertEqual(fake_apis.CALLS, [])
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "reports")))
+        self.assertFalse(sf.exists(self.tmp, "reports"))
         self.assertIn("not paid", " ".join(m["text"] for m in self.sent))
 
     def test_run_order_itself_refuses_unpaid(self):

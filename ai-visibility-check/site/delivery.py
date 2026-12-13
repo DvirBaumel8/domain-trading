@@ -700,8 +700,15 @@ def _age(iso, default=None):
         return default
 
 
-def list_orders(store):
-    """Every order record (autorun and manual), read one by one."""
+def list_orders(store, open_only=False):
+    """Every order record (autorun and manual), read one by one. open_only: just the paid orders still to be worked on
+    (store.list_open, one indexed query on SQLite); a store without list_open is scanned in full, and the callers filter as before."""
+    lo = getattr(store, "list_open", None) if open_only else None
+    if lo:
+        for path, o in lo("orders/"):
+            if path.endswith(".json") and isinstance(o, dict) and o.get("order_id"):
+                yield o
+        return
     for path in store.list_prefix("orders/"):
         if path.endswith(".json"):
             o, _ = store.get(path)
@@ -716,7 +723,7 @@ def resume_orders(store, alert):
         return []
     from aivis.jobs import order_cap_usd
     acted = []
-    for o in list_orders(store):
+    for o in list_orders(store, open_only=True):
         oid, st = o["order_id"], o.get("status")
         if (o.get("order_type", "base") not in products.autorun_types() or o.get("paid") is not True
                 or o.get("delivery") == "manual_delivery" or st not in ("queued", "running")):
@@ -756,7 +763,7 @@ def sweep_orders(store, notify):
     """Every 10 minutes: one alert per order per 6 hours for a paid autorun order that is failed or not
     ready after 2 hours, and for a manual order past its due date. `notify(**event)` sends it."""
     sent = []
-    for o in list_orders(store):
+    for o in list_orders(store, open_only=True):
         oid, st = o["order_id"], o.get("status") or ("queued" if o.get("paid") else "")
         if o.get("paid") is not True or st in ("ready", "held", "done", "delivered", "completed", "refunded"):
             continue

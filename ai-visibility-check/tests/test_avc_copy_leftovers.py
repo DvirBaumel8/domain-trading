@@ -5,6 +5,7 @@ import os, re, hashlib, unittest
 import page_pins
 import track_base as tb
 import monthly_base as mb
+import store_files as sf
 import freemium, monthly, monthly_copy, server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -251,13 +252,9 @@ class OrderDate(mb.MonthlyBase):
 class RefundsFlagOff(mb.MonthlyBase):
     def tree(self):
         out = {}
-        root = server.LOCAL_ORDERS
-        for dp, _, fs in os.walk(root):
-            for f in fs:
-                rel = os.path.relpath(os.path.join(dp, f), root)
-                if not rel.startswith("events"):
-                    with open(os.path.join(dp, f), "rb") as fh:
-                        out[rel] = fh.read()
+        for rel, data in sf.all_files(server.LOCAL_ORDERS):
+            if not rel.startswith("events"):
+                out[rel] = data
         return out
 
     def test_a_cycle_made_while_on_is_refunded_after_the_flag_is_turned_off(self):
