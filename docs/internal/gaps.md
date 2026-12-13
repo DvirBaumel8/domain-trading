@@ -11,7 +11,7 @@
 | S-14 | CR-117: first run worked (24 Nov, by hand). Left: a check that the hourly schedule starts it by itself (25 Nov) | DOM |
 | S-15 | CR-118 (log 0-bid auctions too): waits for Dvir. CR-119 (service-trade price row): waits for the list price and the walk-away | DVIR |
 | T-1 | `libs/py/opslog` is in (errors and alerts of AVC, ghl-app, ghl-audit-app, ghl-health-app); left: the cron `tick.py` wrappers and the `info` lines still use `logging`/`print`, the Apify actors keep `Actor.log` | DOM |
-| T-2 | AVC stores orders, caps and events in the GitHub contents API (rate limit, O(N) maintenance passes): plan, then move to SQLite on the VM with a daily backup to the private repo. Paid orders flow through it, so the plan comes first | DOM |
+| T-2 | AVC storage: SqliteStore, migrate, backup and reconcile scripts built and switched off (826c3d62). Left: Gavriel's M1 dry run, then the cutover window (CR-avc-sqlite-store-2026-12-13) | Gavriel (VM), DOM (review) |
 | T-3 | Apify: shared LLM helpers (podcast-transcriber, ai-brand-mention-check) and shared sitemap parsing (sitemap-url-extractor, broken-link-auditor) | DOM |
 | T-4 | ghl-app token sealing onto `ghl_common.tokens` (owner-bound); needs a one-time data migration | DOM |
 | T-5 | shadow-log retention, once `runs/` totals live in their own file | DOM |
