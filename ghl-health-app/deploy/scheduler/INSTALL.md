@@ -2,7 +2,7 @@
 
 The app does not schedule itself. Something outside it must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. This folder does that with a systemd timer: `tick.py` (Python 3 standard library only), `health-tick.service`, `health-tick.timer`. Same pattern as `ghl-app/deploy/scheduler/`; nothing paid, nothing new to host.
 
-What a tick does (and nothing else): renews HighLevel tokens when under 10 minutes of their life remain (a token is renewed on a tick in its last 10 minutes; the tick looks at everything expiring within 24 hours, but only renews inside that margin), retries unposted usage charges (at most once per 15 minutes per scan, for 7 days, at most 700 tries), and, when `HEALTH_ALERT_WEBHOOK_URL` is set, sends one notice per location that needs a reconnect and one notice per charge still unposted when the 7 days end (`charge_unposted`, scan id and location id only). A notice that cannot be delivered (an exception, or an answer of status 300 or more) is tried again on later ticks (after 5 minutes, then doubling up to 1 hour, 12 tries in all). A second, byte-identical UNINSTALL with no `webhookId` and no `timestamp` is treated as a replay; if HighLevel really uninstalled, the next token refresh fails, the location becomes `needs_reconnect`, scans and charges stop and the notice goes out. It never calls the paid AI engine.
+What a tick does (and nothing else): renews HighLevel tokens when under 10 minutes of their life remain (the tick looks at everything expiring within 24 hours, but only renews inside that margin) and deletes checks older than 90 days. Daily checks and trigger delivery come in phase 1b behind their switches. It never calls a paid service.
 
 Read this first:
 - **The script never prints the secret.** It reads `HEALTH_CRON_SECRET` from `/opt/health/.env` itself. Never `cat` that file, never paste the secret into a unit file, a command line or a chat. Keep `/opt/health/.env` at mode 600.
@@ -16,8 +16,9 @@ Read this first:
    ```
    sudo mkdir -p /opt/health/scheduler
    sudo cp ghl-health-app/deploy/scheduler/tick.py ghl-health-app/deploy/scheduler/health-tick.service ghl-health-app/deploy/scheduler/health-tick.timer /opt/health/scheduler/
+   sudo cp -r libs/py/ghl_common /opt/health/scheduler/
    ```
-   Check: `ls /opt/health/scheduler` lists the three files.
+   Check: `ls /opt/health/scheduler` lists the three files and `ghl_common`.
 
 2. Pick the account that can read `/opt/health/.env` (the owner of the file; not root unless only root can read it) and put it in the service:
    ```
@@ -48,7 +49,7 @@ Read this first:
    ```
    Expected:
    ```
-   2026-12-07T08:00:01Z health-tick result=ok status=200 summary="renewed=0 failed=0 retried=0 charged=0 errors=0"
+   2026-12-07T08:00:01Z health-tick result=ok status=200 summary="renewed=0 failed=0 errors=0"
    ```
 
 6. See when it runs next: `systemctl list-timers health-tick.timer`. Check: `NEXT` is at most 5 minutes away.

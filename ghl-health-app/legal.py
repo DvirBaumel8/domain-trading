@@ -1,27 +1,29 @@
 """Public pages /privacy, /terms, /support: the committed templates (legal/*.html, sha256 in tests) with {{SUPPORT_EMAIL}} filled
-from env HEALTH_SUPPORT_EMAIL (the address is never in the repo; unset = None and the route answers 503). They carry their own inline style, so they get their own CSP (no scripts, no frames, no forms)."""
+from env HEALTH_SUPPORT_EMAIL by ghl_common.legal (the address is never in the repo; unset = 503). Stdlib only."""
 import os
 
-HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legal")
-PAGES = {"privacy": "privacy.html", "terms": "terms.html", "support": "support.html"}
-CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+import _libpath  # noqa: F401
+from ghl_common import legal as _legal
+
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legal")
+PAGES = _legal.PAGES
+CSP = _legal.CSP
 
 
-def support_email():
-    v = os.environ.get("HEALTH_SUPPORT_EMAIL", "").strip()
-    return v if "@" in v and not any(c in v for c in '"\'<> \n\r') else ""
+def serve(parts):
+    """-> (status, body bytes, headers) for [] (302 /support) or [one of PAGES]."""
+    return _legal.serve(parts, DIR, "HEALTH_SUPPORT_EMAIL", PAGES)
 
 
 def template(name):
     """-> the raw template bytes (placeholder included), or None."""
-    f = PAGES.get(name)
-    if not f:
+    if name not in PAGES:
         return None
-    with open(os.path.join(HERE, f), "rb") as fh:
+    with open(os.path.join(DIR, name + ".html"), "rb") as fh:
         return fh.read()
 
 
 def page(name):
     """-> bytes of the page with the support address, or None (unknown page or no address set)."""
-    raw, email = template(name), support_email()
-    return raw.replace(b"{{SUPPORT_EMAIL}}", email.encode()) if raw is not None and email else None
+    status, body, _ = serve([name])
+    return body if status == 200 else None

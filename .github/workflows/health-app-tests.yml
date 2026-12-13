@@ -2,13 +2,17 @@ name: health-app-tests
 
 on:
   pull_request:
-    paths: ['ghl-health-app/**', '.github/workflows/health-app-tests.yml']
+    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', '.github/workflows/health-app-tests.yml']
   push:
     branches: [main]
-    paths: ['ghl-health-app/**', '.github/workflows/health-app-tests.yml']
+    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', '.github/workflows/health-app-tests.yml']
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   health-app-tests:
@@ -16,12 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
-      - name: Install cryptography
-        run: pip install cryptography
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: ghl-health-app
+        run: pip install -r requirements.txt
       - name: Tests
         working-directory: ghl-health-app
         run: python3 -m unittest discover -s tests -t .
+      - name: Shared library tests
+        run: python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py

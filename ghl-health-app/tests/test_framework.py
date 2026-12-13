@@ -87,13 +87,14 @@ class TestContainer(NoNetwork, Base):
         with open(os.path.join(HERE, "Dockerfile")) as f:
             d = f.read()
         self.assertIn("ENV HEALTH_DB=/data/health.db", d)
+        self.assertIn("COPY --chown=app:app libs/py/ghl_common /app/ghl_common", d)
         self.assertRegex(d, r"(?m)^USER app$")
         self.assertIn("useradd", d)
 
     def test_dockerignore(self):
-        with open(os.path.join(HERE, ".dockerignore")) as f:
+        with open(os.path.join(HERE, "Dockerfile.dockerignore")) as f:
             lines = f.read().split()
-        for x in ("tests/", "__pycache__/", "*.db"):
+        for x in ("**/tests/", "**/__pycache__/", "**/*.db"):
             self.assertIn(x, lines)
 
 
@@ -275,6 +276,31 @@ class TestInstall(NoNetwork, Base):
         self.hl.website = ""
         call("GET", "/oauth/callback", query={"code": ["good"]})
         self.assertIsNone(self.store.domain_of("locA"))
+
+
+class TestTokenKey(NoNetwork, Base):
+    """A missing or wrong key never drops tokens (12 Dec fix, as in ghl_common users)."""
+    def setUp(self):
+        super().setUp()
+        os.environ.update({"HEALTH_GHL_CLIENT_ID": "cid", "HEALTH_GHL_CLIENT_SECRET": "csec", "HEALTH_TOKEN_KEY": "tkey", "HEALTH_BASE_URL": "https://health.example"})
+        app.STATE["installs"] = install.Installs(self.store, http=FakeHL())
+        call("GET", "/oauth/callback", query={"code": ["good"]})
+        self.before = self.store.get_install("locA")
+
+    def test_missing_key_touches_nothing(self):
+        os.environ.pop("HEALTH_TOKEN_KEY")
+        self.assertIsNone(app.get_installs().token("locA"))
+        self.assertEqual(self.store.get_install("locA"), self.before)
+        self.assertEqual(call("GET", "/health")[1]["warnings"], ["token_key_missing"])
+        os.environ["HEALTH_TOKEN_KEY"] = "tkey"
+        self.assertEqual(app.get_installs().token("locA"), "ACC-1")
+
+    def test_wrong_key_flags_but_keeps_ciphertext(self):
+        os.environ["HEALTH_TOKEN_KEY"] = "other"
+        self.assertIsNone(app.get_installs().token("locA"))
+        row = self.store.get_install("locA")
+        self.assertEqual(row["status"], "needs_reconnect")
+        self.assertEqual(row["access_enc"], self.before["access_enc"])
 
 
 class TestCompanyInstall(SignedBase):

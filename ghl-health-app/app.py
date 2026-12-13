@@ -3,9 +3,11 @@ Routes: GET /health; GET / (302 /support); GET /privacy, /terms, /support (publi
 GET /page/static/<file>, POST /page/view, POST /page/domain (body {context, domain}); GET /oauth/callback; POST /webhooks/ghl
 (INSTALL, PLAN_CHANGE, UNINSTALL; Ed25519 signature); POST /cron/tick and GET /cron/status (header X-Cron-Secret).
 Errors: {"error": {code, message, details}}."""
-import argparse, hmac, http.server, json, os, sys, time, urllib.parse
+import argparse, hmac, http.server, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _libpath                                                   # noqa: E402,F401
+from ghl_common.http import Handler, error as err                 # noqa: E402
 import config, install, legal, page, scheduler, store as st      # noqa: E402
 
 MAX_BODY = 16384
@@ -26,10 +28,11 @@ def get_installs():
 
 
 class Html:
-    """body bytes, status, optional redirect, content type and CSP override."""
+    """A page: body bytes, status, optional redirect, content type and header overrides (CSP)."""
     def __init__(self, body, status=200, location=None, ctype="text/html; charset=utf-8", csp=None):
         self.body = body if isinstance(body, bytes) else body.encode()
-        self.status, self.location, self.ctype, self.csp = status, location, ctype, csp
+        self.status, self.location, self.content_type = status, location, ctype
+        self.csp, self.headers = csp, ({"Content-Security-Policy": csp} if csp else {})
 
 
 def wrap(status, payload):
@@ -40,15 +43,11 @@ def wrap(status, payload):
     return status, payload
 
 
-def err(code, message):
-    return {"error": {"code": code, "message": message, "details": {}}}
-
-
 def health():
     c = config.get()
     return {"ok": True, "version": config.VERSION, **config.switches(c),
             "oauth_configured": bool(c["CLIENT_ID"]),           # true/false only, never the id itself
-            "warnings": []}
+            "warnings": [] if get_installs().cipher_ok else ["token_key_missing"]}
 
 
 def _json(body):
@@ -63,13 +62,9 @@ def route(method, path, query, headers, body, ip=None):
     parts = [p for p in path.split("/") if p]
     if (method, parts) == ("GET", ["health"]):
         return 200, health()
-    if (method, parts) == ("GET", []):
-        return 302, Html("", 302, location="/support", csp=legal.CSP)
-    if method == "GET" and len(parts) == 1 and parts[0] in legal.PAGES:
-        body = legal.page(parts[0])
-        if body is None:
-            return 503, Html("support address not configured", 503, ctype="text/plain; charset=utf-8", csp=legal.CSP)
-        return 200, Html(body, csp=legal.CSP)
+    if method == "GET" and (parts == [] or (len(parts) == 1 and parts[0] in legal.PAGES)):
+        status, body, hdrs = legal.serve(parts)
+        return status, Html(body, status, location=hdrs.pop("Location", None), ctype=hdrs.pop("Content-Type", "text/html; charset=utf-8"), csp=legal.CSP)
     if (method, parts) == ("GET", ["page"]):
         return 200, Html(page.shell(), csp=page.CSP)
     if method == "GET" and len(parts) == 3 and parts[:2] == ["page", "static"]:
@@ -95,43 +90,13 @@ def route(method, path, query, headers, body, ip=None):
     return 404, err("not_found", "No such route")
 
 
-class H(http.server.BaseHTTPRequestHandler):
+class H(Handler):
     server_version = "domain-site-health"
+    max_body = MAX_BODY
+    default_headers = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
 
-    def log_message(self, *a):
-        pass
-
-    def _go(self):
-        url = urllib.parse.urlsplit(self.path)
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            n = 0
-        if n > MAX_BODY:
-            status, payload = 413, err("body_too_large", "Body too large")
-        else:
-            body = self.rfile.read(n) if n > 0 else b""
-            try:
-                status, payload = route(self.command, url.path, urllib.parse.parse_qs(url.query), self.headers, body)
-            except Exception:       # noqa: BLE001
-                status, payload = 500, err("internal_error", "Internal error")
-        csp = CSP
-        if isinstance(payload, Html):
-            raw, ctype, csp = payload.body, payload.ctype, payload.csp or CSP
-        else:
-            raw, ctype = json.dumps(payload).encode(), "application/json"
-        self.send_response(status)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Security-Policy", csp)
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
-        if isinstance(payload, Html) and payload.location:
-            self.send_header("Location", payload.location)
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
-
-    do_GET = do_POST = _go
+    def handle_request(self, req):
+        return route(req.method, req.path, req.query, req.headers, req.body, req.client_ip)
 
 
 def main():

@@ -21,6 +21,7 @@ updates:
       - "/ai-visibility-check"
       - "/ghl-app"
       - "/ghl-audit-app"
+      - "/ghl-health-app"
       - "/qa"
       - "/apify-actors/ai-brand-mention-check"
       - "/apify-actors/broken-link-auditor"
@@ -55,6 +56,8 @@ updates:
   - package-ecosystem: docker
     directories:
       - "/ghl-app"
+      - "/ghl-audit-app"
+      - "/ghl-health-app"
       - "/ai-visibility-check/deploy/vm"
     schedule:
       interval: weekly

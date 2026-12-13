@@ -6,59 +6,21 @@ A location's token is only ever read by that location's id (the CRM asks `Instal
 bound to its location, and a status other than `connected` yields no token at all: the form then answers not_installed.
 Tokens, codes and secrets are never logged: only location ids, statuses and HTTP status numbers.
 Unverified platform details are listed in README.md."""
-import base64, datetime, hashlib, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
+import json, logging, re, threading, time, urllib.parse
 
+import _libpath  # noqa: F401
 import config, domains
+from ghl_common import oauth as gc_oauth, webhook as gc_webhook
+from ghl_common.http import error as _err
+from ghl_common.tokens import Cipher as _Cipher, ConfigError, TokenError
 
 log = logging.getLogger("health.install")
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):        # a 3xx is returned as an error status, never followed (the bearer token stays put)
-        return None
-
-
-_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)     # no proxy env vars, no redirects
-
-API = "https://services.leadconnectorhq.com"
-API_VERSION = "2021-07-28"
 CHOOSE_LOCATION = "https://marketplace.gohighlevel.com/v2/oauth/chooselocation"       # official Authorization page; white-label: marketplace.leadconnectorhq.com/v2/oauth/chooselocation
 SCOPES = ("locations.readonly", "workflows.readonly")
 REFRESH_MARGIN = 600            # refresh when under 10 minutes remain
-SIGNATURE_HEADER = "X-GHL-Signature"
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
-
-# HighLevel's published Ed25519 webhook keys (SPKI DER, base64), same two as ghl-app/config.py; override with HEALTH_WEBHOOK_ED25519_KEYS.
-PUBLISHED_ED25519_KEYS = (
-    "MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=",
-    "MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=",
-)
-
-
-FUTURE_SKEW = 60                # seconds a webhook timestamp may be ahead of our clock
-
-
-def _event_time(value):
-    """Epoch seconds from a payload timestamp (ISO 8601 string, or epoch seconds or milliseconds, number or digit string); None when absent or unreadable."""
-    if isinstance(value, bool) or value is None:
-        return None
-    try:
-        if isinstance(value, str):
-            v = value.strip()
-            if not v:
-                return None
-            try:
-                value = float(v)
-            except ValueError:
-                d = datetime.datetime.fromisoformat(v.replace("Z", "+00:00").replace("z", "+00:00"))
-                if d.tzinfo is None:
-                    d = d.replace(tzinfo=datetime.timezone.utc)
-                return d.timestamp()
-        value = float(value)
-        if value != value or value in (float("inf"), float("-inf")) or value <= 0:
-            return None
-        return value / 1000.0 if value >= 1e11 else value
-    except (ValueError, TypeError, OverflowError, OSError):
-        return None
+TOKEN_KDF_INFO = b"health-app token encryption v1"
 
 
 class HtmlOut(str):
@@ -69,104 +31,17 @@ class RedirectTo(str):
     """A 302 target."""
 
 
-def _err(code, message):
-    return {"error": {"code": code, "message": message, "details": {}}}
+_default = gc_oauth.make_http("DomainSiteHealth/0.1", opener=gc_oauth.make_opener())
 
 
 def default_http(method, url, form=None, headers=None):
     """One call to HighLevel -> (status, dict). No proxy, no redirects, bodies never logged. Tests inject their own."""
-    data = urllib.parse.urlencode(form).encode() if form is not None else None
-    h = {"Accept": "application/json", "Version": API_VERSION, "User-Agent": "DomainSiteHealth/0.1", **(headers or {})}
-    if data is not None:
-        h["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(url, data=data, method=method, headers=h)
-    try:
-        with _OPENER.open(req, timeout=15) as r:
-            status, raw = r.status, r.read()
-    except urllib.error.HTTPError as e:
-        status, raw = e.code, e.read()
-    try:
-        body = json.loads(raw or b"{}")
-    except ValueError:
-        body = {}
-    return status, body if isinstance(body, dict) else {}
-
-
-class InstallError(Exception):
-    pass
-
-
-class Cipher:
-    """Fernet (AES-128-CBC + HMAC-SHA256) with a key derived from HEALTH_TOKEN_KEY. The plaintext carries the location id, so a
-    ciphertext copied into another location's row does not decrypt for it."""
-    def __init__(self, raw_key):
-        from cryptography.fernet import Fernet
-        from cryptography.hazmat.primitives import hashes
-        from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-        if not raw_key:
-            raise InstallError("no_token_key")
-        key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"health-app token encryption v1").derive(raw_key.encode())
-        self.f = Fernet(base64.urlsafe_b64encode(key))
-
-    def seal(self, owner, value):
-        return self.f.encrypt(json.dumps({"o": owner, "v": value}).encode()).decode()
-
-    def open(self, owner, blob):
-        try:
-            d = json.loads(self.f.decrypt(blob.encode()))
-        except Exception:
-            raise InstallError("undecryptable")
-        if d.get("o") != owner:
-            raise InstallError("wrong_owner")
-        return d["v"]
+    return _default(method, url, form=form, headers=headers)
 
 
 def webhook_keys():
     """Usable Ed25519 public keys: HEALTH_WEBHOOK_ED25519_KEYS (PEM blocks or base64 SPKI, comma separated), else the published two."""
-    try:
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-        from cryptography.hazmat.primitives.serialization import load_der_public_key, load_pem_public_key
-    except ImportError:
-        return []
-    raw = config.get()["WEBHOOK_KEYS"]
-    entries = list(PUBLISHED_ED25519_KEYS) if not raw else re.findall(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", raw, re.S)
-    if raw:
-        entries += [e.strip() for e in re.sub(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", "", raw, flags=re.S).split(",") if e.strip()]
-    keys = []
-    for e in entries:
-        try:
-            k = load_pem_public_key(e.encode()) if e.startswith("-----BEGIN") else load_der_public_key(base64.b64decode("".join(e.split()), validate=True))
-        except Exception:
-            continue
-        if isinstance(k, Ed25519PublicKey):
-            keys.append(k)
-    return keys
-
-
-def verify_webhook(body, signature_b64):
-    """Ed25519 over the raw body (X-GHL-Signature) against any configured key."""
-    try:
-        sig = base64.b64decode(signature_b64 or "", validate=True)
-    except Exception:
-        return False
-    for key in webhook_keys():
-        try:
-            key.verify(sig, body)
-            return True
-        except Exception:
-            continue
-    return False
-
-
-def _header(headers, name):
-    try:
-        items = headers.items()
-    except AttributeError:
-        return ""
-    for k, v in items:
-        if str(k).lower() == name.lower():
-            return (v or "").strip()
-    return ""
+    return gc_webhook.load_ed25519_keys(config.get()["WEBHOOK_KEYS"])
 
 
 def plan_kind_for(plan_id):
@@ -196,33 +71,32 @@ class Installs:
             return self._locks.setdefault(key, threading.RLock())
 
     def _cipher(self):
-        return Cipher(config.get()["TOKEN_KEY"])
+        return _Cipher(config.get()["TOKEN_KEY"], info=TOKEN_KDF_INFO)
+
+    cipher_ok = True
+
+    def _config_problem(self):
+        if self.cipher_ok:
+            log.error("token key or cryptography module unavailable: tokens are left untouched")
+        self.cipher_ok = False
 
     def configured(self):
         c = config.get()
         try:
             self._cipher()
-        except (InstallError, ImportError):
+        except (ConfigError, ImportError):
             return False
         return bool(c["CLIENT_ID"] and c["CLIENT_SECRET"])
 
     # ---- tokens ----
     def _token_call(self, form):
         c = config.get()
-        try:
-            return self.http("POST", API + "/oauth/token", form={"client_id": c["CLIENT_ID"], "client_secret": c["CLIENT_SECRET"], **form})
-        except (OSError, ValueError):
-            return 0, {}
+        return gc_oauth.token_call(self.http, c["CLIENT_ID"], c["CLIENT_SECRET"], form)
 
-    @staticmethod
-    def _tokens_ok(data):
-        return isinstance(data.get("access_token"), str) and isinstance(data.get("refresh_token"), str) and data["access_token"] and data["refresh_token"]
+    _tokens_ok = staticmethod(gc_oauth.tokens_ok)
 
     def _expires_at(self, data):
-        try:
-            return self.clock() + int(data.get("expires_in") or 0)
-        except (TypeError, ValueError):
-            return self.clock()
+        return gc_oauth.expires_at(data, self.clock())
 
     def _save_location(self, location_id, company_id, user_type, data, scopes=None):
         cipher = self._cipher()
@@ -240,10 +114,18 @@ class Installs:
                 return None
             try:
                 cipher = self._cipher()
+            except (ConfigError, ImportError):         # configuration problem, not this location's: touch nothing
+                self._config_problem()
+                return None
+            self.cipher_ok = True
+            try:
                 access, refresh = cipher.open(location_id, row["access_enc"]), cipher.open(location_id, row["refresh_enc"])
-            except (InstallError, ImportError):
-                log.warning("tokens for location %s cannot be read; needs reconnect", location_id)
-                self.store.mark_needs_reconnect(location_id)
+            except TokenError as e:
+                log.warning("tokens for location %s cannot be read (%s); needs reconnect", location_id, e)
+                if str(e) == "wrong_owner":
+                    self.store.mark_needs_reconnect(location_id)
+                else:                                   # undecryptable (e.g. a wrong key): flag only, the ciphertext stays
+                    self.store.flag_install(location_id, "needs_reconnect")
                 return None
             if row["expires_at"] - self.clock() >= REFRESH_MARGIN:
                 return access
@@ -255,7 +137,7 @@ class Installs:
             # A rejected refresh (4xx) never recovers by itself. A network or 5xx failure is retried on the next call
             # while the current token is still valid; once it has expired the install needs reconnecting too.
             mismatch = status == 200 and data.get("locationId", location_id) != location_id      # never keep a token for another location
-            rejected = mismatch or (400 <= status < 500 and status not in (408, 429))
+            rejected = mismatch or gc_oauth.refresh_rejected(status)
             if rejected or row["expires_at"] <= self.clock():
                 log.warning("refresh failed for location %s (http %s); needs reconnect", location_id, status)
                 self.store.mark_needs_reconnect(location_id)
@@ -292,10 +174,9 @@ class Installs:
     def _website(self, location_id, token):
         """The business account's website (to prefill the domain), or None. Any failure means no prefill."""
         try:
-            status, data = self.http("GET", f"{API}/locations/{urllib.parse.quote(location_id, safe='')}", headers={"Authorization": "Bearer " + token})
+            status, loc = gc_oauth.location_info(self.http, token, location_id)
         except (OSError, ValueError):
             return None
-        loc = data.get("location") if isinstance(data.get("location"), dict) else data
         return domains.normalize(loc.get("website")) if status == 200 and isinstance(loc.get("website"), str) else None
 
     def _finish_location(self, location_id, company_id, user_type, data):
@@ -327,7 +208,7 @@ class Installs:
                 # part B). Nothing is stored and no further call is made; each business account installs on its own.
                 log.info("company-level install refused: install per business account")
                 return 200, HtmlOut(self.company_page())
-        except InstallError as e:
+        except ConfigError as e:
             log.warning("install failed: %s", e)
             return 502, _err("oauth_failed", "The platform rejected the install")
         return 400, _err("bad_user_type", "unsupported user type")
@@ -345,7 +226,7 @@ class Installs:
 
     # ---- webhooks ----
     def webhook(self, headers, body):
-        if not verify_webhook(body, _header(headers, SIGNATURE_HEADER)):
+        if not gc_webhook.verify(headers, body, webhook_keys()):
             return 401, _err("bad_signature", "invalid webhook signature")
         try:
             payload = json.loads(body or b"{}")
@@ -353,23 +234,18 @@ class Installs:
                 raise ValueError
         except ValueError:
             return 400, _err("bad_json", "body must be a JSON object")
-        wid, kind = payload.get("webhookId"), payload.get("type")
+        kind = payload.get("type")
         loc = payload.get("locationId") or payload.get("id")
         company = payload.get("companyId")
         loc = loc if isinstance(loc, str) and ID.match(loc) else None
         company = company if isinstance(company, str) and ID.match(company) else None
-        # Replay: a stale or far-future timestamp is refused; then the webhookId (else the hash of the signed body) is claimed once.
-        sent = _event_time(payload.get("timestamp"))
-        fresh = False
-        if sent is not None:
-            age = self.clock() - sent
-            if age > config.get()["WEBHOOK_MAX_AGE"] or age < -FUTURE_SKEW:
-                return 400, _err("stale_webhook", "the webhook is too old or dated in the future")
-            fresh = True
-        has_id = isinstance(wid, str) and bool(wid)
-        key = wid[:200] if has_id else "wh:" + hashlib.sha256(body or b"").hexdigest()
-        if not self.store.claim_webhook(key, loc or ("company:" + company if company else None)):
+        scope = loc or ("company:" + company if company else None)
+        replay = gc_webhook.screen(payload, body, self.clock(), config.get()["WEBHOOK_MAX_AGE"], lambda k: self.store.claim_webhook(k, scope))
+        if replay.status == "stale":
+            return 400, _err("stale_webhook", "the webhook is too old or dated in the future")
+        if replay.status == "duplicate":
             return 200, {"ok": True, "duplicate": True}
+        fresh, has_id, key = replay.fresh, replay.has_id, replay.key
         try:
             if kind == "INSTALL" and loc:
                 self.plan_from(loc, payload.get("planId"))

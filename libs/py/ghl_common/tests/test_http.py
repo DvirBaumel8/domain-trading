@@ -1,4 +1,4 @@
-import http.server, json, threading, unittest, urllib.error, urllib.request
+import http.server, json, threading, urllib.error, urllib.request
 
 from ghl_common import http as gh
 from ghl_common.tests.base import NoNetwork

@@ -11,7 +11,7 @@ def serve(parts, directory, email_env, pages=PAGES, home="/support"):
     if not parts:
         return 302, b"", {"Location": home, "Cache-Control": "public, max-age=300"}
     email = os.environ.get(email_env, "").strip()
-    if not email or "@" not in email:
+    if not email or "@" not in email or any(c in email for c in '"\'<>& \n\r'):
         return 503, b"support address not configured", {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"}
     if parts[0] not in pages:
         return 404, b"not found", {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"}

@@ -10,6 +10,7 @@
 | Apify actors (Py) | `apify-actors/` | 5 public priced actors, the rest private | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
 | GHL app (Py) | `ghl-app/` | draft, not submitted | `python -m unittest discover -s tests` | Docker, not deployed |
 | GHL audit app (Py) | `ghl-audit-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
+| GHL health app (Py) | `ghl-health-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
 | Chrome extension (JS) | `chrome-ext/` | store package built | `npm test` in `chrome-ext/` | Chrome Web Store, by hand |
 | QA sandbox | `qa/`, `.claude/agents/qa.md` | weekly cloud run, Sundays 06:00 Israel | `bash qa/run.sh` | none (spends $0) |
 Rules marked "domain API" below apply to the domain API only. The founder rules, money rules, public-repo rules and "free only" apply to every product. Each product's README has its run, test and never-do notes.

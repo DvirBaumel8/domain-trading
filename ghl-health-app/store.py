@@ -106,6 +106,11 @@ class Store:
             db.execute("UPDATE installs SET access_enc=NULL, refresh_enc=NULL, expires_at=NULL, status='needs_reconnect', updated=? WHERE location_id=?",
                        (now_iso(), location_id))
 
+    def flag_install(self, location_id, status):
+        """Sets the status only; the ciphertext stays, so fixing the key config can still recover the install."""
+        with self._tx() as db:
+            db.execute("UPDATE installs SET status=?, updated=? WHERE location_id=?", (status, now_iso(), location_id))
+
     def uninstall(self, location_id):
         """Deletes the tokens, domains, trigger targets, pending events and check history of that location; keeps a token-free row."""
         with self._tx() as db:
