@@ -66,7 +66,10 @@ def route(method, path, query, headers, body, ip=None):
     if (method, parts) == ("GET", []):
         return 302, Html("", 302, location="/support", csp=legal.CSP)
     if method == "GET" and len(parts) == 1 and parts[0] in legal.PAGES:
-        return 200, Html(legal.page(parts[0]), csp=legal.CSP)
+        body = legal.page(parts[0])
+        if body is None:
+            return 503, Html("support address not configured", 503, ctype="text/plain; charset=utf-8", csp=legal.CSP)
+        return 200, Html(body, csp=legal.CSP)
     if (method, parts) == ("GET", ["page"]):
         return 200, Html(page.shell(), csp=page.CSP)
     if method == "GET" and len(parts) == 3 and parts[:2] == ["page", "static"]:

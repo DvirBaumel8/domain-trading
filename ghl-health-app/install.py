@@ -289,29 +289,6 @@ class Installs:
         return self.store.install_status(location_id) or "not_installed"
 
     # ---- install ----
-    def _company_token(self, company_id):
-        with self._lock("company:" + company_id):
-            row = self.store.get_company(company_id)
-            if not row:
-                return None
-            cipher = self._cipher()
-            try:
-                access, refresh = cipher.open("company:" + company_id, row["access_enc"]), cipher.open("company:" + company_id, row["refresh_enc"])
-            except InstallError:
-                return None
-            if row["expires_at"] - self.clock() >= REFRESH_MARGIN:
-                return access
-            status, data = self._token_call({"grant_type": "refresh_token", "refresh_token": refresh, "user_type": "Company"})
-            if status != 200 or not self._tokens_ok(data):
-                log.warning("company refresh failed for company %s (http %s)", company_id, status)
-                return None
-            self._save_company(company_id, data)
-            return data["access_token"]
-
-    def _save_company(self, company_id, data):
-        cipher, owner = self._cipher(), "company:" + company_id
-        self.store.put_company(company_id, cipher.seal(owner, data["access_token"]), cipher.seal(owner, data["refresh_token"]), self._expires_at(data))
-
     def _website(self, location_id, token):
         """The business account's website (to prefill the domain), or None. Any failure means no prefill."""
         try:
@@ -320,16 +297,6 @@ class Installs:
             return None
         loc = data.get("location") if isinstance(data.get("location"), dict) else data
         return domains.normalize(loc.get("website")) if status == 200 and isinstance(loc.get("website"), str) else None
-
-    def _connect_from_company(self, company_id, location_id):
-        company_token = self._company_token(company_id)
-        if not company_token:
-            raise InstallError("no_company_token")
-        status, data = self.http("POST", API + "/oauth/locationToken", form={"companyId": company_id, "locationId": location_id},
-                                 headers={"Authorization": "Bearer " + company_token})
-        if status not in (200, 201) or not self._tokens_ok(data):
-            raise InstallError(f"locationToken http {status}")
-        self._finish_location(location_id, company_id, "Location", data)
 
     def _finish_location(self, location_id, company_id, user_type, data):
         with self._lock(location_id):
@@ -355,18 +322,21 @@ class Installs:
             if user_type == "Location" and isinstance(data.get("locationId"), str) and ID.match(data["locationId"]):
                 self._finish_location(data["locationId"], company_id, "Location", data)
                 return 200, HtmlOut(self.success_page(1))
-            if user_type == "Company" and company_id:
-                self._save_company(company_id, data)
-                # approvedLocations is in the token response; /oauth/installedLocations would need oauth.readonly, which is not requested
-                approved = data.get("approvedLocations")
-                ids = [x for x in approved if isinstance(x, str) and ID.match(x)] if isinstance(approved, list) else []
-                for loc in ids:
-                    self._connect_from_company(company_id, loc)
-                return 200, HtmlOut(self.success_page(len(ids)))
+            if user_type == "Company":
+                # A company-level install would need /oauth/locationToken, which needs oauth.write: not requested in v1 (CR-ghl-app2-compliance
+                # part B). Nothing is stored and no further call is made; each business account installs on its own.
+                log.info("company-level install refused: install per business account")
+                return 200, HtmlOut(self.company_page())
         except InstallError as e:
             log.warning("install failed: %s", e)
             return 502, _err("oauth_failed", "The platform rejected the install")
         return 400, _err("bad_user_type", "unsupported user type")
+
+    def company_page(self):
+        return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                f'<title>Not connected - {config.APP_NAME}</title></head><body><main><h1>Not connected yet</h1>'
+                '<p>This app connects one business account at a time. Please install it again from the business account whose email '
+                'domain you want to check.</p></main></body></html>')
 
     def success_page(self, n):
         return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -430,12 +400,9 @@ class Installs:
         self.store.set_plan(location_id, plan_id, kind)
 
     def on_install(self, location_id, company_id):
-        if self.store.install_status(location_id) == "connected":
-            return
-        if not company_id or not self.store.get_company(company_id):
+        """The INSTALL webhook never fetches a token (no /oauth/locationToken without oauth.write): the OAuth callback connects."""
+        if self.store.install_status(location_id) != "connected":
             log.info("install webhook for %s: waiting for the OAuth callback", location_id)
-            return
-        self._connect_from_company(company_id, location_id)
 
     def uninstall_location(self, location_id):
         with self._lock(location_id):

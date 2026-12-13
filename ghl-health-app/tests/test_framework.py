@@ -10,8 +10,9 @@ from tests.base import NoNetwork, Base, app, install, st
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ASSETS = os.path.join(HERE, "..", "docs", "requests", "assets", "ghl-app3-legal-2026-12-10")
-SHA = {"privacy": "34b489eda352113f95e0e4ab846a3ee2d5096a1f60157c457ad5f06e82dddb8b", "terms": "527dfe88d6896ae4e4a40810aacb28caa11968a221cfd325876812382c15f708",
-       "support": "b35401827fc01459be9c3ab0f324398c6e43d6934dc150cebb9c3ca4252a6b75"}
+SHA = {"privacy": "0e09627a7fc46b605713722b3a0fe09e1b49d734973a6d5458d0e6d26c4a937d", "terms": "3a79481da4f2e0cb09157bb5d0c8779d06cc603fc958c6e784e901577c236bf0",
+       "support": "2aa287f74247652923f46c8dfa7980b8a417acc6237a82581dddcc2a20dbcae7"}       # the templates, placeholder included
+ANY_EMAIL = re.compile(rb"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}")
 FORBIDDEN = re.compile(r"highlevel|\bghl\b|sub-?account|agency|location|leadconnector", re.I)
 PRIV = Ed25519PrivateKey.generate()
 PUB_PEM = PRIV.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
@@ -46,13 +47,23 @@ class TestPublicPages(NoNetwork, Base):
         for name, sha in SHA.items():
             s, h = call("GET", "/" + name)
             self.assertEqual(s, 200)
-            self.assertEqual(hashlib.sha256(h.body).hexdigest(), sha)
-            self.assertEqual(h.body, legal.page(name))
-            if os.path.isdir(ASSETS):
+            self.assertEqual(hashlib.sha256(legal.template(name)).hexdigest(), sha)
+            self.assertEqual(h.body, legal.template(name).replace(b"{{SUPPORT_EMAIL}}", b"support@example.com"))
+            self.assertIn(b"support@example.com", h.body)
+            if os.path.isdir(ASSETS):      # the approved copy, word for word, apart from the address
                 with open(os.path.join(ASSETS, name + ".html"), "rb") as f:
-                    self.assertEqual(h.body, f.read())
+                    self.assertEqual(ANY_EMAIL.sub(b"X", h.body), ANY_EMAIL.sub(b"X", f.read()))
             self.assertIn("style-src 'unsafe-inline'", h.csp)
             self.assertIn("default-src 'none'", h.csp)
+
+    def test_no_support_address_is_503(self):
+        os.environ.pop("HEALTH_SUPPORT_EMAIL")
+        for name in SHA:
+            s, h = call("GET", "/" + name)
+            self.assertEqual(s, 503)
+            self.assertNotIn(b"{{", h.body)
+        os.environ["HEALTH_SUPPORT_EMAIL"] = 'a@b.co"><script>'
+        self.assertEqual(call("GET", "/privacy")[0], 503)
 
     def test_root_redirects(self):
         s, h = call("GET", "/")
@@ -266,6 +277,41 @@ class TestInstall(NoNetwork, Base):
         self.assertIsNone(self.store.domain_of("locA"))
 
 
+class TestCompanyInstall(SignedBase):
+    """No /oauth/locationToken call without an approved oauth.write scope (PR #342 review, 10 Dec 2026)."""
+    def setUp(self):
+        super().setUp()
+        os.environ.update({"HEALTH_GHL_CLIENT_ID": "cid", "HEALTH_GHL_CLIENT_SECRET": "csec", "HEALTH_TOKEN_KEY": "tkey", "HEALTH_BASE_URL": "https://health.example"})
+        self.calls = []
+
+        def http(method, url, form=None, headers=None):
+            self.calls.append(url)
+            if url.endswith("/oauth/token"):
+                return 200, {"access_token": "CO-ACC", "refresh_token": "CO-REF", "expires_in": 86400, "userType": "Company",
+                             "companyId": "co1", "approvedLocations": ["locA", "locB"]}
+            return 200, {"access_token": "LOC", "refresh_token": "R", "expires_in": 86400}
+        app.STATE["installs"] = install.Installs(self.store, http=http)
+
+    def test_scopes_have_no_oauth_write(self):
+        self.assertNotIn("oauth.write", install.SCOPES)
+
+    def test_company_callback_stores_nothing_and_calls_no_location_token(self):
+        s, h = call("GET", "/oauth/callback", query={"code": ["good"]})
+        self.assertEqual(s, 200)
+        self.assertIn(b"one business account at a time", h.body)
+        self.assertFalse([u for u in self.calls if "locationToken" in u])
+        self.assertEqual([u for u in self.calls if not u.endswith("/oauth/token")], [])
+        self.assertIsNone(self.store.get_company("co1"))
+        for loc in ("locA", "locB"):
+            self.assertIsNone(self.store.get_install(loc))
+        self.assertIsNone(FORBIDDEN.search(h.body.decode()))
+
+    def test_install_webhook_with_company_makes_no_call(self):
+        self.assertEqual(self.hook({"type": "INSTALL", "locationId": "locA", "companyId": "co1"})[0], 200)
+        self.assertEqual(self.calls, [])
+        self.assertIsNone(self.store.get_install("locA"))
+
+
 class TestScheduler(NoNetwork, Base):
     def test_requires_secret_and_runs_once(self):
         os.environ["HEALTH_CRON_SECRET"] = "cron-secret"
@@ -291,3 +337,20 @@ class TestScheduler(NoNetwork, Base):
         scheduler.tick(self.store, install.Installs(self.store), now)
         self.assertEqual(self.store._one("SELECT COUNT(*) FROM checks")[0], 1)
         self.assertEqual(self.store.latest_check(did)["started_at"], new)
+
+
+class TestV1Cleanup(NoNetwork, Base):
+    """CR-ghl-app2-compliance part B: v1 name, env-driven support address, no action secret."""
+    def test_zero_occurrences(self):
+        bad = (b"Domain & Site" + b" Health", b"Domain &amp; Site" + b" Health", b"dvir.domains@" + b"gmail.com", b"HEALTH_ACTION" + b"_SECRET")
+        for root, dirs, files in os.walk(HERE):
+            dirs[:] = [d for d in dirs if d not in ("__pycache__", ".ruff_cache")]
+            for fn in files:
+                with open(os.path.join(root, fn), "rb") as f:
+                    raw = f.read()
+                for b in bad:
+                    self.assertNotIn(b, raw, os.path.join(root, fn))
+
+    def test_name(self):
+        self.assertEqual(__import__("config").APP_NAME, "Email Domain Health")
+        self.assertIn(b"Email Domain Health", legal.page("terms"))

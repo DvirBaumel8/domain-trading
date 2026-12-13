@@ -2,7 +2,7 @@
 import os
 
 VERSION = "0.1.0"
-APP_NAME = "Domain & Site Health"
+APP_NAME = "Email Domain Health"
 NEUTRAL_NAME = "Your business"
 
 
@@ -43,7 +43,6 @@ def get():
         "CLIENT_SECRET": _s("HEALTH_GHL_CLIENT_SECRET"),
         "SHARED_SECRET": _s("HEALTH_SHARED_SECRET"),       # decrypts the signed Custom Page user context
         "TOKEN_KEY": _s("HEALTH_TOKEN_KEY"),               # encrypts tokens at rest; without it nothing is stored
-        "ACTION_SECRET": _s("HEALTH_ACTION_SECRET"),
         "TRIGGER_SECRET": _s("HEALTH_TRIGGER_SECRET"),
         "CRON_SECRET": _s("HEALTH_CRON_SECRET"),
         "BASE_URL": _s("HEALTH_BASE_URL", "http://localhost:8093").rstrip("/"),
