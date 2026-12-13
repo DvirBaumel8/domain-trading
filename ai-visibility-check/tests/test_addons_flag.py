@@ -7,7 +7,7 @@ import test_addons as ta  # noqa: E402  (Base, event, URLS; sets sys.path and en
 import server, products   # noqa: E402
 
 CHECK_URL = "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv"
-PAGES = ["/", "/index.html", "/more.html", "/faq.html", "/agency.html", "/privacy.html", "/refunds.html", "/sample-report.html",
+PAGES = ["/", "/index.html", "/more.html", "/faq.html", "/privacy.html", "/refunds.html", "/sample-report.html",
          "/terms.html", "/thanks.html", "/assets/config.js", "/assets/app.js", "/assets/style.css", "/assets/legal.css"]
 NAMES = {"payLinkMaps": "Google Maps Visibility Check", "payLinkListingsCheck": "Listings Consistency Check",
          "payLinkListings": "Listings with fix pack",

@@ -3,7 +3,7 @@ import http.client, json, os, re, sys, unittest, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_server as ts          # sets env, fake network, imports server  # noqa: E402
-import server, agency             # noqa: E402
+import server, ratelimit             # noqa: E402
 from server_base import ServerCase  # noqa: E402
 from site_config import SUPPORT_EMAIL  # noqa: E402
 
@@ -20,7 +20,7 @@ def stored():
 
 class ReserveCase(ServerCase):
     def setUp(self):
-        agency.reset_limits()
+        ratelimit.reset_limits()
         d = os.path.join(server.LOCAL_ORDERS, "reservations")
         for n in stored():
             os.remove(os.path.join(d, n))
@@ -182,7 +182,7 @@ class AdminTests(ReserveCase):
 
     def test_bad_token_limited(self):
         os.environ["RESERVE_ADMIN_TOKEN"] = TOKEN
-        codes = [self.admin("GET", "/api/reservations", "bad")[0] for _ in range(agency.BAD_TOKEN_PER_MINUTE + 2)]
+        codes = [self.admin("GET", "/api/reservations", "bad")[0] for _ in range(ratelimit.BAD_TOKEN_PER_MINUTE + 2)]
         self.assertEqual(codes[0], 401)
         self.assertEqual(codes[-1], 429)
 

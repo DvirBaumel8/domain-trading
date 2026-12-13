@@ -118,7 +118,7 @@ def card_html(ref=""):
         "cancelling stops the next payment and the month you paid for stays.</p>\n"
         '<a class="btn ghost" href="%s" rel="nofollow noopener">Start the monthly re-check &mdash; $%d a month</a>\n'
         '<p class="small"><a href="/refunds.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a> &middot; '
-        'Secure checkout by Polar &middot; For many clients, see <a href="/agency.html">the agency page</a>.</p></div>'
+        'Secure checkout by Polar.</p></div>'
         % (price, n, times_text(r), engines_text(), base_price(), n * r, _html.escape(href, quote=True),
            price))
 

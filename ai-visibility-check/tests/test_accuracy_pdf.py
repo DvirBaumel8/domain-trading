@@ -175,17 +175,15 @@ class Dispatch(AccBase):
         self.assertTrue(data.startswith(b"%PDF"))
         self.assertIn(flat(texts.notice(acc["asked_at"])), flat(pdf_pages(data)[0]))
 
-    def test_base_and_bundle_served_reports_are_unchanged(self):
-        """Base: the button after <div class='page'>, as before; bundle: no button; an R1 bundle order gets none either."""
+    def test_base_served_report_is_unchanged(self):
+        """Base: the button after <div class='page'>, as before."""
         st = self.store()
         tok = "T" * 32
         btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{tok}.pdf' "
                "style='font-weight:700'>Download this report as a PDF</a></p>")
         base = "<html><body><div class='page'><h1>R</h1>" + report.PAGE_MARKER + "</div></body></html>"
         for oid, extra, want in (
-                ("ORD-BASE1", {}, base.replace("<div class='page'>", "<div class='page'>" + btn, 1)),
-                ("ORD-BUND1", {"bundle_id": "B-1"}, base),
-                ("ORD-ACCB1", {"bundle_id": "B-1", "order_type": "accuracy"}, base)):
+                ("ORD-BASE1", {}, base.replace("<div class='page'>", "<div class='page'>" + btn, 1)),):
             st.put(f"orders/{oid}.json", {"token": tok, "status": "ready", **extra}, overwrite=True)
             st.put_text(f"reports/{oid}/report.html", base)
             st.put(f"tokens/{delivery._tkey(tok)}.json", {"order_id": oid}, overwrite=True)

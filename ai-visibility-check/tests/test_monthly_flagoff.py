@@ -1,7 +1,8 @@
 """CR-AVC-FREEMIUM-B2, Part L: AVC_MONTHLY only gates new sign-ups and display. A subscription that exists is always
 served. Acceptance 1 to 9 and the byte-identical pin against the merge base (tests/fixtures/monthly_b2_pin.json, made
 from the code of the merge base with the flag unset; "/", "/more.html" and "/assets/config.js" re-recorded by the Polar
-compliance CR, 12 Dec 2026: dated sample captions, no add-on checkout). B1's own flag-off pins that Part L changed are in test_monthly_off.py."""
+compliance CR, 12 Dec 2026: dated sample captions, no add-on checkout). The 13 Dec 2026 D3 removal re-recorded the pages that lost the "For agencies" link or an agency sentence (and the sitemap and llms.txt),
+from this code with the flag unset, and deleted the two agency page pins. B1's own flag-off pins that Part L changed are in test_monthly_off.py."""
 import hashlib, inspect, json, os, re
 from unittest import mock
 

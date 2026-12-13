@@ -38,7 +38,7 @@ def public_page_texts():
     lookup), the other pages named in the CR, llms.txt and the sitemap."""
     import server
     out = {}
-    for path in list(discovery.PUBLIC_PAGES) + ["/index.html", "/more.html", "/faq.html", "/agency.html", "/thanks.html"]:
+    for path in list(discovery.PUBLIC_PAGES) + ["/index.html", "/more.html", "/faq.html", "/thanks.html"]:
         f = server.public_file(path)
         assert f, path
         with open(f, "rb") as fh:
@@ -64,7 +64,7 @@ class SampleSwap(unittest.TestCase):
         for line in idx.splitlines():
             if "sample" in line.lower():
                 self.assertNotIn("Austin", line)
-        for text in (read("agency.html"), discovery.llms_txt()):
+        for text in (discovery.llms_txt(),):
             for line in text.splitlines():
                 if "sample" in line.lower():
                     self.assertNotIn("Austin", line)

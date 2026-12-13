@@ -54,8 +54,8 @@ PAY_KEYS = {"payLinkCheck": "base", "payLinkMaps": "maps", "payLinkListingsCheck
             "payLinkListings": "listings",
             "payLinkContent": "content", "payLinkBundle": "bundle"}
 
-# The one server-side map of Polar checkout URLs. Only the base check (and the agency / monthly links behind their
-# own flags) is served; the add-on ones never are (addons_checkout_on). Kept to recognise the products, not to sell.
+# The one server-side map of Polar checkout URLs. Only the base check (and the monthly links behind their
+# own flag) is served; the add-on ones never are (addons_checkout_on). Kept to recognise the products, not to sell.
 PAY_LINKS = {
     "payLinkCheck": "https://buy.polar.sh/polar_cl_y4lp8S18BldD0ZyWWdevI07SSgM4eXEwJ6zOI4Fw8mv",
     "payLinkMaps": "https://buy.polar.sh/polar_cl_WLbIDFdoECel8rAZTJvC6UaexF6pSCNv9MpoY1vyfj2",
@@ -67,61 +67,8 @@ PAY_LINKS = {
 ADDON_PAY_KEYS = ("payLinkMaps", "payLinkListingsCheck", "payLinkListings", "payLinkContent", "payLinkBundle")
 
 
-# Agency report bundles (CR-133). Behind AIVIS_AGENCY: only the exact value '1' turns the feature on.
-# N reports -> proposed list price in whole USD (not live: no Polar product ids exist and the flag is off).
-AGENCY_BUNDLE_PRICES_USD = {1: 59, 5: 245, 10: 475, 25: 1075}
-AGENCY_SIZES = (1, 5, 10, 25)
-AGENCY_PAY_KEYS = {"payLinkAgency1": 1, "payLinkAgency5": 5, "payLinkAgency10": 10, "payLinkAgency25": 25}
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 _LINK = re.compile(r"https://buy\.polar\.sh/polar_cl_[A-Za-z0-9_-]+")
-
-
-def agency_on():
-    """AIVIS_AGENCY, read at request time: only the exact string '1' turns the agency feature on."""
-    return os.environ.get("AIVIS_AGENCY") == "1"
-
-
-def agency_product_ids():
-    """N -> product id, read from AIVIS_AGENCY_PRODUCT_<N> at request time. Only valid UUIDs count; an id used for an
-    earlier size or equal to a PRODUCTS id is ignored for the later size and only its count is logged (never a value)."""
-    out, ignored = {}, 0
-    for n in AGENCY_SIZES:
-        v = os.environ.get(f"AIVIS_AGENCY_PRODUCT_{n}", "").strip().lower()
-        if not _UUID.fullmatch(v):
-            continue
-        if v in out.values() or v in {k.lower() for k in PRODUCTS}:
-            ignored += 1
-            continue
-        out[n] = v
-    if ignored:
-        print(f"agency: {ignored} duplicate or clashing product setting(s) ignored", file=sys.stderr)
-    return out
-
-
-def agency_bundles():
-    """Product id -> {type: agency_bundle, reports: N, price_usd}, only for sizes whose id is set and valid."""
-    return {pid: {"type": "agency_bundle", "name": "Agency report bundle", "reports": n,
-                  "price_usd": AGENCY_BUNDLE_PRICES_USD[n], "autorun": False, "manual": ()}
-            for n, pid in agency_product_ids().items()}
-
-
-def agency_info(product_id):
-    """The bundle product for this id, or None (also None while the flag is off)."""
-    if not agency_on() or not isinstance(product_id, str):
-        return None
-    return agency_bundles().get(product_id.strip().lower())
-
-
-def agency_pay_links():
-    """Bundle checkout URLs to show, from AIVIS_AGENCY_LINK_<N>: only valid ones, only with the flag on."""
-    if not agency_on():
-        return {}
-    out = {}
-    for key, n in AGENCY_PAY_KEYS.items():
-        v = os.environ.get(f"AIVIS_AGENCY_LINK_{n}", "").strip()
-        if _LINK.fullmatch(v):
-            out[key] = v
-    return out
 
 
 # Monthly plan (CR-AVC-FREEMIUM-B). Behind AVC_MONTHLY: only the exact value '1' turns it on. The product id and the
@@ -138,11 +85,11 @@ def monthly_on():
 
 
 def monthly_product_id():
-    """AIVIS_MONTHLY_PRODUCT: a valid UUID that is not a PRODUCTS id or an agency id, else "". Only a count is logged."""
+    """AIVIS_MONTHLY_PRODUCT: a valid UUID that is not a PRODUCTS id, else "". Only a count is logged."""
     v = os.environ.get("AIVIS_MONTHLY_PRODUCT", "").strip().lower()
     if not _UUID.fullmatch(v):
         return ""
-    if v in {k.lower() for k in PRODUCTS} or v in agency_product_ids().values():
+    if v in {k.lower() for k in PRODUCTS}:
         print("monthly: 1 clashing product setting ignored", file=sys.stderr)
         return ""
     return v
@@ -182,11 +129,11 @@ def accuracy_on():
 
 
 def accuracy_product_id():
-    """AIVIS_ACCURACY_PRODUCT: a valid UUID that is not a PRODUCTS, agency or monthly id, else "" (ignored)."""
+    """AIVIS_ACCURACY_PRODUCT: a valid UUID that is not a PRODUCTS or monthly id, else "" (ignored)."""
     v = os.environ.get("AIVIS_ACCURACY_PRODUCT", "").strip().lower()
     if not _UUID.fullmatch(v):
         return ""
-    if v in {k.lower() for k in PRODUCTS} or v in agency_product_ids().values() or v == monthly_product_id():
+    if v in {k.lower() for k in PRODUCTS} or v == monthly_product_id():
         print("accuracy: 1 clashing product setting ignored", file=sys.stderr)
         return ""
     return v

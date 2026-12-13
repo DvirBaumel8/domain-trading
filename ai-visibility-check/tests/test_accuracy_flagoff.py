@@ -6,7 +6,10 @@ The Polar compliance CR (12 Dec 2026) re-recorded seven: GET /, /index.html (dat
 (header and register line), /more.html and /assets/config.js (no add-on checkout), /health and /healthz ({"ok": true});
 health_text now reads the operator view /health/full and still equals main's /health body.
 The 13 Dec 2026 pre-deploy CRs re-recorded six and health_text: GET / and /index.html (no email field), /more.html (only
-the check is sold), /robots.txt and /llms.txt, /go/payLinkCheck (a 200 page, never a redirect); health_text gains git_sha."""
+the check is sold), /robots.txt and /llms.txt, /go/payLinkCheck (a 200 page, never a redirect); health_text gains git_sha.
+The 13 Dec 2026 D3 removal (agency bundles, outreach findings) re-recorded, from this code with the flag unset: GET /, /index.html,
+/faq.html, /more.html, /reserve.html (no "For agencies" link), /privacy.html and /terms.html (agency sentences gone), /llms.txt and
+/sitemap.xml (no agency page), health_text (no findings keys); the three agency page pins were deleted (in both pin files)."""
 import contextlib
 import hashlib
 import io
@@ -67,8 +70,7 @@ def snapshot3():
         for p in PART3_PATHS:
             s, head, body = http("GET", p)
             out["GET " + p] = [s, hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", body)).hexdigest()]
-        for p in ("/refunds.html", "/terms.html", "/privacy.html", "/thanks.html", "/more.html", "/index.html", "/faq.html",
-                  "/agency.html"):
+        for p in ("/refunds.html", "/terms.html", "/privacy.html", "/thanks.html", "/more.html", "/index.html", "/faq.html"):
             s, head, body = http("GET", p)
             out["GET " + p] = [s, hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", body)).hexdigest()]
     return out
@@ -131,7 +133,7 @@ class FlagUnset(AccBase):
         self.assertEqual(http("GET", "/accuracy.html")[0], 404)
 
     def test_the_files_on_disk_are_the_ones_main_has(self):
-        for name in ("terms.html", "refunds.html", "privacy.html", "index.html", "more.html", "faq.html", "agency.html", "thanks.html"):
+        for name in ("terms.html", "refunds.html", "privacy.html", "index.html", "more.html", "faq.html", "thanks.html"):
             self.assertNotIn(b"AI Accuracy Audit", open(os.path.join(os.path.dirname(__file__), "..", "site", name), "rb").read())
 
 

@@ -14,7 +14,7 @@ import server, products, discovery  # noqa: E402
 ADDON_KEYS = ("payLinkMaps", "payLinkListingsCheck", "payLinkListings", "payLinkContent", "payLinkBundle")
 CONFIRMED_NOTE = ("Matched in the official register under the name AI used. A name not matched is often a trade name, "
                   "another legal name or another town, so it may still be a real business.")
-PUBLIC_PAGES = ("/", "/index.html", "/more.html", "/faq.html", "/agency.html", "/privacy.html", "/refunds.html",
+PUBLIC_PAGES = ("/", "/index.html", "/more.html", "/faq.html", "/privacy.html", "/refunds.html",
                 "/sample-report.html", "/terms.html", "/thanks.html", "/llms.txt", "/sitemap.xml")
 
 

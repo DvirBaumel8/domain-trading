@@ -1,6 +1,6 @@
-"""A finished audit as plain JSON, and back. Re-branding a report re-renders from this: no engine call, no new answers.
+"""A finished audit as plain JSON, and back: the PDF is built from it (no engine call, no new answers).
 
-to_dict() keeps exactly what report_pro.render() and report_pdf.build() read. The numbers never depend on the brand.
+to_dict() keeps exactly what report_pro.render() and report_pdf.build() read.
 """
 import json
 import math

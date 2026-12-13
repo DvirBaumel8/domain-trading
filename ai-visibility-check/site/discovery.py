@@ -104,7 +104,7 @@ HOME_FAQ_QUESTIONS = ("Can you guarantee", "Is this what I'd see", "Which AI ass
 HOME_FAQ = tuple(next(x for x in FAQ if x[0].startswith(s)) for s in HOME_FAQ_QUESTIONS)
 _FAQ_LINKS = (("privacy policy", "/privacy.html"), ("refund policy", "/refunds.html"))
 
-PUBLIC_PAGES = ("/", "/more.html", "/faq.html", "/agency.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
+PUBLIC_PAGES = ("/", "/more.html", "/faq.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
 
 # ---- origin helper -------------------------------------------------------------------------------
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -209,16 +209,6 @@ def memory_mode():
         return False
 
 
-def cost_cut_mode():
-    """True only when AIVIS_ROUNDS is not full or AIVIS_PROMPTS is not 30 (CR-AVC-COST-CUT): the pages whose words would
-    become false are replaced at render time. A bad value never breaks a page: it reads as the default here (the order
-    path rejects it)."""
-    try:
-        return config.rounds_mode() != config.DEFAULT_ROUNDS or config.prompts_override() not in (None, config.DEFAULT_PROMPTS)
-    except ValueError:
-        return config.prompts_override() not in (None, config.DEFAULT_PROMPTS)
-
-
 def faq_view(items=None):
     """FAQ (or the given items) as the pages show it now: the memory wording only when AIVIS_GEMINI_MODE=memory."""
     items = FAQ if items is None else items
@@ -312,7 +302,7 @@ def nav_html():
             f'<a class="btn" data-pay="payLinkCheck" href="{PAY_URL()}">Get the report \u2014 $149</a>'
             '<details class="menu"><summary aria-label="Menu"></summary><div class="menu-links">'
             '<a href="/#check">Free quick check</a><a href="/#sample">Sample report</a><a href="/faq.html">FAQ</a>'
-            '<a href="/more.html">Other services</a><a href="/agency.html">For agencies</a></div></details></div></div></nav>')
+            '<a href="/more.html">Other services</a></div></details></div></div></nav>')
 
 
 def price_card_html():
@@ -407,7 +397,7 @@ def llms_txt(origin=""):
              f"- [{cfg['brand']}]({o}/): what the check does and the free quick check",
              f"- [Other services]({o}/more.html): the check and the reports not on sale yet; " + _monthly_line(),
              f"- [Sample report]({o}/sample-report.html): an example report with business names hidden",
-             f"- [For agencies]({o}/agency.html): reports under your own logo", "",
+             "",
              "## Trades"]
     lines += [f"- [AI visibility for {n.plural}]({o}/for/{s})" for s, n in trades()]
     cp = city_paths()

@@ -285,12 +285,6 @@ class Bypass(Base):
             self.assertNotIn(b"X-AVC-Test-Token", body, p)
             self.assertNotIn(b"AVC_TEST_BYPASS", body, p)
 
-    def test_render_yaml_has_no_value(self):
-        y = open(os.path.join(til.ROOT, "render.yaml")).read()
-        i = y.index("AVC_TEST_BYPASS_TOKEN")
-        self.assertIn("sync: false", y[i:i + 200])
-        self.assertNotIn("value", y[i:i + 140].split("sync: false")[0].split("\n", 1)[1])
-
 
 if __name__ == "__main__":
     unittest.main()

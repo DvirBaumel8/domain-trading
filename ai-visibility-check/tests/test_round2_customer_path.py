@@ -463,15 +463,6 @@ class Refunded(Base):
         self.assertEqual(self.order(oid)["status"], "ready")
         self.assertEqual(len(self.sent), n)
 
-    def test_agency_bundle_path_is_unchanged(self):
-        oid, _ = self.ready_order()
-        o = self.order(oid); o["bundle_id"] = "B1"
-        self.store().put(f"orders/{oid}.json", o, overwrite=True)
-        with mock.patch.object(server.agency, "handle_refund", return_value={"status": "refunded", "bundle_id": "B"}) as h:
-            self.refund_event(oid)
-        h.assert_called_once()
-        self.assertEqual(self.order(oid)["status"], "ready")
-
 
 class Health(Base):
     def health(self):
@@ -504,7 +495,7 @@ class Health(Base):
         text = json.dumps(self.health())
         for secret in list(td.KEYS.values()) + [td.EMAIL, "test-secret", "alert.invalid"]:
             self.assertNotIn(secret, text)
-        self.assertEqual(set(self.health()), {"ok", "git_sha", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "contact_configured", "findings", "findings_lane_open", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
+        self.assertEqual(set(self.health()), {"ok", "git_sha", "autorun", "allow_paid", "alerts", "test_mode", "orders_store", "cap_usd", "hold_at", "tracking", "contact_configured", "freemium_ui", "monthly", "monthly_ready", "monthly_public"})
 
 
 if __name__ == "__main__":

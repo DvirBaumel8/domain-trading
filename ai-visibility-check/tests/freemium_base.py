@@ -47,7 +47,7 @@ class FreemiumCase(server_base.ServerCase):
         track.reset(); freemium.reset()
         for d in (server.JOBS, server.JOB_META, server.CHECK_LOG, server.ROSTER_CACHE):
             d.clear()
-        free_caps.install(free_caps.CapLedger(clock=lambda: self.now, lane_load=server._lane_load, lane_save=server._lane_save,
+        free_caps.install(free_caps.CapLedger(clock=lambda: self.now,
                                               daily_caps={"gemini": 1e9, "openai": 1e9}, daily_max=10 ** 6))
         for k in ("AVC_TEST_BYPASS_TOKEN", "AIVIS_REDIRECT_TO", "AVC_FREEMIUM_UI", "AVC_TRACK"):
             os.environ.pop(k, None)

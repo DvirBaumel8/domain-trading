@@ -86,7 +86,7 @@ class Base(ServerCase):
 class StaticTests(Base):
     def test_public_pages_ok(self):
         for p in ["/", "/index.html", "/thanks.html", "/terms.html", "/privacy.html", "/refunds.html",
-                  "/agency.html", "/sample-report.html", "/sample-report.pdf", "/assets/app.js",
+                  "/sample-report.html", "/sample-report.pdf", "/assets/app.js",
                   "/assets/style.css", "/assets/config.js", "/INDEX.HTML", "/index.html?x=1"]:
             self.assertEqual(self.req("GET", p)[0], 200, p)
 

@@ -225,7 +225,7 @@ class Checkout(PageBase):
         self.assertEqual(products.accuracy_pay_links(), {"payLinkAccuracy": LINK})
         os.environ["AVC_ACCURACY"] = "0"
         self.assertEqual(products.accuracy_pay_links(), {})
-        self.assertNotIn("payLinkAccuracy", {**products.visible_pay_links(), **products.agency_pay_links()})
+        self.assertNotIn("payLinkAccuracy", products.visible_pay_links())
 
 
 class CleanCopy(PageBase):

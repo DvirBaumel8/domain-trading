@@ -5,7 +5,7 @@ import datetime, html, os, re, tempfile
 from monthly_base import MonthlyBase, delivery, monthly, products
 import monthly_copy as mc
 import test_avc_copy_leftovers as cl
-from aivis import free_config
+
 from aivis.order import LEAN_POOL_MAX_DAYS, TIERS
 from site_config import SUPPORT_EMAIL
 
@@ -218,7 +218,5 @@ class Wording(MonthlyBase):
         import inspect
         for mod in (mc,):
             src = inspect.getsource(mod)
-            for banned in ("free_caps", "free_config", "findings"):
+            for banned in ("free_caps", "free_config"):
                 self.assertNotIn("import " + banned, src)
-        self.assertEqual(free_config.DEFAULT_FINDINGS_MONTHLY_USD, 4.00)
-        self.assertEqual(free_config.FINDINGS_FLOOR_USD, 1.00)

@@ -31,15 +31,13 @@ import delivery                             # noqa: E402
 import testmode                             # noqa: E402
 import products                             # noqa: E402
 import polar_adapter                        # noqa: E402
-import agency                               # noqa: E402
-import agency_web                           # noqa: E402
+import ratelimit                            # noqa: E402
 import discovery                            # noqa: E402
 import refs                                 # noqa: E402
 import track                                # noqa: E402
 import attrib                               # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
-import findings                             # noqa: E402
 import monthly                              # noqa: E402
 import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
@@ -79,11 +77,10 @@ ROSTER_OPENER = None        # tests inject a fake
 JOB_KEEP_SECONDS = 3600     # finished JOBS entries are dropped after this
 JOB_META = {}               # job id -> {"ip", "started", "finished"}; never sent to the browser
 CHECK_LOG = {}              # client address -> start times of recent checks
-PUBLIC_FILES = {"index.html", "more.html", "faq.html", "agency.html", "reserve.html", "agency-terms.html", "agency-thanks.html", "privacy.html", "refunds.html", "sample-report.html",
+PUBLIC_FILES = {"index.html", "more.html", "faq.html", "reserve.html", "privacy.html", "refunds.html", "sample-report.html",
                 "sample-report.pdf", "terms.html", "thanks.html", "favicon.ico", "chrome-ext-privacy.html",
                 "accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}
 ACCURACY_FILES = {"accuracy.html", "sample-accuracy.html", "sample-accuracy.pdf"}   # R1: in PUBLIC_FILES, but served only with AVC_ACCURACY=1
-AGENCY_ONLY_FILES = {"agency-terms.html", "agency-thanks.html"}    # served only while AIVIS_AGENCY=1
 PUBLIC_DIRS = {"assets": {".css", ".js", ".png"}}   # direct children only, these extensions only
 LOCAL_ORDERS = os.environ.get("ORDERS_LOCAL_DIR") or os.path.join(HERE, "..", "private-orders")
 
@@ -141,7 +138,7 @@ def track_page(raw, ref=""):
     tag = b'<script src="/assets/track.js" defer></script>'
     m = _REF_TAG.search(raw)
     raw = raw[:m.end()] + tag + raw[m.end():] if m else raw.replace(b"</body>", tag + b"</body>", 1)
-    shown = {**products.visible_pay_links(), **products.agency_pay_links()}
+    shown = products.visible_pay_links()
     i = raw.find(PRIVACY_ANCHOR)
     j = raw.find(b"</ul>", i) if i >= 0 else -1
     if j >= 0:                      # privacy.html: one more item at the end of "What we collect"
@@ -162,10 +159,6 @@ REFUND_SUBSTITUTE_MEMORY = (b"we will not substitute a free-model result, or a m
                             b"report shows as web-search, and call it the paid report. In your report Gemini is shown as "
                             b"model-memory (no web search); that is how Gemini is delivered, not a substitute. "
                             b"We will either complete")
-
-
-AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
-AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
 
 
 THANKS_EMAIL_ANCHOR = b"Your AI Visibility Check report appears on a private page within 2 business days after payment and completed intake."
@@ -194,8 +187,6 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
-    if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
-        raw = raw.replace(AGENCY_METHOD_TODAY, AGENCY_METHOD_COST_CUT)
     if SUPPORT_EMAIL:
         raw = raw.replace(b"{{SUPPORT_EMAIL}}", _html.escape(SUPPORT_EMAIL).encode())
     else:       # AVC_SUPPORT_EMAIL unset: mail links become plain text, the address becomes a neutral line
@@ -227,7 +218,7 @@ def preview_page(raw):
 
 def config_js():
     """The served assets/config.js, generated: add-on checkout URLs never (products.addons_checkout_on)."""
-    links = {**products.visible_pay_links(), **products.agency_pay_links()}
+    links = products.visible_pay_links()
     if track.enabled():             # AVC_TRACK=1: every checkout link is the same-site /go/<key>
         links = {k: "/go/" + k for k in links}
     cfg = {"brand": "AI Visibility Check", **links, "contactEmail": SUPPORT_EMAIL, "apiBase": ""}
@@ -424,8 +415,6 @@ def public_file(raw):
         return None
     if p == "":
         p = "index.html"
-    if p == "agency-thanks":            # the checkout success URL has no extension; this one page only
-        p = "agency-thanks.html"
     if p == "reserve":
         p = "reserve.html"
     if p in ACCURACY_FILES and not products.accuracy_on():      # off: the 404 of any unknown path
@@ -442,7 +431,7 @@ def public_file(raw):
 
 def beacon_path_ok(p):
     """The public path of a page the beacon may count: the public HTML files plus /for/<trade>, /city, /city/<slug>
-    and /ai-answers/<slug>, from the same lists the routes use. Never a private page or /agency-thanks."""
+    and /ai-answers/<slug>, from the same lists the routes use. Never a private page."""
     if not isinstance(p, str) or not 1 <= len(p) <= 80:
         return False
     if p in ("/", "/reserve"):
@@ -450,11 +439,11 @@ def beacon_path_ok(p):
     m = re.fullmatch(r"/([a-z0-9-]+\.html)", p)
     if m:
         name = m.group(1)
-        if name in ("index.html", "agency-thanks.html") or name not in PUBLIC_FILES:
+        if name == "index.html" or name not in PUBLIC_FILES:
             return False
         if name in ACCURACY_FILES and not products.accuracy_on():
             return False
-        return products.agency_on() or name not in AGENCY_ONLY_FILES
+        return True
     m = re.fullmatch(r"/for/([a-z0-9-]{1,80})", p)
     if m:
         return discovery.trade_by_slug(m.group(1)) is not None
@@ -508,12 +497,12 @@ def reserve_admin(headers, peer=""):
     if len(want) < 24:
         return 404, "not found"
     ip = client_ip(headers, peer)
-    if agency.limited("badtoken", ip, agency.BAD_TOKEN_PER_MINUTE):
+    if ratelimit.limited("badtoken", ip, ratelimit.BAD_TOKEN_PER_MINUTE):
         return 429, "Too many attempts, try again in a minute."
     h = headers.get("Authorization") or ""
     got = h[7:].strip() if h.lower().startswith("bearer ") else ""
     if not got or not hmac.compare_digest(got.encode(), want.encode()):
-        agency.note("badtoken", ip)
+        ratelimit.note("badtoken", ip)
         return 401, "unauthorized"
     return None
 
@@ -766,7 +755,7 @@ def alert_text(kind, oid="", status="", ptype="", ref="", detail=""):
     oid = oid if re.fullmatch(r"(ORD-\d{6}-[a-f0-9]{6}|MAN-[a-f0-9]{12}|\d{8}-[0-9a-f]{32})", oid or "") else ""
     if kind == "reservation":       # the id and the kind only: never the email or the agency name
         return f"[AVC] new reservation {oid}".strip(), "\n".join([f"Reservation: {oid}", "Reason: reservation"])
-    ptype = ptype if ptype in products.known_types() or ptype == "agency_bundle" else "unknown"
+    ptype = ptype if ptype in products.known_types() else "unknown"
     status = re.sub(r"[^a-z_ ]", "", str(status or "").lower())[:30]
     ref = clean_ref(ref)
     what = ALERT_TITLES.get(kind, "alert")
@@ -852,9 +841,8 @@ def retry_pending_alerts(store):
 delivery.EVENT = notify_event
 testmode.install(lambda text: alert(text))     # MAILER is the test transport; it sends nothing while test mode is off
 delivery.CHANNEL = alerts_configured
-agency.install(lambda text: alert(text))
 monthly.bind(sys.modules[__name__], lambda text: alert(text))
-monthly.install(lambda text: alert(text))     # chained in front of the agency pair; answers "" for any other order
+monthly.install(lambda text: alert(text))     # its gate answers "" for any other order
 
 
 def email_key(email):
@@ -1041,7 +1029,7 @@ def process_paid(store, d, eid):
         return _process_paid(store, d, eid)
 
 
-def paid_internal(store, d, meta_oid, bundle):
+def paid_internal(store, d, meta_oid):
     """CR-AVC-TRACK-INTERNAL rule (d): the Polar payload says test, or (not a bundle) the intake order has "test": true.
     Switch off: False without reading anything. Rule (c), the ref, is applied by track.record. Never raises."""
     if not track.internal_on():
@@ -1049,7 +1037,7 @@ def paid_internal(store, d, meta_oid, bundle):
     try:
         if d.get("test") is True:
             return True
-        if bundle or not re.fullmatch(r"ORD-\d{6}-[a-f0-9]{6}", meta_oid):
+        if not re.fullmatch(r"ORD-\d{6}-[a-f0-9]{6}", meta_oid):
             return False
         o = store.get(f"orders/{meta_oid}.json")[0]
         return isinstance(o, dict) and o.get("test") is True
@@ -1071,17 +1059,8 @@ def _process_paid(store, d, eid):
     attr_ref = refs.clean_ref((d.get("metadata") or {}).get("reference_id"))   # campaign tag from the checkout link
     ids = products.product_ids(d)
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
-    bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
     kind = "renewal" if d.get("billing_reason") == "subscription_cycle" else "paid_order"
-    internal = paid_internal(store, d, meta_oid, bundle)
-    if bundle:          # agency bundle: one normalised event, one create-only bundle per Polar order id
-        res = agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
-        if res.get("status") == "bundle":       # the create-only bundle write succeeded: count once
-            paid_count(kind, attr_ref, internal)
-        elif res.get("status") == "held":       # held: no bundle, but a paid order; the create-only marker counts it once
-            if store.put(f"paid_marks/{ref}.json", {"ref": ref, "kind": kind, "at": now().isoformat(timespec="seconds")}):
-                paid_count(kind, attr_ref, internal)
-        return res
+    internal = paid_internal(store, d, meta_oid)
     if info is None and len(ids) == 1:      # None unless AVC_MONTHLY=1 and this is the monthly product, or (flag off) a renewal of a known plan
         info = products.monthly_info(ids[0]) or products.accuracy_info(ids[0]) or monthly.existing_info(store, d, ids[0])
     off_signup = info is None and len(ids) == 1 and monthly.off_signup(d, ids[0])   # a new $29 sign-up while AVC_MONTHLY is off
@@ -1219,9 +1198,7 @@ def run_event(store, d, eid, etype, reraise=False):
             alert(f"Order {base_oid}: refunded")
             notify_event("refunded", oid=base_oid, status="refunded", ptype="base")
         res = (mon if mon is not None else {"status": "refunded", "order_id": base_oid} if base_oid else
-               process_paid(store, d, eid) if etype == "order.paid" else
-               agency.handle_refund(store, polar_adapter.parse(etype, d), clean_ref(d.get("id")) or "x", alert)
-               if etype == "order.refunded" and isinstance(d, dict) else {"status": "ignored"})
+               process_paid(store, d, eid) if etype == "order.paid" else {"status": "ignored"})
     except BaseException as e:
         log("event failed: " + type(e).__name__)
         try:
@@ -1538,11 +1515,6 @@ def fetch_roster(niche, city):
     return "ok", names
 
 
-def fetch_roster_pair(niche, city):
-    """(register status, roster entries) for the findings lane; the same register lookup as the free check."""
-    return fetch_roster(niche, city)
-
-
 def free_summary_line(answers, expected, reasons, masked=None):
     """One line for the logs: counts and reason codes only, no user text. `masked` = failures a fallback hid."""
     bad = "".join(f" {k}={v}" for k, v in sorted(reasons.items()) if k != "ok")
@@ -1579,16 +1551,8 @@ def _day_save(day, rec):
     Store().put(f"caps/daily-{day}.json", rec, overwrite=True)    # check count and estimated USD only
 
 
-def _lane_load(kind, key):
-    return Store().get(f"findings/lane/{kind}-{key}.json")[0]
-
-
-def _lane_save(kind, key, rec):
-    Store().put(f"findings/lane/{kind}-{key}.json", rec, overwrite=True)      # counts and estimated USD only
-
-
 free_caps.install(free_caps.CapLedger(clock=lambda: clock(), load=_cap_load, save=_cap_save, on_cap=free_cap_alert,
-                                      load_day=_day_load, save_day=_day_save, lane_load=_lane_load, lane_save=_lane_save))
+                                      load_day=_day_load, save_day=_day_save))
 
 
 def free_refusal():
@@ -1781,7 +1745,7 @@ def health():
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": "remote" if Store().remote else "local",
             "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
-            "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
+            "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
             **({"share": True} if share.on() else {}),       # CR-dist-2: off = no key (the flag-off health pin stays)
             **({"attrib": True} if attrib.on() else {}),     # CR-dist-1: the key exists only when AVC_ATTRIB is on
@@ -1827,18 +1791,13 @@ def test_order_endpoint(headers, body, origin):
     return 200, res
 
 
-def agency_heal(store):
-    if products.agency_on():
-        agency.heal(store)
-
-
 def maintenance_tick():
     """Resume lost runs, retry failed events and alerts, sweep stuck orders. One step failing never stops the rest."""
     store = Store()
     for step in (lambda: retry_events(store), lambda: delivery.resume_orders(store, alert),
                  lambda: monthly.overdue(store, alert),
                  lambda: delivery.sweep_orders(store, notify_event), lambda: retry_pending_alerts(store),
-                 lambda: agency_heal(store), lambda: track.snapshot(store), lambda: findings.purge(store),
+                 lambda: track.snapshot(store),
                  lambda: accuracy_purge.purge(store), lambda: share.purge(store)):
         try:
             step()
@@ -1851,7 +1810,6 @@ MAINTENANCE_SECONDS = 600
 
 def start_maintenance():
     track.start_flusher()
-    findings.start_worker(Store, fetch_roster_pair)      # flag AVC_FINDINGS=1 and an OpenAI key, else nothing starts
 
     def loop():
         while True:
@@ -1943,8 +1901,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def _pv(self, code, ctype, private):
         """One 'PV ...' stdout line per successful public HTML GET. Never raises, never changes the response."""
         try:
-            if (code == 200 and self.command == "GET" and ctype.startswith("text/html") and not private
-                    and not urllib.parse.urlsplit(self.path).path.endswith("/agency-thanks.html")):
+            if code == 200 and self.command == "GET" and ctype.startswith("text/html") and not private:
                 line = refs.pv_line(self.path)
                 if line:
                     print(line, flush=True)
@@ -1965,7 +1922,7 @@ class H(http.server.BaseHTTPRequestHandler):
         return self.rfile.read(n)
 
     def _bounded(self, limit):
-        """Body of an agency route: its own limit, read in bounded chunks. An oversize body is drained (never held in
+        """Body of a route with its own limit, read in bounded chunks. An oversize body is drained (never held in
         memory) up to 8 MB so the client gets the answer, then refused."""
         raw = self.headers.get("Content-Length")
         if raw is None or not re.fullmatch(r"[0-9]{1,9}", raw.strip()):
@@ -1981,36 +1938,6 @@ class H(http.server.BaseHTTPRequestHandler):
             self.close_connection = True
             raise ValueError("Request too large.")
         return self.rfile.read(n)
-
-    def _agency(self, method):
-        """Agency routes; False (nothing sent) while AIVIS_AGENCY is off or the path is not one of theirs."""
-        u = urllib.parse.urlsplit(self.path)
-        if not (u.path.startswith("/agency/") or (u.path.startswith("/r/") and u.path.endswith(".pdf"))):
-            return False
-        try:
-            res = agency_web.handle(method, u.path, u.query, client_ip(self.headers, self.client_address[0]),
-                                    self._bounded, Store())
-        except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
-            res = (500, "application/json", b'{"error": "Something went wrong."}')
-        if res is None:
-            return False
-        self._send(res[0], res[1], res[2], private=True)
-        return True
-
-    def _findings(self, method):
-        """CR-AVC-FINDING routes; False (nothing sent) when the path is not one of theirs. Flag off: their 404."""
-        u = urllib.parse.urlsplit(self.path)
-        try:
-            res = findings.route(method, u.path, u.query, self.headers, self._bounded, Store(), self._origin(),
-                                 clean, fetch_roster_pair, self.client_address[0])
-        except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
-            res = (500, "application/json", b'{"error": "Something went wrong."}')
-        if res is None:
-            return False
-        self._send(res[0], res[1], res[2], private=True)
-        return True
 
     def _token_gate(self, kind, token, remember=True):
         """True (and the answer sent) when this address is over the token-route limit, or the token was found unknown
@@ -2093,15 +2020,15 @@ class H(http.server.BaseHTTPRequestHandler):
             if not isinstance(d, dict):
                 return self._json(400, {"ok": False, "errors": {"form": BAD_FORM_MSG}}, no_store=True)
         ip = client_ip(self.headers, self.client_address[0])
-        if agency.limited("reserve", ip, RESERVE_PER_HOUR, 3600):
+        if ratelimit.limited("reserve", ip, RESERVE_PER_HOUR, 3600):
             return self._json(429, {"ok": False, "errors": {"form": "Too many requests, try again later."}}, no_store=True)
         if str(d.get("website") or "").strip():         # honeypot: look successful, keep nothing
-            agency.note("reserve", ip)
+            ratelimit.note("reserve", ip)
             return self._reserve_reply(html, 200, {"ok": True, "id": uuid.uuid4().hex})
         rec, err = reserve_check(d)
         if err:                                         # nothing is stored, so a typo does not use up the hour's allowance
             return self._reserve_reply(html, 400, {"ok": False, "errors": err})
-        agency.note("reserve", ip)
+        ratelimit.note("reserve", ip)
         now = datetime.datetime.now(datetime.timezone.utc)
         rid = now.strftime("%Y%m%d") + "-" + uuid.uuid4().hex
         rec = {"id": rid, "at": now.isoformat(timespec="seconds"), **rec, "ref": refs.clean_ref(d.get("ref")), "founding_price": RESERVE_FOUNDING_PRICE}
@@ -2238,7 +2165,7 @@ class H(http.server.BaseHTTPRequestHandler):
         reference_id added when the request has a valid ref. Never a redirect, so a crawler, link checker or `curl -L`
         can not open a Polar checkout session (INC-2026-12-13-01). Nothing of the destination comes from the request.
         One checkout_click per GET from a non-bot with the flag on."""
-        url = {**products.visible_pay_links(), **products.agency_pay_links(), **products.monthly_pay_links(),
+        url = {**products.visible_pay_links(), **products.monthly_pay_links(),
                **products.accuracy_pay_links()}.get(key)
         parts = urllib.parse.urlsplit(url or "")
         if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
@@ -2281,8 +2208,6 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(204); self.send_header("Cache-Control", "no-store"); self.end_headers()
 
     def do_DELETE(self):
-        if self._findings("DELETE"):
-            return
         path = urllib.parse.urlsplit(self.path).path
         m = re.fullmatch(r"/api/share/([^/]{1,64})", path)
         if m and share.on():                # CR-dist-2: the removal code, or the operator's stats bearer
@@ -2324,8 +2249,6 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._redirect(base)
         if path == "/api/stats":
             return self._stats()
-        if self._findings(self.command):
-            return
         m = re.fullmatch(r"/go/([A-Za-z0-9]{1,40})", path)
         if m:
             return self._go(m.group(1))
@@ -2387,7 +2310,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(200, out)
         m = re.fullmatch(r"/r/([A-Za-z0-9_-]{22,100})\.pdf", path)
         if m:
-            if self._token_gate("pdf", m.group(1), remember=False):     # an agency pdf may be served below: no unknown cache
+            if self._token_gate("pdf", m.group(1), remember=False):     # no unknown cache
                 return
             try:
                 data = delivery.report_pdf(Store(), m.group(1))
@@ -2396,8 +2319,6 @@ class H(http.server.BaseHTTPRequestHandler):
                 data = None
             if data:
                 return self._send(200, "application/pdf", data, private=True)
-        if self._agency("GET"):
-            return
         if self._sub(self.command):
             return
         m = re.fullmatch(r"/(r|status)/(.*)", path)
@@ -2464,17 +2385,12 @@ class H(http.server.BaseHTTPRequestHandler):
             ctype += "; charset=utf-8"
         with open(f, "rb") as fh:
             body = fh.read()
-        if os.path.basename(f) in AGENCY_ONLY_FILES and not products.agency_on():
-            return self._json(404, {"error": "not found"})
         if f.endswith(".html"):
-            if os.path.basename(f) == "agency.html" and products.agency_on():
-                body = agency_web.bundle_page(body)
-            ref = refs.ref_from_target(self.path) if track.enabled() and os.path.basename(f) != "agency-thanks.html" else ""
-            body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html", ref=ref)
+            ref = refs.ref_from_target(self.path) if track.enabled() else ""
+            body = render_page(body, self._origin(), counted=True, ref=ref)
             if os.path.basename(f) == "index.html" and not discovery.preview_on():     # CR-dist-1 C: `/` only
                 body = attrib.gsc_meta(body)
-            if os.path.basename(f) != "agency-thanks.html":      # private page: no hit log, no query is read
-                refs.record_hit(self.path, f, HERE, run_dir(), save_line)
+            refs.record_hit(self.path, f, HERE, run_dir(), save_line)
             if ref:                 # this body carries one visitor's ref: it must never be cached for another
                 return self._send(200, ctype, body, no_store=True)
         return self._send(200, ctype, body)
@@ -2512,7 +2428,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            if self._agency("POST") or self._findings("POST") or self._sub("POST"):
+            if self._sub("POST"):
                 return
             if self.path == "/api/t":
                 return self._beacon()

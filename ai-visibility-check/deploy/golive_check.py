@@ -25,7 +25,6 @@ GROUPS = (
                              "AIVIS_ANSWER_POOL_DIR", "AIVIS_POOL_DAYS", "AIVIS_ALLOW_PAID")),
     ("G4", "monthly", ("AVC_MONTHLY", "AIVIS_MONTHLY_PRODUCT", "AIVIS_MONTHLY_LINK", "AIVIS_MONTHLY_PLAN_CAP_USD",
                        "AIVIS_MONTHLY_PORTAL_URL", "AIVIS_MONTHLY_EFFECTIVE", "AIVIS_AUTORUN")),
-    ("G5", "suppression retention", ("AVC_SUPPRESS_RETENTION", "AVC_FINDINGS")),
 )
 OWNER = {k: g for g, _, keys in GROUPS for k in keys}
 
@@ -181,15 +180,7 @@ def check_g4(env):
     return out, on or bool(out)
 
 
-def check_g5(env):
-    out = []
-    on = _flag(env, "AVC_SUPPRESS_RETENTION", out)
-    if on and env.get("AVC_FINDINGS") != "1":
-        out.append("AVC_FINDINGS is not on")
-    return out, on or bool(out)
-
-
-CHECKS = {"G1": check_g1, "G2": check_g2, "G3": check_g3, "G4": check_g4, "G5": check_g5}
+CHECKS = {"G1": check_g1, "G2": check_g2, "G3": check_g3, "G4": check_g4}
 
 
 def evaluate(text):

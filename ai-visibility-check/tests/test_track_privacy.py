@@ -1,7 +1,7 @@
 """CR-AVC-TRACK: the free check and paid orders are counted once and only as counts, and nothing personal reaches
 the counts file or the daily snapshot. Acceptance 5, 6, 8. No network, no real AI call."""
 import contextlib, io, json, os, threading, unittest
-import agency_base as ab
+import pay_base as ab
 import test_addons as ta
 import test_free_check as tf
 import track_base as tb
@@ -10,7 +10,7 @@ import server, track
 ORDER_META = lambda ref: {"metadata": {"reference_id": ref}}      # noqa: E731
 
 
-class Paid(ab.AgencyBase):
+class Paid(ab.PayBase):
     def setUp(self):
         super().setUp()
         self.saved_track = (track.data_dir, track.clock)
@@ -64,14 +64,9 @@ class Paid(ab.AgencyBase):
         self.assertEqual(self.n("paid_order"), 1)
         self.assertEqual(sum(self.n(k) for k in ("renewal", "checkout_click")), 0)
 
-    def test_agency_bundle_counts_once_on_the_create_only_write(self):
-        self.assertEqual(self.pay(ab.BUNDLE5, "pol_b1", extra=ORDER_META("email-k3m9x2q7ab"))[1]["status"], "bundle")
-        self.assertEqual(self.pay(ab.BUNDLE5, "pol_b1", "evt-b1-again", extra=ORDER_META("email-k3m9x2q7ab"))[1]["status"], "duplicate")
-        self.assertEqual((self.n("paid_order", "email-k3m9x2q7ab"), self.n("paid_order")), (1, 1))
-
     def test_flag_off_counts_nothing(self):
         os.environ["AVC_TRACK"] = "0"
-        self.base("pol_off"); self.pay(ab.BUNDLE5, "pol_off_b")
+        self.base("pol_off")
         self.assertEqual(self.n("paid_order"), 0)
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "track.sqlite3")))
 

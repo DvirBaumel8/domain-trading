@@ -1,6 +1,6 @@
 """CR-AVC-TRACK-INTERNAL: our own traffic is kept apart from real visitors. Acceptance 1 to 8, 11, 13. Offline."""
 import contextlib, io, json, os, threading, time, unittest
-import agency_base as ab
+import pay_base as ab
 import test_addons as ta
 import test_free_check as tf
 import track_base as tb
@@ -233,8 +233,8 @@ class Refs(ib.InternalCase):
         self.assertEqual(self.n("view", "x-test-a", "internal"), 2)
 
 
-class Paid(ab.AgencyBase):
-    """Acceptance 5, and the agency-bundle choice."""
+class Paid(ab.PayBase):
+    """Acceptance 5."""
     def setUp(self):
         super().setUp()
         self.saved_track = (track.data_dir, track.clock)
@@ -290,13 +290,6 @@ class Paid(ab.AgencyBase):
         self.base("pol_ti6", extra={"test": True})
         self.base("pol_ti7", extra={"metadata": {"reference_id": "x-test"}})
         self.assertEqual((self.n("paid_order", "internal"), self.n("paid_order")), (2, 0))
-
-    def test_agency_bundle_uses_only_the_ref_and_the_payload_flag(self):
-        oid = self.order(True)                                 # a bundle never reads orders/<oid>.json
-        self.pay(ab.BUNDLE5, "pol_tb1", extra={"metadata": {"order_id": oid}})
-        self.pay(ab.BUNDLE5, "pol_tb2", extra={"metadata": {"reference_id": "x-deploy-test"}})
-        self.pay(ab.BUNDLE5, "pol_tb3", extra={"test": True})
-        self.assertEqual((self.n("paid_order", "internal"), self.n("paid_order")), (2, 1))
 
     def test_switch_off_counts_as_before(self):
         os.environ["AVC_TRACK_INTERNAL"] = "0"
@@ -394,7 +387,7 @@ class Unlock(ib.InternalCase):
         order.build_free_provider = lambda: fb.Provider()
         for d in (server.JOBS, server.JOB_META, server.CHECK_LOG, server.ROSTER_CACHE):
             d.clear()
-        free_caps.install(free_caps.CapLedger(clock=lambda: self.now, lane_load=server._lane_load, lane_save=server._lane_save,
+        free_caps.install(free_caps.CapLedger(clock=lambda: self.now, 
                                               daily_caps={"gemini": 1e9, "openai": 1e9}, daily_max=10 ** 6))
         freemium.reset()
         self.addCleanup(self.restore)

@@ -270,7 +270,7 @@ class RefOnNewPagesTests(Base):
         self.assertEqual(set(json.loads(raw)), {"at", "ref", "path"})
 
     def test_pages_include_ref_js(self):
-        for p in ["/for/dentists", "/city", "/city/dentists-austin-tx", "/", "/agency.html", "/sample-report.html",
+        for p in ["/for/dentists", "/city", "/city/dentists-austin-tx", "/", "/sample-report.html",
                   "/thanks.html"] + discovery.trade_paths():
             self.assertIn("/ref.js", self.get(p)[1].replace('src="assets/ref.js"', 'src="/assets/ref.js"'), p)
         self.assertEqual(self.get("/assets/ref.js")[0], 200)

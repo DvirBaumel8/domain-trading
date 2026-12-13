@@ -33,13 +33,13 @@ class Redirect(Base):
         os.environ["AIVIS_REDIRECT_TO"] = NEW
 
     def test_get_with_query(self):
-        s, loc, _ = self.req("GET", "/agency.html?ref=e01")
-        self.assertEqual((s, loc), (301, NEW + "/agency.html?ref=e01"))
+        s, loc, _ = self.req("GET", "/privacy.html?ref=e01")
+        self.assertEqual((s, loc), (301, NEW + "/privacy.html?ref=e01"))
 
     def test_root_nested_and_trailing_slash(self):
         os.environ["AIVIS_REDIRECT_TO"] = NEW + "/"
         self.assertEqual(self.req("GET", "/")[:2], (301, NEW + "/"))
-        self.assertEqual(self.req("GET", "/agency/p/tok/x?a=1&b=")[:2], (301, NEW + "/agency/p/tok/x?a=1&b="))
+        self.assertEqual(self.req("GET", "/sub/tok/x?a=1&b=")[:2], (301, NEW + "/sub/tok/x?a=1&b="))
         self.assertEqual(self.req("GET", "/x?")[1], NEW + "/x?")
 
     def test_head(self):
@@ -61,7 +61,7 @@ class Redirect(Base):
 
     def test_post_and_delete_not_redirected(self):
         for m, p in (("POST", "/api/polar/webhook"), ("POST", "/api/check"), ("POST", "/api/reserve"),
-                     ("POST", "/api/intake"), ("POST", "/agency/claim"), ("POST", "/agency/p/tok/x"),
+                     ("POST", "/api/intake"), ("POST", "/sub/tok/unsubscribe"),
                      ("DELETE", "/api/reservations/1")):
             s, loc, _ = self.req(m, p, {"Content-Length": "2", "Content-Type": "application/json"}, b"{}")
             self.assertNotEqual(s, 301, (m, p))
@@ -95,7 +95,7 @@ class PublicBase(Base):
     def test_env_wins_over_sslip_host(self):
         os.environ["AIVIS_PUBLIC_BASE_URL"] = NEW
         h = {"Host": SSLIP}
-        for p in ("/", "/agency.html", "/robots.txt", "/sitemap.xml", "/llms.txt", "/privacy.html"):
+        for p in ("/", "/robots.txt", "/sitemap.xml", "/llms.txt", "/privacy.html"):
             s, _, body = self.req("GET", p, h)
             self.assertEqual(s, 200, p)
             self.assertNotIn(b"sslip.io", body, p)

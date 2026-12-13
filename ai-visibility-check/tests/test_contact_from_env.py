@@ -18,7 +18,7 @@ class ContactFromEnv(unittest.TestCase):
         saved = (server.SUPPORT_EMAIL, server.BUSINESS_ADDRESS)
         server.SUPPORT_EMAIL = server.BUSINESS_ADDRESS = ""
         try:
-            for n in ("terms.html", "privacy.html", "refunds.html", "agency.html", "thanks.html"):
+            for n in ("terms.html", "privacy.html", "refunds.html", "thanks.html"):
                 page = server.render_page((ROOT / "site" / n).read_bytes()).decode()
                 self.assertNotIn("{{", page, n)
                 self.assertNotIn('href="mailto:{{', page, n)

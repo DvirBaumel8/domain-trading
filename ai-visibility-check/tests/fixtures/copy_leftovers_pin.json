@@ -26,7 +26,7 @@
  },
  "off /for/plumbers": {
   "cache_control": "public, max-age=3600",
-  "sha256": "53747368ea1af4db6a3c60791b338a29fdc3ef50a2a9f32b114a152b0919d265",
+  "sha256": "8d499a6e155b6bcb567cd9b835d904f5b7eee4ae646de60052afc66aa112b5db",
   "status": 200
  },
  "on /ai-answers/phoenix-az": {
@@ -46,7 +46,7 @@
  },
  "on /for/plumbers": {
   "cache_control": "public, max-age=3600",
-  "sha256": "87b9b664ac50c5a57a74e90c5985847d39c0a2fb390fe7c1ad8797c28a551230",
+  "sha256": "96fd9638980a3f4c448c4700e20e4a6f563bcdc39e5976185cf6c30c82bffc1a",
   "status": 200
  }
 }

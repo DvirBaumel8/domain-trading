@@ -28,9 +28,8 @@ CHANNEL = lambda: False           # server.py installs: is any alert channel con
 RESUME_STALE_SECONDS = 20 * 60    # a running order older than this is taken as lost
 STUCK_SECONDS = 2 * 3600
 ALERT_REPEAT_SECONDS = 6 * 3600
-GATE = lambda store, o: ""        # agency.py installs: a plain note when a run must wait (daily cap), else ""
-SETTLE = lambda store, o: None    # agency.py installs: a run ended (ready, or failed for good)
-RENDER_ARGS = lambda store, o: None   # agency.py installs: brand keywords for a bundle run's report
+GATE = lambda store, o: ""        # monthly.py installs: a plain note when a run must wait (monthly limit), else ""
+SETTLE = lambda store, o: None    # monthly.py installs: a run ended (ready, or failed for good)
 STATUS_EXTRA = lambda store, o: ""    # monthly.py installs: an extra line for a monthly plan order's status page
 OPTED_OUT = lambda store, o: False    # monthly.py installs: this order's subscription asked for no emails
 
@@ -50,27 +49,6 @@ def update_json(store, path, fn):
 
 
 SKIP = object()          # what an update function returns to leave the file as it is (server.Store.SKIP is the same)
-
-
-def chain_hooks(tag, gate, settle):
-    """Install a (gate, settle) pair IN FRONT of the one already there: the new gate is asked first, the first
-    non-empty note wins, and both settles run. Installing the same tag twice does nothing, so the install order of
-    two modules does not matter. Each gate must answer "" for orders that are not its own."""
-    global GATE, SETTLE
-    if tag in getattr(GATE, "tags", ()):
-        return
-    prev_gate, prev_settle = GATE, SETTLE
-
-    def g(store, o):
-        return gate(store, o) or prev_gate(store, o)
-
-    def s(store, o):
-        try:
-            settle(store, o)
-        finally:
-            prev_settle(store, o)
-    g.tags = s.tags = getattr(prev_gate, "tags", ()) + (tag,)
-    GATE, SETTLE = g, s
 
 
 def log(msg):
@@ -104,7 +82,7 @@ def order_for_token(store, token):
 
 
 def report_html(store, token):
-    """The ready report for this token, else None. A one-order report (not an agency bundle report) gets a PDF
+    """The ready report for this token, else None. A one-order report gets a PDF
     download button (base: after <div class='page'>; R1: after its accuracy-report marker); the stored file is not changed."""
     oid, o = order_for_token(store, token)
     if o and o.get("status") == "refunded":
@@ -113,7 +91,7 @@ def report_html(store, token):
     if not o or o.get("status") != "ready":
         return None
     page = store.get_text(f"reports/{oid}/report.html")
-    if not page or o.get("bundle_id"):
+    if not page:
         return page
     btn = (f"<style>@media print{{.dl{{display:none}}}}</style><p class='dl'><a href='/r/{token}.pdf' "
            "style='font-weight:700'>Download this report as a PDF</a></p>")
@@ -127,14 +105,14 @@ def report_html(store, token):
 def report_pdf(store, token):
     """PDF bytes of a ready one-order report, built from its stored result (no engine call), else None."""
     oid, o = order_for_token(store, token)
-    if not o or o.get("status") != "ready" or o.get("bundle_id"):
+    if not o or o.get("status") != "ready":
         return None
     return _pdf_of(store, oid, o)
 
 
 def _pdf_of(store, oid, o):
     import json
-    if o.get("order_type") == "accuracy":       # R1: built from accuracy.json alone (no engine call); base and bundle below
+    if o.get("order_type") == "accuracy":       # R1: built from accuracy.json alone (no engine call); base below
         from aivis.accuracy import report_pdf as apdf
         text = store.get_text(f"reports/{oid}/accuracy.json")
         return apdf.build(json.loads(text)) if text else None
@@ -185,7 +163,7 @@ def send_buyer_email(store, oid, alert=None):
     o, _ = store.get(f"orders/{oid}.json")
     if not buyer_email_on() and not _test_order(o):      # a test order while test mode is on sends without the flag
         return False
-    if not o or o.get("buyer_emailed") or o.get("bundle_id") or o.get("status") == "refunded":
+    if not o or o.get("buyer_emailed") or o.get("status") == "refunded":
         return False
     if o.get("subscription_id") and OPTED_OUT(store, o):     # a choice, not a failed send: no alert, flagged on the order
         if o.get("buyer_email_skipped") != "optout":
@@ -330,7 +308,7 @@ def refund_base_order(store, ref):
     marked it refunded, "" when it is unknown, not a base order, or already refunded (a replay changes nothing)."""
     for o in list_orders(store):
         if (o.get("paid") is True and o.get("paid_ref") == ref and o.get("order_type", "base") == "base"
-                and not o.get("bundle_id") and not o.get("subscription_id")):
+                and not o.get("subscription_id")):
             if o.get("status") == "refunded":
                 return ""
             oid = o["order_id"]
@@ -510,9 +488,8 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
             cap = order_cap_usd()
             if spent >= cap - 1e-9:
                 raise JobFailed("spend cap reached", retryable=False)
-            args = RENDER_ARGS(store, o)
             kept = _kept_answers(store, oid)
-            files = build_report({**o, "_render": args} if args else o, cap - spent, roster_fn,
+            files = build_report(o, cap - spent, roster_fn,
                                  providers_fn() if providers_fn else None,
                                  **({"answers_json": kept} if kept else {}))
             spent += files.pop("spent_usd")

@@ -23,7 +23,7 @@ class InternalCase(tb.TrackCase):
         os.environ["AVC_TRACK_ORIGIN_KEY"] = ORIGIN_KEY
         from aivis import free_caps                 # a private daily ledger: a queued check must not use the shared one
         self.led = free_caps.LEDGER
-        free_caps.install(free_caps.CapLedger(clock=lambda: self.now, lane_load=server._lane_load, lane_save=server._lane_save,
+        free_caps.install(free_caps.CapLedger(clock=lambda: self.now, 
                                               daily_caps={"gemini": 1e9, "openai": 1e9}, daily_max=10 ** 6))
         self.addCleanup(free_caps.install, self.led)
 

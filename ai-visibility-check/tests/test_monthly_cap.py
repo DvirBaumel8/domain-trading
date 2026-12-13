@@ -2,11 +2,11 @@
 import datetime, os
 from unittest import mock
 
-from monthly_base import MonthlyBase, agency, delivery, monthly, products, server
+from monthly_base import MonthlyBase, delivery, monthly, products, server
 from aivis import config
 
-AG_ORDER = {"order_id": "ORD-261208-aaaaaa", "bundle_id": "B1", "business_name": "Austin Dental Spa", "city": "Austin, TX",
-            "niche": "dentist", "plan": "check"}
+BASE_ORDER = {"order_id": "ORD-261208-aaaaaa", "business_name": "Austin Dental Spa", "city": "Austin, TX",
+              "niche": "dentist", "plan": "check"}
 M_ORDER = {"order_id": "ORD-261208-bbbbbb", "subscription_id": "sub_test_0000000001", "business_name": "Austin Dental Spa",
            "city": "Austin, TX", "niche": "dentist", "plan": "lean"}
 
@@ -123,7 +123,7 @@ class Ceiling(MonthlyBase):
         os.environ.pop("AIVIS_MONTHLY_PLAN_CAP_USD")
         st = self.store()
         self.assertEqual(monthly.gate(st, {k: v for k, v in M_ORDER.items() if k != "subscription_id"}), "")
-        self.assertEqual(monthly.gate(st, AG_ORDER) , "")                         # the agency gate (cap default) lets it pass
+        self.assertEqual(monthly.gate(st, BASE_ORDER), "")                        # an ordinary order passes
         self.assertEqual(self.led(), {})
         self.assertEqual(self.pay_base_runs(), 1)
 
@@ -133,33 +133,15 @@ class Ceiling(MonthlyBase):
         return len(self.engine_calls)
 
 
-class Chain(MonthlyBase):
-    def fresh(self):
+class Install(MonthlyBase):
+    def test_install_sets_the_gate_and_settle_and_answers_for_monthly_orders_only(self):
         delivery.GATE, delivery.SETTLE = (lambda store, o: ""), (lambda store, o: None)
-
-    def check_both(self, order):
+        monthly.install(server.alert)
         st = self.store()
         os.environ.pop("AIVIS_MONTHLY_PLAN_CAP_USD", None)
-        os.environ["AIVIS_PACK_DAILY_CAP_USD"] = "0.5"
         self.assertEqual(delivery.GATE(st, M_ORDER), "monthly limit not set")
-        self.assertEqual(delivery.GATE(st, AG_ORDER), "daily pack cap reached")
-        self.assertEqual(delivery.GATE(st, {k: v for k, v in AG_ORDER.items() if k != "bundle_id"}), "")
+        self.assertEqual(delivery.GATE(st, BASE_ORDER), "")
         os.environ["AIVIS_MONTHLY_PLAN_CAP_USD"] = "30"
         self.assertEqual(delivery.GATE(st, M_ORDER), "")
         delivery.SETTLE(st, {**M_ORDER, "spent_usd": 1.5})
         self.assertEqual((st.get("monthly_spend/2026-12.json")[0] or {}).get("orders", {}).get(M_ORDER["order_id"]), 1.5)
-
-    def test_monthly_after_agency(self):
-        self.fresh(); agency.install(server.alert); monthly.install(server.alert)
-        self.check_both(None)
-        self.assertEqual(delivery.GATE.tags, ("agency", "monthly"))      # asked in this order: monthly, then agency
-
-    def test_agency_after_monthly(self):
-        self.fresh(); monthly.install(server.alert); agency.install(server.alert)
-        self.check_both(None)
-        self.assertEqual(delivery.GATE.tags, ("monthly", "agency"))
-
-    def test_a_second_install_does_not_wrap_twice(self):
-        self.fresh(); monthly.install(server.alert); first = delivery.GATE
-        monthly.install(server.alert)
-        self.assertIs(delivery.GATE, first)

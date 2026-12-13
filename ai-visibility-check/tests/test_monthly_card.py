@@ -81,7 +81,7 @@ class Card(MonthlyBase):
         self.assertIn(f"with {TIERS['lean'][0] * TIERS['lean'][1]} answers per assistant", card)
         self.assertIn("$149 report", card)
         self.assertIn("It does not include a fix pack or any done-for-you work.", card)
-        self.assertEqual(card.count("<a "), 4)
+        self.assertEqual(card.count("<a "), 3)
         self.assertEqual(self.txt("/").count(card), 1)
 
     def test_18_assets_and_other_pages_are_the_files_on_main(self):
@@ -89,7 +89,7 @@ class Card(MonthlyBase):
         on = self.call("GET", "/assets/config.js")[1]
         os.environ.pop("AVC_MONTHLY")
         self.assertEqual(on, self.call("GET", "/assets/config.js")[1])
-        for p in ("/agency.html", "/faq.html", "/reserve.html"):
+        for p in ("/faq.html", "/reserve.html"):
             self.assertNotIn("monthlycard", self.txt(p))
 
     def test_18_with_tracking_and_a_valid_ref_the_href_carries_it(self):
@@ -102,7 +102,7 @@ class Card(MonthlyBase):
         self.assertIn('href="/go/payLinkMonthly"', self.txt("/?ref=abc"))
 
     def test_19_json_ld_sitemap_and_generated_pages_are_unchanged_and_llms_differs_by_one_line(self):
-        paths = ("/sitemap.xml", "/for/plumbers", "/city", "/ai-answers/phoenix-az", "/agency.html")
+        paths = ("/sitemap.xml", "/for/plumbers", "/city", "/ai-answers/phoenix-az")
         on = {p: self.call("GET", p)[1] for p in paths + ("/llms.txt", "/")}
         os.environ["AIVIS_MONTHLY_EFFECTIVE"] = "bad"
         off = {p: self.call("GET", p)[1] for p in paths + ("/llms.txt", "/")}

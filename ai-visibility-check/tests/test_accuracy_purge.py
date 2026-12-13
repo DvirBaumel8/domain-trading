@@ -185,9 +185,9 @@ class Purge(PayBase):
 
     def test_a_failing_purge_step_does_not_stop_the_tick(self):
         with mock.patch.object(accuracy_purge, "purge", side_effect=RuntimeError("boom")):
-            with mock.patch.object(server, "agency_heal") as heal:
+            with mock.patch.object(server.track, "snapshot") as snap:
                 server.maintenance_tick()
-        heal.assert_called()
+        snap.assert_called()
 
 
 if __name__ == "__main__":

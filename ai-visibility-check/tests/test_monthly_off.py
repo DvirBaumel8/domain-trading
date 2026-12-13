@@ -4,7 +4,7 @@ import json, os, re
 
 from monthly_base import BUYER, MPID, SUB, MonthlyBase, delivery, monthly, products
 
-PATHS = ["/", "/more.html", "/terms.html", "/privacy.html", "/refunds.html", "/faq.html", "/reserve.html", "/agency.html",
+PATHS = ["/", "/more.html", "/terms.html", "/privacy.html", "/refunds.html", "/faq.html", "/reserve.html", 
          "/assets/app.js", "/assets/config.js", "/assets/style.css", "/sitemap.xml", "/llms.txt", "/robots.txt"]
 TOKEN = "A" * 22
 NEW_FOLDERS = ("subscriptions", "subtokens", "monthly_spend", "monthly_marks")

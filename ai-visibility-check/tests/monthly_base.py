@@ -1,11 +1,11 @@
 """Shared fixtures for the monthly-plan tests (CR-AVC-FREEMIUM-B1). Not a test module. No network, no engine call:
-every run uses the fake build_report of agency_base."""
+every run uses the fake build_report of pay_base."""
 import datetime, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import agency_base as ab  # noqa: E402
-import server, delivery, products, monthly, agency  # noqa: E402,F401  (re-exported to tests)
+import pay_base as ab  # noqa: E402
+import server, delivery, products, monthly  # noqa: E402,F401  (re-exported to tests)
 
 MPID = "00000000-0000-4000-8000-0000000000aa"          # test-only product id, set through the environment
 MLINK = "https://buy.polar.sh/polar_cl_TESTONLYmonthlyLink0001"
@@ -17,7 +17,7 @@ BUYER = ab.BUYER
 ORDER = {"business": "DrainMaster", "city": "Columbus, OH", "niche": "plumber", "email": BUYER, "website": ""}
 
 
-class MonthlyBase(ab.AgencyBase):
+class MonthlyBase(ab.PayBase):
     def setUp(self):
         super().setUp()
         for k in MONTHLY_ENV:

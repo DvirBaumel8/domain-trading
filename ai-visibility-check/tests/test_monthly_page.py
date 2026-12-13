@@ -2,7 +2,7 @@
 import ast, html, os, re
 
 from monthly_base import BUYER, MonthlyBase, delivery, monthly
-from aivis import free_caps, free_config  # noqa: E402  (after monthly_base, which sets the path)
+from aivis import free_caps  # noqa: E402  (after monthly_base, which sets the path)
 
 
 class Page(MonthlyBase):
@@ -123,19 +123,12 @@ class Page(MonthlyBase):
 
 class BudgetsUntouched(MonthlyBase):
     def test_numbers_and_state_are_as_before(self):
-        for k in ("AVC_FINDINGS_MONTHLY_USD", "AVC_FINDINGS_DAILY_MAX"):
-            os.environ.pop(k, None)
-        self.assertEqual(free_config.DEFAULT_FINDINGS_MONTHLY_USD, 4.00)
-        self.assertEqual(free_config.findings_monthly_usd(), 4.0)
-        self.assertEqual(free_config.DEFAULT_FINDINGS_DAILY_MAX, 25); self.assertEqual(free_config.findings_daily_max(), 25)
-        self.assertEqual(free_config.FINDINGS_FLOOR_USD, 1.00)
         before = repr(vars(free_caps.LEDGER)) if hasattr(free_caps.LEDGER, "__dict__") else ""
         self.first_cycle()
         self.hook(self.mbody("pol_m2", reason="subscription_cycle"), "evt-m2")
-        self.assertEqual(self.files("findings"), [])
         self.assertEqual(repr(vars(free_caps.LEDGER)) if hasattr(free_caps.LEDGER, "__dict__") else "", before)
 
-    def test_the_module_imports_no_free_check_or_findings_code(self):
+    def test_the_module_imports_no_free_check_code(self):
         tree = ast.parse(open(os.path.join(os.path.dirname(monthly.__file__), "monthly.py")).read())
         names = set()
         for n in ast.walk(tree):
@@ -143,4 +136,4 @@ class BudgetsUntouched(MonthlyBase):
                 names |= {a.name for a in n.names}
             elif isinstance(n, ast.ImportFrom):
                 names |= {n.module or ""} | {f"{n.module}.{a.name}" for a in n.names}
-        self.assertFalse([n for n in names if re.search(r"free_caps|free_config|findings", n)], names)
+        self.assertFalse([n for n in names if re.search(r"free_caps|free_config", n)], names)

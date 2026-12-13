@@ -51,7 +51,7 @@ class Fixture(ts.Base):
 
 class PageHitTests(Fixture):
     def test_hits(self):
-        for page, want in [("/", "/"), ("/agency.html", "/agency.html"), ("/sample-report.html", "/sample-report.html"),
+        for page, want in [("/", "/"), ("/sample-report.html", "/sample-report.html"),
                            ("/thanks.html", "/thanks.html"), ("/index.html", "/")]:
             if os.path.exists(self.hits):
                 os.remove(self.hits)
@@ -273,7 +273,7 @@ class ClientScriptTests(unittest.TestCase):
         self.assertIn("data-pay", self.js)
 
     def test_included_on_entry_pages(self):
-        for p in ("index.html", "agency.html", "sample-report.html", "thanks.html"):
+        for p in ("index.html", "sample-report.html", "thanks.html"):
             with open(os.path.join(SITE, p), encoding="utf-8") as f:
                 self.assertIn("assets/ref.js", f.read(), p)
 

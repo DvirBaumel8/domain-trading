@@ -3,7 +3,7 @@ tested way back for every switch group. Offline: no network, no paid call (every
 raises when it must not be asked), no change to any host.
 
 Layout: 1 the checker (fixtures, output rules, every rule pinned to the real module); 2 the runbook text (headings,
-the switch table, public-repo greps); 3 per group "never on == on then off" and the in-flight cases (G1 to G5)."""
+the switch table, public-repo greps); 3 per group "never on == on then off" and the in-flight cases (G1 to G4)."""
 from server_base import go_dest  # noqa: E402
 import contextlib, hashlib, importlib.util, io, json, os, re, subprocess, sys, threading, time, unittest
 from unittest import mock
@@ -23,9 +23,8 @@ _spec.loader.exec_module(gc)
 import freemium_base as fb                                      # noqa: E402  (also puts site/ and engine on the path)
 import track_internal_base as ib                                # noqa: E402
 import monthly_base as mb                                       # noqa: E402
-import findings_base as fnb                                     # noqa: E402
 import test_free_check as tf                                    # noqa: E402
-import server, track, freemium, findings, monthly, products, delivery  # noqa: E402,F401
+import server, track, freemium, monthly, products, delivery  # noqa: E402,F401
 from aivis import config, pool as aivis_pool                    # noqa: E402,F401
 
 
@@ -63,8 +62,7 @@ BROKEN = {          # fixture -> (group id, words the reason must contain)
     "g4_no_cap": ("G4", "AIVIS_MONTHLY_PLAN_CAP_USD"), "g4_bad_portal": ("G4", "AIVIS_MONTHLY_PORTAL_URL"),
     "g4_bad_stamp": ("G4", "AIVIS_MONTHLY_EFFECTIVE"), "g4_no_runner": ("G4", "paid runner"),
     "g4_flag_true": ("G4", "AVC_MONTHLY"),
-    "g5_no_findings": ("G5", "AVC_FINDINGS"), "g5_flag_true": ("G5", "AVC_SUPPRESS_RETENTION"),
-    "dup_key": ("G1", "set twice"), "dup_key_unowned": ("G5", "set twice"),
+    "dup_key": ("G1", "set twice"),
 }
 
 
@@ -75,13 +73,13 @@ class CheckerFixtures(unittest.TestCase):
     def test_empty_file_is_every_group_off_and_exit_0(self):
         code, out = run_checker(fixture("empty"))
         self.assertEqual(code, 0, out)
-        self.assertEqual([self.state(out, g) for g in ("G1", "G2", "G3", "G4", "G5")], ["off"] * 5)
+        self.assertEqual([self.state(out, g) for g in ("G1", "G2", "G3", "G4")], ["off"] * 4)
         self.assertIn("paid runner: off", out)
 
     def test_fully_on_file_is_every_group_on_and_exit_0(self):
         code, out = run_checker(fixture("all_on"))
         self.assertEqual(code, 0, out)
-        self.assertEqual([self.state(out, g) for g in ("G1", "G2", "G3", "G4", "G5")], ["on"] * 5)
+        self.assertEqual([self.state(out, g) for g in ("G1", "G2", "G3", "G4")], ["on"] * 4)
         self.assertIn("paid runner: on", out)
         self.assertNotIn("broken", out)
 
@@ -99,7 +97,7 @@ class CheckerFixtures(unittest.TestCase):
                 st = self.state(out, gid)
                 self.assertTrue(st.startswith("broken: "), (st, out))
                 self.assertIn(words, st)
-                for other in {"G1", "G2", "G3", "G4", "G5"} - {gid}:
+                for other in {"G1", "G2", "G3", "G4"} - {gid}:
                     self.assertFalse(self.state(out, other).startswith("broken"), (name, other, out))
 
     def test_a_line_that_is_not_key_value_is_broken_and_named_by_number_only(self):
@@ -142,7 +140,7 @@ class CheckerFixtures(unittest.TestCase):
         src = read(os.path.join(DEPLOY, "golive_check.py"))
         self.assertEqual(sorted(set(re.findall(r"^(?:import|from) ([\w.]+)", src, re.M))),
                          ["argparse", "datetime", "math", "re", "sys", "urllib.parse"])
-        self.assertNotRegex(src, r"import (server|aivis|track|monthly|findings|socket|requests|http)|urllib\.request|\bsubprocess\b|\bos\.system")
+        self.assertNotRegex(src, r"import (server|aivis|track|monthly|socket|requests|http)|urllib\.request|\bsubprocess\b|\bos\.system")
 
 
 class CheckerRulesMatchTheModules(unittest.TestCase):
@@ -152,15 +150,12 @@ class CheckerRulesMatchTheModules(unittest.TestCase):
 
     def test_exact_one_flags(self):
         for raw, want in (("1", True), ("0", False), ("true", False), ("", False), (" 1", False), ("11", False)):
-            with self.env(AVC_FREEMIUM_UI=raw, AVC_TRACK=raw, AVC_TRACK_INTERNAL=raw, AVC_MONTHLY=raw, AVC_FINDINGS=raw,
-                          AVC_SUPPRESS_RETENTION=raw):
+            with self.env(AVC_FREEMIUM_UI=raw, AVC_TRACK=raw, AVC_TRACK_INTERNAL=raw, AVC_MONTHLY=raw):
                 self.assertEqual(freemium.on(), want, raw)
                 self.assertEqual(track.enabled(), want, raw)
                 self.assertEqual(track.internal_on(), want, raw)
                 self.assertEqual(products.monthly_on(), want, raw)
-                self.assertEqual(findings.enabled(), want, raw)
-                self.assertEqual(findings.retention_on(), want, raw)
-            for key in ("AVC_FREEMIUM_UI", "AVC_TRACK_INTERNAL", "AVC_MONTHLY", "AVC_SUPPRESS_RETENTION"):
+            for key in ("AVC_FREEMIUM_UI", "AVC_TRACK_INTERNAL", "AVC_MONTHLY"):
                 problems = []
                 on = gc._flag({key: raw}, key, problems)
                 self.assertEqual((on, bool(problems)), (want, raw not in ("", "1")), (key, raw))
@@ -271,7 +266,7 @@ class CheckerRulesMatchTheModules(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------
 # 2. The runbook text
 # ---------------------------------------------------------------------------------------------------------------
-GROUPS = ("G1", "G2", "G3", "G4", "G5")
+GROUPS = ("G1", "G2", "G3", "G4")
 SIX = ("Dvir's yes needed", "Before", "Turn on", "Verify", "Roll back", "What a customer in flight sees")
 
 
@@ -348,21 +343,37 @@ class Runbook(unittest.TestCase):
             base = row.split("<")[0]
             self.assertTrue(row in code or (base in code and base.endswith("_")), row)
 
-    def test_the_table_gives_an_off_value_a_purpose_and_a_group_for_every_row(self):
+    def test_the_table_gives_a_default_a_purpose_a_status_an_owner_and_a_go_live_for_every_row(self):
         body = self.top["Deploy with everything off"]
         for line in body.splitlines():
             if re.match(r"^\|\s*`(?:AVC|AIVIS)_", line):
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
-                self.assertEqual(len(cells), 4, line)
+                self.assertEqual(len(cells), 6, line)
                 self.assertTrue(all(cells), line)
-                self.assertRegex(cells[3], r"^(G[1-5]|other|existing)", line)
+                self.assertRegex(cells[3], r"^(live|config$|off-planned (G[1-4] |\(no group\)))", line)
+                self.assertRegex(cells[4], r"^`[a-z_]+(/[a-z_]+)?\.py( \([a-z]+\))?`$", line)     # owner module
+                self.assertRegex(cells[5], r"^(config|live|with G[1-4]\b.*|no date; .*)$", line)      # go-live
+                if cells[3].startswith("off-planned G"):
+                    self.assertTrue(cells[5].startswith("with " + cells[3].split(" ")[1]), line)
 
-    def test_every_switch_of_the_five_groups_is_in_the_table(self):
+    def test_the_owner_module_of_every_row_reads_that_name(self):
+        body = self.top["Deploy with everything off"]
+        for line in body.splitlines():
+            m = re.match(r"^\|\s*`((?:AVC|AIVIS)_[A-Za-z0-9_<>]+)`.*\|\s*`([a-z_/]+\.py)`\s*\|[^|]*\|$", line)
+            if not m:
+                continue
+            name, mod = m.group(1), m.group(2)
+            paths = [os.path.join(ROOT, d, mod) for d in ("site", os.path.join("engine", "aivis"))]
+            src = "".join(read(p) for p in paths if os.path.isfile(p))
+            self.assertTrue(src, f"{name}: owner module {mod} does not exist")
+            self.assertIn(name.split("<")[0], src, f"{name} is not read in its owner module {mod}")
+
+    def test_every_switch_of_the_four_groups_is_in_the_table(self):
         rows = set(table_names(self.md))
         for gid, _, keys in gc.GROUPS:
             for k in keys:
                 self.assertIn(k, rows, (gid, k))
-        for k in ("AIVIS_MONTHLY_EFFECTIVE", "AIVIS_ALLOW_PAID", "AIVIS_AUTORUN", "AVC_FINDINGS"):
+        for k in ("AIVIS_MONTHLY_EFFECTIVE", "AIVIS_ALLOW_PAID", "AIVIS_AUTORUN"):
             self.assertIn(k, rows)
 
     def test_the_public_repo_rules(self):
@@ -407,7 +418,7 @@ class Runbook(unittest.TestCase):
         self.assertNotIn("--approve-fresh-paid", self.md.replace("never", ""))  # a paid smoke is named only as forbidden
 
     def test_documented_checker_output_matches_the_checker(self):
-        for line in re.findall(r"^G[1-5] [^:\n]+: (?:on|off|broken: .*)$", self.md, re.M):
+        for line in re.findall(r"^G[1-4] [^:\n]+: (?:on|off|broken: .*)$", self.md, re.M):
             gid, rest = line.split(" ", 1)
             self.assertIn(rest.split(":")[0], [t for g, t, _ in gc.GROUPS])
 
@@ -415,7 +426,7 @@ class Runbook(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------
 # 3. Behaviour: never on == on then off, and what a customer in flight gets
 # ---------------------------------------------------------------------------------------------------------------
-PAGES = ["/", "/more.html", "/terms.html", "/privacy.html", "/refunds.html", "/faq.html", "/thanks.html", "/agency.html",
+PAGES = ["/", "/more.html", "/terms.html", "/privacy.html", "/refunds.html", "/faq.html", "/thanks.html",
          "/llms.txt", "/robots.txt", "/sitemap.xml", "/assets/app.js", "/health", "/health/full"]
 STATS = "/api/stats"
 STATS_TOKEN = "s" * 12 + "t" * 12 + "u" * 8
@@ -844,76 +855,3 @@ class G4Monthly(Snapshots, mb.MonthlyBase):
     def test_no_engine_run_outside_the_fake(self):
         self.first_cycle()
         self.assertEqual(len(self.engine_calls), 1)
-
-
-# -- G5 ---------------------------------------------------------------------------------------------------------
-class G5Retention(Snapshots, fnb.FindingsCase):
-    def setUp(self):
-        super().setUp()
-        os.environ.pop("AVC_SUPPRESS_RETENTION", None)
-        os.environ["AVC_STATS_TOKEN"] = STATS_TOKEN
-        self.now = fnb.T0 + 800 * 86400
-
-    def fetch(self, path, headers=None):
-        return self.call("GET", path, token=None, headers=headers)
-
-    def mark(self, i, reason="bounced", age_days=400):
-        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(findings.clock() - age_days * 86400))
-        self.store.put(f"findings/supp/{'k' * 20}{i:04d}.json", {"suppressed_at": at, "reason": reason}, overwrite=True)
-
-    def marks(self):
-        return sorted(p.rsplit("/", 1)[-1][-9:-5] for p in self.store.list_prefix("findings/supp/"))
-
-    def setUpMarks(self):
-        for i in (1, 2, 3):
-            self.mark(i)                              # old bounced: expire
-        self.mark(4, "unsubscribed")                  # old, another reason: never deleted
-        self.mark(5, age_days=30)                     # recent bounced: kept
-
-    def test_on_then_off_equals_never_on(self):
-        never = self.snapshot()
-        self.setUpMarks()
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        self.assertEqual(findings.purge_marks(self.store), 3)
-        self.assertEqual(self.marks(), ["0004", "0005"])
-        os.environ.pop("AVC_SUPPRESS_RETENTION")
-        self.assertSame(never, self.snapshot())
-        self.mark(6)                                  # an old bounced mark made after: kept while the switch is off
-        self.assertEqual(findings.purge_marks(self.store), 0)
-        self.assertEqual(self.marks(), ["0004", "0005", "0006"])
-        # listed data: the three deleted marks stay deleted (that is the job the switch did while on)
-
-    def test_in_flight_a_failure_between_two_marks_leaves_a_consistent_store_and_a_second_run_finishes(self):
-        """The switch is read once per run, so it cannot change mid-purge (CR-AVC-COPY-LEFTOVERS gap 4). What can happen
-        is a stop between two marks: the store raises. Then one mark is gone, the rest are whole, and a run with the
-        switch on finishes the job. A run with it off does nothing."""
-        self.setUpMarks()
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        real, calls = self.store.delete, []
-
-        def flaky(path):
-            calls.append(path)
-            if len(calls) == 2:
-                raise OSError("store went away")
-            return real(path)
-        with mock.patch.object(self.store, "delete", flaky), contextlib.redirect_stderr(io.StringIO()):
-            with self.assertRaises(OSError):
-                findings.purge_marks(self.store)
-        left = self.marks()
-        self.assertEqual(len(left), 4)                                    # one deleted, two old bounced still there, plus the two kept
-        for p in self.store.list_prefix("findings/supp/"):
-            mark = self.store.get(p)[0]
-            self.assertEqual(set(mark), {"suppressed_at", "reason"})      # no half-written mark
-        os.environ.pop("AVC_SUPPRESS_RETENTION")
-        self.assertEqual(findings.purge_marks(self.store), 0)             # off: nothing more is deleted
-        self.assertEqual(self.marks(), left)
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(findings.purge_marks(self.store), 2)
-        self.assertEqual(self.marks(), ["0004", "0005"])
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(findings.purge_marks(self.store), 0)         # a third run changes nothing
-
-
-if __name__ == "__main__":
-    unittest.main()

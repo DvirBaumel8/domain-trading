@@ -1,10 +1,10 @@
-"""CR-AVC-COPY-LEFTOVERS: C2, C3, C5, R2, F1, F2, B1, B2. Offline: no socket beyond the loopback test server, no provider.
-`tests/fixtures/copy_leftovers_pin.json` was made from the merge base's code (not from flag values on this branch)."""
-import contextlib, io, json, os, re, hashlib, unittest
+"""CR-AVC-COPY-LEFTOVERS: C2, C3, C5, R2, F1, B1, B2. Offline: no socket beyond the loopback test server, no provider.
+`tests/fixtures/copy_leftovers_pin.json` was made from the merge base's code (not from flag values on this branch); the 13 Dec 2026 D3 removal re-recorded the
+generated pages (their menu lost the "For agencies" link) from this code with the flag unset."""
+import json, os, re, hashlib, unittest
 import track_base as tb
-import findings_base as fb
 import monthly_base as mb
-import findings, freemium, monthly, monthly_copy, server
+import freemium, monthly, monthly_copy, server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(os.path.dirname(HERE), "site")
@@ -214,84 +214,6 @@ class OneAppScript(tb.TrackCase):
             return set(re.findall(rb"\bfunction\s+([A-Za-z_$][\w$]*)", b))
         both = names(site_file("assets/app.js")) & names(site_file("assets/freemium-gate.js"))
         self.assertEqual(both, set())
-
-
-# ---------------------------------------------------------------- F2
-class BouncedRetention(fb.FindingsCase):
-    DAY = 86400
-    KEY = lambda self, i: findings._key(f"Mark Biz {i}", "Austin, TX", "plumber")
-
-    def mark(self, i, reason, age_days, date=None):
-        at = date if date is not None else findings.now_iso(self.now - age_days * self.DAY)
-        self.store.put(f"findings/supp/{self.KEY(i)}.json", {"suppressed_at": at, "reason": reason}, overwrite=True)
-
-    def exists(self, i):
-        return self.store.get(f"findings/supp/{self.KEY(i)}.json")[0] is not None
-
-    def files(self):
-        return sorted(self.store.list_prefix("findings/supp/"))
-
-    def snapshot(self):
-        return {p: self.store.get(p)[0] for p in self.files()}
-
-    def fill(self):
-        self.mark(0, "bounced", 364)           # just inside
-        self.mark(1, "bounced", 366)           # just past
-        for n, r in enumerate(("unsubscribed", "manual", "replied"), start=2):
-            self.mark(n, r, 4000)              # very old, never deleted
-        self.mark(5, "bounced", 0, date="")    # no date: kept
-        self.mark(6, "bounced", 0, date="not a date")
-
-    def test_switch_off_deletes_nothing_and_writes_nothing(self):
-        self.fill()
-        before = self.snapshot()
-        self.assertEqual(findings.purge(self.store), 0)
-        os.environ["AVC_SUPPRESS_RETENTION"] = "true"       # only the exact value 1 counts
-        findings.purge(self.store)
-        self.assertEqual(self.snapshot(), before)
-
-    def test_switch_on_deletes_only_expired_bounced_marks(self):
-        self.fill()
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        buf = io.StringIO()
-        with contextlib.redirect_stderr(buf):
-            findings.purge(self.store)
-        self.assertEqual([self.exists(i) for i in range(7)], [True, False, True, True, True, True, True])
-        again = self.snapshot()
-        with contextlib.redirect_stderr(io.StringIO()):
-            findings.purge(self.store)
-        self.assertEqual(self.snapshot(), again)             # idempotent
-        log = buf.getvalue()
-        self.assertIn("deleted 1 bounced", log)
-        self.assertIn("kept 2 without a date", log)
-        for i in range(7):
-            self.assertNotIn(self.KEY(i), log)
-
-    def test_a_re_added_lead_is_free_when_its_mark_expired_and_suppressed_when_kept(self):
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        for i, reason in ((0, "bounced"), (1, "replied")):
-            rec = self.make_ready(i)
-            findings.suppress(self.store, rec["lead_id"], reason)
-            findings.delete(self.store, rec["lead_id"])
-        self.now += 366 * self.DAY
-        with contextlib.redirect_stderr(io.StringIO()):
-            findings.purge(self.store)
-        again = {i: findings.record_for(self.store, self.intake([fb.lead(i)])[0]["lead_id"]) for i in (0, 1)}
-        self.assertFalse(again[0].get("suppressed_at"))
-        self.assertTrue(again[1].get("suppressed_at"))
-
-    def test_the_switch_is_read_once_per_run(self):
-        self.fill()
-        os.environ["AVC_SUPPRESS_RETENTION"] = "1"
-        calls = []
-        real = findings.retention_on
-        findings.retention_on = lambda: calls.append(1) or real()
-        try:
-            with contextlib.redirect_stderr(io.StringIO()):
-                findings.purge_marks(self.store)
-        finally:
-            findings.retention_on = real
-        self.assertEqual(len(calls), 1)
 
 
 # ---------------------------------------------------------------- B1

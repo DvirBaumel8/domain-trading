@@ -41,10 +41,10 @@ def bind(server_module, alert):
 
 
 def install(alert):
-    """Chain the monthly gate and settle in front of whatever is installed (the agency pair works in either order)."""
+    """Install the monthly gate and settle (each answers "" / does nothing for an order that is not a monthly run)."""
     global ALERT
     ALERT = alert
-    delivery.chain_hooks("monthly", gate, settle)
+    delivery.GATE, delivery.SETTLE = gate, settle
     delivery.OPTED_OUT = opted_out
     delivery.STATUS_EXTRA = status_link
 

@@ -1,10 +1,8 @@
 """R1 accuracy audit, parts 1 and 3: the wording rules of Appendix A.3 and every customer-facing text constant of aivis.accuracy.texts.
 `check_text(text, where)` is the helper PART 3 reuses on the page, the form, the PDF text, the email, the status page and the
-Polar name and description. Offline; imports only aivis.accuracy.texts (and ast-reads test_agency_wording.py)."""
-import ast
+Polar name and description. Offline; imports only aivis.accuracy.texts."""
 import html as _html
 import os
-import pathlib
 import re
 import sys
 import unittest
@@ -63,14 +61,7 @@ class Wording(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def test_banned_tuple_matches_the_agency_wording_test(self):
-        src = pathlib.Path(HERE, "test_agency_wording.py").read_text(encoding="utf-8")
-        for node in ast.walk(ast.parse(src)):
-            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "BANNED":
-                self.assertEqual(tuple(ast.literal_eval(node.value)), BANNED_BASE)
-                break
-        else:
-            self.fail("BANNED not found")
+    def test_the_banned_list_has_27_entries(self):
         self.assertEqual(len(BANNED), 27)
 
     def test_every_text_passes(self):

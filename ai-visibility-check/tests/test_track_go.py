@@ -62,13 +62,6 @@ class Go(tb.TrackCase):
             for key in products.ADDON_PAY_KEYS:
                 self.assertEqual(self.go("/go/" + key)[0], 404, (value, key))
         self.assertEqual(self.go("/go/payLinkCheck")[0], 200)
-        self.assertEqual(self.go("/go/payLinkAgency5")[0], 404)                      # agency off
-        os.environ["AIVIS_AGENCY"] = "1"
-        self.assertEqual(self.go("/go/payLinkAgency5")[0], 404)                      # no link set
-        os.environ["AIVIS_AGENCY_LINK_5"] = "https://buy.polar.sh/polar_cl_agencyfive"
-        self.assertEqual(self.go("/go/payLinkAgency5?ref=x")[1:2], ("https://buy.polar.sh/polar_cl_agencyfive?reference_id=x",))
-        os.environ["AIVIS_AGENCY_LINK_5"] = "https://evil.example/polar_cl_x"           # not a Polar link: never shown
-        self.assertEqual(self.go("/go/payLinkAgency5")[0], 404)
 
     def test_query_in_the_stored_url_uses_an_ampersand(self):
         self.addCleanup(setattr, products, "PAY_LINKS", dict(products.PAY_LINKS))

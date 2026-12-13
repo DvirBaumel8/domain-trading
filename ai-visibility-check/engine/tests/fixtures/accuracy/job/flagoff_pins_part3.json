@@ -8,10 +8,6 @@
    404,
    "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
   ],
-  "GET /agency.html": [
-   200,
-   "c0e1abga4ed04gedc1e7gedc81dg3f8640geaa0bbgf51caag58f116g3e42bag212005gb138"
-  ],
   "GET /assets/accuracy.js": [
    404,
    "edc3ebg965bbbg9f431dgefb60cg6a5610gcc050bgbb9e8ag8765dfgf9cb38g0efe2fg0aa0"
@@ -22,7 +18,7 @@
   ],
   "GET /faq.html": [
    200,
-   "8953e8g00df1egaab69bg039adagf503b1g620b14gfc60e9g19a8e1g6e365agc65ed0g16a0"
+   "54ec7fg1195d1gd14b7fgeb1fe7g3cf501gdaeb0eg77b37bg83275fg729b38g0de2d6g1aa5"
   ],
   "GET /go/payLinkAccuracy": [
    404,
@@ -30,15 +26,15 @@
   ],
   "GET /index.html": [
    200,
-   "a5088cg54057bg1ea7cegec9f42g93d4bbg6919b7g625300g8dd8d7gde53d6g45200egd1d5"
+   "36747fgcabdb3g683d32g9ea487g058aebg8a5d82g35f999ge8459cg5af9beg40eb45gacd6"
   ],
   "GET /more.html": [
    200,
-   "dc8c0dg1d8846g19d45agedc8e0g6fde84g6ff6fdg90ba39gf9bac9g313003ge6d938g5391"
+   "43618bgc78260g456699ga90aefg698293g2f11f7g375607gef0519gf5ffafg54c4b9gd280"
   ],
   "GET /privacy.html": [
    200,
-   "f9ea5age19cd4g6fc0d2g722438g7a9198gb55632gabc194gcd2effg1641ecgbaed2fg54b7"
+   "fe9fcdg1738aaga6516eg4b2142gec7914g9ad6c9g7eb8b5g1c39f0g6df544gb829efgc1c7"
   ],
   "GET /refunds.html": [
    200,
@@ -54,7 +50,7 @@
   ],
   "GET /terms.html": [
    200,
-   "cd1e82g2fd519g986b21g12bc7bg6ff4b5g8cfad7gf2c065g9fb5aag6fb448g35b13eg10d2"
+   "e19945g657fa3g2ca32cg9c37cbg1f34b1g8cb23dg131aaag4d3083g850886gef37d7g22b3"
   ],
   "GET /thanks.html": [
    200,

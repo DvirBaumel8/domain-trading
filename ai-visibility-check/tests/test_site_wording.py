@@ -61,7 +61,7 @@ class SiteWording(unittest.TestCase):
         import re as _re
         qual = "where one exists (dentists, orthodontists, chiropractors)"
         pages = served_pages()
-        for n in ("index.html", "agency.html"):
+        for n in ("index.html",):
             self.assertIn(qual, pages[n], n)
         for n, text in pages.items():
             for m in _re.finditer(r"checked against official registers", text):

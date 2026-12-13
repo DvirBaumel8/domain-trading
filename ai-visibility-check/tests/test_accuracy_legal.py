@@ -165,7 +165,7 @@ class FlagOnPrivacy(AccBase):
 
 class FlagOnOtherPages(AccBase):
     def test_other_pages_get_none_of_it(self):
-        for p in ("/index.html", "/more.html", "/faq.html", "/agency.html", "/thanks.html", "/agency-terms.html"):
+        for p in ("/index.html", "/more.html", "/faq.html", "/thanks.html"):
             code, _, body = http("GET", p)
             if code == 200:
                 self.assertNotIn(b"AI Accuracy Audit", body, p)

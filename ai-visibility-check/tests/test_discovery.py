@@ -78,7 +78,7 @@ class SitemapRobotsLlms(Base):
         self.assertTrue(all(l.startswith("https://example.org/") for l in locs))
         for p in discovery.PUBLIC_PAGES + tuple(discovery.trade_paths()):
             self.assertIn(p, paths)
-        self.assertEqual(len(locs), 9 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
+        self.assertEqual(len(locs), 8 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
         for p in cities.public_paths():
             self.assertIn(p, paths)
         for bad in PRIVATE:

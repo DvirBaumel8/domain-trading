@@ -160,15 +160,13 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
         except Exception:           # a free public registry being down must not fail a paid order
             names, register_down = [], True
     n, r = tier(order)
-    rk = order_dict.get("_render")      # agency bundle run: brand options of the report (render keywords)
     seen = []
 
     def paint(x, partial_note=""):
         seen.append(x)
         kw = {"partial_note": partial_note} if partial_note else {}
-        if not rk:
-            kw["report_id"] = order.order_id
-        return render(x, sample=False, **rk, **kw) if rk else render(x, sample=False, **kw)
+        kw["report_id"] = order.order_id
+        return render(x, sample=False, **kw)
     with tempfile.TemporaryDirectory(prefix="aivis-job-") as tmp:
         if answers_json:        # a retry: answers paid for earlier are reused, only the missing ones are asked
             os.makedirs(os.path.join(tmp, order.order_id))
@@ -217,9 +215,8 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
             out["blank_alert"] = blank_msg
         if partial:
             out["partial"] = partial
-        if seen:        # kept: a re-brand re-renders from it, and the PDF is built from it (no engine call)
-            out["result.json"] = stored.dumps(stored.to_dict(
-                seen[-1], (rk or {}).get("date") or _dt.date.today().isoformat()))
+        if seen:        # kept: the PDF is built from it (no engine call)
+            out["result.json"] = stored.dumps(stored.to_dict(seen[-1], _dt.date.today().isoformat()))
         folder = os.path.join(tmp, order.order_id)
         for name in FILES:
             with open(os.path.join(folder, name), encoding="utf-8") as fh:

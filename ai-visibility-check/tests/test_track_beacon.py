@@ -4,7 +4,7 @@ import track_base as tb
 import server, track
 
 SITE = os.path.join(os.path.dirname(tb.HERE), "site")
-PAGES = ("/", "/more.html", "/faq.html", "/agency.html", "/privacy.html", "/for/plumbers", "/city")
+PAGES = ("/", "/more.html", "/faq.html", "/privacy.html", "/for/plumbers", "/city")
 
 
 class FlagOff(tb.TrackCase):
@@ -63,8 +63,6 @@ class Views(tb.TrackCase):
         self.raw("HEAD", "/")
         self.raw("GET", "/assets/app.js"); self.raw("GET", "/nope"); self.raw("GET", "/privacy.html?ref=x")
         self.assertEqual(self.count("view_raw"), 1)         # only the privacy page
-        self.raw("GET", "/agency-thanks.html")              # private page and 404 with the agency flag off
-        self.assertEqual(self.count("view_raw"), 1)
 
     def test_ref_becomes_the_source(self):
         self.raw("GET", "/?ref=email-k3m9x2q7ab"); self.beacon("/", ref="email-k3m9x2q7ab")
@@ -75,7 +73,7 @@ class Views(tb.TrackCase):
 
     def test_every_beacon_outcome_is_an_empty_204(self):
         good = {"k": "view", "p": "/"}
-        cases = [json.dumps({**good, "k": "click"}), json.dumps({**good, "p": "/admin"}), json.dumps({**good, "p": "/agency-thanks.html"}),
+        cases = [json.dumps({**good, "k": "click"}), json.dumps({**good, "p": "/admin"}),
                  json.dumps({**good, "p": "/r/abc"}), json.dumps({**good, "p": "//evil.example"}), json.dumps({**good, "p": 5}),
                  "{bad", "[1]", "null", "", "x" * 600, json.dumps({**good, "pad": "y" * 600})]
         for body in cases:
@@ -89,13 +87,9 @@ class Views(tb.TrackCase):
             self.assertEqual(self.beacon(p)[0], 204)
         ok = self.count("view")
         self.assertGreaterEqual(ok, 5)
-        for p in ("/for/not-a-trade", "/city/nowhere", "/ai-answers/nope", "/index.html", "/agency-terms.html", "/health", "/api/stats"):
+        for p in ("/for/not-a-trade", "/city/nowhere", "/ai-answers/nope", "/index.html", "/health", "/api/stats"):
             self.beacon(p)
         self.assertEqual(self.count("view"), ok)
-        self.assertEqual(self.beacon("/agency-terms.html")[0], 204)
-        os.environ["AIVIS_AGENCY"] = "1"
-        self.beacon("/agency-terms.html"); self.beacon("/agency-thanks.html")
-        self.assertEqual(self.count("view"), ok + 1)
 
     def test_30_a_minute_per_address_then_the_window_moves(self):
         for _ in range(35):
@@ -132,9 +126,6 @@ class Pages(tb.TrackCase):
     def test_trade_and_city_pages_and_private_pages(self):
         t = self.raw("GET", "/for/plumbers")[1].decode()
         self.assertIn("/assets/track.js", t); self.assertIn("/go/payLinkCheck", t); self.assertNotIn("buy.polar.sh", t)
-        self.assertNotIn("track.js", self.raw("GET", "/agency-thanks.html")[1].decode())
-        os.environ["AIVIS_AGENCY"] = "1"
-        self.assertNotIn("track.js", self.raw("GET", "/agency-thanks.html")[1].decode())
 
     def test_more_page_sells_only_the_check(self):
         os.environ["ADDONS_CHECKOUT"] = "on"

@@ -112,7 +112,7 @@ class HomeCheckout(PageBase):
     def test_footer_keeps_legal_links_address_and_disclaimer(self):
         body = self.get("/")[1]
         foot = body.split("<footer>")[1]
-        for link in ("privacy.html", "terms.html", "refunds.html", "more.html", "faq.html", "agency.html", "/for/dentists"):
+        for link in ("privacy.html", "terms.html", "refunds.html", "more.html", "faq.html", "/for/dentists"):
             self.assertIn(link, foot)
         self.assertIn(BUSINESS_ADDRESS, foot)
         self.assertIn("Not affiliated with OpenAI, Google or Anthropic", foot)
@@ -177,7 +177,7 @@ class NewPages(PageBase):
 
 
 class PreviewMode(PageBase):
-    PAGES = ("/", "/more.html", "/faq.html", "/agency.html", "/for/dentists", "/privacy.html", "/refunds.html", "/thanks.html")
+    PAGES = ("/", "/more.html", "/faq.html", "/for/dentists", "/privacy.html", "/refunds.html", "/thanks.html")
 
     def test_off_by_default_and_for_any_value_but_1(self):
         for value in (None, "", "0", "true", "on", "11", " 1"):

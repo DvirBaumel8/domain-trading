@@ -27,7 +27,6 @@ G1 FREEMIUM A: off
 G2 TRACK-INTERNAL: off
 G3 COST-1/COST-2: off
 G4 monthly: off
-G5 suppression retention: off
 paid runner: off
 ```
 
@@ -48,84 +47,75 @@ The host runs an 8 Dec build from before #297 (FREEMIUM A), #300 (monthly B1) an
 
 ### The switches
 
-Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is what the setting has when it is unset (or the lines are removed). Secrets are named only: they have no example value here. "existing" rows: leave as they are on the host; a row that is not set there stays unset. A new name in the code needs a row here (`tests/test_golive.py` fails otherwise).
+Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the one switch registry (`tests/test_golive.py` fails when the code reads a name with no row, or a row names something the code no longer reads). "Default" is what the setting has when it is unset (or the lines are removed). "Status": `live`, `off-planned G<n>` (turned on by that group below) or `off-planned (no group)`, or `config` (a setting that stays as it is on the host). "Go-live": `config`, `live`, or when it can go on. Secrets are named only: they have no example value here. `config` rows: leave as they are on the host; a row that is not set there stays unset.
 
-| Name | Off value | What it does | Group |
-|---|---|---|---|
-| `AVC_TRUSTED_PROXY_HOPS` | unset (1) | how many proxies sit in front of the server: the client address is that many places from the right of `X-Forwarded-For` (1 = the entry the nearest proxy added, 0 = the socket address). Behind Render's edge and a second proxy, set 2 | other |
-| `AVC_TRUST_CF` | unset | exactly `1`: trust `CF-Connecting-IP` (only when the server is reachable through Cloudflare alone) | other |
-| `AVC_GIT_SHA` | unset | the deployed commit shown as `git_sha` on `/health/full` only, when the image's `GIT_SHA` build arg is not set; hex only, else `"unknown"`; never on public `/health` | other |
-| `AVC_SUPPORT_EMAIL` | unset | the support address shown on the site pages and in emails and reports (never kept in the repo); unset: pages say "via the support form" and `/health/full` shows `contact_configured: false` | other |
-| `AVC_BUSINESS_ADDRESS` | unset | the postal address shown in the page footers and the findings email (never kept in the repo); unset: the footer line is left out | other |
-| `AVC_FREEMIUM_UI` | unset | exactly `1`: the free check shows the top 3 names and asks for an email for the rest | G1 FREEMIUM A |
-| `AVC_TRACK` | unset | exactly `1`: usage counts per day and source; needed by G2 | G2 TRACK-INTERNAL |
-| `AVC_TRACK_INTERNAL` | unset | exactly `1` (with `AVC_TRACK=1`): our own traffic is counted in a separate bucket | G2 TRACK-INTERNAL |
-| `AVC_INTERNAL_TOKEN` | unset | secret, from Dvir: the marker header value, 24+ chars | G2 TRACK-INTERNAL |
-| `AVC_TRACK_ORIGIN_KEY` | unset | secret, from Dvir, optional: salts the origin hash, 32+ chars (shorter counts as unset) | G2 TRACK-INTERNAL |
-| `AVC_INTERNAL_REFS` | unset | comma list of referral ids that count as internal | G2 TRACK-INTERNAL |
-| `AVC_STATS_TOKEN` | unset | secret: bearer token of `GET /api/stats`, 24+ chars; without it the route answers 404 | existing, leave as is (G2 needs it) |
-| `AVC_ATTRIB` | unset | exactly `1` (with `AVC_TRACK=1`): first-touch channel counts (referrer host, utm tags, landing path; totals only) and `GET /api/stats?by=`; adds one privacy sentence. Needs Dvir's yes (CR-dist-1) | other |
-| `AVC_GSC_VERIFICATION_TOKEN` | unset | the Google Search Console verification token (20 to 100 of `A-Za-z0-9_-`); set: one `google-site-verification` meta on `/` only. Needs Dvir's yes (CR-dist-1) | other |
-| `AVC_SHARE` | unset | exactly `1`: the opt-in public result link `/s/<id>`, its badge `/s/<id>/badge.svg`, `POST`/`DELETE /api/share`, the share box in `app.js`, one privacy item and one terms paragraph; counts (with `AVC_TRACK=1`) under `GET /api/stats?by=share`. A visitor-chosen business name becomes public: needs Risk & Review's OK on the page and deny list, and Dvir's yes (CR-dist-2) | other |
-| `AVC_SHARE_MAX` | unset (= 500) | whole number: most share records kept at once; past it new shares get 429 | other |
-| `AVC_SHARE_TTL_DAYS` | unset (= 90) | whole number 1 or more: days a share lives; then 410 and the maintenance purge removes it | other |
-| `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | G3 COST-1/COST-2 |
-| `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | G3 COST-1/COST-2 |
-| `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | G3 COST-1/COST-2 |
-| `AIVIS_GEMINI_MODE` | unset (= `grounded`) | `grounded` or `memory`: Gemini with or without Google Search; any other value is an error | G3 COST-1/COST-2 |
-| `AIVIS_GEMINI_THINKING` | unset (= `medium`) | `low`, `medium` or `high`; any other value is an error | G3 COST-1/COST-2 |
-| `AIVIS_CLAUDE_MAX_TOKENS` | unset (= 2048) | whole number 1024 to 4096; else 2048 | G3 COST-1/COST-2 |
-| `AIVIS_ORDER_CAP_USD` | unset (= the default cap) | dollars one paid order may spend; the checker never changes it, it only checks it is a positive number | G3 COST-1/COST-2 |
-| `AIVIS_HOLD_RATIO` | unset (= the default ratio) | share of the cap above which an order is held; above 0 and at most 1 | G3 COST-1/COST-2 |
-| `AIVIS_ANSWER_POOL_DIR` | unset (= pool off) | absolute folder of the shared answer pool | G3 COST-1/COST-2 |
-| `AIVIS_POOL_DAYS` | unset (= 7) | days a pooled answer may be reused, 0 to 365; 0 turns the pool off | G3 COST-1/COST-2 |
-| `AIVIS_COST_<ENGINE>` | unset (= measured price) | estimated dollars per call for one engine; leave unset | existing, leave as is |
-| `AIVIS_RATE_<ENGINE>_<PART>` | unset (= measured rates) | dollars per million tokens in or out, or per 1,000 searches, for one engine; leave unset | existing, leave as is |
-| `AIVIS_MODEL_<ENGINE>` | unset (= default model) | model id for one engine; leave unset | existing, leave as is |
-| `AVC_ACCURACY` | unset or `0` | the R1 accuracy audit switch; off (unset or `0`) the intake route answers 404, a payment for the R1 product is an unknown product and `/health/full` has no `accuracy` key; only the exact value `1` turns it on | existing, leave as is |
-| `AIVIS_ACCURACY_PRODUCT` | unset | the Polar product id of R1, ignored unless a valid id | existing, leave as is |
-| `AIVIS_ACCURACY_LINK` | unset | the R1 checkout link (`https://buy.polar.sh/polar_cl_...`); read for the `/health` readiness flag and served as `/go/payLinkAccuracy` only when `AVC_ACCURACY=1`; leave unset | existing, leave as is |
-| `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | existing, leave as is |
-| `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | existing, leave as is |
-| `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | existing, leave as is |
-| `AVC_MONTHLY` | unset | exactly `1`: sells and shows the monthly plan; off still serves existing subscribers | G4 monthly |
-| `AIVIS_MONTHLY_PRODUCT` | unset | the Polar product id of the plan (a UUID) | G4 monthly |
-| `AIVIS_MONTHLY_LINK` | unset | the Polar checkout link of the plan (`https://buy.polar.sh/polar_cl_...`) | G4 monthly |
-| `AIVIS_MONTHLY_PLAN_CAP_USD` | unset | dollars of engine spend per UTC month for all monthly runs; unset = monthly runs wait | G4 monthly |
-| `AIVIS_MONTHLY_PORTAL_URL` | unset | optional, an https address on polar.sh: the customer portal for cancelling | G4 monthly |
-| `AIVIS_MONTHLY_EFFECTIVE` | unset | a real date `YYYY-MM-DD`: the day Dvir approved the plan wording; no card or wording without it | G4 monthly |
-| `AVC_SUPPRESS_RETENTION` | unset | exactly `1`: delete `bounced` do-not-contact marks 12 months after they were made | G5 suppression retention |
-| `AVC_FINDINGS` | unset | exactly `1`: the outreach findings lane (needed by G5) | existing, leave as is (G5 needs it) |
-| `AVC_FINDINGS_TOKEN` | unset | secret: bearer token of the findings routes | existing, leave as is |
-| `AVC_FINDINGS_DAILY_MAX` | unset (= 25) | findings runs per day | existing, leave as is |
-| `AVC_FINDINGS_MONTHLY_USD` | unset (= 4.00) | findings budget per month | existing, leave as is |
-| `AIVIS_ALLOW_PAID` | unset | exactly `1`: the paid runner may start; every paid run needs it | existing, leave as is (G3 and G4 need it) |
-| `AIVIS_AUTORUN` | unset | exactly `1`: a paid order starts its run by itself | existing, leave as is (G4 needs it) |
-| `AIVIS_BUYER_EMAIL` | unset | exactly `1`: the ready email to the buyer; off means the thanks page promises none | existing, leave as is |
-| `AIVIS_AGENCY` | unset | exactly `1`: agency bundles | existing, leave as is |
-| `AIVIS_AGENCY_PRODUCT_<N>` | unset | Polar product id of bundle size N | existing, leave as is |
-| `AIVIS_AGENCY_LINK_<N>` | unset | checkout link of bundle size N | existing, leave as is |
-| `AIVIS_PACK_DAILY_CAP_USD` | unset | daily dollars all agency runs may spend | existing, leave as is |
-| `AIVIS_FREE_RUN` | unset | exactly `1`: the free check runs for real (the same as the server's `--free-run` option) | existing, leave as is |
-| `AIVIS_PUBLIC_BASE_URL` | unset | the public address used in links in emails and alerts | existing, leave as is |
-| `AIVIS_REDIRECT_TO` | unset | an https origin: every page redirects there | existing, leave as is |
-| `AIVIS_PREVIEW` | unset | exactly `1`: preview mode; never set on the live site | existing, leave unset |
-| `AIVIS_TEST_MODE` | unset | exactly `1`: the $0 test order walk; never set on the live site | existing, leave unset |
-| `AVC_TEST_TOKEN` | unset | secret: bearer token of the test order route (test mode only) | existing, leave as is |
-| `AVC_TEST_INBOX` | unset | the one recipient the test order may email (test mode only) | existing, leave as is |
-| `AVC_TEST_BYPASS_TOKEN` | unset | secret: header value that lets our own checks skip the free limits | existing, leave as is |
-| `AVC_OUTBOX_DIR` | unset | folder for test emails (test mode only) | existing, leave as is |
-| `AVC_SMTP_HOST` | unset | test mail server (test mode only) | existing, leave as is |
-| `AVC_SMTP_PORT` | unset | test mail server port (test mode only) | existing, leave as is |
-| `AVC_SMTP_USER` | unset | secret: test mail login (test mode only) | existing, leave as is |
-| `AVC_SMTP_PASSWORD` | unset | secret: test mail password (test mode only) | existing, leave as is |
-| `AVC_MAIL_FROM` | unset | sender of test emails (test mode only) | existing, leave as is |
-| `AVC_RUN_DIR` | unset (= the site data folder) | folder the server writes at run time | existing, leave as is |
-| `AVC_FREE_DAILY_CAP_USD` | unset | dollars per day of the free check lane | existing, leave as is |
-| `AVC_FREE_DAILY_MAX_CHECKS` | unset | free checks per day | existing, leave as is |
-| `AVC_FREE_PACING_S` | unset | seconds between free provider calls | existing, leave as is |
-| `AVC_GEMINI_MODEL` | unset | model of the free lane (Gemini) | existing, leave as is |
-| `AVC_OPENAI_MODEL` | unset | model of the free lane (OpenAI) | existing, leave as is |
+| Name | Default (unset) | What it does | Status | Owner module | Go-live |
+|---|---|---|---|---|---|
+| `AVC_TRUSTED_PROXY_HOPS` | unset (1) | how many proxies sit in front of the server: the client address is that many places from the right of `X-Forwarded-For` (1 = the entry the nearest proxy added, 0 = the socket address). Behind Render's edge and a second proxy, set 2 | config | `server.py` | config |
+| `AVC_TRUST_CF` | unset | exactly `1`: trust `CF-Connecting-IP` (only when the server is reachable through Cloudflare alone) | config | `server.py` | config |
+| `AVC_GIT_SHA` | unset | the deployed commit shown as `git_sha` on `/health/full` only, when the image's `GIT_SHA` build arg is not set; hex only, else `"unknown"`; never on public `/health` | config | `server.py` | config |
+| `AVC_SUPPORT_EMAIL` | unset | the support address shown on the site pages and in emails and reports (never kept in the repo); unset: pages say "via the support form" and `/health/full` shows `contact_configured: false` | config | `site_config.py` | config |
+| `AVC_BUSINESS_ADDRESS` | unset | the postal address shown in the page footers (never kept in the repo); unset: the footer line is left out | config | `site_config.py` | config |
+| `AVC_FREEMIUM_UI` | unset | exactly `1`: the free check shows the top 3 names and asks for an email for the rest | off-planned G1 FREEMIUM A | `freemium.py` | with G1, after Dvir's yes (no date yet) |
+| `AVC_TRACK` | unset | exactly `1`: usage counts per day and source; needed by G2 | off-planned G2 TRACK-INTERNAL | `track.py` | with G2, after Dvir's yes (no date yet) |
+| `AVC_TRACK_INTERNAL` | unset | exactly `1` (with `AVC_TRACK=1`): our own traffic is counted in a separate bucket | off-planned G2 TRACK-INTERNAL | `track.py` | with G2, after Dvir's yes (no date yet) |
+| `AVC_INTERNAL_TOKEN` | unset | secret, from Dvir: the marker header value, 24+ chars | off-planned G2 TRACK-INTERNAL | `track.py` | with G2, after Dvir's yes (no date yet) |
+| `AVC_TRACK_ORIGIN_KEY` | unset | secret, from Dvir, optional: salts the origin hash, 32+ chars (shorter counts as unset) | off-planned G2 TRACK-INTERNAL | `track.py` | with G2, after Dvir's yes (no date yet) |
+| `AVC_INTERNAL_REFS` | unset | comma list of referral ids that count as internal | off-planned G2 TRACK-INTERNAL | `track.py` | with G2, after Dvir's yes (no date yet) |
+| `AVC_STATS_TOKEN` | unset | secret: bearer token of `GET /api/stats`, 24+ chars; without it the route answers 404 | config | `track.py` | config |
+| `AVC_ATTRIB` | unset | exactly `1` (with `AVC_TRACK=1`): first-touch channel counts (referrer host, utm tags, landing path; totals only) and `GET /api/stats?by=`; adds one privacy sentence. Needs Dvir's yes (CR-dist-1) | off-planned (no group) | `attrib.py` | no date; needs Dvir's yes |
+| `AVC_GSC_VERIFICATION_TOKEN` | unset | the Google Search Console verification token (20 to 100 of `A-Za-z0-9_-`); set: one `google-site-verification` meta on `/` only. Needs Dvir's yes (CR-dist-1) | config | `attrib.py` | config |
+| `AVC_SHARE` | unset | exactly `1`: the opt-in public result link `/s/<id>`, its badge `/s/<id>/badge.svg`, `POST`/`DELETE /api/share`, the share box in `app.js`, one privacy item and one terms paragraph; counts (with `AVC_TRACK=1`) under `GET /api/stats?by=share`. A visitor-chosen business name becomes public: needs Risk & Review's OK on the page and deny list, and Dvir's yes (CR-dist-2) | off-planned (no group) | `share.py` | no date; needs Dvir's yes |
+| `AVC_SHARE_MAX` | unset (= 500) | whole number: most share records kept at once; past it new shares get 429 | config | `share.py` | config |
+| `AVC_SHARE_TTL_DAYS` | unset (= 90) | whole number 1 or more: days a share lives; then 410 and the maintenance purge removes it | config | `share.py` | config |
+| `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_GEMINI_MODE` | unset (= `grounded`) | `grounded` or `memory`: Gemini with or without Google Search; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_GEMINI_THINKING` | unset (= `medium`) | `low`, `medium` or `high`; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_CLAUDE_MAX_TOKENS` | unset (= 2048) | whole number 1024 to 4096; else 2048 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_ORDER_CAP_USD` | unset (= the default cap) | dollars one paid order may spend; the checker never changes it, it only checks it is a positive number | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_HOLD_RATIO` | unset (= the default ratio) | share of the cap above which an order is held; above 0 and at most 1 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_ANSWER_POOL_DIR` | unset (= pool off) | absolute folder of the shared answer pool | off-planned G3 COST-1/COST-2 | `pool.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_POOL_DAYS` | unset (= 7) | days a pooled answer may be reused, 0 to 365; 0 turns the pool off | off-planned G3 COST-1/COST-2 | `pool.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_COST_<ENGINE>` | unset (= measured price) | estimated dollars per call for one engine; leave unset | config | `config.py` | config |
+| `AIVIS_RATE_<ENGINE>_<PART>` | unset (= measured rates) | dollars per million tokens in or out, or per 1,000 searches, for one engine; leave unset | config | `config.py` | config |
+| `AIVIS_MODEL_<ENGINE>` | unset (= default model) | model id for one engine; leave unset | config | `config.py` | config |
+| `AVC_ACCURACY` | unset or `0` | the R1 accuracy audit switch; off (unset or `0`) the intake route answers 404, a payment for the R1 product is an unknown product and `/health/full` has no `accuracy` key; only the exact value `1` turns it on | off-planned (no group) | `products.py` | no date; needs Dvir's yes |
+| `AIVIS_ACCURACY_PRODUCT` | unset | the Polar product id of R1, ignored unless a valid id | config | `products.py` | config |
+| `AIVIS_ACCURACY_LINK` | unset | the R1 checkout link (`https://buy.polar.sh/polar_cl_...`); read for the `/health` readiness flag and served as `/go/payLinkAccuracy` only when `AVC_ACCURACY=1`; leave unset | config | `products.py` | config |
+| `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | config | `config.py` | config |
+| `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | config | `config.py` | config |
+| `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | config | `providers/paid.py` | config |
+| `AVC_MONTHLY` | unset | exactly `1`: sells and shows the monthly plan; off still serves existing subscribers | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_MONTHLY_PRODUCT` | unset | the Polar product id of the plan (a UUID) | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_MONTHLY_LINK` | unset | the Polar checkout link of the plan (`https://buy.polar.sh/polar_cl_...`) | off-planned G4 monthly | `products.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_MONTHLY_PLAN_CAP_USD` | unset | dollars of engine spend per UTC month for all monthly runs; unset = monthly runs wait | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_MONTHLY_PORTAL_URL` | unset | optional, an https address on polar.sh: the customer portal for cancelling | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_MONTHLY_EFFECTIVE` | unset | a real date `YYYY-MM-DD`: the day Dvir approved the plan wording; no card or wording without it | off-planned G4 monthly | `monthly.py` | with G4, after Dvir's yes (no date yet) |
+| `AIVIS_ALLOW_PAID` | unset | exactly `1`: the paid runner may start; every paid run needs it | config | `delivery.py` | config |
+| `AIVIS_AUTORUN` | unset | exactly `1`: a paid order starts its run by itself | config | `delivery.py` | config |
+| `AIVIS_BUYER_EMAIL` | unset | exactly `1`: the ready email to the buyer; off means the thanks page promises none | config | `delivery.py` | config |
+| `AIVIS_FREE_RUN` | unset | exactly `1`: the free check runs for real (the same as the server's `--free-run` option) | live | `server.py` | live |
+| `AIVIS_PUBLIC_BASE_URL` | unset | the public address used in links in emails and alerts | config | `discovery.py` | config |
+| `AIVIS_REDIRECT_TO` | unset | an https origin: every page redirects there | config | `server.py` | config |
+| `AIVIS_PREVIEW` | unset | exactly `1`: preview mode; never set on the live site | config | `server.py` | config |
+| `AIVIS_TEST_MODE` | unset | exactly `1`: the $0 test order walk; never set on the live site | config | `testmode.py` | config |
+| `AVC_TEST_TOKEN` | unset | secret: bearer token of the test order route (test mode only) | config | `testmode.py` | config |
+| `AVC_TEST_INBOX` | unset | the one recipient the test order may email (test mode only) | config | `testmode.py` | config |
+| `AVC_TEST_BYPASS_TOKEN` | unset | secret: header value that lets our own checks skip the free limits | config | `server.py` | config |
+| `AVC_OUTBOX_DIR` | unset | folder for test emails (test mode only) | config | `testmode.py` | config |
+| `AVC_SMTP_HOST` | unset | test mail server (test mode only) | config | `testmode.py` | config |
+| `AVC_SMTP_PORT` | unset | test mail server port (test mode only) | config | `testmode.py` | config |
+| `AVC_SMTP_USER` | unset | secret: test mail login (test mode only) | config | `testmode.py` | config |
+| `AVC_SMTP_PASSWORD` | unset | secret: test mail password (test mode only) | config | `testmode.py` | config |
+| `AVC_MAIL_FROM` | unset | sender of test emails (test mode only) | config | `testmode.py` | config |
+| `AVC_RUN_DIR` | unset (= the site data folder) | folder the server writes at run time | config | `server.py` | config |
+| `AVC_FREE_DAILY_CAP_USD` | unset | dollars per day of the free check lane | config | `free_config.py` | config |
+| `AVC_FREE_DAILY_MAX_CHECKS` | unset | free checks per day | config | `free_config.py` | config |
+| `AVC_FREE_PACING_S` | unset | seconds between free provider calls | config | `providers/free.py` | config |
+| `AVC_GEMINI_MODEL` | unset | model of the free lane (Gemini) | config | `free_config.py` | config |
+| `AVC_OPENAI_MODEL` | unset | model of the free lane (OpenAI) | config | `free_config.py` | config |
 
 The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
 
@@ -149,7 +139,7 @@ Everything else equals the old build. This section was written from the code on 
 
 ### After the deploy
 
-1. `<operator health>`: the four new keys above are `false`; the old keys (`ok`, `autorun`, `allow_paid`, `alerts`, `cap_usd`, `hold_at`, `tracking`, `findings`) are what they were.
+1. `<operator health>`: the four new keys above are `false`; the old keys (`ok`, `autorun`, `allow_paid`, `alerts`, `cap_usd`, `hold_at`, `tracking`) are what they were.
 2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>` shows `off` for every group and exit code 0.
 3. The short legal addresses answer 301 (check 5 above).
 4. `assets/app.js` equals the pre-deploy bytes: `curl -s <site>/assets/app.js | sha256sum` against the value saved before the deploy.
@@ -380,44 +370,3 @@ After the roll back: `<operator health>` shows `monthly` and `monthly_public` as
 - A new sign-up after the flag went off (a payment on the plan product with no matched subscriber): nothing is run and no order is made; one alert `MONTHLY PLAN OFF` is sent, a replay sends no second one, and a later intake with the same email does not pick it up. Dvir refunds it by hand in Polar, or turns the plan on and matches it by hand.
 - With the plan cap unset a renewal waits: the order is `queued` with the note "monthly limit not set" and no engine is called.
 - With the link unset `/go/payLinkMonthly` answers 404 and no card is shown; a subscriber still has their plan page.
-
-## G5 suppression retention
-
-Switch: `AVC_SUPPRESS_RETENTION` (exactly `1`). Depends on `AVC_FINDINGS=1`.
-
-### Dvir's yes needed
-
-- Delete the do-not-contact marks of reason `bounced` 12 months after they were made (`suppressed_at`), and nothing else: marks of any other reason (unsubscribed and the rest) are never deleted, and a mark with no readable date is kept. A deleted mark means that address can be contacted again, so this is Dvir's yes.
-
-### Before
-
-1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `off`.
-2. `<operator health>`: `findings` is `true` (`AVC_FINDINGS` is on).
-3. Note that a deleted mark cannot be brought back from the repo: the marks live in the private store.
-
-### Turn on
-
-Then `<restart command>`:
-
-```
-AVC_SUPPRESS_RETENTION=1
-```
-
-### Verify
-
-1. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `on`.
-2. After the next retention run the service log has one line `findings: suppression retention deleted N bounced marks` (counts only, never a name or an address).
-3. No paid run.
-
-### Roll back
-
-1. Remove the line `AVC_SUPPRESS_RETENTION=1`, `<restart command>`. The switch is read once at the start of each run, so the next run deletes nothing.
-2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>`: G5 is `off`.
-3. Marks already deleted stay deleted: that is data the switch changed while on, and there is no way back.
-
-### What a customer in flight sees
-
-(Tested in `G5Retention`.) Nothing: no page, answer or email changes.
-
-- The switch cannot change in the middle of a run (it is read once). If the store stops between two marks, the marks already deleted are gone, the others are whole and unchanged (never a half-written mark). A run with the switch off then deletes nothing more; a later run with it on finishes the job, and a third run changes nothing.
-- Marks of any reason other than `bounced`, and bounced marks younger than 12 months, are never deleted.

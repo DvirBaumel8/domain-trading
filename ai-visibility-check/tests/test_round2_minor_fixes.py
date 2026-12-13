@@ -7,7 +7,6 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "engine"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
 import test_server as ts          # sets up the temp orders folder and the no-network guard
-import agency
 import discovery
 from aivis import report_pro, report_parts
 from aivis.order import Order, OrderError, normalize_website
@@ -59,20 +58,6 @@ class RefundLink(unittest.TestCase):
         text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
         self.assertEqual(" ".join(text.split()).count(" ".join(report_parts.REFUND_LINE.split())), 1)
 
-    def test_agency_html_links_the_refund_policy(self):
-        res = golden_result()
-        html = report_pro.render(res, date="2026-12-04", prepared_for="Acme Agency client")
-        self.assertIn("href='/refunds.html'", html)
-        self.assertIn("Refund policy", html)
-
-    def test_agency_pdf_carries_the_refund_line(self):
-        import io
-        from pypdf import PdfReader
-        from aivis import report_pdf
-        pdf = report_pdf.build(golden_result(), "2026-12-04", "AI Visibility Check", prepared_for="Acme Agency client")
-        text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
-        self.assertIn(" ".join(report_parts.REFUND_LINE.split()), " ".join(text.split()))
-
 
 class PercentMatchesCounts(unittest.TestCase):
     def test_fix_line_share_uses_the_x_of_y_denominator(self):
@@ -105,8 +90,6 @@ class WebsiteIntake(unittest.TestCase):
         want = "https://xn--bcher-kva.example"
         self.assertEqual(normalize_website("bücher.example"), want)
         self.assertEqual(server.clean({**ts.ORDER, "website": "https://bücher.example/straße"})["website"], want + "/straße")
-        self.assertEqual(agency.clean_client({"business": "Acme", "city": "Austin, TX", "niche": "dentist",
-                                              "website": "Bücher.example"})["website"], want)
 
     def test_idn_still_obeys_the_ssrf_rules(self):
         for w in ("https://bücher.example:8080", "https://us€r@bücher.example", "https://bücher.local", "https://bücher.internal",
