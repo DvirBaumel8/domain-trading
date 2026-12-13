@@ -27,6 +27,8 @@ from aivis import names as names_mod
 from aivis import free_caps             # noqa: E402
 from aivis.uscities import is_us_place  # noqa: E402
 from site_config import BUSINESS_ADDRESS, SUPPORT_EMAIL    # noqa: E402
+import _libpath                             # noqa: E402,F401
+import opslog                               # noqa: E402
 import delivery                             # noqa: E402
 import testmode                             # noqa: E402
 import products                             # noqa: E402
@@ -105,7 +107,8 @@ def run_dir_writable():
 def check_run_dir():
     """One startup line, folder name only, when the run folder cannot be written."""
     if not run_dir_writable():
-        print("run dir not writable:", os.path.basename(run_dir().rstrip("/\\")) or "?", file=sys.stderr)
+        folder = os.path.basename(run_dir().rstrip("/\\")) or "?"
+        opslog.log("run_dir_not_writable", "error", folder=folder, message="run dir not writable: " + folder)
 
 
 track.data_dir = lambda: run_dir()     # read at call time, so a test that swaps DATA moves the counts too
@@ -223,10 +226,6 @@ def config_js():
         links = {k: "/go/" + k for k in links}
     cfg = {"brand": "AI Visibility Check", **links, "contactEmail": SUPPORT_EMAIL, "apiBase": ""}
     return ("window.AIVIS_CONFIG = " + json.dumps(cfg, indent=2) + ";\n").encode()
-
-
-def log(msg):
-    print(msg, file=sys.stderr)
 
 
 def clock():
@@ -715,19 +714,16 @@ def redact(text):
 
 
 def alert(text):
+    """The one operator alert: an opslog line at level "alert", then the ORDER_ALERT_WEBHOOK_URL post when it is set (the body is unchanged)."""
     text = redact(text)
     url = os.environ.get("ORDER_ALERT_WEBHOOK_URL", "").strip()
-    if not url:
-        log("alert (no target set): " + text)
-        return False
-    try:
-        req = urllib.request.Request(url, data=json.dumps({"text": text, "content": text}).encode(), method="POST",
+
+    def post(t):
+        req = urllib.request.Request(url, data=json.dumps({"text": t, "content": t}).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "User-Agent": "aivis-alert"})
         st, _ = http_call(req)
         return 200 <= st < 300
-    except Exception as e:
-        log("alert failed: " + type(e).__name__)
-        return False
+    return bool(opslog.alert("operator_alert", text, sender=post if url else None, webhook=bool(url)))
 
 
 ALERT_LOCK = threading.RLock()
@@ -811,7 +807,7 @@ def notify_event(kind, oid="", status="", ptype="", ref="", unique="", webhook=F
                 alert(title + " | " + body.replace("\n", " | "))
             return deliver_alert(store, key, rec)
     except Exception as e:
-        log("alert event failed: " + type(e).__name__)
+        opslog.log("alert_event_failed", "error", error=type(e).__name__, message="alert event failed: " + type(e).__name__)
         return False
 
 
@@ -821,7 +817,7 @@ def deliver_alert(store, key, rec):
     try:
         ok = send_github_issue(rec["title"], rec["body"])
     except Exception as e:
-        log("alert github failed: " + type(e).__name__)
+        opslog.log("alert_github_failed", "error", error=type(e).__name__, message="alert github failed: " + type(e).__name__)
         ok = False
     if ok:
         store.put(f"alerts/{key}.json", {**rec, "sent": True}, overwrite=True)
@@ -869,7 +865,7 @@ def start_delivery(store, oid, lead=""):
     try:
         delivery.on_paid(store, oid, alert, lead)
     except Exception as e:      # a delivery problem must never fail the webhook
-        log("delivery start failed: " + type(e).__name__)
+        opslog.log("delivery_start_failed", "error", error=type(e).__name__, message="delivery start failed: " + type(e).__name__)
         if lead:
             alert(lead)
 
@@ -1200,7 +1196,7 @@ def run_event(store, d, eid, etype, reraise=False):
         res = (mon if mon is not None else {"status": "refunded", "order_id": base_oid} if base_oid else
                process_paid(store, d, eid) if etype == "order.paid" else {"status": "ignored"})
     except BaseException as e:
-        log("event failed: " + type(e).__name__)
+        opslog.log("event_failed", "error", error=type(e).__name__, message="event failed: " + type(e).__name__)
         try:
             cur = store.get(f"events/{eid}.json")[0] or {}
             store.put(f"events/{eid}.json", {"status": "failed", "type": etype, "tries": cur.get("tries", 1),
@@ -1223,7 +1219,7 @@ def run_event(store, d, eid, etype, reraise=False):
             break
         except Exception as e:
             if attempt == 2:
-                log("event done-marker failed: " + type(e).__name__ + _store_status(e))
+                opslog.log("event_done_marker_failed", "error", error=type(e).__name__, message="event done-marker failed: " + type(e).__name__ + _store_status(e))
     return res
 
 
@@ -1233,7 +1229,8 @@ def _event_loop():
         try:
             run_event(store, d, eid, etype)
         except BaseException as e:
-            log("event worker error: " + type(e).__name__ + _store_status(e) + " " + clean_ref(eid, 80)[:8])
+            opslog.log("event_worker_error", "error", error=type(e).__name__,
+                       message="event worker error: " + type(e).__name__ + _store_status(e) + " " + clean_ref(eid, 80)[:8])
         finally:
             _EQ.task_done()
 
@@ -1497,7 +1494,7 @@ def fetch_roster(niche, city):
                 entries += _roster.from_nppes(niche.npi_taxonomy, spelling, st, opener=op, individuals=True)
             except Exception as e:
                 failed += 1
-                log("roster fetch failed: " + type(e).__name__)
+                opslog.log("roster_fetch_failed", "error", error=type(e).__name__, message="roster fetch failed: " + type(e).__name__)
         if failed and not entries:
             return "unavailable", []
         keep = set(_roster.dedupe_names(e.name for e in entries))
@@ -1507,7 +1504,7 @@ def fetch_roster(niche, city):
                 seen.add(e.name)
                 names.append(e)
     except Exception as e:
-        log("roster fetch failed: " + type(e).__name__)
+        opslog.log("roster_fetch_failed", "error", error=type(e).__name__, message="roster fetch failed: " + type(e).__name__)
         return "unavailable", []
     if not names:
         return "unavailable", []
@@ -1565,7 +1562,7 @@ def free_refusal():
         pre = getattr(order.build_free_provider(), "preflight", None)
         return pre() if pre else None
     except Exception as e:
-        log("free preflight failed: " + type(e).__name__)
+        opslog.log("free_preflight_failed", "error", error=type(e).__name__, message="free preflight failed: " + type(e).__name__)
         return None
 
 
@@ -1673,7 +1670,7 @@ def free_job(job_id, req):
                 reasons = {"error": 1}
             finish_job(job_id, {"status": "failed", "message": FAIL_MSG, "answers": 0, "expected": expected,
                                 "reasons": {k: v for k, v in reasons.items() if k != "ok"}})
-        print("free job failed:", type(e).__name__, file=sys.stderr)
+        opslog.log("free_job_failed", "error", error=type(e).__name__, message="free job failed: " + type(e).__name__)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(free_summary_line(answers, expected, reasons, masked), file=sys.stderr)
@@ -1802,7 +1799,7 @@ def maintenance_tick():
         try:
             step()
         except Exception as e:
-            log("maintenance step failed: " + type(e).__name__)
+            opslog.log("maintenance_step_failed", "error", error=type(e).__name__, message="maintenance step failed: " + type(e).__name__)
 
 
 MAINTENANCE_SECONDS = 600
@@ -1970,7 +1967,7 @@ class H(http.server.BaseHTTPRequestHandler):
         except ValueError:
             raise
         except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
+            opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
             res = (500, "application/json", b'{"error": "Something went wrong."}')
         if res is None:
             return False
@@ -2035,7 +2032,7 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             Store().put(f"reservations/{rid}.json", rec)
         except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
+            opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
             return self._json(500, {"ok": False, "errors": {"form": "Something went wrong. Please try again."}}, no_store=True)
         notify_event("reservation", oid=rid, webhook=True)
         return self._reserve_reply(html, 200, {"ok": True, "id": rid})
@@ -2123,7 +2120,7 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             code, rec = share.load(Store(), m.group(1))
         except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
+            opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
             code, rec = 500, None
         if code != 200:
             self._json(code, {"error": "gone" if code == 410 else "not found" if code == 404 else "Something went wrong."})
@@ -2214,7 +2211,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 code, obj = share.delete(Store(), m.group(1), self.headers, track.token_ok(self.headers))
             except Exception as e:
-                print("error:", type(e).__name__, file=sys.stderr)
+                opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
                 code, obj = 500, {"error": "Something went wrong."}
             return self._json(code, obj, no_store=True)
         m = re.fullmatch(r"/api/reservations/(.*)", path)
@@ -2228,7 +2225,7 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             gone = Store().delete(f"reservations/{rid}.json")
         except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
+            opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
             return self._json(500, {"ok": False, "error": "Something went wrong."}, no_store=True)
         return self._json(200 if gone else 404, {"ok": gone} if gone else {"ok": False, "error": "not found"}, no_store=True)
 
@@ -2267,7 +2264,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 rows = reservation_list(Store())
             except Exception as e:
-                print("error:", type(e).__name__, file=sys.stderr)
+                opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
                 return self._json(500, {"ok": False, "error": "Something went wrong."}, no_store=True)
             return self._json(200, {"ok": True, "count": len(rows), "reservations": rows}, no_store=True)
         if path == "/for" or path.startswith("/for/"):     # trade pages: allow-listed slugs only
@@ -2315,7 +2312,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 data = delivery.report_pdf(Store(), m.group(1))
             except Exception as e:
-                print("pdf error:", type(e).__name__, file=sys.stderr)
+                opslog.log("pdf_error", "error", error=type(e).__name__, message="pdf error: " + type(e).__name__)
                 data = None
             if data:
                 return self._send(200, "application/pdf", data, private=True)
@@ -2329,7 +2326,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 st = Store()
                 page = (delivery.report_html if m.group(1) == "r" else delivery.status_page)(st, m.group(2))
             except Exception as e:
-                print("error:", type(e).__name__, file=sys.stderr)
+                opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
                 page = None
             if page is None:
                 remember_unknown(m.group(1), m.group(2))
@@ -2342,7 +2339,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 text = Store().get_text(free_report_path(m.group(1)))
             except Exception as e:
-                print("error:", type(e).__name__, file=sys.stderr)
+                opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
                 text = None
             if text is None:        # links made before the reports moved to the private store
                 p = os.path.join(run_dir(), "free-checks", m.group(1), "report.html")
@@ -2479,7 +2476,9 @@ class H(http.server.BaseHTTPRequestHandler):
                     rec["email"] = ""   # QA 13 Dec 2026: no email is stored without an explicit consent: true
                 if bypass:
                     rec["bypass"] = True
-                    log(f"bypass_used at={rec['at']} route=/api/check result={'instant' if r else 'free-run' if FREE_RUN else 'saved'}")
+                    _res = "instant" if r else "free-run" if FREE_RUN else "saved"
+                    opslog.log("bypass_used", "info", at=rec["at"], route="/api/check", result=_res,
+                               message=f"bypass_used at={rec['at']} route=/api/check result={_res}")
                 lp = lead_path()
                 if r:
                     track.record("check_start", rec["ref"], *mark)
@@ -2488,7 +2487,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     try:
                         save_lead({**rec, "result": "instant"}, lp)
                     except Exception as e:
-                        log("lead save failed: " + type(e).__name__)
+                        opslog.log("lead_save_failed", "error", error=type(e).__name__, message="lead save failed: " + type(e).__name__)
                     if freemium.on():           # the same teaser and gate; the rest of the summary stays in memory
                         r = freemium.gate_instant(str(uuid.uuid4()), r, {**req, "_lead": lp}, rec["ref"], asked_on(), clock(),
                                                   bool(req["email"]), lp, *mark)
@@ -2508,7 +2507,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     try:
                         save_lead({**rec, "result": "free-run", "job": job}, lp)
                     except Exception as e:
-                        log("lead save failed: " + type(e).__name__)
+                        opslog.log("lead_save_failed", "error", error=type(e).__name__, message="lead save failed: " + type(e).__name__)
                     return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
                                             "niche_label": get_niche(req["niche"]).plural})
                 track.record("check_start", rec["ref"], *mark)
@@ -2529,7 +2528,7 @@ class H(http.server.BaseHTTPRequestHandler):
         except ValueError as e:
             return self._json(400, {"error": str(e)})
         except Exception as e:
-            print("error:", type(e).__name__, file=sys.stderr)
+            opslog.log("request_error", "error", error=type(e).__name__, message="error: " + type(e).__name__)
             return self._json(500, {"error": "Something went wrong."})
 
 

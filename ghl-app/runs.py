@@ -22,6 +22,7 @@ import hmac, json, re, threading, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 import _libpath  # noqa: F401  (puts libs/py on sys.path)
+import opslog
 import config
 import store
 import tiers
@@ -306,7 +307,8 @@ def execute_run(loc, key, now):
                 spent = real if isinstance(real, (int, float)) and not isinstance(real, bool) and real >= 0 else price
             except Exception as e:                      # never echo the message: it could carry request details
                 code = getattr(e, "code", None)
-                print(f"engine {eng} failed: {type(e).__name__}" + (f" http {code}" if isinstance(code, int) else ""), flush=True)
+                opslog.log("engine_call_failed", "error", engine=eng, error=type(e).__name__, http=code if isinstance(code, int) else None,
+                           message=f"engine {eng} failed: {type(e).__name__}" + (f" http {code}" if isinstance(code, int) else ""))
                 status = "failed"                       # this engine stops for the run; the others carry on
                 break
             if spent:

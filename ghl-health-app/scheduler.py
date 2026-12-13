@@ -4,6 +4,8 @@ delivery arrive in phase 1b behind HEALTH_DAILY and HEALTH_TRIGGERS. Single inst
 Errors are logged by exception type only; the status row holds counts and a last error type, never a token."""
 import datetime, logging, secrets
 
+import _libpath  # noqa: F401
+import opslog
 import config
 
 log = logging.getLogger("health.scheduler")
@@ -26,19 +28,22 @@ def tick(store, installs, now):
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: refresh job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="refresh", error=last_error,
+                       message=f"scheduler: refresh job failed: {last_error}")
         try:
             cutoff = datetime.datetime.fromtimestamp(now - RETENTION_DAYS * 86400, datetime.timezone.utc).isoformat()
             store.purge_checks(cutoff)
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: retention job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="retention", error=last_error,
+                       message=f"scheduler: retention job failed: {last_error}")
         at_iso = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat()
         try:
             store.save_status(LEASE, now, at_iso, out["renewed"], out["failed"], out["errors"], last_error)
         except Exception as e:      # noqa: BLE001
-            log.warning("scheduler: status not saved: %s", type(e).__name__)
+            opslog.log("scheduler_status_not_saved", "warning", logger=log.name, error=type(e).__name__,
+                       message=f"scheduler: status not saved: {type(e).__name__}")
         return {"ran": True, **out, "last_error": last_error}
     finally:
         store.release_lease(LEASE, holder)

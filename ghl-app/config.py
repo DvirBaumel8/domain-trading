@@ -2,6 +2,8 @@
 import os
 
 import _libpath  # noqa: F401
+import opslog
+opslog.configure("ghl-app")
 from ghl_common import webhook as gc_webhook
 
 VERSION = "0.1.0"

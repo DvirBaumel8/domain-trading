@@ -1,5 +1,8 @@
 """Settings from env, read on every call. Safe defaults: no live AI, no live billing, small caps."""
 import os
+import _libpath  # noqa: F401
+import opslog
+opslog.configure("ghl-audit-app")
 
 VERSION = "0.1.0"
 APP_NAME = "AI Visibility Prospect Audit"

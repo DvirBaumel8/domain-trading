@@ -7,6 +7,7 @@ WORKDIR /app
 COPY ghl-health-app/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY --chown=app:app libs/py/ghl_common /app/ghl_common
+COPY --chown=app:app libs/py/opslog /app/opslog
 COPY --chown=app:app ghl-health-app /app
 USER app
 VOLUME /data

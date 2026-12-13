@@ -5,6 +5,8 @@ Single instance: a lease row in SQLite, taken by one conditional UPDATE; a secon
 Errors are counted and logged by exception type only; the status row holds counts and a last error type, never a token."""
 import datetime, logging, secrets
 
+import _libpath  # noqa: F401
+import opslog
 import config, netguard, service
 
 log = logging.getLogger("audit.scheduler")
@@ -31,30 +33,35 @@ def tick(store, installs, crm, now, notify=_notify_default):
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: refresh job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="refresh", error=last_error,
+                       message=f"scheduler: refresh job failed: {last_error}")
         try:
             _notices(store, cfg, notify)
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: notice job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="notice", error=last_error,
+                       message=f"scheduler: notice job failed: {last_error}")
         try:
             out["retried"], out["charged"] = service.retry_charges(store, crm, now)
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: charge job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="charge", error=last_error,
+                       message=f"scheduler: charge job failed: {last_error}")
         try:
             _alerts(store, cfg, now, notify)
         except Exception as e:      # noqa: BLE001
             out["errors"] += 1
             last_error = type(e).__name__
-            log.warning("scheduler: alert job failed: %s", last_error)
+            opslog.log("scheduler_job_failed", "warning", logger=log.name, job="alert", error=last_error,
+                       message=f"scheduler: alert job failed: {last_error}")
         at_iso = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat()
         try:
             store.save_status(LEASE, now, at_iso, out["renewed"], out["failed"], out["retried"], out["charged"], out["errors"], last_error)
         except Exception as e:      # noqa: BLE001
-            log.warning("scheduler: status not saved: %s", type(e).__name__)
+            opslog.log("scheduler_status_not_saved", "warning", logger=log.name, error=type(e).__name__,
+                       message=f"scheduler: status not saved: {type(e).__name__}")
         return {"ran": True, **out, "last_error": last_error}
     finally:
         store.release_lease(LEASE, holder)
@@ -93,7 +100,8 @@ def _alerts(store, cfg, now, notify):
         except Exception as e:      # noqa: BLE001
             what = f"status {e.args[0]}" if isinstance(e, _BadStatus) and isinstance(e.args[0], int) and not isinstance(e.args[0], bool) \
                 else "bad status" if isinstance(e, _BadStatus) else type(e).__name__
-            log.warning("scheduler: operator notice not delivered (try %d): %s", tries + 1, what)
+            opslog.alert("operator_notice_not_delivered", f"scheduler: operator notice not delivered (try {tries + 1}): {what}", logger=log.name,
+                         tries=tries + 1, reason=what)
             store.alert_result(aid, False, now + min(300 * 2 ** tries, 3600), tries + 1 >= ALERT_MAX_TRIES)
 
 

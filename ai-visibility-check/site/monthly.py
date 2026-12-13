@@ -14,6 +14,8 @@ import datetime, hashlib, hmac, html as _html, math, os, re, secrets, sys, threa
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
+import _libpath   # noqa: E402,F401
+import opslog   # noqa: E402
 import delivery, products, monthly_copy, monthly_trend   # noqa: E402
 from aivis import money   # noqa: E402
 from site_config import SUPPORT_EMAIL   # noqa: E402
@@ -313,7 +315,7 @@ def subscription_event(store, d, etype):
     """Only the subscription record changes: no run is started or stopped, nothing is refunded, Polar is never called."""
     sid = d.get("id")
     if not valid_id(sid):
-        print("monthly: subscription event with an unusable id ignored", file=sys.stderr)
+        opslog.log("monthly_event_unusable_id", "warning", message="monthly: subscription event with an unusable id ignored")
         return {"status": "ignored"}
     with LOCK:
         if not on() and not known(store, sid):      # flag off: only an existing subscription is updated; none is created
@@ -406,7 +408,7 @@ def overdue(store, alert):
         try:
             datetime.datetime.fromisoformat(o.get("paid_at") or "")
         except (TypeError, ValueError):
-            print("monthly: an order with an unusable paid_at was skipped by the overdue step", file=sys.stderr)
+            opslog.log("monthly_unusable_paid_at", "warning", message="monthly: an order with an unusable paid_at was skipped by the overdue step")
             continue
         try:
             if products.add_business_days(delivery._refund_clock_start(o), monthly_copy.REFUND_BUSINESS_DAYS) > today:
@@ -415,7 +417,7 @@ def overdue(store, alert):
                 continue
             due = delivery.open_refund_task(store, oid, "overdue")
         except Exception as e:      # one order never stops the others
-            print("monthly: overdue step failed for one order:", type(e).__name__, file=sys.stderr)
+            opslog.log("monthly_overdue_step_failed", "error", error=type(e).__name__, message="monthly: overdue step failed for one order: " + type(e).__name__)
             continue
         if due:
             alert(f"Order {oid}: the monthly re-check was not delivered {monthly_copy.REFUND_BUSINESS_DAYS} business days "

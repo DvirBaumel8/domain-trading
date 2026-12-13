@@ -1,5 +1,5 @@
 """Perplexity Agent API (POST /v1/agent): request, parser, cost recording, errors. No network, no live calls."""
-import io, json, os, sys, unittest, urllib.error
+import contextlib, io, json, os, sys, unittest, urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -85,14 +85,14 @@ class TestRun(RunsBase):
             n.append(p)
             raise http_error(403)
         runs.CALLERS["perplexity"] = boom
-        with mock.patch("builtins.print") as pr:
+        with contextlib.redirect_stderr(io.StringIO()) as pr:      # the failure line is an opslog JSON line on stderr
             res = runs.execute_run(self.store.get_location("L1"), "install", T(1))
         self.assertEqual(res["engines"]["perplexity"]["status"], "failed")
         self.assertEqual(res["engines"]["openai"], {"status": "ok", "answers": 10})
         self.assertEqual(len(n), 1)                                   # stops after the first failure
         self.assertEqual(res["status"], "complete")
         self.assertAlmostEqual(self.store.spend_total("2026-12", "L1"), 10 * 0.012)   # a failed call costs nothing
-        logged = " ".join(str(a) for c in pr.call_args_list for a in c[0])
+        logged = pr.getvalue()
         self.assertIn("http 403", logged)
         self.assertNotIn("secret-ish", logged)
 

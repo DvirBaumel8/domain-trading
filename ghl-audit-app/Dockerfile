@@ -6,6 +6,7 @@ WORKDIR /app
 COPY ghl-audit-app/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY --chown=app:app libs/py/ghl_common /app/ghl_common
+COPY --chown=app:app libs/py/opslog /app/opslog
 COPY --chown=app:app libs/py/aicore /app/aicore
 COPY --chown=app:app ghl-audit-app /app
 USER app

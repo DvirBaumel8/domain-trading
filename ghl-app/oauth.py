@@ -17,6 +17,7 @@ import json, logging, re, threading, time, urllib.parse
 
 import _libpath  # noqa: F401
 import config
+import opslog
 import store
 from ghl_common import oauth as gc_oauth, webhook as gc_webhook
 from ghl_common.http import error as _err
@@ -45,7 +46,9 @@ def _snippet(raw, limit=160):
 
 
 def _on_error(method, url, status, raw):
-    log.warning("vendor %s %s -> %s: %s", method, urllib.parse.urlsplit(url).path, status, _snippet(raw))
+    path = urllib.parse.urlsplit(url).path
+    opslog.log("vendor_call_failed", "warning", logger=log.name, method=method, path=path, status=status,
+               message=f"vendor {method} {path} -> {status}: {_snippet(raw)}")
 
 
 _default_http = gc_oauth.make_http(config.USER_AGENT, on_error=_on_error)       # tests patch _http itself
@@ -176,7 +179,7 @@ def handle_callback(req):
         else:
             return 400, _err("bad_user_type", "unsupported user type")
     except OAuthError as e:
-        log.warning("install failed: %s", e)
+        opslog.log("install_failed", "warning", logger=log.name, message=f"install failed: {e}")
         return 502, _err("oauth_failed", "The platform rejected the install")
     return 302, {"location": SUCCESS_PATH, "installed": count}
 
@@ -212,7 +215,8 @@ def _on_install(payload):
         return
     token = _fresh_company_token(company_id) if company_id else None
     if not token:
-        log.warning("install webhook for %s: no company token on file", location_id)
+        opslog.log("install_webhook_no_company_token", "warning", logger=log.name, location_id=location_id,
+                   message=f"install webhook for {location_id}: no company token on file")
         return
     _location_token_from_company(token, company_id, location_id)
 
@@ -223,7 +227,8 @@ def _on_plan_change(payload):
         return False
     plan = _plan_for(new_id)
     if plan is None:
-        log.warning("plan change for %s: unknown plan id %r, plan left as is", location_id, str(new_id)[:64])
+        opslog.log("plan_change_unknown_plan", "warning", logger=log.name, location_id=location_id,
+                   message=f"plan change for {location_id}: unknown plan id {str(new_id)[:64]!r}, plan left as is")
         return True
     _apply_plan(location_id, plan)
     return True
@@ -265,7 +270,8 @@ def handle_webhook(req):
             return 200, {"ok": True, "ignored": True}
     except Exception as e:
         store.get_store().unclaim_webhook(wid)  # let HighLevel retry
-        log.warning("webhook %s failed: %s", kind, type(e).__name__)
+        opslog.log("webhook_failed", "warning", logger=log.name, kind=kind, error=type(e).__name__,
+                   message=f"webhook {kind} failed: {type(e).__name__}")
         return 500, _err("webhook_failed", "could not process webhook")
     return 200, {"ok": True}
 

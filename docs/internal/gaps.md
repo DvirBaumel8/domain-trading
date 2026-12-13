@@ -10,7 +10,7 @@
 | S-11 | CR-116: built in 7.2.0. Left: the GoDaddy, Afternic and USPTO keys, then a live check of each (not tried live yet). The Auctions key can spend, so it waits for Dvir | Gavriel (keys), DOM (check) |
 | S-14 | CR-117: first run worked (24 Nov, by hand). Left: a check that the hourly schedule starts it by itself (25 Nov) | DOM |
 | S-15 | CR-118 (log 0-bid auctions too): waits for Dvir. CR-119 (service-trade price row): waits for the list price and the walk-away | DVIR |
-| T-1 | Tech-debt plan (12-13 Dec 2026), left: one shared logging and alert helper for every product | DOM |
+| T-1 | `libs/py/opslog` is in (errors and alerts of AVC, ghl-app, ghl-audit-app, ghl-health-app); left: the cron `tick.py` wrappers and the `info` lines still use `logging`/`print`, the Apify actors keep `Actor.log` | DOM |
 | T-2 | AVC stores orders, caps and events in the GitHub contents API (rate limit, O(N) maintenance passes): plan, then move to SQLite on the VM with a daily backup to the private repo. Paid orders flow through it, so the plan comes first | DOM |
 | T-3 | Apify: shared LLM helpers (podcast-transcriber, ai-brand-mention-check) and shared sitemap parsing (sitemap-url-extractor, broken-link-auditor) | DOM |
 | T-4 | ghl-app token sealing onto `ghl_common.tokens` (owner-bound); needs a one-time data migration | DOM |

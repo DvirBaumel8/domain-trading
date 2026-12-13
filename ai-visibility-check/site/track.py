@@ -8,8 +8,10 @@ previous day is written once to the private orders store (analytics/<day>.json).
 CR-AVC-TRACK-INTERNAL (switch AVC_TRACK_INTERNAL=1, off): our own traffic goes to `internal_counts` instead of `counts`, and
 each visitor event gets a coarse origin (16 hex chars of a keyed, daily-rotating HMAC of the client address; never the
 address) in `origins`. With the switch off none of this runs, and no new table exists."""
-import datetime, hashlib, hmac, ipaddress, os, re, sqlite3, sys, threading, time
+import datetime, hashlib, hmac, ipaddress, os, re, sqlite3, threading, time
 
+import _libpath  # noqa: F401
+import opslog
 import refs
 
 KINDS = ("view_raw", "view", "check_start", "check_done", "check_done_email", "checkout_click", "paid_order", "renewal")
@@ -92,7 +94,7 @@ def _read_sources(day, table="counts"):
             finally:
                 con.close()
     except Exception as e:
-        print("track sources not read:", type(e).__name__, file=sys.stderr)
+        opslog.log("track_sources_not_read", "warning", error=type(e).__name__, message="track sources not read: " + type(e).__name__)
     return out - {"other", "direct"}
 
 
@@ -239,7 +241,7 @@ def record(kind, ref="", internal=False, origin=None):
                 _bump(orow, kind, t)
         return True
     except Exception as e:
-        print("track not recorded:", type(e).__name__, file=sys.stderr)
+        opslog.log("track_not_recorded", "warning", error=type(e).__name__, message="track not recorded: " + type(e).__name__)
         return False
 
 
@@ -329,7 +331,7 @@ def _read_origins(day, bucket):
             finally:
                 con.close()
     except Exception as e:
-        print("track origins not read:", type(e).__name__, file=sys.stderr)
+        opslog.log("track_origins_not_read", "warning", error=type(e).__name__, message="track origins not read: " + type(e).__name__)
     return out - {"other", "none"}
 
 
@@ -373,7 +375,7 @@ def flush():
             WRITES["flushes"] += 1
             return len(batch) + len(ibatch) + len(obatch)
         except Exception as e:                       # keep the counts for the next try
-            print("track flush failed:", type(e).__name__, file=sys.stderr)
+            opslog.log("track_flush_failed", "warning", error=type(e).__name__, message="track flush failed: " + type(e).__name__)
             with _LOCK:
                 for mem, b in ((_MEM, batch), (_IMEM, ibatch), (_OMEM, obatch)):
                     for key, r in b.items():
@@ -401,7 +403,7 @@ def start_flusher():
                 if enabled():
                     flush_due()
             except Exception as e:
-                print("track flush step failed:", type(e).__name__, file=sys.stderr)
+                opslog.log("track_flush_step_failed", "warning", error=type(e).__name__, message="track flush step failed: " + type(e).__name__)
     threading.Thread(target=loop, daemon=True).start()
 
 
@@ -443,7 +445,7 @@ def _merged(frm, to, read, mem_map):
         try:
             rows = read(frm, to)
         except Exception as e:
-            print("track read failed:", type(e).__name__, file=sys.stderr)
+            opslog.log("track_read_failed", "warning", error=type(e).__name__, message="track read failed: " + type(e).__name__)
             rows = {}
         with _LOCK:
             mem = {k: dict(v) for k, v in mem_map.items() if frm <= k[0] <= to}

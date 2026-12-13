@@ -20,10 +20,10 @@ import calendar
 import datetime as _dt
 import json
 import os
-import sys
 import threading
 import time
 
+import opslog
 from aicore.meter import micros, usd as _usd
 
 from . import free_config as fc
@@ -80,7 +80,7 @@ class CapLedger:
                 try:
                     rec = self._load(provider, month)
                 except Exception as e:      # an unreadable counter must never stop the check or leak anything
-                    print("free cap load failed: " + type(e).__name__, file=sys.stderr)
+                    opslog.log("free_cap_load_failed", "error", error=type(e).__name__, message="free cap load failed: " + type(e).__name__)
                     unreadable = True
             base = {"provider": provider, "month": month, "calls": 0, "searches": 0,
                     "input_tokens": 0, "output_tokens": 0, "spent_micros": 0, "alerted": False}
@@ -154,13 +154,13 @@ class CapLedger:
             self.refused(*fire)
 
     def refused(self, provider, month, spent, cap):
-        print(f"free_cap provider={provider} reason=cap_reached spent_usd={spent:.4f} cap_usd={cap:.2f} month={month}",
-              file=sys.stderr)
+        opslog.alert("free_cap_reached", f"free_cap provider={provider} reason=cap_reached spent_usd={spent:.4f} cap_usd={cap:.2f} month={month}",
+                     provider=provider, month=month, spent_usd=round(spent, 4), cap_usd=cap)
         if self._on_cap:
             try:
                 self._on_cap(provider, month, spent, cap)
             except Exception as e:
-                print("free cap alert failed: " + type(e).__name__, file=sys.stderr)
+                opslog.log("free_cap_alert_failed", "error", error=type(e).__name__, message="free cap alert failed: " + type(e).__name__)
 
     def settle(self, provider, reserved, actual, calls=1, searches=0, input_tokens=0, output_tokens=0):
         """Replace the reservation with the estimated real cost (actual=None keeps the reservation)."""
@@ -199,7 +199,7 @@ class CapLedger:
                 try:
                     rec = self._load_day(d)
                 except Exception as e:
-                    print("free daily load failed: " + type(e).__name__, file=sys.stderr)
+                    opslog.log("free_daily_load_failed", "error", error=type(e).__name__, message="free daily load failed: " + type(e).__name__)
                     unreadable = True
             base = {"day": d, "checks": 0, "spent_micros": {p: 0 for p in self.caps}, "alerted": False}
             if isinstance(rec, dict):
@@ -289,13 +289,13 @@ class CapLedger:
             self._dirty_days.add(rec["day"])
             day, checks = rec["day"], rec["checks"]
             spent = round(_usd(sum(rec["spent_micros"].values())), 4)
-        print(f"free_cap reason=daily_cap_reached limit={what} checks={checks} spent_usd={spent:.4f} day={day}",
-              file=sys.stderr)
+        opslog.alert("free_daily_cap_reached", f"free_cap reason=daily_cap_reached limit={what} checks={checks} spent_usd={spent:.4f} day={day}",
+                     limit=what, checks=checks, spent_usd=spent, day=day)
         if first and self._on_daily:
             try:
                 self._on_daily(day, checks, spent)
             except Exception as e:
-                print("free daily alert failed: " + type(e).__name__, file=sys.stderr)
+                opslog.log("free_daily_alert_failed", "error", error=type(e).__name__, message="free daily alert failed: " + type(e).__name__)
 
     # -- persistence -----------------------------------------------------------------------------
     def flush(self):
@@ -326,13 +326,13 @@ class CapLedger:
                             rec["alerted"] = bool(rec["alerted"] or stored.get("alerted"))
                     self._save(provider, m, _month_out(rec))
                 except Exception as e:
-                    print("free cap save failed: " + type(e).__name__, file=sys.stderr)
+                    opslog.log("free_cap_save_failed", "error", error=type(e).__name__, message="free cap save failed: " + type(e).__name__)
         for d, rec in days:
             if self._save_day:
                 try:
                     self._save_day(d, rec)
                 except Exception as e:
-                    print("free daily save failed: " + type(e).__name__, file=sys.stderr)
+                    opslog.log("free_daily_save_failed", "error", error=type(e).__name__, message="free daily save failed: " + type(e).__name__)
 
 
 class LocalFileStore:

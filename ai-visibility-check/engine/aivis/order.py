@@ -22,10 +22,10 @@ import json
 import os
 import re
 import socket
-import sys
 import zlib
 from dataclasses import dataclass, field, asdict
 
+import opslog
 from .audit import run_audit, saved_answer
 from .prompts import Prompt, generate_prompts
 from .providers.base import Provider, ProviderError
@@ -765,7 +765,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                 log.update(spent_usd=0.0, new_calls=0, finished=_dt.datetime.now().isoformat(timespec="seconds"))
                 _held_log(log, err, folder, order)
                 _write_artifacts(folder, order, log, None)
-                print(f"[operator] ALERT order {order.order_id}: {err}", file=sys.stderr)
+                opslog.alert("order_held", f"[operator] ALERT order {order.order_id}: {err}", order=order.order_id)
                 raise err
     if providers is None:
         if mode == "paid" and sum(planned.values()) == 0 and not (pool and is_adaptive(order)):   # all stored: no key, no call
@@ -791,8 +791,8 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
             site = _signals.SiteSignals(url=url, error="error:unexpected")
         if getattr(site, "error", ""):
             log["site_error"] = site.error
-            print(f"[operator] order {order.order_id}: website check failed ({site.error}); "
-                  f"site findings skipped", file=sys.stderr)
+            opslog.log("website_check_failed", "warning", order=order.order_id, reason=site.error,
+                       message=f"[operator] order {order.order_id}: website check failed ({site.error}); site findings skipped")
     if mode == "free":
         for p in providers:
             why = getattr(p, "preflight", lambda: None)()
@@ -840,12 +840,12 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                         _write_artifacts(folder, order, log, recs)
                     else:
                         _write_artifacts(folder, order, log, None)
-                    print(f"[operator] ALERT order {order.order_id}: {err}", file=sys.stderr)
+                    opslog.alert("order_held", f"[operator] ALERT order {order.order_id}: {err}", order=order.order_id)
                     raise err
                 if recs:
                     _write_artifacts(folder, order, log, recs)
-                print(f"[operator] ALERT order {order.order_id}: pilot failed ({verdict['reason']}); "
-                      f"nothing else was asked, ${pspent:.4f} spent", file=sys.stderr)
+                opslog.alert("order_pilot_failed", f"[operator] ALERT order {order.order_id}: pilot failed ({verdict['reason']}); "
+                             f"nothing else was asked, ${pspent:.4f} spent", order=order.order_id, reason=verdict["reason"])
                 err = PilotFailed(f"order {order.order_id}: pilot failed: {verdict['reason']}; "
                                   f"nothing else was asked; pilot cost ${pspent:.4f}")
                 err.spent, err.details = pspent, verdict
@@ -913,13 +913,13 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                               "expected": expected_all, "spent_usd": round(real_spent, 4), "cap_usd": cap_usd}
             html = render(res, partial_note=note) if render else None
             _write_artifacts(folder, order, log, kept, html)
-            print(f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
-                  f"(spent ${real_spent:.4f}); PARTIAL report from {res.score.total_answers} of {expected_all} answers",
-                  file=sys.stderr)
+            opslog.alert("order_spend_cap_partial", f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
+                         f"(spent ${real_spent:.4f}); PARTIAL report from {res.score.total_answers} of {expected_all} answers",
+                         order=order.order_id, engine=st["engine"])
             return res, log
         _write_artifacts(folder, order, log, kept or None)       # the log is always saved; answers.json only if there are some
-        print(f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
-              f"(spent ${real_spent:.4f}); run stopped, {len(res.records)} answers kept, no report", file=sys.stderr)
+        opslog.alert("order_spend_cap_stopped", f"[operator] ALERT order {order.order_id}: spend cap ${st['cap_usd']:.2f} reached on {st['engine']} "
+                     f"(spent ${real_spent:.4f}); run stopped, {len(res.records)} answers kept, no report", order=order.order_id, engine=st["engine"])
         err = CapExceeded(f"order {order.order_id}: engine {st['engine']} stopped at the spend cap "
                           f"(spent ${real_spent:.4f} of ${st['cap_usd']:.2f}"
                           + (f", next call ~${nxt:.4f}" if nxt else "") + f"); {len(res.records)} answers kept; "

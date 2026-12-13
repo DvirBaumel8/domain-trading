@@ -3,10 +3,10 @@ name: ghl-app-tests
 
 on:
   pull_request:
-    paths: ['ghl-app/**', 'libs/py/ghl_common/**', 'libs/py/aicore/**', '.github/workflows/ghl-app-tests.yml']
+    paths: ['ghl-app/**', 'libs/py/ghl_common/**', 'libs/py/opslog/**', 'libs/py/aicore/**', '.github/workflows/ghl-app-tests.yml']
   push:
     branches: [main]
-    paths: ['ghl-app/**', 'libs/py/ghl_common/**', 'libs/py/aicore/**', '.github/workflows/ghl-app-tests.yml']
+    paths: ['ghl-app/**', 'libs/py/ghl_common/**', 'libs/py/opslog/**', 'libs/py/aicore/**', '.github/workflows/ghl-app-tests.yml']
 
 permissions:
   contents: read
@@ -35,3 +35,5 @@ jobs:
         run: python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py
       - name: AI client library tests
         run: python3 -m unittest discover -s libs/py/aicore/tests -t libs/py
+      - name: Logging library tests
+        run: python3 -m unittest discover -s libs/py/opslog/tests -t libs/py

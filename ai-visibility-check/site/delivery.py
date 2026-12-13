@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 sys.path.insert(0, HERE)
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{22,100}")
+import _libpath                   # noqa: E402,F401
+import opslog                     # noqa: E402
 import products                   # noqa: E402
 from aivis import money          # noqa: E402
 from site_config import SUPPORT_EMAIL   # noqa: E402
@@ -50,10 +52,6 @@ def update_json(store, path, fn):
 
 
 SKIP = object()          # what an update function returns to leave the file as it is (server.Store.SKIP is the same)
-
-
-def log(msg):
-    print(msg, file=sys.stderr)
 
 
 def new_token():
@@ -193,7 +191,8 @@ def send_buyer_email(store, oid, alert=None):
                              text=f"Your report is ready: {link}\nThe PDF is attached. Questions? Email {SUPPORT_EMAIL}.",
                              attachments=[("ai-visibility-report.pdf", pdf, "application/pdf")] if pdf else []))
     except Exception as e:
-        log(f"buyer email for {oid} failed: {type(e).__name__}")
+        opslog.log("buyer_email_failed", "error", order=oid, error=type(e).__name__,
+                   message=f"buyer email for {oid} failed: {type(e).__name__}")
     st = MAIL_STATUS()
     if ok or st:
         def record(fresh):
@@ -292,7 +291,7 @@ def set_status(store, oid, status, alert, note="", **extra):
     if o is None or not state["moved"]:
         return o
     msg = f"Order {oid}: {status}" + (f" ({note})" if note else "") + f", spent ${float(o.get('spent_usd', 0)):.2f}"
-    log("order status: " + msg)
+    opslog.log("order_status", "info", order=oid, status=status, message="order status: " + msg)
     alert(msg)
     if status == "ready":
         set_refund_task_state(store, oid, "closed")
@@ -410,7 +409,7 @@ def _loop():
         try:
             run_job(store, oid, alert)
         except Exception as e:
-            log("job crashed: " + type(e).__name__)
+            opslog.log("job_crashed", "error", order=oid, error=type(e).__name__, message="job crashed: " + type(e).__name__)
         finally:
             _PENDING.discard(oid)
 
@@ -434,7 +433,7 @@ def _keep_answers(store, oid, text):
     try:
         store.put_text(_answers_path(oid), text)
     except Exception as e:
-        log(f"answers of {oid} not kept: {type(e).__name__}")
+        opslog.log("answers_not_kept", "error", order=oid, error=type(e).__name__, message=f"answers of {oid} not kept: {type(e).__name__}")
 
 
 def _drop_answers(store, oid):
@@ -503,7 +502,7 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
                 for name, text in files.items():       # publish only after the whole run passed
                     store.put_text(f"reports/{oid}/{name}", text)
             except Exception as e:                     # a store error here is not a failed order: the answers are kept, a retry asks nothing
-                log(f"publish of {oid} failed: {type(e).__name__}")
+                opslog.log("publish_failed", "error", order=oid, error=type(e).__name__, message=f"publish of {oid} failed: {type(e).__name__}")
                 set_status(store, oid, "queued", lambda m: None, PUBLISH_RETRY_NOTE, status_note=PUBLISH_RETRY_NOTE,
                            spent_usd=round(spent, 4), attempts=attempt)
                 return
@@ -604,7 +603,7 @@ def _run_accuracy(store, oid, alert, o, providers_fn=None):
                 for name, text in files.items():
                     store.put_text(f"reports/{oid}/{name}", text)
             except Exception as e:
-                log(f"publish of {oid} failed: {type(e).__name__}")
+                opslog.log("publish_failed", "error", order=oid, error=type(e).__name__, message=f"publish of {oid} failed: {type(e).__name__}")
                 set_status(store, oid, "queued", lambda m: None, PUBLISH_RETRY_NOTE, status_note=PUBLISH_RETRY_NOTE,
                            spent_usd=round(spent, 4), attempts=attempt)
                 return

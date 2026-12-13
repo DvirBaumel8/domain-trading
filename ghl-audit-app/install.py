@@ -9,6 +9,7 @@ Every HighLevel doc point that was not verified is tagged UNVERIFIED and listed 
 import hashlib, hmac, json, logging, re, threading, time, urllib.parse
 
 import _libpath  # noqa: F401
+import opslog
 import config, crm, texts
 from ghl_common import oauth as gc_oauth, webhook as gc_webhook
 from ghl_common.http import error as _error
@@ -90,7 +91,8 @@ class Installs:
 
     def _config_problem(self):
         if self.cipher_ok:
-            log.error("token key or cryptography module unavailable: tokens are left untouched")
+            opslog.log("token_key_unavailable", "error", logger=log.name,
+                       message="token key or cryptography module unavailable: tokens are left untouched")
         self.cipher_ok = False
 
     def configured(self):
@@ -134,7 +136,8 @@ class Installs:
             try:
                 access, refresh = cipher.open(location_id, row["access_enc"]), cipher.open(location_id, row["refresh_enc"])
             except TokenError as e:
-                log.warning("tokens for location %s cannot be read (%s); needs reconnect", location_id, e)
+                opslog.log("tokens_unreadable", "warning", logger=log.name, location_id=location_id,
+                           message=f"tokens for location {location_id} cannot be read ({e}); needs reconnect")
                 if str(e) == "wrong_owner":
                     self.store.drop_install(location_id, "needs_reconnect")
                 else:                                   # undecryptable (e.g. a wrong key): flag only, the ciphertext stays
@@ -152,10 +155,12 @@ class Installs:
             mismatch = status == 200 and data.get("locationId", location_id) != location_id      # never keep a token for another location
             rejected = mismatch or gc_oauth.refresh_rejected(status)
             if rejected or row["expires_at"] <= self.clock():
-                log.warning("refresh failed for location %s (http %s); needs reconnect", location_id, status)
+                opslog.log("token_refresh_failed", "warning", logger=log.name, location_id=location_id, status=status, needs_reconnect=True,
+                           message=f"refresh failed for location {location_id} (http {status}); needs reconnect")
                 self.store.drop_install(location_id, "needs_reconnect")
                 return None
-            log.warning("refresh failed for location %s (http %s); will retry", location_id, status)
+            opslog.log("token_refresh_failed", "warning", logger=log.name, location_id=location_id, status=status, needs_reconnect=False,
+                       message=f"refresh failed for location {location_id} (http {status}); will retry")
             return access
 
     def refresh_due_report(self, within=3600, now=None):
@@ -198,7 +203,8 @@ class Installs:
                 return access
             status, data = self._token_call({"grant_type": "refresh_token", "refresh_token": refresh, "user_type": "Company"})
             if status != 200 or not self._tokens_ok(data):
-                log.warning("company refresh failed for company %s (http %s)", company_id, status)
+                opslog.log("company_refresh_failed", "warning", logger=log.name, company_id=company_id, status=status,
+                       message=f"company refresh failed for company {company_id} (http {status})")
                 return None
             self._save_company(company_id, data)
             return data["access_token"]
@@ -239,7 +245,7 @@ class Installs:
             return 503, _err("not_configured", "Install is not configured")
         status, data = self._token_call({"grant_type": "authorization_code", "code": code, "redirect_uri": config.get()["BASE_URL"] + "/oauth/callback"})
         if status != 200 or not self._tokens_ok(data):
-            log.warning("install failed: token endpoint http %s", status)
+            opslog.log("install_failed", "warning", logger=log.name, status=status, message=f"install failed: token endpoint http {status}")
             return 502, _err("oauth_failed", "The platform rejected the install")
         user_type, company_id = data.get("userType") or data.get("user_type"), data.get("companyId")
         company_id = company_id if isinstance(company_id, str) and ID.match(company_id) else None
@@ -256,7 +262,7 @@ class Installs:
                     self._connect_from_company(company_id, loc)
                 return 200, HtmlOut(self.success_page(ids))
         except InstallError as e:
-            log.warning("install failed: %s", e)
+            opslog.log("install_failed", "warning", logger=log.name, message=f"install failed: {e}")
             return 502, _err("oauth_failed", "The platform rejected the install")
         return 400, _err("bad_user_type", "unsupported user type")
 
@@ -301,7 +307,8 @@ class Installs:
                 return 200, {"ok": True, "ignored": True}
         except Exception as e:
             self.store.unclaim_webhook(key)         # let HighLevel retry
-            log.warning("webhook %s failed: %s", kind, type(e).__name__)
+            opslog.log("webhook_failed", "warning", logger=log.name, kind=kind, error=type(e).__name__,
+                       message=f"webhook {kind} failed: {type(e).__name__}")
             return 500, _err("webhook_failed", "could not process webhook")
         return 200, {"ok": True}
 

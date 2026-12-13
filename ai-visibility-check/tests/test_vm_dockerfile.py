@@ -20,12 +20,20 @@ class VmDockerfile(unittest.TestCase):
         self.assertIn("COPY repo/libs/py/aicore /app/aicore\n", text)
         self.assertLess(text.index("COPY repo/ai-visibility-check/ /app/"), text.index("COPY repo/libs/py/aicore /app/aicore"))
 
+    def test_image_holds_opslog_beside_aicore(self):
+        with open(PATH, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("COPY repo/libs/py/opslog /app/opslog\n", text)
+        self.assertLess(text.index("COPY repo/ai-visibility-check/ /app/"), text.index("COPY repo/libs/py/opslog /app/opslog"))
+
     def test_engine_imports_aicore_from_the_image_layout_without_libs(self):
         """/app/engine/aivis + /app/aicore and no <repo>/libs: the layout the Dockerfile builds."""
         import shutil, subprocess, sys, tempfile
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
         with tempfile.TemporaryDirectory() as app:
             shutil.copytree(os.path.join(root, "libs", "py", "aicore"), os.path.join(app, "aicore"),
+                            ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            shutil.copytree(os.path.join(root, "libs", "py", "opslog"), os.path.join(app, "opslog"),
                             ignore=shutil.ignore_patterns("tests", "__pycache__"))
             os.makedirs(os.path.join(app, "engine", "aivis"))
             shutil.copy(os.path.join(root, "ai-visibility-check", "engine", "aivis", "__init__.py"),

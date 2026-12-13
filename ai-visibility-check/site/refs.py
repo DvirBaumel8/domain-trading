@@ -1,6 +1,8 @@
 """Referral tags (?ref=): one sanitizer, the page-hit log, and the helpers the weekly count uses.
 Stdlib only. A ref is never a file name, path, header or unescaped HTML."""
 import datetime, re, urllib.parse
+import _libpath  # noqa: F401
+import opslog
 
 _OK = re.compile(r"[A-Za-z0-9._-]{1,32}")
 MAX_PATH = 80
@@ -46,7 +48,7 @@ def record_page(target, path, data_dir, save_line):
         return True
     except Exception as e:
         import sys
-        print("ref hit not logged:", type(e).__name__, file=sys.stderr)
+        opslog.log("ref_hit_not_logged", "warning", error=type(e).__name__, message="ref hit not logged: " + type(e).__name__)
         return False
 
 

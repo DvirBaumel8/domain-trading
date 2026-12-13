@@ -9,6 +9,8 @@ Never stored: IP address, user agent, cookie, email address, business name, refe
 `record` and `exclude` never raise."""
 import datetime, ipaddress, os, re, sqlite3, sys, threading
 
+import _libpath  # noqa: F401
+import opslog
 import refs
 import track
 
@@ -149,7 +151,7 @@ def record(kind, ft="", ref="", own=()):
             row["last"] = t
         return True
     except Exception as e:
-        print("attrib not recorded:", type(e).__name__, file=sys.stderr)
+        opslog.log("attrib_not_recorded", "warning", error=type(e).__name__, message="attrib not recorded: " + type(e).__name__)
         return False
 
 
@@ -244,7 +246,7 @@ def flush():
                 con.close()
             return len(rows) + len(ex)
         except Exception as e:
-            print("attrib flush failed:", type(e).__name__, file=sys.stderr)
+            opslog.log("attrib_flush_failed", "warning", error=type(e).__name__, message="attrib flush failed: " + type(e).__name__)
             with _LOCK:
                 for key, r in rows.items():
                     cur = _MEM.get(key)
@@ -275,7 +277,7 @@ def _read_keys(day):
             finally:
                 con.close()
     except Exception as e:
-        print("attrib keys not read:", type(e).__name__, file=sys.stderr)
+        opslog.log("attrib_keys_not_read", "warning", error=type(e).__name__, message="attrib keys not read: " + type(e).__name__)
     return out - {OTHER}
 
 
@@ -304,7 +306,7 @@ def merged(frm, to):
         try:
             rows, ex = _disk(frm, to)
         except Exception as e:
-            print("attrib read failed:", type(e).__name__, file=sys.stderr)
+            opslog.log("attrib_read_failed", "warning", error=type(e).__name__, message="attrib read failed: " + type(e).__name__)
             rows, ex = {}, {}
         with _LOCK:
             mem = {k: dict(v) for k, v in _MEM.items() if frm <= k[0] <= to}
@@ -422,7 +424,7 @@ def restore_day(day, obj):
                 con.close()
         return True
     except Exception as e:
-        print("attrib restore failed:", type(e).__name__, file=sys.stderr)
+        opslog.log("attrib_restore_failed", "warning", error=type(e).__name__, message="attrib restore failed: " + type(e).__name__)
         return False
 
 

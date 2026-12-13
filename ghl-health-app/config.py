@@ -1,5 +1,8 @@
 """Settings from env, read on every call. Every switch is OFF by default; with all of them off the app needs no key to start."""
 import os
+import _libpath  # noqa: F401
+import opslog
+opslog.configure("ghl-health-app")
 
 VERSION = "0.1.0"
 APP_NAME = "Email Domain Health"

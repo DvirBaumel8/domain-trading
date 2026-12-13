@@ -111,7 +111,8 @@ class StoreRetry(unittest.TestCase):
             t = threading.Thread(target=server._event_loop, daemon=True); t.start()
             server._EQ.join()
         line = err.getvalue().strip()
-        self.assertEqual(line, "event worker error: RuntimeError (store write 409) evt-abcd")
+        rec = json.loads(line)                  # one opslog JSON line; the pinned text is its message
+        self.assertEqual((rec["event"], rec["level"], rec["message"]), ("event_worker_error", "error", "event worker error: RuntimeError (store write 409) evt-abcd"))
         self.assertNotIn("@", line)
 
 

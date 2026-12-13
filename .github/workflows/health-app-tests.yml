@@ -2,10 +2,10 @@ name: health-app-tests
 
 on:
   pull_request:
-    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', '.github/workflows/health-app-tests.yml']
+    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', 'libs/py/opslog/**', '.github/workflows/health-app-tests.yml']
   push:
     branches: [main]
-    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', '.github/workflows/health-app-tests.yml']
+    paths: ['ghl-health-app/**', 'libs/py/ghl_common/**', 'libs/py/opslog/**', '.github/workflows/health-app-tests.yml']
 
 permissions:
   contents: read
@@ -32,3 +32,5 @@ jobs:
         run: python3 -m unittest discover -s tests -t .
       - name: Shared library tests
         run: python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py
+      - name: Logging library tests
+        run: python3 -m unittest discover -s libs/py/opslog/tests -t libs/py

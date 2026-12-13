@@ -6,6 +6,7 @@ COPY repo/ai-visibility-check/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY repo/ai-visibility-check/ /app/
 COPY repo/libs/py/aicore /app/aicore
+COPY repo/libs/py/opslog /app/opslog
 RUN python3 -m compileall -q site engine && useradd -r -u 10001 avc && mkdir -p /data && chown avc /data && chown avc /app/site/data && mkdir -p /data/run && chown avc /data/run
 USER avc
 ENV ORDERS_LOCAL_DIR=/data/private-orders PORT=8080
