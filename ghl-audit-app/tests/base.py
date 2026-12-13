@@ -10,7 +10,7 @@ ENV = [k for k in ("AUDIT_DB", "AUDIT_LIVE_AI", "AUDIT_LIVE_BILLING", "AUDIT_APP
                    "AUDIT_TOKEN_KEY", "AUDIT_SETUP_SECRET", "AUDIT_WEBHOOK_ED25519_KEYS", "AUDIT_WEBHOOK_MAX_AGE", "AUDIT_CRON_SECRET", "AUDIT_REFRESH_AHEAD",
                    "AUDIT_CHARGE_RETRY_DAYS", "AUDIT_CHARGE_RETRY_MIN", "AUDIT_CHARGE_MAX_TRIES", "AUDIT_ALERT_WEBHOOK_URL",
                    "AUDIT_AI_PAUSE", "AUDIT_AI_KILL_FILE", "AUDIT_GEMINI_API_KEY", "AUDIT_ANTHROPIC_API_KEY", "AUDIT_SCAN_TIMEOUT_S",
-                   "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AUDIT_MODEL_GEMINI", "AUDIT_MODEL_CLAUDE", "AUDIT_SUPPORT_EMAIL")]
+                   "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AUDIT_MODEL_GEMINI", "AUDIT_MODEL_CLAUDE", "AUDIT_SUPPORT_EMAIL", "GIT_SHA")]
 
 
 TARGET = "https://services.leadconnectorhq.com/workflows-marketplace/triggers/execute/app1/trig1"
@@ -87,7 +87,7 @@ class Base(unittest.TestCase):
 
     def post_form(self, email="lead@example.com", business="Bright Smile Dental", ip="1.2.3.4", **extra):
         from urllib.parse import urlencode
-        body = urlencode({"business": business, "city": "Raleigh", "category": "dentist", "email": email,
+        body = urlencode({"business": business, "city": "Raleigh", "category": "dentist", "email": email, "consent": "yes",
                           "ft": botcheck.issue(time.time() - 60, "inst1"), **extra}).encode()
         return app.route("POST", "/f/inst1/scan", {}, {}, body, ip)
 

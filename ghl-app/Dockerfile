@@ -1,5 +1,6 @@
 FROM python:3.12-slim
-ENV PYTHONUNBUFFERED=1
+ARG GIT_SHA=unknown
+ENV PYTHONUNBUFFERED=1 GIT_SHA=$GIT_SHA
 RUN useradd --create-home --uid 10001 app && mkdir /data && chown app:app /data
 WORKDIR /app
 COPY requirements.txt /app/requirements.txt

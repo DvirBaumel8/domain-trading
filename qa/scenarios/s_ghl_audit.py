@@ -25,7 +25,7 @@ def _scan(loc, business="Bright Smile Dental", email=None):
     ft = re.search(r'name="ft" value="([^"]+)"', form.text).group(1)
     time.sleep(4.5)       # the form refuses submissions younger than 4 seconds
     return qa.call("POST", U("/f/%s/scan" % loc), form={"ft": ft, "business": business, "website": "", "city": "Raleigh", "category": "dentist",
-                                                      "email": email or f"lead-{uuid.uuid4().hex[:6]}@example.com", "name": "Pat", "fax": ""}, timeout=90)
+                                                      "email": email or f"lead-{uuid.uuid4().hex[:6]}@example.com", "name": "Pat", "fax": "", "consent": "yes"}, timeout=90)
 
 
 def test_audit_01_health_ai_off():
@@ -72,6 +72,17 @@ def test_audit_05_form_bot_checks():
     fast = qa.call("POST", U("/f/%s/scan" % LOC), form={**fields, "fax": ""})          # too fast: form shown again, nothing runs
     assert fast.status == 400
     assert qa.call("GET", U("/f/doesNotExist")).status == 404
+
+
+def test_audit_05b_form_consent_required():
+    _install()
+    form = qa.call("GET", U("/f/" + LOC))
+    assert 'name="consent"' in form.text and 'href="/privacy"' in form.text
+    ft = re.search(r'name="ft" value="([^"]+)"', form.text).group(1)
+    time.sleep(4.5)
+    no = qa.call("POST", U("/f/%s/scan" % LOC), form={"ft": ft, "business": "X Biz", "city": "Raleigh", "category": "dentist",
+                                                     "email": "a@example.com", "fax": ""})
+    assert no.status == 400, "a form post without consent must be refused"
 
 
 def test_audit_06_workflow_action_secret():

@@ -7,6 +7,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 | File | Job |
 |---|---|
 | `app.py` | Server, `GET /health`; collects routes from the modules below (`register(routes)`), so a module issue never edits it |
+| `ops.py` | `GET /api/ops/version` (`Authorization: Bearer <GHL_CRON_SECRET>`; `{app, version, sha}` from env `GIT_SHA`, a Docker build arg); else 404 |
 | `config.py` | Every setting from env with safe defaults; `status(feature)` gives `configured` or `not_configured` |
 | `oauth.py` | Install, token refresh and lifecycle webhooks, saved through the shared Store |
 | `store.py` | The one shared Store (`get_store()`): installs, encrypted tokens, prompts, runs, spend, run claims; numbered migrations |

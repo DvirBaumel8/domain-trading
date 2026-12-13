@@ -105,7 +105,7 @@ class InstallBase(Base):
         return app.route("POST", "/webhooks/ghl", {}, {"X-GHL-Signature": sign(body, key)} if sig else {}, body, None)
 
     def scan(self, loc, n=0):
-        body = urlencode({"business": "Bright Smile Dental", "city": "Raleigh", "category": "dentist", "email": f"lead{n}@example.com",
+        body = urlencode({"business": "Bright Smile Dental", "city": "Raleigh", "category": "dentist", "email": f"lead{n}@example.com", "consent": "yes",
                           "ft": botcheck.issue(time.time() - 60, loc)}).encode()
         return app.route("POST", f"/f/{loc}/scan", {}, {}, body, f"9.9.9.{n}")
 

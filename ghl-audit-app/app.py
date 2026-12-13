@@ -3,7 +3,8 @@ Routes: GET /health, GET /f/<installer> (form), POST /f/<installer>/scan, POST /
 POST /trigger/subscribe (HighLevel trigger subscription: CREATED/UPDATED/DELETED),
 GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap),
 GET /privacy, /terms, /support (static legal pages), GET / (302 to /support),
-POST /cron/tick and GET /cron/status (header X-Cron-Secret; the scheduler).
+POST /cron/tick and GET /cron/status (header X-Cron-Secret; the scheduler),
+GET /api/ops/version (Authorization: Bearer <AUDIT_CRON_SECRET>; the deployed git SHA; else 404).
 Errors: {"error": {code, message, details}}."""
 import argparse, hmac, http.server, json, os, sys, time, urllib.parse
 
@@ -93,6 +94,15 @@ def subscribe(store, headers, body):
     return 200, {"ok": True}
 
 
+def ops_version(headers):
+    """Operator check of the deployed commit: Bearer AUDIT_CRON_SECRET. Anything else (or no secret set) is the plain 404."""
+    secret = config.get()["CRON_SECRET"]
+    got = (headers.get("Authorization") or "")
+    if not secret or not hmac.compare_digest(got.encode(), ("Bearer " + secret).encode()):
+        return 404, err("not_found", "No such route")
+    return 200, {"app": config.APP_NAME, "version": config.VERSION, "sha": config.git_sha()}
+
+
 def route(method, path, query, headers, body, ip):
     store, crm = get_store(), get_crm()
     parts = [p for p in path.split("/") if p]
@@ -127,6 +137,8 @@ def route(method, path, query, headers, body, ip):
                 return 400, Html(texts.error_page(inst, texts.MSG["bot"]), 400)
             if not botcheck.token_ok(form, installer=inst["id"]):   # too fast, old or foreign token: show the form again, nothing runs
                 return 400, Html(texts.form_page(inst, message=texts.MSG["retry"], token=botcheck.issue(installer=inst["id"]), values=form, sample=not config.get()["LIVE_AI"]), 400)
+            if form.get("consent") != "yes":             # the visitor did not agree to share details: nothing runs, nothing is stored
+                return 400, Html(texts.form_page(inst, message=texts.MSG["consent"], token=botcheck.issue(installer=inst["id"]), values=form, sample=not config.get()["LIVE_AI"]), 400)
             out = service.run_scan(store, crm, inst["id"], "form", {k: form.get(k, "") for k in ("business", "website", "city", "category", "email", "name")}, ip=ip)
             if out["ok"]:
                 return 200, Html(texts.result_page(inst, out["business"], out["score"], out["per_question"], out["report_url"], live=out["live"]))
@@ -170,6 +182,8 @@ def route(method, path, query, headers, body, ip):
         if parts[1] == "status":
             return 200, scheduler.status(store)
         return 200, scheduler.tick(store, get_installs(), crm, time.time())
+    if (method, parts) == ("GET", ["api", "ops", "version"]):
+        return ops_version(headers)
     if (method, parts) == ("POST", ["trigger", "subscribe"]):
         return subscribe(store, headers, body)
     if method == "GET" and len(parts) == 2 and parts[0] == "r":

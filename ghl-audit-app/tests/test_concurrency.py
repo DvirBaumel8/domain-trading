@@ -115,7 +115,7 @@ class TestAppLevelIsolation(ti.InstallBase):
                     counter[0] += 1
                     n = counter[0]
                 if mode == "form":
-                    body = urlencode({"business": "Bright Smile Dental", "city": "Raleigh", "category": "dentist", "email": f"lead{n}@example.com",
+                    body = urlencode({"business": "Bright Smile Dental", "city": "Raleigh", "category": "dentist", "email": f"lead{n}@example.com", "consent": "yes",
                                       "ft": botcheck.issue(__import__("time").time() - 60, loc)}).encode()
                     results.append(app.route("POST", f"/f/{loc}/scan", {}, {}, body, f"9.9.{n // 250}.{n % 250}")[0])
                 else:
