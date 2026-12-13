@@ -10,7 +10,7 @@ README = (ROOT / "README.md").read_text()
 
 def test_a29_title_and_text_limits():
     assert ACTOR["title"] == "AI Brand Mention Check: AI Assistant Answers"
-    assert ACTOR["name"] == "ai-brand-mention-check" and ACTOR["version"] == "0.2"
+    assert ACTOR["name"] == "ai-brand-mention-check" and ACTOR["version"] == "0.3"
 
 
 def test_a29_no_off_apify_links_in_readme():

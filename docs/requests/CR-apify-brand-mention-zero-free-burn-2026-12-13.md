@@ -34,3 +34,15 @@ Rules: build directly on `main` (or one small PR to `main`); no secrets in any f
 
 ## 6. Owner Approvals Needed
 - None for this PR (`$0` cost-safety fix).
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, code only. Nothing is pushed to Apify.
+
+- **What changed.** A run by a user who is not on a paid Apify plan (`APIFY_USER_IS_PAYING` is not `"1"`) now stops before any provider call. It ends with: "This Actor needs a paid Apify plan: every question is sent to live AI engines, and each answer costs money to produce. No question was asked." No row is pushed and no result is charged. DOM used both options of the CR together: `FREE_PLAN_MAX_ROWS` now defaults to 0, and a run allowed 0 rows stops with that message (`src/config.py`, `src/runner.py`). The owner can still raise the number as an Actor environment variable. Apify users cannot set it.
+- **Kept as before.** Paying runs keep 60 rows and the `Spend(max_provider_cost())` guard. Local fake mode (`USE_FAKE_PROVIDERS=1`) keeps 6 free-plan rows.
+- **Weekly QA.** The sandbox does not run in fake mode. It runs against the QA fake server, unpaid. So `qa/env/actors.env` now sets `FREE_PLAN_MAX_ROWS=6`, and `test_actor_run[ai-brand-mention-check]` still gets its rows at $0. Only this actor reads that variable.
+- **Tests.** There are 4 new tests: a free plan (unset, `""`, `"0"`, `"true"`) makes zero provider calls and pushes nothing, with the paid-plan message; a bad or negative override still makes zero calls; a paying run is unchanged and keeps the spend guard; and fake mode keeps 6 rows while non-fake mode has 0. The old free-plan cap test now sets the override itself. The actor's suite passes 84 of 84 and the repo-level `apify-actors/tests` pass 446 of 446. The version is now `0.3` (CHANGELOG, compat snapshot), and the README says the actor needs a paid plan.
+- **One fact to check.** This repo records `ai-brand-mention-check` as **private and unpriced**: the PRIVATE list in `apify-push.yml` has a guard that fails if it is public or priced, and the CHANGELOG says "Private and unpublished". The CR says it is public on the Store. A merge to `main` does **not** rebuild it, because it is not a live auto-built actor and only a manual push updates it. If it really is public on the Store, that was done by hand outside this repo, and the next manual push guard will fail on it. Please check its Store status in your browser and tell DOM which is true. The fix reaches Apify only on Dvir's manual push batch, as your CR says.
+
+Nothing needs Dvir now. Later he needs to say yes to the manual push of this actor.

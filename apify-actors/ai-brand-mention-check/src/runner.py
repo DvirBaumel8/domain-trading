@@ -156,6 +156,8 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
     jobs = [(i, p, e) for i, p in enumerate(cfg["prompts"], 1) for e in cfg["engines"]]
     notes = ""
     cap = config.max_rows()
+    if cap == 0:
+        return False, config.PAID_PLAN_MESSAGE  # free plan: no provider call, no charged row
     if len(jobs) > cap:
         who = "On the free plan" if not config.is_paying() else "Per run"
         notes = f" {who} a run covers at most {cap} rows (question x engine); {len(jobs) - cap} of {len(jobs)} rows were not run."

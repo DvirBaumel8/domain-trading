@@ -42,3 +42,14 @@ def test_prefill_input_with_fake_providers_gives_valid_rows_and_summary(monkeypa
     ok, msg = asyncio.run(go())
     assert ok and len(pushed) == 9 and all(c and r["status"] == "ok" and r["mentioned"] and r["rank"] == 1 for r, c in pushed)
     assert box["s"]["overall"]["mentionRate"] == 1.0 and box["s"]["engines"]["gemini"]["rowsOk"] == 3
+
+
+def test_fake_mode_free_plan_keeps_six_rows(monkeypatch):
+    """Offline fake mode (local runs) is unchanged by the free-plan zero-burn rule: 6 rows, no network."""
+    monkeypatch.setenv("USE_FAKE_PROVIDERS", "1")
+    monkeypatch.delenv("APIFY_USER_IS_PAYING")
+    assert config.free_plan_max_rows() == 6 and config.max_rows() == 6
+    monkeypatch.delenv("USE_FAKE_PROVIDERS")
+    assert config.free_plan_max_rows() == 0 and config.max_rows() == 0
+    monkeypatch.setenv("APIFY_USER_IS_PAYING", "1")
+    assert config.max_rows() == config.PAID_MAX_ROWS

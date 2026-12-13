@@ -24,7 +24,12 @@ KEY_ENV = {"chatgpt": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "A
 # Estimated provider cost of one call, from measurements (2026-11-26). Used only by the run spend guard.
 COST_ESTIMATE = {"chatgpt": Decimal("0.015"), "gemini": Decimal("0.035"), "claude": Decimal("0.015"), "extractor": Decimal("0.001")}
 DEFAULT_MAX_PROVIDER_COST = Decimal("3.00")
-DEFAULT_FREE_PLAN_MAX_ROWS = 6
+# Free-plan runs make no provider call by default: our keys pay for every call (CR-apify-brand-mention-zero-free-burn).
+# FREE_PLAN_MAX_ROWS (an Actor environment variable only the owner can set) may raise it; fake mode keeps the old 6.
+DEFAULT_FREE_PLAN_MAX_ROWS = 0
+FAKE_FREE_PLAN_MAX_ROWS = 6
+PAID_PLAN_MESSAGE = ("This Actor needs a paid Apify plan: every question is sent to live AI engines, and each answer costs "
+                     "money to produce. No question was asked.")
 PAID_MAX_ROWS = 60
 
 CALL_TIMEOUT_SECS = 60       # one provider call
@@ -78,11 +83,13 @@ def is_paying() -> bool:
 
 
 def free_plan_max_rows() -> int:
+    """Rows a free-plan run may cover: 0 (no provider call) unless the owner sets FREE_PLAN_MAX_ROWS; 6 in fake mode."""
+    default = FAKE_FREE_PLAN_MAX_ROWS if use_fake_providers() else DEFAULT_FREE_PLAN_MAX_ROWS
     try:
         n = int(os.environ.get("FREE_PLAN_MAX_ROWS", "").strip())
     except ValueError:
-        return DEFAULT_FREE_PLAN_MAX_ROWS
-    return n if n >= 1 else DEFAULT_FREE_PLAN_MAX_ROWS
+        return default
+    return n if n >= 0 else default
 
 
 def max_rows() -> int:

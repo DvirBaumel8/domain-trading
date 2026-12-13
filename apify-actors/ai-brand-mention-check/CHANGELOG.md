@@ -9,5 +9,8 @@
 - Listing and marketing copy no longer name the AI providers.
 - Spend-guard tests now prove that no provider call follows a reached limit. `scripts/live_smoke.py` is a manual one-call check, never run in CI.
 
+## 0.3.0 (actor.json version `0.3`)
+- Free-plan runs make no provider call (CR-apify-brand-mention-zero-free-burn-2026-12-13): `FREE_PLAN_MAX_ROWS` now defaults to 0, and a run with 0 rows allowed stops before any call with a paid-plan message. The owner can still raise it as an Actor environment variable; local fake mode (`USE_FAKE_PROVIDERS=1`) keeps 6. Paying runs and the spend guard are unchanged.
+
 ## Release checklist
 Only from Dvir's machine, after his OK: `apify push`, then add the actor id to `ACTOR_IDS` in `../tools/sync-store-meta.py` and run it, then check the Store page. Provider keys are set as Actor environment variables on Apify, never in the repo.

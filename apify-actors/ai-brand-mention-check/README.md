@@ -29,7 +29,8 @@ The Actor writes a dataset and a SUMMARY record only. It has no page where searc
 
 ## Limits
 
-- Up to 60 rows per run (20 questions on 3 engines). A run on the free plan covers a small number of rows; the final message says how many were not run.
+- Up to 60 rows per run (20 questions on 3 engines).
+- **Paid Apify plan only.** On the free Apify plan the run stops before asking anything, with a message that a paid plan is needed, because every answer costs money to produce. No engine is asked and no result is charged.
 - Each engine gets at most 2 requests at a time, each request has a 60 second limit, and a timeout, a rate limit or a server error is tried once more.
 - An engine can be switched off on the server; its rows then carry `engine_not_configured`.
 - Not included: other AI search products, repeated asks of the same question, history, and your own provider keys.

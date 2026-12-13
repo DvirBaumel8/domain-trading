@@ -1,4 +1,4 @@
-"""A17-A24: partial failure, all fail, missing key, timeout, retry, spend guard, free-plan cap, kill switch."""
+"""A17-A24: partial failure, all fail, missing key, timeout, retry, spend guard, free-plan cap, kill switch; free plan zero burn."""
 import asyncio
 
 import httpx
@@ -112,6 +112,7 @@ def test_a22_failed_calls_are_refunded_in_the_guard(monkeypatch):
 
 def test_a23_free_plan_cap(monkeypatch):
     monkeypatch.delenv("APIFY_USER_IS_PAYING")
+    monkeypatch.setenv("FREE_PLAN_MAX_ROWS", "6")  # owner-set; the default is 0 (see the zero-burn tests below)
     res = drive(inp(promptCount=3))
     assert res.ok and len(res.rows) == 6 and "free plan" in res.msg and "3 of 9" in res.msg
     assert "at most 6 rows" in res.msg and "not run" in res.msg
@@ -177,3 +178,32 @@ def test_per_engine_concurrency_is_at_most_two():
     fake.behave["claude"] = slow
     res = drive(inp(promptCount=6, engines=["claude"]), fake)
     assert res.ok and len(res.charged) == 6 and live["max"] == 2
+
+
+# CR-apify-brand-mention-zero-free-burn-2026-12-13: a free-plan run makes no provider call on our keys.
+def test_free_plan_makes_zero_provider_calls_and_says_why(monkeypatch):
+    for value in (None, "", "0", "true"):
+        if value is None:
+            monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
+        else:
+            monkeypatch.setenv("APIFY_USER_IS_PAYING", value)
+        res = drive(inp(promptCount=3))
+        assert res.ok is False and "paid Apify plan" in res.msg and "No question was asked" in res.msg
+        assert res.fake.calls == [] and res.pushes == [] and res.summary is None and res.statuses == []
+
+
+def test_free_plan_zero_burn_ignores_a_bad_or_negative_override(monkeypatch):
+    monkeypatch.delenv("APIFY_USER_IS_PAYING")
+    for value in ("-3", "abc", "0"):
+        monkeypatch.setenv("FREE_PLAN_MAX_ROWS", value)
+        res = drive(inp(promptCount=2))
+        assert res.ok is False and res.fake.calls == []
+
+
+def test_paying_run_is_unchanged_and_keeps_the_spend_guard(monkeypatch):
+    monkeypatch.setenv("APIFY_USER_IS_PAYING", "1")
+    res = drive(inp(promptCount=3))
+    assert res.ok and len(res.rows) == 9 and "paid Apify plan" not in res.msg and "not run" not in res.msg
+    monkeypatch.setenv("MAX_PROVIDER_COST_PER_RUN_USD", "0.016")  # one chatgpt row plus its extractor call
+    res = drive(inp(promptCount=3, engines=["chatgpt"]))
+    assert [r["errorCode"] or "ok" for r in res.rows].count("budget_cap") == 2 and res.fake.count("chatgpt") == 1
