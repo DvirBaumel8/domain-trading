@@ -31,7 +31,7 @@ New tests go in new files under `tests/`.  Hosting is undecided: the app is port
 ## Run with Docker
 
 1. `cp .env.example .env` and fill in the values you have (empty means `not_configured`).
-2. `docker compose up -d --build` (app on port 8080, SQLite file on the `ghl-data` volume at `/data`).
+2. `docker compose up -d --build` from this folder (the compose build context is the repo root, so the shared library `libs/py/ghl_common` is in the image; the same image builds with `docker build -f ghl-app/Dockerfile .` run from the repo root). App on port 8080, SQLite file on the `ghl-data` volume at `/data`).
 3. `curl localhost:8080/health`.
 
 The database is reached only via `DATABASE_URL` (a `sqlite:///` file path, SQLite is the only store; default `sqlite:///ghl-app.db`, compose puts it on the `ghl-data` volume; a Postgres URL is refused). The app does not schedule itself: an outside caller must `POST /cron/tick` with the `X-Cron-Secret` header every 5 minutes. On the VM that is the systemd timer in `deploy/scheduler/` (see its `INSTALL.md`).
@@ -67,7 +67,7 @@ legacy RSA `X-WH-Signature` is checked, and only if `GHL_WEBHOOK_PUBLIC_KEY` is 
 
 ## Legal pages
 `/privacy`, `/terms` and `/support` print the publisher and support email from env; there are no code defaults. Set on
-the server: `GHL_PUBLISHER_NAME=AI Services Dvir` and `GHL_SUPPORT_EMAIL=dvir.domains@gmail.com`. Without them the
+the server: `GHL_PUBLISHER_NAME=AI Services Dvir` and `GHL_SUPPORT_EMAIL=<support inbox>`. Without them the
 pages return 503 and `/health` shows `features.legal: not_configured`. `GET /` redirects to `/support`.
 
 ## Schedule

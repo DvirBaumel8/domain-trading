@@ -3,10 +3,10 @@ name: audit-app-tests
 
 on:
   pull_request:
-    paths: ['ghl-audit-app/**', '.github/workflows/audit-app-tests.yml']
+    paths: ['ghl-audit-app/**', 'libs/py/ghl_common/**', '.github/workflows/audit-app-tests.yml']
   push:
     branches: [main]
-    paths: ['ghl-audit-app/**', '.github/workflows/audit-app-tests.yml']
+    paths: ['ghl-audit-app/**', 'libs/py/ghl_common/**', '.github/workflows/audit-app-tests.yml']
 
 permissions:
   contents: read
@@ -31,3 +31,5 @@ jobs:
       - name: Tests
         working-directory: ghl-audit-app
         run: python3 -m unittest discover -s tests -t .
+      - name: Shared library tests
+        run: python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py

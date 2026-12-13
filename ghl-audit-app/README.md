@@ -2,7 +2,7 @@
 
 A one-off lead-magnet scan. A visitor fills a funnel form, or a workflow action runs on a contact; the business is checked once; the installer gets the lead with a score and a report link; the installer is charged for each completed scan. It is **not** a monitor of an installed account (that is `ghl-app/`, "AI Visibility Tracker"). Separate folder, name, listing, scopes and host; nothing here touches app 1.
 
-Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; `pip install -r requirements.txt`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
+Python 3.12+, stdlib plus `cryptography`; shared GHL code (webhook verification, token sealing, OAuth calls, HTTP base, legal pages, tick core) is in `libs/py/ghl_common/`, found through `_libpath.py` (tests: `python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py` from the repo root) (token encryption, webhook signatures; `pip install -r requirements.txt`). Run `python3 app.py`; test `python3 -m unittest discover -s tests -t .` (from this folder).
 
 **Every switch is off by default.** With them off the app needs no key, makes no AI call, books no cost, posts no charge and answers from `fixtures/stored_answers.json`. `AUDIT_LIVE_AI=1` turns on the live scanner (see "Live scanner"); with no key every scan fails (`502 failed`, nothing booked or charged). `AUDIT_LIVE_BILLING` defaults to off (the charge is recorded as `disabled`). Both need Dvir's own written approval and the $20 cap.
 
@@ -18,7 +18,7 @@ Python 3.12+, stdlib plus `cryptography` (token encryption, webhook signatures; 
 | `crm.py` | CRM calls through one injectable transport (contact, note, tag, field, charge, webhook, event). The API transport uses no proxy and follows no redirect |
 | `netguard.py` | Outbound POST to installer-supplied or trigger URLs: https, port 443, no userinfo, no redirects (any 3xx fails), host resolved once and every address vetted, connect to the vetted IP with TLS and Host kept on the name. Block list copied from `ai-visibility-check/engine/aivis/safe_fetch.py` (a test fails if it drifts) |
 | `texts.py` | Every visitor and installer-client string; the one place the wording test reads. `SAMPLE_NOTE` is shown on the form, result, report and CRM note when the scan was not live; event and lead payloads carry `sample` (true/false) |
-| `legal.py`, `static/` | The three public pages; `Dockerfile` and `requirements.txt` build the container (port 8090, non-root) |
+| `legal.py`, `static/` | The three public pages; `Dockerfile` and `requirements.txt` build the container (port 8090, non-root); build from the REPO ROOT: `docker build -f ghl-audit-app/Dockerfile .` |
 | `scheduler.py` | `tick(store, installs, crm, now)`: the two scheduler jobs, the lease, the status (see Scheduler) |
 | `deploy/scheduler/` | `tick.py`, `audit-tick.service`, `audit-tick.timer`, `INSTALL.md`: the external systemd timer that posts to `/cron/tick` |
 | `config.py` | Env settings and caps |

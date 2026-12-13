@@ -55,7 +55,7 @@ Free plan and Pro plan, 14-day trial of Pro features (see Costs above; the price
 No contacts, conversations, opportunities, calendars or write scopes are requested.
 
 ## Support
-Email: dvir.domains@gmail.com. Provided by the publisher. First response within 24 hours.
+Email: <support inbox>. Provided by the publisher. First response within 24 hours.
 Support page: `/support` on the app domain.
 
 ## Legal pages

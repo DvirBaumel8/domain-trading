@@ -1,6 +1,8 @@
 services:
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: ghl-app/Dockerfile
     restart: unless-stopped
     env_file: .env
     environment:

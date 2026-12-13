@@ -3,10 +3,10 @@ name: ghl-app-tests
 
 on:
   pull_request:
-    paths: ['ghl-app/**', '.github/workflows/ghl-app-tests.yml']
+    paths: ['ghl-app/**', 'libs/py/ghl_common/**', '.github/workflows/ghl-app-tests.yml']
   push:
     branches: [main]
-    paths: ['ghl-app/**', '.github/workflows/ghl-app-tests.yml']
+    paths: ['ghl-app/**', 'libs/py/ghl_common/**', '.github/workflows/ghl-app-tests.yml']
 
 permissions:
   contents: read
@@ -31,3 +31,5 @@ jobs:
       - name: Tests
         working-directory: ghl-app
         run: python -m unittest discover -s tests -t .
+      - name: Shared library tests
+        run: python3 -m unittest discover -s libs/py/ghl_common/tests -t libs/py

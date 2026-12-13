@@ -3,6 +3,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import oauth  # noqa: E402
+from ghl_common import webhook as gc_webhook  # noqa: E402
 import store  # noqa: E402
 from test_base import Base  # noqa: E402
 
@@ -67,7 +68,7 @@ PEM, N, D = _make_key()
 
 def sign(body):
     k = (N.bit_length() + 7) // 8
-    t = oauth._SHA256_PREFIX + hashlib.sha256(body).digest()
+    t = gc_webhook._SHA256_PREFIX + hashlib.sha256(body).digest()
     em = b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t
     return base64.b64encode(pow(int.from_bytes(em, "big"), D, N).to_bytes(k, "big")).decode()
 

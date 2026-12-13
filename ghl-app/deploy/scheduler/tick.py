@@ -9,55 +9,26 @@ GHL_TICK_LOCK (/run/ghl-tick/lock), GHL_TICK_STATE (/var/lib/ghl-tick/state.json
 GHL_TICK_ALERT_CMD (off), GHL_TICK_LOG_FILE (off). Exit: 0 ok, ok-disabled or skipped; 1 failure; 2 failure at or
 above the alert threshold.
 """
-import datetime
-import fcntl
-import http.client
-import ipaddress
 import json
 import logging
 import os
 import shlex
-import socket
 import subprocess
 import sys
 import time
-import urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (HERE, os.path.join(HERE, "..", "..", "..", "libs", "py")):     # ghl_common beside the script (installed) or in the repo
+    if os.path.isdir(os.path.join(_p, "ghl_common")):
+        sys.path.insert(0, os.path.abspath(_p))
+        break
+from ghl_common.tick import int_env as _int_env, now_iso as _now_iso, parse_env_file, post_tick as _post_tick, try_lock, url_problem
 
 SECRET_KEY = "GHL_CRON_SECRET"
 CONNECT_TIMEOUT = 10
 DEFAULT_TIMEOUT = 900
 MAX_TIMEOUT = 3600
 LOG = logging.getLogger("ghl-tick")
-
-
-def _now_iso():
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def parse_env_file(path):
-    """KEY=VALUE lines; comments, blank lines and an optional `export ` are skipped; matching quotes are stripped.
-    The file is read, never sourced."""
-    out = {}
-    try:
-        with open(path, encoding="utf-8") as f:
-            lines = f.read().splitlines()
-    except OSError:
-        return out
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        if line.startswith("export "):
-            line = line[len("export "):].lstrip()
-        key, _, val = line.partition("=")
-        key, val = key.strip(), val.strip()
-        if len(val) >= 2 and val[0] == val[-1] and val[0] in "'\"":
-            val = val[1:-1]
-        elif " #" in val:
-            val = val.split(" #", 1)[0].rstrip()
-        if key:
-            out[key] = val
-    return out
 
 
 class Redactor:
@@ -67,39 +38,6 @@ class Redactor:
     def __call__(self, text):
         text = str(text)
         return text.replace(self.secret, "[redacted]") if self.secret else text
-
-
-def _is_loopback(host):
-    if not host:
-        return False
-    if host.lower() == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
-
-
-def _int_env(name, default, lo, hi):
-    try:
-        v = int(float(os.environ.get(name, "") or default))
-    except ValueError:
-        v = default
-    return max(lo, min(hi, v))
-
-
-def _open_writable(primary, fallback, mode):
-    """Open primary (creating its folder if allowed), else fallback; return (file, path) or (None, None)."""
-    for path in (primary, fallback):
-        try:
-            d = os.path.dirname(path)
-            if d:
-                os.makedirs(d, exist_ok=True)
-            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
-            return os.fdopen(fd, mode), path
-        except OSError:
-            continue
-    return None, None
 
 
 def _state_path(primary):
@@ -171,45 +109,7 @@ def _summary_from(data):
     return " ".join(parts)
 
 
-def post_tick(url, secret, total_timeout):
-    """Return (result, status, summary)."""
-    u = urllib.parse.urlsplit(url)
-    deadline = time.monotonic() + total_timeout
-    conn_cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
-    conn = conn_cls(u.hostname, u.port, timeout=min(CONNECT_TIMEOUT, total_timeout))
-    path = (u.path or "/") + (("?" + u.query) if u.query else "")
-    try:
-        try:
-            conn.connect()
-        except socket.timeout:
-            return "fail-timeout", None, "connect timeout"
-        except OSError as e:
-            return "fail-conn", None, type(e).__name__
-        sock = conn.sock
-        sock.settimeout(max(0.01, deadline - time.monotonic()))
-        try:
-            conn.putrequest("POST", path)
-            conn.putheader("X-Cron-Secret", secret)
-            conn.putheader("Content-Length", "0")
-            conn.endheaders()
-            sock.settimeout(max(0.01, deadline - time.monotonic()))
-            resp = conn.getresponse()            # the socket timeout covers what is left of the total
-            body = resp.read(1 << 20)
-            if time.monotonic() > deadline:
-                raise socket.timeout()
-        except socket.timeout:
-            return "fail-timeout", None, f"no answer within {total_timeout}s"
-        except ValueError:
-            return "fail-conn", None, "invalid header value"
-        except (OSError, http.client.HTTPException) as e:
-            return "fail-conn", None, type(e).__name__
-    finally:
-        conn.close()
-    status = resp.status
-    try:
-        data = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        data = None
+def _interpret(status, data):
     summary = _summary_from(data)
     if status == 401:
         return "fail-auth", status, summary or "unauthorized"
@@ -218,6 +118,11 @@ def post_tick(url, secret, total_timeout):
     if not isinstance(data, dict) or not isinstance(data.get("enabled"), bool):
         return "fail-body", status, "body is not the tick summary"
     return ("ok" if data["enabled"] else "ok-disabled"), status, summary
+
+
+def post_tick(url, secret, total_timeout):
+    """Return (result, status, summary)."""
+    return _post_tick(url, secret, total_timeout, _interpret)
 
 
 def _line(result, status, ms, summary):
@@ -249,29 +154,18 @@ def main():
     def ms():
         return int((time.monotonic() - started) * 1000)
 
-    lock, _ = _open_writable(os.environ.get("GHL_TICK_LOCK", "/run/ghl-tick/lock"), "/tmp/ghl-tick.lock", "r+")
-    if lock is not None:
-        try:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            _emit(logging.INFO, _line("skipped", None, ms(), "skipped: previous tick still running"), redact, log_file)
-            return 0
+    lock, held = try_lock(os.environ.get("GHL_TICK_LOCK", "/run/ghl-tick/lock"), "/tmp/ghl-tick.lock")
+    if not held:
+        _emit(logging.INFO, _line("skipped", None, ms(), "skipped: previous tick still running"), redact, log_file)
+        return 0
 
     port = (os.environ.get("PORT") or file_env.get("PORT") or "8080").strip()
     url = os.environ.get("GHL_TICK_URL") or f"http://127.0.0.1:{port}/cron/tick"
-    u = urllib.parse.urlsplit(url)
-    allow_remote = os.environ.get("GHL_TICK_ALLOW_REMOTE", "") == "1"
-    try:
-        u.port
-        bad_port = False
-    except ValueError:
-        bad_port = True
+    problem = url_problem(url, os.environ.get("GHL_TICK_ALLOW_REMOTE", "") == "1")
     if not secret:
         result, status, summary = "fail-config", None, "GHL_CRON_SECRET not set in the env file or environment"
-    elif bad_port or u.scheme not in ("http", "https") or not u.hostname:
-        result, status, summary = "fail-config", None, "bad tick URL"
-    elif not allow_remote and (u.scheme != "http" or not _is_loopback(u.hostname)):
-        result, status, summary = "fail-config", None, "refused: non-loopback URL needs GHL_TICK_ALLOW_REMOTE=1"
+    elif problem:
+        result, status, summary = "fail-config", None, "bad tick URL" if problem == "bad tick URL" else "refused: non-loopback URL needs GHL_TICK_ALLOW_REMOTE=1"
     else:
         result, status, summary = post_tick(url, secret, total_timeout)
 

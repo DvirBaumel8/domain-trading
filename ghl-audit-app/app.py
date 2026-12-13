@@ -9,6 +9,8 @@ Errors: {"error": {code, message, details}}."""
 import argparse, hmac, http.server, json, os, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _libpath                                                       # noqa: E402,F401
+from ghl_common.http import Handler                                   # noqa: E402
 import botcheck, config, install, legal, scheduler, service, store as st, texts       # noqa: E402
 from crm import CRM, trigger_target_ok                                # noqa: E402
 
@@ -202,44 +204,13 @@ def route(method, path, query, headers, body, ip):
     return 404, err("not_found", "No such route")
 
 
-class H(http.server.BaseHTTPRequestHandler):
+class H(Handler):
     server_version = "prospect-audit"
-    timeout = 15                    # a stalled client (slowloris) frees its thread
+    max_body = MAX_BODY
+    default_headers = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
 
-    def log_message(self, *a):
-        pass
-
-    def _go(self):
-        url = urllib.parse.urlsplit(self.path)
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            n = 0
-        if n > MAX_BODY:
-            status, payload = 413, err("body_too_large", "Body too large")
-        else:
-            body = self.rfile.read(n) if n > 0 else b""
-            try:
-                status, payload = route(self.command, url.path, urllib.parse.parse_qs(url.query), self.headers, body, client_ip(self))
-            except Exception:
-                status, payload = 500, err("internal_error", "Internal error")
-        if isinstance(payload, Html):
-            raw, ctype = payload.body, "text/html; charset=utf-8"
-        else:
-            raw, ctype = json.dumps(payload).encode(), "application/json"
-        self.send_response(status)
-        self.send_header("Content-Type", ctype)
-        hdrs = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
-                **(payload.headers if isinstance(payload, Html) else {})}
-        for k, v in hdrs.items():
-            self.send_header(k, v)
-        if isinstance(payload, Html) and payload.location:
-            self.send_header("Location", payload.location)
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
-
-    do_GET = do_POST = _go
+    def handle_request(self, req):
+        return route(req.method, req.path, req.query, req.headers, req.body, client_ip(self))
 
 
 def main():

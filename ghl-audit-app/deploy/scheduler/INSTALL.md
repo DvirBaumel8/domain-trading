@@ -16,8 +16,9 @@ Read this first:
    ```
    sudo mkdir -p /opt/audit/scheduler
    sudo cp ghl-audit-app/deploy/scheduler/tick.py ghl-audit-app/deploy/scheduler/audit-tick.service ghl-audit-app/deploy/scheduler/audit-tick.timer /opt/audit/scheduler/
+   sudo cp -r libs/py/ghl_common /opt/audit/scheduler/
    ```
-   Check: `ls /opt/audit/scheduler` lists the three files.
+   Check: `ls /opt/audit/scheduler` lists the three files and `ghl_common`.
 
 2. Pick the account that can read `/opt/audit/.env` (the owner of the file; not root unless only root can read it) and put it in the service:
    ```

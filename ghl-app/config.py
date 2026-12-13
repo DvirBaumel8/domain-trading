@@ -1,6 +1,9 @@
 """All settings, read from env on every call (tests can change env). A missing key means `not_configured`, never a crash."""
 import os
 
+import _libpath  # noqa: F401
+from ghl_common import webhook as gc_webhook
+
 VERSION = "0.1.0"
 USER_AGENT = f"AIVisibilityTracker/{VERSION} (+https://answertrackerai.com)"   # honest UA on every outbound call (Cloudflare 1010 blocks Python-urllib)
 NOT_CONFIGURED = "not_configured"
@@ -19,14 +22,6 @@ FEATURES = {
     "token_key": ("GHL_TOKEN_KEY",),
     "cron": ("GHL_CRON_SECRET",),
 }
-
-
-# HighLevel's published Ed25519 webhook keys (SPKI DER, base64), new first, then current.
-# New: signs from 21 Dec 2026 07:30 UTC. Current: signs until then. Source: marketplace.gohighlevel.com/docs/webhook/WebhookIntegrationGuide
-PUBLISHED_ED25519_KEYS = (
-    "MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=",
-    "MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=",
-)
 
 
 def _str(name, default=""):
@@ -79,28 +74,7 @@ PRICE_DEFAULTS = {"openai": 0.012, "gemini": 0.002, "anthropic": 0.011, "perplex
 def _ed25519_keys():
     """Usable Ed25519 public key objects from GHL_WEBHOOK_ED25519_KEYS (bare base64 SPKI or PEM, comma separated);
     both published keys when the var is blank. Invalid entries are skipped."""
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    from cryptography.hazmat.primitives.serialization import load_der_public_key, load_pem_public_key
-    import base64, re
-    raw = _str("GHL_WEBHOOK_ED25519_KEYS")
-    entries = []
-    if not raw:
-        entries = list(PUBLISHED_ED25519_KEYS)
-    else:
-        for pem in re.findall(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", raw, re.S):
-            entries.append(pem)
-        raw = re.sub(r"-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----", "", raw, flags=re.S)
-        entries += [e.strip() for e in raw.split(",") if e.strip()]
-    keys = []
-    for e in entries:
-        try:
-            k = load_pem_public_key(e.encode()) if e.startswith("-----BEGIN") else \
-                load_der_public_key(base64.b64decode("".join(e.split()), validate=True))
-        except Exception:
-            continue
-        if isinstance(k, Ed25519PublicKey):
-            keys.append(k)
-    return keys
+    return gc_webhook.load_ed25519_keys(_str("GHL_WEBHOOK_ED25519_KEYS"))
 
 
 def legal_usable(name, email):

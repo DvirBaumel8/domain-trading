@@ -13,8 +13,9 @@ Read this first:
    ```
    sudo mkdir -p /opt/ghl/scheduler
    sudo cp ghl-app/deploy/scheduler/tick.py ghl-app/deploy/scheduler/ghl-tick.service ghl-app/deploy/scheduler/ghl-tick.timer ghl-app/deploy/scheduler/ghl-tick.logrotate /opt/ghl/scheduler/
+   sudo cp -r libs/py/ghl_common /opt/ghl/scheduler/
    ```
-   Check: `ls /opt/ghl/scheduler` lists the four files.
+   Check: `ls /opt/ghl/scheduler` lists the four files and `ghl_common`.
 
 2. Pick the account that can read `/opt/ghl/.env` (the owner of the file; not root unless only root can read it) and put it in the service:
    ```

@@ -6,7 +6,7 @@ import app, legal
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTING = os.path.join(ROOT, "listing")
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
-NAME, EMAIL = "AI Services Dvir", "dvir.domains@gmail.com"
+NAME, EMAIL = "AI Services Dvir", "support@example.com"
 PATHS = ("/privacy", "/terms", "/support")
 SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",
            "ANTHROPIC_API_KEY": "sk-ant-sek-4", "PERPLEXITY_API_KEY": "pplx-sek-5", "GHL_TOKEN_KEY": "sek-tokkey-6",
@@ -71,7 +71,7 @@ class TestPages(Configured):
     def test_disclaimer_and_identity(self):
         self.assertIn(DISCLAIMER, read("LISTING.md"))
         self.assertIn(NAME, read("LISTING.md"))
-        self.assertIn(EMAIL, read("LISTING.md"))
+        self.assertIn("<support inbox>", read("LISTING.md"))      # the public listing holds a placeholder, never the address
         body = get("/support")[1].body.decode()
         self.assertIn(DISCLAIMER, body)
         self.assertIn(EMAIL, body)

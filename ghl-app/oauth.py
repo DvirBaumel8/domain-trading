@@ -13,24 +13,20 @@ Store interface used (the shared Store from store.get_store()):
   update_location(location_id, name, website, city)
   delete_location(location_id): removes the tokens and every stored row of that location (and the company token when it was the company's last install)
 expires_at is epoch seconds. Tokens and secrets are never logged."""
-import base64, datetime, hashlib, hmac, json, logging, re, threading, time, urllib.error, urllib.parse, urllib.request
+import json, logging, re, threading, time, urllib.parse
 
+import _libpath  # noqa: F401
 import config
 import store
+from ghl_common import oauth as gc_oauth, webhook as gc_webhook
+from ghl_common.http import error as _err
+from ghl_common.oauth import API, API_VERSION, OAuthError
 
 log = logging.getLogger("ghl.oauth")
 
-API = "https://services.leadconnectorhq.com"
-API_VERSION = "2021-07-28"
 SCOPES = ("locations.readonly",)
 REFRESH_MARGIN = 300            # refresh when under 5 minutes remain
-ED25519_HEADER = "X-GHL-Signature"
-RSA_HEADER = "X-WH-Signature"
 SUCCESS_PATH = "/oauth/success"
-
-
-def _err(code, message, details=None):
-    return {"error": {"code": code, "message": message, "details": details or {}}}
 
 
 def _now():
@@ -48,41 +44,28 @@ def _snippet(raw, limit=160):
     return " ".join(text.split())[:limit]
 
 
+def _on_error(method, url, status, raw):
+    log.warning("vendor %s %s -> %s: %s", method, urllib.parse.urlsplit(url).path, status, _snippet(raw))
+
+
+_default_http = gc_oauth.make_http(config.USER_AGENT, on_error=_on_error)       # tests patch _http itself
+
+
 def _http(method, url, form=None, headers=None):
     """One HTTP call -> (status, dict). Tests replace this. Never logs bodies (they hold tokens)."""
-    data = urllib.parse.urlencode(form).encode() if form is not None else None
-    h = {"Accept": "application/json", "Version": API_VERSION, "User-Agent": config.USER_AGENT, **(headers or {})}
-    if data is not None:
-        h["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(url, data=data, method=method, headers=h)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            status, raw = r.status, r.read()
-    except urllib.error.HTTPError as e:
-        status, raw = e.code, e.read()
-    if status >= 400:
-        log.warning("vendor %s %s -> %s: %s", method, urllib.parse.urlsplit(url).path, status, _snippet(raw))
-    try:
-        return status, json.loads(raw or b"{}")
-    except ValueError:
-        return status, {}
-
-
-class OAuthError(Exception):
-    pass
+    return _default_http(method, url, form=form, headers=headers)
 
 
 def _token_call(form):
     cfg = config.get()
-    body = {"client_id": cfg["GHL_CLIENT_ID"], "client_secret": cfg["GHL_CLIENT_SECRET"], **form}
-    status, data = _http("POST", API + "/oauth/token", form=body)
-    if status != 200 or not data.get("access_token") or not data.get("refresh_token"):
+    status, data = gc_oauth.token_call(_http, cfg["GHL_CLIENT_ID"], cfg["GHL_CLIENT_SECRET"], form)
+    if status != 200 or not gc_oauth.tokens_ok(data):
         raise OAuthError(f"token endpoint returned {status}")
     return data
 
 
 def _expires_at(data):
-    return int(_now() + int(data.get("expires_in") or 0))
+    return gc_oauth.expires_at(data, _now())
 
 
 _pending_plan = {}              # plan seen in a webhook before the install row existed (in memory; applied at save)
@@ -124,22 +107,13 @@ def _app_id():
 
 
 def _location_token_from_company(company_token, company_id, location_id):
-    status, data = _http("POST", API + "/oauth/locationToken",
-                         form={"companyId": company_id, "locationId": location_id},
-                         headers={"Authorization": "Bearer " + company_token})
-    if status not in (200, 201) or not data.get("access_token") or not data.get("refresh_token"):
-        raise OAuthError(f"locationToken returned {status}")
+    data = gc_oauth.connect_location(_http, company_token, company_id, location_id)
     _save_location(data, location_id, company_id)
     log.info("saved install for location %s", location_id)
 
 
 def _installed_locations(company_token, company_id):
-    status, data = _http("GET", API + "/oauth/installedLocations?" + urllib.parse.urlencode(
-        {"companyId": company_id, "appId": _app_id(), "isInstalled": "true", "limit": 100}),
-        headers={"Authorization": "Bearer " + company_token})
-    if status != 200:
-        raise OAuthError(f"installedLocations returned {status}")
-    return [loc["_id"] for loc in data.get("locations", []) if loc.get("_id")]
+    return gc_oauth.installed_locations(_http, company_token, company_id, _app_id())
 
 
 def _fresh_company_token(company_id):
@@ -213,121 +187,16 @@ def handle_success(req):
 
 # ---- webhooks ----
 
-def _der(buf, pos):
-    tag = buf[pos]
-    n = buf[pos + 1]
-    pos += 2
-    if n & 0x80:
-        k = n & 0x7F
-        n = int.from_bytes(buf[pos:pos + k], "big")
-        pos += k
-    return tag, buf[pos:pos + n], pos + n
-
-
-def _seq_items(content):
-    items, pos = [], 0
-    while pos < len(content):
-        tag, body, pos = _der(content, pos)
-        items.append((tag, body))
-    return items
-
-
-def _parse_public_key(pem):
-    pem = pem.replace("\\n", "\n")
-    b64 = "".join(l for l in pem.splitlines() if l and not l.startswith("-----"))
-    _, top, _ = _der(base64.b64decode(b64), 0)
-    items = _seq_items(top)
-    if items[0][0] == 0x30:                      # SubjectPublicKeyInfo: algorithm, BIT STRING
-        _, inner, _ = _der(items[1][1][1:], 0)   # skip unused-bits byte
-        items = _seq_items(inner)
-    return int.from_bytes(items[0][1], "big"), int.from_bytes(items[1][1], "big")
-
-
-_SHA256_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
-
-
-def verify_signature(body, signature_b64, public_key_pem):
-    """RSA PKCS#1 v1.5 + SHA-256 over the raw body (HighLevel's X-WH-Signature)."""
-    try:
-        n, e = _parse_public_key(public_key_pem)
-        sig = base64.b64decode(signature_b64, validate=True)
-        k = (n.bit_length() + 7) // 8
-        if len(sig) != k:
-            return False
-        em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k, "big")
-        t = _SHA256_PREFIX + hashlib.sha256(body).digest()
-        expected = b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t
-        return hmac.compare_digest(em, expected)
-    except Exception:
-        return False
-
-
-def verify_ed25519(body, signature_b64, keys):
-    """Ed25519 over the raw body (HighLevel's X-GHL-Signature) against any of the public key objects."""
-    try:
-        sig = base64.b64decode(signature_b64, validate=True)
-    except Exception:
-        return False
-    for key in keys:
-        try:
-            key.verify(sig, body)
-            return True
-        except Exception:
-            continue
-    return False
-
-
-def _header(headers, name):
-    """Case-insensitive header lookup; '' for missing, empty or the literal N/A."""
-    try:
-        items = headers.items()
-    except AttributeError:
-        return ""
-    want = name.lower()
-    for k, v in items:
-        if str(k).lower() == want:
-            v = (v or "").strip()
-            return "" if v.upper() == "N/A" else v
-    return ""
-
-
 MAX_SEEN = 5000                 # cap on the in-memory pending-plan map
-FUTURE_SKEW = 60                # seconds a webhook timestamp may be ahead of our clock
-
-
-def _event_time(value):
-    """Epoch seconds from a payload timestamp (ISO 8601 string, or epoch seconds or milliseconds, number or digit string); None when absent or unreadable."""
-    if isinstance(value, bool) or value is None:
-        return None
-    try:
-        if isinstance(value, str):
-            v = value.strip()
-            if not v:
-                return None
-            try:
-                value = float(v)
-            except ValueError:
-                d = datetime.datetime.fromisoformat(v.replace("Z", "+00:00").replace("z", "+00:00"))
-                if d.tzinfo is None:
-                    d = d.replace(tzinfo=datetime.timezone.utc)
-                return d.timestamp()
-        value = float(value)
-        if value != value or value in (float("inf"), float("-inf")) or value <= 0:
-            return None
-        return value / 1000.0 if value >= 1e11 else value
-    except (ValueError, TypeError, OverflowError, OSError):
-        return None
 
 
 def _refresh_location_info(location_id, payload):
     name, website, city = payload.get("name"), payload.get("website"), payload.get("city")
     if name is None and website is None and city is None:
         token = get_location_token(location_id)
-        status, data = _http("GET", f"{API}/locations/{urllib.parse.quote(location_id, safe='')}",
-                             headers={"Authorization": "Bearer " + token})
+        status, loc = gc_oauth.location_info(_http, token, location_id)
         if status != 200:
             raise OAuthError(f"locations returned {status}")
-        loc = data.get("location") or data
         name, website, city = loc.get("name"), loc.get("website"), loc.get("city")
     store.get_store().update_location(location_id, name, website, city)
 
@@ -362,13 +231,7 @@ def _on_plan_change(payload):
 
 def handle_webhook(req):
     cfg = config.get()
-    ed_sig, rsa_sig = _header(req.headers, ED25519_HEADER), _header(req.headers, RSA_HEADER)
-    if ed_sig:                                  # Ed25519 wins; a bad one never falls through to RSA
-        ok = verify_ed25519(req.body, ed_sig, cfg["GHL_WEBHOOK_ED25519_KEYS"])
-    else:
-        key = cfg["GHL_WEBHOOK_PUBLIC_KEY"]
-        ok = bool(rsa_sig and key and verify_signature(req.body, rsa_sig, key))
-    if not ok:
+    if not gc_webhook.verify(req.headers, req.body, cfg["GHL_WEBHOOK_ED25519_KEYS"], cfg["GHL_WEBHOOK_PUBLIC_KEY"]):
         return 401, _err("bad_signature", "invalid webhook signature")
     try:
         payload = json.loads(req.body or b"{}")
@@ -376,14 +239,14 @@ def handle_webhook(req):
             raise ValueError
     except ValueError:
         return 400, _err("bad_json", "body must be a JSON object")
-    wid, kind = payload.get("webhookId"), payload.get("type")
+    kind = payload.get("type")
     # Replay: a stale or far-future timestamp is refused; then the webhookId (else the hash of the signed body) is claimed once, persisted.
-    sent = _event_time(payload.get("timestamp"))
-    if sent is not None and not -FUTURE_SKEW <= _now() - sent <= cfg["GHL_WEBHOOK_MAX_AGE"]:
+    replay = gc_webhook.screen(payload, req.body, _now(), cfg["GHL_WEBHOOK_MAX_AGE"], store.get_store().claim_webhook)
+    if replay.status == "stale":
         return 400, _err("stale_webhook", "the webhook is too old or dated in the future")
-    wid = wid[:200] if isinstance(wid, str) and wid else "wh:" + hashlib.sha256(req.body or b"").hexdigest()
-    if not store.get_store().claim_webhook(wid):
+    if replay.status == "duplicate":
         return 200, {"ok": True, "duplicate": True}
+    wid = replay.key
     try:
         location_id = payload.get("locationId") or payload.get("id")
         if kind == "INSTALL":
