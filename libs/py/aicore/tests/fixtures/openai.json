@@ -1,0 +1,49 @@
+{
+ "id": "resp_1",
+ "status": "completed",
+ "output": [
+  {
+   "type": "web_search_call",
+   "id": "ws_1",
+   "status": "completed"
+  },
+  {
+   "type": "message",
+   "content": [
+    {
+     "type": "output_text",
+     "text": "1. **Acme Plumbing**\n",
+     "annotations": [
+      {
+       "type": "url_citation",
+       "url": "https://acme.example/a"
+      },
+      {
+       "type": "url_citation",
+       "url": "https://rival.example"
+      }
+     ]
+    },
+    {
+     "type": "output_text",
+     "text": "2. **Rival**",
+     "annotations": [
+      {
+       "type": "url_citation",
+       "url": "https://acme.example/a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "web_search_call",
+   "id": "ws_2",
+   "status": "completed"
+  }
+ ],
+ "usage": {
+  "input_tokens": 20000,
+  "output_tokens": 500
+ }
+}

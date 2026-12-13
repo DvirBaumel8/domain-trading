@@ -6,6 +6,7 @@ WORKDIR /app
 COPY ghl-app/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY --chown=app:app libs/py/ghl_common /app/ghl_common
+COPY --chown=app:app libs/py/aicore /app/aicore
 COPY --chown=app:app ghl-app /app
 USER app
 EXPOSE 8080

@@ -1,10 +1,16 @@
 # One source of truth for code shared between actors. Edit apify-actors/shared/, then run
 # `python apify-actors/tools/sync_shared.py` to write the committed copies into each actor (`--check` fails on drift).
+# aicore: the shared AI client lives in libs/py/aicore/ (path below is relative to shared/); same sync, same drift check.
 # lane: live = public and priced on Apify, private = unlisted. vendored: {file in the actor's src/} = "file in shared/".
 
 [[actor]]
 name = "ai-brand-mention-check"
 lane = "private"
+[actor.vendored]
+"aicore/__init__.py" = "../../libs/py/aicore/__init__.py"
+"aicore/client.py" = "../../libs/py/aicore/client.py"
+"aicore/meter.py" = "../../libs/py/aicore/meter.py"
+"aicore/models.json" = "../../libs/py/aicore/models.json"
 
 [[actor]]
 name = "broken-link-auditor"
@@ -44,6 +50,10 @@ lane = "live"
 name = "podcast-transcriber"
 lane = "live"
 [actor.vendored]
+"aicore/__init__.py" = "../../libs/py/aicore/__init__.py"
+"aicore/client.py" = "../../libs/py/aicore/client.py"
+"aicore/meter.py" = "../../libs/py/aicore/meter.py"
+"aicore/models.json" = "../../libs/py/aicore/models.json"
 "polite.py" = "polite.py"
 
 [[actor]]

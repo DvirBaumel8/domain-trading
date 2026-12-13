@@ -3,9 +3,9 @@ name: apify-actors
 # Offline tests for every actor. No network, no token, no deploy (apify push is by hand from Dvir's machine).
 on:
   push:
-    paths: ['apify-actors/**', '.github/workflows/apify-actors.yml']
+    paths: ['apify-actors/**', 'libs/py/aicore/**', '.github/workflows/apify-actors.yml']
   pull_request:
-    paths: ['apify-actors/**', '.github/workflows/apify-actors.yml']
+    paths: ['apify-actors/**', 'libs/py/aicore/**', '.github/workflows/apify-actors.yml']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

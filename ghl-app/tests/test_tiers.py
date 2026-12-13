@@ -1,5 +1,5 @@
 """Issue B: plans, weekly schedule, scaling spend caps, Gemini caller, plan webhooks. Fake callers only, no network."""
-import json, os, sys, unittest
+import io, json, os, sys, unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
@@ -352,10 +352,10 @@ class TestGemini(RunsBase):
         os.environ["GEMINI_API_KEY"] = "gem-secret-key"
         seen = {}
 
-        def fake_post(url, payload, headers):
-            seen.update(url=url, payload=payload, headers=headers)
-            return {"candidates": [{"content": {"parts": [{"text": "1. **A**"}, {"text": " b", "thought": True}]}}]}
-        with mock.patch.object(runs, "_post", fake_post):
+        def fake_urlopen(req, timeout=None):
+            seen.update(url=req.full_url, payload=json.loads(req.data), headers={k.lower(): v for k, v in req.header_items()})
+            return io.BytesIO(json.dumps({"candidates": [{"content": {"parts": [{"text": "1. **A**"}, {"text": " b", "thought": True}]}}]}).encode())
+        with mock.patch.object(runs, "_urlopen", fake_urlopen):
             out = runs._call_gemini("q", {})
         self.assertEqual(out, {"text": "1. **A**", "sources": []})
         self.assertNotIn("tools", seen["payload"])
@@ -365,7 +365,7 @@ class TestGemini(RunsBase):
         self.assertNotIn("key=", seen["url"])
         self.assertIn("gemini-3.5-flash-lite:generateContent", seen["url"])
         os.environ["GHL_GEMINI_MODEL"] = "gemini-x/../y"
-        with mock.patch.object(runs, "_post", fake_post):
+        with mock.patch.object(runs, "_urlopen", fake_urlopen):
             runs._call_gemini("q", {})
         self.assertNotIn("/../", seen["url"])
         os.environ.pop("GHL_GEMINI_MODEL")
@@ -374,7 +374,7 @@ class TestGemini(RunsBase):
         os.environ.update(OPENAI_API_KEY="", GEMINI_API_KEY="gem-secret-key")
         self.loc("F1", plan="free")
         runs.CALLERS["gemini"] = runs._call_gemini
-        with mock.patch.object(runs, "_post", side_effect=RuntimeError("boom gem-secret-key")):
+        with mock.patch.object(runs, "_urlopen", side_effect=RuntimeError("boom gem-secret-key")):
             res = runs.execute_run(self.store.get_location("F1"), "k", D(2026, 12, 2))
         self.assertEqual(self.store.spend_total("2026-12", "F1"), 0)
         self.assertNotIn("gem-secret-key", json.dumps(res))

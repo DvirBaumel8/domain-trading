@@ -79,3 +79,28 @@ def test_u18_chapters_outside_or_unsorted_are_fixed():
     v = validate({"chapters": [{"start": 50, "title": "b"}, {"start": -1, "title": "neg"}, {"start": 10, "title": "a"},
                                {"start": "x", "title": "bad"}]}, SEGS, 100, ["chapters"])
     assert v["chapters"] == [{"start": 10.0, "title": "a"}, {"start": 50.0, "title": "b"}]
+
+
+def test_addon_requests_come_from_the_shared_client(monkeypatch):
+    """OpenAI chat JSON mode and Gemini JSON mode bodies, key in a header only."""
+    import asyncio
+    monkeypatch.setenv("OPENAI_API_KEY", CANARIES["OPENAI_API_KEY"])
+    monkeypatch.setenv("GEMINI_API_KEY", CANARIES["GEMINI_API_KEY"])
+    seen = []
+
+    def handler(req):
+        seen.append((str(req.url), dict(req.headers), json.loads(req.content)))
+        if "googleapis" in str(req.url):
+            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            s = Summariser(c, models=[])
+            return await s._ask("openai:gpt-6-luna", "P"), await s._ask("gemini:gemini-3.5-flash-lite", "P")
+    assert asyncio.run(go()) == ("{}", "{}")
+    (u1, h1, b1), (u2, h2, b2) = seen
+    assert u1 == "https://api.openai.com/v1/chat/completions" and h1["authorization"] == "Bearer " + CANARIES["OPENAI_API_KEY"]
+    assert b1["response_format"] == {"type": "json_object"} and [m["role"] for m in b1["messages"]] == ["system", "user"]
+    assert u2.endswith("models/gemini-3.5-flash-lite:generateContent") and h2["x-goog-api-key"] == CANARIES["GEMINI_API_KEY"]
+    assert b2["generationConfig"] == {"responseMimeType": "application/json"} and "systemInstruction" in b2

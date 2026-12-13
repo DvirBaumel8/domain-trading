@@ -1,0 +1,38 @@
+{
+ "candidates": [
+  {
+   "finishReason": "STOP",
+   "content": {
+    "parts": [
+     {
+      "text": "Acme leads."
+     }
+    ]
+   },
+   "groundingMetadata": {
+    "webSearchQueries": [
+     "best plumber",
+     "acme plumbing"
+    ],
+    "groundingChunks": [
+     {
+      "web": {
+       "uri": "https://vertexaisearch.example/r/1",
+       "title": "acme.example"
+      }
+     },
+     {
+      "web": {
+       "uri": "https://vertexaisearch.example/r/2",
+       "title": "Rival Inc"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "usageMetadata": {
+  "promptTokenCount": 231,
+  "candidatesTokenCount": 2426
+ }
+}

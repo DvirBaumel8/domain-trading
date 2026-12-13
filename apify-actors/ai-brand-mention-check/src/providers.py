@@ -1,4 +1,6 @@
 """The three official AI APIs and the extractor, called with httpx. No vendor SDKs.
+Request bodies and answer parsing come from the shared `aicore` client (vendored in src/aicore/); the transport, retries,
+error codes and quota rules stay here because this actor is async.
 
 Safety: provider keys go only into request headers. Nothing from a provider error is kept: no body, no header, no message.
 A failure becomes a `ProviderError` that carries an error code and the HTTP status, nothing else.
@@ -13,11 +15,8 @@ from dataclasses import dataclass, field
 import httpx
 
 from . import config, extract, matching
+from .aicore import client as aicore
 
-OPENAI_URL = "https://api.openai.com/v1/responses"
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-ANTHROPIC_VERSION = "2023-06-01"
 MAX_ANSWER_TOKENS = 1024
 DATA_START, DATA_END = "<answer_data>", "</answer_data>"
 QUOTA_HINTS = ("insufficient_quota", "exceeded your current quota", "credit balance", "billing", "quota exceeded",
@@ -93,42 +92,24 @@ def _urls(items) -> list[str]:
 
 
 def parse_openai(data: dict) -> Answer:
-    texts, urls, search = [], [], False
-    for item in data.get("output") or []:
-        if item.get("type") == "web_search_call":
-            search = True
-        elif item.get("type") == "message":
-            for part in item.get("content") or []:
-                if part.get("type") == "output_text":
-                    texts.append(part.get("text") or "")
-                    urls += [a.get("url") for a in part.get("annotations") or [] if a.get("type") == "url_citation"]
-    return Answer(matching.clean("\n".join(texts)).strip(), _urls(urls), search)
+    r = aicore.parse_response("openai", "", data)
+    return Answer(matching.clean("\n".join(r.parts)).strip(), _urls(r.sources), r.search_used)
 
 
 def parse_anthropic(data: dict) -> Answer:
-    texts, urls = [], []
-    searched = False
-    for block in data.get("content") or []:
-        if block.get("type") == "text":
-            texts.append(block.get("text") or "")
-            urls += [c.get("url") for c in block.get("citations") or []]
-        elif block.get("type") == "server_tool_use":
-            searched = True
-    used = ((data.get("usage") or {}).get("server_tool_use") or {}).get("web_search_requests") or 0
-    return Answer(matching.clean("".join(texts)).strip(), _urls(urls), bool(used) or searched)
+    r = aicore.parse_response("anthropic", "", data)
+    return Answer(matching.clean(r.text).strip(), _urls(r.sources), r.search_used)
 
 
 def parse_gemini(data: dict) -> Answer:
-    cand = (data.get("candidates") or [{}])[0]
-    parts = (cand.get("content") or {}).get("parts") or []
-    meta = cand.get("groundingMetadata") or {}
+    r = aicore.parse_response("gemini", "", data)
     urls = []
-    for chunk in meta.get("groundingChunks") or []:
+    for chunk in r.grounding_chunks:
         web = chunk.get("web") or {}
         title = (web.get("title") or "").strip().lower()
         # Gemini cites a redirect link; its title is normally the site's host, which is what we compare with the domain.
         urls.append(f"https://{title}" if re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", title) else web.get("uri"))
-    return Answer(matching.clean("".join(p.get("text") or "" for p in parts)).strip(), _urls(urls), bool(meta.get("webSearchQueries")))
+    return Answer(matching.clean(r.text).strip(), _urls(urls), r.search_used)
 
 
 def split_location(location: str) -> dict:
@@ -177,25 +158,16 @@ class Providers:
     async def ask(self, engine: str, prompt: str, location: str = "") -> Answer:
         key, model, loc = config.engine_key(engine), config.model_for(engine), split_location(location)
         if engine == "chatgpt":
-            tool: dict = {"type": "web_search"}
-            if loc:
-                tool["user_location"] = {"type": "approximate", **loc}
-            body = {"model": model, "input": prompt, "tools": [tool], "max_tool_calls": 1}
-            data = await self._post(OPENAI_URL, {"Authorization": f"Bearer {key}"}, body)
-            answer = parse_openai(data)
+            req, parse = aicore.build_request("openai", model, prompt, key=key, search={"max_uses": 1, "location": loc}), parse_openai
         elif engine == "claude":
-            tool = {"type": "web_search_20250305", "name": "web_search", "max_uses": 1}
-            if loc:
-                tool["user_location"] = {"type": "approximate", **loc}
-            body = {"model": model, "max_tokens": MAX_ANSWER_TOKENS, "messages": [{"role": "user", "content": prompt}], "tools": [tool]}
-            data = await self._post(ANTHROPIC_URL, {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}, body)
-            answer = parse_anthropic(data)
+            req = aicore.build_request("anthropic", model, prompt, key=key, max_tokens=MAX_ANSWER_TOKENS,
+                                       search={"max_uses": 1, "location": loc})
+            parse = parse_anthropic
         elif engine == "gemini":
-            body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]}
-            data = await self._post(GEMINI_URL.format(model=model), {"x-goog-api-key": key}, body)
-            answer = parse_gemini(data)
+            req, parse = aicore.build_request("gemini", model, prompt, key=key, search=True), parse_gemini
         else:
             raise ProviderError("engine_not_configured")
+        answer = parse(await self._post(req.url, req.headers, req.body))
         if not answer.text:
             raise ProviderError("provider_error")
         return answer
@@ -205,13 +177,11 @@ class Providers:
         key = config.engine_key("chatgpt")
         if not key:
             raise ProviderError("engine_not_configured")
-        body = {
-            "model": config.model_for("extractor"),
-            "instructions": extract.SYSTEM_INSTRUCTION,
-            "input": f"Brand: {brand}\n\n{DATA_START}\n{answer_text}\n{DATA_END}",
-            "text": {"format": {"type": "json_schema", "name": "answer_brands", "strict": True, "schema": extract.SCHEMA}},
-        }
-        data = await self._post(OPENAI_URL, {"Authorization": f"Bearer {key}"}, body)
+        req = aicore.build_request(
+            "openai", config.model_for("extractor"), f"Brand: {brand}\n\n{DATA_START}\n{answer_text}\n{DATA_END}", key=key,
+            system=extract.SYSTEM_INSTRUCTION,
+            extra={"text": {"format": {"type": "json_schema", "name": "answer_brands", "strict": True, "schema": extract.SCHEMA}}})
+        data = await self._post(req.url, req.headers, req.body)
         return extract.parse_extractor_output(parse_openai(data).text)
 
 

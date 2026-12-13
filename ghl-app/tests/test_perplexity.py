@@ -51,13 +51,13 @@ class TestParser(unittest.TestCase):
         b = runs.perplexity_request("hello")
         self.assertEqual((b["effort"], b["input"], b["store"]), ("fast", "hello", False))
         self.assertEqual(runs.PERPLEXITY_URL, "https://api.perplexity.ai/v1/agent")
-        with mock.patch.object(runs, "_post", return_value=FIXTURE) as post:
+        with mock.patch.object(runs, "_urlopen", return_value=io.BytesIO(json.dumps(FIXTURE).encode())) as post:
             os.environ["PERPLEXITY_API_KEY"] = "k"
             try:
                 out = runs._call_perplexity("q", {})
             finally:
                 os.environ.pop("PERPLEXITY_API_KEY", None)
-        self.assertEqual(post.call_args[0][0], runs.PERPLEXITY_URL)
+        self.assertEqual(post.call_args[0][0].full_url, runs.PERPLEXITY_URL)
         self.assertEqual(out["cost_usd"], 0.0042)
 
 

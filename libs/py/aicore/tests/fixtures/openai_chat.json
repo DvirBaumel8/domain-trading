@@ -1,0 +1,15 @@
+{
+ "choices": [
+  {
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\"summary\":\"hi\"}"
+   }
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 1000,
+  "completion_tokens": 200
+ }
+}

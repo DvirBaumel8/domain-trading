@@ -21,9 +21,11 @@ extraction (parse.py), 'best X in Y' prompt phrasing (prompts.py), per-call pric
 import hmac, json, re, threading, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
+import _libpath  # noqa: F401  (puts libs/py on sys.path)
 import config
 import store
 import tiers
+from aicore import client as aicore
 
 MAX_PROMPTS = 10
 EXCERPT_CHARS = 300
@@ -115,98 +117,66 @@ def parse_answer(text, business_name, sources=()):
             "excerpt": text[start:start + EXCERPT_CHARS]}
 
 
-# ---------- engines (real HTTP; tests replace CALLERS) ----------
-def _post(url, payload, headers):
-    headers = {"User-Agent": config.USER_AGENT, **headers}
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=60) as r:       # errors are caught by the caller, never echoed
-        return json.loads(r.read().decode())
+# ---------- engines (real HTTP through aicore; tests replace CALLERS) ----------
+def _urlopen(req, timeout=None):
+    """The one network door of this module (tests patch it); urlopen errors are caught by aicore and never echoed."""
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _ask(provider, model, prompt, key, **kw):
+    """One aicore call: 60 s, no retries, the flat per-call price below stays the booked cost (aicore's Reply.cost is not used)."""
+    return aicore.ask(provider, model, prompt, key=key, opener=_urlopen, timeout=60, max_tokens=700, retries=0,
+                      headers={"User-Agent": config.USER_AGENT}, require_price=False, **kw)
 
 
 def _call_openai(prompt, loc):
-    d = _post("https://api.openai.com/v1/responses",
-              {"model": MODELS["openai"], "input": prompt, "max_output_tokens": 700,
-               "tools": [{"type": "web_search", "search_context_size": "low",
-                          "user_location": {"type": "approximate", "country": "US", "city": loc.get("city", "")}}]},
-              {"Authorization": "Bearer " + config.get()["OPENAI_API_KEY"], "Content-Type": "application/json"})
-    text, urls = "", []
-    for item in d.get("output", []):
-        for c in item.get("content", []) or []:
-            if c.get("type") == "output_text":
-                text += c.get("text", "")
-                urls += [a["url"] for a in c.get("annotations", []) if a.get("url")]
-    return {"text": text, "sources": urls}
+    r = _ask("openai", MODELS["openai"], prompt, config.get()["OPENAI_API_KEY"],
+             search={"context_size": "low", "location": {"country": "US", "city": loc.get("city", "")}})
+    return {"text": r.text, "sources": r.sources}
 
 
 def _call_anthropic(prompt, loc):
-    d = _post("https://api.anthropic.com/v1/messages",
-              {"model": MODELS["anthropic"], "max_tokens": 700, "messages": [{"role": "user", "content": prompt}],
-               "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 1}]},
-              {"x-api-key": config.get()["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
-               "content-type": "application/json"})
-    text, urls = "", []
-    for b in d.get("content", []):
-        if b.get("type") == "text":
-            text += b.get("text", "")
-            urls += [c["url"] for c in b.get("citations", []) or [] if c.get("url")]
-    return {"text": text, "sources": urls}
+    r = _ask("anthropic", MODELS["anthropic"], prompt, config.get()["ANTHROPIC_API_KEY"], search={"max_uses": 1})
+    return {"text": r.text, "sources": r.sources}
 
 
-PERPLEXITY_URL = "https://api.perplexity.ai/v1/agent"     # Agent API (replaces Sonar chat/completions, 403 since Dec 2026)
+PERPLEXITY_URL = aicore.URLS["perplexity"]     # Agent API (replaces Sonar chat/completions, 403 since Dec 2026)
 
 
 def perplexity_request(prompt):
     """Agent API body. effort "fast" is Perplexity's documented replacement for sonar / sonar-pro; web search is
     on by default for it. max_output_tokens keeps the old 700 cap; store=false keeps the answer off their servers."""
-    return {"effort": MODELS["perplexity"], "input": prompt, "max_output_tokens": 700, "store": False}
+    return aicore.build_request("perplexity", MODELS["perplexity"], prompt, key="", max_tokens=700).body
 
 
 def parse_perplexity(d):
-    """Agent API response -> {"text", "sources", "cost_usd"|absent}.
-    Reads output[type=message].content[type=output_text].text and its url_citation annotations, plus
-    output[type=search_results].results[].url, and usage.cost.total_cost (USD) when present."""
-    text, urls = "", []
-    for item in d.get("output") or []:
-        kind = item.get("type")
-        if kind == "message":
-            for c in item.get("content") or []:
-                if c.get("type") == "output_text":
-                    text += c.get("text", "")
-                    urls += [a["url"] for a in c.get("annotations") or [] if a.get("type") == "url_citation" and a.get("url")]
-        elif kind == "search_results":
-            urls += [r["url"] for r in item.get("results") or [] if r.get("url")]
-    out = {"text": text, "sources": list(dict.fromkeys(urls))}
-    total = ((d.get("usage") or {}).get("cost") or {}).get("total_cost")
-    if isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 0:
-        out["cost_usd"] = round(float(total), 6)
+    """Agent API response -> {"text", "sources", "cost_usd"|absent} (usage.cost.total_cost, USD, when present)."""
+    r = aicore.parse_response("perplexity", MODELS["perplexity"], d)
+    out = {"text": r.text, "sources": r.sources}
+    if r.reported_cost is not None:
+        out["cost_usd"] = r.reported_cost
     return out
 
 
 def _call_perplexity(prompt, loc):
-    d = _post(PERPLEXITY_URL, perplexity_request(prompt),
-              {"Authorization": "Bearer " + config.get()["PERPLEXITY_API_KEY"], "Content-Type": "application/json"})
-    return parse_perplexity(d)
+    r = _ask("perplexity", MODELS["perplexity"], prompt, config.get()["PERPLEXITY_API_KEY"])
+    out = {"text": r.text, "sources": r.sources}
+    if r.reported_cost is not None:
+        out["cost_usd"] = r.reported_cost
+    return out
 
 
 def gemini_request(prompt):
     """The request body for Gemini. Plain generateContent: NO tools, never Google Search or Maps grounding
     (grounded results may not be stored or tracked, see store.BLOCKED_ENGINES). Thinking is left at the model's
     default, which for gemini-3.5-flash-lite is minimal."""
-    return {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"maxOutputTokens": 700}}
+    return aicore.build_request("gemini", config.get()["GHL_GEMINI_MODEL"], prompt, key="", max_tokens=700).body
 
 
 def _call_gemini(prompt, loc):
     cfg = config.get()
-    model = urllib.parse.quote(cfg["GHL_GEMINI_MODEL"], safe="-._")
-    d = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-              gemini_request(prompt), {"x-goog-api-key": cfg["GEMINI_API_KEY"], "Content-Type": "application/json"})
-    text = ""
-    for cand in (d.get("candidates") or [])[:1]:
-        for part in (cand.get("content") or {}).get("parts") or []:
-            if not part.get("thought"):
-                text += part.get("text", "")
-    return {"text": text, "sources": []}
+    r = _ask("gemini", cfg["GHL_GEMINI_MODEL"], prompt, cfg["GEMINI_API_KEY"])
+    return {"text": r.text, "sources": []}
 
 
 CALLERS = {"openai": _call_openai, "gemini": _call_gemini, "anthropic": _call_anthropic, "perplexity": _call_perplexity}

@@ -1,0 +1,16 @@
+{
+ "stop_reason": "max_tokens",
+ "content": [
+  {
+   "type": "server_tool_use",
+   "name": "web_search"
+  }
+ ],
+ "usage": {
+  "input_tokens": 9000,
+  "output_tokens": 2048,
+  "server_tool_use": {
+   "web_search_requests": 1
+  }
+ }
+}

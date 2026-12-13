@@ -1,0 +1,27 @@
+{
+ "candidates": [
+  {
+   "finishReason": "STOP",
+   "content": {
+    "parts": [
+     {
+      "text": "thinking...",
+      "thought": true
+     },
+     {
+      "text": "1. **Acme**"
+     },
+     {
+      "text": " and more"
+     }
+    ]
+   }
+  }
+ ],
+ "usageMetadata": {
+  "promptTokenCount": 230,
+  "candidatesTokenCount": 1000,
+  "thoughtsTokenCount": 500
+ },
+ "modelVersion": "gemini-4-hydrogen"
+}

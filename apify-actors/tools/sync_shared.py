@@ -24,6 +24,7 @@ def sync(root: Path = ROOT, check: bool = False) -> list[str]:
             if not path.exists() or path.read_bytes() != want:
                 changed.append(f"{a['name']}/src/{dest}")
                 if not check:
+                    path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(want)
     return changed
 
