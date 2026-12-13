@@ -1,5 +1,5 @@
 """AI Visibility Check site: static pages, free check end to end (fake AI), test-mode paid order, signed Polar webhooks, abuse."""
-import json, time, uuid
+import json, os, time, uuid
 import pytest
 import qa
 from conftest import fake_calls, fake_count, set_fake_mode
@@ -169,3 +169,9 @@ def test_avc_13_no_paid_engine_traffic_from_avc():
     from conftest import net_lines
     hits = [l for l in net_lines() if l.get("service") == "avc" and l["host"] in ("api.anthropic.com", "api.perplexity.ai") and l["action"] == "redirected"]
     assert not hits, "%d paid-engine calls from the AVC service" % len(hits)
+
+
+def test_avc_14_unsupported_method_error_is_json():
+    """QA 2026-12-13: TRACE gets Python's HTML error page, not the product's JSON error shape."""
+    r = qa.call("TRACE", A("/"))
+    assert r.text.lstrip().startswith("{"), r.text[:60]

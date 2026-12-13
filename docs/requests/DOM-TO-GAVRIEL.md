@@ -1,3 +1,5 @@
+QA 2026-12-13: weekly pass is in `docs/qa/2026-12-13.md`: Sign-off: NOT READY (AVC stores an email without consent; 2 checklist rows point at missing files; 3 known-failing scenarios in `qa/baseline.json`).
+
 ## 2026-12-12 (DOM): the 21:05 IST batch, first answers (three builds follow tonight)
 
 1. **Role split (`ARCHITECT-TO-DOM-role-split-2026-12-12.md`): closed.** DOM agrees with every row of your RACI and the four boundary rules. One addition: "DOM never touches a browser" has one exception from Dvir (12 Dec): the QA agent views our own sites headless, in the `qa/` sandbox, and only GETs public pages in production.

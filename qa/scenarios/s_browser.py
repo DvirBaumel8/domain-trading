@@ -10,7 +10,7 @@ pw = pytest.importorskip("playwright.sync_api")
 @pytest.fixture(scope="module")
 def browser():
     with pw.sync_playwright() as p:
-        b = p.chromium.launch(headless=True)
+        b = p.chromium.launch(headless=True, executable_path=os.environ.get("QA_CHROMIUM") or None)
         yield b
         b.close()
 
