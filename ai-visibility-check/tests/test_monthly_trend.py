@@ -1,11 +1,18 @@
 """CR-AVC-FREEMIUM-B2, Part T: the trend section of /sub/<token>. Stored result.json fixtures only: no engine, no network."""
-import json, os
+import json, os, re
 from unittest import mock
 
 from monthly_base import BUYER, MonthlyBase, monthly, server
 import monthly_trend
 
 PROMPTS = [[f"Question {i}?", "x"] for i in range(20)]
+LEAKS = ("Acme Dental", "<script>alert(1)</script>", "alert(1)", "New Co", BUYER, "Question 1?", "gpt", "claude-", "gemini-", "spent", "$2.9")
+_TOKEN_PATH = re.compile(r"(/(?:sub|r)/)[A-Za-z0-9_-]{16,}")
+
+
+def scrub_tokens(page):
+    """Blank the random tokens in /sub/<token> and /r/<token> paths, so a token that happens to contain "gpt" is no leak."""
+    return _TOKEN_PATH.sub(r"\1TOKEN", page)
 
 
 def ci(hits, n=20):
@@ -153,13 +160,24 @@ class Trend(MonthlyBase):
         names = ("Acme Dental", "<script>alert(1)</script>")
         self.put(a, result("2026-11-27", 30, names=names)); self.put(b, result("2026-12-27", 31, names=names + ("New Co",)))
         st, body, h = self.call("GET", f"/sub/{self.sub()['token']}")
-        t = body.decode()
-        for bad in ("Acme Dental", "<script>alert(1)</script>", "alert(1)", "New Co", BUYER, "Question 1?", "gpt", "claude-", "gemini-", "spent", "$2.9"):
+        t = scrub_tokens(body.decode())
+        for bad in LEAKS:
             self.assertNotIn(bad, t)
         self.assertIn("Other businesses named: 3 this month, 2 last month; 1 are new and 0 no longer appear. The names are in each report.", t)
         self.assertIn("noindex", h["X-Robots-Tag"]); self.assertEqual(h["Cache-Control"], "no-store")
         self.assertEqual(h["Referrer-Policy"], "no-referrer")
         self.assertEqual(self.call("GET", "/sub/" + "A" * 22)[0], 404)
+
+    def test_a_token_with_gpt_in_it_is_no_leak_but_page_copy_still_is(self):
+        a, b = self.cycles(2); self.put(a, result("2026-11-27", 30)); self.put(b, result("2026-12-27", 31))
+        t = self.page().replace(self.sub()["token"], "OHkF_iJWt2gpt-6R2m9ceg")
+        self.assertIn("/sub/OHkF_iJWt2gpt-6R2m9ceg/unsubscribe", t)
+        clean = scrub_tokens(t)
+        for bad in LEAKS:
+            self.assertNotIn(bad, clean)
+        for leak in ("gpt-4o", "Acme Dental", "spent $2.90"):
+            self.assertIn(leak, scrub_tokens(t.replace("How your score moved", "How your score moved " + leak)))
+        self.assertIn("gpt", scrub_tokens('<a href="/sub/x">gpt</a> <script>{"m":"gpt"}</script>'))
 
     def test_the_31st_request_a_minute_is_429(self):
         self.first_cycle(); tok = self.sub()["token"]

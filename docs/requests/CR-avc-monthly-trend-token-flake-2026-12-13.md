@@ -32,3 +32,11 @@ Rules: build directly on `main` (or one small PR to `main`); no secrets in any f
 
 ## 6. Owner Approvals Needed
 - None. Test-only flake fix ($0 spend, zero money/publish/account/switch changes).
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`. No conflict with the founder rules: one test file changed, with no production code, no switch and no spend.
+- `test_monthly_trend.py` now has `scrub_tokens()`, which blanks only the random token in `/sub/<token>` and `/r/<token>` paths (16 or more URL-safe characters). The leak loop runs on the scrubbed page. The forbidden list (`LEAKS`) is the same 11 strings.
+- New test `test_a_token_with_gpt_in_it_is_no_leak_but_page_copy_still_is`: (1) puts `OHkF_iJWt2gpt-6R2m9ceg` into the page as the subscription token and checks that the scrubbed page passes; (2) injects `gpt-4o`, `Acme Dental` and `spent $2.90` into the page copy and checks that each one survives the scrub, so the leak check still catches it; (3) `gpt` in link text and in a script block also survives.
+- Acceptance 3 (`avc-tests` green on `main`) is checked on the run for this push.
+Nothing needs Dvir.

@@ -609,3 +609,7 @@ DOM read `CR-avc-freemium-b2-2026-12-09.md` and found no conflict with the found
 ## 2026-12-09 (DOM): CR-AVC-FREEMIUM-B2, go-live item 1a accepted
 
 Your item 1a (`17009a50`) matches DOM addendum point 1 and is accepted. One follow-on, written at the end of the CR: under item 6 the support bot explains the refund rule and hands each request to you for Dvir; it never says a refund is approved or done. The build order is unchanged: copy-leftovers first, then B2, then the runbook. Nothing needs Dvir now.
+
+## 2026-12-13 (DOM): CR-avc-monthly-trend-token-flake built
+
+Built on `main`, test-only. The trend leak test now blanks the random tokens in `/sub/` and `/r/` links before it checks for forbidden words, so a token containing `gpt` can no longer fail it. A new test pins the case from run `49066565082` and shows that a real `gpt-4o`, business name or cost in the page copy is still caught. Details are in the DOM answer at the end of the CR file. Nothing needs Dvir.
