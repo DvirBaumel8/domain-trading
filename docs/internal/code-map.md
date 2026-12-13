@@ -8,6 +8,7 @@ About 2,100 lines. The app keeps nothing: it reads `data/state.json` at start an
 | `data/access.json` | Who may read: name -> sha256 of the token |
 | `src/state.ts` | Its schema and rules (`problems`), what may never change (`rewrites`), the caps `MAX_DOMAINS`, `MAX_PURCHASE_CENTS`, `MAX_SPENT_CENTS`, `MAX_CLOSEOUT_CENTS` |
 | `scripts/check-state.ts` | `npm run check-state`, run by CI: the rules, no future date, approval records exist, and the append-only check over git history |
+| `.github/workflows/codeql.yml`, `.github/dependabot.yml` | Free security tooling: CodeQL code scanning (Python, JS/TS; weekly and on code pushes; results in Security > Code scanning) and Dependabot (weekly minor and patch, no majors). Secret scanning with push protection is on in the repo settings |
 | `src/app.ts`, `src/main.ts`, `src/config.ts` | The app (`/health/ping`, `/health`), the start, the environment |
 | `src/books.ts` | `GET /portfolio`, `/portfolio/:domain`, `/ledger`, `/report` |
 | `src/budget.ts` | `GET /budget`: the money rules for one candidate |

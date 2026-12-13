@@ -1,0 +1,33 @@
+# Free code scanning for this public repo (GitHub CodeQL): Python (AVC, GHL apps, Apify actors, qa) and JS/TS (domain API, chrome-ext).
+# Weekly and on pushes to main that change code. Results appear under Security > Code scanning; nothing is published or deployed.
+name: codeql
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.py", "**/*.ts", "**/*.js", "**/*.mjs", ".github/workflows/codeql.yml"]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:${{ matrix.language }}
