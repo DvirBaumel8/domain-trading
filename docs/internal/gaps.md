@@ -15,4 +15,3 @@
 | T-3 | Apify: shared LLM helpers (podcast-transcriber, ai-brand-mention-check) and shared sitemap parsing (sitemap-url-extractor, broken-link-auditor) | DOM |
 | T-4 | ghl-app token sealing onto `ghl_common.tokens` (owner-bound); needs a one-time data migration | DOM |
 | T-5 | shadow-log retention, once `runs/` totals live in their own file | DOM |
-| T-6 | Archive any product with no paying customer or real usage 60 days after it is ready (rule proposed 13 Dec) | DVIR |
