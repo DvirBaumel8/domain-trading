@@ -21,18 +21,7 @@ SECRET = "unit-test-proxy-secret"
 ENV = {"RAPIDAPI_PROXY_SECRET": SECRET}
 
 
-# ---- vendored copies -------------------------------------------------------------------------------------------------
-
-@pytest.mark.parametrize("name", PRIVATE)
-@pytest.mark.parametrize("module", ["rapidapi_caps.py", "rapidapi_cu_breaker.py"])
-def test_vendored_identical(name, module):
-    assert (ROOT / name / "src" / module).read_bytes() == (ROOT / "shared" / module).read_bytes()
-
-
-@pytest.mark.parametrize("name", SITEMAPS)
-def test_ssrf_guard_vendored_identical(name):
-    assert (ROOT / name / "src" / "ssrf_guard.py").read_bytes() == (ROOT / "shared" / "ssrf_guard.py").read_bytes()
-
+# ---- vendored copies: byte-identity to shared/ is checked once by test_contract.test_vendored_copies_match_shared
 
 def test_sitemap_core_and_fetch_code_identical_in_both_actors():
     a, b = ((ROOT / n / "src" / "core.py").read_bytes() for n in SITEMAPS)

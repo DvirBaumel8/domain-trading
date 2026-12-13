@@ -2,43 +2,21 @@
 from __future__ import annotations
 import asyncio
 import os
-import time
 from datetime import datetime, timezone
-from urllib.parse import urlparse
 
 import httpx
 from apify import Actor
 
 from .doh import DohResolver
+from .rdap import EXTRA_RDAP, HostThrottle, rdap_lookup  # noqa: F401  (shared/rdap.py; names kept for tests)
 from .rapidapi_cu_breaker import RunMeter
 from .rapidapi_caps import tier_from_input, CapError, enforce_availability, enforce_availability_input
 from .core import (TLD_LIST_URL, bundled_tlds, generate_candidates, index_bootstrap, is_valid_tld_list,
-                   normalize_domain, parked_hint, parse_rdap, parse_tld_list, rdap_base_for, should_push)
+                   normalize_domain, parked_hint, parse_tld_list, rdap_base_for, should_push)
 
 BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json'
 UA = 'Mozilla/5.0 (compatible; ApifyDomainAvailability/0.1; +https://apify.com)'
-EXTRA_RDAP = {  # ccTLDs with public RDAP that are missing from the IANA bootstrap file
-    'io': 'https://rdap.identitydigital.services/rdap/',
-    'me': 'https://rdap.identitydigital.services/rdap/',
-    'co': 'https://rdap.registry.co/co/',
-    'de': 'https://rdap.denic.de/',
-}
 RDAP_MIN_INTERVAL = 0.35  # seconds between requests to the same registry host (~3/s)
-
-
-class HostThrottle:
-    def __init__(self, interval: float):
-        self.interval = interval
-        self.locks: dict[str, asyncio.Lock] = {}
-        self.last: dict[str, float] = {}
-
-    async def wait(self, host: str):
-        lock = self.locks.setdefault(host, asyncio.Lock())
-        async with lock:
-            delta = time.monotonic() - self.last.get(host, 0)
-            if delta < self.interval:
-                await asyncio.sleep(self.interval - delta)
-            self.last[host] = time.monotonic()
 
 
 async def dns_check(resolver: DohResolver, domain: str) -> tuple[str, list[str]]:
@@ -53,33 +31,6 @@ async def dns_check(resolver: DohResolver, domain: str) -> tuple[str, list[str]]
     if rcode == 0:
         return 'no_ns', []
     return 'error', []
-
-
-async def rdap_lookup(client: httpx.AsyncClient, throttle: HostThrottle, base: str, domain: str):
-    """Return (http_status_or_None, parsed_dict_or_None, error)."""
-    url = f'{base}domain/{domain}'
-    host = urlparse(base).netloc
-    for attempt in range(4):
-        await throttle.wait(host)
-        try:
-            r = await client.get(url)
-        except httpx.HTTPError as e:
-            err = type(e).__name__
-            await asyncio.sleep(1 + attempt)
-            continue
-        if r.status_code == 404:
-            return 404, None, None
-        if r.status_code == 200:
-            try:
-                return 200, parse_rdap(r.json()), None
-            except ValueError:
-                return None, None, 'bad RDAP JSON'
-        if r.status_code in (429, 500, 502, 503, 504):
-            await asyncio.sleep(3 * (attempt + 1))
-            err = f'HTTP {r.status_code}'
-            continue
-        return None, None, f'HTTP {r.status_code}'
-    return None, None, locals().get('err', 'RDAP retries exhausted')
 
 
 async def load_tlds(client: httpx.AsyncClient) -> set[str]:

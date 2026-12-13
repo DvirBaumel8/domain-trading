@@ -155,15 +155,19 @@ def test_bot_guard_proposals_allowed_actor_code_blocked():
     assert g.check_files(["apify-actors/broken-link-auditor/src/main.py"], shows) == ["apify-actors/broken-link-auditor/src/main.py"]
 
 
-def test_polite_copies_identical():
-    ref = (ROOT / "shared" / "polite.py").read_text()
-    for p in ROOT.glob("*/src/polite.py"):
-        assert p.read_text() == ref, p
+def test_vendored_copies_match_shared():
+    """One source of truth: every file listed in actors.toml equals its apify-actors/shared/ original."""
+    spec = importlib.util.spec_from_file_location("sync_shared", ROOT / "tools" / "sync_shared.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.sync(check=True) == [], "run: python apify-actors/tools/sync_shared.py"
+    registry = {a["name"]: a["lane"] for a in m.load_registry()}
+    assert sorted(registry) == ACTORS and set(registry.values()) <= {"live", "private"}
 
 
 @pytest.mark.parametrize("actor,files", [
     ("sitemap-url-extractor", ["core.py"]),
-    ("bulk-dns-email-auth-checker", ["core.py", "doh.py"]),
+    ("bulk-dns-email-auth-checker", ["core.py"]),
 ])
 def test_rapidapi_copy_src_identical(actor, files):
     for f in files:

@@ -1,0 +1,85 @@
+# One source of truth for code shared between actors. Edit apify-actors/shared/, then run
+# `python apify-actors/tools/sync_shared.py` to write the committed copies into each actor (`--check` fails on drift).
+# lane: live = public and priced on Apify, private = unlisted. vendored: {file in the actor's src/} = "file in shared/".
+
+[[actor]]
+name = "ai-brand-mention-check"
+lane = "private"
+
+[[actor]]
+name = "broken-link-auditor"
+lane = "live"
+[actor.vendored]
+"polite.py" = "polite.py"
+
+[[actor]]
+name = "bulk-dns-email-auth-checker"
+lane = "live"
+[actor.vendored]
+"doh.py" = "doh.py"
+"dns.py" = "dns.py"
+
+[[actor]]
+name = "bulk-domain-availability-checker"
+lane = "live"
+[actor.vendored]
+"doh.py" = "doh.py"
+"rdap.py" = "rdap.py"
+
+[[actor]]
+name = "bulk-pagespeed-checker"
+lane = "private"
+[actor.vendored]
+"polite.py" = "polite.py"
+
+[[actor]]
+name = "domain-checkup-report"
+lane = "live"
+[actor.vendored]
+"doh.py" = "doh.py"
+"rdap.py" = "rdap.py"
+"dns.py" = "dns.py"
+
+[[actor]]
+name = "podcast-transcriber"
+lane = "live"
+[actor.vendored]
+"polite.py" = "polite.py"
+
+[[actor]]
+name = "rapidapi-bulk-dns-email-auth-checker"
+lane = "private"
+[actor.vendored]
+"doh.py" = "doh.py"
+"dns.py" = "dns.py"
+"rapidapi_caps.py" = "rapidapi_caps.py"
+"rapidapi_cu_breaker.py" = "rapidapi_cu_breaker.py"
+
+[[actor]]
+name = "rapidapi-bulk-domain-availability-checker"
+lane = "private"
+[actor.vendored]
+"doh.py" = "doh.py"
+"rdap.py" = "rdap.py"
+"rapidapi_caps.py" = "rapidapi_caps.py"
+"rapidapi_cu_breaker.py" = "rapidapi_cu_breaker.py"
+
+[[actor]]
+name = "rapidapi-sitemap-url-extractor"
+lane = "private"
+[actor.vendored]
+"ssrf_guard.py" = "ssrf_guard.py"
+"rapidapi_caps.py" = "rapidapi_caps.py"
+"rapidapi_cu_breaker.py" = "rapidapi_cu_breaker.py"
+
+[[actor]]
+name = "sitemap-url-extractor"
+lane = "live"
+[actor.vendored]
+"ssrf_guard.py" = "ssrf_guard.py"
+
+[[actor]]
+name = "wayback-domain-history"
+lane = "private"
+[actor.vendored]
+"polite.py" = "polite.py"

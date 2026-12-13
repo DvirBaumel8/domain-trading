@@ -1,9 +1,7 @@
 """Domain Checkup Report - RDAP, DNS, email auth, landing/for-sale, safety & trademark hint."""
 from __future__ import annotations
 import asyncio
-import time
 from datetime import datetime, timezone
-from urllib.parse import urlparse
 
 import httpx
 from apify import Actor
@@ -27,61 +25,19 @@ from .core import (
     unquote_txt,
 )
 from .doh import DohResolver
+from .rdap import EXTRA_RDAP, HostThrottle, rdap_lookup as shared_rdap_lookup  # noqa: F401
 from .saving import is_failed, save_row
 
 BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json'
 UA = 'Mozilla/5.0 (compatible; ApifyDomainCheckupReport/0.1; +https://apify.com)'
-EXTRA_RDAP = {
-    'io': 'https://rdap.identitydigital.services/rdap/',
-    'me': 'https://rdap.identitydigital.services/rdap/',
-    'co': 'https://rdap.registry.co/co/',
-    'de': 'https://rdap.denic.de/',
-}
 RDAP_MIN_INTERVAL = 0.35
 T = {'A': 1, 'NS': 2, 'MX': 15, 'TXT': 16}
 
 
-class HostThrottle:
-    def __init__(self, interval: float):
-        self.interval = interval
-        self.locks: dict[str, asyncio.Lock] = {}
-        self.last: dict[str, float] = {}
-
-    async def wait(self, host: str) -> None:
-        lock = self.locks.setdefault(host, asyncio.Lock())
-        async with lock:
-            delta = time.monotonic() - self.last.get(host, 0.0)
-            if delta < self.interval:
-                await asyncio.sleep(self.interval - delta)
-            self.last[host] = time.monotonic()
-
-
 async def rdap_lookup(client: httpx.AsyncClient, throttle: HostThrottle, base: str, domain: str):
-    """Return (http_status_or_None, parsed_dict_or_None, error)."""
-    url = f'{base}domain/{domain}'
-    host = urlparse(base).netloc
-    err = None
-    for attempt in range(4):
-        await throttle.wait(host)
-        try:
-            r = await client.get(url, headers={'User-Agent': UA, 'Accept': 'application/rdap+json'})
-        except httpx.HTTPError as e:
-            err = type(e).__name__
-            await asyncio.sleep(1 + attempt)
-            continue
-        if r.status_code == 404:
-            return 404, None, None
-        if r.status_code == 200:
-            try:
-                return 200, parse_rdap(r.json()), None
-            except ValueError:
-                return None, None, 'bad RDAP JSON'
-        if r.status_code in (429, 500, 502, 503, 504):
-            await asyncio.sleep(2 * (attempt + 1))
-            err = f'HTTP {r.status_code}'
-            continue
-        return None, None, f'HTTP {r.status_code}'
-    return None, None, err or 'RDAP retries exhausted'
+    """Shared lookup (shared/rdap.py) with this actor's richer parser and its honest User-Agent."""
+    return await shared_rdap_lookup(client, throttle, base, domain, parse=parse_rdap,
+                                    headers={'User-Agent': UA, 'Accept': 'application/rdap+json'})
 
 
 async def fetch_landing(client: httpx.AsyncClient, domain: str) -> dict:

@@ -6,6 +6,9 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
 
+from .dns import is_null_mx, parse_mx, unquote_txt  # noqa: F401  (shared/dns.py)
+from .rdap import index_bootstrap, normalize_domain, rdap_base_for  # noqa: F401  (shared/rdap.py)
+
 LABEL_RE = re.compile(r'^(?!-)[a-z0-9-]{1,63}(?<!-)$')
 
 PARKING_NS = {
@@ -145,54 +148,6 @@ FAMOUS_BRANDS = {
 }
 
 
-def normalize_domain(raw: str) -> str | None:
-    """Turn user input (URL, email, mixed case, IDN) into an ASCII domain, or None if invalid."""
-    if not raw or not isinstance(raw, str):
-        return None
-    s = raw.strip().lower()
-    s = re.sub(r'^[a-z][a-z0-9+.-]*://', '', s)
-    s = s.split('@')[-1]
-    s = re.split(r'[/?#:\s]', s)[0].strip('.')
-    if s.startswith('www.'):
-        s = s[4:]
-    if not s or '.' not in s:
-        return None
-    try:
-        s = s.encode('idna').decode('ascii')
-    except Exception:
-        return None
-    labels = s.split('.')
-    if len(s) > 253 or not all(LABEL_RE.match(l) for l in labels):
-        return None
-    if not re.match(r'^(xn--[a-z0-9-]+|[a-z]{2,63})$', labels[-1]):
-        return None
-    return s
-
-
-def index_bootstrap(raw: dict) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for entry in raw.get('services', []):
-        tlds, urls = entry[0], entry[1]
-        url = next((u for u in urls if u.startswith('https://')), urls[0] if urls else None)
-        if not url:
-            continue
-        if not url.endswith('/'):
-            url += '/'
-        for t in tlds:
-            out[t.lower()] = url
-    return out
-
-
-def rdap_base_for(domain: str, bootstrap: dict[str, str]) -> str | None:
-    """Find the RDAP base URL for a domain's TLD from the IANA bootstrap file (longest suffix match)."""
-    labels = domain.split('.')
-    for i in range(1, len(labels)):
-        suffix = '.'.join(labels[i:])
-        if suffix in bootstrap:
-            return bootstrap[suffix]
-    return None
-
-
 def parse_rdap(j: dict, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     ev = {e.get('eventAction'): e.get('eventDate') for e in j.get('events', []) if isinstance(e, dict)}
@@ -263,24 +218,6 @@ def detect_ns_provider(nameservers: list[str]) -> str | None:
             elif ns == key or ns.endswith('.' + key):
                 return label
     return 'Other / custom'
-
-
-def unquote_txt(data: str) -> str:
-    parts = re.findall(r'"((?:[^"\\]|\\.)*)"', data or '')
-    return ''.join(parts) if parts else (data or '').strip('"')
-
-
-def parse_mx(data_list: list[str]) -> list[dict]:
-    out = []
-    for d in data_list:
-        bits = d.split()
-        if len(bits) >= 2 and bits[0].isdigit() and bits[1].rstrip('.') != '':
-            out.append({'priority': int(bits[0]), 'host': bits[1].rstrip('.').lower()})
-    return sorted(out, key=lambda m: m['priority'])
-
-
-def is_null_mx(data_list: list[str]) -> bool:
-    return any(d.split()[1:2] == ['.'] for d in data_list if len(d.split()) >= 2)
 
 
 def detect_email_provider(mx: list[dict], null_mx: bool = False) -> str | None:
