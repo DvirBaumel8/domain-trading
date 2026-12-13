@@ -87,3 +87,21 @@ New `ai-visibility-check/tests/test_attrib.py`, plus additions to the existing t
 1. Turning on `AVC_ATTRIB=1` on the live site (it changes what the privacy page says).
 2. Setting `AVC_GSC_VERIFICATION_TOKEN` and connecting Google Search Console to the domain (an account action; Gavriel does the click path, Dvir says yes).
 3. Nothing else: no money, no publish, no new vendor.
+
+## DOM answer (13 Dec 2026)
+
+Built on `main`, Parts A, B and C and the privacy sentence, all behind `AVC_ATTRIB=0` (default) and an empty `AVC_GSC_VERIFICATION_TOKEN`. `AVC_TRACK` is untouched. New `site/attrib.py` (stdlib), `site/assets/attrib.js`, `tests/test_attrib.py` (acceptance 1 to 8, offline, fake data, $0). Details in the AVC README section "Channel attribution".
+
+Choices and conflicts, with the resolution DOM picked:
+1. **`track.js` and `app.js` are not edited.** Acceptance 1 wants the off `track.js` without the new path. The browser part is one new file, `assets/attrib.js`, which the server puts in front of `track.js` only when the switch is on (and `/assets/attrib.js` itself answers 404). It adds `ft` to the `/api/t` and `/api/check` bodies and `ft=` to clicked `/go/` links. With the switch off, both scripts are byte-identical to today.
+2. **`ft` is one string**, `referrer host|utm_source|utm_medium|landing path`, the same in a JSON body and in the `/go/` query. Every field is checked on the server. A bad field is dropped, never repaired.
+3. **Own host versus self referrer.** Part A says a self referrer is excluded, but acceptance 2 says "own host -> `direct`". Resolution: test and preview hosts (`localhost`, `127.*`, `::1`, `*.onrender.com`) are excluded as `self_referrer`. Our own public host (the request's Host and `AIVIS_PUBLIC_BASE_URL`) is internal navigation by a real visitor: the visitor counts as `direct` and the host is dropped. Excluding it would undercount real visitors.
+4. **`X-AVC-Internal`**: any value of the header makes the event `internal` for attribution, even without `AVC_INTERNAL_TOKEN`, so it is never a visitor. The free-check bypass header is `internal` too. The track counts keep their own rule.
+5. **Excluded counts** have their own table, `attrib_excluded` (day, reason, n), next to `attrib` in the same file and flush. `/api/stats?by=` returns `excluded_total` plus `excluded_by_reason`.
+6. **Snapshot**: the daily `analytics/<day>.json` gets the key `attrib`. The existing restore ignores unknown keys, so no `attrib-<day>.json` file is needed.
+7. **`/health`**: the public `/health` stays `{"ok": true}`, which the Polar compliance test pins. The `attrib: true` key is on the operator view `/health/full`, and only when the switch is on (the flag-off pin of `/health/full` is unchanged). The weekly QA reads it there.
+8. **Contract**: `docs/contract/endpoints.md` is the domain API's contract and has no AVC routes. The `by=` route is in `docs/contract/outcomes.md` as input A2, "served, not read yet", and in the AVC README.
+9. **`privacy.html` comment block not edited.** Four flag-off tests pin the page byte for byte. Its existing comment already points to `server.py` for the usage-counts item, and the new sentence is in `server.PRIVACY_ATTRIB_SENTENCE`, added at serve time only when the switch is on.
+10. **GO-LIVE.md**: `AVC_ATTRIB` and `AVC_GSC_VERIFICATION_TOKEN` have rows in the switch table (group `other`, off). The test requires every name the code reads to have a row.
+
+Waits for Dvir, each his own yes, nothing now: (0) `AVC_TRACK=1` on the live site; (1) `AVC_ATTRIB=1` (it changes the privacy page); (2) setting `AVC_GSC_VERIFICATION_TOKEN` and connecting Search Console (Gavriel does the click path). Per the go-live gate, nothing is enabled before DOM's end-to-end sign-off and a clean weekly QA report newer than this merge.

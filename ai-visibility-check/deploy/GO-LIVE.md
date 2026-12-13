@@ -61,6 +61,8 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read. "Off value" is wh
 | `AVC_TRACK_ORIGIN_KEY` | unset | secret, from Dvir, optional: salts the origin hash, 32+ chars (shorter counts as unset) | G2 TRACK-INTERNAL |
 | `AVC_INTERNAL_REFS` | unset | comma list of referral ids that count as internal | G2 TRACK-INTERNAL |
 | `AVC_STATS_TOKEN` | unset | secret: bearer token of `GET /api/stats`, 24+ chars; without it the route answers 404 | existing, leave as is (G2 needs it) |
+| `AVC_ATTRIB` | unset | exactly `1` (with `AVC_TRACK=1`): first-touch channel counts (referrer host, utm tags, landing path; totals only) and `GET /api/stats?by=`; adds one privacy sentence. Needs Dvir's yes (CR-dist-1) | other |
+| `AVC_GSC_VERIFICATION_TOKEN` | unset | the Google Search Console verification token (20 to 100 of `A-Za-z0-9_-`); set: one `google-site-verification` meta on `/` only. Needs Dvir's yes (CR-dist-1) | other |
 | `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | G3 COST-1/COST-2 |
 | `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | G3 COST-1/COST-2 |
 | `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | G3 COST-1/COST-2 |

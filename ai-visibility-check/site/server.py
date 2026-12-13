@@ -36,6 +36,7 @@ import agency_web                           # noqa: E402
 import discovery                            # noqa: E402
 import refs                                 # noqa: E402
 import track                                # noqa: E402
+import attrib                               # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import findings                             # noqa: E402
@@ -123,6 +124,10 @@ PRIVACY_ITEM = ("<li><b>Usage counts:</b> when our usage counting is switched on
                 "that only we can link to the business it was sent to, and that tag is passed to Polar at checkout.</li>\n").encode()
 
 
+PRIVACY_ATTRIB_SENTENCE = (" We count which website sent a visit and any utm tag in the link, as totals only; no address, "
+                           "cookie or user agent is kept.").encode()
+
+
 PRIVACY_ORIGIN_SENTENCE = (" To tell repeat visits apart we also keep a one-way code made from your IP address and the date; it "
                            "changes every day and the address itself is not kept.").encode()
 
@@ -141,6 +146,8 @@ def track_page(raw, ref=""):
         item = PRIVACY_ITEM
         if track.origins_on():      # AVC_TRACK_INTERNAL=1 and a valid AVC_TRACK_ORIGIN_KEY: one more sentence
             item = item.replace(b"</li>\n", PRIVACY_ORIGIN_SENTENCE + b"</li>\n")
+        if attrib.on():             # CR-dist-1, AVC_ATTRIB=1: one more sentence
+            item = item.replace(b"</li>\n", PRIVACY_ATTRIB_SENTENCE + b"</li>\n")
         raw = raw[:j] + item + raw[j:]
     tail = b"?ref=" + urllib.parse.quote(ref, safe="").encode() if refs.clean_ref(ref) == ref and ref else b""
     return _PAY_HREF.sub(lambda m: m.group(0) if m.group(2).decode() not in shown
@@ -341,6 +348,7 @@ def free_id(job_id):
 
 
 track.client_ip = client_ip            # the origin hash is made over this same address
+attrib.path_ok = lambda p: beacon_path_ok(p)   # noqa: E731  CR-dist-1: a landing path is one the beacon may count
 
 
 def prune_jobs(t=None):
@@ -1065,6 +1073,8 @@ def paid_internal(store, d, meta_oid, bundle):
 
 def paid_count(kind, attr_ref, internal):
     """One paid_order / renewal count; the call has its old shape unless the order is internal."""
+    if not internal and not track.ref_internal(attr_ref):      # CR-dist-1: per channel from the Polar reference_id only
+        attrib.record(kind, "", attr_ref)
     return track.record(kind, attr_ref, True) if internal else track.record(kind, attr_ref)
 
 
@@ -1755,6 +1765,7 @@ def health():
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "findings": findings.enabled(), "findings_lane_open": findings.lane_open(), "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),
+            **({"attrib": True} if attrib.on() else {}),     # CR-dist-1: the key exists only when AVC_ATTRIB is on
             **({"accuracy": accuracy_ready()} if products.accuracy_on() else {}),
             **({} if run_dir_writable() else {"run_dir_writable": False})}
 
@@ -2129,8 +2140,32 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json(404, {"error": "not found"})
         q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True,
                                                        max_num_fields=50).items()}
-        code, obj = track.stats(q)
+        if "by" in q:               # CR-dist-1: the channel summary; AVC_ATTRIB off = the 404 of any unknown query
+            if not attrib.on():
+                return self._json(404, {"error": "not found"})
+            code, obj = attrib.stats(q)
+        else:
+            code, obj = track.stats(q)
         return self._json(code, obj, no_store=True, extra=(("X-Robots-Tag", "noindex"),))
+
+    def _own_hosts(self):
+        """Our own host names for the attrib self-referrer rule: the Host header and AIVIS_PUBLIC_BASE_URL. Read only."""
+        out = set()
+        for o in (discovery.public_origin(self.headers.get("Host"), None, {}), discovery.public_origin()):
+            h = urllib.parse.urlsplit(o).hostname if o else None
+            if h:
+                out.add(h)
+        return out
+
+    def _attrib(self, kind, ft, ref, internal=False, limited=False):
+        """CR-dist-1: one event for the attribution rows (or once under excluded). Off: nothing is read. Never raises."""
+        if not attrib.on():
+            return
+        try:
+            internal = internal or self.headers.get(track.MARKER_HEADER) is not None
+            attrib.event(kind, self.headers.get("User-Agent"), ft, ref, internal, limited, self._own_hosts())
+        except Exception:
+            pass
 
     def _go(self, key):
         """GET /go/<key>: 302 to that Polar checkout link (only a key the site shows right now), reference_id added
@@ -2150,6 +2185,8 @@ class H(http.server.BaseHTTPRequestHandler):
         dest = url + ("?" if "?" not in url else "&") + "reference_id=" + urllib.parse.quote(ref, safe="") if ref else url
         if self.command == "GET" and not track.is_bot(self.headers.get("User-Agent")):
             track.record("checkout_click", ref, *track.mark(self.headers, self.client_address[0]))
+        if self.command == "GET":       # CR-dist-1: reads only ft= of the query (off: nothing)
+            self._attrib("checkout_click", (q.get("ft") or [""])[0], ref, track.mark(self.headers, self.client_address[0])[0])
         self.send_response(302); self.send_header("Location", dest)
         self.send_header("Cache-Control", "no-store"); self.send_header("X-Robots-Tag", "noindex")
         self.send_header("Content-Length", "0"); self.end_headers()
@@ -2170,6 +2207,10 @@ class H(http.server.BaseHTTPRequestHandler):
                     if (isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p"))
                             and not track.is_bot(self.headers.get("User-Agent"))):
                         track.record("view", d.get("ref"), *track.mark(self.headers, self.client_address[0]))
+                    if isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p")):
+                        self._attrib("view", d.get("ft"), d.get("ref"), track.mark(self.headers, self.client_address[0])[0])
+                else:
+                    self._attrib("view", "", "", limited=True)
         except Exception:
             pass
         self.send_response(204); self.send_header("Cache-Control", "no-store"); self.end_headers()
@@ -2196,6 +2237,10 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
         if path in ("/health", "/healthz"):     # public: liveness only, no setting (Polar compliance CR, 12 Dec 2026)
+            try:
+                attrib.exclude("health")        # CR-dist-1: counted once as excluded, never a visitor (off: nothing)
+            except Exception:
+                pass
             return self._json(200, {"ok": True})
         if path == HEALTH_FULL_PATH:
             if not operator_local(self.headers, self.client_address[0]):
@@ -2318,6 +2363,11 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():
             return self._json(404, {"error": "not found"})
+        if normalize_path(self.path) == "assets/attrib.js":    # CR-dist-1: only inside track.js, and only when on
+            return self._json(404, {"error": "not found"})
+        if normalize_path(self.path) == "assets/track.js" and attrib.on():
+            with open(os.path.join(HERE, "assets", "attrib.js"), "rb") as a, open(os.path.join(HERE, "assets", "track.js"), "rb") as t:
+                return self._send(200, "text/javascript; charset=utf-8", a.read() + b"\n" + t.read())
         if normalize_path(self.path) == "assets/accuracy.js" and not products.accuracy_on():     # R1: off = unknown path
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/config.js":
@@ -2341,6 +2391,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 body = agency_web.bundle_page(body)
             ref = refs.ref_from_target(self.path) if track.enabled() and os.path.basename(f) != "agency-thanks.html" else ""
             body = render_page(body, self._origin(), counted=os.path.basename(f) != "agency-thanks.html", ref=ref)
+            if os.path.basename(f) == "index.html" and not discovery.preview_on():     # CR-dist-1 C: `/` only
+                body = attrib.gsc_meta(body)
             if os.path.basename(f) != "agency-thanks.html":      # private page: no hit log, no query is read
                 refs.record_hit(self.path, f, HERE, run_dir(), save_line)
             if ref:                 # this body carries one visitor's ref: it must never be cached for another
@@ -2435,6 +2487,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 lp = lead_path()
                 if r:
                     track.record("check_start", rec["ref"], *mark)
+                    self._attrib("check_start", body.get("ft"), rec["ref"], mark[0] or bypass)
                     track_done(rec["ref"], bool(req["email"]), *mark)
                     try:
                         save_lead({**rec, "result": "instant"}, lp)
@@ -2448,6 +2501,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     if not free_caps.LEDGER.claim_check():      # one daily slot per real free-run job
                         return self._json(503, {"error": DAILY_MSG, "reason": "daily_cap_reached"})
                     track.record("check_start", rec["ref"], *mark)
+                    self._attrib("check_start", body.get("ft"), rec["ref"], mark[0] or bypass)
                     job = str(uuid.uuid4())
                     with LOCK:
                         JOBS[job] = {"status": "running"}; JOB_META[job] = {"ip": ip, "started": clock()}
@@ -2462,6 +2516,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
                                             "niche_label": get_niche(req["niche"]).plural})
                 track.record("check_start", rec["ref"], *mark)
+                self._attrib("check_start", body.get("ft"), rec["ref"], mark[0] or bypass)
                 save_lead({**rec, "result": "saved"})
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/reserve":

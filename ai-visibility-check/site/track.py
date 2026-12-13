@@ -346,6 +346,7 @@ def _fold(batch, key, r):
 def flush():
     """Add the in-memory counts to SQLite (all tables in one transaction). Safe to call at any time; nothing to write
     means no disk access. Internal and origin counts are written only with the switch on (no new table otherwise)."""
+    _attrib().flush()               # CR-dist-1: the attrib rows ride the same timer and shutdown flush (off: nothing)
     with _IO:
         extra = internal_on()
         with _LOCK:
@@ -608,12 +609,17 @@ def restore(store):
     are written in one transaction. Switch off: the new snapshot keys are ignored and no new table is created."""
     extra = internal_on()
     paths = [p for p in store.list_prefix("analytics/") if re.fullmatch(r"analytics/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json", p)]
+    att = _attrib()
     for p in sorted(paths):
         day = p[len("analytics/"):-5]
-        if _disk_rows(day, day) or (extra and (_disk_rows(day, day, INTERNAL_TABLE) or _disk_origins(day, day))):
+        have = _disk_rows(day, day) or (extra and (_disk_rows(day, day, INTERNAL_TABLE) or _disk_origins(day, day)))
+        if have and not att.on():
             continue
         obj = store.get(p)[0]
         if not isinstance(obj, dict) or obj.get("day") != day:
+            continue
+        att.restore_day(day, obj.get("attrib"))     # CR-dist-1: own check (no attrib row for that day); off: nothing
+        if have:
             continue
         batch = _rows_of(obj.get("rows", []), day)
         ibatch = _rows_of(obj.get("internal_rows", []), day) if extra else {}
@@ -651,7 +657,15 @@ def snapshot(store):
         obj["origin_rows"] = [{"bucket": b, "origin": o, "country": r["country"], **{k: r[k] for k in KINDS},
                                "first_seen": r["first"], "last_seen": r["last"]}
                               for (_, b, o), r in sorted(_disk_origins(day, day).items())]
+    att = _attrib().snapshot_rows(day)      # CR-dist-1: key `attrib` only with AVC_ATTRIB=1 (restore above ignores it)
+    if att is not None:
+        obj["attrib"] = att
     return bool(store.put(path, obj))
+
+
+def _attrib():
+    import attrib                   # late import: attrib imports this module
+    return attrib
 
 
 def reset():
