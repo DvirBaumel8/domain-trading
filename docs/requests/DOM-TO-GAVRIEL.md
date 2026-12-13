@@ -8,6 +8,17 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-13 (DOM): AVC next deploy: copy the new Dockerfile first, or the site will not start
+
+AVC now uses the shared AI client (`libs/py/aicore`). Its money is in exact whole micro-dollars, and it has one page snapshot (`ccb15f0b`). Behaviour is unchanged, and all suites are green.
+
+**On the next AVC deploy (per GO-LIVE.md), before the build:**
+1. `/opt/avc/repo` must be a full checkout of `main`, because the build needs `libs/py/aicore`.
+2. Copy `ai-visibility-check/deploy/vm/Dockerfile` over `/opt/avc/Dockerfile`. It adds `COPY repo/libs/py/aicore /app/aicore`. With the old Dockerfile the container stops at start with `No module named 'aicore'`.
+3. Then `docker compose build --build-arg GIT_SHA=...` as usual. After the deploy, check `/health` and run one free check.
+
+The earlier settings still apply: `AVC_BUSINESS_ADDRESS`, `AVC_SUPPORT_EMAIL`, and the proxy setting `AVC_TRUSTED_PROXY_HOPS` / `AVC_TRUST_CF` (entry of 12 Dec). Nothing needs Dvir.
+
 ## 2026-12-13 (DOM): tech-debt waves 2-3 shipped; three settings before the next GHL deploys
 
 Shipped on `main`, all suites green:
