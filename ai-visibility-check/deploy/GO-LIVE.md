@@ -43,7 +43,7 @@ A group is `on` when its first switch is set (G3: when any of `AIVIS_ROUNDS`, `A
 
 ## Deploy with everything off
 
-The host runs an 8 Dec build from before #297 (FREEMIUM A), #300 (monthly B1) and #308 (TRACK-INTERNAL). Gavriel deploys the current `main` with every switch below unset. That spends no money and needs no yes from Dvir; every switch going on later still does.
+The host runs an 8 Dec build from before #297 (FREEMIUM A), #300 (monthly B1) and #308 (TRACK-INTERNAL). Gavriel deploys the current `main` with every switch below unset. Since the AVC engine moved onto the shared AI client (`libs/py/aicore`), the deploy must first copy `deploy/vm/Dockerfile` to `/opt/avc/Dockerfile` (it adds `COPY repo/libs/py/aicore /app/aicore`); the build command stays `docker compose build --build-arg GIT_SHA=...`, and `/opt/avc/repo` must be a full checkout of `main` (it holds `libs/py/aicore`). With the old Dockerfile the container exits at start with `No module named 'aicore'`. That spends no money and needs no yes from Dvir; every switch going on later still does.
 
 ### The switches
 

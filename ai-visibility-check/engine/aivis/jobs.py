@@ -11,7 +11,7 @@ import json
 import os
 import tempfile
 
-from . import config
+from . import config, money
 from .niches import get_niche
 from .order import (TIERS, AnswerShortfall, CapExceeded, Order, OrderError, OrderHeld, PilotFailed,  # noqa: F401
                     confirm_extra, run_order, tier)   # tests patch jobs.TIERS (it is order.TIERS)
@@ -109,7 +109,7 @@ def hold_message(order_dict, cap_usd, answers_json=None):
         ratio = config.hold_ratio()
     except (OrderError, TypeError, ValueError, KeyError, AttributeError):
         return ""
-    if projected > cap_usd * ratio + 1e-9:
+    if money.gt(projected, cap_usd * ratio):
         return (f"held: projected ${projected:.2f} is over {ratio:.0%} of the ${cap_usd:.2f} cap "
                 "(raise AIVIS_ORDER_CAP_USD or AIVIS_HOLD_RATIO to release)")
     return ""
@@ -178,13 +178,13 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                                  providers=providers, render=paint, purpose="customer_order", **extra)
         except AnswerShortfall as e:     # vendors answered too little: retryable, and it cost money
             raise JobFailed("engines under-answered: " + str(e)[:100], spent=e.spent,
-                            retryable=e.spent < cap_usd - 1e-9, answers_json=_stored_answers(tmp, order.order_id)) from None
+                            retryable=money.lt(e.spent, cap_usd), answers_json=_stored_answers(tmp, order.order_id)) from None
         except CapExceeded as e:         # the cap ended the run: it cost money, never retried
             raise JobFailed("spend cap exceeded: " + str(e)[:100], spent=e.spent, retryable=False,
                             answers_json=_stored_answers(tmp, order.order_id)) from None
         except PilotFailed as e:         # the pilot said no-go: one call per engine was paid, never retried
             raise JobFailed("pilot failed: " + str(e)[:140], spent=e.spent,
-                            retryable=bool(e.details.get("retryable")) and e.spent < cap_usd - 1e-9,
+                            retryable=bool(e.details.get("retryable")) and money.lt(e.spent, cap_usd),
                             answers_json=_stored_answers(tmp, order.order_id)) from None
         except OrderHeld as e:           # projected over the hold line: nothing was called, the order waits
             if e.after_pilot:            # the pilot's calls were paid; their answers stay for the release
@@ -206,7 +206,7 @@ def build_report(order_dict, cap_usd, roster_fn=None, providers=None, answers_js
                 check_quality(res, order, n * r)
             except JobFailed as e:
                 e.spent = spent
-                if spent >= cap_usd - 1e-9:
+                if money.ge(spent, cap_usd):
                     e.retryable = False
                 e.answers_json = _stored_answers(tmp, order.order_id)
                 raise

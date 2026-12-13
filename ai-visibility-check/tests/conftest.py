@@ -2,14 +2,11 @@
 (the referral-hit log); any path under the real data dir is redirected to a temp dir. Tests that set
 server.DATA to their own temp dir are unaffected."""
 import os, sys, tempfile
-# The repo holds no contact details (public repo); tests use placeholders.
-os.environ.setdefault("AVC_BUSINESS_ADDRESS", "Test Operator, 1 Example Street, Example City, Country")
-os.environ.setdefault("AVC_SUPPORT_EMAIL", "support@example.com")
-os.environ.setdefault("AVC_TRUST_CF", "1")      # tests send CF-Connecting-IP to pick an address
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import page_pins  # noqa: E402,F401  (sets the placeholder contact env, the same one scripts/record_pins.py records with)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "site"))
 
 

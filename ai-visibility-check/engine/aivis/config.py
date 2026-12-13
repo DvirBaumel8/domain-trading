@@ -70,28 +70,11 @@ COST_PROFILE = {
 GEMINI_MEMORY_COST_PER_CALL = 0.0183
 GEMINI_MEMORY_COST_PROFILE = {"in": 230, "out": 2392, "searches": 0}
 
-# USD per 1M input tokens, per 1M output tokens, per 1,000 searches.
-RATES = {
-    "openai": {"in": 2.00, "out": 10.00, "search": 10.00},
-    "gemini": {"in": 1.50, "out": 7.50, "search": 14.00},
-    "claude": {"in": 2.00, "out": 10.00, "search": 10.00},
-}
-
-# Per model (same numbers as RATES today); a model not listed falls back to RATES[engine].
-RATES_BY_MODEL = {
-    ("openai", "gpt-6.2-sol"): {"in": 2.00, "out": 10.00, "search": 10.00},
-    ("gemini", "gemini-4-hydrogen"): {"in": 1.50, "out": 7.50, "search": 14.00},
-    ("claude", "claude-sonnet-5-5"): {"in": 2.00, "out": 10.00, "search": 10.00},
-    # Candidate cheaper models: DATA ONLY, nothing selects them by default (AIVIS_MODEL_<ENGINE> can). Official pricing
-    # pages, checked 8 Dec 2026. Not added on purpose: gemini-3.8-flash (its price doubles on 1 Jan 2027).
-    # OpenAI, https://platform.openai.com/docs/pricing
-    ("openai", "gpt-6.1-terra"): {"in": 1.00, "out": 5.00, "search": 10.00},
-    ("openai", "gpt-6-luna"): {"in": 0.10, "out": 0.50, "search": 10.00},     # search fee: the engine's table (10 per 1,000)
-    # Claude, https://platform.claude.com/docs/en/about-claude/pricing ($0.10 / $0.50 for prompts up to 100,000 tokens)
-    ("claude", "claude-haiku-5-5"): {"in": 0.10, "out": 0.50, "search": 10.00},
-    # Gemini, https://ai.google.dev/gemini-api/docs/pricing (grounding $14 per 1,000)
-    ("gemini", "gemini-3.5-flash-lite"): {"in": 0.30, "out": 2.50, "search": 14.00},
-}
+# Prices: ONE table, libs/py/aicore/models.json (USD per 1M input tokens, per 1M output tokens, per 1,000 searches; each row
+# has its dated source). Candidate cheaper models (gpt-6.1-terra, gpt-6-luna, claude-haiku-5-5, gemini-3.5-flash-lite) are rows
+# there too: DATA ONLY, nothing selects them by default (AIVIS_MODEL_<ENGINE> can). Not added on purpose: gemini-3.8-flash (its
+# price doubles on 1 Jan 2027). A model with no row is priced at the engine's default model (rates_for), never at zero.
+PROVIDER_OF = {"openai": "openai", "gemini": "gemini", "claude": "anthropic"}      # AVC engine name -> aicore provider
 
 # Cap of a paid customer order (Dvir, 4 Dec 2026), and the share of it a projected cost may use (hold line = 15.30).
 # Read at call time through order_cap_usd() / hold_ratio(); nothing else holds these numbers.
@@ -221,27 +204,33 @@ def project_cost(engines, prompts: int, repeats: int, reused=None, per_call=None
     reused = {engine: stored answers that will not be asked again}. per_call = {engine: USD} replaces the table for
     the engines it names (a provider that carries its own estimate)."""
     reused, per_call = reused or {}, per_call or {}
-    return round(sum(per_call.get(e, cost_per_call(e)) * max(0, prompts * repeats - reused.get(e, 0)) for e in engines), 4)
+    from aicore.meter import micros, usd
+    return round(usd(sum(micros(per_call.get(e, cost_per_call(e))) * max(0, prompts * repeats - reused.get(e, 0)) for e in engines)), 4)
 
 
 def confirm_allowance(engines, per_call=None) -> float:
     """The adaptive confirmation round priced at its worst case: AIVIS_CONFIRM_MAX calls at the dearest engine's cost."""
     per_call = per_call or {}
     dearest = max((per_call.get(e, cost_per_call(e)) for e in engines), default=0.0)
-    return round(confirm_max() * dearest, 4)
+    from aicore.meter import micros, usd
+    return round(usd(confirm_max() * micros(dearest)), 4)
 
 
 def rates_for(engine: str, model: str = "") -> dict:
-    """Rates of one model (else the engine's); AIVIS_RATE_<ENGINE>_IN / _OUT / _SEARCH override each number."""
-    r = dict(RATES_BY_MODEL.get((engine, model)) or RATES[engine])
+    """Rates of one model from aicore's table (a model with no row: the engine's default model); AIVIS_RATE_<ENGINE>_IN / _OUT /
+    _SEARCH override each number."""
+    from aicore import client as ai
+    prov = PROVIDER_OF[engine]
+    r = ai.rates(prov, model if ai.is_priced(prov, model) else DEFAULT_MODELS[engine])
+    r = {k: r[k] for k in ("in", "out", "search")}
     for k in ("in", "out", "search"):
         r[k] = _num(f"AIVIS_RATE_{engine.upper()}_{k.upper()}", r[k])
     return r
 
 
 def usage_cost(engine: str, input_tokens: int, output_tokens: int, searches: int, model: str = "") -> float:
-    r = rates_for(engine, model)
-    return round(input_tokens * r["in"] / 1e6 + output_tokens * r["out"] / 1e6 + searches * r["search"] / 1000, 6)
+    from aicore import client as ai
+    return ai.price(rates_for(engine, model), input_tokens, output_tokens, searches)
 
 
 # ---- R1 AI Accuracy Audit (CR-R1-ACCURACY, part 1; switch AVC_ACCURACY is off and nothing imports this yet) ----

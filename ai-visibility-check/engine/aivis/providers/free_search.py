@@ -34,6 +34,8 @@ import time
 import urllib.error
 import urllib.request
 
+from aicore import client as ai
+
 from .. import USER_AGENT
 
 from .. import free_caps, free_config as fc
@@ -42,8 +44,6 @@ from .free import MAX_TRIES, BUDGET_S, RETRY_AFTER_CAP_S, BACKOFF_BASE_S, _Trans
 
 FAIL_FAST_PERMANENT = 3             # permanent errors from one provider in one check before it is skipped
 DEAD_REASONS = {"cap_reached", "daily_cap_reached", "provider_not_configured", "gemini_quota_exhausted", "model_unavailable"}
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-OPENAI_URL = "https://api.openai.com/v1/responses"
 MAX_LINKS = 12
 MAX_NAMES = 15
 FORMAT = (' Give the full list of specific business names a customer would be given, using one web search.'
@@ -241,6 +241,12 @@ class _SearchProvider(Provider):
         return {"searches": u["searches"], "input_tokens": u["input_tokens"], "output_tokens": u["output_tokens"]}
 
 
+def _http(req):
+    """An aicore Request -> the urllib request this module's opener takes."""
+    return urllib.request.Request(req.url, data=json.dumps(req.body).encode(), method="POST",
+                                  headers={"User-Agent": USER_AGENT, **req.headers})
+
+
 def _num(v, default):
     return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else default
 
@@ -253,10 +259,8 @@ class GeminiSearchProvider(_SearchProvider):
         return fc.gemini_model()
 
     def _request(self, key, prompt, city):
-        body = {"contents": [{"parts": [{"text": prompt + GEMINI_FORMAT}]}], "tools": [{"google_search": {}}],
-                "generationConfig": {"maxOutputTokens": fc.EST_OUTPUT_TOKENS}}
-        return urllib.request.Request(GEMINI_URL.format(model=self.model), data=json.dumps(body).encode(), method="POST",
-                                      headers={"User-Agent": USER_AGENT, "x-goog-api-key": key, "Content-Type": "application/json"})
+        return _http(ai.build_request("gemini", self.model, prompt + GEMINI_FORMAT, key=key, search=True,
+                                      max_tokens=fc.EST_OUTPUT_TOKENS, gemini_role=False))
 
     def _quota_exhausted(self, e):
         try:
@@ -267,8 +271,7 @@ class GeminiSearchProvider(_SearchProvider):
     def _parse(self, data, prompt):
         cand = (data.get("candidates") or [{}])[0]
         cand = cand if isinstance(cand, dict) else {}
-        parts = (cand.get("content") or {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
+        text = ai.parse_response("gemini", self.model, data, search_ordered=True).text.strip()
         meta = cand.get("groundingMetadata") if isinstance(cand.get("groundingMetadata"), dict) else {}
         queries = meta.get("webSearchQueries") if isinstance(meta.get("webSearchQueries"), list) else []
         um = data.get("usageMetadata") if isinstance(data.get("usageMetadata"), dict) else {}
@@ -303,15 +306,12 @@ class OpenAISearchProvider(_SearchProvider):
         return fc.openai_model()
 
     def _request(self, key, prompt, city):
-        tool = {"type": "web_search", "user_location": {"type": "approximate", "country": "US", "city": city}} if city \
-            else {"type": "web_search"}
-        body = {"model": self.model, "input": prompt + FORMAT, "tools": [tool], "max_output_tokens": 1500,
-                "tool_choice": "required", "include": ["web_search_call.action.sources"]}
-        return urllib.request.Request(OPENAI_URL, data=json.dumps(body).encode(), method="POST",
-                                      headers={"User-Agent": USER_AGENT, "Authorization": "Bearer " + key, "Content-Type": "application/json"})
+        return _http(ai.build_request("openai", self.model, prompt + FORMAT, key=key, max_tokens=1500,
+                                      search={"location": {"country": "US", "city": city}} if city else True,
+                                      extra={"tool_choice": "required", "include": ["web_search_call.action.sources"]}))
 
     def _parse(self, data, prompt):
-        text, links, calls = "", [], 0
+        text, links, calls = ai.parse_response("openai", self.model, data).text, [], 0
         for item in data.get("output") or []:
             if not isinstance(item, dict):
                 continue
@@ -325,7 +325,6 @@ class OpenAISearchProvider(_SearchProvider):
                         links.append({"url": url, "title": str(src.get("title") or "")[:200]})
             for c in item.get("content") or []:
                 if isinstance(c, dict) and c.get("type") == "output_text":
-                    text += c.get("text", "") if isinstance(c.get("text"), str) else ""
                     for a in c.get("annotations") or []:
                         url = a.get("url") if isinstance(a, dict) and a.get("type") == "url_citation" else None
                         if isinstance(url, str) and url.startswith(("https://", "http://")) \

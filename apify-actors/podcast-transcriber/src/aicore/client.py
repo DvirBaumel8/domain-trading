@@ -43,9 +43,10 @@ class AiError(Exception):
     """Base. `provider`, `code` ("http_500", "network", "unparseable", "unknown_model", ...), `status` (HTTP or None),
     `maybe_billed`: the request was sent and the outcome is unknown, so the vendor may have billed it (see _maybe_billed)."""
 
-    def __init__(self, provider: str, code: str, status: int | None = None, maybe_billed: bool = False):
+    def __init__(self, provider: str, code: str, status: int | None = None, maybe_billed: bool = False, kind: str = ""):
         super().__init__(f"{provider}:{code}")
         self.provider, self.code, self.status, self.maybe_billed = provider, code, status, maybe_billed
+        self.kind = kind                 # class name of the exception behind a "network" error (TimeoutError); never its text
 
 
 class TransientError(AiError):
@@ -91,6 +92,12 @@ def is_priced(provider: str, model: str) -> bool:
         return False
 
 
+def price(r: dict, input_tokens: int, output_tokens: int, searches: int = 0) -> float:
+    """USD of a call at rate row `r` ({"in", "out", "search"}), rounded to 6 decimals. The one formula; a product that
+    overrides a rate (AVC's AIVIS_RATE_* env) passes its own row."""
+    return round(input_tokens * r["in"] / 1e6 + output_tokens * r["out"] / 1e6 + searches * r["search"] / 1000, 6)
+
+
 def cost(provider: str, model: str, usage: "Usage", reported: float | None = None) -> float | None:
     """USD of one call. A cost the vendor reported (Perplexity) wins. None when the usage was not measured: the caller then
     settles its meter's projected cost (meter.settle_projected), never zero."""
@@ -99,7 +106,7 @@ def cost(provider: str, model: str, usage: "Usage", reported: float | None = Non
         return round(float(reported), 6)
     if not usage.measured:
         return None
-    return round(usage.input_tokens * r["in"] / 1e6 + usage.output_tokens * r["out"] / 1e6 + usage.searches * r["search"] / 1000, 6)
+    return price(r, usage.input_tokens, usage.output_tokens, usage.searches)
 
 
 # ---------------------------------------------------------------- request
@@ -117,10 +124,11 @@ def _loc(search: dict) -> dict | None:
 
 def build_request(provider: str, model: str, prompt: str, *, key: str, max_tokens: int | None = None, search=None,
                   system: str | None = None, json_mode: bool = False, thinking: str | None = None,
-                  extra: dict | None = None) -> Request:
+                  extra: dict | None = None, gemini_role: bool = True) -> Request:
     """The URL, headers and JSON body for one call. `search`: falsy = no tool; True or a dict turns web search on, with
     optional keys max_uses (calls per answer), location ({"city", "country"}) and context_size (OpenAI). `thinking`: Gemini
-    thinkingLevel. `extra`: top-level body keys merged last (for example a structured-output format)."""
+    thinkingLevel. `extra`: top-level body keys merged last (for example a structured-output format). `gemini_role` False leaves
+    "role": "user" out of the Gemini contents (the API's default; a product that pins its wire body byte for byte)."""
     if provider not in URLS:
         raise PermanentError(str(provider), "unknown_provider")
     opts = search if isinstance(search, dict) else {}
@@ -168,7 +176,7 @@ def build_request(provider: str, model: str, prompt: str, *, key: str, max_token
             body["tools"] = [tool]
     elif provider == "gemini":
         url = url.format(model=urllib.parse.quote(model, safe="-._"))
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
+        body = {"contents": [({"role": "user", "parts": [{"text": prompt}]} if gemini_role else {"parts": [{"text": prompt}]})]}
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
         if search:
@@ -197,7 +205,7 @@ class Usage:
     input_tokens: int = 0
     output_tokens: int = 0          # Gemini thinking tokens included: they bill as output
     searches: int = 0
-    measured: bool = False          # the vendor reported both token counts
+    measured: bool = False          # the vendor reported both token counts (else the counts are what it did report, 0 for the rest)
 
 
 @dataclass
@@ -207,6 +215,7 @@ class Reply:
     text: str                       # all text parts joined with ""
     parts: list = field(default_factory=list)      # the text parts, for a product that joins them differently
     sources: list = field(default_factory=list)    # cited URLs, in order, without duplicates
+    cited: list = field(default_factory=list)      # the same URLs as the vendor listed them, repeats kept (a product that counts per host)
     usage: Usage = field(default_factory=Usage)
     cost: float | None = None       # USD from models.json (or the vendor's reported cost); None when not measured
     stop_reason: str | None = None  # openai status, anthropic stop_reason, gemini finishReason, chat finish_reason
@@ -229,11 +238,12 @@ def _uniq(urls):
     return list(dict.fromkeys(u for u in urls if isinstance(u, str) and u))
 
 
-def _usage(tin, tout, searches=0) -> Usage:
-    tin, tout = _count(tin), _count(tout)
-    if tin is None or tout is None:
-        return Usage(searches=searches or 0)
-    return Usage(tin, tout, searches or 0, True)
+def _usage(tin, tout, searches=0, extra_out=None) -> Usage:
+    """`extra_out`: more output-billed tokens (Gemini thinking), added to the output count. Counts the vendor did report are
+    kept even when the other is missing, but `measured` needs both token counts."""
+    tin, tout, extra_out = _count(tin), _count(tout), _count(extra_out)
+    n_in, n_out = tin or 0, (tout or 0) + (extra_out or 0)
+    return Usage(n_in, n_out, searches or 0, tin is not None and tout is not None)
 
 
 def parse_response(provider: str, model: str, data: dict, *, search_ordered: bool = True) -> Reply:
@@ -252,7 +262,7 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
             for c in _dicts(item.get("content")):
                 if c.get("type") == "output_text" and isinstance(c.get("text"), str):
                     r.parts.append(c["text"])
-                    r.sources += [a.get("url") for a in _dicts(c.get("annotations")) if a.get("url")]
+                    r.cited += [a.get("url") for a in _dicts(c.get("annotations")) if a.get("url")]
         u = data.get("usage") if isinstance(data.get("usage"), dict) else {}
         r.usage = _usage(u.get("input_tokens"), u.get("output_tokens"), searches)
         r.stop_reason, r.search_used = data.get("status"), searches > 0
@@ -269,7 +279,7 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
         for b in _dicts(data.get("content")):
             if b.get("type") == "text" and isinstance(b.get("text"), str):
                 r.parts.append(b["text"])
-                r.sources += [c.get("url") for c in _dicts(b.get("citations")) if c.get("url")]
+                r.cited += [c.get("url") for c in _dicts(b.get("citations")) if c.get("url")]
             elif b.get("type") == "server_tool_use":
                 used_tool = True
         u = data.get("usage") if isinstance(data.get("usage"), dict) else {}
@@ -287,11 +297,10 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
         g = g if isinstance(g, dict) else {}
         r.grounding_chunks, r.grounding_queries = _dicts(g.get("groundingChunks")), g.get("webSearchQueries") or []
         r.grounded = bool(r.grounding_chunks or r.grounding_queries)
-        r.sources += [(c.get("web") or {}).get("uri") for c in r.grounding_chunks if isinstance(c.get("web"), dict)]
+        r.cited += [(c.get("web") or {}).get("uri") for c in r.grounding_chunks if isinstance(c.get("web"), dict)]
         um = data.get("usageMetadata") if isinstance(data.get("usageMetadata"), dict) else {}
-        tin, tout = _count(um.get("promptTokenCount")), _count(um.get("candidatesTokenCount"))
         searches = (len(r.grounding_queries) or (1 if r.grounding_chunks else 0)) if r.grounded and search_ordered else 0
-        r.usage = _usage(tin, None if tout is None else tout + (_count(um.get("thoughtsTokenCount")) or 0), searches)
+        r.usage = _usage(um.get("promptTokenCount"), um.get("candidatesTokenCount"), searches, um.get("thoughtsTokenCount"))
         r.stop_reason, r.search_used = cand.get("finishReason"), bool(r.grounding_queries)
     elif provider == "perplexity":
         for item in _dicts(data.get("output")):
@@ -299,9 +308,9 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
                 for c in _dicts(item.get("content")):
                     if c.get("type") == "output_text" and isinstance(c.get("text"), str):
                         r.parts.append(c["text"])
-                        r.sources += [a["url"] for a in _dicts(c.get("annotations")) if a.get("type") == "url_citation" and a.get("url")]
+                        r.cited += [a["url"] for a in _dicts(c.get("annotations")) if a.get("type") == "url_citation" and a.get("url")]
             elif item.get("type") == "search_results":
-                r.sources += [x["url"] for x in _dicts(item.get("results")) if x.get("url")]
+                r.cited += [x["url"] for x in _dicts(item.get("results")) if x.get("url")]
         u = data.get("usage") if isinstance(data.get("usage"), dict) else {}
         total = (u.get("cost") or {}).get("total_cost") if isinstance(u.get("cost"), dict) else None
         if isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 0:
@@ -312,7 +321,7 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
     else:
         raise PermanentError(str(provider), "unknown_provider")
     r.text = "".join(r.parts)
-    r.sources = _uniq(r.sources)
+    r.sources = _uniq(r.cited)
     r.reported_cost = reported
     try:
         r.cost = cost(provider, model, r.usage, reported)
@@ -375,7 +384,7 @@ def send(provider: str, req: Request, *, opener=None, timeout: float = 60, retri
                 cls = TransientError if status == 429 or status >= 500 else PermanentError
                 err = cls(provider, f"http_{status}", status)
         except Exception as ex:                  # timeout, connection error, anything else
-            err = TransientError(provider, "network", None, _maybe_billed(ex))
+            err = TransientError(provider, "network", None, _maybe_billed(ex), type(ex).__name__)
         # raised outside the except block, so no exception that may hold a URL, header or body is chained to ours
         if err is not None:
             raise err
@@ -397,13 +406,13 @@ def send(provider: str, req: Request, *, opener=None, timeout: float = 60, retri
 def ask(provider: str, model: str, prompt: str, *, key: str, opener=None, timeout: float = 60, max_tokens: int | None = None,
         search=None, system: str | None = None, json_mode: bool = False, thinking: str | None = None,
         extra: dict | None = None, headers: dict | None = None, retries: int = 2, sleep=time.sleep,
-        require_price: bool = True) -> Reply:
+        require_price: bool = True, gemini_role: bool = True) -> Reply:
     """Build, send, parse and price one call. The model must have a row in models.json (checked before sending).
     `opener(request, timeout=)` defaults to urllib.request.urlopen; tests pass a fake. `retries` is bounded (MAX_RETRIES).
     `require_price=False` is for a product that books its own flat price per call and never reads Reply.cost."""
     if require_price and provider in URLS:
         rates(provider, model)                   # UnknownModel before any money can move
     req = build_request(provider, model, prompt, key=key, max_tokens=max_tokens, search=search, system=system,
-                        json_mode=json_mode, thinking=thinking, extra=extra)
+                        json_mode=json_mode, thinking=thinking, extra=extra, gemini_role=gemini_role)
     return parse_response(provider, model, send(provider, req, opener=opener, timeout=timeout, retries=retries,
                                                  sleep=sleep, headers=headers), search_ordered=bool(search))

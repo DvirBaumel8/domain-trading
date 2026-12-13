@@ -3,10 +3,10 @@ name: avc-tests
 
 on:
   pull_request:
-    paths: ['ai-visibility-check/**', '.github/workflows/avc-tests.yml']
+    paths: ['ai-visibility-check/**', 'libs/py/aicore/**', '.github/workflows/avc-tests.yml']
   push:
     branches: [main]
-    paths: ['ai-visibility-check/**', '.github/workflows/avc-tests.yml']
+    paths: ['ai-visibility-check/**', 'libs/py/aicore/**', '.github/workflows/avc-tests.yml']
 
 permissions:
   contents: read

@@ -1,6 +1,9 @@
 """Provider interface. A provider answers one customer prompt."""
 from dataclasses import dataclass, field
 
+from aicore import meter as _meter
+from aicore.meter import micros
+
 
 class ProviderError(RuntimeError):
     """A question could not be answered. `reason` is a short code (never user text or a response body)."""
@@ -37,46 +40,52 @@ class Provider:
 
 
 class BudgetGuard:
-    """Hard stop on spend: the one meter. `spent` is MEASURED spend only (settle); `reserve` refuses a call
-    before it is made when spent + the engine's projected cost would pass the cap.
-    charge/refund are the older estimate-based pair, kept for callers that still use them."""
+    """Hard stop on spend: AVC's face of aicore's SpendMeter (libs/py/aicore/meter.py), the one meter. `spent` is MEASURED spend
+    only (settle); `reserve` refuses a call before it is made when spent + the engine's projected cost would pass the cap.
+    Holds are not kept: an order asks, calls and settles per call (the dollar numbers are USD floats at this edge)."""
 
     def __init__(self, max_usd: float, estimates: dict = None):
-        self.max_usd = float(max_usd)
-        self.spent = 0.0
-        self.estimates = dict(estimates or {})   # engine -> USD per call (used until a call was measured)
-        self.max_call = {}                       # engine -> largest measured cost of one call so far
-        self.by_engine = {}                      # engine -> measured spend
+        self._m = _meter.SpendMeter(max_usd, estimates)
 
-    def set_estimate(self, engine: str, usd: float):
-        self.estimates.setdefault(engine, float(usd))
+    max_usd = property(lambda self: self._m.ceiling)
+    spent = property(lambda self: self._m.spent)
+    estimates = property(lambda self: self._m.estimates)     # engine -> USD per call (used until a call was measured)
+    max_call = property(lambda self: self._m.max_call)       # engine -> largest measured cost of one call so far
+    by_engine = property(lambda self: self._m.by_key)        # engine -> measured spend
+
+    def set_estimate(self, engine: str, usd: float, replace: bool = False):
+        self._m.set_estimate(engine, usd, replace)
 
     def projected(self, engine: str) -> float:
-        return max(self.max_call.get(engine, 0.0), self.estimates.get(engine, 0.0))
+        return self._m.projected(engine)
+
+    def projected_micros(self, engine: str) -> int:
+        return self._m.projected_micros(engine)
+
+    spent_micros = property(lambda self: self._m.spent_micros)
+    max_micros = property(lambda self: self._m.ceiling_micros)
+    room_micros = property(lambda self: self._m.ceiling_micros - self._m.spent_micros)      # what the cap still allows
 
     def reserve(self, engine: str):
-        nxt = self.projected(engine)
-        if self.spent + nxt > self.max_usd + 1e-9:
-            err = ProviderError(f"{engine}: spend cap ${self.max_usd:.2f} would be passed by the next call "
-                                f"(spent ${self.spent:.4f}, next ~${nxt:.4f}); not called",
+        try:
+            self._m.check(engine)
+        except _meter.BudgetExceeded as e:
+            err = ProviderError(f"{engine}: spend cap ${e.ceiling:.2f} would be passed by the next call "
+                                f"(spent ${e.spent:.4f}, next ~${e.projected:.4f}); not called",
                                 reason="spend_cap", permanent=True)
-            err.details = {"spent": round(self.spent, 6), "cap": self.max_usd, "next": round(nxt, 6)}
-            raise err
+            err.details = {"spent": round(e.spent, 6), "cap": e.ceiling, "next": round(e.projected, 6)}
+            raise err from None
 
     def settle(self, engine: str, usd: float, measured: bool = True):
         """Add the cost of a finished call. A failed call is never settled."""
-        usd = float(usd)
-        self.spent += usd
-        self.by_engine[engine] = round(self.by_engine.get(engine, 0.0) + usd, 6)
-        if measured:
-            self.max_call[engine] = max(self.max_call.get(engine, 0.0), usd)
+        self._m.settle(None, usd, measured, key=engine)
 
     def charge(self, usd: float):
-        if self.spent + usd > self.max_usd + 1e-9:
+        if self._m.spent_micros + micros(usd) > self._m.ceiling_micros:
             raise ProviderError(f"budget cap ${self.max_usd:.2f} would be exceeded "
                                 f"(spent ${self.spent:.4f}, next ${usd:.4f})")
-        self.spent += usd
+        self._m.settle(None, usd, False)
 
     def refund(self, usd: float):
         """Give back a charge for a call that failed."""
-        self.spent = max(0.0, self.spent - usd)
+        self._m.refund(usd)

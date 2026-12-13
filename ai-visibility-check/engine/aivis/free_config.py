@@ -31,11 +31,18 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 # Hard monthly caps, free-check usage only (calendar month, UTC).
 CAP_USD = {"gemini": 10.00, "openai": 5.00}
 
-# USD per 1M input tokens, per 1M output tokens, per 1,000 searches, tokens billed per OpenAI search call.
-RATES = {
-    "gemini": {"in": 0.30, "out": 2.50, "search": 14.00, "search_tokens": 0},
-    "openai": {"in": 0.15, "out": 0.60, "search": 10.00, "search_tokens": 8000},
-}
+# Prices: libs/py/aicore/models.json (USD per 1M input tokens, per 1M output tokens, per 1,000 searches), always the row of
+# the provider's DEFAULT model (a model chosen with AVC_*_MODEL is still priced at it, as before). Only the tokens billed per
+# OpenAI search call are ours.
+SEARCH_TOKENS = {"gemini": 0, "openai": 8000}
+
+
+def rates(provider: str) -> dict:
+    from aicore import client as ai
+    default = {"gemini": DEFAULT_GEMINI_MODEL, "openai": DEFAULT_OPENAI_MODEL}[provider]
+    r = ai.rates(provider, default)
+    return {"in": r["in"], "out": r["out"], "search": r["search"], "search_tokens": SEARCH_TOKENS[provider]}
+
 
 # Conservative stand-ins when a response lacks a count, and the pre-call reservation.
 EST_INPUT_TOKENS = 1000
@@ -76,9 +83,9 @@ def openai_model() -> str:
 
 
 def cost_usd(provider: str, input_tokens: int, output_tokens: int, searches: int) -> float:
-    r = RATES[provider]
-    tokens_in = input_tokens + searches * r["search_tokens"]
-    return round(tokens_in * r["in"] / 1e6 + output_tokens * r["out"] / 1e6 + searches * r["search"] / 1000, 6)
+    from aicore import client as ai
+    r = rates(provider)
+    return ai.price(r, input_tokens + searches * r["search_tokens"], output_tokens, searches)
 
 
 def reserve_usd(provider: str) -> float:

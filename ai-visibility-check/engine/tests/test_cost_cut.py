@@ -101,9 +101,11 @@ class Prices(unittest.TestCase):
         want = {("openai", "gpt-6.1-terra"): (1.00, 5.00), ("openai", "gpt-6-luna"): (0.10, 0.50),
                 ("claude", "claude-haiku-5-5"): (0.10, 0.50), ("gemini", "gemini-3.5-flash-lite"): (0.30, 2.50)}
         for k, (i, o) in want.items():
-            self.assertEqual((config.RATES_BY_MODEL[k]["in"], config.RATES_BY_MODEL[k]["out"]), (i, o), k)
+            r = config.rates_for(*k)
+            self.assertEqual((r["in"], r["out"]), (i, o), k)
             self.assertNotEqual(config.DEFAULT_MODELS[k[0]], k[1])          # nothing selects them by default
-        self.assertNotIn(("gemini", "gemini-3.8-flash"), config.RATES_BY_MODEL)
+        from aicore import client as ai
+        self.assertFalse(ai.is_priced("gemini", "gemini-3.8-flash"))      # not added on purpose (price doubles 1 Jan 2027)
         self.assertEqual(config.DEFAULT_MODELS, {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"})
 
     def test_switch_values(self):

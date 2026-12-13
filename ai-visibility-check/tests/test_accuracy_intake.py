@@ -29,7 +29,6 @@ LINK = "https://buy.polar.sh/polar_cl_TESTONLYaccuracyLink01"
 EMAIL = "owner.one@example.test"
 FAKE_KEY = "test-key-not-real"
 GOLDEN = os.path.join(HERE, "..", "engine", "tests", "fixtures", "accuracy", "golden")
-PINS = os.path.join(HERE, "..", "engine", "tests", "fixtures", "accuracy", "job", "flagoff_pins.json")
 
 
 def _boom(*a, **k):

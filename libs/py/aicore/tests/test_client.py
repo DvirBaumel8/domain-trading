@@ -196,18 +196,16 @@ class TestPrices(unittest.TestCase):
             c.rates("openai", "gpt-9")
         self.assertFalse(c.is_priced("gemini", "nope"))
 
-    def test_models_json_matches_avc_engine_config_when_checked_out(self):
+    def test_every_model_avc_selects_by_default_is_priced(self):
         path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "ai-visibility-check", "engine", "aivis", "config.py")
         if not os.path.exists(path):
             self.skipTest("engine config not checked out")
         import importlib.util
-        spec = importlib.util.spec_from_file_location("avc_config_for_aicore_drift", path)
+        spec = importlib.util.spec_from_file_location("avc_config_for_aicore_check", path)
         eng = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(eng)
-        names = {"openai": "openai", "claude": "anthropic", "gemini": "gemini"}
-        for (engine, model), row in eng.RATES_BY_MODEL.items():
-            self.assertEqual({k: row[k] for k in ("in", "out", "search")},
-                             {k: c.rates(names[engine], model)[k] for k in ("in", "out", "search")}, (engine, model))
+        for engine, model in eng.DEFAULT_MODELS.items():
+            self.assertTrue(c.is_priced(eng.PROVIDER_OF[engine], model), (engine, model))
 
 
 class TestAsk(unittest.TestCase):
@@ -303,6 +301,46 @@ class TestAsk(unittest.TestCase):
             r = c.ask("openai", "gpt-6-luna", "q", key="K")
         self.assertEqual(u.call_args.kwargs["timeout"], 60)
         self.assertEqual(r.text[:2], "1.")
+
+
+class TestPartialUsageAndCited(unittest.TestCase):
+    def test_a_missing_token_count_keeps_the_other_and_stays_unmeasured(self):
+        r = c.parse_response("gemini", "gemini-4-hydrogen", {"candidates": [{"content": {"parts": [{"text": "x"}]}}],
+                                                             "usageMetadata": {"promptTokenCount": 40, "thoughtsTokenCount": 7}})
+        self.assertEqual((r.usage.input_tokens, r.usage.output_tokens, r.usage.measured, r.cost), (40, 7, False, None))
+        r = c.parse_response("gemini", "gemini-4-hydrogen", {"candidates": [{"content": {"parts": [{"text": "x"}]}}],
+                                                             "usageMetadata": {"promptTokenCount": 40, "candidatesTokenCount": 3,
+                                                                               "thoughtsTokenCount": 7}})
+        self.assertEqual((r.usage.output_tokens, r.usage.measured), (10, True))
+
+    def test_cited_keeps_repeats_and_sources_does_not(self):
+        data = {"output": [{"type": "message", "content": [{"type": "output_text", "text": "a", "annotations": [
+            {"url": "https://a.example/1"}, {"url": "https://a.example/1"}, {"url": "https://b.example/"}]}]}],
+            "usage": {"input_tokens": 1, "output_tokens": 1}}
+        r = c.parse_response("openai", "gpt-6.2-sol", data)
+        self.assertEqual(r.cited, ["https://a.example/1", "https://a.example/1", "https://b.example/"])
+        self.assertEqual(r.sources, ["https://a.example/1", "https://b.example/"])
+
+
+class TestGeminiRole(unittest.TestCase):
+    def test_role_is_default_and_can_be_left_out(self):
+        on = c.build_request("gemini", "gemini-4-hydrogen", "q", key="K")
+        off = c.build_request("gemini", "gemini-4-hydrogen", "q", key="K", gemini_role=False)
+        self.assertEqual(on.body["contents"], [{"role": "user", "parts": [{"text": "q"}]}])
+        self.assertEqual(off.body["contents"], [{"parts": [{"text": "q"}]}])
+
+
+class TestPriceAndKind(unittest.TestCase):
+    def test_price_is_the_one_formula(self):
+        r = {"in": 1.50, "out": 7.50, "search": 14.00}
+        self.assertEqual(c.price(r, 230, 2392, 2), round(230 * 1.5 / 1e6 + 2392 * 7.5 / 1e6 + 2 * 14 / 1000, 6))
+        self.assertEqual(c.price({"in": 2.0, "out": 10.0, "search": 10.0}, 1_000_000, 1_000_000, 1000), 22.0)
+
+    def test_network_error_names_only_the_exception_class(self):
+        with self.assertRaises(c.TransientError) as cm:
+            c.send("openai", c.Request("https://x.example/", {}, {}), opener=FakeOpener(TimeoutError("secret text")), retries=0)
+        self.assertEqual(cm.exception.kind, "TimeoutError")
+        self.assertNotIn("secret", str(cm.exception) + cm.exception.kind)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,9 @@ Daily limits (UTC calendar day, same clock as the monthly counters) sit on top o
 USD slice (monthly cap / days in the month, or AVC_FREE_DAILY_CAP_USD as a global ceiling over both providers) and a
 maximum number of free-run checks (AVC_FREE_DAILY_MAX_CHECKS). One small record per day: check count, estimated USD
 per provider and an alert flag. Never keys, prompts, answers, Suggestions, citations or names.
+
+Money is held in whole micro-dollars (1 USD = 1_000_000) in memory, so sums and cap comparisons are exact; the stored
+records, the alert hooks and every number this class takes or returns stay in USD (`spent_usd`), converted at the edge.
 """
 import calendar
 import datetime as _dt
@@ -20,6 +23,8 @@ import os
 import sys
 import threading
 import time
+
+from aicore.meter import micros, usd as _usd
 
 from . import free_config as fc
 
@@ -37,10 +42,21 @@ def days_in_month(ts: float) -> int:
     return calendar.monthrange(d.year, d.month)[1]
 
 
+def _month_out(rec) -> dict:
+    """The stored record of one provider and month: the same fields as always, money in USD."""
+    return {("spent_usd" if k == "spent_micros" else k): (_usd(v) if k == "spent_micros" else v) for k, v in rec.items()}
+
+
+def _day_out(rec) -> dict:
+    return {("spent_usd" if k == "spent_micros" else k): ({p: _usd(m) for p, m in v.items()} if k == "spent_micros" else v)
+            for k, v in rec.items()}
+
+
 class CapLedger:
     def __init__(self, caps=None, clock=None, load=None, save=None, on_cap=None,
                  load_day=None, save_day=None, on_daily=None, daily_caps=None, daily_global=None, daily_max=None):
-        self.caps = dict(caps or fc.CAP_USD)
+        self.caps = dict(caps or fc.CAP_USD)                  # USD
+        self._caps_m = {p: micros(v) for p, v in self.caps.items()}
         self._load_day, self._save_day, self._on_daily = load_day, save_day, on_daily
         self._daily_caps, self._daily_global, self._daily_max = daily_caps, daily_global, daily_max
         self._days = {}         # day -> record
@@ -67,27 +83,34 @@ class CapLedger:
                     print("free cap load failed: " + type(e).__name__, file=sys.stderr)
                     unreadable = True
             base = {"provider": provider, "month": month, "calls": 0, "searches": 0,
-                    "input_tokens": 0, "output_tokens": 0, "spent_usd": 0.0, "alerted": False}
+                    "input_tokens": 0, "output_tokens": 0, "spent_micros": 0, "alerted": False}
             if isinstance(rec, dict):
                 for k in base:
-                    if k in rec and type(rec[k]) in (type(base[k]), int, float):
+                    if k == "spent_micros":
+                        v = rec.get("spent_usd")
+                        if type(v) in (float, int):
+                            base[k] = micros(v)
+                    elif k in rec and type(rec[k]) in (type(base[k]), int, float):
                         base[k] = rec[k]
             if unreadable:      # fail closed: look capped, alerted, never cached and never written back
-                base["spent_usd"], base["alerted"] = float(self.caps.get(provider, 0.0)) + 1.0, True
+                base["spent_micros"], base["alerted"] = self._caps_m.get(provider, 0) + 1_000_000, True
                 return base
             self._rec[key] = base
         return self._rec[key]
 
-    def spent(self, provider) -> float:
+    def spent_micros(self, provider) -> int:
         with self._lock:
-            return float(self._get(provider, self.month())["spent_usd"])
+            return self._get(provider, self.month())["spent_micros"]
+
+    def spent(self, provider) -> float:
+        return _usd(self.spent_micros(provider))
 
     def remaining(self, provider) -> float:
-        return self.caps[provider] - self.spent(provider)
+        return _usd(self._caps_m[provider] - self.spent_micros(provider))
 
     # -- spending --------------------------------------------------------------------------------
     def can_afford(self, provider, usd) -> bool:
-        return self.remaining(provider) + 1e-9 >= usd
+        return self._caps_m[provider] - self.spent_micros(provider) >= micros(usd)
 
     def try_reserve(self, provider, usd) -> bool:
         """Hold `usd` for one call. False means a cap refused it (see reserve_reason)."""
@@ -97,21 +120,22 @@ class CapLedger:
         """Hold `usd` for one call. None = held; else 'cap_reached' (monthly; the first refusal of the month
         fires the alert) or 'daily_cap_reached'."""
         fire = None
+        um = micros(usd)
         with self._lock:
             m = self.month()
             rec = self._get(provider, m)
-            if rec["spent_usd"] + usd <= self.caps[provider] + 1e-9:
-                if not self._daily_room(provider, usd):
+            if rec["spent_micros"] + um <= self._caps_m[provider]:
+                if not self._daily_room(provider, um):
                     self._daily_refused(provider)
                     return "daily_cap_reached"
-                rec["spent_usd"] = round(rec["spent_usd"] + usd, 6)
+                rec["spent_micros"] += um
                 self._dirty.add((provider, m))
-                self._daily_add(provider, usd)
+                self._daily_add(provider, um)
                 return None
             if not rec["alerted"]:
                 rec["alerted"] = True
                 self._dirty.add((provider, m))
-                fire = (provider, m, rec["spent_usd"], self.caps[provider])
+                fire = (provider, m, _usd(rec["spent_micros"]), self.caps[provider])
         if fire:
             self.refused(*fire)
         return "cap_reached"
@@ -125,7 +149,7 @@ class CapLedger:
             if not rec["alerted"]:
                 rec["alerted"] = True
                 self._dirty.add((provider, m))
-                fire = (provider, m, rec["spent_usd"], self.caps[provider])
+                fire = (provider, m, _usd(rec["spent_micros"]), self.caps[provider])
         if fire:
             self.refused(*fire)
 
@@ -144,23 +168,23 @@ class CapLedger:
             m = self.month()
             rec = self._get(provider, m)
             if actual is not None:
-                rec["spent_usd"] = round(max(0.0, rec["spent_usd"] - reserved + actual), 6)
+                rec["spent_micros"] = max(0, rec["spent_micros"] - micros(reserved) + micros(actual))
             rec["calls"] += calls
             rec["searches"] += searches
             rec["input_tokens"] += input_tokens
             rec["output_tokens"] += output_tokens
             self._dirty.add((provider, m))
             if actual is not None:
-                self._daily_add(provider, actual - reserved)
+                self._daily_add(provider, micros(actual) - micros(reserved))
 
     def release(self, provider, reserved):
         """The call never reached the vendor (or was refused): give the reservation back."""
         with self._lock:
             m = self.month()
             rec = self._get(provider, m)
-            rec["spent_usd"] = round(max(0.0, rec["spent_usd"] - reserved), 6)
+            rec["spent_micros"] = max(0, rec["spent_micros"] - micros(reserved))
             self._dirty.add((provider, m))
-            self._daily_add(provider, -reserved)
+            self._daily_add(provider, -micros(reserved))
 
     # -- daily limits ----------------------------------------------------------------------------
     def day(self) -> str:
@@ -177,18 +201,18 @@ class CapLedger:
                 except Exception as e:
                     print("free daily load failed: " + type(e).__name__, file=sys.stderr)
                     unreadable = True
-            base = {"day": d, "checks": 0, "spent_usd": {p: 0.0 for p in self.caps}, "alerted": False}
+            base = {"day": d, "checks": 0, "spent_micros": {p: 0 for p in self.caps}, "alerted": False}
             if isinstance(rec, dict):
                 if type(rec.get("checks")) is int and rec["checks"] >= 0:
                     base["checks"] = rec["checks"]
                 if isinstance(rec.get("spent_usd"), dict):
-                    for p in base["spent_usd"]:
+                    for p in base["spent_micros"]:
                         v = rec["spent_usd"].get(p)
                         if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
-                            base["spent_usd"][p] = float(v)
+                            base["spent_micros"][p] = micros(v)
                 base["alerted"] = bool(rec.get("alerted"))
             if unreadable:      # fail closed: no slots, no money today; never cached, never written back
-                return {"day": d, "checks": 10 ** 9, "spent_usd": {p: 10.0 ** 9 for p in self.caps}, "alerted": True}
+                return {"day": d, "checks": 10 ** 9, "spent_micros": {p: 10 ** 15 for p in self.caps}, "alerted": True}
             self._days[d] = base
         return self._days[d]
 
@@ -203,23 +227,29 @@ class CapLedger:
     def daily_max(self) -> int:
         return self._daily_max if self._daily_max is not None else fc.daily_max_checks()
 
-    def _daily_room(self, provider, usd) -> bool:
+    def _daily_room(self, provider, um) -> bool:
+        """Would `um` micros more fit today? The per-provider slice is the monthly cap / days in the month: compared
+        without dividing (spent * days <= monthly cap), so the boundary is exact."""
         rec = self._day_rec()
-        spent = rec["spent_usd"]
-        if spent.get(provider, 0.0) + usd > self.daily_cap(provider) + 1e-9:
+        spent = rec["spent_micros"]
+        total = spent.get(provider, 0) + um
+        if self._daily_caps is not None:
+            if total > micros(self._daily_caps[provider]):
+                return False
+        elif total * days_in_month(self._clock()) > self._caps_m[provider]:
             return False
         g = self.daily_global()
-        return g is None or sum(spent.values()) + usd <= g + 1e-9
+        return g is None or sum(spent.values()) + um <= micros(g)
 
-    def _daily_add(self, provider, usd):
+    def _daily_add(self, provider, um):
         rec = self._day_rec()
-        rec["spent_usd"][provider] = round(max(0.0, rec["spent_usd"].get(provider, 0.0) + usd), 6)
+        rec["spent_micros"][provider] = max(0, rec["spent_micros"].get(provider, 0) + um)
         self._dirty_days.add(rec["day"])
 
     def daily_room(self, provider, usd) -> bool:
         """Peek: would one call of `usd` fit in today's USD limits?"""
         with self._lock:
-            return self._daily_room(provider, usd)
+            return self._daily_room(provider, micros(usd))
 
     def daily_checks_full(self) -> bool:
         """Peek: today's check slots are used up."""
@@ -258,7 +288,7 @@ class CapLedger:
             rec["alerted"] = True
             self._dirty_days.add(rec["day"])
             day, checks = rec["day"], rec["checks"]
-            spent = round(sum(rec["spent_usd"].values()), 4)
+            spent = round(_usd(sum(rec["spent_micros"].values())), 4)
         print(f"free_cap reason=daily_cap_reached limit={what} checks={checks} spent_usd={spent:.4f} day={day}",
               file=sys.stderr)
         if first and self._on_daily:
@@ -273,7 +303,7 @@ class CapLedger:
         with self._lock:
             todo = [(k, dict(self._rec[k])) for k in sorted(self._dirty) if k in self._rec]
             self._dirty.clear()
-            days = [(d, json.loads(json.dumps(self._days[d]))) for d in sorted(self._dirty_days) if d in self._days]
+            days = [(d, _day_out(self._days[d])) for d in sorted(self._dirty_days) if d in self._days]
             self._dirty_days.clear()
         for (provider, m), rec in todo:
             if self._save:
@@ -286,12 +316,15 @@ class CapLedger:
                                 self._dirty.add((provider, m))
                             raise
                         if isinstance(stored, dict):
-                            for f in ("calls", "searches", "input_tokens", "output_tokens", "spent_usd"):
+                            for f in ("calls", "searches", "input_tokens", "output_tokens"):
                                 v = stored.get(f)
                                 if isinstance(v, (int, float)) and not isinstance(v, bool) and v > rec[f]:
                                     rec[f] = v
+                            v = stored.get("spent_usd")
+                            if isinstance(v, (int, float)) and not isinstance(v, bool) and micros(v) > rec["spent_micros"]:
+                                rec["spent_micros"] = micros(v)
                             rec["alerted"] = bool(rec["alerted"] or stored.get("alerted"))
-                    self._save(provider, m, rec)
+                    self._save(provider, m, _month_out(rec))
                 except Exception as e:
                     print("free cap save failed: " + type(e).__name__, file=sys.stderr)
         for d, rec in days:

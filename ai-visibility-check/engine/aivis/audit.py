@@ -2,6 +2,7 @@
 from collections import Counter
 from dataclasses import dataclass, field
 
+from .money import micros, usd
 from .niches import Niche
 from .parse import find_mentions
 from .prompts import generate_prompts
@@ -68,7 +69,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
         roster_names.append(target)
     prompts = list(prompts) if prompts else generate_prompts(niche, city, n_prompts, seed)   # prompts: test mode only
     records = records_out if records_out is not None else []
-    errors, cost, real, outcomes = [], 0.0, 0.0, []
+    errors, cost_m, real_m, outcomes = [], 0, 0, []        # money in whole micro-dollars (aicore.meter.micros)
     stopped_info, reused, calls = None, 0, 0
     seeded = seeded or {}
     done = set()
@@ -93,7 +94,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                     except ProviderError as e:
                         if getattr(e, "reason", "") == "spend_cap":
                             d = getattr(e, "details", None) or {}
-                            stopped_info = {"reason": "spend_cap", "engine": prov.name, "spent_usd": d.get("spent", real),
+                            stopped_info = {"reason": "spend_cap", "engine": prov.name, "spent_usd": d.get("spent", usd(real_m)),
                                             "cap_usd": d.get("cap", real_cap_usd), "next_call_usd": d.get("next"),
                                             "answers_kept": len(records)}
                             errors.append(f"{prov.name}: spend_cap")
@@ -110,8 +111,8 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                 if (ans.usage or {}).get("reused"):
                     reused += 1
                 else:
-                    cost += ans.cost_usd
-                    real += (ans.usage or {}).get("cost_usd", 0.0)
+                    cost_m += micros(ans.cost_usd)
+                    real_m += micros((ans.usage or {}).get("cost_usd", 0.0))
                 try:
                     mentions = find_mentions(ans.text, roster_names, city=city)
                 except Exception:       # a malformed answer must not stop the run
@@ -123,8 +124,8 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                     outcomes.append({"provider": prov.name, "prompt_no": pi, "run": r, "ok": True, "reason": ""})
                     records.append((ans, mentions, p.intent))
                     done.add((prov.name, p.text, r))
-                if real_cap_usd is not None and real > real_cap_usd + 1e-9:   # backstop: the guard should stop first
-                    stopped_info = {"reason": "spend_cap", "engine": prov.name, "spent_usd": round(real, 6),
+                if real_cap_usd is not None and real_m > micros(real_cap_usd):   # backstop: the guard should stop first
+                    stopped_info = {"reason": "spend_cap", "engine": prov.name, "spent_usd": usd(real_m),
                                     "cap_usd": real_cap_usd, "next_call_usd": None, "answers_kept": len(records),
                                     "backstop": True}
                     break
@@ -147,7 +148,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
                               others=other_businesses(records, target), evidence=evidence,
                               records=records, target=target)
-    return AuditResult(niche, city, target, prompts, records, sc, findings, errors, cost, has_register, outcomes,
+    return AuditResult(niche, city, target, prompts, records, sc, findings, errors, usd(cost_m), has_register, outcomes,
                        stopped_info, reused, calls, evidence, register_unavailable)
 
 

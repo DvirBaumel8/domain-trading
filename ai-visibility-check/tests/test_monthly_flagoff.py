@@ -1,19 +1,15 @@
 """CR-AVC-FREEMIUM-B2, Part L: AVC_MONTHLY only gates new sign-ups and display. A subscription that exists is always
-served. Acceptance 1 to 9 and the byte-identical pin against the merge base (tests/fixtures/monthly_b2_pin.json, made
-from the code of the merge base with the flag unset; "/", "/more.html" and "/assets/config.js" re-recorded by the Polar
-compliance CR, 12 Dec 2026: dated sample captions, no add-on checkout). The 13 Dec 2026 D3 removal re-recorded the pages that lost the "For agencies" link or an agency sentence (and the sitemap and llms.txt),
-from this code with the flag unset, and deleted the two agency page pins. B1's own flag-off pins that Part L changed are in test_monthly_off.py."""
-import hashlib, inspect, json, os, re
+served. Acceptance 1 to 9 and the byte-identical page pin with the flag unset: the 17 pages of page_pins.MONTHLY_PATHS equal state
+"monthly_settings" of tests/fixtures/page_pins.json (the one page snapshot, scripts/record_pins.py; the plan's other settings are
+present, only AVC_MONTHLY is unset), with and without AIVIS_MONTHLY_EFFECTIVE. B1's own flag-off pins that Part L changed are in
+test_monthly_off.py."""
+import inspect, os
 from unittest import mock
 
 from monthly_base import BUYER, ORDER, SUB, SUB2, MonthlyBase, monthly, products, server
 
+import page_pins
 HERE = os.path.dirname(os.path.abspath(__file__))
-PIN = json.load(open(os.path.join(HERE, "fixtures", "monthly_b2_pin.json")))
-
-
-def sha(b):
-    return hashlib.sha256(re.sub(rb"127\.0\.0\.1:\d+", b"HOST", b)).hexdigest()
 
 
 class Flow(MonthlyBase):
@@ -224,17 +220,13 @@ class DisplayWhileOff(Flow):
 
 
 class ByteIdenticalToTheMergeBase(MonthlyBase):
-    PATHS = list(PIN)
-
-    def test_flag_unset_pages_equal_the_merge_base_fixture(self):
-        os.environ.pop("AVC_MONTHLY")
+    def test_flag_unset_pages_equal_the_page_pin(self):
+        pin = page_pins.pins()["monthly_settings"]
+        self.assertEqual(sorted(pin), sorted("GET " + p for p in page_pins.MONTHLY_PATHS))
         for stamp in (None, "2026-12-20"):
-            os.environ.pop("AIVIS_MONTHLY_EFFECTIVE", None)
-            if stamp:
-                os.environ["AIVIS_MONTHLY_EFFECTIVE"] = stamp
-            for p in self.PATHS:
-                st, body, _ = self.call("GET", p)
-                self.assertEqual([st, sha(body)], PIN[p], (p, stamp))
+            got = page_pins.snapshot("monthly_settings", {"AIVIS_MONTHLY_EFFECTIVE": stamp} if stamp else None)
+            for k, want in pin.items():
+                self.assertEqual(got[k], want, (k, stamp))
 
     def test_the_only_change_to_terms_is_the_removed_sentence(self):
         raw = open(os.path.join(HERE, "..", "site", "terms.html"), "rb").read()

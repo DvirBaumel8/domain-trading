@@ -380,8 +380,7 @@ class TestLiveScan(LiveBase):
         eng = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(eng)
         for e in ("gemini", "claude"):
-            self.assertEqual(llm.RATES[e], eng.RATES_BY_MODEL[(e, llm.DEFAULT_MODELS[e])], e)
-            self.assertEqual(llm.RATES[e], eng.RATES[e], e)
+            self.assertEqual(llm.RATES[e], eng.rates_for(e, llm.DEFAULT_MODELS[e]), e)       # both read aicore/models.json
             self.assertEqual(llm.DEFAULT_MODELS[e], eng.DEFAULT_MODELS[e], e)
         self.assertEqual(llm.CALL_ESTIMATE["gemini"], eng.GEMINI_MEMORY_COST_PER_CALL)
         self.assertGreaterEqual(llm.CALL_ESTIMATE["claude"], eng.PAID_COST_PER_CALL["claude"])

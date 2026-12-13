@@ -85,8 +85,9 @@ class NoLeaks(unittest.TestCase):
 
     def test_the_fixtures_hold_fictional_data_only(self):
         pat = re.compile(r"\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b")
-        for name in sorted(os.listdir(os.path.join(HERE, "fixtures", "accuracy", "job"))):
-            text = open(os.path.join(HERE, "fixtures", "accuracy", "job", name), encoding="utf-8").read()
+        pins = os.path.join(HERE, "..", "..", "tests", "fixtures", "page_pins.json")          # the one page snapshot (was accuracy/job/)
+        for name, path in (("page_pins.json", pins),):
+            text = open(path, encoding="utf-8").read()
             for m in pat.findall(text):
                 self.assertRegex(m, r"555[ .-]01\d\d", (name, m))
             self.assertNotRegex(text, r"@(?!example\.(test|com))[\w-]+\.\w+")

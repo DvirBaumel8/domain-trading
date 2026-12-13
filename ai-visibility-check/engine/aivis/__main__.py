@@ -8,7 +8,7 @@ import zlib
 from .audit import run_audit
 from .niches import NICHES, get_niche
 from .prompts import generate_prompts
-from . import config
+from . import config, money
 from .providers import MockProvider, Business, PollinationsProvider
 from .report import to_html, to_markdown
 from .roster import from_csv, from_nppes
@@ -46,7 +46,7 @@ def cmd_cost(a):
     total = config.project_cost(engines, a.prompts, a.repeats)
     cap, ratio = config.order_cap_usd(), config.hold_ratio()
     print(f"TOTAL per audit: ${total:.2f}  (customer-order cap ${cap:.2f}, hold line ${cap * ratio:.2f}: "
-          f"{'HOLD' if total > cap * ratio + 1e-9 else 'GO'}; per-call numbers are measured, see config.py)")
+          f"{'HOLD' if money.gt(total, cap * ratio) else 'GO'}; per-call numbers are measured, see config.py)")
 
 
 def cmd_compare(a):

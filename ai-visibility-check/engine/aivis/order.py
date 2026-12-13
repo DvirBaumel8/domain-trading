@@ -35,7 +35,7 @@ from . import report_parts
 from .niches import NICHES, get_niche
 from .parse import match_name
 from .score import is_blank
-from . import config
+from . import config, money
 from . import pool as _pool
 from . import free_config as fc
 from .uscities import is_us_place
@@ -285,7 +285,7 @@ def estimate_cost(order: Order, engines=None) -> float:
     """The projection of the whole order from the measured per-call prices (config.project_cost)."""
     n, r = tier(order)
     engines = engines or order.engines
-    return round(config.project_cost(engines, n, r) + confirm_extra(order, engines), 4)
+    return round(money.usd(money.micros(config.project_cost(engines, n, r)) + money.micros(confirm_extra(order, engines))), 4)
 
 
 NAME_MIN, NAME_MAX = 2, 120
@@ -334,7 +334,7 @@ def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0
     if missing:
         raise OrderError("missing API keys for: " + ", ".join(missing) + " (names only; values never shown)")
     est = estimate_cost(order)
-    if precheck and est > cap_usd + 1e-9:       # backstop: run_order holds earlier, at hold_ratio x cap
+    if precheck and money.gt(est, cap_usd):       # backstop: run_order holds earlier, at hold_ratio x cap
         raise OrderHeld(est, cap_usd, 1.0, order.engines)
     guard = BudgetGuard(cap_usd)
     return [REGISTRY[e](budget=guard, allow_paid=True) for e in order.engines], guard
@@ -343,28 +343,30 @@ def build_providers(order: Order, mode: str, cap_usd: float, roster=None, seed=0
 def usage_report(records, include_reused=False) -> dict:
     """Real vendor usage per call plus totals (per engine and overall). Counts and USD only.
     Answers reused from an earlier run cost nothing now and are left out unless include_reused."""
-    calls, per = [], {}
+    calls, per, micros_by = [], {}, {}       # money is summed in micro-dollars (aivis/money.py), shown in USD
     for a, _, _ in records:
         u = a.usage
         if not u or (u.get("reused") and not include_reused):
             continue
         t = per.setdefault(a.provider, {"model": a.model, "calls": 0, "input_tokens": 0, "output_tokens": 0,
                                         "searches": 0, "cost_usd": 0.0})
+        micros_by[a.provider] = micros_by.get(a.provider, 0)
         prior = u.get("prior") or []        # an answer asked again: the earlier call(s) first, then this one with its own share
         rows = [{k: v for k, v in p.items() if k != "prior"} for p in prior if isinstance(p, dict)]
         last = {k: v for k, v in u.items() if k != "prior"}
         if rows:
             for k in ("input_tokens", "output_tokens", "searches"):
                 last[k] = last.get(k, 0) - sum(r.get(k, 0) for r in rows)
-            last["cost_usd"] = round(last.get("cost_usd", 0.0) - sum(r.get("cost_usd", 0.0) for r in rows), 6)
+            last["cost_usd"] = money.usd(money.micros(last.get("cost_usd", 0.0)) - money.total_micros(r.get("cost_usd", 0.0) for r in rows))
         for row in rows + [last]:
             calls.append({"engine": a.provider, "model": a.model, "repeat": a.run, **row})
             t["calls"] += 1
             for k in ("input_tokens", "output_tokens", "searches"):
                 t[k] += row.get(k, 0)
-            t["cost_usd"] = round(t["cost_usd"] + row.get("cost_usd", 0.0), 6)
+            micros_by[a.provider] += money.micros(row.get("cost_usd", 0.0))
+            t["cost_usd"] = money.usd(micros_by[a.provider])
     total = {k: sum(t[k] for t in per.values()) for k in ("calls", "input_tokens", "output_tokens", "searches")}
-    total["cost_usd"] = round(sum(t["cost_usd"] for t in per.values()), 6)
+    total["cost_usd"] = money.usd(sum(micros_by.values()))
     return {"calls": calls, "by_engine": per, "total": total}
 
 
@@ -406,7 +408,7 @@ def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=Non
     (its measured prices) over this is verdict["held"] (checked only when every engine measured its call)."""
     reused, known = reused or {}, known or {}
     hold_at = cap_usd if hold_at is None else hold_at
-    rows, answers, spent, calls = {}, ({} if sink is None else sink), 0.0, 0
+    rows, answers, spent_m, calls = {}, ({} if sink is None else sink), 0, 0
     for p in providers:
         est = getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
         if (p.name, prompt.text, 0) in reused:
@@ -419,7 +421,7 @@ def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=Non
             row["reason"], row["transient"] = "call failed: " + str(getattr(e, "reason", "error")), True
             continue
         u = ans.usage or {}
-        spent += u.get("cost_usd", 0.0)
+        spent_m += money.micros(u.get("cost_usd", 0.0))
         if (ans.text or "").strip():
             answers[(p.name, prompt.text, 0)] = ans
         if not (ans.text or "").strip():
@@ -429,21 +431,22 @@ def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=Non
         else:
             row["measured"] = u.get("cost_usd", 0.0)
             row["ratio"] = round(row["measured"] / est, 3) if est else None
-            if est and row["measured"] > max_ratio * est + 1e-9:
+            if est and money.over_ratio(row["measured"], est, max_ratio):
                 row["reason"] = f"measured ${row['measured']:.4f} is {row['ratio']}x the estimate ${est:.4f} (max {max_ratio}x)"
             else:
                 row["ok"] = True
-    projected, dearest = 0.0, 0.0
+    projected_m, dearest_m = 0, 0
     for p in providers:
         est = getattr(p, "est_cost_per_call", 0.0) or config.cost_per_call(p.name)
         row = rows.get(p.name)
         per = row["measured"] if row and row["measured"] is not None else known.get(p.name, est)
-        projected += per * planned.get(p.name, 0)
-        dearest = max(dearest, per)
-    projected += confirm_calls * dearest        # adaptive: the confirmation allowance at the dearest price
+        projected_m += money.micros(per) * planned.get(p.name, 0)
+        dearest_m = max(dearest_m, money.micros(per))
+    projected_m += confirm_calls * dearest_m    # adaptive: the confirmation allowance at the dearest price
+    projected = money.usd(projected_m)
     verdict = {"engines": rows, "projected_total_usd": round(projected, 4), "cap_usd": cap_usd, "hold_at_usd": round(hold_at, 4),
-               "max_ratio": max_ratio, "spent_usd": round(spent, 6), "reason": "", "held": False}
-    over = projected > hold_at + 1e-9
+               "max_ratio": max_ratio, "spent_usd": money.usd(spent_m), "reason": "", "held": False}
+    over = projected_m > money.micros(hold_at)
     bad = [e for e, r in rows.items() if not r["ok"]]
     if rows and all(r["measured"] is not None for r in rows.values()) and over:
         verdict["held"] = True          # the prices are known and the run does not fit: a hold, whatever else is wrong
@@ -456,7 +459,7 @@ def run_pilot(order, providers, prompt, cap_usd, planned, reused=None, known=Non
     verdict["go"] = not verdict["reason"]
     # a failed or empty pilot call proves nothing about price: a retry may help. Over-ratio, no usage, over cap: never.
     verdict["retryable"] = bool(bad) and all(rows[e].get("transient") for e in bad) and not over
-    return verdict, answers, round(spent, 6), calls
+    return verdict, answers, money.usd(spent_m), calls
 
 
 def _check_answers(res, order, expected, log):
@@ -720,7 +723,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
     if dry_run:
         log["readiness"] = paid_readiness(order.engines)
         if mode == "paid":
-            log["hold"] = est > log["hold_at_usd"] + 1e-9
+            log["hold"] = money.gt(est, log["hold_at_usd"])
         return None, log
     guard = None
     names = _tracked_names(order, roster)
@@ -748,7 +751,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
         planned = {e: len(prompts) * r - sum(1 for k in seeded if k[0] == e) for e in engines}
         per_call = {p.name: _per_call(p) for p in providers} if providers else None
         projected = config.project_cost(engines, len(prompts), r, {e: len(prompts) * r - planned[e] for e in engines}, per_call)
-        projected = round(projected + confirm_extra(order, engines, per_call), 4)     # adaptive: the full allowance is in the gate
+        projected = round(money.usd(money.micros(projected) + money.micros(confirm_extra(order, engines, per_call))), 4)     # adaptive: the full allowance is in the gate
         log["projected_usd"] = projected
         if sum(planned.values()) > 0:
             if not customer and not approved_fresh_paid:
@@ -757,7 +760,7 @@ def run_order(order: Order, mode: str = "free", cap_usd: float = None, roster=No
                     f"{sum(planned.values())} calls would be needed, none was made). Re-run with --approve-fresh-paid "
                     "and an explicit --cap, or reuse stored answers.")
             hold_at = log["hold_at_usd"]
-            if projected > hold_at + 1e-9:
+            if money.gt(projected, hold_at):
                 err = OrderHeld(projected, cap_usd, ratio, engines)
                 log.update(spent_usd=0.0, new_calls=0, finished=_dt.datetime.now().isoformat(timespec="seconds"))
                 _held_log(log, err, folder, order)
@@ -980,7 +983,7 @@ def _confirm_round(order, res, providers, names, log, round1_spent, cap_usd, sto
     if not pairs:
         return []
     allowance = config.confirm_allowance([p.name for p in providers], per)
-    if round1_spent + allowance > min(log["hold_at_usd"], cap_usd) + 1e-9:
+    if money.micros(round1_spent) + money.micros(allowance) > money.micros(min(log["hold_at_usd"], cap_usd)):
         log["confirm_skipped"] = "hold"
         return []
     from .parse import find_mentions

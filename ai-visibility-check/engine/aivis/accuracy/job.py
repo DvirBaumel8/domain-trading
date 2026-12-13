@@ -17,7 +17,7 @@ import json
 import time
 from types import SimpleNamespace
 
-from .. import config
+from .. import config, money
 from ..jobs import JobFailed, JobHeld
 from ..order import OrderError, paid_readiness, run_pilot
 from ..providers import REGISTRY, BudgetGuard
@@ -76,7 +76,7 @@ class _State:
         self.start = clock()
         self.stop = ""                       # "" | spend_cap | wall_clock
         self.fresh = {}                      # (engine, qid, ask) -> item (non-empty answers asked now)
-        self.empty_cost = 0.0                # money paid for answers that came back empty
+        self.empty_micros = 0                # money (micro-dollars) paid for answers that came back empty
         self.calls = {}                      # engine -> fresh calls to a paid provider made now
         self.scripted = {}                   # engine -> calls to a scripted (test mode) provider: never an engine call
         self.asked_at = now_iso()
@@ -125,7 +125,7 @@ class _Asker(Provider):
             raise
         cost = float((a.usage or {}).get("cost_usd") or 0.0)
         if not (a.text or "").strip():                          # an empty answer is an unanswered question
-            st.empty_cost += cost
+            st.empty_micros += money.micros(cost)
             raise ProviderError(f"{self.name}: empty answer", reason="empty_answer")
         st.fresh[key] = {"provider": self.name, "model": a.model, "mode": a.mode, "qid": qid, "ask": n, "text": a.text,
                          "citations": list(a.citations or []), "usage": dict(a.usage or {}), "asked_at": st.asked_at}
@@ -150,8 +150,8 @@ def _remaining(plan, engines, stored) -> dict:
 def projected_cost(plan, engines, stored, per_call=None) -> float:
     per_call = per_call or {}
     rem = _remaining(plan, engines, stored)
-    base = sum(per_call.get(e, accuracy_cost_per_call(e)) * rem[e] for e in engines)
-    return round(base + confirm_allowance(engines), 4)
+    base_m = sum(money.micros(per_call.get(e, accuracy_cost_per_call(e))) * rem[e] for e in engines)
+    return round(money.usd(base_m + money.micros(confirm_allowance(engines))), 4)
 
 
 def cap_message() -> str:
@@ -170,7 +170,7 @@ def hold_message(order_dict, cap_usd, answers_json=None) -> str:
         ratio = config.hold_ratio()
     except (JobFailed, OrderError, TypeError, ValueError, KeyError, AttributeError):
         return ""
-    if projected > cap_usd * ratio + 1e-9:
+    if money.gt(projected, cap_usd * ratio):
         return (f"held: projected ${projected:.2f} is over {ratio:.0%} of the ${cap_usd:.2f} cap "
                 "(raise AIVIS_ACCURACY_CAP_USD or AIVIS_HOLD_RATIO to release)")
     return ""
@@ -243,8 +243,9 @@ def build_accuracy_report(order_dict, cap_usd=None, providers=None, answers_json
         raise JobFailed("refused: an engine is missing", retryable=False)
 
     def spent_now():
-        return round(guard.spent if guard is not None else
-                     sum(float((i.get("usage") or {}).get("cost_usd") or 0.0) for i in state.fresh.values()) + state.empty_cost, 6)
+        return guard.spent if guard is not None else money.usd(
+            money.total_micros(float((i.get("usage") or {}).get("cost_usd") or 0.0) for i in state.fresh.values())
+            + state.empty_micros)
 
     def fail(reason, retryable=True):
         raise JobFailed(reason, spent=spent_now(), retryable=retryable, answers_json=_items_json(state) if state.items() else None)
@@ -267,7 +268,7 @@ def build_accuracy_report(order_dict, cap_usd=None, providers=None, answers_json
                               f"{config.hold_ratio():.0%} of the ${cap:.2f} cap (raise AIVIS_ACCURACY_CAP_USD or "
                               "AIVIS_HOLD_RATIO to release)").with_spent(spent_now(), _items_json(state) if state.items() else None)
             raise JobFailed("pilot failed: " + str(verdict["reason"])[:140], spent=spent_now(),
-                            retryable=bool(verdict["retryable"]) and spent_now() < cap - 1e-9,
+                            retryable=bool(verdict["retryable"]) and money.lt(spent_now(), cap),
                             answers_json=_items_json(state) if state.items() else None)
     ev = evaluate(facts, oid, askers, state.first_asked_at(), plan=plan)
     usable = usable_engines(plan, ev.answers)

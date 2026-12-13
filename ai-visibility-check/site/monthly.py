@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 import delivery, products, monthly_copy, monthly_trend   # noqa: E402
+from aivis import money   # noqa: E402
 from site_config import SUPPORT_EMAIL   # noqa: E402
 
 EVENTS = ("subscription.canceled", "subscription.uncanceled", "subscription.revoked", "subscription.past_due",
@@ -457,12 +458,12 @@ def gate(store, o):
                 return ""
         ent = (store.get(_lpath(month))[0] or {}).get("orders", {})
         est = _estimate(o)
-        if sum(ent.values()) + est > cap + 1e-9:
+        if money.total_micros(ent.values()) + money.micros(est) > money.micros(cap):
             return REACHED_NOTE
         ent[oid] = round(est, 4)
         store.put(_lpath(month), {"orders": ent}, overwrite=True)
-        total = sum(ent.values())
-        if total >= 0.8 * cap - 1e-9 and store.put(f"monthly_marks/{month}-80.json", {"at": _iso()}):
+        total = money.usd(money.total_micros(ent.values()))
+        if money.ge(total, 0.8 * cap) and store.put(f"monthly_marks/{month}-80.json", {"at": _iso()}):
             ALERT(f"Monthly plan spend for {month}: ${total:.2f} reserved or spent of the ${cap:.2f} ceiling (80%).")
     return ""
 

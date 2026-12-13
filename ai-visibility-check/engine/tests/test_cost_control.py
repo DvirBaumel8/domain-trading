@@ -291,7 +291,7 @@ class MeasuredPrices(Base):
         self.assertEqual(config.usage_cost("openai", 1_000_000, 0, 0, "gpt-6.2-sol"), 2.0)
         self.assertEqual(config.usage_cost("gemini", 0, 1_000_000, 0, "gemini-4-hydrogen"), 7.5)
         self.assertEqual(config.usage_cost("claude", 0, 0, 1000, "claude-sonnet-5-5"), 10.0)
-        self.assertEqual(config.usage_cost("openai", 1_000_000, 0, 0, "some-new-model"), 2.0)      # falls back to RATES
+        self.assertEqual(config.usage_cost("openai", 1_000_000, 0, 0, "some-new-model"), 2.0)      # no row: the engine's default model
         self.assertEqual(config.usage_cost("openai", 1_000_000, 0, 0), 2.0)
         with mock.patch.dict(os.environ, {"AIVIS_RATE_OPENAI_IN": "3", "AIVIS_RATE_OPENAI_OUT": "4",
                                           "AIVIS_RATE_OPENAI_SEARCH": "5"}):
@@ -299,12 +299,11 @@ class MeasuredPrices(Base):
             self.assertEqual(config.usage_cost("claude", 1_000_000, 0, 0, "claude-sonnet-5-5"), 2.0)
 
     def test_no_dollar_rate_or_default_cap_changed(self):
-        for (eng, model), r in config.RATES_BY_MODEL.items():
-            if model == config.DEFAULT_MODELS[eng]:      # the candidate models carry their own rates (data only)
-                self.assertEqual(r, config.RATES[eng])
-        self.assertEqual(config.RATES, {"openai": {"in": 2.0, "out": 10.0, "search": 10.0},
-                                        "gemini": {"in": 1.5, "out": 7.5, "search": 14.0},
-                                        "claude": {"in": 2.0, "out": 10.0, "search": 10.0}})
+        self.assertFalse(hasattr(config, "RATES") or hasattr(config, "RATES_BY_MODEL"))      # one table: aicore/models.json
+        self.assertEqual({e: config.rates_for(e, config.DEFAULT_MODELS[e]) for e in config.DEFAULT_MODELS},
+                         {"openai": {"in": 2.0, "out": 10.0, "search": 10.0},
+                          "gemini": {"in": 1.5, "out": 7.5, "search": 14.0},
+                          "claude": {"in": 2.0, "out": 10.0, "search": 10.0}})
         self.assertFalse(hasattr(config, "DEFAULT_CAP_USD"))      # the 12.00 literal is gone: caps are read at call time
         self.assertEqual(config.DEFAULT_ORDER_CAP_USD, 18.0)
 

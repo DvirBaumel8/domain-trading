@@ -1,14 +1,14 @@
 """Paid providers: DISABLED unless an API key is present AND the caller passes
 allow_paid=True with a BudgetGuard. Model ids, thinking level and cost
-estimates live in aivis/config.py (with dated source comments). Nothing here
+estimates live in aivis/config.py (with dated source comments); prices in
+libs/py/aicore/models.json. The requests are built, sent and parsed by aicore
+(libs/py/aicore/client.py); this file keeps the spend rules. Nothing here
 has been run against the live APIs.
 """
-import json
-import http.client
 import os
-import socket
-import urllib.error
 import urllib.request
+
+from aicore import client as ai
 
 from .. import USER_AGENT
 
@@ -54,41 +54,29 @@ class _PaidBase(Provider):
             self.budget.settle(self.name, usage["cost_usd"], measured=True)
         return Answer(self.name, self.model, prompt, text, cites, self.mode, self.est_cost_per_call, run, usage)
 
-    def _post(self, url, payload, headers):
+    def _post(self, provider, req):
+        """Send one aicore Request; -> the vendor's JSON object. No retry: a second send would be a second bill."""
         self.budget.reserve(self.name)       # refuses BEFORE the call when the next call could pass the cap
-        req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"User-Agent": USER_AGENT, **headers}, method="POST")
         try:
-            with self._open(req, timeout=90) as r:
-                return json.loads(r.read().decode())
-        except Exception as e:
-            # A vendor error answer (HTTPError) or a request that never left (refused, DNS) was not billed: nothing to
+            return ai.send(provider, req, opener=self._open, timeout=90, retries=0, headers={"User-Agent": USER_AGENT})
+        except ai.AiError as e:
+            # A vendor error answer (HTTP status) or a request that never left (refused, DNS) was not billed: nothing to
             # settle. A timeout, a reset or an unreadable 200 after the send may have been billed: count the projected cost.
-            if _maybe_billed(e):
+            if e.maybe_billed:
                 self.budget.settle(self.name, round(self.budget.projected(self.name), 6), measured=False)
-            code = getattr(e, "code", None)
-            raise ProviderError(f"{self.name} call failed: {type(e).__name__}"
-                                + (f" HTTP {code}" if isinstance(code, int) else "")) from None  # never echo headers
+            what = "HTTPError" if e.status else (e.kind or e.code)       # a class name or a short code, never a header or a body
+            raise ProviderError(f"{self.name} call failed: {what}" + (f" HTTP {e.status}" if e.status else "")) from None
 
 
 class OpenAIWebSearchProvider(_PaidBase):
     name, env_key = "openai", "OPENAI_API_KEY"
 
     def ask(self, prompt, city="", run=0):
-        data = self._post("https://api.openai.com/v1/responses", {
-            "model": self.model, "input": prompt,
-            "tools": [{"type": "web_search", "user_location": {"type": "approximate", "country": "US", "city": city}}],
-        }, {"Authorization": "Bearer " + os.environ[self.env_key], "Content-Type": "application/json"})
-        text, cites, searches = "", [], 0
-        for item in data.get("output", []):
-            if item.get("type") == "web_search_call":
-                searches += 1
-            for c in item.get("content", []) or []:
-                if c.get("type") == "output_text":
-                    text += c.get("text", "")
-                    cites += [a.get("url") for a in c.get("annotations", []) if a.get("url")]
-        u = data.get("usage") or {}
-        return self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches,
-                            {"finish_reason": _word(data.get("status"))})
+        req = ai.build_request("openai", self.model, prompt, key=os.environ[self.env_key],
+                               search={"location": {"country": "US", "city": city}})
+        r = ai.parse_response("openai", self.model, self._post("openai", req), search_ordered=True)
+        return self._answer(prompt, r.text, r.cited, run, r.usage.input_tokens, r.usage.output_tokens, r.usage.searches,
+                            {"finish_reason": _word(r.stop_reason)})
 
 
 class GeminiGroundedProvider(_PaidBase):
@@ -105,47 +93,35 @@ class GeminiGroundedProvider(_PaidBase):
         super().__init__(*a, **k)
         if mode == "memory":
             self.est_cost_per_call = config._num("AIVIS_COST_GEMINI", config.GEMINI_MEMORY_COST_PER_CALL)
-            self.budget.estimates[self.name] = self.est_cost_per_call
+            self.budget.set_estimate(self.name, self.est_cost_per_call, replace=True)
 
     def ask(self, prompt, city="", run=0):
         memory = self.gemini_mode == "memory"
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
-        body = {"contents": [{"parts": [{"text": prompt}]}]}
-        if not memory:
-            body["tools"] = [{"google_search": {}}]
-        body["generationConfig"] = {"thinkingConfig": {"thinkingLevel": config.gemini_thinking()}}
-        data = self._post(url, body, {"x-goog-api-key": os.environ[self.env_key], "Content-Type": "application/json"})
-        cand = (data.get("candidates") or [{}])[0]
-        text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
-        meta = cand.get("groundingMetadata") or {}
-        chunks = meta.get("groundingChunks", [])
-        queries = meta.get("webSearchQueries", [])
-        u = data.get("usageMetadata") or {}
-        out_tok = (u.get("candidatesTokenCount") or 0) + (u.get("thoughtsTokenCount") or 0)   # thinking bills as output
+        req = ai.build_request("gemini", self.model, prompt, key=os.environ[self.env_key], search=not memory,
+                               thinking=config.gemini_thinking(), gemini_role=False)
+        r = ai.parse_response("gemini", self.model, self._post("gemini", req), search_ordered=not memory)
+        in_tok, out_tok = r.usage.input_tokens, r.usage.output_tokens       # thinking bills as output (aicore adds it)
+        shape = {"finish_reason": _word(r.stop_reason)}
         if memory:
-            if chunks or queries:
+            if r.grounded:
                 # safety net: grounded text is never returned or stored in memory mode. The call was billed: count it.
-                self._settle_discarded(u, out_tok)
+                self._settle_discarded(in_tok, out_tok)
                 raise ProviderError("gemini: the response carried grounding metadata in memory mode. Answer discarded.",
                                     reason="grounding_unexpected", permanent=True)
-            return self._answer(prompt, text, [], run, u.get("promptTokenCount"), out_tok, 0,
-                                {"finish_reason": _word(cand.get("finishReason"))})
-        if not chunks and not queries:
-            self._settle_discarded(u, out_tok)      # the call was billed even though the answer is thrown away
+            return self._answer(prompt, r.text, [], run, in_tok, out_tok, 0, shape)
+        if not r.grounded:
+            self._settle_discarded(in_tok, out_tok)      # the call was billed even though the answer is thrown away
             raise ProviderError("gemini: Google Search grounding did not run (operator: the key is probably on the "
                                 "free tier; use a paid AI Studio key). Answer discarded.",
                                 reason="grounding_missing", permanent=True)
-        cites = [c.get("web", {}).get("uri") for c in chunks if c.get("web")]
-        return self._answer(prompt, text, cites, run, u.get("promptTokenCount"), out_tok, len(queries) or 1,
-                            {"finish_reason": _word(cand.get("finishReason"))})
+        return self._answer(prompt, r.text, r.cited, run, in_tok, out_tok, r.usage.searches, shape)
 
-    def _settle_discarded(self, u, out_tok):
+    def _settle_discarded(self, in_tok, out_tok):
         """Count the measured cost of a billed answer that is thrown away (no search fee: none was ordered)."""
-        in_tok = int(u.get("promptTokenCount") or 0)
-        if in_tok == 0 and int(out_tok or 0) == 0:
+        if in_tok == 0 and out_tok == 0:
             self.budget.settle(self.name, round(self.budget.projected(self.name), 6), measured=False)
         else:
-            self.budget.settle(self.name, config.usage_cost(self.name, in_tok, int(out_tok or 0), 0, self.model), measured=True)
+            self.budget.settle(self.name, config.usage_cost(self.name, in_tok, out_tok, 0, self.model), measured=True)
 
 
 class ClaudeWebSearchProvider(_PaidBase):
@@ -157,21 +133,13 @@ class ClaudeWebSearchProvider(_PaidBase):
         self.retries_used = 0
 
     def _call(self, prompt, max_tokens):
-        data = self._post("https://api.anthropic.com/v1/messages", {
-            "model": self.model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}],
-            "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": config.CLAUDE_WEB_SEARCH_MAX_USES}],
-        }, {"x-api-key": os.environ[self.env_key], "anthropic-version": "2023-06-01",
-            "content-type": "application/json"})
-        text, cites, types = "", [], []
-        for block in data.get("content", []):
-            types.append(_word(block.get("type")))
-            if block.get("type") == "text":
-                text += block.get("text", "")
-                cites += [c.get("url") for c in block.get("citations", []) or [] if c.get("url")]
-        u = data.get("usage") or {}
-        searches = (u.get("server_tool_use") or {}).get("web_search_requests", 0)
-        shape = {"stop_reason": _word(data.get("stop_reason")), "block_types": types, "max_tokens": max_tokens}
-        return text, cites, u, searches, shape
+        req = ai.build_request("anthropic", self.model, prompt, key=os.environ[self.env_key], max_tokens=max_tokens,
+                               search={"max_uses": config.CLAUDE_WEB_SEARCH_MAX_USES})
+        data = self._post("anthropic", req)
+        r = ai.parse_response("anthropic", self.model, data)
+        types = [_word(b.get("type")) for b in data.get("content", []) if isinstance(b, dict)]
+        shape = {"stop_reason": _word(r.stop_reason), "block_types": types, "max_tokens": max_tokens}
+        return r.text, r.cited, r.usage, r.usage.searches, shape
 
     def _may_retry(self, text, shape):
         """One more call only for an empty answer that stopped on max_tokens (or gave no stop reason), inside the retry
@@ -180,12 +148,12 @@ class ClaudeWebSearchProvider(_PaidBase):
             return False
         if shape.get("stop_reason") not in (None, "", "max_tokens"):
             return False
-        return self.budget.max_usd - self.budget.spent >= 2 * self.budget.projected(self.name) - 1e-9
+        return self.budget.room_micros >= 2 * self.budget.projected_micros(self.name)
 
     def ask(self, prompt, city="", run=0):
         limit = config.claude_max_tokens()
         text, cites, u, searches, shape = self._call(prompt, limit)
-        first = self._answer(prompt, text, cites, run, u.get("input_tokens"), u.get("output_tokens"), searches, shape)
+        first = self._answer(prompt, text, cites, run, u.input_tokens, u.output_tokens, searches, shape)
         if not self._may_retry(text, shape):
             return first
         try:
@@ -193,7 +161,7 @@ class ClaudeWebSearchProvider(_PaidBase):
         except ProviderError:       # the retry could not be made (cap, vendor): the first answer stands, its cost is settled
             return first
         self.retries_used += 1
-        second = self._answer(prompt, text2, cites2, run, u2.get("input_tokens"), u2.get("output_tokens"), searches2, shape2)
+        second = self._answer(prompt, text2, cites2, run, u2.input_tokens, u2.output_tokens, searches2, shape2)
         # one answer, both calls paid: totals are the sum, `prior` holds the first call's own numbers (usage_report lists both)
         prior = {k: v for k, v in first.usage.items() if k != "prior"}
         usage = dict(second.usage)
@@ -205,18 +173,6 @@ class ClaudeWebSearchProvider(_PaidBase):
         usage["prior"] = [prior]
         second.usage = usage
         return second
-
-
-def _maybe_billed(e) -> bool:
-    """True when the request was sent and the outcome is unknown, so the vendor may have billed it: a timeout, a reset or
-    cut connection, or a reply that could not be read. A vendor error status (HTTPError) or a connection that was never
-    made is not billed."""
-    if isinstance(e, urllib.error.HTTPError):
-        return False
-    if isinstance(e, urllib.error.URLError):
-        e = e.reason
-    return isinstance(e, (TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError, BrokenPipeError,
-                          http.client.HTTPException, ValueError))      # ValueError: an unreadable body (JSON, bytes)
 
 
 def _word(v):

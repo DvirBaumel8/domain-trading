@@ -1,14 +1,15 @@
 """CR-AVC-COPY-LEFTOVERS: C2, C3, C5, R2, F1, B1, B2. Offline: no socket beyond the loopback test server, no provider.
-`tests/fixtures/copy_leftovers_pin.json` was made from the merge base's code (not from flag values on this branch); the 13 Dec 2026 D3 removal re-recorded the
-generated pages (their menu lost the "For agencies" link) from this code with the flag unset."""
-import json, os, re, hashlib, unittest
+The page pins (R2 generated pages with AVC_TRACK unset or on and no or an invalid ref; F1 /assets/app.js) are states "unset" and "track_on" of
+`tests/fixtures/page_pins.json`, the one page snapshot (tests/page_pins.py, scripts/record_pins.py)."""
+import os, re, hashlib, unittest
+import page_pins
 import track_base as tb
 import monthly_base as mb
 import freemium, monthly, monthly_copy, server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(os.path.dirname(HERE), "site")
-PIN = json.load(open(os.path.join(HERE, "fixtures", "copy_leftovers_pin.json")))
+PIN = page_pins.pins()
 PATHS = ["/for/plumbers", "/city", "/city/dentists-austin-tx", "/ai-answers/phoenix-az"]
 
 
@@ -154,11 +155,10 @@ class GeneratedPageRef(tb.TrackCase):
         self.assertEqual(st, 200, path)
         return body, hd
 
-    def pin(self, mode, path, body, hd):
-        p = PIN[f"{mode} {path}"]
-        body = body.replace(f"127.0.0.1:{self.port}".encode(), b"ORIGIN").replace(f"127.0.0.1%3A{self.port}".encode(), b"ORIGIN")     # the test server's port changes per run
-        self.assertEqual(hashlib.sha256(body).hexdigest(), p["sha256"], f"{mode} {path} body")
-        self.assertEqual(hd.get("Cache-Control"), p["cache_control"], f"{mode} {path} headers")
+    @classmethod
+    def served(cls, state):
+        """The snapshot of pages the pins are compared with (state: "unset" = AVC_TRACK off, "track_on" = on), served as the recorder does."""
+        return page_pins.snapshot(state)
 
     def test_a_valid_ref_goes_on_every_go_link_and_the_page_is_no_store(self):
         for path in PATHS:
@@ -170,17 +170,21 @@ class GeneratedPageRef(tb.TrackCase):
         self.assertTrue(re.search(rb"/go/[A-Za-z0-9]+\?ref=abc", self.get("/for/plumbers?ref=abc")[0]))
         self.assertTrue(re.search(rb"/go/[A-Za-z0-9]+\?ref=abc", self.get("/city/dentists-austin-tx?ref=abc")[0]))
 
-    def test_no_ref_or_an_invalid_ref_is_as_on_the_merge_base(self):
+    def test_no_ref_or_an_invalid_ref_is_as_without_the_feature(self):
+        """Track on, no ref or an invalid one: the page is the plain page (the "" entry) and its headers are unchanged."""
+        got = self.served("track_on")
         for path in PATHS:
             for q in ("", "?ref=a%22%3E", "?ref=" + "a" * 40):
-                self.pin("on", path, *self.get(path + q))
+                self.assertEqual(got["GET " + path + q], PIN["track_on"]["GET " + path], (path, q))
+        for path in PATHS:                    # the plain pages are still served the same live
+            self.assertEqual(self.get(path)[1].get("Cache-Control"), PIN["track_on"]["GET " + path]["cache_control"], path)
 
-    def test_track_off_is_as_on_the_merge_base_with_or_without_a_ref(self):
-        os.environ.pop("AVC_TRACK")
+    def test_track_off_is_as_without_the_feature_with_or_without_a_ref(self):
+        got = self.served("unset")
         for path in PATHS:
             for q in ("", "?ref=abc"):
-                self.pin("off", path, *self.get(path + q))
-        self.pin("off", "/city", *self.get("/city?ref=abc"))
+                self.assertEqual(got["GET " + path + q], PIN["unset"]["GET " + path + q], (path, q))
+                self.assertEqual(got["GET " + path + q], PIN["unset"]["GET " + path], (path, q))     # a ref changes nothing with track off
 
     def test_a_ref_is_never_served_to_the_next_visitor(self):
         self.get("/for/plumbers?ref=abc")
@@ -199,9 +203,10 @@ class OneAppScript(tb.TrackCase):
     def test_flag_off_app_js_equals_the_merge_base(self):
         os.environ.pop("AVC_FREEMIUM_UI", None)
         st, body, hd = self.raw("GET", "/assets/app.js")
-        self.assertEqual(hashlib.sha256(body).hexdigest(), PIN["assets/app.js"]["sha256"])
-        self.assertEqual(hashlib.sha256(site_file("assets/app.js")).hexdigest(), PIN["assets/app.js"]["sha256"])
-        self.assertEqual(hd.get("Cache-Control"), PIN["assets/app.js"]["cache_control"])
+        want = PIN["unset"]["GET /assets/app.js"]
+        self.assertEqual(hashlib.sha256(body).hexdigest(), want["sha256"])
+        self.assertEqual(hashlib.sha256(site_file("assets/app.js")).hexdigest(), want["sha256"])
+        self.assertEqual(hd.get("Cache-Control"), want["cache_control"])
 
     def test_flag_on_is_app_js_newline_gate(self):
         os.environ["AVC_FREEMIUM_UI"] = "1"

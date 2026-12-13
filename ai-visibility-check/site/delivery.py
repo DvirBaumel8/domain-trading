@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{22,100}")
 import products                   # noqa: E402
+from aivis import money          # noqa: E402
 from site_config import SUPPORT_EMAIL   # noqa: E402
 
 MAX_ATTEMPTS = 2
@@ -486,13 +487,13 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
         files = None
         try:
             cap = order_cap_usd()
-            if spent >= cap - 1e-9:
+            if money.ge(spent, cap):
                 raise JobFailed("spend cap reached", retryable=False)
             kept = _kept_answers(store, oid)
             files = build_report(o, cap - spent, roster_fn,
                                  providers_fn() if providers_fn else None,
                                  **({"answers_json": kept} if kept else {}))
-            spent += files.pop("spent_usd")
+            spent = money.add(spent, files.pop("spent_usd"))
             partial = files.pop("partial", None)
             note = files.pop("blank_alert", None)      # an engine's empty answers passed 10%: one operator alert, numbers only
             if note:
@@ -507,20 +508,20 @@ def run_job(store, oid, alert, roster_fn=None, providers_fn=None):
                            spent_usd=round(spent, 4), attempts=attempt)
                 return
         except JobHeld as e:                          # not a failure: queued with a note, one alert, released by config
-            spent += e.spent
+            spent = money.add(spent, e.spent)
             _keep_answers(store, oid, e.answers_json)
             set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
             hold_order(store, oid, alert, str(e))
             return
         except JobBlank as e:        # empty vendor answers: not delivered, held for an operator, never retried by itself
-            spent += e.spent
+            spent = money.add(spent, e.spent)
             _keep_answers(store, oid, e.answers_json)
             set_status(store, oid, "failed", alert, str(e)[:120], spent_usd=round(spent, 4), held_for_review=True)
             return
         except JobFailed as e:
-            spent += e.spent
+            spent = money.add(spent, e.spent)
             _keep_answers(store, oid, e.answers_json)
-            retry = e.retryable and attempt < MAX_ATTEMPTS and spent < cap_or_zero() - 1e-9
+            retry = e.retryable and attempt < MAX_ATTEMPTS and money.lt(spent, cap_or_zero())
             set_status(store, oid, "failed", alert, str(e)[:120] + ("; retrying" if retry else ""),
                        spent_usd=round(spent, 4))
             if retry:
@@ -588,12 +589,12 @@ def _run_accuracy(store, oid, alert, o, providers_fn=None):
         set_status(store, oid, "running", alert, f"attempt {attempt}", attempts=attempt, spent_usd=round(spent, 4))
         files = None
         try:
-            if spent >= cap - 1e-9:
+            if money.ge(spent, cap):
                 raise JobFailed("spend cap reached", retryable=False)
             kept = _kept_answers(store, oid)
             files = ajob.build_accuracy_report({**o, "attempts": attempt}, cap - spent,
                                                providers_fn() if providers_fn else None, answers_json=kept, alert=alert)
-            spent += files.pop("spent_usd")
+            spent = money.add(spent, files.pop("spent_usd"))
             partial = files.pop("partial", None)
             note = files.pop("blank_alert", None)
             if note:
@@ -608,15 +609,15 @@ def _run_accuracy(store, oid, alert, o, providers_fn=None):
                            spent_usd=round(spent, 4), attempts=attempt)
                 return
         except JobHeld as e:
-            spent += e.spent
+            spent = money.add(spent, e.spent)
             _keep_answers(store, oid, e.answers_json)
             set_status(store, oid, "queued", lambda m: None, "", spent_usd=round(spent, 4), attempts=done)
             hold_order(store, oid, alert, str(e))
             return
         except JobFailed as e:
-            spent += e.spent
+            spent = money.add(spent, e.spent)
             _keep_answers(store, oid, e.answers_json)
-            retry = e.retryable and attempt < MAX_ATTEMPTS and spent < cap - 1e-9
+            retry = e.retryable and attempt < MAX_ATTEMPTS and money.lt(spent, cap)
             set_status(store, oid, "failed", alert, str(e)[:120] + ("; retrying" if retry else ""), spent_usd=round(spent, 4))
             if retry:
                 continue
@@ -736,7 +737,7 @@ def resume_orders(store, alert):
                 hold_order(store, oid, alert, note)
                 continue
         try:
-            over = float(o.get("spent_usd") or 0) >= _cap_of(o, order_cap_usd) - 1e-9
+            over = money.ge(float(o.get("spent_usd") or 0), _cap_of(o, order_cap_usd))
         except ValueError:
             over = o.get("order_type") != "accuracy"     # R1 with no valid cap is held (above), never failed for it
         except Exception:

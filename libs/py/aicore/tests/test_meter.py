@@ -1,6 +1,6 @@
 import threading, unittest
 
-from aicore.meter import BudgetExceeded, SpendMeter
+from aicore.meter import BudgetExceeded, SpendMeter, micros, usd
 
 
 class TestMeter(unittest.TestCase):
@@ -86,6 +86,66 @@ class TestMeter(unittest.TestCase):
         [t.start() for t in ts]
         [t.join() for t in ts]
         self.assertEqual(len(got), 3)
+
+    def test_check_refuses_like_reserve_but_holds_nothing(self):
+        m = SpendMeter(0.10, {"a": 0.06, "b": 0.06})
+        self.assertEqual(m.check("a"), 0.06)
+        self.assertEqual(m.held(), 0)
+        m.check("b")                                       # nothing is held, so b is not refused
+        m.settle(None, 0.06, True, key="a")
+        with self.assertRaises(BudgetExceeded):
+            m.check("b")                                   # 0.06 spent + 0.06 > 0.10
+        self.assertEqual((m.spent, m.by_key), (0.06, {"a": 0.06}))
+
+    def test_refund_gives_back_but_never_goes_below_zero(self):
+        m = SpendMeter(1.0)
+        m.settle(None, 0.4)
+        m.refund(0.1)
+        self.assertAlmostEqual(m.spent, 0.3)
+        m.refund(5)
+        self.assertEqual(m.spent, 0.0)
+
+    def test_micros_conversion_reads_the_decimal_form(self):
+        self.assertEqual([micros(x) for x in (0.0183, 0.0751, 0.1, 1.5, 0.000001, 0, 2)], [18300, 75100, 100000, 1500000, 1, 0, 2000000])
+        self.assertEqual(micros(0.0000005), 1)                  # half rounds up at the 6th decimal
+        self.assertEqual(micros("0.30"), 300000)
+        self.assertEqual((usd(18300), usd(0)), (0.0183, 0.0))
+
+    def test_many_small_costs_sum_exactly(self):
+        m = SpendMeter(1000.0)
+        for _ in range(100000):
+            m.settle(None, 0.0001, True, key="a")                # float addition of 0.0001 100000 times drifts; micros do not
+        self.assertEqual((m.spent_micros, m.by_key_micros["a"]), (10_000_000, 10_000_000))
+        self.assertEqual((m.spent, m.by_key), (10.0, {"a": 10.0}))
+        f = 0.0
+        for _ in range(100000):
+            f += 0.0001
+        self.assertNotEqual(f, 10.0)                              # the float way is off; the meter is not
+
+    def test_cap_is_exact_at_the_boundary(self):
+        m = SpendMeter(0.0300, {"a": 0.0100})
+        m.settle(None, 0.0100, True, key="a")
+        m.settle(None, 0.0100, True, key="a")
+        m.check("a")                                               # 0.02 + 0.01 == 0.03: allowed, exactly at the cap
+        m.settle(None, 0.0000001, True, key="b")                   # below a micro: rounds to 0, nothing moves
+        self.assertEqual(m.spent_micros, 20000)
+        m.settle(None, 0.000001, True, key="b")                    # one micro more
+        with self.assertRaises(BudgetExceeded):
+            m.check("a")                                           # 0.020001 + 0.01 > 0.03
+        n = SpendMeter(0.30)
+        n.settle(None, 0.1)
+        n.settle(None, 0.2)                                        # 0.1 + 0.2 != 0.3 in floats
+        n.reserve("x", 0.0)
+        with self.assertRaises(BudgetExceeded):
+            n.reserve("x", 0.000001)
+
+    def test_holds_and_estimates_are_micros_too(self):
+        m = SpendMeter(0.0301, {"a": 0.0183, "b": 0.0118})
+        m.reserve("a")
+        m.reserve("b")                                             # 0.0183 + 0.0118 == 0.0301 exactly
+        self.assertEqual(m.held_micros(), 30100)
+        with self.assertRaises(BudgetExceeded):
+            m.reserve("a", 0.000001)
 
 
 if __name__ == "__main__":
