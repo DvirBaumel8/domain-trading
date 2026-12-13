@@ -108,8 +108,8 @@ class TestPages(NoNetwork, Base):
 
     def test_pages_hashes(self):
         """The page templates (address placeholder included) are pinned; test_pages ties them to the approved copy."""
-        want = {"privacy": "033ef16bb7149614aa5249ff3def956bcf1b3c66b2287d40a31dc3946c712ccd",
-                "terms": "77bb1f01812887063accd1ec69a42f749ed1d44795586f80cbf79d15ceed3542",
+        want = {"privacy": "1613f918a709b0339b65f9ebbadbb10d3756c36a3f4d5dad582de1d3e8dbd96e",
+                "terms": "11df52379f3fa94ddba99e0641e80182d36d52a1a4b2e116ca2ba2669f357895",
                 "support": "65d879019c72adc9ba57f6bf45fc12c90a3cd15b7e6c6521a8ea193f23012531"}
         for n, digest in want.items():
             with open(os.path.join(HERE, "..", "static", n + ".html"), "rb") as f:

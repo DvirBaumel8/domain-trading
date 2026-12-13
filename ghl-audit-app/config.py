@@ -45,6 +45,12 @@ def _key(name, fallback):
     return _s(name) or _s(fallback)
 
 
+def git_sha():
+    """The deployed commit, from env GIT_SHA (a Docker build arg). Hex only, at most 40; anything else is "unknown"."""
+    v = _s("GIT_SHA").lower()
+    return v if 7 <= len(v) <= 40 and all(c in "0123456789abcdef" for c in v) else "unknown"
+
+
 def _timeout():
     return min(300, _int("AUDIT_SCAN_TIMEOUT_S", 60, 5))
 

@@ -65,3 +65,33 @@ Rules: at most 2 rounds per part; ONE PR per part, to main (or updating PR #342 
 1. Re-confirming App 2 Marketplace submission (after App 1 approval + Loom recording + QA/Risk CLEAR).
 2. Flipping `AUDIT_LIVE_AI=1` and `AUDIT_LIVE_BILLING=1` after App 2 approval.
 3. Creating App 3 draft app + DNS record (`health.answertrackerai.com`) later, after Phase 1b.
+
+## DOM answer (13 Dec 2026)
+
+Built, all three parts. Nothing deploys, nothing is submitted, and `AUDIT_LIVE_AI` and `AUDIT_LIVE_BILLING` stay off.
+
+**Conflicts and how DOM resolved them**
+- "ONE PR per part" conflicts with CLAUDE.md: DOM works on `main` with no branches. Parts A and C went straight to `main`. For Part B, DOM updated the PR #342 branch itself, merged `origin/main` into it (one code-map conflict, both rows kept), and merged it into `main`. No new PR was opened.
+- Part B said to "keep the existing company-install fix". That fix was not on the branch: `install.py` still called `/oauth/locationToken` for company installs and for INSTALL webhooks. DOM built the fix. A company-level install now gets a plain "install it from each business account" page, stores nothing and makes no further call. The INSTALL webhook never fetches a token, so only a business account's own OAuth callback connects it. Tests pin all of this, and `oauth.write` is not in `SCOPES`.
+- The pinned "approved copy" of App 2's legal pages (`docs/requests/assets/ghl-app2-legal-2026-12-10/`) and App 3's (`ghl-app3-legal-2026-12-10/`) changed in the same commits, so the word-for-word tests still hold. DOM owns the wording (CLAUDE.md, 12 Dec 2026).
+
+**Part A, App 2 (`ghl-audit-app/`)**
+- `texts.AI_NOTE` is the non-reliance sentence word for word. It appears on `/terms` (new section "AI-generated results"), on the result page, on the `/r/<scan>` report and as the last line of the CRM note.
+- `/privacy` has two new sections. "Why we collect visitor details" gives the purpose and says details are shared with the installing company's CRM. "Your rights" covers access, copy, correction, deletion and opt-out under GDPR and CCPA, with requests to `AUDIT_SUPPORT_EMAIL` and an answer within 30 days. The date is now 13 December 2026.
+- The form has a required checkbox: "I understand my details will be shared with <brand> in their CRM to deliver this report." It also links to `/privacy`. A POST without `consent=yes` returns 400 and shows the form again; no scan runs and no CRM call is made. The QA sandbox scenario sends consent and has a new test for the refusal.
+- A whitelabel scan covers `/privacy`, `/terms`, `/support`, the form, the result page, the report page and the CRM note.
+- Tests: `ghl-audit-app/tests/test_compliance.py`.
+
+**Part B, App 3 (`ghl-health-app/`, PR #342)**
+- The app is renamed "Email Domain Health" everywhere.
+- The support address comes from `HEALTH_SUPPORT_EMAIL` and fills `{{SUPPORT_EMAIL}}`. If it is unset or not a valid address, the public pages answer 503.
+- `HEALTH_ACTION_SECRET` is removed.
+- A test confirms none of the three old strings remains under `ghl-health-app/`.
+- DOM installed `.github/workflows/health-app-tests.yml` from `ci/`.
+
+**Part C, operator deploy SHA (Apps 1 and 2)**
+- New route `GET /api/ops/version` returns `{app, version, sha}`. It needs `Authorization: Bearer <cron secret>`: `GHL_CRON_SECRET` for App 1 (new `ghl-app/ops.py`), `AUDIT_CRON_SECRET` for App 2. Without the right header, or when no secret is set, it gives the same 404 as an unknown route.
+- The SHA comes from env `GIT_SHA`, set by the new Dockerfile build arg (`docker build --build-arg GIT_SHA=$(git rev-parse --short HEAD) ...`). It must be hex, else the route returns `"unknown"`. `/health` does not change.
+- **For Gavriel:** pass that build arg on the next VM rebuild of each app. The weekly QA can then compare `sha` with `origin/main`.
+
+**Owner approvals still needed later (Dvir, one yes each):** submitting App 2 (after App 1 is approved), turning on `AUDIT_LIVE_AI` and `AUDIT_LIVE_BILLING`, and the App 3 draft app and DNS record. Nothing is needed from Dvir now.

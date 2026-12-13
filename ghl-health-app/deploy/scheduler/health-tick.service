@@ -1,0 +1,23 @@
+# One POST /cron/tick to the local health app. Started by health-tick.timer every 5 minutes. See INSTALL.md.
+# The cron secret is read by tick.py from /opt/health/.env; it is never put in this file.
+[Unit]
+Description=Health app scheduler tick (POST /cron/tick)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Set to the account that can read /opt/health/.env (not root unless the file requires it). See INSTALL.md step 2.
+User=CHANGE_ME_USER
+Environment=HEALTH_ENV_FILE=/opt/health/.env
+Environment=HEALTH_TICK_LOCK=/run/health-tick/lock
+ExecStart=/usr/bin/python3 /opt/health/scheduler/tick.py
+RuntimeDirectory=health-tick
+TimeoutStartSec=180
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/health
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SyslogIdentifier=health-tick

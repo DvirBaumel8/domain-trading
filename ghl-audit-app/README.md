@@ -92,7 +92,9 @@ INSTALL and UNINSTALL are signed (Ed25519), but a signed body can be sent again.
 
 ### Scheduler
 
-The app does not schedule itself: an external timer (`deploy/scheduler/`, systemd on the Always-Free host, see its `INSTALL.md`) posts `POST /cron/tick` every 5 minutes with header `X-Cron-Secret`. The secret is compared in constant time against `AUDIT_CRON_SECRET`; unset = `503`, wrong = `401`; it is never logged or returned. `GET /cron/status` (same header) returns the last run.
+The app does not schedule itself: an external timer (`deploy/scheduler/`, systemd on the Always-Free host, see its `INSTALL.md`) posts `POST /cron/tick` every 5 minutes with header `X-Cron-Secret`. The secret is compared in constant time against `AUDIT_CRON_SECRET`; unset = `503`, wrong = `401`; it is never logged or returned. `GET /cron/status` (same header) returns the last run. `GET /api/ops/version` with `Authorization: Bearer <AUDIT_CRON_SECRET>` returns `{app, version, sha}` (the deployed commit from env `GIT_SHA`, set by `docker build --build-arg GIT_SHA=$(git rev-parse --short HEAD)`); anything else is the plain 404, and `/health` never shows the SHA.
+
+The form shows a required consent box (the visitor agrees their details go to the installing company's CRM) and a link to `/privacy`; a POST without `consent=yes` is a 400 and nothing runs. `/terms`, the result page and the CRM note carry the AI non-reliance sentence (`texts.AI_NOTE`).
 
 | Env | Default | Meaning |
 |---|---|---|
