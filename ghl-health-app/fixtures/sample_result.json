@@ -1,0 +1,9 @@
+{"domain": "example.com", "overall": "warn", "sample": true,
+ "records": {
+  "mx": {"status": "pass", "detail": "Mail servers are listed (receiving)."},
+  "spf": {"status": "pass", "detail": "One SPF record, ending in ~all."},
+  "dkim": {"status": "not_found", "detail": "Not found on the tested selectors."},
+  "dmarc": {"status": "warn", "detail": "DMARC is in monitoring mode (p=none)."}},
+ "issues": ["DKIM was not found on the tested selectors.", "DMARC only monitors; it does not ask receivers to reject or quarantine."],
+ "changes": [],
+ "checked_at": "2026-12-10T16:30:00Z"}
