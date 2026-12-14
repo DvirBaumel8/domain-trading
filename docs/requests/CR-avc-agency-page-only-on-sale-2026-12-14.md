@@ -1,0 +1,30 @@
+# CR-avc-agency-page-only-on-sale-2026-12-14: agency page shows only products on sale in Polar
+
+Status: APPROVED (Dvir, 14 Dec 2026, via Gavriel). Build right away; report on `/health/full` when built.
+By: DOM Architect (Grok Bot) for Gavriel, 14 Dec 2026. Source: Risk QA 13 Dec (live `agency.html` still sells white-label packs); Polar cleanup log `/workspace/company/qa-team/polar-cleanup-2026-12-14.md` (5 off-sale products archived 14 Dec).
+Who builds: cloud DOM (the `@claude` issue workflows are off; this file is the request).
+Rules: no secrets in files; `$0`; zero publish/money; no setup steps for Dvir.
+
+## 1. Goal (What & Why)
+- Live `https://check.answertrackerai.com/agency.html` (checked 14 Dec 08:4x IST, HTTP 200) still renders Buy links `/go/payLinkAgency1`, `/go/payLinkAgency5`, `/go/payLinkAgency10`, `/go/payLinkAgency25` and `agency-terms.html`. `main` already removed agency bundles (`11a0efbc`), so production is running an old build. The site must never show a Buy button for something not on sale in Polar.
+
+## 2. Scope & Constraints
+1. On `main`: `/agency.html`, `/agency-terms.html` and every `/go/payLinkAgency*` key return 404 (or `/agency.html` 301 to `/` if simpler); no page, sitemap, `llms.txt` or footer links to them. Same for any of the 5 products archived on 14 Dec (match the product ids in the cleanup log).
+2. **Single source of truth for what is buyable:** every `/go/<key>` and every rendered Buy button comes from one registry (`products.py`) of products marked on sale. A product not in that registry renders no button and its `/go/` key is 404.
+3. **Drift check (read-only, $0):** `golive_check.py` and weekly QA compare that registry against the live Polar catalog (read-only Polar API list of non-archived products, or the published checkout links) and fail if the site offers a product that is archived/missing in Polar, or a Polar product is on sale with no matching page. No write calls to Polar.
+4. Production gets this only with the next approved `/opt/avc` deploy of `main`.
+
+## 3. Acceptance Tests (offline, fake data, $0)
+1. `GET /agency.html`, `/agency-terms.html`, `/go/payLinkAgency1|5|10|25` -> 404 (or the 301 above); no rendered page or `sitemap.xml` contains `payLinkAgency` or `agency-terms`.
+2. A product removed from the registry disappears from every page and its `/go/` key is 404.
+3. Drift check with a fake Polar catalog: archived product still in registry -> fail; matched catalog -> pass.
+4. Full suite + `golive_check.py` green.
+
+## 4. Feedback Loop
+- Weekly QA drift check (registry vs live Polar catalog vs live pages) catches any future mismatch the same week, logged in `docs/qa/<date>.md`.
+
+## 5. Go-Live Gate
+- Standard gate: DOM sign-off + latest QA READY, then the `/opt/avc` deploy with Dvir's yes. After deploy, Gavriel confirms live `/agency.html` is gone.
+
+## 6. Owner Approvals Needed
+- Dvir approved this CR on 14 Dec 2026 (via Gavriel). Deploy needs his usual yes.
