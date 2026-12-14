@@ -34,3 +34,15 @@ Rules: no secrets in any file; `$0` paid AI spend everywhere; test mode stays OF
 
 ## 6. Owner Approvals Needed
 - Dvir approved this CR on 14 Dec 2026 (via Gavriel). Creating the Polar sandbox org/products and the test hostname are account actions done by Gavriel, each with Dvir's one-tap yes. No setup step for Dvir.
+
+## Amendment 1 (14 Dec 2026, Dvir's requirement via Gavriel): realistic, varied mock answers
+Added acceptance criteria:
+- (a) Mock answers are built from real AI answers we already store, $0 new AI spend, customer PII scrubbed (business names, phones, addresses, emails, URLs of the customer). Stored real answers in the repo today: `engine/tests/fixtures/golden/r3/raleigh-r3-answers.json` = 180 (openai 60, gemini 60, claude 60; Raleigh dental, paid method, 8 Dec) and `fixtures/golden/phoenix-hvac-run-anon.json` = 16 (openai 8, claude 8; Phoenix HVAC, 4 Dec, no Gemini). `synthetic-dental-often.json` (15) is made up and does not count as real; `raleigh-paid-180-anon.json` holds rates only. DOM: also list what the production DB on the VM holds (free checks, paid order answers) and use it only after PII scrub and only on the test instance; never copy a real customer's identifiable answer.
+- (b) At least 8 scenarios per engine (openai, gemini, claude): business named first; named among competitors; not named; wrong facts (phone/address/hours); outdated info; refusal or "I don't know"; non-English or mixed-language answer; engine timeout/error. Where no real stored answer shows a scenario (likely wrong facts, outdated, non-English, refusal, Gemini for HVAC), derive it by editing a real answer and mark it `derived: true` in the fixture.
+- (c) Scenario picked by seed (e.g. `AVC_TEST_SEED` or per-order id): the same seed gives the same report; different seeds vary the mix.
+- (d) A test renders the free check and the paid report (HTML + PDF) for every scenario, error ones included, with no exception and the right wording (e.g. "no answer" for timeout).
+
+## Amendment 2 (14 Dec 2026): sandbox and hostname facts
+- Polar SANDBOX org (created by Gavriel, Dvir's yes 14 Dec 09:01): "AI Visibility Check Test", slug `ai-visibility-check-test`, org id `b9058e6a-b603-4bd9-8c49-ececde583869`. No products yet: DOM states in DOM-TO-GAVRIEL.md which sandbox products/prices to create (mirror only what is on sale), Gavriel creates them.
+- Test hostname: `test.check.answertrackerai.com` (A record to the same VM as production, added by Gavriel). Caddy gets a separate site block for it pointing at the test instance port; DOM supplies the block.
+- Secrets live only on the VM in the test instance's own env file (e.g. `/opt/avc-test/mode.env`, chmod 600, root-owned), never in the repo, chat, CI logs or `/opt/avc`. Names: `POLAR_SANDBOX_TOKEN`, `POLAR_WEBHOOK_SECRET` (the sandbox webhook's secret), `AVC_POLAR_SANDBOX_LINKS`, `AVC_TEST_TOKEN`, `AVC_TEST_INBOX`, `AIVIS_TEST_MODE=1`. Sandbox webhook URL: `https://test.check.answertrackerai.com/api/polar/webhook`, event `order.paid`.
