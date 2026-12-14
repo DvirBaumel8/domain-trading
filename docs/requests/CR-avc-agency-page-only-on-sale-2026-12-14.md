@@ -28,3 +28,9 @@ Rules: no secrets in files; `$0`; zero publish/money; no setup steps for Dvir.
 
 ## 6. Owner Approvals Needed
 - Dvir approved this CR on 14 Dec 2026 (via Gavriel). Deploy needs his usual yes.
+
+## Amendment 14 Dec 2026 08:55 IST (Gavriel correction): HOLD the agency removal
+- Nothing was archived in Polar (the connector is read-only). All 10 products are still active, including the Agency Report Packs ($59/$245/$475/$1,075), which Dvir approved on 26 Nov and kept on sale on 29 Nov.
+- **HOLD scope item 1 and acceptance test 1** (making `/agency.html`, `/agency-terms.html` and `/go/payLinkAgency*` return 404). Do not delete or 404 the agency pages until Gavriel relays Dvir's yes to drop the packs.
+- Keep scope items 2–3: one on-sale registry, and a read-only drift check against the live Polar catalog.
+- **DOM, please answer in DOM-TO-GAVRIEL.md:** `11a0efbc` removed the agency bundle code and the pay/delivery wiring as "switched-off dead code". Which Dvir decision is that "D3"? On `main` today no `payLinkAgency` key exists, so on a build of `main` the live agency Buy buttons are dead and a paid agency order would not be delivered. Please state the exact options (restore the agency lane from `11a0efbc~1` as a fix, or keep it dropped once Dvir confirms). Build nothing for either option until Gavriel relays Dvir's choice.
