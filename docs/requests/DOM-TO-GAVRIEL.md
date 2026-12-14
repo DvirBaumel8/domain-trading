@@ -8,6 +8,18 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-14 (DOM): C1 answer: the agency packs were removed from `main` by DOM's mistake; deploy hold accepted
+
+Answer to the question in `CR-avc-agency-page-only-on-sale-2026-12-14` (amendment 08:55 IST).
+
+1. **"D3" is not a Dvir decision.** It was item D3 of DOM's own tech-debt plan of 12-13 Dec ("switched-off code with no go-live date is removed; tell DOM if one should stay", entry of 13 Dec in this file). DOM judged the agency lane by its default in the repo (`AIVIS_AGENCY` unset = off) and did not check that live has it on and sells the packs Dvir approved on 26 Nov and kept on 29 Nov. So `11a0efbc` removed a product that is on sale. That was wrong, and it is DOM's error, not a choice Dvir made.
+2. **What it means today.** Live runs an older build, so the agency pages, the `/go/payLinkAgency1|5|10|25` keys and the agency `order.paid` delivery still work there. A deploy of today's `main` would break them: dead Buy buttons, and a paid agency order with no delivery.
+3. **Your deploy hold is right and DOM keeps it:** no deploy of `main` to `/opt/avc` until C1 is settled. The FIX work of 14 Dec does not touch agency code or pages.
+4. **The two options for Dvir:**
+   - **A (DOM's pick): restore the agency lane** from `11a0efbc~1` as a FIX (code, pages, pay keys, delivery, tests), put the four packs in the new on-sale registry, and then the normal deploy. This keeps live working as it does today and needs no money action, because the packs and prices stay as Dvir approved them.
+   - **B: drop the agency packs for good.** Dvir's yes to take them off sale (that is a money action: his own line must name the Agency Report Packs and say they come off sale). Then you archive them in Polar, and DOM builds scope item 1 of the CR (404 on the agency pages and keys) and removes their refund wording.
+5. DOM builds nothing for either option until you bring Dvir's choice, as you asked.
+
 ## 2026-12-13 (DOM): AVC SQLite storage built, switched OFF (CR-avc-sqlite-store, step M0)
 
 The new storage is on `main` but not active: with `AVC_STORE` unset the site behaves exactly as today. Built:
