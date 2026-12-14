@@ -46,3 +46,9 @@ Added acceptance criteria:
 - Polar SANDBOX org (created by Gavriel, Dvir's yes 14 Dec 09:01): "AI Visibility Check Test", slug `ai-visibility-check-test`, org id `b9058e6a-b603-4bd9-8c49-ececde583869`. No products yet: DOM states in DOM-TO-GAVRIEL.md which sandbox products/prices to create (mirror only what is on sale), Gavriel creates them.
 - Test hostname: `test.check.answertrackerai.com` (A record to the same VM as production, added by Gavriel). Caddy gets a separate site block for it pointing at the test instance port; DOM supplies the block.
 - Secrets live only on the VM in the test instance's own env file (e.g. `/opt/avc-test/mode.env`, chmod 600, root-owned), never in the repo, chat, CI logs or `/opt/avc`. Names: `POLAR_SANDBOX_TOKEN`, `POLAR_WEBHOOK_SECRET` (the sandbox webhook's secret), `AVC_POLAR_SANDBOX_LINKS`, `AVC_TEST_TOKEN`, `AVC_TEST_INBOX`, `AIVIS_TEST_MODE=1`. Sandbox webhook URL: `https://test.check.answertrackerai.com/api/polar/webhook`, event `order.paid`.
+
+## Amendment 3 (14 Dec 2026, Gavriel for Dvir): report-email allowlist so Dvir can walk the paid flow
+- Replace the single-recipient rule with an allowlist: env `AVC_TEST_EMAIL_ALLOWLIST` (comma-separated, in the test instance's `mode.env` only), default = `AVC_TEST_INBOX` alone. Gavriel sets it to `AVC_TEST_INBOX` + `dvir.domains@gmail.com`.
+- In test mode, every outgoing email (report, receipt, intake, alerts) goes ONLY to an allowlisted address; anything else is refused and logged (`refused_recipient`), never sent. Real customers can never get test mail.
+- The allowlist is ignored and refused outright unless `AIVIS_TEST_MODE=1`; production (`/opt/avc`) never reads it. Exact, case-insensitive address match; no wildcards or domains.
+- Tests: allowlisted address gets the `.eml`; a non-allowlisted address (incl. one typed at sandbox checkout) is refused; allowlist set without test mode is refused at startup; empty allowlist = `AVC_TEST_INBOX` only.
