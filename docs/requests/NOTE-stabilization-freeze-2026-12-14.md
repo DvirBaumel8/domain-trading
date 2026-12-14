@@ -12,3 +12,7 @@ By: DOM Architect (Grok Bot) for Gavriel.
 ## Agency amendment (critical, live)
 - CORRECTED 08:55 IST: nothing was archived in Polar and the agency packs are still active and approved by Dvir. See the HOLD amendment in CR-avc-agency-page-only-on-sale. Live check 14 Dec 08:45 IST: `/agency.html` and `/agency-terms.html` return 200 with `/go/payLinkAgency1|5|10|25`, while `main` has no `payLinkAgency` key since `11a0efbc`.
 - The stale-file fix (serve only files in the current build) is also on HOLD for the agency pages until Dvir decides.
+
+## Deploy hold (Gavriel, 14 Dec 08:48 IST)
+- Until Dvir answers C1, no deploy to live may drop `payLinkAgency*` or the agency `order.paid` delivery. If a deploy must go out first, its agency behaviour comes from `11a0efbc~1`. Gavriel runs the live SHA check on the VM.
+- Sweep fix CRs filed 14 Dec: CR-avc-walkthrough-fixes, CR-apify-brand-mention-output-and-listing, CR-rapidapi-latency-and-docs.
