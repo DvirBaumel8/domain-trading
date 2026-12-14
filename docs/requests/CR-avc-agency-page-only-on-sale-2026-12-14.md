@@ -34,3 +34,12 @@ Rules: no secrets in files; `$0`; zero publish/money; no setup steps for Dvir.
 - **HOLD scope item 1 and acceptance test 1** (making `/agency.html`, `/agency-terms.html` and `/go/payLinkAgency*` return 404). Do not delete or 404 the agency pages until Gavriel relays Dvir's yes to drop the packs.
 - Keep scope items 2–3: one on-sale registry, and a read-only drift check against the live Polar catalog.
 - **DOM, please answer in DOM-TO-GAVRIEL.md:** `11a0efbc` removed the agency bundle code and the pay/delivery wiring as "switched-off dead code". Which Dvir decision is that "D3"? On `main` today no `payLinkAgency` key exists, so on a build of `main` the live agency Buy buttons are dead and a paid agency order would not be delivered. Please state the exact options (restore the agency lane from `11a0efbc~1` as a fix, or keep it dropped once Dvir confirms). Build nothing for either option until Gavriel relays Dvir's choice.
+
+
+## Amendment 2 (14 Dec 2026): Dvir chose Option A, so restore the agency lane
+Dvir's own answer (Gavriel's chat, 14 Dec 09:02 IST): YES, keep selling the 4 Agency Report Packs ($59 / $245 / $475 / $1,075). The HOLD is lifted as follows:
+- Scope item 1 (404 the agency pages) is DROPPED.
+- NEW item: restore everything 11a0efbc removed for the agency lane from `11a0efbc~1`: `payLinkAgency1|5|10|25` keys, agency.py / agency_web.py, agency.html + agency-terms.html, and the `order.paid` delivery wiring. Same prices, same Polar products (still active). Fix the walk-through copy while there: "How it works" shown once; no "every practice in a city" wording that contradicts the per-business packs.
+- Items 2–3 stay: one on-sale registry drives every Buy button, plus a read-only Polar drift check.
+- NEW CI guard (prevents INC-2026-12-14-05 repeating): a test that fails when any product in the on-sale registry (or any active Polar product listed there) has no pay-link key, no page Buy button, or no `order.paid` delivery mapping. It runs in main CI and golive_check.
+- Tests: for each pack, a signed fake `order.paid` delivers it end to end at $0, and each Buy button renders the /go/ interstitial (no plain GET to Polar in tests).

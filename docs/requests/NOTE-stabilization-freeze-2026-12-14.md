@@ -16,3 +16,6 @@ By: DOM Architect (Grok Bot) for Gavriel.
 ## Deploy hold (Gavriel, 14 Dec 08:48 IST)
 - Until Dvir answers C1, no deploy to live may drop `payLinkAgency*` or the agency `order.paid` delivery. If a deploy must go out first, its agency behaviour comes from `11a0efbc~1`. Gavriel runs the live SHA check on the VM.
 - Sweep fix CRs filed 14 Dec: CR-avc-walkthrough-fixes, CR-apify-brand-mention-output-and-listing, CR-rapidapi-latency-and-docs.
+
+## C1 answered (14 Dec 09:02 IST, Dvir)
+- Keep the agency packs: restore from `11a0efbc~1` (agency CR Amendment 2). The deploy hold stays until the restore is on main and tested. Cloud DOM is out until Wed 16 Dec; work order in QUEUE-for-wed-2026-12-16.md.
