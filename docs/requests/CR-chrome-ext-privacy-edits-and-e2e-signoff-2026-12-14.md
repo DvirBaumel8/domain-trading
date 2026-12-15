@@ -26,3 +26,8 @@ Page goes live with the next approved deploy. Store upload stays Gavriel's with 
 
 ## 6. Owner Approvals
 None for this CR. Upload and deploy: Dvir's yes.
+
+## Amendment 1 (15 Dec 2026, readiness audit): rebuild the zip; hash rule
+- A1.1 `chrome-ext/dist/` is gitignored, so the package `chrome-ext/dist/can-ai-read-my-site-0.1.0.zip` is not in the repo. DOM rebuilds it from main with `chrome-ext/scripts/build-zip.mjs` (chrome-ext has no change since `0682b9e5`) and reports the new sha256. Gavriel holds a copy whose sha256 is `2ca9ffaa62e176683423955b3599b251380798cce38b93d52f2206a52ca74829`. If the rebuilt hash equals it, the E2E result applies to the file Gavriel holds. If it DIFFERS, DOM reports both hashes and the cause (timestamps?) in `DOM-TO-GAVRIEL.md`, makes the build reproducible if the cause is a timestamp, and signs off on the REBUILT hash; the QA note says why it differs. Gavriel then uploads a package whose hash DOM signed (DOM attaches it as a CI artifact, or lists per-file hashes so Gavriel can compare file by file).
+- A1.2 The QA note lists: the sha256, the manifest permissions (`activeTab`, `scripting`), the number of network calls (expected 0 outside the open site and its 3 same-site files) and the 6 privacy strings.
+- A1.3 The Store upload waits for: this item's sign-off, item 4's deploy (the privacy page must be live with the new text; Gavriel re-curls it), Risk & Review CLEAR and Dvir's yes. None of these is DOM's.

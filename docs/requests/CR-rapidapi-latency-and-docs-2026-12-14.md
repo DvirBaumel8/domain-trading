@@ -22,3 +22,6 @@ Standard gate; redeploy of the API hosts only with Dvir's yes.
 
 ## 6. Owner Approvals Needed
 Redeploy and listing/plan changes: Dvir's yes. Code: none.
+
+## Note (15 Dec 2026, readiness audit): where the specs go
+Put the OpenAPI specs in `apify-actors/rapidapi-<name>/openapi.json` and list the paths in `DOM-TO-GAVRIEL.md`. The capped free plan stays code-only behind its OFF switch; no listing change is DOM's (Gavriel's, with Dvir's yes, after the code is live).

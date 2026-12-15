@@ -22,3 +22,6 @@ No new paid services; no changes to scoring.
 
 ## 6. Owner Approvals Needed
 Fix under the freeze; none beyond the normal gate.
+
+## Note (15 Dec 2026, readiness audit): what DOM builds
+DOM builds the check as a script (for example `scripts/prefilter_alert.py`) plus a `workflow_dispatch`-able workflow, with the unit test above. Trigger: DOM decides and states it; the default is a box routine owned by Gavriel that dispatches it at 16:00 UTC (= 18:00 IST in winter). DOM creates no box routine. The result goes to the job summary and a `DOM-TO-GAVRIEL.md` line. "One real day green" is verified on 17 Dec, not 16 Dec: DOM does not wait for it.

@@ -46,3 +46,6 @@ Built on `main`, code only. Nothing is pushed to Apify.
 - **One fact to check.** This repo records `ai-brand-mention-check` as **private and unpriced**: the PRIVATE list in `apify-push.yml` has a guard that fails if it is public or priced, and the CHANGELOG says "Private and unpublished". The CR says it is public on the Store. A merge to `main` does **not** rebuild it, because it is not a live auto-built actor and only a manual push updates it. If it really is public on the Store, that was done by hand outside this repo, and the next manual push guard will fail on it. Please check its Store status in your browser and tell DOM which is true. The fix reaches Apify only on Dvir's manual push batch, as your CR says.
 
 Nothing needs Dvir now. Later he needs to say yes to the manual push of this actor.
+
+## Amendment 1 (15 Dec 2026, readiness audit): Store-status question answered
+The open question about the Store status is answered: the actor is public and priced on the Apify Store (see Amendment 1 in `CR-apify-push-new-version-and-live-mode-fix-2026-12-14.md`). Nothing more to check or ask.

@@ -23,3 +23,10 @@ Weekly QA adds a check that every Apify actor's live build matches the folder's 
 
 ## 6. Owner Approvals
 The push itself: approved by Dvir 14 Dec 09:01 IST. No price, listing or visibility change.
+
+## Amendment 1 (15 Dec 2026, readiness audit): never push a version without the live env vars
+- A1. Answer to the zero-burn CR's open question: `ai-brand-mention-check` IS public and priced on the Apify Store today (Gavriel, fetch-actor-details 14 Dec 2026; PAY_PER_EVENT $0.06 / $0.05 GOLD). The repo is wrong, the Store is right; no further check is needed. Move it to the LIVE list as scope 2 says.
+- A2. Never create a version that has fewer env vars than the live one. Apify cannot return secret env values, so a new version cannot be filled by copying them; do not try. If version 0.3 is missing: first `GET /v2/acts/{id}/versions`. If any version exists, PUT the new source files into the LATEST EXISTING version number (that keeps its envVars) and build that. Say in `DOM-TO-GAVRIEL.md` which number was used (the `0.3` in `actor.json` is then only the repo's label; update the guard and tests to accept this). Create a new version only when NO version exists at all (not the case today). Unit test with the fake Apify API: a PUT to the latest version keeps envVars, and the code path never sends an `envVars` field.
+- A3. Before the push, `apify_baseline.py` records the live env var NAMES (never values). If `FREE_PLAN_MAX_ROWS` is among them, do NOT push: write it in `DOM-TO-GAVRIEL.md` (Gavriel removes it on Apify with Dvir's yes) and carry on with the other items. If it is not among them, push.
+- A4. Proof after the push (first one possible at $0): a FREE-tier test run on the platform that ends with the paid-plan message, or a run log showing 0 provider calls. If neither is possible without spend, report the build number plus the unit test names and mark proof "pending Gavriel's free-tier run".
+- This is the only Apify push in the whole queue (item 8 does not push). No new approval is needed: Dvir's yes was given 14 Dec 09:01 IST.

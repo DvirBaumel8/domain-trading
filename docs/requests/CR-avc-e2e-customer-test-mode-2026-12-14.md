@@ -59,3 +59,39 @@ Added acceptance criteria:
 - TLS: Caddy's automatic HTTPS issues the cert for the new site block; no cert files, no certbot.
 - DOM supplies: (1) the new `test.check.answertrackerai.com { reverse_proxy <test-container>:<port> }` block only, (2) a compose file for the test instance under `/opt/avc-test` on network `web`, (3) apply steps for Gavriel in the style of `switch-host.sh`: back up the Caddyfile, append the block, `caddy validate`, then reload; never edit the production `check.answertrackerai.com` block or `/opt/avc`. The `/api/polar/webhook` route is served by the test instance itself (same app route as production, sandbox secret).
 - Acceptance: `curl -sI https://test.check.answertrackerai.com/health` gives 200 with a valid cert; production `/health` still answers with an unchanged `git_sha`.
+
+## Amendment 5 (15 Dec 2026, readiness audit): everything DOM needs, written down (overrides Amendments 2 to 4 where they differ)
+Cloud DOM cannot read Gavriel's box files, so the facts are pasted here. They are as of 4-10 Dec 2026; DOM writes them into the apply steps and Gavriel re-verifies them on the VM at apply time.
+
+**VM facts (Appendix)**
+- One Oracle VM (arm64, 92.4.213.108). Reverse proxy: Caddy 2 in container `ghl-caddy-1` (compose project `ghl`, files `/opt/ghl/compose.oracle.yml` and `/opt/ghl/Caddyfile`, mounted at `/etc/caddy/Caddyfile` inside the container), ports 80/443, automatic Let's Encrypt (HTTP-01), HTTP -> 308 HTTPS. No nginx, no certbot.
+- Shared docker network: `web` (external). AVC production: project `avc`, container `avc-app-1`, upstream `avc:8080`, host `127.0.0.1:8081->8080`, volume `avc-data`, mem_limit 1g, files `/opt/avc/{Dockerfile, compose.yml, .env, mode.env, up.sh}`, repo checkout `/opt/avc/repo`. AVC preview: project `avc-preview`, container `avc-preview-app-1`, `127.0.0.1:8082`, no secrets, own volume, built with `git archive`. The Dockerfile is python:3.13-slim, non-root uid 10001, in the repo at `ai-visibility-check/deploy/vm/Dockerfile`.
+- Caddy block model: test/preview hosts carry `X-Robots-Tag noindex`, `header_up -CF-Connecting-IP`, `encode gzip`. Production `check.answertrackerai.com` has no X-Robots-Tag.
+- DNS is done: A `test.check.answertrackerai.com` -> 92.4.213.108, TTL 600.
+- DO NOT TOUCH: `/opt/avc`, `/opt/avc/repo`, `/opt/avc/.env`, `/opt/avc/mode.env`, the `check.answertrackerai.com` and `answertrackerai.com` blocks, any other app's containers. DOM never reads `/opt/avc/.env` (a full copy of the production env).
+
+**A5.1 Sandbox products to mirror (what is on sale today):** "AI Visibility Check report" $149 one-time (key `payLinkCheck`) and the four Agency Report Packs $59 / $245 / $475 / $1,075 (keys `payLinkAgency1|5|10|25`). Nothing else: Monthly ($29) and Accuracy ($39) stay off. Gavriel creates these five in the sandbox org `b9058e6a-b603-4bd9-8c49-ececde583869` after DOM publishes the format in A5.2.
+
+**A5.2 Formats (DOM defines them in this CR and in `DOM-TO-GAVRIEL.md`):** the exact format of `AVC_POLAR_SANDBOX_LINKS` (for example JSON `{"payLinkCheck":"<url>","payLinkAgency1":"<url>",...}`), the sandbox product-id env names (sandbox ids differ from the production ids; startup REFUSES a production id: base check `5a9d5f7a-72a6-4ea4-8ae7-e9d4ac498fde` and the four pack ids in the agency CR, Amendment 3), and the sandbox API base (`sandbox-api.polar.sh`). Tests use fixtures with placeholder ids, never real ones.
+
+**A5.3 Env of the test instance (names only; Gavriel puts the values in `/opt/avc-test/mode.env`, chmod 600):** `AIVIS_TEST_MODE=1`, `AVC_TEST_TOKEN`, `AVC_TEST_INBOX`, `AVC_TEST_EMAIL_ALLOWLIST`, `AVC_TEST_SEED` (optional), `AVC_SMTP_HOST`, `AVC_SMTP_PORT`, `AVC_SMTP_USER`, `AVC_SMTP_PASSWORD`, `AVC_MAIL_FROM`, `POLAR_SANDBOX_TOKEN`, `POLAR_WEBHOOK_SECRET` (the sandbox webhook's), `AVC_POLAR_SANDBOX_LINKS`, `AIVIS_PUBLIC_BASE_URL=https://test.check.answertrackerai.com`, `AIVIS_AUTORUN=0`, `AIVIS_ALLOW_PAID=0`, local store only (no `ORDERS_GITHUB_TOKEN`, no `ORDERS_REPO`), `AVC_OUTBOX_DIR` on the test volume. The compose file for `/opt/avc-test` uses `env_file: mode.env` ONLY (never `/opt/avc/.env`), its own volume (`avc-test-data`), container name `avc-test-app-1`, host port `127.0.0.1:8083` or none (8081 = production, 8082 = avc-preview, so never those), network `web` with alias `avc-test`. Startup refuses if any production-only name is present (`ORDERS_GITHUB_TOKEN`, a production product id, a token for `api.polar.sh`). Add a test for each refusal.
+
+**A5.4 Build:** the test image is built from the signed-off SHA of this item with `git archive` into `/opt/avc-test/repo` (as avc-preview was); `/opt/avc` and `/opt/avc/repo` are not touched; image tag `avc-test:<sha>`. DOM writes the exact apply steps (Gavriel runs them), including copying `deploy/vm/Dockerfile`. Production's image will NOT contain this code (this item lands after item 4's deploy), so the test instance needs its own build.
+
+**A5.5 Caddy block to supply (production's block is the model; do not edit it):**
+```
+test.check.answertrackerai.com {
+    encode gzip
+    header X-Robots-Tag "noindex, nofollow"
+    reverse_proxy avc-test:8080 {
+        header_up -CF-Connecting-IP
+    }
+}
+```
+Apply steps (style of the earlier `switch-host.sh`): refuse unless `dig +short test.check.answertrackerai.com` = 92.4.213.108; `cp -p /opt/ghl/Caddyfile /opt/ghl/Caddyfile.bak-pre-avc-test-<stamp>`; build the new file (old + block); `docker cp` it into `ghl-caddy-1:/tmp/Caddyfile.new`; `docker exec ghl-caddy-1 caddy validate --config /tmp/Caddyfile.new --adapter caddyfile`; only if valid, write `/opt/ghl/Caddyfile` and `docker exec ghl-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile`; then `curl -s -o /dev/null -w "%{http_code}" https://test.check.answertrackerai.com/health`. ROLLBACK = restore the `.bak-pre-avc-test-<stamp>` file and reload; the test container can then be stopped with `docker compose -p avc-test down`. Acceptance = Amendment 4 plus: `GET /robots.txt` on the test host says `Disallow: /`, and `POST /api/polar/webhook` with a bad signature answers 401 on the test host.
+
+**A5.6 SMTP:** the test instance sends mail only through the SMTP settings in `mode.env` and only to the allowlist. Today `testmode.py` sends only if all of `AVC_SMTP_HOST`, `AVC_SMTP_PORT`, `AVC_SMTP_USER`, `AVC_SMTP_PASSWORD`, `AVC_MAIL_FROM` are set, otherwise it writes a `.eml` into `AVC_OUTBOX_DIR`. With SMTP unset the walk reports "email not delivered, outbox only" (never fails silently). DOM adds a test for both paths. Gavriel supplies the SMTP values; DOM never sees them.
+
+**A5.7 Order of work in this item:** everything that needs no sandbox first and merged (mocks, scenarios, allowlist, startup refusals, stats exclusion, compose and Caddy files, apply steps, the formats in A5.2). The sandbox-dependent acceptance ("Gavriel's sandbox purchase end to end") is reported as "waiting for Gavriel's sandbox setup" and does NOT hold up items 6 to 8. Gavriel's side (not DOM's, not Dvir's setup): create the 5 sandbox products and links, the sandbox webhook (URL `https://test.check.answertrackerai.com/api/polar/webhook`, event `order.paid`), fill the allowlist (`AVC_TEST_INBOX` + `dvir.domains@gmail.com`), and apply DOM's compose/Caddy steps, each account action with Dvir's one-tap yes.
+
+**A5.8 Correction to Amendment 1(a):** cloud DOM cannot read the production DB on the VM, so DOM does NOT list or use it. Use only the repo fixtures (196 stored real answers: 180 Raleigh + 16 Phoenix). If Gavriel reports a DB answer inventory in `DOM-TO-GAVRIEL.md`, DOM may use it after PII scrub, but no step waits for it.

@@ -21,3 +21,6 @@ No Render or repo setting changes; no new token names; no write access (the API 
 
 ## 6. Owner Approvals Needed
 Fix under the freeze; the deploy follows the normal gate (DOM sign-off + READY QA). Gavriel to confirm with Dvir.
+
+## Note (15 Dec 2026, readiness audit): who deploys
+The DOM Render service deploy follows the same sign-off as any DOM Render change: state in `DOM-TO-GAVRIEL.md` whether the merge to main auto-deploys or DOM deploys it. Gavriel asks Dvir for the usual deploy yes in the morning report; DOM does not wait for it to merge the one-line commit. After the deploy DOM posts the live `/health` version; Gavriel then confirms `/check` = 200 with the box token and reports back. (The "75b3bf20" mentioned above is history only.)

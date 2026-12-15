@@ -29,3 +29,9 @@ Standard: DOM E2E sign-off + READY QA, then the next `/opt/avc` deploy with Dvir
 
 ## 6. Owner Approvals Needed
 None for code. A fresh paid sample run, if item 1 needs one: Dvir's yes.
+
+## Amendment 1 (15 Dec 2026, readiness audit): HOLD lifted, refunds text, fallback
+- A1.1 Item 6 and the "leave agency refund wording while C1 is on HOLD" line in item 3 are VOID: the agency packs are back on sale (agency CR, Amendment 2). Item 3's on-sale registry is now: AI Visibility Check ($149) + the four Agency Report Packs ($59 / $245 / $475 / $1,075). `refunds.html` must name only those: remove the sentence about Maps, Listings, Content and the Bundle, and add one sentence for the agency packs (same 5-business-day delivery promise and the same "no refund because an AI answer does not name you" rule, per pack, with the pack size in the text). Check that the refund text in `agency-terms.html` says the same.
+- A1.2 Edit EVERY source of the refunds text: `site/refunds.html` AND the sentence swaps done at serve time in `server.render_page` (and `freemium.py` / `track.py` if they swap it too). The file's own comment says the live text is swapped there, so editing only the HTML would not change the live page. Add a test that renders `/refunds.html` THROUGH THE SERVER and asserts no registry-missing product name appears (and that "$149" and the pack sizes do).
+- A1.3 Item 1 fallback: if the stored answers cannot reproduce a paid-method report, log the missing piece in `DOM-TO-GAVRIEL.md`, leave `sample-report.*` unchanged, and carry on with the rest of this item AND the queue (this must not stop item 4 or later). The sample then stays an open HIGH for Gavriel to bring to Dvir (a fresh paid run needs his yes).
+- A1.4 Inputs are in the repo: `docs/requests/CR-avc-paid-quality-r3-2026-12-08.assets/raleigh-r3-answers.json` and `raleigh-r3-name-labels.json` (copies in `ai-visibility-check/engine/tests/fixtures/golden/r3/`).

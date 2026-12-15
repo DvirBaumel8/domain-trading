@@ -23,3 +23,8 @@ Standard gate; Apify push only in a Dvir-approved push batch.
 
 ## 6. Owner Approvals Needed
 Push to Apify and any price change: Dvir's yes. Code: none.
+
+## Amendment 1 (15 Dec 2026, readiness audit): cost is an estimate, icon spec, no push
+- A1.1 Cost per row is COMPUTED, not measured (replaces "measured cost per row by engine" in scope 3; $0 AI spend still applies, no live provider call). Use the providers' published per-token prices (cite the price page and the date in the answer), the token counts of the stored answers in `ai-visibility-check/engine/tests/fixtures/golden` (`r3/raleigh-r3-answers.json` 180 answers, `phoenix-hvac-run-anon.json` 16), and the actor's own request sizes. Report per engine: average input/output tokens, cost per row, and the lowest price per 1,000 rows at 50% margin for each engine mix. Label it "estimate".
+- A1.2 Icon: a 512x512 PNG (plus an SVG source) at `apify-actors/ai-brand-mention-check/.actor/icon.png`, our own simple art, no third-party logo; list its sha256 in `DOM-TO-GAVRIEL.md`.
+- A1.3 This item changes the actor source only; DOM does NOT push it. The push goes with a later Dvir-approved batch; item 1's push is the only push in this queue.
