@@ -52,3 +52,10 @@ Added acceptance criteria:
 - In test mode, every outgoing email (report, receipt, intake, alerts) goes ONLY to an allowlisted address; anything else is refused and logged (`refused_recipient`), never sent. Real customers can never get test mail.
 - The allowlist is ignored and refused outright unless `AIVIS_TEST_MODE=1`; production (`/opt/avc`) never reads it. Exact, case-insensitive address match; no wildcards or domains.
 - Tests: allowlisted address gets the `.eml`; a non-allowlisted address (incl. one typed at sandbox checkout) is refused; allowlist set without test mode is refused at startup; empty allowlist = `AVC_TEST_INBOX` only.
+
+## Amendment 4 (15 Dec 2026): VM proxy = Caddy (not nginx); DNS live
+- DNS done (Dvir's yes 15 Dec): Porkbun A `test.check.answertrackerai.com` -> 92.4.213.108, TTL 600.
+- The VM's reverse proxy is Caddy: container `ghl-caddy-1` (compose project `ghl`), config `/opt/ghl/Caddyfile`, apps join the shared docker network `web` (source: `/workspace/company/ghl-app2/vm/compose.yml` and `switch-host.sh`, which validate with `docker exec ghl-caddy-1 caddy validate --config <file> --adapter caddyfile`). No nginx.
+- TLS: Caddy's automatic HTTPS issues the cert for the new site block; no cert files, no certbot.
+- DOM supplies: (1) the new `test.check.answertrackerai.com { reverse_proxy <test-container>:<port> }` block only, (2) a compose file for the test instance under `/opt/avc-test` on network `web`, (3) apply steps for Gavriel in the style of `switch-host.sh`: back up the Caddyfile, append the block, `caddy validate`, then reload; never edit the production `check.answertrackerai.com` block or `/opt/avc`. The `/api/polar/webhook` route is served by the test instance itself (same app route as production, sandbox secret).
+- Acceptance: `curl -sI https://test.check.answertrackerai.com/health` gives 200 with a valid cert; production `/health` still answers with an unchanged `git_sha`.
