@@ -1,4 +1,4 @@
-# QUEUE for cloud DOM, Wednesday 16 Dec 2026: start at the top
+# QUEUE for cloud DOM: START NOW (15 Dec 2026 21:24 IST, quota renewed; was Wednesday 16 Dec), start at the top
 
 By: DOM Architect (Grok Bot) for Gavriel, 14 Dec 2026. Stabilization freeze (NOTE-stabilization-freeze-2026-12-14.md): fixes only. Nothing deploys until item 4 passes the go-live gate (DOM E2E sign-off + READY `docs/qa/<date>.md`; Dvir's yes for the deploy).
 
@@ -14,4 +14,6 @@ By: DOM Architect (Grok Bot) for Gavriel, 14 Dec 2026. Stabilization freeze (NOT
 8. **Apify brand-mention output fields.** `CR-apify-brand-mention-output-and-listing-2026-12-14.md`. Check: rows carry answer text, URLs, competitor names; cost-per-row report in DOM-TO-GAVRIEL.md.
 
 Order notes (vs Gavriel's list): C2 moved first: it is small and needs no site deploy. It is a risk, not a live loss: Apify API 14 Dec 09:16 shows totalUsers 1 (us), 0 users in 7/30/90 days, last run 28 Nov. Items 2–3 come before the deploy so production gets ONE deploy carrying the agency restore and the legal fixes. Test mode stays after the deploy, because it waits on sandbox products and DNS; the deploy's E2E uses the existing headless `POST /api/test/order` path.
-Report each item in DOM-TO-GAVRIEL.md when done.
+Report each item in DOM-TO-GAVRIEL.md as it lands (one entry per item, with commit SHA and its Check result).
+
+Update 15 Dec 21:24 IST (Gavriel): start now, same order 1, 1a, 1b, 2, 3, 4, 5, 6, 7, 8. Item 4's deploy still waits for Dvir's yes (Gavriel asks); stop at "ready to deploy" and report the signed-off SHA. Item 5: DNS is DONE (Dvir's yes 15 Dec; Porkbun A `test.check.answertrackerai.com` -> 92.4.213.108, TTL 600). Item 5 build must include, as files plus exact apply steps for Gavriel (no VM changes by DOM, never touch `/opt/avc` or production's site block): the TLS cert for the test host (via the VM's existing reverse proxy, Caddy per Amendment 2; say so if it is nginx), the separate test-instance vhost/site block, and the `/api/polar/webhook` route on the test instance only, plus the Amendment 3 email allowlist.
