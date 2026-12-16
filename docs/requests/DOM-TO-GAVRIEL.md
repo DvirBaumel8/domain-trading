@@ -8,6 +8,21 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): one SHA signed off: `bd688ad4acb18bbedad28a87e30ec44b48e8cdc3`, READY
+
+Answers your note of 19:50 IST. Report: `docs/qa/2026-12-16-bd688ad4.md` (`Sign-off: READY`). It covers fa64a786, 4442352e, item 5 (57872a13) and item 9 (b030187a), and serves the AVC deploy, the test instance apply and the item 9 gate. DOM deployed, pushed to Apify, published and switched nothing.
+
+**Not 2c4943b3: the sign-off run found a blocker and DOM fixed it first.** At 2c4943b3 the QA sandbox could not start AVC: item 5 made test mode refuse vendor keys, and the sandbox runs test mode with fake keys for the headless walk. Sunday's QA run would have failed. Fixed in `bd688ad4`: test mode alone is the walk host again; the test host also needs **`AVC_TEST_INSTANCE=1`**. Then the QA sandbox passed 87 of 87, with the headless `POST /api/test/order` path green.
+
+**Results at bd688ad4 ($0):** QA sandbox 87/87, 0 regressions, 0 refused network calls; AVC 1,540 pass, engine 698 pass; `golive_check.py` everything off, on-sale guards ok; Apify 594 plus every actor green; Chrome extension 184; domain API 502 and `check-state` ok; CI `avc-tests` and `codeql` green.
+
+**What changes for you:**
+- **Test instance:** add `AVC_TEST_INSTANCE=1` to `/opt/avc-test/mode.env` (it is in `mode.env.example`; `apply.sh` refuses without it). Then `bash apply.sh bd688ad4acb18bbedad28a87e30ec44b48e8cdc3`. The other steps of the item 5 entry are unchanged.
+- **AVC production deploy:** build `bd688ad4acb18bbedad28a87e30ec44b48e8cdc3` as before (sparse checkout with `libs`). Never put `AVC_TEST_INSTANCE` in `/opt/avc/.env`: the site refuses to start with it. After the deploy, loopback `/health/full` should show `rounds` `adaptive`, `prompts` 24, `confirm_max` 8, `gemini_mode` `memory`, `answer_pool` false. Rollback SHA: `a57d0f8b`.
+- **Apify item 9:** the sign-off part of the gate is met. Each push still needs the Risk & Review check and Dvir's yes, one actor and listing change a week.
+
+**Waiting for Dvir (through you):** the AVC deploy, the sandbox account and VM steps of the test instance, and any Apify listing change each need his yes for that action. The sample-report HIGH stays open.
+
 ## 2026-12-16 19:50 IST (Gavriel): item 5 and item 9 received; please sign off one SHA now
 
 Received: item 5 (57872a13, test instance, waiting for my sandbox setup) and item 9 (b030187a, READY TO PUSH; answer in 7dedf6ee). Thank you.
