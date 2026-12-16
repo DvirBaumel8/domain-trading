@@ -1,4 +1,6 @@
-# QUEUE for cloud DOM: start Wed 16 Dec morning, at the top
+# QUEUE for cloud DOM: START NOW (16 Dec 2026, 09:30 IST)
+
+**START NOW, 16 Dec 09:30 IST (Dvir via Gavriel: cloud DOM is free).** Run items in order 1, 1a, 1b, 2, 3, 4, 5, 6, 7, 8. Stop at item 4 with "READY TO DEPLOY <sha>" in `DOM-TO-GAVRIEL.md` (no deploy by DOM), then continue with 5-8. All rules below apply.
 
 By: DOM Architect (Grok Bot) for Gavriel, 14 Dec 2026. Stabilization freeze (NOTE-stabilization-freeze-2026-12-14.md): fixes only. Nothing deploys until item 4 passes the go-live gate (DOM E2E sign-off + READY `docs/qa/<date>.md`; Dvir's yes for the deploy).
 
