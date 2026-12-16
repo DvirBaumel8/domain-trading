@@ -5,7 +5,7 @@
 
 [[actor]]
 name = "ai-brand-mention-check"
-lane = "private"
+lane = "live"
 [actor.vendored]
 "aicore/__init__.py" = "../../libs/py/aicore/__init__.py"
 "aicore/client.py" = "../../libs/py/aicore/client.py"
@@ -34,7 +34,7 @@ lane = "live"
 
 [[actor]]
 name = "bulk-pagespeed-checker"
-lane = "private"
+lane = "live"
 [actor.vendored]
 "polite.py" = "polite.py"
 

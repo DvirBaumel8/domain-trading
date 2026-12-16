@@ -20,10 +20,10 @@ import apify_push_source as push_source  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
-PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker"}
+PRIVATE = {"wayback-domain-history"}
 LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber",
-        "bulk-dns-email-auth-checker", "ai-brand-mention-check"}
-MANUAL_ONLY = {"podcast-transcriber", "ai-brand-mention-check"}  # live, never rebuilt by a merge
+        "bulk-dns-email-auth-checker", "ai-brand-mention-check", "bulk-pagespeed-checker"}
+MANUAL_ONLY = {"podcast-transcriber", "ai-brand-mention-check", "bulk-pagespeed-checker"}  # live, never rebuilt by a merge
 
 
 # ---- post-push guard
@@ -321,7 +321,8 @@ def test_pagination_collects_all_runs(monkeypatch):
 def test_actor_with_zero_runs():
     http, _ = fake_api({"A": {"actor": actor("A"), "runs": [], "reviews": [], "issues": []}})
     a = usage.collect("t", NOW, http=http)["actors"][0]
-    assert a["runs"] == {"total": 0, "ours": 0, "others_all_time": 0, "ours_by_status": {}, "last_started_at": None}
+    assert a["runs"] == {"total": 0, "ours": 0, "others_all_time": 0, "ours_by_status": {}, "ours_by_origin": {},
+                         "origin_field_seen": False, "last_started_at": None}
 
 
 @pytest.mark.parametrize("status", [401, 429])
@@ -438,7 +439,7 @@ def _mock(current):
 def test_memory_put_sends_only_run_options_and_keeps_others(monkeypatch):
     monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
     fetch_fn, put_fn, calls = _mock({"build": "latest", "timeoutSecs": 3600, "memoryMbytes": 4096})
-    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["--live", "bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls == [("/v2/acts/ID1", {"defaultRunOptions": {"build": "latest", "timeoutSecs": 3600, "memoryMbytes": 256}})]
 
 
@@ -648,10 +649,10 @@ def test_podcast_transcriber_memory_1024_and_7200_live_others_256(monkeypatch):
     fetch_fn, put_fn, calls = _mock({"build": "latest", "memoryMbytes": 4096})
     assert memory.main(["--live", PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 1024, "timeoutSecs": 7200}}
-    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["--live", "bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 256}}
     assert memory.main([PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 2  # not on the private list any more
-    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024}}, "bulk-pagespeed-checker")
+    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024}}, "wayback-domain-history")
 
 
 def test_podcast_transcriber_manual_only_in_workflow_and_selector():
@@ -674,7 +675,7 @@ def test_wayback_private_push_sets_300_keeps_256(monkeypatch):
     fetch_fn, put_fn, calls = _mock({"build": "latest", "timeoutSecs": 120, "memoryMbytes": 4096})
     assert memory.main(["wayback-domain-history"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "timeoutSecs": 300, "memoryMbytes": 256}}
-    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["--live", "bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert "timeoutSecs" in calls[-1][1]["defaultRunOptions"]  # kept from the live actor, not forced
 
 
@@ -902,3 +903,39 @@ def test_baseline_refuses_push_when_free_plan_max_rows_is_set(monkeypatch, tmp_p
     err = capsys.readouterr().err
     assert "FREE_PLAN_MAX_ROWS" in err and "secret-ish-5" not in err and not out.exists()
     assert baseline.main([str(out), BRAND], fetch_fn=lambda n, t: live_actor(BRAND)) == 0
+
+
+# ---- CR-apify-cold-start-pack Part C: bulk-pagespeed-checker is public and priced on the Store, so it is LIVE, manual only
+PAGESPEED = "bulk-pagespeed-checker"
+
+
+def test_pagespeed_is_live_manual_only_not_private():
+    assert PAGESPEED in guard.LIVE and PAGESPEED in guard.MANUAL_ONLY and PAGESPEED not in guard.PRIVATE
+    assert changed.select([f"apify-actors/{PAGESPEED}/src/main.py"]) == []  # a merge never rebuilds it
+
+
+def test_pagespeed_workflow_live_manual_only_and_not_in_all_new():
+    lines = WF.splitlines()
+    live_case = [ln for ln in lines if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
+    assert any(f"|{PAGESPEED})" in ln or f"|{PAGESPEED}|" in ln for ln in live_case)
+    assert not any(PAGESPEED in ln for ln in lines if "MODE=private" in ln)
+    all_new = next(ln for ln in lines if ln.strip().startswith("all-new)"))
+    assert PAGESPEED not in all_new and "wayback-domain-history" in all_new
+    assert f"'apify-actors/{PAGESPEED}/**'" not in WF.split("\non:")[1].split("\npermissions:")[0]
+
+
+def test_pagespeed_and_brand_lanes_are_live_in_registry():
+    import tomllib
+    lanes = {a["name"]: a["lane"] for a in tomllib.loads((ROOT / "actors.toml").read_text())["actor"]}
+    assert lanes[PAGESPEED] == "live" and lanes["ai-brand-mention-check"] == "live"
+    assert {n for n, lane in lanes.items() if lane == "live"} == set(guard.LIVE)
+
+
+def test_pagespeed_live_guard_and_baseline(monkeypatch, tmp_path):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    a = live_actor(PAGESPEED)
+    assert guard.live_problems(a, guard.listing_view(a), PAGESPEED) == []
+    assert guard.live_problems(live_actor(PAGESPEED, isPublic=False), guard.listing_view(a), PAGESPEED)
+    assert guard.main([PAGESPEED], fetch_fn=lambda n, t: {}) == 2  # no longer on the private path
+    out = tmp_path / "b.json"
+    assert baseline.main([str(out), PAGESPEED], fetch_fn=lambda n, t: live_actor(PAGESPEED)) == 0

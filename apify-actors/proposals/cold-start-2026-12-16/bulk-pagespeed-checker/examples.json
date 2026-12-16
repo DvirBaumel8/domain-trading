@@ -1,0 +1,34 @@
+{
+  "actor": "bulk-pagespeed-checker",
+  "examples": [
+    {
+      "title": "One page, mobile",
+      "why": "One result.",
+      "input": {
+        "urls": [
+          "https://example.com/"
+        ],
+        "strategies": [
+          "mobile"
+        ]
+      }
+    },
+    {
+      "title": "One page, both strategies, two categories",
+      "why": "Two results (mobile and desktop).",
+      "input": {
+        "urls": [
+          "https://example.com/"
+        ],
+        "strategies": [
+          "mobile",
+          "desktop"
+        ],
+        "categories": [
+          "performance",
+          "seo"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "actor": "bulk-dns-email-auth-checker",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "domain": "lead-one.example",
+      "resolves": true,
+      "mx": [
+        {
+          "priority": 10,
+          "host": "mail.lead-one.example"
+        }
+      ],
+      "emailProvider": "Other / self-hosted",
+      "spfAll": "~all",
+      "dmarc": null,
+      "dmarcPolicy": null,
+      "dkimSelectorsFound": [],
+      "emailScore": 20,
+      "issues": [
+        "No DMARC record - spoofed mail from this domain is not blocked and you get no reports."
+      ],
+      "error": null,
+      "checkedAt": "2026-12-16T10:00:00+02:00"
+    },
+    {
+      "domain": "lead-two.example",
+      "resolves": true,
+      "mx": [],
+      "emailProvider": null,
+      "spfAll": "-all",
+      "dmarcPolicy": "reject",
+      "emailScore": 60,
+      "issues": [
+        "No MX records - the domain cannot receive email."
+      ],
+      "error": null,
+      "checkedAt": "2026-12-16T10:00:01+02:00"
+    }
+  ]
+}

@@ -2,6 +2,9 @@ name: apify-usage
 
 # Daily 08:00 IST (06:00 UTC). GET-only against Apify. Writes usage/DATE.json to the branch apify-usage.
 # No file is written if any call fails (401, 429 after backoff).
+# Mondays (Israel date) or a manual run: also the weekly attribution report attribution/DATE.json + .md on the same branch
+# (apify_attribution.py: reads usage/ only, plus the public Store search for ranks; no token; change log
+# docs/requests/apify-listing-changes.md).
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -32,6 +35,15 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python apify-actors/tools/apify_usage.py --out ../log/usage
+      - name: Weekly attribution report (Mondays; reads the daily files, no token)
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$(TZ=Asia/Jerusalem date +%u)" = "1" ] || [ "$EVENT" = "workflow_dispatch" ]; then
+            python apify-actors/tools/apify_attribution.py --usage ../log/usage --out ../log/attribution --changes docs/requests/apify-listing-changes.md
+          else
+            echo "Not Monday; no weekly report."
+          fi
       - name: Commit and push
         run: |
           cd ../log
@@ -39,6 +51,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node "$GITHUB_WORKSPACE/tools/prune_dated.mjs" --days 90 --keep-newest 30 usage # retention: no reader looks back; 90 days
           git add usage
+          if [ -d attribution ]; then git add attribution; fi
           git diff --cached --quiet && exit 0
           git commit -q -m "usage $(date -u +%F)"
           git push origin apify-usage

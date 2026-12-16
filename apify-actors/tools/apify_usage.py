@@ -10,6 +10,13 @@ Outside users (CR-apify-limited-permissions part C): each actor's `outside` bloc
 `run.userId` against the owner id (from /v2/users/me, else env APIFY_OWNER_USER_ID). Without an owner id, or with a
 listed run that has no userId, the block is `status: "unverified"` with null counts and a stderr line: mixed counts are
 never reported as outside users. `active_30d_outside` = Store users in 30 days minus 1 when the owner ran it then.
+When the owner did not run it in those 30 days and the Store count is > 0, nothing rules the owner out of that count, so
+`active_30d_outside` is the string "unproven" (`active_30d_outside_upper_bound` keeps the number), unless the listed runs
+show at least that many distinct outside users in the window (CR-apify-cold-start-pack A.5). `active_30d_outside_proof`
+says which rule decided: "owner_subtracted", "outside_runs_in_window", "zero" or "none".
+Run origin (A.2): `runs.ours_by_origin` counts our listed runs by `run.meta.origin` (WEB, API, SCHEDULER, ...); "UNKNOWN"
+when a run has no origin, and `runs.origin_field_seen` is false when no listed run carried the field. Apify lists only the
+owner's runs, so this never attributes outside runs.
 """
 from __future__ import annotations
 
@@ -30,6 +37,9 @@ PAGE = 1000
 RETRIES = 4
 EARNINGS_NOTE = ("Earnings and other users' charged events are not available through the official Apify API; "
                  "none are reported. Source: Console > Insights > Analytics and Payouts.")
+
+
+UNPROVEN = "unproven"  # an active_30d_outside count that nothing proves is not the owner
 
 
 class UsageError(Exception):
@@ -133,11 +143,36 @@ def outside_view(runs: list, stats: dict, owner: str | None, now: datetime) -> d
                 "active_30d_outside": None}
     outside = [r for r in runs if r["userId"] != owner]
     since = now.timestamp() - 30 * 86400
-    owner_30d = any(r["userId"] == owner and _parse(r.get("startedAt")).timestamp() >= since for r in runs)
+    in_window = [r for r in runs if _parse(r.get("startedAt")).timestamp() >= since]
+    owner_30d = any(r["userId"] == owner for r in in_window)
+    outside_30d = len({r["userId"] for r in in_window if r["userId"] != owner})
     users_30d = stats.get("totalUsers30Days")
+    bound = None if users_30d is None else max(0, users_30d - (1 if owner_30d else 0))
+    if bound is None:
+        active, proof = None, "none"
+    elif bound == 0:
+        active, proof = 0, "zero"
+    elif owner_30d:
+        active, proof = bound, "owner_subtracted"
+    elif outside_30d >= bound:
+        active, proof = bound, "outside_runs_in_window"
+    else:  # the owner did not run it in the window: the Store count may still be us (A.5)
+        active, proof = UNPROVEN, "none"
     return {"status": "verified", "owner_runs": len(runs) - len(outside), "outside_runs": len(outside),
             "outside_unique_users": len({r["userId"] for r in outside}),
-            "active_30d_outside": None if users_30d is None else max(0, users_30d - (1 if owner_30d else 0))}
+            "active_30d_outside": active, "active_30d_outside_upper_bound": bound, "active_30d_outside_proof": proof}
+
+
+def origin_counts(runs: list) -> tuple[dict, bool]:
+    """Our listed runs by Apify run origin (`meta.origin`), and whether any listed run carried the field."""
+    out: dict = {}
+    seen = False
+    for r in runs:
+        origin = (r.get("meta") or {}).get("origin") if isinstance(r.get("meta"), dict) else None
+        seen = seen or bool(origin)
+        key = str(origin) if origin else "UNKNOWN"
+        out[key] = out.get(key, 0) + 1
+    return out, seen
 
 
 def actor_report(item: dict, token: str, now: datetime, our_id, **kw) -> dict:
@@ -155,13 +190,15 @@ def actor_report(item: dict, token: str, now: datetime, our_id, **kw) -> dict:
     for r in runs:
         by_status[r.get("status") or "UNKNOWN"] = by_status.get(r.get("status") or "UNKNOWN", 0) + 1
     others = None if total_runs is None or runs_total is None else max(0, total_runs - runs_total)
+    by_origin, origin_seen = origin_counts(runs)
     return {
         "id": actor.get("id") or item["id"], "name": actor.get("name"), "isPublic": actor.get("isPublic"),
         "prices": price_view(actor, now),
         "users": {"total_includes_owner": stats.get("totalUsers"), "active_7d": stats.get("totalUsers7Days"),
                   "active_30d": stats.get("totalUsers30Days"), "active_90d": stats.get("totalUsers90Days")},
         "runs": {"total": total_runs, "ours": runs_total, "others_all_time": others,
-                 "ours_by_status": by_status, "last_started_at": runs[0].get("startedAt") if runs else None},
+                 "ours_by_status": by_status, "ours_by_origin": by_origin, "origin_field_seen": origin_seen,
+                 "last_started_at": runs[0].get("startedAt") if runs else None},
         "reviews": {"total": reviews_total, "rating": stats.get("actorReviewRating")},
         "issues": {"total": issues_total},
         "outside": outside_view(runs, stats, our_id, now),
@@ -204,6 +241,9 @@ def collect(token: str, now: datetime, prev: dict | None = None, **kw) -> dict:
     unverified = [a["name"] or a["id"] for a in report["actors"] if a["outside"]["status"] != "verified"]
     if unverified:
         print(f"outside users UNVERIFIED for {len(unverified)} actor(s): owner id or a run's userId unknown", file=sys.stderr)
+    unproven = [a["name"] or a["id"] for a in report["actors"] if a["outside"].get("active_30d_outside") == UNPROVEN]
+    if unproven:
+        print(f"active_30d_outside UNPROVEN for {len(unproven)} actor(s): the owner did not run them in 30 days", file=sys.stderr)
     report["deltas"] = deltas(prev, report)
     return report
 

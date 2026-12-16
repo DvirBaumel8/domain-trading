@@ -1,0 +1,37 @@
+{
+  "actor": "bulk-domain-availability-checker",
+  "title": "Bulk Domain Availability Checker (DNS + RDAP)",
+  "description": "Bulk domain availability checker: combine name ideas with TLDs, prefixes and suffixes, run a DNS pre-check and confirm at the registry's RDAP server. Per domain: available or registered, registrar, creation and expiry dates, parked or for-sale flag. Unknown TLDs are never reported as available.",
+  "seoTitle": "Bulk Domain Availability Checker: Name Ideas x TLDs",
+  "seoDescription": "Check thousands of domain name ideas across TLDs in one run: DNS pre-check, RDAP registry confirmation, registrar and expiry dates, for-sale flag.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "BUSINESS"
+  ],
+  "keywords": [
+    {
+      "term": "domain availability",
+      "source": "estimate"
+    },
+    {
+      "term": "domain name generator",
+      "source": "estimate"
+    },
+    {
+      "term": "rdap",
+      "source": "estimate"
+    },
+    {
+      "term": "bulk domain checker",
+      "source": "estimate"
+    },
+    {
+      "term": "startup name",
+      "source": "estimate"
+    },
+    {
+      "term": "domain availability checker",
+      "source": "estimate"
+    }
+  ]
+}

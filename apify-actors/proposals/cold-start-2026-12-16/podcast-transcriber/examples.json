@@ -1,0 +1,58 @@
+{
+  "actor": "podcast-transcriber",
+  "examples": [
+    {
+      "title": "The prefilled recording, text only",
+      "why": "The Console prefill (a short public-domain recording) with add-ons off: about 3 audio minutes, inside the free-plan cap.",
+      "input": {
+        "sources": [
+          "https://www.archive.org/download/meditations_0708_librivox/meditations_00_marcusaurelius_64kb.mp3"
+        ],
+        "maxEpisodesPerFeed": 1,
+        "addOns": [],
+        "outputFormats": [
+          "txt"
+        ],
+        "maxTotalAudioMinutes": 15,
+        "confirmRights": true
+      }
+    },
+    {
+      "title": "Your feed, newest episode, capped",
+      "why": "Replace the reserved address with your own feed. One episode, at most 15 audio minutes.",
+      "input": {
+        "sources": [
+          "https://example.com/podcast/feed.xml"
+        ],
+        "maxEpisodesPerFeed": 1,
+        "preferPublisherTranscript": true,
+        "outputFormats": [
+          "txt",
+          "srt"
+        ],
+        "maxAudioMinutesPerEpisode": 15,
+        "maxTotalAudioMinutes": 15,
+        "confirmRights": true
+      }
+    },
+    {
+      "title": "The prefilled recording with a summary",
+      "why": "Adds the summary add-on (a priced event; see the Pricing tab).",
+      "input": {
+        "sources": [
+          "https://www.archive.org/download/meditations_0708_librivox/meditations_00_marcusaurelius_64kb.mp3"
+        ],
+        "maxEpisodesPerFeed": 1,
+        "addOns": [
+          "summary"
+        ],
+        "outputFormats": [
+          "txt",
+          "srt"
+        ],
+        "confirmRights": true
+      }
+    }
+  ],
+  "freePlanCap": "Free Apify plan: at most 15 audio minutes per run in total (src/config.py FREE_PLAN_MINUTES = 15; minutes round up per episode); an episode that would pass it is skipped with errorCode free_plan_cap. A publisher transcript uses no speech-to-text minutes. Demo 1 is the prefilled public-domain recording (167 s in the current README's sample, so 3 minutes) with add-ons off; demo 2 caps itself at 15 minutes."
+}

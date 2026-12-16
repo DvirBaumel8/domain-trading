@@ -3,6 +3,7 @@
 A: the five merge-rebuilt live actors keep valid actor.json + schemas, and the push guard fails on any permission level
    other than LIMITED_PERMISSIONS (the level is an actor setting read from the API, not an actor.json key).
 C: the usage job splits listed runs into owner and outside by userId, and says "unverified" instead of guessing.
+Cold-start pack A.2/A.5: our runs by run origin; an active_30d_outside the owner cannot be ruled out of is "unproven".
 """
 import json
 import sys
@@ -40,7 +41,7 @@ def test_five_are_merge_rebuilt_live_actors():
 @pytest.mark.parametrize("level", ["FULL_PERMISSIONS", None, ""])
 def test_guard_fails_unless_limited(key, level):
     priv = {"defaultRunOptions": {"memoryMbytes": 256}, key: level}
-    assert any(key in p for p in guard.problems(priv, "bulk-pagespeed-checker"))
+    assert any(key in p for p in guard.problems(priv, "wayback-domain-history"))
     live = {"isPublic": True, "defaultRunOptions": {"memoryMbytes": 256}, key: level}
     assert any(key in p for p in guard.live_problems(live, guard.listing_view(live), "sitemap-url-extractor"))
 
@@ -80,7 +81,8 @@ def outside(runs, **kw):
 def test_owner_runs_only(monkeypatch):
     monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
     o = outside([run("OWNER", 5), run("OWNER", 10)], users_30d=1)
-    assert o == {"status": "verified", "owner_runs": 2, "outside_runs": 0, "outside_unique_users": 0, "active_30d_outside": 0}
+    assert o == {"status": "verified", "owner_runs": 2, "outside_runs": 0, "outside_unique_users": 0, "active_30d_outside": 0,
+                 "active_30d_outside_upper_bound": 0, "active_30d_outside_proof": "zero"}
 
 
 def test_distinct_outside_users_counted(monkeypatch):
@@ -89,9 +91,63 @@ def test_distinct_outside_users_counted(monkeypatch):
     assert (o["owner_runs"], o["outside_runs"], o["outside_unique_users"], o["active_30d_outside"]) == (1, 3, 2, 2)
 
 
-def test_owner_not_subtracted_when_idle_for_30_days(monkeypatch):
+def test_owner_idle_for_30_days_count_is_unproven(monkeypatch, capsys):
+    """CR-apify-cold-start-pack A.5: the owner did not run it in the window, so the Store's 30-day count may be us."""
     monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
-    assert outside([run("OWNER", 60 * 24 * 40)], users_30d=2)["active_30d_outside"] == 2
+    o = outside([run("OWNER", 60 * 24 * 40)], users_30d=2)
+    assert o["active_30d_outside"] == "unproven" and o["active_30d_outside_upper_bound"] == 2
+    assert o["active_30d_outside_proof"] == "none" and o["outside_unique_users"] == 0
+    assert "UNPROVEN" in capsys.readouterr().err
+
+
+def test_no_runs_listed_and_store_count_one_is_unproven(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    assert outside([], users_30d=1)["active_30d_outside"] == "unproven"
+
+
+def test_outside_runs_in_window_prove_the_count(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    o = outside([run("u1", 5), run("u2", 6), run("OWNER", 60 * 24 * 40)], users_30d=2)
+    assert o["active_30d_outside"] == 2 and o["active_30d_outside_proof"] == "outside_runs_in_window"
+    o = outside([run("u1", 5), run("OWNER", 60 * 24 * 40)], users_30d=2)  # one proven run, Store says 2: not enough
+    assert o["active_30d_outside"] == "unproven"
+
+
+def test_owner_ran_in_window_is_subtracted_and_proven(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    o = outside([run("OWNER", 5)], users_30d=2)
+    assert o["active_30d_outside"] == 1 and o["active_30d_outside_proof"] == "owner_subtracted"
+
+
+def test_zero_store_users_is_zero_not_unproven(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    assert outside([], users_30d=0)["active_30d_outside"] == 0
+
+
+def test_unverified_behaviour_unchanged_by_unproven_rule(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    assert outside([run("OWNER", 60 * 24 * 40)], me_id=None, users_30d=2) == {
+        "status": "unverified", "owner_runs": None, "outside_runs": None, "outside_unique_users": None, "active_30d_outside": None}
+
+
+# ---- Part A.2 of CR-apify-cold-start-pack: our runs by Apify run origin (meta.origin)
+def _runs_block(runs, **kw):
+    return usage.collect("tok", NOW, http=fake(runs, **kw))["actors"][0]["runs"]
+
+
+def test_our_runs_counted_by_origin(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    rs = [dict(run("OWNER", 5), meta={"origin": "WEB"}), dict(run("OWNER", 6), meta={"origin": "API"}),
+          dict(run("OWNER", 7), meta={"origin": "WEB"}), run("OWNER", 8)]
+    b = _runs_block(rs)
+    assert b["ours_by_origin"] == {"WEB": 2, "API": 1, "UNKNOWN": 1} and b["origin_field_seen"] is True
+
+
+def test_origin_field_missing_is_reported_not_guessed(monkeypatch):
+    monkeypatch.delenv("APIFY_OWNER_USER_ID", raising=False)
+    b = _runs_block([run("OWNER", 5), dict(run("OWNER", 6), meta=None)])
+    assert b["ours_by_origin"] == {"UNKNOWN": 2} and b["origin_field_seen"] is False
+    assert _runs_block([])["ours_by_origin"] == {} and _runs_block([])["origin_field_seen"] is False
 
 
 def test_env_owner_id_used_when_me_has_none(monkeypatch):

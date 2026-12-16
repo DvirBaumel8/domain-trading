@@ -1,0 +1,40 @@
+{
+  "actor": "bulk-dns-email-auth-checker",
+  "examples": [
+    {
+      "title": "One domain",
+      "why": "The smallest run: one result.",
+      "input": {
+        "domains": [
+          "example.com"
+        ]
+      }
+    },
+    {
+      "title": "A pasted lead-list column",
+      "why": "Domains, URLs and emails mixed, as copied from a CSV; three results.",
+      "input": {
+        "domains": [
+          "example.com",
+          "https://www.example.org/pricing",
+          "jane@example.net"
+        ],
+        "includeRecords": false
+      }
+    },
+    {
+      "title": "Your own DKIM selectors",
+      "why": "Test only the selectors you use.",
+      "input": {
+        "domains": [
+          "example.com"
+        ],
+        "dkimSelectors": [
+          "google",
+          "selector1"
+        ],
+        "concurrency": 2
+      }
+    }
+  ]
+}

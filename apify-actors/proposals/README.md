@@ -13,3 +13,5 @@ Rules checked by `python3 apify-actors/tools/apify_compat.py proposal [<actor>]`
 - No claim words: `guaranteed`, `#1`, `best`, `unlimited`, `100%`, `official`, `real-time` (unless the current README says it), and no "N users" / "N runs" counts, in the text fields and the README. (`why` may quote evidence, so it is exempt from the claim-word check.)
 
 The compatibility baselines are in `apify-actors/compat/`.
+
+Subfolders hold DOM's staged packs, checked by their own tests and ignored by `apify_compat.py proposal`: `cold-start-2026-12-16/` (README, listing, examples and sample output per Store actor; checks in `tests/test_cold_start_pack.py`).

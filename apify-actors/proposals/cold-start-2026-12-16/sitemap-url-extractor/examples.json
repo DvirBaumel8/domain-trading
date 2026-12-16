@@ -1,0 +1,27 @@
+{
+  "actor": "sitemap-url-extractor",
+  "examples": [
+    {
+      "title": "First 50 URLs of a public sitemap",
+      "why": "The Console prefill, capped to 50 results.",
+      "input": {
+        "startUrls": [
+          "https://docs.apify.com/sitemap.xml"
+        ],
+        "maxUrlsPerSite": 50
+      }
+    },
+    {
+      "title": "Filtered, with HTTP status",
+      "why": "Only URLs that match a pattern, each with its status code.",
+      "input": {
+        "startUrls": [
+          "https://docs.apify.com/sitemap.xml"
+        ],
+        "maxUrlsPerSite": 100,
+        "includeRegex": "/academy/",
+        "checkStatus": true
+      }
+    }
+  ]
+}

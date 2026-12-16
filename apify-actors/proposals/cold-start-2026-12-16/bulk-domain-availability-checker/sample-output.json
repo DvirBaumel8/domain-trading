@@ -1,0 +1,31 @@
+{
+  "actor": "bulk-domain-availability-checker",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "domain": "getrentguitar.io",
+      "tld": "io",
+      "keyword": "rentguitar",
+      "status": "available",
+      "available": true,
+      "method": "rdap",
+      "hasDns": false,
+      "registrar": null,
+      "checkedAt": "2026-12-16T10:00:00+02:00"
+    },
+    {
+      "domain": "taken-name.example",
+      "tld": "example",
+      "keyword": null,
+      "status": "registered",
+      "available": false,
+      "method": "dns",
+      "hasDns": true,
+      "registrar": "Example Registrar, Inc.",
+      "createdDate": "2019-04-02",
+      "expiryDate": "2027-04-02",
+      "checkedAt": "2026-12-16T10:00:01+02:00"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "actor": "podcast-transcriber",
+  "title": "Podcast Transcriber: RSS to Text, SRT and Summary",
+  "description": "Turn podcast episodes into text. Paste an RSS feed, an Apple Podcasts link or an audio file URL and get the transcript with timestamps, SRT and VTT subtitles, and an optional summary, chapters and key quotes. The publisher's own transcript is used first. Public RSS audio only: no YouTube or Spotify.",
+  "seoTitle": "Podcast Transcriber: RSS Feed to Transcript and SRT",
+  "seoDescription": "Transcribe podcast episodes from an RSS feed, an Apple Podcasts link or an audio URL: text with timestamps, SRT and VTT, optional summary and chapters.",
+  "categories": [
+    "AI",
+    "AUTOMATION",
+    "DEVELOPER_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "podcast transcript",
+      "source": "estimate"
+    },
+    {
+      "term": "podcast transcriber",
+      "source": "estimate"
+    },
+    {
+      "term": "speech to text",
+      "source": "estimate"
+    },
+    {
+      "term": "rss to text",
+      "source": "estimate"
+    },
+    {
+      "term": "srt subtitles",
+      "source": "estimate"
+    },
+    {
+      "term": "podcast summary",
+      "source": "estimate"
+    }
+  ]
+}

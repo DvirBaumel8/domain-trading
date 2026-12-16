@@ -1,0 +1,44 @@
+{
+  "actor": "bulk-dns-email-auth-checker",
+  "title": "Bulk DMARC, SPF & DKIM Checker for Email Lists",
+  "description": "Bulk DMARC, SPF, DKIM and MX checker. Paste domains, website URLs or email addresses and get one row per domain: DMARC policy, SPF all-policy, DKIM keys found, MX and email provider, a 0-100 score and plain-English issues. Built as a pre-send check for cold-email lead lists. Public DNS only.",
+  "seoTitle": "Bulk DMARC, SPF, DKIM & MX Checker for Lead Lists",
+  "seoDescription": "Check DMARC, SPF, DKIM and MX for a whole list of domains, URLs or emails. Find prospect domains with no DMARC or MX before you send. Export CSV.",
+  "categories": [
+    "LEAD_GENERATION",
+    "DEVELOPER_TOOLS",
+    "MARKETING"
+  ],
+  "keywords": [
+    {
+      "term": "dmarc",
+      "source": "rank-check.md (Store search rank baseline, 12 Dec 2026), quoted in CR-apify-cold-start-pack-2026-12-16 section 2.7",
+      "date": "2026-12-12",
+      "note": "a looped_kite actor ranked #77 for this query on 12 Dec 2026 (the quote does not name which one)"
+    },
+    {
+      "term": "email authentication",
+      "source": "estimate"
+    },
+    {
+      "term": "spf dkim dmarc",
+      "source": "estimate"
+    },
+    {
+      "term": "dmarc checker",
+      "source": "estimate"
+    },
+    {
+      "term": "mx record",
+      "source": "estimate"
+    },
+    {
+      "term": "cold email",
+      "source": "estimate"
+    },
+    {
+      "term": "lead list",
+      "source": "estimate"
+    }
+  ]
+}

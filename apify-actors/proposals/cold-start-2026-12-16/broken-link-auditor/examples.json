@@ -1,0 +1,28 @@
+{
+  "actor": "broken-link-auditor",
+  "examples": [
+    {
+      "title": "Two old URLs",
+      "why": "List mode: exactly these URLs, two rows.",
+      "input": {
+        "startUrls": [
+          "https://example.com/",
+          "https://example.com/old-page"
+        ],
+        "mode": "list"
+      }
+    },
+    {
+      "title": "A tiny crawl",
+      "why": "Crawl mode, at most 20 URLs, one level deep.",
+      "input": {
+        "startUrls": [
+          "https://example.com/"
+        ],
+        "mode": "crawl",
+        "maxPages": 20,
+        "maxDepth": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "actor": "ai-brand-mention-check",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "brand": "Example Co",
+      "domain": "example.com",
+      "category": "accounting software",
+      "promptIndex": 1,
+      "prompt": "Which accounting software would you recommend?",
+      "engine": "chatgpt",
+      "status": "ok",
+      "errorCode": null,
+      "mentioned": false,
+      "mentionType": null,
+      "rank": null,
+      "listLength": 4,
+      "competitorCount": 4,
+      "competitors": [
+        "Ledger One",
+        "Books Two",
+        "Tally Three",
+        "Sum Four"
+      ],
+      "brandCited": false,
+      "citedUrls": [
+        "https://www.example.org/reviews"
+      ],
+      "searchUsed": true,
+      "sentiment": null,
+      "answerText": "",
+      "checkedAt": "2026-12-16T10:00:00+02:00"
+    }
+  ]
+}

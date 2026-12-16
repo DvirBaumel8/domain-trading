@@ -1,0 +1,37 @@
+{
+  "actor": "bulk-pagespeed-checker",
+  "title": "Bulk PageSpeed & Core Web Vitals Checker to CSV",
+  "description": "Bulk PageSpeed checker: give a list of page URLs and get, for mobile and desktop, Lighthouse category scores, lab metrics (LCP, CLS, TBT and more) and real-user Core Web Vitals when Google has them. Uses the Google PageSpeed Insights API v5, optionally with your own key. Export CSV, Excel or JSON.",
+  "seoTitle": "Bulk PageSpeed Checker: Core Web Vitals for Many URLs",
+  "seoDescription": "PageSpeed scores and Core Web Vitals for a list of URLs, mobile and desktop, in one CSV. Lighthouse lab metrics plus real-user field data when available.",
+  "categories": [
+    "SEO_TOOLS",
+    "DEVELOPER_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "pagespeed",
+      "source": "estimate"
+    },
+    {
+      "term": "core web vitals",
+      "source": "estimate"
+    },
+    {
+      "term": "lighthouse",
+      "source": "estimate"
+    },
+    {
+      "term": "pagespeed insights",
+      "source": "estimate"
+    },
+    {
+      "term": "page speed checker",
+      "source": "estimate"
+    },
+    {
+      "term": "site speed",
+      "source": "estimate"
+    }
+  ]
+}

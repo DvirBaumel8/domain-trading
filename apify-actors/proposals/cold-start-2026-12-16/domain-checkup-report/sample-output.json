@@ -1,0 +1,27 @@
+{
+  "actor": "domain-checkup-report",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "domain": "parked-name.example",
+      "tld": "example",
+      "registered": true,
+      "status": "registered",
+      "createdDate": "2020-08-19",
+      "domainAgeYears": 6.33,
+      "expiryDate": "2027-08-19",
+      "registrar": "Example Registrar, Inc.",
+      "nameserverProvider": "Afternic (listed for sale)",
+      "isParkedOrForSale": true,
+      "parkedOrForSaleReason": "Nameservers indicate Afternic (listed for sale)",
+      "httpsValid": true,
+      "hasSpf": false,
+      "hasDmarc": false,
+      "safetyStatus": "not_flagged",
+      "trademarkRisk": "none_detected",
+      "score": 45,
+      "summary": "Registered 6 years ago, parked for sale, no SPF or DMARC."
+    }
+  ]
+}

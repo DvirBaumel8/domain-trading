@@ -1,0 +1,40 @@
+{
+  "actor": "domain-checkup-report",
+  "title": "Domain Due Diligence Report: Check Before You Buy",
+  "description": "Domain due diligence in one row per domain: registration age, registrar and expiry from RDAP, DNS and hosting provider, parked or for-sale signals with any asking price the page shows, SPF and DMARC, a safety DNS check, a trademark-risk hint and a 0-100 score with reasons. No API keys.",
+  "seoTitle": "Domain Due Diligence Report: Age, Expiry, For-Sale",
+  "seoDescription": "Due diligence before you buy a domain: age, registrar, expiry, DNS, for-sale signals and asking price, email auth, a safety check and a 0-100 score.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "BUSINESS",
+    "SEO_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "domain due diligence",
+      "source": "rank-check.md (Store search rank baseline, 12 Dec 2026), quoted in CR-apify-cold-start-pack-2026-12-16 section 2.7",
+      "date": "2026-12-12",
+      "note": "domain-checkup-report ranked #30 on 12 Dec 2026"
+    },
+    {
+      "term": "domain checker",
+      "source": "estimate"
+    },
+    {
+      "term": "domain age",
+      "source": "estimate"
+    },
+    {
+      "term": "domain expiry",
+      "source": "estimate"
+    },
+    {
+      "term": "domain for sale",
+      "source": "estimate"
+    },
+    {
+      "term": "whois",
+      "source": "estimate"
+    }
+  ]
+}

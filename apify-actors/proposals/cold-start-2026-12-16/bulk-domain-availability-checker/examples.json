@@ -1,0 +1,46 @@
+{
+  "actor": "bulk-domain-availability-checker",
+  "examples": [
+    {
+      "title": "One idea on .com",
+      "why": "One name, one result.",
+      "input": {
+        "keywords": [
+          "quietfalcon"
+        ],
+        "tlds": [
+          "com"
+        ]
+      }
+    },
+    {
+      "title": "Ideas x TLDs, available only",
+      "why": "2 ideas x 2 variants x 2 TLDs = 8 names checked.",
+      "input": {
+        "keywords": [
+          "rentguitar",
+          "solarpet"
+        ],
+        "tlds": [
+          "com",
+          "io"
+        ],
+        "prefixes": [
+          "get"
+        ],
+        "onlyAvailable": true
+      }
+    },
+    {
+      "title": "Finished names with registry details",
+      "why": "Two reserved names, with registrar and dates for taken ones.",
+      "input": {
+        "domains": [
+          "example.com",
+          "example.net"
+        ],
+        "lookupRegistered": true
+      }
+    }
+  ]
+}

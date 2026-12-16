@@ -1,0 +1,12 @@
+{
+  "title": "Domain Due Diligence Report: Check Before You Buy",
+  "description": "Domain due diligence in one row per domain: registration age, registrar and expiry from RDAP, DNS and hosting provider, parked or for-sale signals with any asking price the page shows, SPF and DMARC, a safety DNS check, a trademark-risk hint and a 0-100 score with reasons. No API keys.",
+  "seoTitle": "Domain Due Diligence Report: Age, Expiry, For-Sale",
+  "seoDescription": "Due diligence before you buy a domain: age, registrar, expiry, DNS, for-sale signals and asking price, email auth, a safety check and a 0-100 score.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "BUSINESS",
+    "SEO_TOOLS"
+  ],
+  "readme_sha256": "48d4ad071528ae657da89e176cd3c265af689a15113baf4feae9a7439d11cdf4"
+}

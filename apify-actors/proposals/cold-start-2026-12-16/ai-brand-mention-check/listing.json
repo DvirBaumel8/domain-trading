@@ -1,0 +1,38 @@
+{
+  "actor": "ai-brand-mention-check",
+  "title": "AI Brand Mention Check: Your Brand in AI Answers",
+  "description": "Is your brand named when people ask AI? Asks AI assistants buyer-style questions with web search on and returns per question and engine: mentioned yes or no, rank, competitors named, cited URLs, mention type and sentiment. A fast sample on small models. Paid Apify plan only. Export CSV or JSON.",
+  "seoTitle": "AI Brand Mention Check: Is Your Brand in AI Answers",
+  "seoDescription": "See whether AI assistants name your brand when buyers ask for recommendations: mentioned yes or no, rank, competitors, cited URLs and sentiment.",
+  "categories": [
+    "AI",
+    "MARKETING",
+    "SEO_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "ai brand mention",
+      "source": "estimate"
+    },
+    {
+      "term": "ai visibility",
+      "source": "estimate"
+    },
+    {
+      "term": "brand monitoring",
+      "source": "estimate"
+    },
+    {
+      "term": "generative engine optimization",
+      "source": "estimate"
+    },
+    {
+      "term": "ai search visibility",
+      "source": "estimate"
+    },
+    {
+      "term": "llm brand mentions",
+      "source": "estimate"
+    }
+  ]
+}

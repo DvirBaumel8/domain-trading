@@ -1,0 +1,37 @@
+{
+  "actor": "sitemap-url-extractor",
+  "title": "Sitemap URL Extractor: Every URL of a Site",
+  "description": "Sitemap URL extractor: give a website or sitemap address and get every page URL it publishes, with lastmod, changefreq, priority, image count, hreflang and an optional HTTP status. Finds sitemaps from robots.txt, follows indexes and .gz files. Filter by regex or date. Export CSV, Excel or JSON.",
+  "seoTitle": "Sitemap URL Extractor: Get Every Page URL as CSV",
+  "seoDescription": "Extract every URL from a site's sitemaps for SEO audits, AI audits or a crawler. Follows sitemap indexes and .gz files; lastmod, hreflang, HTTP status.",
+  "categories": [
+    "SEO_TOOLS",
+    "DEVELOPER_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "sitemap",
+      "source": "estimate"
+    },
+    {
+      "term": "sitemap extractor",
+      "source": "estimate"
+    },
+    {
+      "term": "url extractor",
+      "source": "estimate"
+    },
+    {
+      "term": "sitemap scraper",
+      "source": "estimate"
+    },
+    {
+      "term": "seo audit",
+      "source": "estimate"
+    },
+    {
+      "term": "list all pages of a website",
+      "source": "estimate"
+    }
+  ]
+}

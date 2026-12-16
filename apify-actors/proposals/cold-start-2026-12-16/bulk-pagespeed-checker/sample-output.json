@@ -1,0 +1,28 @@
+{
+  "actor": "bulk-pagespeed-checker",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "url": "https://example.com/",
+      "strategy": "mobile",
+      "status": "ok",
+      "scores": {
+        "performance": 87
+      },
+      "labMetrics": {
+        "lcpMs": 2413,
+        "cls": 0.046,
+        "tbtMs": 120,
+        "fcpMs": 1200,
+        "speedIndexMs": 3100,
+        "ttiMs": 4000
+      },
+      "fieldDataPresent": false,
+      "fieldData": null,
+      "originFieldData": null,
+      "error": null,
+      "checkedAt": "2026-12-16T10:00:00+02:00"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "actor": "ai-brand-mention-check",
+  "examples": [
+    {
+      "title": "One question, one engine",
+      "why": "1 row (question x engine). Paid Apify plan only.",
+      "input": {
+        "brand": "Asana",
+        "category": "project management software",
+        "promptCount": 1,
+        "engines": [
+          "gemini"
+        ]
+      }
+    },
+    {
+      "title": "One question, two engines, no answer text",
+      "why": "2 rows. Paid Apify plan only.",
+      "input": {
+        "brand": "Example Co",
+        "domain": "example.com",
+        "category": "accounting software",
+        "promptCount": 1,
+        "engines": [
+          "chatgpt",
+          "claude"
+        ],
+        "includeAnswerText": false
+      }
+    }
+  ],
+  "freePlanCap": "Free Apify plan: 0 rows. A free-plan run stops before any AI call with the paid-plan message (src/config.py DEFAULT_FREE_PLAN_MAX_ROWS = 0; the push baseline refuses a push while FREE_PLAN_MAX_ROWS is set on the live actor). Paid plan: at most 60 rows (question x engine) per run (PAID_MAX_ROWS). The demo inputs here are 1 and 2 rows."
+}

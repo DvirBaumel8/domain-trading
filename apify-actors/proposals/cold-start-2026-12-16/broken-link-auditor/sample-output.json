@@ -1,0 +1,36 @@
+{
+  "actor": "broken-link-auditor",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "url": "https://www.example.com/old-pricing",
+      "category": "redirect",
+      "statusCode": 200,
+      "finalUrl": "https://www.example.com/pricing",
+      "redirectChain": [
+        {
+          "status": 301,
+          "url": "https://www.example.com/old-pricing"
+        },
+        {
+          "status": 301,
+          "url": "https://www.example.com/plans"
+        }
+      ],
+      "redirectLoop": false,
+      "error": null,
+      "checkedAt": "2026-12-16T10:00:00+02:00"
+    },
+    {
+      "url": "https://www.example.com/old-blog/post-1",
+      "category": "4xx",
+      "statusCode": 404,
+      "finalUrl": "https://www.example.com/old-blog/post-1",
+      "redirectChain": [],
+      "redirectLoop": false,
+      "error": null,
+      "checkedAt": "2026-12-16T10:00:01+02:00"
+    }
+  ]
+}

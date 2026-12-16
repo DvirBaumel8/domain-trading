@@ -1,0 +1,37 @@
+{
+  "actor": "broken-link-auditor",
+  "title": "Broken Link & Redirect Checker for Site Migrations",
+  "description": "Broken link and redirect checker for site migrations: paste old URLs, a sitemap or a site address and get per URL the final status, the 301/302 chain, redirect loops and 404s. Crawl mode also lists the pages and anchor texts that link to each broken URL. Export CSV, Excel or JSON.",
+  "seoTitle": "Broken Link and Redirect Checker: 301s, Loops, 404s",
+  "seoDescription": "Check that old URLs redirect to live pages after a site migration. See 301/302 chains, redirect loops and 404s from a URL list, a sitemap or a crawl.",
+  "categories": [
+    "SEO_TOOLS",
+    "DEVELOPER_TOOLS"
+  ],
+  "keywords": [
+    {
+      "term": "broken link checker",
+      "source": "estimate"
+    },
+    {
+      "term": "redirect checker",
+      "source": "estimate"
+    },
+    {
+      "term": "site migration",
+      "source": "estimate"
+    },
+    {
+      "term": "404 checker",
+      "source": "estimate"
+    },
+    {
+      "term": "301 redirect",
+      "source": "estimate"
+    },
+    {
+      "term": "redirect chain",
+      "source": "estimate"
+    }
+  ]
+}

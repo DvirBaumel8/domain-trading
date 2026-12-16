@@ -1,0 +1,34 @@
+{
+  "actor": "podcast-transcriber",
+  "label": "illustrative",
+  "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
+  "rows": [
+    {
+      "source": "https://example.com/podcast/feed.xml",
+      "feedTitle": "Example Show",
+      "episodeTitle": "Episode 12: Getting started",
+      "publishedAt": "2026-12-01T06:00:00+00:00",
+      "durationSeconds": 167,
+      "language": "en",
+      "transcriptSource": "stt",
+      "text": "Welcome to Example Show. Today we talk about getting started. ...",
+      "segments": [
+        {
+          "start": 0.8,
+          "end": 3.4,
+          "text": "Welcome to Example Show.",
+          "speaker": null
+        },
+        {
+          "start": 4.0,
+          "end": 6.1,
+          "text": "Today we talk about getting started.",
+          "speaker": null
+        }
+      ],
+      "billedMinutes": 3,
+      "status": "ok",
+      "errorCode": null
+    }
+  ]
+}
