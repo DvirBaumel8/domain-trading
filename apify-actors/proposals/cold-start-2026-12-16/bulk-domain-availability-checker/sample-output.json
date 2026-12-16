@@ -4,8 +4,8 @@
   "note": "illustrative: made up to show the row shape, with reserved example domains; not from a real run. Real results depend on live data.",
   "rows": [
     {
-      "domain": "getrentguitar.io",
-      "tld": "io",
+      "domain": "getrentguitar.example",
+      "tld": "example",
       "keyword": "rentguitar",
       "status": "available",
       "available": true,

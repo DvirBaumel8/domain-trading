@@ -334,6 +334,41 @@ def test_sample_output_is_labelled_and_uses_dataset_fields(name):
     assert all(host_ok(h) for h in hosts_in(s["rows"]))
 
 
+# ---- no real-looking domain in a README or sample output (Risk & Review, 16 Dec 2026; repeat of the 12 Dec fix)
+IANA_TLDS = {line.strip().lower() for line in (ROOT / "bulk-domain-availability-checker" / "src" / "iana_tlds.txt").read_text().splitlines()
+             if line.strip() and not line.startswith("#")}
+DOMAIN_TOKEN = re.compile(r"(?<![\w.-])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,63}))(?![\w(\[-])", re.I)  # followed by ( or [ is code: client.actor(...)
+
+
+def real_domains(text):
+    """Domain-looking tokens whose last label is a real IANA TLD, minus reserved names, the Apify docs/API hosts and code calls."""
+    out = set()
+    for m in DOMAIN_TOKEN.finditer(text):
+        name, tld = m.group(1).lower(), m.group(2).lower()
+        if tld in IANA_TLDS and not host_ok(name):
+            out.add(name)
+    return sorted(out)
+
+
+@pytest.mark.parametrize("name", STORE8)
+@pytest.mark.parametrize("fname", ["README.md", "sample-output.json"])
+def test_no_real_domain_in_readme_or_sample_output(name, fname):
+    assert real_domains((PACK / name / fname).read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize("text,found", [
+    ('"domain": "getrentguitar.io"', ["getrentguitar.io"]),
+    ("Mail sales@acme-widgets.com today.", ["acme-widgets.com"]),
+    ("Check shop.co.uk and Example.COM.", ["shop.co.uk"]),
+    ("getrentguitar.example, a.test, example.net, www.example.org, docs.apify.com", []),
+    ("sitemap.xml, robots.txt, os.environ, client.dataset", []),
+    ('run = client.actor("x").call()', []),
+    ("See acme.actor for more.", ["acme.actor"]),
+])
+def test_real_domain_lint_catches_and_allows(text, found):
+    assert real_domains(text) == found
+
+
 # ---- domain-checkup-report: the pinned snapshot update is prepared, not applied
 def test_domain_checkup_snapshot_prepared_in_pack_not_applied():
     d = PACK / "domain-checkup-report"

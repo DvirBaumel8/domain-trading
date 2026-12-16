@@ -45,8 +45,8 @@ Made-up rows, abridged. A real run returns the live answers for your names.
 ```json
 [
   {
-    "domain": "getrentguitar.io",
-    "tld": "io",
+    "domain": "getrentguitar.example",
+    "tld": "example",
     "keyword": "rentguitar",
     "status": "available",
     "available": true,

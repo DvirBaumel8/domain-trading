@@ -24,7 +24,7 @@ A demo is the prefilled input a visitor runs on their own account; we never run 
 
 ## Keywords and categories
 
-Two keywords have a dated source: "domain due diligence" (domain-checkup-report #30) and "dmarc" (#77), both from the 12 Dec 2026 Store rank check quoted in the request. All other keywords are marked `"estimate"`. The weekly attribution report (`apify-actors/tools/apify_attribution.py`) tracks up to 3 of them per actor as target queries. Category ids are proposals: check each against the Console list before applying. `podcast-transcriber` has no category live; three are proposed.
+Two keywords have a dated source: "domain due diligence" (domain-checkup-report #30) and "dmarc" (#77), both from the 12 Dec 2026 Store rank check quoted in the request. All other keywords are marked `"estimate"`. The weekly attribution report (`apify-actors/tools/apify_attribution.py`) tracks up to 3 of them per actor as target queries. Category ids (checked 16 Dec 2026): `DEVELOPER_TOOLS`, `SEO_TOOLS` and `OTHER` are proven by the live domain-checkup-report listing (`domain-checkup-report/tests/live_listing_snapshot.json`). `AI`, `AUTOMATION`, `BUSINESS`, `LEAD_GENERATION` and `MARKETING` are on Apify's published category list but no listing of ours uses them yet, so confirm each in the Console category picker before applying a pack that names it. `podcast-transcriber` has no category live; three are proposed.
 
 ## Applying one actor (later, with the yes)
 
