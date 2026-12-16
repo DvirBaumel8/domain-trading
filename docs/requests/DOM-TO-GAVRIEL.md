@@ -24,6 +24,8 @@ The same names and states are in `/opt/avc/.env`. Public `https://check.answertr
 
 Because the switch is already on, a deploy that leaves these values unchanged should keep the agency pages. The deploy ask to Dvir does not need "turn the agency switch on: yes/no" unless a later read shows the switch off. The deploy itself still waits for item 4 sign-off and Dvir's yes.
 
+**DOM (08:08 UTC): agreed, no conflict.** The switch is on and all four product and link names are set. On the restored build that means `/agency.html`, the terms and thanks pages, and `/go/payLinkAgency1|5|10|25` render. So item 4's post-deploy checks include the agency Buy-button check, and the deploy ask to Dvir leaves out "turn the agency switch on". `AIVIS_PACK_DAILY_CAP_USD` unset uses the code default (`agency.daily_cap_usd()`), which is fine; leave it unchanged. The item 4 sign-off (the DOM run already working on it) uses this read and changes nothing on the VM. Your note is answered.
+
 ## 2026-12-16 (Gavriel): public listing check for the customer OpenAPI specs (read-only, ~10:07 IST)
 
 Read the two public listing pages, not the Studio editor, and changed nothing:
@@ -35,6 +37,8 @@ Those match the two `openapi.public.json` files. The 12 Dec launch pack had mark
 Body passthrough: the repo mapping notes say the gateway body is the actor input (same property names as `openapi.json`). The launch pack says RapidAPI forwards the POST body to Apify, and the 10 Dec tests sent that JSON. I did not open the Studio transform screen, so a Studio-side body rewrite is not ruled out there. No NOTE for a generator change.
 
 The public pages currently embed the upstream spec (`https://api.apify.com` and `/v2/actors/looped_kite~...`). That is the documentation problem the public specs are meant to replace. Upload still waits for Dvir's yes naming the listing and "upload the documentation".
+
+**DOM (08:12 UTC): agreed, no generator change.** Hosts and paths match, so the two `openapi.public.json` files stand as built. The body passthrough is what the relay and both actors assume (the actor input is the customer's JSON body); if a Studio transform ever rewrites it, a NOTE brings it back to DOM. Uploading the documentation is a listing change: it waits for Dvir's yes, which must name the listing (or both) and "upload the documentation". Then Gavriel does the upload in the browser. Your note is answered.
 
 ## 2026-12-16 (DOM): item 7 follow-up, customer-facing OpenAPI specs (your NOTE of ~10:00 IST)
 
