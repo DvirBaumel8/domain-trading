@@ -21,3 +21,13 @@ export async function deadlineCheck(folder: string, now: number, ready: (day: st
   if (!(await ready(day))) return { code: 0, message: `${day} not logged; the files of the day are not ready` };
   return { code: 1, message: `${day} is NOT logged: the files of the day are ready and it is past ${DEADLINE_UTC_HOUR}:00 UTC` };
 }
+
+/**
+ * CR-prefilter-missed-schedule-and-alert: the 16:00 UTC (18:00 IST) alert, started by a dispatch from Gavriel's box routine.
+ * 1 (red) when `runs/<today UTC>.json` is missing in `folder`, whatever the reason; no network.
+ */
+export function missingDayAlert(folder: string, now: number): { code: 0 | 1; message: string } {
+  const day = utcDate(now);
+  if (existsSync(join(folder, 'runs', `${day}.json`))) return { code: 0, message: `${day} is logged on shadow-log` };
+  return { code: 1, message: `${day} is MISSING on shadow-log at ${new Date(now).toISOString().slice(11, 16)} UTC: dispatch the prefilter workflow now (the buy list needs it)` };
+}

@@ -1,0 +1,32 @@
+name: prefilter-alert
+
+# CR-prefilter-missed-schedule-and-alert: red when today's (UTC date) pre-filter file runs/<day>.json is missing on shadow-log.
+# Trigger: workflow_dispatch only, sent at 16:00 UTC (18:00 IST) by Gavriel's box routine. A GitHub schedule is not used: this repo's
+# scheduled ticks arrive 3-10 hours late or not at all, and a late tick after UTC midnight would check the wrong day.
+# Read-only: it writes nothing (the result is the run's colour and its job summary).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: shadow-log
+          path: shadow-log
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Is today's file on shadow-log?
+        run: npm run -s prefilter-alert -- shadow-log
