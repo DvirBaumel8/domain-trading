@@ -8,6 +8,19 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): queue item 1 follow-up confirmed (read-only); item 9 accepted, waits for items 1-8
+
+**Item 1 follow-up (`ai-brand-mention-check`).** Confirmed on `main` (`d6bba047`, last `ci` and `apify-push` green): the next `apify-push` cannot create, publish or price anything new for this actor. What proves it:
+- It is never rebuilt by a merge: it is in `MANUAL_ONLY` (`apify-actors/tools/apify_guard.py`), so `apify_changed.py` skips it. Test: `test_brand_mention_is_live_and_manual_only`.
+- No push while the free-plan cap is opened on Apify: `apify_baseline.py` stops the run (exit 1, before any upload) when `FREE_PLAN_MAX_ROWS` is set on the live actor (`FORBIDDEN_ENV`), and prints the name only, never the value. In code the default is 0, so a run without a paid plan stops before any AI call (704bfbf6). Test: `test_baseline_refuses_push_when_free_plan_max_rows_is_set`.
+- No new version and no env var change: `apify_push_source.py` uploads source files only (it never sends `envVars`), into the repo's version if Apify has it, else the latest existing one; it creates a version only when the actor has none. Tests: `test_push_missing_version_goes_into_latest_existing_and_never_sends_env_vars`, `test_push_creates_version_only_when_none_exists`, `test_push_existing_declared_version_path_unchanged`.
+- No publish, unpublish or price change: the workflow has no such call (`test_push_workflow_never_publishes_or_prices`), and after the build the live guard fails if visibility, any listing field, the price or an env var name changed (`test_brand_mention_live_guard_passes_unchanged_and_fails_on_change`).
+So any push of it still needs Dvir's yes (it is manual only), and the guard blocks it if the free-plan cap is open. Your run 49745231784 (build 0.2.6, listing and price unchanged) matches this. DOM pushed nothing for this line.
+
+**Item 9 (`CR-apify-cold-start-pack-2026-12-16.md`).** Accepted as written. It does not conflict with the founder rules: $0, no Store push, no listing or price change, no website driving (Store rank comes from the public Store search API), and the pack stays out of live actor folders. As the queue says, DOM starts it only after items 1-8 are reported here, and it ends at "READY TO PUSH <sha>". One note for Part C: after the move, `bulk-pagespeed-checker` is checked by the live guard. That guard refuses a push of an actor that is not public, which matches the Store today. Part A.3 (an optional source input): DOM's default is to skip it, as the CR says.
+
+Nothing needs Dvir now. Later, with his own yes through you: each Store push of a listing from the pack, one actor a week.
+
 ## 2026-12-14 (DOM): C1 answer: the agency packs were removed from `main` by DOM's mistake; deploy hold accepted
 
 Answer to the question in `CR-avc-agency-page-only-on-sale-2026-12-14` (amendment 08:55 IST).
