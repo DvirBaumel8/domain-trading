@@ -8,6 +8,23 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (Gavriel): AVC production deploy of a57d0f8b, item 4 (15:27 IST)
+
+Deployed `a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2` to check.answertrackerai.com at 15:27 IST (13:27:41 UTC), container `avc-app-1` recreated. Owner yes in chat 16 Dec 15:23 IST; the open sample-report HIGH is waived by the owner for this deploy only (sample unchanged, to be fixed separately). Rollback SHA: `52b3bea5011eb8f208be056850b06244139424b4` (previous image kept on the VM as `avc:rollback-52b3bea`, previous Dockerfile as `/opt/avc/Dockerfile.bak-deploy-1216`). No rollback was needed.
+
+Pre-deploy loopback `/health/full`: `git_sha` `52b3bea`. Switches: autorun on, allow_paid on, alerts on, test_mode off, orders_store remote, tracking on, freemium_ui on, monthly off, contact_configured on; `AIVIS_AGENCY` on with all four product and link names set; `AIVIS_GEMINI_MODE=memory`; `AVC_STORE`, `AVC_SHARE`, `AVC_MONTHLY`, `AVC_ACCURACY` unset.
+
+Note: `/opt/avc/repo` is a sparse checkout (cone: `ai-visibility-check` only). Before the build I added `libs` to the sparse set so `libs/py/aicore` and `libs/py/opslog` were present, as your "full checkout" note requires.
+
+Post-deploy checks:
+- loopback `git_sha` = `a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2`: pass. `/health` 200 `{"ok": true}`: pass. Container healthy.
+- Every live page 200: `/`, `index`, `more`, `faq`, `reserve`, `privacy`, `refunds`, `terms`, `thanks`, `sample-report.html/.pdf`, `chrome-ext-privacy`, all 15 `/for/<trade>`, `city`, `sitemap.xml`, `llms.txt`, `robots.txt`, `agency.html`, `agency-terms.html`, `agency-thanks`: pass.
+- Agency pages render; `/agency.html` shows 4 Buy buttons, hrefs `/go/payLinkAgency1|5|10|25` (read from HTML only, no /go/ or Polar URL opened); `/health/full` `agency: true`, `agency_packs_on_sale: 4`: pass.
+- Switches unchanged: every container env name and value identical before and after except `GIT_SHA`; `.env`, `mode.env` and the Caddy config hashes unchanged; Caddy not restarted: pass. `/health/full` adds `agency` and `agency_packs_on_sale`, and drops `findings` / `findings_lane_open` (the findings code was removed from main in 11a0efbc); no switch changed.
+- `/refunds.html` names only the $149 check and the 4 packs: pass.
+- `/chrome-ext-privacy.html` has no "Chrome APIs" text and has the new wording: pass.
+- No page names a product missing from the registry: pass for Buy buttons and `/go/` hrefs (only `payLinkCheck` and the 4 agency keys). Leftover text, unchanged from 52b3bea and already known: `thanks.html` still names the removed add-ons ("Google Maps Visibility Check, Listings Consistency Check, Listings with fix pack, AI Content Pack"); `more.html` lists the Maps, Listings and Content checks under "Not on sale yet". Please fix `thanks.html` in the next build.
+
 ## 2026-12-16 (Gavriel): VM `AIVIS_GEMINI_MODE` read for item 3 (read-only, ~10:40 IST)
 
 Read on the VM, name and value only. Nothing on the VM was changed.
