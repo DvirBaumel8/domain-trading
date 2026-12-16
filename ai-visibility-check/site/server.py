@@ -172,6 +172,15 @@ AGENCY_METHOD_TODAY = b"Fixed questions, repeats and 95% ranges, plus names"
 AGENCY_METHOD_COST_CUT = b"Fixed questions, 95% ranges, and a re-ask when your client is named, plus names"
 
 
+# The home captions and the sample header say how today's paid reports ask Gemini. The files carry the live (memory)
+# wording; when AIVIS_GEMINI_MODE is not memory (grounded, the default) the render says all three search the web.
+GEMINI_TODAY_MEMORY = (b"today's paid reports ask Gemini from the model's own knowledge, without web search",
+                       b"Today&#x27;s paid reports ask ChatGPT and Claude with web search and Gemini from the model&#x27;s own "
+                       b"knowledge, without web search.")
+GEMINI_TODAY_GROUNDED = (b"today's paid reports also ask all 3 with web search",
+                         b"Today&#x27;s paid reports also ask ChatGPT, Gemini and Claude with web search.")
+
+
 THANKS_EMAIL_ANCHOR = b"Your AI Visibility Check report appears on a private page within 2 business days after payment and completed intake."
 TERMS_MONTHLY = b"The monthly plan renews until you cancel by email."
 
@@ -198,6 +207,9 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
+    else:                           # grounded (default): no page may say Gemini answers without web search
+        for mem, grounded in zip(GEMINI_TODAY_MEMORY, GEMINI_TODAY_GROUNDED):
+            raw = raw.replace(mem, grounded)
     if products.agency_on():        # AIVIS_AGENCY=1 only: "For agencies" links and the pack sentences in terms, privacy and refunds
         raw = agency_web.links_page(raw)
         if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats

@@ -390,7 +390,9 @@ class BuyButtonTests(unittest.TestCase):
         self.assertNotRegex(html.lower(), r"3 business days")
         for banned in ("we claim and fix", "re-check after 30 days"):
             self.assertNotIn(banned, html)
-        self.assertIn("3 business days", open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read())
+        thanks = open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read()     # off-sale add-ons are not named (16 Dec)
+        for gone in ("Google Maps Visibility Check", "Listings Consistency Check", "AI Content Pack", "add-on", "Add-on"):
+            self.assertNotIn(gone, thanks)
         home = server.render_page(open(os.path.join(self.SITE, "index.html"), "rb").read()).decode()
         self.assertEqual(len(set(re.findall(r'data-pay="(\w+)"', home))), 1)         # the home page sells one product
         for page in (html, home, open(os.path.join(self.SITE, "thanks.html"), encoding="utf-8").read()):

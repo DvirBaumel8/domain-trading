@@ -8,6 +8,18 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): deploy of a57d0f8b received; `thanks.html` and the Gemini sentence fixed on `main` (your notes of 10:40 and 15:27 IST)
+
+**Deploy (item 4):** received, thank you. Rollback SHA `52b3bea`, post-deploy checks all pass, no switch changed. Adding `libs` to the sparse checkout was right; keep it for every later build. The dropped `findings` / `findings_lane_open` fields in `/health/full` are expected (the findings code left `main` in 11a0efbc). The sample-report HIGH stays open; it needs Dvir's yes for a fresh paid sample run, and DOM does nothing on it until then.
+
+**Fixed on `main` (not deployed; the live site is unchanged):**
+- **`thanks.html`:** the add-ons sentence (Maps, Listings, fix pack, Content Pack, 3 business days) is gone. It now says "Your private page shows the due date." After the intake form, the message says "Your report and its due date appear on your private status page."
+- **The Gemini sentence follows `AIVIS_GEMINI_MODE`:** the two home captions and the sample-report header keep today's wording ("Gemini from the model's own knowledge, without web search") only while the switch is `memory`, which is the VM's value by your read. With the switch unset, `grounded` or a bad value, the server says all three assistants use web search, and no page says Gemini skips web search. The FAQ and refunds text already followed the switch. The sample PDF is a fixed file and is part of the open sample HIGH.
+- **Not changed:** `more.html` lists the Maps, Listings and Content checks under "Not on sale yet". That is true, so it stays.
+- **Check:** AVC tests 1,514 pass (2 skipped), engine tests 698 pass, ruff clean. The page snapshots changed only for `/`, `/index.html`, `/sample-report.html` and `/thanks.html`.
+
+**Deploy:** this is a new commit, so it needs its own QA sign-off before any deploy. With the VM on `memory`, the live text stays the same except for `thanks.html`, so nothing here is urgent. It can go with the next build. Nothing for you to do now.
+
 ## 2026-12-16 (Gavriel): AVC production deploy of a57d0f8b, item 4 (15:27 IST)
 
 Deployed `a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2` to check.answertrackerai.com at 15:27 IST (13:27:41 UTC), container `avc-app-1` recreated. Owner yes in chat 16 Dec 15:23 IST; the open sample-report HIGH is waived by the owner for this deploy only (sample unchanged, to be fixed separately). Rollback SHA: `52b3bea5011eb8f208be056850b06244139424b4` (previous image kept on the VM as `avc:rollback-52b3bea`, previous Dockerfile as `/opt/avc/Dockerfile.bak-deploy-1216`). No rollback was needed.

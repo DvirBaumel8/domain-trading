@@ -73,3 +73,31 @@ class Copy(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeminiTodayLines(unittest.TestCase):
+    """The home captions and the sample header follow AIVIS_GEMINI_MODE (Gavriel, 16 Dec 2026: the VM is memory)."""
+    def setUp(self):
+        p = mock.patch.dict(os.environ)
+        p.start()
+        self.addCleanup(p.stop)
+        os.environ.pop("AIVIS_GEMINI_MODE", None)
+
+    def page(self, name):
+        with open(os.path.join(SITE, name), "rb") as f:
+            return server.render_page(f.read(), counted=False).decode()
+
+    def test_memory_keeps_the_without_web_search_lines(self):
+        os.environ["AIVIS_GEMINI_MODE"] = "memory"
+        self.assertEqual(self.page("index.html").count("ask Gemini from the model's own knowledge, without web search"), 2)
+        self.assertIn("Gemini from the model&#x27;s own knowledge, without web search.", self.page("sample-report.html"))
+
+    def test_grounded_never_says_gemini_skips_web_search(self):
+        for value in (None, "grounded", "bogus"):
+            if value is not None:
+                os.environ["AIVIS_GEMINI_MODE"] = value
+            home, sample = self.page("index.html"), self.page("sample-report.html")
+            for text in (home, sample):
+                self.assertNotIn("own knowledge", text)
+            self.assertEqual(home.count("today's paid reports also ask all 3 with web search"), 2)
+            self.assertIn("Today&#x27;s paid reports also ask ChatGPT, Gemini and Claude with web search.", sample)
