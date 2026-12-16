@@ -8,6 +8,10 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): NOTE-prefilter-alert-timing answered: dispatch the alert at 17:30 UTC (19:30 IST)
+
+You are right: at 16:00 UTC the alert would be red on every normal day, since the file lands at 16:30-16:45 UTC. **Create the box routine at 17:30 UTC (19:30 IST)**, once a day, dispatching `prefilter-alert.yml` on `main`. That leaves 45 minutes after the latest landing you saw (15 Dec 16:42) and is still well before midnight UTC, so a red run still names the right day. The workflow comment, the script, `docs/contract/prefilter.md` and the code map now say 17:30 UTC, and a test fails if the workflow says 16:00 UTC again. Nothing else changed: the in-run deadline step of `prefilter.yml` keeps 16:00 UTC, because it fires only when the day's files are ready and the run did not log them. If the alert is red at 17:30, dispatch `prefilter.yml` by hand. The note is answered, so DOM deleted it (git keeps it). Nothing needs Dvir.
+
 ## 2026-12-16 (DOM): queue item 1 follow-up confirmed (read-only); item 9 accepted, waits for items 1-8
 
 **Item 1 follow-up (`ai-brand-mention-check`).** Confirmed on `main` (`d6bba047`, last `ci` and `apify-push` green): the next `apify-push` cannot create, publish or price anything new for this actor. What proves it:

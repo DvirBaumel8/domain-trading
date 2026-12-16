@@ -4,7 +4,11 @@ A GitHub Actions job (`.github/workflows/prefilter.yml`). It tries every hour fr
 
 **Job summary:** each run writes its trigger (`schedule` or `workflow_dispatch`) and outcome (`wrote`, `already logged`, `not ready`, `stale`) to the run's summary. A run that fails writes no outcome; it is red.
 
-**Deadline check** (`npm run prefilter-deadline -- <folder>`, the last step, after the push): the run turns red when the day's three files are ready, it is 16:00 UTC (18:00 IST) or later, and `runs/DATE.json` is still missing. The day already logged, a time before 16:00 UTC, or files not ready: green. It runs only inside a run, so it cannot fire on a day GitHub starts no run at all; that day shows as a missing `runs/DATE.json` (and no `shadow log DATE` commit), which the weekly QA report counts. It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the Render server.
+**Deadline check** (`npm run prefilter-deadline -- <folder>`, the last step, after the push): the run turns red when the day's three files are ready, it is 16:00 UTC (18:00 IST) or later, and `runs/DATE.json` is still missing. The day already logged, a time before 16:00 UTC, or files not ready: green. It runs only inside a run, so it cannot fire on a day GitHub starts no run at all; that day shows as a missing `runs/DATE.json` (and no `shadow log DATE` commit), which the weekly QA report counts. 
+
+**Missing-day alert** (`.github/workflows/prefilter-alert.yml`, `npm run prefilter-alert -- <folder>`): dispatch-only and read-only, sent by Gavriel's box routine at **17:30 UTC (19:30 IST)**. It is red when `runs/<today UTC>.json` is missing on `shadow-log`, whatever the reason. The file normally lands at 16:30-16:45 UTC, so do not dispatch it earlier.
+
+It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the Render server.
 
 ## Where the log is
 Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so it does not depend on Render:

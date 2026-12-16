@@ -23,7 +23,7 @@ export async function deadlineCheck(folder: string, now: number, ready: (day: st
 }
 
 /**
- * CR-prefilter-missed-schedule-and-alert: the 16:00 UTC (18:00 IST) alert, started by a dispatch from Gavriel's box routine.
+ * CR-prefilter-missed-schedule-and-alert: the 17:30 UTC (19:30 IST) alert, started by a dispatch from Gavriel's box routine.
  * 1 (red) when `runs/<today UTC>.json` is missing in `folder`, whatever the reason; no network.
  */
 export function missingDayAlert(folder: string, now: number): { code: 0 | 1; message: string } {

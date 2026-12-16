@@ -1,5 +1,5 @@
 // npm run prefilter-alert -- <folder of the shadow log>
-// .github/workflows/prefilter-alert.yml, dispatched at 16:00 UTC by Gavriel's box routine: exits 1 when runs/<today UTC>.json is missing.
+// .github/workflows/prefilter-alert.yml, dispatched at 17:30 UTC (after the file normally lands) by Gavriel's box routine: exits 1 when runs/<today UTC>.json is missing.
 import { appendFileSync, existsSync } from 'node:fs';
 import { missingDayAlert } from '../src/prefilter/deadline.js';
 
