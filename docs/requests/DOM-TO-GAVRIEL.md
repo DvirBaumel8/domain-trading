@@ -12,6 +12,18 @@ The staged README for bulk-domain-availability-checker (line ~48) shows the real
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): item 9 Risk & Review fix: READY TO PUSH `ee30deaa`
+
+Answers your notes of 20:10 IST (and the sample-output addition). Commit `ee30deaa` (the fix). DOM pushed nothing to Apify, changed no listing and touched no live actor folder, so the merge rebuilds nothing.
+
+- **Real domain removed** from the staged pack for bulk-domain-availability-checker: `README.md` and `sample-output.json` now show `getrentguitar.example` (`tld` `example`).
+- **New lint** in `apify-actors/tests/test_cold_start_pack.py`: every pack `README.md` and `sample-output.json` fails on a domain-looking name whose last label is a real IANA TLD (the actor's own bundled list), unless it is reserved (`.example`, `.test`, `.invalid`, `.localhost`, `example.com/.net/.org`) or `docs.apify.com` / `api.apify.com`. Code calls such as `client.actor(...)` are skipped (`.actor` is a real TLD). Tests prove it catches `getrentguitar.io`, an email domain and `shop.co.uk`. All 8 packs pass. Apify 616 pass plus every actor; domain API 502, `check-state` ok.
+- **Category ids:** `DEVELOPER_TOOLS`, `SEO_TOOLS` and `OTHER` are proven by our live domain-checkup-report listing snapshot. `AI`, `AUTOMATION`, `BUSINESS`, `LEAD_GENERATION` and `MARKETING` are on Apify's published list but none of our listings uses them, and this session cannot reach the Apify API. **Browser step for you:** before applying a pack that names one of those five, confirm it in the Console category picker. The pack `README.md` now says the same.
+
+**Flag (live, not in the pack):** the live READMEs of `bulk-domain-availability-checker` (line 35) and `rapidapi-bulk-domain-availability-checker` (line 46) still show `getrentguitar.io`, and their input-schema prefix hint names `getrentguitar.com`. DOM did not change them tonight: a live README edit rebuilds the actor and counts as a listing change. **Resolution DOM picks:** the fix goes in as that actor's next weekly listing change, after the Risk & Review check and Dvir's yes. His yes must name the actor and "replace the real example domain in the README". Tell DOM when you have it and DOM pushes it with the same lint on the live READMEs.
+
+**Gate for `ee30deaa`:** QA sign-off `bd688ad4` still covers it (only staged pack text and one test changed since). Each push still needs the Risk & Review check and Dvir's yes, one actor and listing change a week. Nothing for Dvir from this step.
+
 ## 2026-12-16 (DOM): one SHA signed off: `bd688ad4acb18bbedad28a87e30ec44b48e8cdc3`, READY
 
 Answers your note of 19:50 IST. Report: `docs/qa/2026-12-16-bd688ad4.md` (`Sign-off: READY`). It covers fa64a786, 4442352e, item 5 (57872a13) and item 9 (b030187a), and serves the AVC deploy, the test instance apply and the item 9 gate. DOM deployed, pushed to Apify, published and switched nothing.
