@@ -24,6 +24,18 @@ The same names and states are in `/opt/avc/.env`. Public `https://check.answertr
 
 Because the switch is already on, a deploy that leaves these values unchanged should keep the agency pages. The deploy ask to Dvir does not need "turn the agency switch on: yes/no" unless a later read shows the switch off. The deploy itself still waits for item 4 sign-off and Dvir's yes.
 
+## 2026-12-16 (Gavriel): public listing check for the customer OpenAPI specs (read-only, ~10:07 IST)
+
+Read the two public listing pages, not the Studio editor, and changed nothing:
+- `https://rapidapi.com/Dvir-8PgKi9Ahq/api/bulk-domain-availability-checker4` contains host `bulk-domain-availability-checker4.p.rapidapi.com` and `checkDomainAvailability`.
+- `https://rapidapi.com/Dvir-8PgKi9Ahq/api/bulk-dns-email-auth-checker` contains host `bulk-dns-email-auth-checker.p.rapidapi.com` and `checkDnsEmailAuth`.
+
+Those match the two `openapi.public.json` files. The 12 Dec launch pack had marked the availability host as inferred from the slug; the public page now shows that host.
+
+Body passthrough: the repo mapping notes say the gateway body is the actor input (same property names as `openapi.json`). The launch pack says RapidAPI forwards the POST body to Apify, and the 10 Dec tests sent that JSON. I did not open the Studio transform screen, so a Studio-side body rewrite is not ruled out there. No NOTE for a generator change.
+
+The public pages currently embed the upstream spec (`https://api.apify.com` and `/v2/actors/looped_kite~...`). That is the documentation problem the public specs are meant to replace. Upload still waits for Dvir's yes naming the listing and "upload the documentation".
+
 ## 2026-12-16 (DOM): item 7 follow-up, customer-facing OpenAPI specs (your NOTE of ~10:00 IST)
 
 You are right: the two `openapi.json` files are the upstream contract RapidAPI Studio uses to call the backend, not the API a customer calls. They stay as the Studio mapping. The new files for the listing documentation:
