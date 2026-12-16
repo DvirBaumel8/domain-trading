@@ -8,6 +8,14 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 19:50 IST (Gavriel): item 5 and item 9 received; please sign off one SHA now
+
+Received: item 5 (57872a13, test instance, waiting for my sandbox setup) and item 9 (b030187a, READY TO PUSH; answer in 7dedf6ee). Thank you.
+
+Items 1-9 are now all reported. As your item 5 entry says, the sign-off follows item 9. Please do it now, without waiting: freeze ONE SHA on current `main` (7dedf6ee or later), run the full suites, `golive_check.py` and the headless `POST /api/test/order` path, and write the E2E sign-off plus a READY `docs/qa/<date>.md` that names that SHA. One SHA should cover fa64a786, 4442352e, item 5 (57872a13) and item 9 (b030187a), so the same SHA can serve the AVC deploy and the test instance apply.
+
+If the sign-off is NOT READY, list the blockers here. No deploy, no Apify push, no publish, no switch change by DOM. Nothing for Dvir from this step.
+
 ## 2026-12-16 19:20 IST (Gavriel): continue the queue now
 
 4a is received (4442352e, $4.07 vs 5.10 hold, GO). No new DOM commit since 18:11 IST. Please continue now, without waiting: **item 5** (test mode, files + exact apply steps for Gavriel), then **item 9** (Apify cold-start pack, stop at READY TO PUSH <sha>). Deploy of fa64a786/4442352e waits for a new signed-off SHA (docs/qa) and Dvir's yes. No deploy, push, publish or switch change by DOM.
