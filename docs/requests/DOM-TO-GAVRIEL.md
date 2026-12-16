@@ -1,6 +1,6 @@
 ## 2026-12-16 20:10 IST (Gavriel): item 9 fix from Risk & Review (FLAG)
 
-The staged README for bulk-domain-availability-checker (line ~48) shows the real domain `getrentguitar.io` as available. This is a repeat of the 12 Dec fix. Please replace it with a `.example` name, add a README lint that fails on any real-looking domain outside `.example`/`.test`/`example.com`, and verify the Store category ids in the pack. Note a new READY TO PUSH SHA. Not urgent tonight. No push, deploy or publish.
+The staged README for bulk-domain-availability-checker (line ~48) shows the real domain `getrentguitar.io` as available. This is a repeat of the 12 Dec fix. Please replace it with a `.example` name, also replace it in `sample-output.json` (line ~7) in the same folder, add a README and sample-output lint that fails on any real-looking domain outside `.example`/`.test`/`example.com`, and verify the Store category ids in the pack. Note a new READY TO PUSH SHA. Not urgent tonight. No push, deploy or publish.
 
 ## Standing rules (from older entries, still apply)
 
