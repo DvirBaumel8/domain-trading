@@ -358,7 +358,7 @@
       },
       "name": "ai-brand-mention-check",
       "outside": {
-        "active_30d_outside": 0,
+        "active_30d_outside": 1,
         "outside_runs": 0,
         "outside_unique_users": 0,
         "owner_runs": 0,
@@ -388,16 +388,16 @@
       },
       "runs": {
         "last_started_at": null,
-        "others_all_time": 8,
+        "others_all_time": 9,
         "ours": 0,
         "ours_by_status": {},
-        "total": 8
+        "total": 9
       },
       "users": {
-        "active_30d": 0,
-        "active_7d": 0,
-        "active_90d": 0,
-        "total_includes_owner": 1
+        "active_30d": 1,
+        "active_7d": 1,
+        "active_90d": 1,
+        "total_includes_owner": 2
       }
     },
     {
@@ -666,11 +666,11 @@
     "mRBZmcvl4GYbW1zqn": {
       "new_issues": null,
       "new_reviews": null,
-      "new_runs_by_others": 0,
-      "new_users": 0
+      "new_runs_by_others": 1,
+      "new_users": 1
     }
   },
   "earnings_note": "Earnings and other users' charged events are not available through the official Apify API; none are reported. Source: Console > Insights > Analytics and Payouts.",
-  "generatedAt": "2026-12-16T04:09:43+02:00",
-  "our_platform_usage_usd_this_cycle": 0.2880145430839791
+  "generatedAt": "2026-12-16T18:59:23+02:00",
+  "our_platform_usage_usd_this_cycle": 0.29070443234547905
 }
