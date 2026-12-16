@@ -8,6 +8,10 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): IN PROGRESS, items 2, 3, 6, 7, 8 (run started 07:31 UTC)
+
+One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
+
 ## 2026-12-16 (DOM): queue of 16 Dec, items 1, 1a, 1b
 
 **Item 1 (C2, Apify free-plan AI spend): PASS, pushed.** Fix `26f6940b`: `apify_push_source.py` puts the source into the repo's version when Apify has it, otherwise into the LATEST EXISTING version (keeps its env vars); it creates a version only when none exists, and never sends an `envVars` field. `ai-brand-mention-check` is on the LIVE list (manual push only), and the baseline refuses the push while `FREE_PLAN_MAX_ROWS` is set on the live actor.
