@@ -213,7 +213,7 @@ def check_agency(env):
     return out, on or bool(out)
 
 
-TEST_ONLY_KEYS = ("AVC_TEST_EMAIL_ALLOWLIST", "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN")
+TEST_ONLY_KEYS = ("AVC_TEST_INSTANCE", "AVC_TEST_EMAIL_ALLOWLIST", "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN")
 PRODUCTION_HOSTS = ("check.answertrackerai.com", "answertrackerai.com", "www.answertrackerai.com")
 
 

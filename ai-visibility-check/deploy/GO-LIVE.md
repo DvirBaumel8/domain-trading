@@ -110,6 +110,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AIVIS_REDIRECT_TO` | unset | an https origin: every page redirects there | config | `server.py` | config |
 | `AIVIS_PREVIEW` | unset | exactly `1`: preview mode; never set on the live site | config | `server.py` | config |
 | `AIVIS_TEST_MODE` | unset | exactly `1`: the $0 test order walk; never set on the live site | config | `testmode.py` | config |
+| `AVC_TEST_INSTANCE` | unset | test instance only: exactly `1` with `AIVIS_TEST_MODE=1`: stored-answer free check and the startup refusals of production settings; set without test mode = refuses to start | config | `testmode.py` | config |
 | `AVC_TEST_TOKEN` | unset | secret: bearer token of the test order route (test mode only) | config | `testmode.py` | config |
 | `AVC_TEST_INBOX` | unset | the default recipient the test order may email (test mode only) | config | `testmode.py` | config |
 | `AVC_TEST_EMAIL_ALLOWLIST` | unset | test instance only: comma-separated exact addresses test mode may email (default `AVC_TEST_INBOX`); set without test mode = refuses to start | config | `testmode.py` | config |

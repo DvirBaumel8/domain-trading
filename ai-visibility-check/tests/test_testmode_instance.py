@@ -35,10 +35,10 @@ SANDBOX_PID = "11111111-2222-4333-8444-555555555555"
 SANDBOX_LINK = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_TESTplaceholderCheck/redirect"
 SECRET = "whsec_dGVzdC1zZWNyZXQtMDEyMzQ1Njc4OWFiY2RlZg=="
 SCEN = ("named_first", "named_among", "not_named", "wrong_facts", "outdated", "refusal", "non_english", "error")
-TEST_ENV = {"AIVIS_TEST_MODE": "1", "AVC_TEST_INBOX": INBOX, "AVC_TEST_EMAIL_ALLOWLIST": f"{INBOX}, {SECOND.upper()}",
+TEST_ENV = {"AIVIS_TEST_MODE": "1", "AVC_TEST_INSTANCE": "1", "AVC_TEST_INBOX": INBOX, "AVC_TEST_EMAIL_ALLOWLIST": f"{INBOX}, {SECOND.upper()}",
             "AVC_POLAR_SANDBOX_LINKS": json.dumps({"payLinkCheck": SANDBOX_LINK}), "AVC_POLAR_SANDBOX_PRODUCT_CHECK": SANDBOX_PID,
             "POLAR_WEBHOOK_SECRET": SECRET, "AIVIS_PUBLIC_BASE_URL": "https://test.check.answertrackerai.com"}
-CLEAR = ("AIVIS_TEST_MODE", "AVC_TEST_INBOX", "AVC_TEST_EMAIL_ALLOWLIST", "AVC_TEST_TOKEN", "AVC_TEST_SEED", "AVC_OUTBOX_DIR",
+CLEAR = ("AIVIS_TEST_MODE", "AVC_TEST_INSTANCE", "AVC_TEST_INBOX", "AVC_TEST_EMAIL_ALLOWLIST", "AVC_TEST_TOKEN", "AVC_TEST_SEED", "AVC_OUTBOX_DIR",
          "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN", "AIVIS_PUBLIC_BASE_URL",
          "AIVIS_AUTORUN", "AIVIS_ALLOW_PAID", "AIVIS_BUYER_EMAIL", "ORDERS_REPO", "ORDERS_GITHUB_TOKEN", "AIVIS_AGENCY",
          "ORDER_ALERT_WEBHOOK_URL", "ALERT_GITHUB_TOKEN", "POLAR_WEBHOOK_SECRET", *testmode.SMTP_VARS)
@@ -267,13 +267,26 @@ class SafetyTests(Instance):
             self.assertEqual(testmode.startup_problems(dict(prod, **{k: "x"})), [f"{k} is set but AIVIS_TEST_MODE is not 1"])
 
     def test_the_server_process_refuses_to_start(self):
-        env = {"PATH": os.environ.get("PATH", ""), "AIVIS_TEST_MODE": "1", "ORDERS_GITHUB_TOKEN": "ghp_" + "z" * 20,
+        env = {"PATH": os.environ.get("PATH", ""), "AIVIS_TEST_MODE": "1", "AVC_TEST_INSTANCE": "1", "ORDERS_GITHUB_TOKEN": "ghp_" + "z" * 20,
                "ORDERS_LOCAL_DIR": self.tmp}
         p = subprocess.run([sys.executable, os.path.join(ROOT, "site", "server.py"), "--port", "0"], env=env,
                            capture_output=True, text=True, timeout=120)
         self.assertEqual(p.returncode, 2)
         self.assertIn("ORDERS_GITHUB_TOKEN is a production setting", p.stderr)
         self.assertNotIn("z" * 20, p.stderr + p.stdout)
+
+    def test_test_mode_alone_is_the_walk_host_not_the_instance(self):
+        # The qa/ sandbox and the stub order run AIVIS_TEST_MODE=1 with fake vendor keys and no AVC_TEST_INSTANCE: startup
+        # refuses nothing and the free check keeps the normal engine path (no stored-scenario provider).
+        walk = {"AIVIS_TEST_MODE": "1", "AVC_TEST_INBOX": INBOX, "OPENAI_API_KEY": "qa-fake", "GEMINI_API_KEY": "qa-fake",
+                "ANTHROPIC_API_KEY": "qa-fake"}
+        self.assertEqual(testmode.startup_problems(walk), [])
+        self.assertTrue(testmode.startup_problems(dict(walk, AVC_TEST_INSTANCE="1")))
+        os.environ.pop("AVC_TEST_INSTANCE")
+        self.assertTrue(testmode.on())
+        self.assertFalse(testmode.instance())
+        os.environ["AVC_TEST_INSTANCE"] = "1"
+        self.assertTrue(testmode.instance())
 
     def test_golive_check_rules(self):
         lines, broken, info = golive_check.evaluate("AIVIS_TEST_MODE=1\nAIVIS_PUBLIC_BASE_URL=https://check.answertrackerai.com\n")

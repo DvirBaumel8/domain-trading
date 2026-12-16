@@ -23,6 +23,7 @@ for k in ORDERS_GITHUB_TOKEN ORDERS_REPO POLAR_ACCESS_TOKEN POLAR_TOKEN POLAR_AP
   grep -qE "^${k}=." "$DIR/mode.env" && die "$DIR/mode.env holds the production-only name $k; remove it"
 done
 grep -qE '^AIVIS_TEST_MODE=1$' "$DIR/mode.env" || die "$DIR/mode.env must say AIVIS_TEST_MODE=1"
+grep -qE '^AVC_TEST_INSTANCE=1$' "$DIR/mode.env" || die "$DIR/mode.env must say AVC_TEST_INSTANCE=1"
 
 PROD_BEFORE=$(docker exec avc-app-1 python3 -c "import json,urllib.request;print(json.load(urllib.request.urlopen('http://127.0.0.1:8080/health/full',timeout=5))['git_sha'])")
 echo "production git_sha before: $PROD_BEFORE"

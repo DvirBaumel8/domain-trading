@@ -4,7 +4,10 @@ A second copy of the AI Visibility Check site where anyone on the test allowlist
 spend $0: free check, Buy, Polar **sandbox** checkout, intake, report email. Request: `docs/requests/CR-avc-e2e-customer-test-mode-2026-12-14.md`
 (Amendments 1-5). DOM supplies these files; Gavriel applies them on the VM with Dvir's yes. DOM never touches the VM.
 
-## What the test host does differently (only when `AIVIS_TEST_MODE=1`)
+## What the test host does differently (`AIVIS_TEST_MODE=1` and `AVC_TEST_INSTANCE=1`)
+`AIVIS_TEST_MODE=1` alone is the in-process walk host (`POST /api/test/order`, `scripts/testmode_order.py`, the `qa/` sandbox): its
+free check keeps the normal engine path and startup refuses nothing. The stored-answer free check and the startup refusals below
+need `AVC_TEST_INSTANCE=1` as well; `apply.sh` refuses a `mode.env` without it.
 - **Free check:** answers come from stored scenarios (`engine/tests/fixtures/golden/testmode/scenarios.json`, built from real
   stored answers by `scripts/build_test_scenarios.py`); no AI or search vendor is called, no register lookup; the result says `test: true`.
 - **Checkout:** every Buy button goes to `/go/<key>`, which shows only the sandbox link from `AVC_POLAR_SANDBOX_LINKS`. A production
@@ -19,7 +22,7 @@ spend $0: free check, Buy, Polar **sandbox** checkout, intake, report email. Req
   `X-Robots-Tag: noindex, nofollow` on every response, `robots.txt` = `Disallow: /`.
 - **Startup refusals** (`site/testmode.py` `startup_problems`): test mode with a production-only name, a production Polar product id
   or `buy.polar.sh` / `api.polar.sh` value, `AIVIS_ALLOW_PAID=1` or the production base URL; and production with any test-only name
-  (`AVC_TEST_EMAIL_ALLOWLIST`, `AVC_POLAR_SANDBOX_LINKS`, `AVC_POLAR_SANDBOX_PRODUCT_CHECK`, `POLAR_SANDBOX_TOKEN`). The process exits 2
+  (`AVC_TEST_INSTANCE`, `AVC_TEST_EMAIL_ALLOWLIST`, `AVC_POLAR_SANDBOX_LINKS`, `AVC_POLAR_SANDBOX_PRODUCT_CHECK`, `POLAR_SANDBOX_TOKEN`). The process exits 2
   and names the setting, never its value. `deploy/golive_check.py` also says `test mode: broken` for the production cases.
 
 ## Formats

@@ -11,7 +11,7 @@ Phase 1 (Dvir, 23 Nov 2026): the app is stateless, has no database and **only re
 | `ops-monitors.md` | The daily health ping and GoDaddy inventory save in GitHub Actions; red run = alert |
 | `comps.md` | The comps helper `npm run comps` (CR-143): a comp per name, never a bid; one-sided comps capped (CR-144) |
 | `avc-agency.md` | AI Visibility Check Agency Report Packs (CR-133), on sale behind `AIVIS_AGENCY`; the on-sale registry, its guard and the Polar drift check |
-| `../../ai-visibility-check/deploy/test-instance/README.md` | AI Visibility Check test instance (`test.check.answertrackerai.com`, `AIVIS_TEST_MODE=1` only): sandbox formats, allowlist, startup refusals, apply and rollback steps |
+| `../../ai-visibility-check/deploy/test-instance/README.md` | AI Visibility Check test instance (`test.check.answertrackerai.com`, `AIVIS_TEST_MODE=1` and `AVC_TEST_INSTANCE=1`): sandbox formats, allowlist, startup refusals, apply and rollback steps |
 | `CHANGELOG.md` | Contract versions |
 
 ## Base URL

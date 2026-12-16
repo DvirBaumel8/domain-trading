@@ -1716,7 +1716,7 @@ def free_job(job_id, req):
     from aivis.order import Order, run_order, AnswerShortfall, FreeUnavailable
     tmp = tempfile.mkdtemp(prefix="free-")
     reasons, masked, answers, expected = {}, {}, 0, FREE_QUESTIONS
-    test = bool(req.get("_test")) and testmode.on()
+    test = bool(req.get("_test")) and testmode.instance()
     try:
         o = Order(order_id=free_id(job_id), business_name=req["business"], city=req["city"],
                   niche=req["niche"], plan="free")
@@ -2615,7 +2615,7 @@ class H(http.server.BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/check/([a-f0-9-]{36})/unlock", self.path)
             if m:
                 return self._unlock(m.group(1))
-            if self.path == "/api/check" and testmode.on():     # the test host: stored-answer scenarios, nothing counted or kept
+            if self.path == "/api/check" and testmode.instance():     # the test host: stored-answer scenarios, nothing counted or kept
                 req = clean(self._form())
                 if not admit_check(client_ip(self.headers, self.client_address[0]), False):
                     return self._json(429, {"error": BUSY_MSG})

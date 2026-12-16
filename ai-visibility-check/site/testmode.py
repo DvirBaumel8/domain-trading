@@ -12,7 +12,8 @@ ON only when AIVIS_TEST_MODE is exactly "1". NEVER set it on the production serv
 - The test instance (CR-avc-e2e-customer-test-mode-2026-12-14): a second copy of the site on its own host, own volume and own
   env file. There the free check answers from stored scenarios (free_providers), a Polar SANDBOX payment turns the intake into
   a scenario order (ensure_test_order), every page carries a TEST strip and noindex, robots.txt disallows everything, nothing
-  is counted, and startup_problems() refuses production settings (and refuses the test-only names on production).
+  is counted, and startup_problems() refuses production settings (and refuses the test-only names on production). The free
+  check scenarios and the refusals need AVC_TEST_INSTANCE=1 too (instance()); test mode alone is the in-process walk host.
 """
 import base64, hashlib, hmac, json, os, random, re, secrets, smtplib, sys, tempfile, threading, time, urllib.parse, uuid
 from email.message import EmailMessage
@@ -33,6 +34,13 @@ _alerted = set()
 
 def on():
     return os.environ.get("AIVIS_TEST_MODE") == "1"
+
+
+def instance():
+    """The separate test host: AIVIS_TEST_MODE=1 and AVC_TEST_INSTANCE=1. Only there does the free check answer from stored
+    scenarios and does startup refuse production settings. Test mode alone is the in-process walk (POST /api/test/order,
+    scripts/testmode_order.py, the qa/ sandbox), whose free check keeps the normal engine path (fake keys in qa/)."""
+    return on() and os.environ.get("AVC_TEST_INSTANCE") == "1"
 
 
 def inbox():
@@ -527,18 +535,21 @@ PRODUCTION_PACK_IDS = ("a3f28570-ea53-4569-b5f0-d6bb99fb8770", "9d884ffa-3bd1-4d
                        "950d6ba2-e629-4048-bba9-0660e9bb2d34", "73803293-df7e-47c1-8764-1a9ba197104d")
 PRODUCTION_ONLY = ("ORDERS_GITHUB_TOKEN", "ORDERS_REPO", "POLAR_ACCESS_TOKEN", "POLAR_TOKEN", "POLAR_API_TOKEN",
                    "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "ALERT_GITHUB_TOKEN")
-TEST_ONLY = ("AVC_TEST_EMAIL_ALLOWLIST", "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN")
+TEST_ONLY = ("AVC_TEST_INSTANCE", "AVC_TEST_EMAIL_ALLOWLIST", "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN")
 _PROD_POLAR = re.compile(r"(?<![a-z0-9-])(?:buy\.polar\.sh|api\.polar\.sh|polar\.sh/checkout)", re.I)
 
 
 def startup_problems(env=None):
     """Why this process must not start, as fixed sentences that name settings only (never a value). [] = fine.
-    Test mode on: no production-only setting, no production product id or Polar link/API host in any value, AIVIS_ALLOW_PAID
-    not 1, and AIVIS_PUBLIC_BASE_URL not a production host. Test mode off: no test-only setting at all."""
+    Test instance (AIVIS_TEST_MODE=1 and AVC_TEST_INSTANCE=1): no production-only setting, no production product id or Polar
+    link/API host in any value, AIVIS_ALLOW_PAID not 1, and AIVIS_PUBLIC_BASE_URL not a production host. Test mode alone:
+    nothing refused. Test mode off: no test-only setting at all."""
     env = os.environ if env is None else env
     val = lambda k: str(env.get(k, "") or "").strip()
     if val("AIVIS_TEST_MODE") != "1":
         return [f"{k} is set but AIVIS_TEST_MODE is not 1" for k in TEST_ONLY if val(k)]
+    if val("AVC_TEST_INSTANCE") != "1":
+        return []           # test mode alone: the in-process walk host (qa/ sandbox, stub order), no refusal list
     out = [f"{k} is a production setting; the test instance refuses it" for k in PRODUCTION_ONLY if val(k)]
     prod_ids = {i.lower() for i in (*products.PRODUCTS, *PRODUCTION_PACK_IDS)}
     for k in sorted(env):
