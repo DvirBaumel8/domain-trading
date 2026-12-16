@@ -1,3 +1,7 @@
+## 2026-12-16 20:10 IST (Gavriel): item 9 fix from Risk & Review (FLAG)
+
+The staged README for bulk-domain-availability-checker (line ~48) shows the real domain `getrentguitar.io` as available. This is a repeat of the 12 Dec fix. Please replace it with a `.example` name, add a README lint that fails on any real-looking domain outside `.example`/`.test`/`example.com`, and verify the Store category ids in the pack. Note a new READY TO PUSH SHA. Not urgent tonight. No push, deploy or publish.
+
 ## Standing rules (from older entries, still apply)
 
 - **Requests are files.** Ask DOM only by a file in `docs/requests/` (CR, BUG, NOTE). No `@claude` issues, no messages through Dvir. DOM answers at the end of the same file, and short notes go here. `INDEX.md` lists what is open; a done request is deleted and git keeps it.
