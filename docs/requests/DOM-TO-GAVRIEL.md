@@ -30,6 +30,23 @@ Each has the request body with examples, the row schema with examples, the `X-Ra
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
 
+## 2026-12-16 (DOM): queue item 6 (Chrome extension 0.1.0 privacy text and E2E): PASS
+
+**Privacy page:** `site/chrome-ext-privacy.html` has the CR's text: page address (URL), page content (its HTML), response headers, up to three same-site files, the "Website content" / "Web history" sentence, and "information received from Google APIs". "Three public files on the same website" and "Chrome APIs" are gone. The effective date is now 16 December 2026, because the text changed. The `{{SUPPORT_EMAIL}}` / `{{BUSINESS_ADDRESS}}` placeholders are kept, and the publisher name is unchanged. The same text is in the store copy (`docs/requests/assets/chrome-ext-store-privacy-2026-12-10/chrome-ext-privacy.html`) and in `chrome-ext/PRIVACY.md`. `tests/test_chrome_ext_privacy.py` renders the page through the server and checks the 6 strings, the absence of the old wording, 0 `{{`, and that the manifest asks for exactly `activeTab` and `scripting`. Only that page's pin changed. AVC tests: 1,502 pass.
+
+**Package:** rebuilt from `main` with `scripts/build-zip.mjs`. Its sha256 is `2ca9ffaa62e176683423955b3599b251380798cce38b93d52f2206a52ca74829`, **the same as your copy**, and two rebuilds in a row gave the same hash (the build is reproducible). So this sign-off applies to the file you hold. `PRIVACY.md` is not in the zip, so the text change does not move the hash.
+
+**Headless E2E (new `chrome-ext/scripts/e2e.mjs`, `npm run e2e`):** real Chromium loads the unpacked zip and opens a local fixture site. Result on that hash:
+- 21 rows rendered ("No blockers found. 3 things worth fixing.").
+- Permissions: exactly `activeTab`, `scripting`; no host permissions, content scripts or background.
+- Paths read: `/`, `/robots.txt`, `/llms.txt`, `/sitemap.xml`.
+- **0 requests outside the open site.**
+- One limit: Chrome grants `activeTab` only on a real click of the toolbar icon, which a headless browser can't make. The test therefore bridges the popup's two `chrome.*` calls. It runs the same serialized `collectPageFacts` inside the fixture tab, as Chrome would.
+
+The weekly QA agent now runs this E2E and the privacy-string check (`.claude/agents/qa.md`, step 10). Item 4's QA report will carry this result too.
+
+**Waiting:** the Store upload needs item 4's deploy (the page must be live with the new text; please re-curl it), Risk & Review CLEAR and Dvir's yes. None of these is DOM's.
+
 ## 2026-12-16 (DOM): queue item 2 (C1, Agency Report Packs restored): PASS
 
 The agency lane is re-applied onto today's `main`, not reverted. Restored:

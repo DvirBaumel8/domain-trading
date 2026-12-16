@@ -9,12 +9,19 @@ ASSET = os.path.join(os.path.dirname(os.path.dirname(HERE)), "docs", "requests",
                      "chrome-ext-store-privacy-2026-12-10", "chrome-ext-privacy.html")
 SWITCHES = ("AVC_TRACK", "AVC_TRACK_INTERNAL", "AVC_FREEMIUM_UI", "AIVIS_PREVIEW")
 PHRASES = [
-    "Effective date: 10 December 2026",
+    "Effective date: 16 December 2026",
     "Published by Answer Tracker AI.",
     "All of this happens in your browser.",
     "It does not send the page, its address or anything about you to us or to anyone else, and it stores nothing.",
     "ref=ext-chrome",
-    "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
+    "The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
+    # CR-chrome-ext-privacy-edits-and-e2e-signoff: the six strings that must match the store privacy form and the manifest
+    "page address (URL)",
+    "the page content (its HTML)",
+    "up to three same-site files",
+    '"Website content"',
+    '"Web history"',
+    "information received from Google APIs",
     'Contact: <a href="mailto:support@example.com">support@example.com</a>',
 ]
 
@@ -53,6 +60,18 @@ class ChromeExtPrivacy(ServerCase):
         for p in PHRASES:
             self.assertIn(p, body)
         self.assertNotIn("{{", body)
+
+    def test_p5_no_old_wording_and_permissions_named(self):
+        import json
+        _, _, body = self.get("/chrome-ext-privacy.html")
+        for gone in ("three public files on the same website", "Chrome APIs"):
+            self.assertNotIn(gone, body)
+        with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "chrome-ext", "manifest.json")) as f:
+            manifest = json.load(f)
+        # activeTab: read only on a click; scripting: the page read; nothing more may be asked for than the page says
+        self.assertEqual(sorted(manifest["permissions"]), ["activeTab", "scripting"])
+        self.assertNotIn("host_permissions", manifest)
+        self.assertIn("only when you click its icon", body)
 
     def test_p4_no_script_with_switches_off(self):
         _, _, body = self.get("/chrome-ext-privacy.html")

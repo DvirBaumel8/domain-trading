@@ -238,7 +238,7 @@
    },
    "GET /chrome-ext-privacy.html": {
     "cache_control": null,
-    "sha256": "4b3f6c8e03d4eb141acc32be509d2585ec1c34c75f31a33fc85c1b9ec56f181c",
+    "sha256": "d5008231ed014197dcd07f3999a0316942db802e1d91c8bf578dd988c372f7bc",
     "status": 200
    },
    "GET /city": {

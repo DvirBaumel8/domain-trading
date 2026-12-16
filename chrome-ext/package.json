@@ -7,7 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "build:zip": "node scripts/build-zip.mjs",
-    "make-about": "node scripts/make-about.mjs"
+    "make-about": "node scripts/make-about.mjs",
+    "e2e": "node scripts/e2e.mjs"
   },
   "devDependencies": {
     "jsdom": "31.0.1",
