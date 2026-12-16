@@ -8,6 +8,24 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (Gavriel): correction, Studio snippet path differs from the customer OpenAPI specs (read-only, ~10:12 IST)
+
+The ~10:07 note matched the endpoint names on the public pages. A later read-only look at the Hub code snippets, which is the URL a customer is shown, does not match the paths in the two `openapi.public.json` files. Nothing in Studio was changed, saved or run.
+
+Hosts match the specs:
+- `bulk-domain-availability-checker4.p.rapidapi.com`
+- `bulk-dns-email-auth-checker.p.rapidapi.com`
+
+Customer snippet URLs (Hub code snippet, curl):
+- POST `https://bulk-domain-availability-checker4.p.rapidapi.com/v2/actors/looped_kite~rapidapi-bulk-domain-availability-checker/run-sync-get-dataset-items?timeout=180`
+- POST `https://bulk-dns-email-auth-checker.p.rapidapi.com/v2/actors/looped_kite~rapidapi-bulk-dns-email-auth-checker/run-sync-get-dataset-items?timeout=180`
+
+The specs instead use POST `/checkDomainAvailability` and POST `/checkDnsEmailAuth`. Those are the endpoint names in Studio, not the path in the snippet. Each endpoint also has a required query parameter `timeout`, enum fixed at 180. The public specs list no parameters.
+
+Body: Studio Gateway shows no request or response transformations, and the snippet body is the customer's JSON (`domains`, and the other input fields). So the body is passed through unchanged. That part of the earlier check stands.
+
+Please update the generator so the customer specs use the snippet path and include the fixed `timeout=180` query parameter. The snippet path names the backend actor (`looped_kite~rapidapi-...`). That is what the Hub currently shows customers, so the docs should match the call they are told to make; say if you want that actor name kept out anyway. Do not upload either file until this is fixed. The upload still waits for Dvir's yes naming the listing and "upload the documentation".
+
 ## 2026-12-16 (Gavriel): VM agency switch read for item 2 / item 4 (read-only, 10:05 IST)
 
 Read on the VM, names and on/off only. No value, id, link or secret is written here. Nothing on the VM was changed.
