@@ -1,0 +1,511 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Bulk DNS & Email Auth Checker",
+    "version": "0.2",
+    "description": "Check DNS, SPF, DKIM and DMARC records of domains. Send a JSON body to POST /checkDnsEmailAuth with your RapidAPI key; the answer is a JSON array with one row per domain. Every lookup has a hard time limit, so a slow or dead upstream server gives a row with `error` set instead of a hanging request. Limits per request depend on your plan; see the Pricing tab."
+  },
+  "servers": [
+    {
+      "url": "https://bulk-dns-email-auth-checker.p.rapidapi.com"
+    }
+  ],
+  "security": [
+    {
+      "RapidAPIKey": [],
+      "RapidAPIHost": []
+    }
+  ],
+  "paths": {
+    "/checkDnsEmailAuth": {
+      "post": {
+        "operationId": "checkDnsEmailAuth",
+        "summary": "Check DNS, SPF, DKIM and DMARC records of domains",
+        "description": "Request body at most 256 KiB.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domains": {
+                    "description": "Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing) or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than 100 unique domains are rejected.",
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "dkimSelectors": {
+                    "description": "Optional. DKIM selector names to look up as <selector>._domainkey.<domain>, for example google or selector1. Default: 17 common selectors (google, selector1, selector2, default, k1, k2, s1, s2, mail, dkim, smtp, mandrill, mxvault, everlytickey1, zoho, sendgrid, sig1). A domain can sign with a selector that is not on the list, so a missing key is reported as 'not found on the tested selectors', not as 'no DKIM'. If you clear the list, the first four selectors are used.",
+                    "default": [
+                      "google",
+                      "selector1",
+                      "selector2",
+                      "default",
+                      "k1",
+                      "k2",
+                      "s1",
+                      "s2",
+                      "mail",
+                      "dkim",
+                      "smtp",
+                      "mandrill",
+                      "mxvault",
+                      "everlytickey1",
+                      "zoho",
+                      "sendgrid",
+                      "sig1"
+                    ],
+                    "maxItems": 17,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "includeRecords": {
+                    "description": "Optional. When on (default), each row also lists the A (IPv4), AAAA (IPv6) and CAA records of the domain. Turn it off for a faster request if you only need the email checks.",
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "concurrency": {
+                    "description": "Optional. How many domains are looked up at the same time. Default 10, allowed 1 to 10.",
+                    "default": 10,
+                    "minimum": 1,
+                    "maximum": 10,
+                    "type": "integer"
+                  },
+                  "maxDomains": {
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Optional cap on domains in one request, 1 to 100. A request with more unique domains than this value, or than the limit of your plan, is rejected with 400; nothing is truncated.",
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "domains"
+                ]
+              },
+              "examples": {
+                "single": {
+                  "summary": "One domain (fast path)",
+                  "value": {
+                    "domains": [
+                      "example.com"
+                    ]
+                  }
+                },
+                "batch": {
+                  "summary": "A lead list: URLs and emails are reduced to the domain",
+                  "value": {
+                    "domains": [
+                      "example.com",
+                      "https://www.example.org/pricing",
+                      "jane@example.net"
+                    ],
+                    "includeRecords": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "One row per checked domain, in input order. A domain whose lookups did not finish in time is still a row, with `error` set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "domain": {
+                        "description": "Domain checked, in lower case (URLs and emails are reduced to their domain)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "resolves": {
+                        "description": "true = the domain exists in DNS, false = NXDOMAIN (does not exist), null = DNS lookup failed",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "a": {
+                        "description": "IPv4 addresses",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "aaaa": {
+                        "description": "IPv6 addresses",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "ns": {
+                        "description": "Nameservers",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mx": {
+                        "description": "MX records as {priority, host}, lowest priority first. An empty list means no MX record, or a null MX (see issues)",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "priority": {
+                              "type": "integer"
+                            },
+                            "host": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "emailProvider": {
+                        "description": "Detected email provider (Google Workspace, Microsoft 365, ...)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spf": {
+                        "description": "SPF record",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spfAll": {
+                        "description": "How the SPF record ends: -all, ~all, ?all or +all. null = no SPF record, or no 'all' mechanism",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spfLookups": {
+                        "description": "Approximate DNS-lookup mechanisms in SPF (limit is 10)",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "dmarc": {
+                        "description": "DMARC record text from _dmarc.<domain>. null = no DMARC record",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dmarcPolicy": {
+                        "description": "DMARC p= policy (none/quarantine/reject)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dmarcRua": {
+                        "description": "DMARC aggregate report address",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dkimSelectorsFound": {
+                        "description": "DKIM selectors found among those tested",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mtaSts": {
+                        "description": "MTA-STS record present",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "bimi": {
+                        "description": "BIMI record present",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "caa": {
+                        "description": "CAA records",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "parkedOrForSale": {
+                        "description": "Parking/marketplace detected from nameservers",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "emailScore": {
+                        "description": "Email-authentication score 0-100 (see the README, How to read the score). 0 for domains that do not exist",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "issues": {
+                        "description": "Plain-English problems found, for example 'No DMARC record' or 'No MX records'. Empty list = nothing to report",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "error": {
+                        "description": "Error detail",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "checkedAt": {
+                        "description": "UTC timestamp",
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "domain",
+                      "issues",
+                      "checkedAt"
+                    ]
+                  }
+                },
+                "examples": {
+                  "rows": {
+                    "value": [
+                      {
+                        "domain": "lead-one.example",
+                        "resolves": true,
+                        "a": [],
+                        "aaaa": [],
+                        "ns": [
+                          "ns1.host.example"
+                        ],
+                        "mx": [
+                          {
+                            "priority": 10,
+                            "host": "mail.lead-one.example"
+                          }
+                        ],
+                        "emailProvider": "Other / self-hosted",
+                        "spf": "v=spf1 mx ~all",
+                        "spfAll": "~all",
+                        "spfLookups": 1,
+                        "dmarc": null,
+                        "dmarcPolicy": null,
+                        "dmarcRua": null,
+                        "dkimSelectorsFound": [],
+                        "mtaSts": false,
+                        "bimi": false,
+                        "caa": [],
+                        "parkedOrForSale": null,
+                        "emailScore": 20,
+                        "issues": [
+                          "No DMARC record - spoofed mail from this domain is not blocked and you get no reports."
+                        ],
+                        "error": null,
+                        "checkedAt": "2026-12-16T10:00:00+00:00"
+                      },
+                      {
+                        "domain": "slow-dns.example",
+                        "resolves": null,
+                        "a": [],
+                        "aaaa": [],
+                        "ns": [],
+                        "mx": [],
+                        "emailProvider": null,
+                        "spf": null,
+                        "spfAll": null,
+                        "spfLookups": null,
+                        "dmarc": null,
+                        "dmarcPolicy": null,
+                        "dmarcRua": null,
+                        "dkimSelectorsFound": [],
+                        "mtaSts": false,
+                        "bimi": false,
+                        "caa": [],
+                        "parkedOrForSale": null,
+                        "emailScore": 0,
+                        "issues": [],
+                        "error": "DNS lookup timed out after 10 s; try this domain again",
+                        "checkedAt": "2026-12-16T10:00:10+00:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or over-limit input (for example more items than your plan allows, or no valid item). Nothing is checked and nothing is truncated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "type": "invalid-input",
+                        "message": "The request could not be processed. Check the input and the limits of your plan."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid RapidAPI key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "Invalid API key. Go to https://docs.rapidapi.com/docs/keys for more info."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not subscribed to this API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "You are not subscribed to this API."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "The request ran out of time upstream. Send fewer items and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "type": "timeout",
+                        "message": "The request took too long. Send fewer items."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your plan's request quota or rate limit is used up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "You have exceeded the rate limit per second for your plan."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway timeout (180 s). Send fewer items and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "The request to the API has timed out. Please try again later."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "RapidAPIKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Key",
+        "description": "Your RapidAPI application key"
+      },
+      "RapidAPIHost": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Host",
+        "description": "Always bulk-dns-email-auth-checker.p.rapidapi.com"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "description": "Machine-readable error type"
+              },
+              "code": {
+                "type": "string",
+                "description": "Machine-readable error code"
+              },
+              "details": {
+                "type": "object",
+                "description": "Extra facts, may be empty"
+              }
+            }
+          }
+        }
+      },
+      "GatewayError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Text from the RapidAPI gateway"
+          }
+        }
+      }
+    }
+  }
+}

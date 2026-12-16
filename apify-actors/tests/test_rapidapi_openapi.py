@@ -188,3 +188,59 @@ def test_input_fields_match_the_actor_input_schema():
         body = item["post"]["requestBody"]["content"]["application/json"]["schema"]
         sch = json.loads((ROOT / name / ".actor" / "input_schema.json").read_text())
         assert set(body["properties"]) == set(sch["properties"])
+
+
+# Customer-facing specs (NOTE-rapidapi-openapi-public-docs-2026-12-16): the listing's own host and path, no backend.
+def load_public_tool():
+    spec_ = importlib.util.spec_from_file_location("rapidapi_public_openapi", ROOT / "tools" / "rapidapi_public_openapi.py")
+    m = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(m)
+    return m
+
+
+def public(name):
+    return json.loads((ROOT / name / "openapi.public.json").read_text())
+
+
+def test_public_specs_are_up_to_date():
+    tool = load_public_tool()
+    assert set(tool.LISTINGS) == set(APIS)
+    for name in APIS:
+        assert (ROOT / name / "openapi.public.json").read_text() == tool.render(name), f"rerun the tool for {name}"
+
+
+@pytest.mark.parametrize("name", APIS)
+def test_public_spec_names_only_the_rapidapi_host_and_no_backend(name):
+    tool = load_public_tool()
+    doc = public(name)
+    meta = tool.LISTINGS[name]
+    assert doc["servers"] == [{"url": f"https://{meta['host']}"}] and meta["host"].endswith(".p.rapidapi.com")
+    assert list(doc["paths"]) == [meta["path"]] and list(doc["paths"][meta["path"]]) == ["post"]
+    text = json.dumps(doc)
+    for word in ["apify", "looped_kite", "RAPIDAPI_SECRET", "run-sync", "INVALID_INPUTS", "free plan", "Basic", "relay",
+                 "Proxy-Secret", "actor"]:
+        assert word.lower() not in text.lower(), word
+    names = {s["name"] for s in doc["components"]["securitySchemes"].values()}
+    assert names == {"X-RapidAPI-Key", "X-RapidAPI-Host"}
+
+
+@pytest.mark.parametrize("name", APIS)
+def test_public_spec_is_valid_and_examples_match(name):
+    doc = public(name)
+    assert re.fullmatch(r"3\.0\.\d+", doc["openapi"])
+    op = doc["paths"][next(iter(doc["paths"]))]["post"]
+    body = op["requestBody"]["content"]["application/json"]
+    check_schema(doc, body["schema"], "body")
+    for ex in body["examples"].values():
+        conforms(doc, ex["value"], body["schema"])
+    up = spec(name)["paths"]
+    up_body = next(iter(up.values()))["post"]["requestBody"]["content"]["application/json"]["schema"]
+    assert set(body["schema"]["properties"]) == set(up_body["properties"])
+    assert {"201", "400", "401", "403", "408", "429", "504"} == set(op["responses"])
+    for code, resp in op["responses"].items():
+        content = resp["content"]["application/json"]
+        check_schema(doc, content["schema"], code)
+        for ex in content["examples"].values():
+            conforms(doc, ex["value"], content["schema"], code)
+    for k, v in doc["components"]["schemas"].items():
+        check_schema(doc, v, k)

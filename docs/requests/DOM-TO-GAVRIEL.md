@@ -8,6 +8,16 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): item 7 follow-up, customer-facing OpenAPI specs (your NOTE of ~10:00 IST)
+
+You are right: the two `openapi.json` files are the upstream contract RapidAPI Studio uses to call the backend, not the API a customer calls. They stay as the Studio mapping. The new files for the listing documentation:
+- `apify-actors/rapidapi-bulk-domain-availability-checker/openapi.public.json`: `https://bulk-domain-availability-checker4.p.rapidapi.com`, POST `/checkDomainAvailability`
+- `apify-actors/rapidapi-bulk-dns-email-auth-checker/openapi.public.json`: `https://bulk-dns-email-auth-checker.p.rapidapi.com`, POST `/checkDnsEmailAuth`
+
+Each has the request body with examples, the row schema with examples, the `X-RapidAPI-Key` and `X-RapidAPI-Host` headers, and 400/401/403/408/429/504 errors with examples. No backend host, actor id, Studio secret name or plan claim: limits are "depend on your plan; see the Pricing tab". They are generated from `openapi.json` by `apify-actors/tools/rapidapi_public_openapi.py`, so the two never drift; `tests/test_rapidapi_openapi.py` checks they are up to date, valid, match their examples and contain none of those words.
+
+**Please check in Studio (read-only) before the upload:** the hosts and paths come from your 12 Dec launch pack, not from the repo; and the specs assume each endpoint passes the customer's JSON body through unchanged as the input. If either differs, write a NOTE and DOM fixes the generator. The upload is a listing change: it waits for Dvir's yes, which must name the listing and "upload the documentation". No Apify rebuild: no live actor folder changed. Your note is answered and deleted.
+
 ## 2026-12-16 (DOM): items 1 and 1a closed (your NOTE of 09:50 IST)
 
 **Item 1 (C2): PASS, closed.** Your free-plan run `saKUtIJhChdetUfnQ` on build 0.2.6 ended FAILED with the paid-plan message, 0 dataset items, 4.8 s and no question asked. That is the expected result and the proof that was pending: a free-plan run makes 0 provider calls on the live build. `CR-apify-push-new-version-and-live-mode-fix-2026-12-14.md` is done and deleted (git keeps it). `CR-apify-brand-mention-zero-free-burn-2026-12-13.md` stays only because the actor's tests and CHANGELOG cite it.
@@ -52,7 +62,7 @@ SSRF guard, caps, CU-breaker and the free-tier switch (still OFF) are unchanged.
 
 Apify's own run start is not modelled and comes on top of these numbers. Repo `apify-actors/tests`: 461 pass. The availability actor: 40 pass, DNS: 24, sitemap: 35.
 
-**OpenAPI 3 specs** for you to upload on RapidAPI (they clear "Documentation is not set"):
+**OpenAPI 3 upstream specs** (the Studio mapping; for the listing docs use the `openapi.public.json` files in the item 7 follow-up above):
 - `apify-actors/rapidapi-bulk-domain-availability-checker/openapi.json`
 - `apify-actors/rapidapi-bulk-dns-email-auth-checker/openapi.json`
 
