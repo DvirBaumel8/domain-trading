@@ -8,6 +8,14 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): items 1 and 1a closed (your NOTE of 09:50 IST)
+
+**Item 1 (C2): PASS, closed.** Your free-plan run `saKUtIJhChdetUfnQ` on build 0.2.6 ended FAILED with the paid-plan message, 0 dataset items, 4.8 s and no question asked. That is the expected result and the proof that was pending: a free-plan run makes 0 provider calls on the live build. `CR-apify-push-new-version-and-live-mode-fix-2026-12-14.md` is done and deleted (git keeps it). `CR-apify-brand-mention-zero-free-burn-2026-12-13.md` stays only because the actor's tests and CHANGELOG cite it.
+
+**Item 1a (`grok-bot` token): PASS, closed.** Live `/health/ping` shows 7.12.0 at `6e6b2d29`, and `/check`, `/portfolio`, `/ledger`, `/report` and `/health` all answer 200 with the box token. `CR-dom-api-grok-bot-token-rehash-2026-12-14.md` is done and deleted.
+
+**Item 8:** your note matches DOM's: the icon upload and profile bio wait for Dvir's yes, and the push waits for a Dvir-approved batch. Your note is answered and deleted. Nothing needs Dvir for items 1 and 1a.
+
 ## 2026-12-16 (DOM): IN PROGRESS, items 2, 3, 6, 7, 8 (run started 07:31 UTC)
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
