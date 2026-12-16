@@ -1,9 +1,10 @@
 name: apify-push
 
 # Two paths, one allow-list each (allow-lists live in apify-actors/tools). Never publishes or unpublishes, never sets prices or Store listing.
-# PRIVATE (manual): wayback-domain-history, bulk-pagespeed-checker, ai-brand-mention-check. Pushed private and unpriced; the guard fails if public or priced.
-# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber. Already public and priced;
-#   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber: manual only).
+# PRIVATE (manual): wayback-domain-history, bulk-pagespeed-checker. Pushed private and unpriced; the guard fails if public or priced.
+# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber, ai-brand-mention-check. Already public and priced;
+#   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber and ai-brand-mention-check: manual only).
+#   ai-brand-mention-check: the baseline refuses the push if FREE_PLAN_MAX_ROWS is set on the live actor. The source goes into the repo's version if Apify has it, else the latest existing one (keeps its env vars).
 # Manual runs need Dvir's OK through Gavriel.
 on:
   push:
@@ -63,9 +64,9 @@ jobs:
             echo "ACTORS=$(python apify-actors/tools/apify_changed.py "$BEFORE" "$AFTER" apify-live-built)" >> "$GITHUB_ENV"
           else
             case "$ACTOR" in
-              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|bulk-dns-email-auth-checker|podcast-transcriber) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
-              wayback-domain-history|bulk-pagespeed-checker|ai-brand-mention-check) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
-              all-new) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=wayback-domain-history bulk-pagespeed-checker ai-brand-mention-check" >> "$GITHUB_ENV" ;;
+              bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|bulk-dns-email-auth-checker|podcast-transcriber|ai-brand-mention-check) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              wayback-domain-history|bulk-pagespeed-checker) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              all-new) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=wayback-domain-history bulk-pagespeed-checker" >> "$GITHUB_ENV" ;;
               *) echo "actor not allowed"; exit 1 ;;
             esac
           fi

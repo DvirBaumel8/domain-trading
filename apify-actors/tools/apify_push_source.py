@@ -3,7 +3,8 @@
 
 `apify push` sends actor.json environmentVariables as the version's env vars, which would
 wipe live values (and fails when a @secret name is not in the CLI secret store). This tool
-PUTs source files only (no envVars field) and starts a build. Live env vars, listing,
+PUTs source files only (no envVars field) and starts a build. Version: the repo's actor.json version when Apify
+has it, else the latest existing version (keeps its env vars); a version is created only when none exists at all. Live env vars, listing,
 price, memory and timeout stay as they are (memory/timeout are applied later by apify_memory.py).
 
 Usage: apify_push_source.py <actor-folder-name> ...   (token from APIFY_TOKEN, never printed)
@@ -71,17 +72,34 @@ def request(method: str, path: str, token: str, body: dict | None = None, timeou
     return payload["data"] if isinstance(payload, dict) and "data" in payload else payload
 
 
-def version_number(actor_dir: Path, actor: dict) -> str:
+def _version_key(v: str) -> tuple:
+    return tuple(int(p) if p.isdigit() else 0 for p in str(v).split("."))
+
+
+def existing_versions(actor: dict, actor_id: str, token: str, request_fn) -> list[str]:
+    """Version numbers that exist on Apify: GET /v2/acts/{id}/versions (falls back to the fetched actor's list)."""
+    try:
+        listed = request_fn("GET", f"/v2/acts/{actor_id}/versions", token)
+        items = listed.get("items") if isinstance(listed, dict) else listed
+    except RuntimeError:
+        items = None
+    if not isinstance(items, list):
+        items = actor.get("versions") or []
+    return [str(v["versionNumber"]) for v in items if isinstance(v, dict) and v.get("versionNumber")]
+
+
+def pick_version(actor_dir: Path, existing: list[str]) -> tuple[str, bool]:
+    """(version, create). The repo's actor.json version when Apify has it; else the LATEST EXISTING version, which keeps
+    its live env vars (Amendment 1, 15 Dec 2026); a new version is created only when the actor has no version at all."""
     try:
         declared = json.loads((actor_dir / ".actor" / "actor.json").read_text()).get("version")
     except (OSError, json.JSONDecodeError):
         declared = None
-    if declared:
-        return str(declared)
-    versions = actor.get("versions") or []
-    if versions:
-        return str(versions[-1].get("versionNumber") or "0.1")
-    return "0.1"
+    if declared and str(declared) in existing:
+        return str(declared), False
+    if existing:
+        return max(existing, key=_version_key), False
+    return str(declared or "0.1"), True
 
 
 def push_one(name: str, token: str, root: Path, fetch_fn=fetch, request_fn=request, sleep_fn=time.sleep) -> str:
@@ -89,12 +107,15 @@ def push_one(name: str, token: str, root: Path, fetch_fn=fetch, request_fn=reque
     actor_dir = root / name
     actor = fetch_fn(name, token)
     actor_id = actor["id"]
-    ver = version_number(actor_dir, actor)
+    ver, create = pick_version(actor_dir, existing_versions(actor, actor_id, token, request_fn))
     files = collect_source_files(actor_dir)
     if not files:
         raise RuntimeError("no source files")
-    body = {"sourceType": "SOURCE_FILES", "sourceFiles": files, "buildTag": "latest"}
-    request_fn("PUT", f"/v2/acts/{actor_id}/versions/{ver}", token, body, timeout=PUT_TIMEOUT)
+    body = {"sourceType": "SOURCE_FILES", "sourceFiles": files, "buildTag": "latest"}  # never an envVars field
+    if create:
+        request_fn("POST", f"/v2/acts/{actor_id}/versions", token, {"versionNumber": ver, **body}, timeout=PUT_TIMEOUT)
+    else:
+        request_fn("PUT", f"/v2/acts/{actor_id}/versions/{ver}", token, body, timeout=PUT_TIMEOUT)
     build = request_fn("POST", f"/v2/acts/{actor_id}/builds", token, query={"version": ver, "tag": "latest", "useCache": True})
     build_id = build.get("id")
     if not build_id:
@@ -110,7 +131,7 @@ def push_one(name: str, token: str, root: Path, fetch_fn=fetch, request_fn=reque
     number = str(build.get("buildNumber") or "unknown")
     if status != "SUCCEEDED":
         raise RuntimeError(f"build {number} {status}")
-    return number
+    return f"{number} (version {ver})"
 
 
 def main(argv: list[str], fetch_fn=fetch, request_fn=request, root: Path | None = None, sleep_fn=time.sleep) -> int:

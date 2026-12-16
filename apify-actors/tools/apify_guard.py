@@ -25,10 +25,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE = "https://api.apify.com"
-PRIVATE = ("wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check")  # stay private, unpriced
+PRIVATE = ("wayback-domain-history", "bulk-pagespeed-checker")  # stay private, unpriced
 LIVE = ("bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report",
-        "podcast-transcriber", "bulk-dns-email-auth-checker")  # already public and priced
-MANUAL_ONLY = ("podcast-transcriber",)  # live, but never rebuilt by a merge to main (apify_changed.py skips it)
+        "podcast-transcriber", "bulk-dns-email-auth-checker", "ai-brand-mention-check")  # already public and priced
+MANUAL_ONLY = ("podcast-transcriber", "ai-brand-mention-check")  # live, but never rebuilt by a merge to main (apify_changed.py skips it)
+FORBIDDEN_ENV = {"ai-brand-mention-check": ("FREE_PLAN_MAX_ROWS",)}  # a live env var with this name blocks the push (C2: it could re-open free-plan AI spend)
 LIVE_TIMEOUTS = {"broken-link-auditor": 7200, "podcast-transcriber": 7200}  # timeoutSecs the live path sets and checks; other actors keep theirs
 REQUIRED_ENV = {"podcast-transcriber": ("ASSEMBLYAI_API_KEY", "STT_ENGINE_ORDER", "OPERATOR_USER_IDS")}  # names that must exist on the live actor
 LISTING_FIELDS = ("isPublic", "title", "description", "seoTitle", "seoDescription", "categories", "pricingInfos")

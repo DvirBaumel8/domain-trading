@@ -20,10 +20,10 @@ import apify_push_source as push_source  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
-PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker", "ai-brand-mention-check"}
+PRIVATE = {"wayback-domain-history", "bulk-pagespeed-checker"}
 LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber",
-        "bulk-dns-email-auth-checker"}
-MANUAL_ONLY = {"podcast-transcriber"}  # live, never rebuilt by a merge
+        "bulk-dns-email-auth-checker", "ai-brand-mention-check"}
+MANUAL_ONLY = {"podcast-transcriber", "ai-brand-mention-check"}  # live, never rebuilt by a merge
 
 
 # ---- post-push guard
@@ -648,17 +648,17 @@ def test_podcast_transcriber_memory_1024_and_7200_live_others_256(monkeypatch):
     fetch_fn, put_fn, calls = _mock({"build": "latest", "memoryMbytes": 4096})
     assert memory.main(["--live", PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 1024, "timeoutSecs": 7200}}
-    assert memory.main(["ai-brand-mention-check"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert memory.main(["bulk-pagespeed-checker"], fetch_fn=fetch_fn, put_fn=put_fn) == 0
     assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "memoryMbytes": 256}}
     assert memory.main([PODCAST], fetch_fn=fetch_fn, put_fn=put_fn) == 2  # not on the private list any more
-    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024}}, "ai-brand-mention-check")
+    assert guard.problems({"isPublic": False, "defaultRunOptions": {"memoryMbytes": 1024}}, "bulk-pagespeed-checker")
 
 
 def test_podcast_transcriber_manual_only_in_workflow_and_selector():
     assert changed.select(["apify-actors/podcast-transcriber/src/main.py"]) == []
     wf = WF
     live_case = [ln for ln in wf.splitlines() if 'echo "MODE=live"' in ln and "case" not in ln and ")" in ln]
-    assert any("|podcast-transcriber)" in ln for ln in live_case)
+    assert any("|podcast-transcriber|" in ln or "|podcast-transcriber)" in ln for ln in live_case)
     assert not any("podcast-transcriber" in ln for ln in wf.splitlines() if 'MODE=private' in ln)
     assert "'apify-actors/podcast-transcriber/**'" not in wf.split("\non:")[1].split("\npermissions:")[0]
 
@@ -770,11 +770,11 @@ def test_push_source_uploads_files_without_env_vars(tmp_path, monkeypatch, capsy
     out = capsys.readouterr()
     assert "0.1.6" in out.out and "sekret-token" not in out.out + out.err
     methods = [c[0] for c in calls]
-    assert methods == ["PUT", "POST", "GET"]
-    put_body = calls[0][2]
+    assert methods == ["GET", "PUT", "POST", "GET"]
+    put_body = calls[1][2]
     assert "envVars" not in put_body and put_body["sourceType"] == "SOURCE_FILES"
-    assert calls[1][3] == {"version": "0.1", "tag": "latest", "useCache": True}
-    assert calls[1][2] is None
+    assert calls[2][3] == {"version": "0.1", "tag": "latest", "useCache": True}
+    assert calls[2][2] is None
     names = {f["name"] for f in put_body["sourceFiles"]}
     assert names == {".actor/actor.json", "src/main.py"}
     actor_src = next(f["content"] for f in put_body["sourceFiles"] if f["name"] == ".actor/actor.json")
@@ -791,6 +791,8 @@ def test_push_source_fails_if_build_fails(tmp_path, monkeypatch, capsys):
     (actor_dir / "x.py").write_text("x\n")
 
     def request_fn(method, path, token, body=None, timeout=30, query=None):
+        if path.endswith("/versions"):
+            return {"items": [{"versionNumber": "0.1"}]}
         if method == "POST":
             return {"id": "b2", "status": "READY", "buildNumber": "0.1.11"}
         if method == "GET":
@@ -808,3 +810,95 @@ def test_push_workflow_pytest_step_installs_every_actor_requirements():
     loop = "for r in apify-actors/*/requirements.txt; do pip install -r \"$r\"; done"
     assert loop in step
     assert step.index(loop) < step.index("python -m pytest")
+
+
+# ---- C2 (CR-apify-push-new-version-and-live-mode-fix, Amendment 1): version choice, no envVars, FREE_PLAN_MAX_ROWS block
+BRAND = "ai-brand-mention-check"
+
+
+def _fake_apify(versions):
+    calls = []
+
+    def request_fn(method, path, token, body=None, timeout=30, query=None):
+        calls.append((method, path, body, query))
+        if method == "GET" and path.endswith("/versions"):
+            return {"total": len(versions), "items": [{"versionNumber": v, "envVars": [{"name": "OPENAI_API_KEY", "isSecret": True}]} for v in versions]}
+        if method == "POST" and path.endswith("/builds"):
+            return {"id": "b9", "status": "READY", "buildNumber": "0.2.7"}
+        if method == "GET" and path.endswith("/actor-builds/b9"):
+            return {"id": "b9", "status": "SUCCEEDED", "buildNumber": "0.2.7"}
+        return {}
+    return calls, request_fn
+
+
+def _brand_dir(tmp_path, version="0.3"):
+    d = tmp_path / BRAND
+    (d / ".actor").mkdir(parents=True)
+    (d / ".actor" / "actor.json").write_text(json.dumps({"version": version, "environmentVariables": {"OPENAI_API_KEY": "@openai"}}))
+    (d / "main.py").write_text("print(1)\n")
+    return d
+
+
+def _walk_keys(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield k
+            yield from _walk_keys(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _walk_keys(v)
+
+
+def test_push_missing_version_goes_into_latest_existing_and_never_sends_env_vars(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "sekret-token")
+    _brand_dir(tmp_path)
+    calls, request_fn = _fake_apify(["0.1", "0.2", "0.10"])
+    assert push_source.main([BRAND], fetch_fn=lambda n, t: {"id": "act9"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 0
+    writes = [c for c in calls if c[0] in ("PUT", "POST") and "/versions" in c[1]]
+    assert [(m, p) for m, p, _, _ in writes] == [("PUT", "/v2/acts/act9/versions/0.10")]  # latest existing (numeric order), never a new 0.3
+    assert next(c for c in calls if c[1].endswith("/builds"))[3]["version"] == "0.10"
+    for _, _, body, _ in calls:
+        assert "envVars" not in set(_walk_keys(body or {}))
+    out = capsys.readouterr()
+    assert "version 0.10" in out.out and "sekret-token" not in out.out + out.err
+
+
+def test_push_existing_declared_version_path_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    _brand_dir(tmp_path, "0.2")
+    calls, request_fn = _fake_apify(["0.1", "0.2", "0.4"])
+    assert push_source.main([BRAND], fetch_fn=lambda n, t: {"id": "act9"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 0
+    assert [(c[0], c[1]) for c in calls if "/versions" in c[1] and c[0] != "GET"] == [("PUT", "/v2/acts/act9/versions/0.2")]
+
+
+def test_push_creates_version_only_when_none_exists(tmp_path, monkeypatch):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    _brand_dir(tmp_path)
+    calls, request_fn = _fake_apify([])
+    assert push_source.main([BRAND], fetch_fn=lambda n, t: {"id": "act9"}, request_fn=request_fn, root=tmp_path, sleep_fn=lambda s: None) == 0
+    created = [c for c in calls if c[0] == "POST" and c[1].endswith("/versions")]
+    assert len(created) == 1 and created[0][2]["versionNumber"] == "0.3"
+    assert "envVars" not in set(_walk_keys(created[0][2]))
+    assert not [c for c in calls if c[0] == "DELETE"]
+
+
+def test_brand_mention_is_live_and_manual_only():
+    assert BRAND in guard.LIVE and BRAND in guard.MANUAL_ONLY and BRAND not in guard.PRIVATE
+    assert changed.select([f"apify-actors/{BRAND}/src/main.py"]) == []
+
+
+def test_brand_mention_live_guard_passes_unchanged_and_fails_on_change():
+    base = live_actor(BRAND)
+    assert guard.live_problems(base, guard.listing_view(base), BRAND) == []
+    for over in ({"isPublic": False}, {"pricingInfos": []}, {"title": "other"}):
+        assert guard.live_problems(live_actor(BRAND, **over), guard.listing_view(base), BRAND)
+
+
+def test_baseline_refuses_push_when_free_plan_max_rows_is_set(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    env = [{"name": "FREE_PLAN_MAX_ROWS", "value": "secret-ish-5", "isSecret": False}]
+    out = tmp_path / "b.json"
+    assert baseline.main([str(out), BRAND], fetch_fn=lambda n, t: live_actor(BRAND, versions=[{"envVars": env}])) == 1
+    err = capsys.readouterr().err
+    assert "FREE_PLAN_MAX_ROWS" in err and "secret-ish-5" not in err and not out.exists()
+    assert baseline.main([str(out), BRAND], fetch_fn=lambda n, t: live_actor(BRAND)) == 0
