@@ -1,0 +1,585 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "rapidapi-bulk-dns-email-auth-checker (private RapidAPI proxy)",
+    "version": "0.2",
+    "description": "Private, unpublished Apify actor called through run-sync behind RapidAPI. Over-cap input (more than 100 unique domains, 17 DKIM selectors, maxDomains/concurrency out of range) fails the run before any network. The actor contract is Actor.fail and no network; the exact HTTP status Apify returns for a failed run is UNVERIFIED until a later live over-cap call (400 is documented here, a different non-2xx or an empty/201 response is possible). Plans: the free Basic plan is 50 requests a month, a hard limit with no overage, and at most 10 domains a request; the paid Pro, Ultra and Mega plans keep the limits above. The plan comes only from the relay after it verifies X-RapidAPI-Proxy-Secret; a client value is never trusted, and without the relay every call gets the free limits. Auth: Authorization header, value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, set only in RapidAPI Studio. Latency (CR-rapidapi-latency-and-docs-2026-12-14): every DNS-over-HTTPS and RDAP lookup has a hard deadline, so a slow or dead upstream gives a row with `error` set instead of a hang; offline benchmark targets are p95 at most 5 s for 1 name and 15 s for 10 names, plus the Apify run start. Errors: Apify answers {\"error\": {\"type\", \"message\"}}; the relay answers {\"error\": {\"code\", \"message\", \"details\"}}. The Apify error examples (types such as run-failed) are illustrative."
+  },
+  "servers": [
+    {
+      "url": "https://api.apify.com"
+    }
+  ],
+  "paths": {
+    "/v2/actors/looped_kite~rapidapi-bulk-dns-email-auth-checker/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run_bulk_dns_email_auth_checker",
+        "summary": "Run rapidapi-bulk-dns-email-auth-checker and return its dataset items",
+        "description": "Request body at most 256 KiB. Query timeout=180 is required: it is the container timeout, so a hung run stops when RapidAPI gives up.",
+        "parameters": [
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": true,
+            "description": "Container timeout in seconds; must be 180.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                180
+              ],
+              "default": 180
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domains": {
+                    "description": "Required. One entry per line: a domain (example.com), a website URL (https://www.example.org/pricing) or an email address (jane@example.net). URLs and emails are reduced to the domain, a leading www. is dropped and duplicates are checked once. Lines that are not a domain are skipped and are not checked. More than 100 unique domains are rejected.",
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "dkimSelectors": {
+                    "description": "Optional. DKIM selector names to look up as <selector>._domainkey.<domain>, for example google or selector1. Default: 17 common selectors (google, selector1, selector2, default, k1, k2, s1, s2, mail, dkim, smtp, mandrill, mxvault, everlytickey1, zoho, sendgrid, sig1). A domain can sign with a selector that is not on the list, so a missing key is reported as 'not found on the tested selectors', not as 'no DKIM'. If you clear the list, the first four selectors are used.",
+                    "default": [
+                      "google",
+                      "selector1",
+                      "selector2",
+                      "default",
+                      "k1",
+                      "k2",
+                      "s1",
+                      "s2",
+                      "mail",
+                      "dkim",
+                      "smtp",
+                      "mandrill",
+                      "mxvault",
+                      "everlytickey1",
+                      "zoho",
+                      "sendgrid",
+                      "sig1"
+                    ],
+                    "maxItems": 17,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "includeRecords": {
+                    "description": "Optional. When on (default), each row also lists the A (IPv4), AAAA (IPv6) and CAA records of the domain. Turn it off for a lighter run if you only need the email checks.",
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "concurrency": {
+                    "description": "Optional. How many domains are looked up at the same time. Default 10, allowed 1 to 10.",
+                    "default": 10,
+                    "minimum": 1,
+                    "maximum": 10,
+                    "type": "integer"
+                  },
+                  "maxDomains": {
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Optional cap. Default and limit by plan: 10 on the free plan, 100 on paid plans. If the unique valid domain count is over this value (or over the plan limit) the run is rejected; nothing is truncated.",
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "domains"
+                ]
+              },
+              "examples": {
+                "single": {
+                  "summary": "One domain (fast path)",
+                  "value": {
+                    "domains": [
+                      "example.com"
+                    ]
+                  }
+                },
+                "batch": {
+                  "summary": "A lead list: URLs and emails are reduced to the domain",
+                  "value": {
+                    "domains": [
+                      "example.com",
+                      "https://www.example.org/pricing",
+                      "jane@example.net"
+                    ],
+                    "includeRecords": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dataset items, one per checked name, in input order (Apify run-sync success status). A name whose lookups did not finish in time is still a row, with `error` set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "domain": {
+                        "description": "Domain checked, in lower case (URLs and emails are reduced to their domain)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "resolves": {
+                        "description": "true = the domain exists in DNS, false = NXDOMAIN (does not exist), null = DNS lookup failed",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "a": {
+                        "description": "IPv4 addresses",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "aaaa": {
+                        "description": "IPv6 addresses",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "ns": {
+                        "description": "Nameservers",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mx": {
+                        "description": "MX records as {priority, host}, lowest priority first. An empty list means no MX record, or a null MX (see issues)",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "priority": {
+                              "type": "integer"
+                            },
+                            "host": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "emailProvider": {
+                        "description": "Detected email provider (Google Workspace, Microsoft 365, ...)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spf": {
+                        "description": "SPF record",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spfAll": {
+                        "description": "How the SPF record ends: -all, ~all, ?all or +all. null = no SPF record, or no 'all' mechanism",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "spfLookups": {
+                        "description": "Approximate DNS-lookup mechanisms in SPF (limit is 10)",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "dmarc": {
+                        "description": "DMARC record text from _dmarc.<domain>. null = no DMARC record",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dmarcPolicy": {
+                        "description": "DMARC p= policy (none/quarantine/reject)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dmarcRua": {
+                        "description": "DMARC aggregate report address",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "dkimSelectorsFound": {
+                        "description": "DKIM selectors found among those tested",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mtaSts": {
+                        "description": "MTA-STS record present",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "bimi": {
+                        "description": "BIMI record present",
+                        "type": "boolean",
+                        "nullable": true
+                      },
+                      "caa": {
+                        "description": "CAA records",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "parkedOrForSale": {
+                        "description": "Parking/marketplace detected from nameservers",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "emailScore": {
+                        "description": "Email-authentication score 0-100 (see the README, How to read the score). 0 for domains that do not exist",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "issues": {
+                        "description": "Plain-English problems found, for example 'No DMARC record' or 'No MX records'. Empty list = nothing to report",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "error": {
+                        "description": "Error detail",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "checkedAt": {
+                        "description": "UTC timestamp",
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "domain",
+                      "issues",
+                      "checkedAt"
+                    ]
+                  }
+                },
+                "examples": {
+                  "rows": {
+                    "value": [
+                      {
+                        "domain": "lead-one.example",
+                        "resolves": true,
+                        "a": [],
+                        "aaaa": [],
+                        "ns": [
+                          "ns1.host.example"
+                        ],
+                        "mx": [
+                          {
+                            "priority": 10,
+                            "host": "mail.lead-one.example"
+                          }
+                        ],
+                        "emailProvider": "Other / self-hosted",
+                        "spf": "v=spf1 mx ~all",
+                        "spfAll": "~all",
+                        "spfLookups": 1,
+                        "dmarc": null,
+                        "dmarcPolicy": null,
+                        "dmarcRua": null,
+                        "dkimSelectorsFound": [],
+                        "mtaSts": false,
+                        "bimi": false,
+                        "caa": [],
+                        "parkedOrForSale": null,
+                        "emailScore": 20,
+                        "issues": [
+                          "No DMARC record - spoofed mail from this domain is not blocked and you get no reports."
+                        ],
+                        "error": null,
+                        "checkedAt": "2026-12-16T10:00:00+00:00"
+                      },
+                      {
+                        "domain": "slow-dns.example",
+                        "resolves": null,
+                        "a": [],
+                        "aaaa": [],
+                        "ns": [],
+                        "mx": [],
+                        "emailProvider": null,
+                        "spf": null,
+                        "spfAll": null,
+                        "spfLookups": null,
+                        "dmarc": null,
+                        "dmarcPolicy": null,
+                        "dmarcRua": null,
+                        "dkimSelectorsFound": [],
+                        "mtaSts": false,
+                        "bimi": false,
+                        "caa": [],
+                        "parkedOrForSale": null,
+                        "emailScore": 0,
+                        "issues": [],
+                        "error": "DNS lookup timed out after 10 s; try this domain again",
+                        "checkedAt": "2026-12-16T10:00:10+00:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The run failed (Actor.fail): over-cap input, no valid domain, or the plan's daily capacity is used up. Status code UNVERIFIED until a live over-cap call. Through the relay: 400 `over_cap` or `bad_json`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "run_failed": {
+                    "summary": "Over-cap input (run failed before any network)",
+                    "value": {
+                      "error": {
+                        "type": "run-failed",
+                        "message": "Actor run did not succeed (run ID: RUN_ID, status: FAILED)"
+                      }
+                    }
+                  },
+                  "relay_over_cap": {
+                    "summary": "Over-cap input, relay shape (when the relay fronts the API)",
+                    "value": {
+                      "error": {
+                        "code": "over_cap",
+                        "message": "11 unique names; the limit is 10.",
+                        "details": {}
+                      }
+                    }
+                  },
+                  "relay_bad_json": {
+                    "summary": "Body is not a JSON object, relay shape",
+                    "value": {
+                      "error": {
+                        "code": "bad_json",
+                        "message": "The body must be a JSON object.",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong Apify token (the RapidAPI Studio secret header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "error": {
+                        "type": "token-not-provided",
+                        "message": "Authentication token was not provided"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Relay only: missing or wrong X-RapidAPI-Proxy-Secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "error": {
+                        "code": "forbidden",
+                        "message": "Forbidden.",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Apify HTTP wait (300 s) exceeded; the run is not aborted by this response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "run_timeout": {
+                    "value": {
+                      "error": {
+                        "type": "run-timeout-exceeded",
+                        "message": "Actor run exceeded the timeout"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body over 256 KiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "too_large": {
+                    "value": {
+                      "error": {
+                        "code": "too_large",
+                        "message": "Request body is over 256 KiB.",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Relay only: the plan's daily capacity is used up (breaker, off by default).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "capacity": {
+                    "value": {
+                      "error": {
+                        "code": "daily_capacity",
+                        "message": "Daily capacity reached for this plan",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Relay only: the check failed; upstream text is never shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "failed": {
+                    "value": {
+                      "error": {
+                        "code": "upstream_failed",
+                        "message": "The check could not be completed. Please try again later.",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway timeout. The relay answers this JSON at 170 s, before RapidAPI's own 180 s gateway cut.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "timeout": {
+                    "value": {
+                      "error": {
+                        "code": "timeout",
+                        "message": "The check took too long. Send fewer items.",
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApifyAuthorization": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApifyAuthorization": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Value Bearer RAPIDAPI_SECRET_APIFY_TOKEN, a RapidAPI Studio secret header (placeholder only)."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Apify error type (run-sync path)"
+              },
+              "code": {
+                "type": "string",
+                "description": "Stable relay error code: bad_json, over_cap, forbidden, too_large, daily_capacity, upstream_failed, timeout, not_found"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "description": "Relay only; empty"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

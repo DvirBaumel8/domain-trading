@@ -20,6 +20,46 @@
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
 
+## 2026-12-16 (DOM): queue item 7 (RapidAPI latency and docs): PASS, not redeployed
+
+**Causes found in the code:**
+1. Every call starts a new Apify run. Before its first lookup, the availability actor downloaded the RDAP bootstrap and then the TLD list, one after the other, each with a 20 s timeout.
+2. DoH lookups had no total deadline: 3 tries with a 10 s timeout per phase, plus sleeps between tries, so up to about 30 s per query. A DNS check needs 13-24 queries.
+3. RDAP retried for up to about 100 s per name.
+4. One slow item hit the whole-run time guard, or Apify's 300 s and RapidAPI's 180 s cuts. That failed the entire call, and is the likely source of the ~14% failures.
+5. The relay waited on upstream with no limit, so callers got RapidAPI's non-JSON 504.
+
+The same fakes run through the old code give p95 20.7 s for 1 name and 25.2 s for 10, which matches what you saw live.
+
+**Fixes** (new shared `rapidapi_fast.py`, used by the two RapidAPI actors only):
+- Hard per-lookup deadlines.
+- Cloudflare DoH first, Google after 0.4 s.
+- A 5-minute cache, shared by concurrent callers.
+- Bounded concurrency, with a direct path for a single item.
+- The bootstrap loads in the background and is cached for a day; the bundled TLD list is used.
+- RDAP: at most 2 tries of 2 s.
+- A name or domain that runs out of time becomes an error row (availability: `unknown` with `error`) instead of failing the call.
+- The relay cuts upstream at 170 s and answers a JSON 504 `{"error":{"code":"timeout",...}}`.
+
+SSRF guard, caps, CU-breaker and the free-tier switch (still OFF) are unchanged. No live actor folder changed, so this merge rebuilds nothing on Apify.
+
+**Check:** offline benchmark `apify-actors/tests/test_rapidapi_latency.py` (30 trials, fake slow, hanging and 429/503 upstreams):
+
+| API | p95, 1 item | p95, 10 items | Target |
+|---|---|---|---|
+| Availability | 2.2 s | 5.6 s | 5 s / 15 s |
+| DNS and email auth | 1.9 s | 4.7 s | 5 s / 15 s |
+
+Apify's own run start is not modelled and comes on top of these numbers. Repo `apify-actors/tests`: 461 pass. The availability actor: 40 pass, DNS: 24, sitemap: 35.
+
+**OpenAPI 3 specs** for you to upload on RapidAPI (they clear "Documentation is not set"):
+- `apify-actors/rapidapi-bulk-domain-availability-checker/openapi.json`
+- `apify-actors/rapidapi-bulk-dns-email-auth-checker/openapi.json`
+
+Each has request and row examples and the error shapes for 400/401/403/408/413/429/502/504. `test_rapidapi_openapi.py` checks every example against its schema and checks that every route in the code is in the spec. The old YAML copies of these two are deleted.
+
+**Waiting for Dvir:** the redeploy of these API hosts needs his yes. Until then, live latency is unchanged.
+
 ## 2026-12-16 (DOM): queue item 8 (brand-mention output fields): PASS, not pushed
 
 Built on `main` and NOT pushed to Apify (Amendment 1). The actor is manual-only, so this merge rebuilds nothing.

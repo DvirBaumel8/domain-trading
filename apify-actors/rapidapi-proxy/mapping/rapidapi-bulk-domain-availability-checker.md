@@ -6,7 +6,7 @@ Private, unpublished, unpriced. For RapidAPI Studio, set up later; nothing here 
 | --- | --- |
 | Target URL | `https://api.apify.com/v2/actors/looped_kite~rapidapi-bulk-domain-availability-checker/run-sync-get-dataset-items?timeout=180` |
 | Method | POST |
-| Body | the lowered input of this actor (see `openapi/rapidapi-bulk-domain-availability-checker.yaml`), JSON, at most 256 KiB |
+| Body | the lowered input of this actor (see `../rapidapi-bulk-domain-availability-checker/openapi.json`), JSON, at most 256 KiB |
 | Secret header name | `Authorization` |
 | Secret header value | `Bearer RAPIDAPI_SECRET_APIFY_TOKEN`, entered only in RapidAPI Studio, never in this repo |
 | Gateway timeout | 180 s (RapidAPI default and maximum; 504 on exceed) |

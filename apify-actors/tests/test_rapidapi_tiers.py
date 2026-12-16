@@ -259,4 +259,4 @@ def test_relay_breaker_free_429_paid_continues():
 def test_relay_is_stdlib_only():
     text = (ROOT / "shared" / "rapidapi_relay.py").read_text()
     imports = set(re.findall(r"^(?:import|from) (\w+)", text, re.M))
-    assert imports <= {"__future__", "hmac", "json", "rapidapi_caps", "rapidapi_cu_breaker"}, imports
+    assert imports <= {"__future__", "asyncio", "hmac", "json", "rapidapi_caps", "rapidapi_cu_breaker"}, imports

@@ -1,4 +1,9 @@
-"""Private RapidAPI proxy copy: Bulk DNS & Email Authentication Checker (DNS-over-HTTPS)."""
+"""Private RapidAPI proxy copy: Bulk DNS & Email Authentication Checker (DNS-over-HTTPS).
+
+Latency (CR-rapidapi-latency-and-docs-2026-12-14): one domain is 13 to 24 DoH queries; with the shared resolver
+(3 tries, httpx timeout=10 per phase, sleeps between) one stuck answer held a domain for ~30 s and the 120 s guard
+then failed the whole run. Now every DoH try has a hard total deadline (rapidapi_fast.FastDoh), repeated queries
+come from a short cache, and each domain has its own deadline: a slow domain becomes an error row, not a failed run."""
 from __future__ import annotations
 import asyncio
 import os
@@ -13,6 +18,7 @@ from .core import (analyse_dmarc, analyse_spf, detect_provider, email_score, nor
 from .doh import DohResolver
 from .rapidapi_cu_breaker import RunMeter
 from .rapidapi_caps import tier_from_input, CapError, enforce_dns
+from .rapidapi_fast import TIMING, FastDoh, Timing, map_bounded, within
 
 TIME_BUDGET_SECS = 120  # RapidAPI gateway cuts at 180 s; fail before that, never return a partial list
 
@@ -25,11 +31,15 @@ def make_client() -> httpx.AsyncClient:
 T = {'A': 1, 'NS': 2, 'CNAME': 5, 'MX': 15, 'TXT': 16, 'AAAA': 28, 'CAA': 257}
 
 
+def new_row(domain: str) -> dict:
+    return {'domain': domain, 'resolves': None, 'a': [], 'aaaa': [], 'ns': [], 'mx': [], 'emailProvider': None,
+            'spf': None, 'spfAll': None, 'spfLookups': None, 'dmarc': None, 'dmarcPolicy': None, 'dmarcRua': None,
+            'dkimSelectorsFound': [], 'mtaSts': False, 'bimi': False, 'caa': [], 'parkedOrForSale': None,
+            'emailScore': 0, 'issues': [], 'error': None}
+
+
 async def check_domain(r: DohResolver, domain: str, selectors: list[str], include_records: bool) -> dict:
-    row = {'domain': domain, 'resolves': None, 'a': [], 'aaaa': [], 'ns': [], 'mx': [], 'emailProvider': None,
-           'spf': None, 'spfAll': None, 'spfLookups': None, 'dmarc': None, 'dmarcPolicy': None, 'dmarcRua': None,
-           'dkimSelectorsFound': [], 'mtaSts': False, 'bimi': False, 'caa': [], 'parkedOrForSale': None,
-           'emailScore': 0, 'issues': [], 'error': None}
+    row = new_row(domain)
     (ns_rc, ns), (mx_rc, mx), (txt_rc, txt), (dm_rc, dm) = await asyncio.gather(
         r.records(domain, 'NS', T['NS']), r.records(domain, 'MX', T['MX']),
         r.records(domain, 'TXT', T['TXT']), r.records('_dmarc.' + domain, 'TXT', T['TXT']))
@@ -89,6 +99,30 @@ async def check_domain(r: DohResolver, domain: str, selectors: list[str], includ
     return row
 
 
+async def check_all(domains: list[str], client: httpx.AsyncClient, *, selectors: list[str], include_records: bool,
+                    concurrency: int = 10, budget: float | None = None, timing: Timing = TIMING):
+    """(rows in input order, count done), or (None, count done) when the whole-call budget ran out (no partial list).
+    A domain over timing.item, or one that raises, is an error row; nothing here waits past a deadline."""
+    r = FastDoh(client, timing)
+    done = 0
+
+    async def one(d: str) -> dict:
+        nonlocal done
+        row = await within(timing.item, check_domain(r, d, selectors, include_records), lambda: dict(
+            new_row(d), error=f'DNS lookup timed out after {timing.item:g} s; try this domain again'))
+        row['checkedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        done += 1
+        return row
+
+    def failed(d: str, reason: str) -> dict:
+        row = dict(new_row(d), error=f'DNS lookup failed ({reason}); try this domain again')
+        row['checkedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        return row
+    rows = await within(budget, map_bounded(domains, one, concurrency=concurrency, timeout=None, on_error=failed),
+                        lambda: None)
+    return rows, done
+
+
 async def main() -> None:
     async with Actor:
         inp = await Actor.get_input() or {}
@@ -122,38 +156,11 @@ async def run(inp: dict, tier: str) -> None:
         await Actor.fail(status_message='Please add at least one domain, URL or email in the Domains field.')
         return
     Actor.log.info(f'Checking {len(domains)} domains ({len(invalid)} invalid skipped).')
-    sem = asyncio.Semaphore(conc)
-    done = 0
-    results: list[dict] = []
-    timed_out = False
+    budget = TIME_BUDGET_SECS - (time.monotonic() - started)
     async with make_client() as client:
-        r = DohResolver(client)
-
-        async def one(d):
-            nonlocal done
-            async with sem:
-                if time.monotonic() - started >= TIME_BUDGET_SECS:
-                    return  # budget spent: start no new domain
-                try:
-                    row = await check_domain(r, d, selectors, include_records)
-                except Exception as e:  # noqa: BLE001
-                    row = {'domain': d, 'error': f'{type(e).__name__}: {e}', 'issues': []}
-                row['checkedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
-                results.append(row)
-                done += 1
-                if done % 100 == 0:
-                    await Actor.set_status_message(f'Checked {done}/{len(domains)}')
-        tasks = [asyncio.ensure_future(one(d)) for d in domains]
-        remaining = TIME_BUDGET_SECS - (time.monotonic() - started)
-        _, pending = await asyncio.wait(tasks, timeout=max(remaining, 0))
-        if pending:
-            timed_out = True
-            for t in pending:
-                t.cancel()
-            await asyncio.gather(*pending, return_exceptions=True)
-        elif done < len(domains):
-            timed_out = True
-    if timed_out:
+        results, done = await check_all(domains, client, selectors=selectors, include_records=include_records,
+                                        concurrency=conc, budget=budget)
+    if results is None:
         await Actor.fail(status_message=f'Time limit: checked {done} of {len(domains)} domains in {TIME_BUDGET_SECS} s. '
                                         'Send fewer domains (at most 100) per call.')
         return

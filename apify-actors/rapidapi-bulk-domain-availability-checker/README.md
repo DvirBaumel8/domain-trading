@@ -11,6 +11,8 @@
 
 **Plans** (CR-rapidapi-free-tier-caps, 13 Dec 2026): the caps below are the paid-plan caps (Pro, Ultra, Mega). The free Basic plan (50 requests a month, hard limit) gets 10 unique names (an omitted `maxDomains` means 10). The plan is read from the `rapidapiTier` field only when the actor's environment has `RAPIDAPI_TRUST_INPUT_TIER=1`, which is set only once the verifying relay (`../shared/rapidapi_relay.py`) is the one path in; otherwise every call gets the free caps. A per-plan daily compute breaker (`RAPIDAPI_CU_BREAKER_ENABLED=1`, off by default) fails a run with "Daily capacity reached for this plan" before any work.
 
+**Speed and errors:** every DNS and registry (RDAP) lookup has a hard deadline, so a slow registry gives a row with `status` unknown and `error` set instead of a hang; repeated names are answered from a short in-memory cache. Offline benchmark (`../tests/test_rapidapi_latency.py`, fake slow upstreams): p95 about 2 s for 1 name and 6 s for 10 names, plus the Apify run start. OpenAPI 3 spec: `openapi.json`.
+
 **Run options:** 256 MB memory. `.actor/actor.json` sets `defaultRunOptions.timeoutSecs` to 180, but `apify push` ignores it, so a post-push PUT of the default run options is needed later. Always pass `timeout=180` on the run-sync URL as well.
 
 **Returns** one row per domain: `domain`, `status`, `available`, `method`, `registrar`, `createdDate`, `expiryDate`, `domainAgeYears`, `rdapStatus`, `nameservers`, `parkedOrForSale`, `keyword`, `tld`, `length`, `error`, `checkedAt`.

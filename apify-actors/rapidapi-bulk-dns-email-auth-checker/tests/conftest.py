@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from src import main as m  # noqa: E402
+from src.rapidapi_fast import CACHE  # noqa: E402
 
 
 def pytest_configure(config):
@@ -17,3 +18,11 @@ def pytest_configure(config):
 def _paid_tier(request, monkeypatch):
     if 'free_tier' not in request.keywords:
         monkeypatch.setattr(m, 'tier_from_input', lambda inp, environ: 'pro')
+
+
+@pytest.fixture(autouse=True)
+def _fresh_cache():
+    """The short lookup cache lives for the process; each test starts with it empty."""
+    CACHE.clear()
+    yield
+    CACHE.clear()

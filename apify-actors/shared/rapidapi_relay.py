@@ -11,12 +11,14 @@ One request, in order:
 3. The body is JSON (at most 256 KiB). Any client `rapidapiTier` field is replaced with the verified tier.
 4. Caps for that tier fail fast (400) before any work; the raw item list is counted as sent.
 5. The per-plan breaker (rapidapi_cu_breaker) answers 429 when the plan's day is used up.
-6. upstream(tool, input) -> (status, data, seconds). Its error text never reaches the caller: a failure is a
+6. upstream(tool, input) -> (status, data, seconds), cut at UPSTREAM_TIMEOUT_SECS (under RapidAPI's 180 s gateway,
+   so the caller gets our JSON 504, not a gateway hang). Its error text never reaches the caller: a failure is a
    fixed product message. Success returns the item list as is.
 Errors use the house shape {"error": {"code", "message", "details"}}.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 
@@ -32,6 +34,8 @@ TOOLS = {
     'rapidapi-sitemap-url-extractor': 'sitemap',
 }
 FAILED = 'The check could not be completed. Please try again later.'
+TOO_SLOW = 'The check took too long. Send fewer items.'
+UPSTREAM_TIMEOUT_SECS = 170  # RapidAPI's gateway cuts at 180 s with its own non-JSON 504
 
 
 def error(status: int, code: str, message: str) -> tuple[int, dict]:
@@ -76,7 +80,8 @@ def check_caps(kind: str, inp: dict, tier: str) -> None:
         caps.enforce_sitemap(inp, _raw_count(inp, 'startUrls'), tier)
 
 
-async def handle(tool: str, headers, body: bytes, environ, *, upstream, store, now) -> tuple[int, object]:
+async def handle(tool: str, headers, body: bytes, environ, *, upstream, store, now,
+                 timeout: float = UPSTREAM_TIMEOUT_SECS) -> tuple[int, object]:
     kind = TOOLS.get(tool)
     if kind is None:
         return error(404, 'not_found', 'Unknown tool.')
@@ -103,7 +108,10 @@ async def handle(tool: str, headers, body: bytes, environ, *, upstream, store, n
             return error(429, breaker.CODE, breaker.MESSAGE)
     seconds = 0.0
     try:
-        status, data, seconds = await upstream(tool, inp)
+        status, data, seconds = await asyncio.wait_for(upstream(tool, inp), timeout)
+    except TimeoutError:
+        seconds = timeout
+        return error(504, 'timeout', TOO_SLOW)
     except Exception:  # noqa: BLE001 - upstream text is never shown
         return error(502, 'upstream_failed', FAILED)
     finally:
@@ -112,5 +120,5 @@ async def handle(tool: str, headers, body: bytes, environ, *, upstream, store, n
     if status in (200, 201) and isinstance(data, list):
         return 200, data
     if status in (408, 504):
-        return error(504, 'timeout', 'The check took too long. Send fewer items.')
+        return error(504, 'timeout', TOO_SLOW)
     return error(502, 'upstream_failed', FAILED)

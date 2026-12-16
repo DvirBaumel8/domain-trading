@@ -76,9 +76,16 @@ def test_allow_lists_and_public_actors_untouched_by_name():
 
 # ---- OpenAPI -------------------------------------------------------------------------------------------------------
 
+def spec_path(name):
+    """The availability and DNS specs live in the actor folder as openapi.json (CR-rapidapi-latency-and-docs);
+    the sitemap one stays in rapidapi-proxy/openapi/."""
+    own = ROOT / name / "openapi.json"
+    return own if own.exists() else PROXY / "openapi" / f"{name}.yaml"
+
+
 @pytest.mark.parametrize("name", PRIVATE)
 def test_openapi(name):
-    doc = yaml.safe_load((PROXY / "openapi" / f"{name}.yaml").read_text())
+    doc = yaml.safe_load(spec_path(name).read_text())
     assert doc["openapi"].startswith("3.") and doc["servers"] == [{"url": "https://api.apify.com"}]
     (path, item), = doc["paths"].items()
     assert path == f"/v2/actors/looped_kite~{name}/run-sync-get-dataset-items" and list(item) == ["post"]

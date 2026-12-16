@@ -64,6 +64,7 @@ lane = "private"
 "dns.py" = "dns.py"
 "rapidapi_caps.py" = "rapidapi_caps.py"
 "rapidapi_cu_breaker.py" = "rapidapi_cu_breaker.py"
+"rapidapi_fast.py" = "rapidapi_fast.py"
 
 [[actor]]
 name = "rapidapi-bulk-domain-availability-checker"
@@ -73,6 +74,7 @@ lane = "private"
 "rdap.py" = "rdap.py"
 "rapidapi_caps.py" = "rapidapi_caps.py"
 "rapidapi_cu_breaker.py" = "rapidapi_cu_breaker.py"
+"rapidapi_fast.py" = "rapidapi_fast.py"
 
 [[actor]]
 name = "rapidapi-sitemap-url-extractor"

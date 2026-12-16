@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Latency (CR-rapidapi-latency-and-docs-2026-12-14): the IANA RDAP bootstrap loads in the background while DNS runs (was two serial IANA downloads with a 20 s timeout before the first lookup) and is cached for a day; the bundled TLD list is used unless a TLD is missing from it; DoH tries are hedged (Google starts after 0.4 s or on a Cloudflare failure) with a 1.5 s hard deadline each; RDAP gets at most 2 attempts of 2 s after its registry slot (was 4 tries with 1-9 s sleeps, ~100 s worst case); repeated names come from a 5-minute in-memory cache (`src/rapidapi_fast.py`, vendored from `shared/`). A name whose lookups run out of time is a row with `status` unknown and `error` set, never a hang. OpenAPI 3 spec: `openapi.json`.
 - Plans (CR-rapidapi-free-tier-caps): free-plan caps by default (10 unique names (an omitted `maxDomains` means 10)), paid caps only for a tier set by the verified relay; schema defaults removed from the tiered limits; per-plan daily compute breaker, off by default.
 
 ## 0.1

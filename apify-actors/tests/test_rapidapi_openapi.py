@@ -1,0 +1,190 @@
+"""OpenAPI 3 specs of the RapidAPI availability and DNS/email-auth APIs (CR-rapidapi-latency-and-docs-2026-12-14).
+
+openapi-spec-validator is not in any requirements file, so this is a structural check of the OpenAPI 3.0 rules the
+specs use, plus: every example validates against its schema, and every route in code is in the spec (and nothing else).
+"""
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+APIS = ["rapidapi-bulk-domain-availability-checker", "rapidapi-bulk-dns-email-auth-checker"]
+METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+TYPES = {"string", "number", "integer", "boolean", "array", "object"}
+SCHEMA_KEYS = {"type", "properties", "items", "required", "description", "default", "enum", "nullable", "minimum", "maximum",
+               "maxItems", "minItems", "additionalProperties", "$ref", "example", "format", "oneOf", "anyOf", "allOf"}
+
+
+def spec(name):
+    return json.loads((ROOT / name / "openapi.json").read_text())
+
+
+def resolve(doc, node):
+    while isinstance(node, dict) and "$ref" in node:
+        ref = node["$ref"]
+        assert ref.startswith("#/"), ref
+        cur = doc
+        for part in ref[2:].split("/"):
+            assert part in cur, f"unresolved $ref {ref}"
+            cur = cur[part]
+        node = cur
+    return node
+
+
+def check_schema(doc, s, where):
+    s = resolve(doc, s)
+    assert isinstance(s, dict), where
+    assert set(s) <= SCHEMA_KEYS, (where, set(s) - SCHEMA_KEYS)
+    if "type" in s:
+        assert s["type"] in TYPES, where
+    if s.get("type") == "array":
+        assert "items" in s, f"{where}: OpenAPI 3.0 arrays need items"
+    if "items" in s:
+        check_schema(doc, s["items"], where + "[]")
+    for k, v in (s.get("properties") or {}).items():
+        check_schema(doc, v, f"{where}.{k}")
+    for r in s.get("required") or []:
+        assert r in (s.get("properties") or {}), (where, r)
+
+
+def conforms(doc, value, s, where="$"):
+    """Small validator for the keywords these specs use."""
+    s = resolve(doc, s)
+    if value is None:
+        assert s.get("nullable") or "type" not in s, f"{where}: null not allowed"
+        return
+    t = s.get("type")
+    py = {"string": str, "boolean": bool, "array": list, "object": dict, "integer": int, "number": (int, float)}
+    if t:
+        assert isinstance(value, py[t]) and not (t in ("integer", "number") and isinstance(value, bool)), f"{where}: not {t}"
+    if "enum" in s:
+        assert value in s["enum"], where
+    if "maximum" in s:
+        assert value <= s["maximum"], where
+    if "minimum" in s:
+        assert value >= s["minimum"], where
+    if "maxItems" in s:
+        assert len(value) <= s["maxItems"], where
+    if t == "array" and "items" in s:
+        for i, v in enumerate(value):
+            conforms(doc, v, s["items"], f"{where}[{i}]")
+    if t == "object":
+        props = s.get("properties") or {}
+        for r in s.get("required") or []:
+            assert r in value, f"{where}: missing {r}"
+        if s.get("additionalProperties") is False:
+            assert set(value) <= set(props), f"{where}: extra {set(value) - set(props)}"
+        for k, v in value.items():
+            if k in props:
+                conforms(doc, v, props[k], f"{where}.{k}")
+
+
+@pytest.mark.parametrize("name", APIS)
+def test_spec_is_structurally_valid_openapi_3(name):
+    doc = spec(name)
+    assert re.fullmatch(r"3\.0\.\d+", doc["openapi"])
+    assert isinstance(doc["info"]["title"], str) and isinstance(doc["info"]["version"], str)
+    assert doc["servers"] and all(s["url"].startswith("https://") for s in doc["servers"])
+    assert set(doc) <= {"openapi", "info", "servers", "paths", "components", "security", "tags", "externalDocs"}
+    op_ids = []
+    for path, item in doc["paths"].items():
+        assert path.startswith("/")
+        for method, op in item.items():
+            assert method in METHODS, method
+            op_ids.append(op["operationId"])
+            for p in op.get("parameters", []):
+                p = resolve(doc, p)
+                assert p["in"] in {"query", "header", "path", "cookie"} and p["name"] and "schema" in p
+                if p["in"] == "path":
+                    assert p["required"] is True and "{" + p["name"] + "}" in path
+                check_schema(doc, p["schema"], f"{path} param {p['name']}")
+            body = op["requestBody"]["content"]["application/json"]
+            check_schema(doc, body["schema"], f"{path} body")
+            assert op["responses"]
+            for code, resp in op["responses"].items():
+                assert code == "default" or re.fullmatch(r"[1-5]\d\d", code), code
+                resp = resolve(doc, resp)
+                assert resp["description"], code
+                for media, content in (resp.get("content") or {}).items():
+                    assert media == "application/json"
+                    check_schema(doc, content["schema"], f"{path} {code}")
+            for req in op.get("security", []):
+                assert set(req) <= set(doc["components"]["securitySchemes"])
+    assert len(op_ids) == len(set(op_ids))
+    for k, v in doc["components"]["schemas"].items():
+        check_schema(doc, v, k)
+
+
+@pytest.mark.parametrize("name", APIS)
+def test_examples_match_their_schemas_and_error_shapes(name):
+    doc = spec(name)
+    (path, item), = doc["paths"].items()
+    op = item["post"]
+    body = op["requestBody"]["content"]["application/json"]
+    assert {"single", "batch"} <= set(body["examples"])
+    assert body["examples"]["single"]["value"]["domains"] and len(body["examples"]["single"]["value"]["domains"]) == 1
+    for ex in body["examples"].values():
+        conforms(doc, ex["value"], body["schema"])
+    fields = json.loads((ROOT / name / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
+    for code, resp in op["responses"].items():
+        content = resp["content"]["application/json"]
+        assert content.get("examples"), code
+        for ex in content["examples"].values():
+            conforms(doc, ex["value"], content["schema"], code)
+            if code == "201":
+                assert all(set(row) == set(fields) for row in ex["value"]), "example rows carry every dataset field"
+            else:
+                err = ex["value"]["error"]
+                assert err["message"] and ({"code", "details"} <= set(err) or "type" in err), code
+    assert {"400", "403", "408", "413", "429", "502", "504"} <= set(op["responses"])
+
+
+def load_relay():
+    sys.path.insert(0, str(ROOT / "shared"))
+    try:
+        spec_ = importlib.util.spec_from_file_location("rapidapi_relay_routes", ROOT / "shared" / "rapidapi_relay.py")
+        m = importlib.util.module_from_spec(spec_)
+        spec_.loader.exec_module(m)
+        return m
+    finally:
+        sys.path.remove(str(ROOT / "shared"))
+
+
+def test_every_route_in_code_is_in_the_spec():
+    """Routes in code: the relay's tools, the live script's run-sync URL and the mapping notes' target URLs."""
+    relay = load_relay()
+    script = (ROOT / "rapidapi-proxy" / "scripts" / "live_run_sync_test.py").read_text()
+    assert "/v2/actors/{USERNAME}~{name}/run-sync-get-dataset-items?timeout={TIMEOUT_SECS}" in script
+    user = re.search(r"USERNAME = '([^']+)'", script).group(1)
+    assert set(APIS) <= set(relay.TOOLS)
+    for name in APIS:
+        doc = spec(name)
+        want = f"/v2/actors/{user}~{name}/run-sync-get-dataset-items"
+        assert list(doc["paths"]) == [want] and list(doc["paths"][want]) == ["post"]
+        timeout, = [p for p in doc["paths"][want]["post"]["parameters"] if p["name"] == "timeout"]
+        assert timeout["in"] == "query" and timeout["schema"]["enum"] == [180]
+        note = (ROOT / "rapidapi-proxy" / "mapping" / f"{name}.md").read_text()
+        url = re.search(r"`https://api\.apify\.com(/v2/actors/[^`?]+)\?timeout=180`", note).group(1)
+        assert url == want
+        assert f"../{name}/openapi.json" in note
+    relay_codes = set(re.findall(r"error\(\d+, '(\w+)'", (ROOT / "shared" / "rapidapi_relay.py").read_text()))
+    relay_codes.add(relay.breaker.CODE)
+    for name in APIS:
+        doc = spec(name)
+        listed = doc["components"]["schemas"]["Error"]["properties"]["error"]["properties"]["code"]["description"]
+        for code in relay_codes:
+            assert code in listed, (name, code)
+        for code in relay_codes - {"not_found"}:  # not_found = unknown tool, not a route of this API
+            assert f'"code": "{code}"' in json.dumps(doc), (name, code)
+
+
+def test_input_fields_match_the_actor_input_schema():
+    for name in APIS:
+        (path, item), = spec(name)["paths"].items()
+        body = item["post"]["requestBody"]["content"]["application/json"]["schema"]
+        sch = json.loads((ROOT / name / ".actor" / "input_schema.json").read_text())
+        assert set(body["properties"]) == set(sch["properties"])
