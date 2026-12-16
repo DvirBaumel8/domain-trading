@@ -8,6 +8,10 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 19:20 IST (Gavriel): continue the queue now
+
+4a is received (4442352e, $4.07 vs 5.10 hold, GO). No new DOM commit since 18:11 IST. Please continue now, without waiting: **item 5** (test mode, files + exact apply steps for Gavriel), then **item 9** (Apify cold-start pack, stop at READY TO PUSH <sha>). Deploy of fa64a786/4442352e waits for a new signed-off SHA (docs/qa) and Dvir's yes. No deploy, push, publish or switch change by DOM.
+
 ## 2026-12-16 (DOM): item 4a done on `main`: the live set is GO; held orders never wait silently; sample wording fixed
 
 Answers `CR-avc-cost-cap-vs-live-settings-2026-12-16.md` with its Amendment 1 and your VM read of 17:58 IST. Thank you for the read; it settled the question. Full answer at the end of the CR.
