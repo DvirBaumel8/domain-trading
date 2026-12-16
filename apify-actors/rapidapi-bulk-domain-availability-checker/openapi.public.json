@@ -3,7 +3,7 @@
   "info": {
     "title": "Bulk Domain Availability Checker",
     "version": "0.2",
-    "description": "Check whether domain names are available to register. Send a JSON body to POST /checkDomainAvailability with your RapidAPI key; the answer is a JSON array with one row per name. Every lookup has a hard time limit, so a slow or dead upstream server gives a row with `error` set instead of a hanging request. Limits per request depend on your plan; see the Pricing tab."
+    "description": "Check whether domain names are available to register. Send a JSON body to POST /v2/actors/looped_kite~rapidapi-bulk-domain-availability-checker/run-sync-get-dataset-items?timeout=180 with your RapidAPI key; the answer is a JSON array with one row per name. Every lookup has a hard time limit, so a slow or dead upstream server gives a row with `error` set instead of a hanging request. Limits per request depend on your plan; see the Pricing tab."
   },
   "servers": [
     {
@@ -17,11 +17,26 @@
     }
   ],
   "paths": {
-    "/checkDomainAvailability": {
+    "/v2/actors/looped_kite~rapidapi-bulk-domain-availability-checker/run-sync-get-dataset-items": {
       "post": {
         "operationId": "checkDomainAvailability",
         "summary": "Check whether domain names are available to register",
         "description": "Request body at most 256 KiB.",
+        "parameters": [
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": true,
+            "description": "Required, always 180 (seconds), as in the code snippet.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                180
+              ],
+              "default": 180
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

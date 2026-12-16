@@ -190,7 +190,8 @@ def test_input_fields_match_the_actor_input_schema():
         assert set(body["properties"]) == set(sch["properties"])
 
 
-# Customer-facing specs (NOTE-rapidapi-openapi-public-docs-2026-12-16): the listing's own host and path, no backend.
+# Customer-facing specs (NOTE-rapidapi-openapi-public-docs-2026-12-16): the listing's own host, the Hub snippet path
+# (= the upstream path, Gavriel's NOTE of 16 Dec ~10:12 IST) with timeout=180, no backend word outside that path.
 def load_public_tool():
     spec_ = importlib.util.spec_from_file_location("rapidapi_public_openapi", ROOT / "tools" / "rapidapi_public_openapi.py")
     m = importlib.util.module_from_spec(spec_)
@@ -215,8 +216,13 @@ def test_public_spec_names_only_the_rapidapi_host_and_no_backend(name):
     doc = public(name)
     meta = tool.LISTINGS[name]
     assert doc["servers"] == [{"url": f"https://{meta['host']}"}] and meta["host"].endswith(".p.rapidapi.com")
-    assert list(doc["paths"]) == [meta["path"]] and list(doc["paths"][meta["path"]]) == ["post"]
-    text = json.dumps(doc)
+    path, = spec(name)["paths"]
+    assert path == f"/v2/actors/looped_kite~{name}/run-sync-get-dataset-items"
+    assert list(doc["paths"]) == [path] and list(doc["paths"][path]) == ["post"]
+    timeout, = doc["paths"][path]["post"]["parameters"]
+    assert timeout["name"] == "timeout" and timeout["in"] == "query" and timeout["required"] is True
+    assert timeout["schema"]["enum"] == [180]
+    text = json.dumps(doc).replace(path, "<path>")
     for word in ["apify", "looped_kite", "RAPIDAPI_SECRET", "run-sync", "INVALID_INPUTS", "free plan", "Basic", "relay",
                  "Proxy-Secret", "actor"]:
         assert word.lower() not in text.lower(), word

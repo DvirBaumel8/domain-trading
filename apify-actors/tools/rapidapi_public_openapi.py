@@ -1,9 +1,11 @@
 """Customer-facing OpenAPI 3 specs for the two live RapidAPI listings (NOTE-rapidapi-openapi-public-docs-2026-12-16).
 
 `<api>/openapi.json` is the upstream contract RapidAPI Studio uses to call the backend. A RapidAPI customer calls the
-listing's own host and path instead, so this script derives `<api>/openapi.public.json` from it: the same request body
-and row schema, the public host and path, RapidAPI key headers, and the errors a customer can see. It names no backend
-host, actor id, Studio secret or plan. Gavriel uploads the public file in RapidAPI Studio (a listing change: Dvir's yes).
+listing's own host instead, so this script derives `<api>/openapi.public.json` from it: the same request body, row
+schema, path and fixed `timeout=180` query parameter (the path the Hub code snippet shows customers, Gavriel's NOTE of
+16 Dec ~10:12 IST), the public host, RapidAPI key headers, and the errors a customer can see. It names no backend host,
+Studio secret or plan; outside the path itself it names no backend word. Gavriel uploads the public file in RapidAPI
+Studio (a listing change: Dvir's yes).
 
 Usage: python3 tools/rapidapi_public_openapi.py [--check]   (--check exits 1 when a committed file is out of date)
 """
@@ -17,12 +19,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Public host and path per listing, from the 12 Dec RapidAPI launch pack (Gavriel's NOTE of 16 Dec).
+# Public host per listing (12 Dec RapidAPI launch pack, Gavriel's NOTE of 16 Dec). The path is the upstream one: the Hub
+# snippet sends customers to it on the RapidAPI host (Studio endpoint names are labels, not paths).
 LISTINGS = {
     'rapidapi-bulk-domain-availability-checker': {
         'title': 'Bulk Domain Availability Checker',
         'host': 'bulk-domain-availability-checker4.p.rapidapi.com',
-        'path': '/checkDomainAvailability',
         'operationId': 'checkDomainAvailability',
         'summary': 'Check whether domain names are available to register',
         'cap_field': 'maxDomains',
@@ -32,7 +34,6 @@ LISTINGS = {
     'rapidapi-bulk-dns-email-auth-checker': {
         'title': 'Bulk DNS & Email Auth Checker',
         'host': 'bulk-dns-email-auth-checker.p.rapidapi.com',
-        'path': '/checkDnsEmailAuth',
         'operationId': 'checkDnsEmailAuth',
         'summary': 'Check DNS, SPF, DKIM and DMARC records of domains',
         'cap_field': 'maxDomains',
@@ -41,7 +42,7 @@ LISTINGS = {
     },
 }
 
-# Words a customer-facing spec never contains (backend, secrets, plans).
+# Words a customer-facing spec never contains outside its path (backend, secrets, plans).
 FORBIDDEN = re.compile(r'apify|looped_kite|run-sync|RAPIDAPI_SECRET|INVALID_INPUTS|\bdataset\b|\bfree\b|\bbasic\b|'
                        r'proxy-secret|relay|actor', re.I)
 
@@ -89,8 +90,10 @@ def _resp(desc, schema_ref, example):
 def build(name: str) -> dict:
     meta = LISTINGS[name]
     up = json.loads((ROOT / name / 'openapi.json').read_text())
-    (_, item), = up['paths'].items()
+    (path, item), = up['paths'].items()
     op = item['post']
+    timeout, = copy.deepcopy([p for p in op['parameters'] if p['name'] == 'timeout'])
+    timeout['description'] = 'Required, always 180 (seconds), as in the code snippet.'
     body = copy.deepcopy(op['requestBody'])
     schema = _clean_schema(body['content']['application/json']['schema'])
     cap = schema['properties'][meta['cap_field']]
@@ -107,17 +110,18 @@ def build(name: str) -> dict:
             'title': meta['title'],
             'version': up['info']['version'],
             'description': (
-                f"{meta['summary']}. Send a JSON body to POST {meta['path']} with your RapidAPI key; the answer is a JSON "
+                f"{meta['summary']}. Send a JSON body to POST {path}?timeout=180 with your RapidAPI key; the answer is a JSON "
                 f"array with one row per {meta['item_word']}. Every lookup has a hard time limit, so a slow or dead "
                 "upstream server gives a row with `error` set instead of a hanging request. Limits per request depend "
                 "on your plan; see the Pricing tab."),
         },
         'servers': [{'url': f"https://{meta['host']}"}],
         'security': [{'RapidAPIKey': [], 'RapidAPIHost': []}],
-        'paths': {meta['path']: {'post': {
+        'paths': {path: {'post': {
             'operationId': meta['operationId'],
             'summary': meta['summary'],
             'description': 'Request body at most 256 KiB.',
+            'parameters': [timeout],
             'requestBody': body,
             'responses': {
                 '201': {'description': ok_desc, 'content': {'application/json': rows}},
@@ -147,7 +151,7 @@ def build(name: str) -> dict:
             'schemas': {'ApiError': API_ERROR, 'GatewayError': GATEWAY_ERROR},
         },
     }
-    leaks = sorted({m.group(0).lower() for m in FORBIDDEN.finditer(json.dumps(doc))})
+    leaks = sorted({m.group(0).lower() for m in FORBIDDEN.finditer(json.dumps(doc).replace(path, '<path>'))})
     if leaks:
         raise ValueError(f'{name}: public spec would contain {leaks}')
     return doc
