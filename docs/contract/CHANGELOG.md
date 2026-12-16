@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.12.0 (2026-12-16): grok-bot token hash replaced; pre-filter missing-day alert
+Release note: `docs/releases/v7.12.0.md`.
+
 ## 7.11.0 (2026-12-12): prefilter schedule and deadline check, comps default path and loud failures, daily ops monitors
 Release note: `docs/releases/v7.11.0.md`.
 MINOR. `comps`: `--sales` is optional (default path, `COMPS_SALES`), and a bad sales file now exits 1. Prefilter: new schedule, job summary and deadline step. New workflows `ops-health` and `ops-inventory` (`ops-monitors.md`). No route changed.
