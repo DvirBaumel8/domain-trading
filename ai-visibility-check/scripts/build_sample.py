@@ -33,8 +33,8 @@ RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleig
             "three AI assistants (ChatGPT, Gemini, Claude), all three with live web search on that run, 5 customer questions, "
             "1 answer each (15 answers; 2 came back empty and are not counted), names checked against the US NPI registry. "
             "The practice was picked after the run from the businesses the AI named. Today's paid reports ask ChatGPT and "
-            "Claude with web search and Gemini from the model's own knowledge, without web search. A paid report asks {q} "
-            "questions with {r} repeats per assistant, so its ranges are much tighter.")
+            "Claude with web search and Gemini from the model's own knowledge, without web search. A paid report asks "
+            "{q} or more questions per assistant, so its ranges are much tighter.")
 REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
                "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
 REF_TAG = '<script src="assets/ref.js"></script></body>'
@@ -53,10 +53,10 @@ def make_result():
 
 def build_files():
     from aivis import report_pdf, report_pro
-    from aivis.order import TIERS
     case, fx, answers, result = make_result()
-    q, r = TIERS["check"]
-    note = RUN_NOTE.format(q=q, r=r)
+    from aivis.config import PROMPTS_RANGE
+    q = PROMPTS_RANGE[0]          # true for every AIVIS_PROMPTS / AIVIS_ROUNDS setting (CR 4a): the floor, never 30 x 2
+    note = RUN_NOTE.format(q=q)
     html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=golden.DATE)
     if "</body>" not in html:
         raise RuntimeError("renderer output has no </body>")

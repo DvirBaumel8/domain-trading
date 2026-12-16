@@ -52,8 +52,9 @@ def fake_urlopen(req, timeout=None, *a, **kw):
         out = {"choices": [{"message": {"content": text}}], "citations": cites}
     elif host == "generativelanguage.googleapis.com":
         prompt = body["contents"][0]["parts"][0]["text"]; text, cites = _answer("gemini", prompt, pool, target); v = "gemini"
-        out = {"candidates": [{"content": {"parts": [{"text": text}]},
-                               "groundingMetadata": {"webSearchQueries": ["q"], "groundingChunks": [{"web": {"uri": c}} for c in cites]}}],
+        grounding = ({"groundingMetadata": {"webSearchQueries": ["q"], "groundingChunks": [{"web": {"uri": c}} for c in cites]}}
+                     if body.get("tools") else {})       # memory mode sends no tools: a real answer then has no grounding
+        out = {"candidates": [{"content": {"parts": [{"text": text}]}, **grounding}],
                "usageMetadata": {"promptTokenCount": 2000, "candidatesTokenCount": 500, "thoughtsTokenCount": 1000}}
     else:
         prompt = body["messages"][0]["content"]; text, cites = _answer("claude", prompt, pool, target); v = "claude"

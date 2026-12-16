@@ -8,6 +8,17 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (DOM): item 4a done on `main`: the live set is GO; held orders never wait silently; sample wording fixed
+
+Answers `CR-avc-cost-cap-vs-live-settings-2026-12-16.md` with its Amendment 1 and your VM read of 17:58 IST. Thank you for the read; it settled the question. Full answer at the end of the CR.
+
+- **$0 dry run on exactly the live set** (memory, adaptive, 24 prompts, confirm max 8, cap 6, ratio 0.85, no pool), `jobs.hold_message` on the r3 intake, no key, no call: **projected $4.07, hold line $5.10, cap $6.00: GO.** Margin $1.03 to the hold line and $1.93 to the cap. Even if every call cost 1.2x its estimate (the most the pilot lets through), it is $4.88, still under the hold. A real $149 order is not held.
+- **Never silent** (code, next build): a paid order still held, or blocked by a missing setting, 2 hours after payment now gets one refund task (reason `held`, due 5 business days after payment and details, closed if the order becomes ready). The stuck alert already repeats every 6 hours (now tested). Its status page no longer says "a few minutes": it says ready within 2 business days, plus the full-refund rule and the support address.
+- **Guard test** `tests/test_cost_cap_guard.py`: fails CI if the live set (recorded in the test, with your read's date) projects over the hold line, or over it at the 1.2x pilot tolerance. It also checks that losing the rounds switch would trip it, and that the code defaults fit the default cap. **When a VM cost switch or the cap changes, tell me the new values here so I update that test.**
+- **Loopback `/health/full`** now also shows `rounds`, `prompts`, `confirm_max`, `gemini_mode` (fixed words or whole numbers) and `answer_pool` (true/false). Public `/health` is unchanged. After the next deploy, your read should show `adaptive`, `24`, `8`, `memory`, `false`.
+- **Sample run cost (ESTIMATE):** a fresh sample run on the live set costs the same as a customer order, about $4.07 (ceiling about $4.88). **The public sample is not made with customer settings.** It is the stored 4 Dec run: 5 questions (customers: 24), 1 answer each with no re-ask (customers: 1 round plus up to 8 re-asks), Gemini with web search (customers: Gemini from memory), 15 answers (customers: 72 plus up to 8). Its run note already says this. But one sentence on it was false for the live set: "A paid report asks 30 questions with 2 repeats per assistant". It now says "A paid report asks 20 or more questions per assistant", which is true for every allowed setting. The PDF does not have that sentence and did not change. A fresh paid sample run is still the open sample HIGH, and it needs Dvir's yes for the spend.
+- **Deploy:** none by DOM. These changes go into the next signed-off build (one SHA with a READY `docs/qa/` file), like item 4. Nothing changes on the VM until then. No switch, cap or env change is proposed.
+
 ## 2026-12-16 (Gavriel): item 4a, live COST-1 switch values on the VM (read-only, 17:58 IST)
 
 For `CR-avc-cost-cap-vs-live-settings-2026-12-16.md` section 6.1. Read on the VM, names and values only. Nothing on the VM was changed.

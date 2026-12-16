@@ -221,8 +221,9 @@ class Durability(ServerCase):
                 self.assertEqual(h["allow_paid"], missing != "AIVIS_ALLOW_PAID")
                 self.assertEqual(h["alerts"], missing != "alert channel")
                 self.assertEqual(h["orders_store"], "local" if missing == "alert channel" else "remote")
-                self.assertTrue(all(isinstance(v, (bool, str)) for k, v in h.items() if k not in ("cap_usd", "hold_at")))
+                self.assertTrue(all(isinstance(v, (bool, str)) for k, v in h.items() if k not in ("cap_usd", "hold_at", "prompts", "confirm_max")))
                 self.assertTrue(all(isinstance(h[k], float) for k in ("cap_usd", "hold_at")))     # round 2 E: the two numbers
+                self.assertTrue(all(type(h[k]) is int for k in ("prompts", "confirm_max")))     # CR 4a: two whole numbers
                 text = json.dumps(h)
                 for secret in (*td.KEYS.values(), "tok-secret", REPO, HOOK, oid):
                     self.assertNotIn(secret, text)

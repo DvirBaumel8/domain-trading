@@ -1826,7 +1826,7 @@ def health():
     kind = getattr(st, "kind", None) or ("remote" if st.remote else "local")
     return {"ok": True, "git_sha": GIT_SHA, "autorun": autorun, "allow_paid": os.environ.get("AIVIS_ALLOW_PAID") == "1",
             "alerts": alerts_configured(), "test_mode": testmode.on(), "orders_store": kind,
-            "cap_usd": cap, "hold_at": hold, "tracking": track.enabled(),
+            "cap_usd": cap, "hold_at": hold, **config.cost_switches(), "tracking": track.enabled(),
             "contact_configured": bool(SUPPORT_EMAIL and BUSINESS_ADDRESS),
             "freemium_ui": freemium.on(),
             "monthly": monthly.on(), "monthly_ready": monthly.ready(), "monthly_public": monthly.public_on(),

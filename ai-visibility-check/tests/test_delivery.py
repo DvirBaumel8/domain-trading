@@ -147,6 +147,51 @@ class DeliveryTests(ServerCase):
         self.assertEqual(fake_apis.CALLS, []); self.assertEqual(int(o.get("attempts") or 0), 0)
         self.assertFalse(sf.exists(self.tmp, "reports"))
 
+    def test_held_order_gets_a_refund_task_a_repeated_alert_and_no_minutes_promise(self):
+        """CR 4a: a paid order held by the cost gate is never silently left waiting."""
+        import datetime as _dt
+        os.environ["AIVIS_AUTORUN"] = "1"; os.environ["AIVIS_ORDER_CAP_USD"] = "1"
+        oid, token = self.paid_order()
+        self.assertTrue(self.order(oid)["status_note"].startswith("held"))
+        for page in (delivery.status_page(server.Store(), token), self.get("/status/" + token)[1]):
+            self.assertNotIn("few minutes", page)
+            self.assertIn("Your report will be ready within 2 business days.", page)
+            self.assertIn('you get a full refund (see our <a href="/refunds.html">refund policy</a>)', page)
+        st = server.Store()
+        events = []
+        def age(hours, **extra):
+            o = self.order(oid); o.update(paid_at=(_dt.datetime.now() - _dt.timedelta(hours=hours)).isoformat(timespec="seconds"), **extra)
+            st.put(f"orders/{oid}.json", o, overwrite=True)
+        age(1)
+        self.assertEqual(delivery.sweep_orders(st, lambda **e: events.append(e)), [])          # inside the limit: nothing yet
+        self.assertIsNone(st.get(f"refund_tasks/{oid}.json")[0])
+        age(3)
+        self.assertEqual(delivery.sweep_orders(st, lambda **e: events.append(e)), [oid])
+        task = st.get(f"refund_tasks/{oid}.json")[0]
+        self.assertEqual((task["state"], task["reason"]), ("open", "held"))
+        self.assertTrue(self.order(oid)["refund_task_open"])
+        self.assertEqual(self.order(oid)["status"], "queued")                                  # still held, no call made
+        self.assertEqual(fake_apis.CALLS, [])
+        age(3, last_alert_at=(_dt.datetime.now() - _dt.timedelta(hours=7)).isoformat(timespec="seconds"))
+        self.assertEqual(delivery.sweep_orders(st, lambda **e: events.append(e)), [oid])       # the alert repeats
+        self.assertEqual([e["kind"] for e in events], ["stuck", "stuck"])
+        self.assertEqual(st.get(f"refund_tasks/{oid}.json")[0]["opened_at"], task["opened_at"])  # still exactly one task
+        self.assertNotIn("few minutes", delivery.status_page(st, token))
+
+    def test_live_cost_switch_set_runs_in_full_at_cap_6(self):
+        """CR 4a: the production set read on 16 Dec (memory, adaptive, 24 prompts, cap 6) is not held and delivers
+        every planned answer, with no partial flag."""
+        os.environ.update(AIVIS_AUTORUN="1", AIVIS_ORDER_CAP_USD="6", AIVIS_GEMINI_MODE="memory", AIVIS_ROUNDS="adaptive",
+                          AIVIS_PROMPTS="24")
+        for k in ("AIVIS_CONFIRM_MAX", "AIVIS_HOLD_RATIO", "AIVIS_ANSWER_POOL_DIR"):
+            os.environ.pop(k, None)
+        oid, token = self.paid_order()
+        o = self.order(oid)
+        self.assertEqual(o["status"], "ready"); self.assertFalse(o.get("partial"))
+        round1 = 24 * len(PAID_ENGINES)
+        self.assertGreaterEqual(len(fake_apis.CALLS), round1); self.assertLessEqual(len(fake_apis.CALLS), round1 + 8)
+        self.assertIn('href="/r/' + token + '"', self.get("/status/" + token)[1])
+
     def test_failed_run_keeps_paid_answers_privately_and_the_retry_gets_them_back(self):
         from aivis.jobs import JobFailed
         os.environ["AIVIS_AUTORUN"] = "1"

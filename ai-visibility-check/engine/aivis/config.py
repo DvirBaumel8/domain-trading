@@ -135,6 +135,19 @@ def pool_dir() -> str:
     return os.environ.get("AIVIS_ANSWER_POOL_DIR", "").strip()
 
 
+def cost_switches() -> dict:
+    """The cost-cut switches as fixed words, whole numbers and one boolean (never a secret), for the loopback operator
+    view: rounds, prompts, confirm_max, gemini_mode, answer_pool (on when AIVIS_ANSWER_POOL_DIR is set). An invalid word
+    reads "invalid" and is never echoed."""
+    def word(fn):
+        try:
+            return fn()
+        except ValueError:
+            return "invalid"
+    return {"rounds": word(rounds_mode), "prompts": prompts_count(), "confirm_max": confirm_max(),
+            "gemini_mode": word(gemini_mode), "answer_pool": bool(pool_dir())}
+
+
 def pool_days() -> int:
     """AIVIS_POOL_DAYS: how many days a pooled answer may be reused. A whole number 0 to 365 (0 = pool off), else 7."""
     raw = os.environ.get("AIVIS_POOL_DAYS", "").strip()

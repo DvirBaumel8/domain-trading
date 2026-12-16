@@ -388,7 +388,7 @@
    },
    "GET /sample-report.html": {
     "cache_control": null,
-    "sha256": "fd28c1707928e4bc04115ef776f010e779a46e94acf1c0cdb489e38e2e94c884",
+    "sha256": "5524e28c4c06aaadc95a268d515b9b0f6f0112c2013bfcfc2bd67f2da414fcf7",
     "status": 200
    },
    "GET /sample-report.pdf": {
@@ -426,7 +426,7 @@
     "sha256": "edc3eb965bbb9f431defb60c6a5610cc050bbb9e8a8765dff9cb380efe2f0aa0",
     "status": 404
    },
-   "health_text": "{\"ok\": true, \"git_sha\": \"unknown\", \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"tracking\": false, \"contact_configured\": true, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
+   "health_text": "{\"ok\": true, \"git_sha\": \"unknown\", \"autorun\": \"off\", \"allow_paid\": false, \"alerts\": false, \"test_mode\": false, \"orders_store\": \"local\", \"cap_usd\": 18.0, \"hold_at\": 15.3, \"rounds\": \"full\", \"prompts\": 30, \"confirm_max\": 8, \"gemini_mode\": \"grounded\", \"answer_pool\": false, \"tracking\": false, \"contact_configured\": true, \"freemium_ui\": false, \"monthly\": false, \"monthly_ready\": false, \"monthly_public\": false}"
   }
  }
 }

@@ -1,4 +1,4 @@
-Status: open
+Status: answered by DOM, 16 Dec 2026 (code on main; ships in the next signed-off build)
 
 # CR-avc-cost-cap-vs-live-settings-2026-12-16: can a real $149 AVC order be held by the $6 cap and never delivered? (queue item 4a, HIGH, first-sale blocker)
 
@@ -95,3 +95,29 @@ The estimator projects about $4.07 (an estimate) against the $5.10 hold, so a re
    - the test that fails if the hold line is below the estimated cost of the live set;
    - the cost-cut switches (names and values, no secrets) added to the loopback `/health/full`.
 3. New: give the $0 cost estimate of the sample-report run on this same live set, and say whether the public sample is produced with the same settings customers get. If it isn't, list the differences.
+
+## DOM answer (16 Dec 2026)
+
+Scope as in Amendment 1. Nothing on the VM was touched, and no switch, cap or env change is proposed.
+
+**1. $0 dry run on the live set.** Code on `main`, `jobs.hold_message` and `config.project_cost` on the r3 intake (`ORD-261208-70d1ab`), no key and no network, env exactly as Gavriel read it:
+
+| Switch set | Questions x rounds | Projected | Hold line | Cap | Gate |
+|---|---|---:|---:|---:|---|
+| **live: memory, adaptive, 24, confirm 8** | 24 x 1 + up to 8 | **$4.07** | $5.10 | $6.00 | **GO** |
+| live set, every call at 1.2x (pilot limit) | | $4.88 | $5.10 | $6.00 | GO |
+| memory, adaptive, 30 | 30 x 1 + up to 8 | $4.94 | $5.10 | $6.00 | GO |
+| memory, full, 30 | 30 x 2 | $8.67 | $5.10 | $6.00 | HOLD |
+| grounded, full, 30 (code defaults) | 30 x 2 | $14.87 | $5.10 | $6.00 | HOLD |
+
+Margin for the live set: $1.03 to the hold line and $1.93 to the cap. The Gemini memory price ($0.0183 a call) is a ceiling until the first memory order is measured, so the real number should be a little lower.
+
+**2. Never silent.** `site/delivery.py`: in `sweep_orders`, a paid order that is still queued with a `held` or `autorun blocked` note 2 hours after payment (`HELD_REFUND_SECONDS`) gets exactly one refund task (reason `held`, due 5 business days after payment and details; closed when the order becomes ready). The stuck alert still repeats every 6 hours. The status page of such an order says "Your report will be ready within 2 business days. We'll publish it on this page." with the full-refund sentence and the support address. It no longer says "a few minutes". An order that is simply queued with autorun on keeps "a few minutes". Test: `tests/test_delivery.py` `test_held_order_gets_a_refund_task_a_repeated_alert_and_no_minutes_promise`.
+
+**3. Full delivery on the live set.** `test_live_cost_switch_set_runs_in_full_at_cap_6`: a fake-provider paid order at cap 6 with the live switches reaches `ready`, with no partial flag, 72 round-1 answers and at most 8 re-asks. The fake Gemini now returns no grounding when the request has no tools, the way the real API answers in memory mode (`docs/requests/avc-mock-run/fake_apis.py`).
+
+**4. Guard.** `tests/test_cost_cap_guard.py` records the live set (with the date of Gavriel's read). It fails if that set projects over the hold line, or over it at the 1.2x pilot tolerance. It shows the guard trips when `AIVIS_ROUNDS` goes back to full, and checks that the code defaults fit the default $18 cap. The loopback `/health/full` shows `rounds`, `prompts`, `confirm_max`, `gemini_mode` and `answer_pool` (`config.cost_switches()`); an invalid word reads `invalid` and the raw value is never shown. The public `/health` is unchanged.
+
+**5. Sample.** A fresh sample run on the live set would cost what an order costs, about $4.07 (ESTIMATE). The public sample is not made with customer settings. It is the stored 4 Dec `raleigh-dental` run: 5 questions vs 24; 1 answer each with no re-ask vs 1 round plus up to 8 re-asks; Gemini grounded vs memory; 15 answers vs 72 plus up to 8. The page's run note discloses this. Its sentence "A paid report asks 30 questions with 2 repeats per assistant" was false for the live set. `scripts/build_sample.py` now writes "A paid report asks 20 or more questions per assistant" (the lowest `AIVIS_PROMPTS` allowed), which is true for every setting. The HTML was rebuilt at $0 and the PDF bytes did not change. A fresh paid sample is the open sample HIGH and needs Dvir's yes.
+
+**Tests:** AVC `tests/` 1525 passed, `engine/tests/` 698 passed, ruff clean, `--disable-socket`.

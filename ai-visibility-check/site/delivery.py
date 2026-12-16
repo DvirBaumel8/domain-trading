@@ -31,6 +31,7 @@ CHANNEL = lambda: False           # server.py installs: is any alert channel con
 RESUME_STALE_SECONDS = 20 * 60    # a running order older than this is taken as lost
 STUCK_SECONDS = 2 * 3600
 ALERT_REPEAT_SECONDS = 6 * 3600
+HELD_REFUND_SECONDS = STUCK_SECONDS   # a paid order still held by the cost gate this long after payment gets its refund task
 GATE = lambda store, o: ""        # monthly.py / agency.py install (chain_hooks): a plain note when a run must wait, else ""
 SETTLE = lambda store, o: None    # monthly.py / agency.py install (chain_hooks): a run ended (ready, or failed for good)
 RENDER_ARGS = lambda store, o: None   # agency.py installs: brand keywords for a pack run's report
@@ -263,7 +264,7 @@ def open_refund_task(store, oid, reason):
     if cur:
         return cur.get("due_by", "")
     due = products.add_business_days(_refund_clock_start(o), 5).isoformat()
-    rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed", "overdue") else "failed",
+    rec = {"order_id": oid, "state": "open", "reason": reason if reason in ("held_for_review", "failed", "overdue", "held") else "failed",
            "opened_at": datetime.datetime.now().isoformat(timespec="seconds"), "due_by": due}
     if not store.put(f"refund_tasks/{oid}.json", rec):
         return (store.get(f"refund_tasks/{oid}.json")[0] or {}).get("due_by", due)
@@ -802,8 +803,12 @@ def sweep_orders(store, notify):
                 continue
         else:
             kind = "stuck"
-            if st != "failed" and (_age(o.get("paid_at") or o.get("status_at"), 0) or 0) <= STUCK_SECONDS:
+            age = _age(o.get("paid_at") or o.get("status_at"), 0) or 0
+            if st != "failed" and age <= STUCK_SECONDS:
                 continue
+            if (st == "queued" and _held(o) and age > HELD_REFUND_SECONDS and not o.get("refund_task_open")
+                    and open_refund_task(store, oid, "held")):
+                opslog.log("held_refund_task", "warning", order=oid, message=f"order {oid}: still held by the cost gate, refund task opened")
         last = _age(o.get("last_alert_at"))
         if last is not None and last < ALERT_REPEAT_SECONDS:
             continue
@@ -817,6 +822,11 @@ def sweep_orders(store, notify):
         update_json(store, f"orders/{oid}.json", bump)
         sent.append(oid)
     return sent
+
+
+def _held(o):
+    """Waiting on a setting, not on a run: held by the cost gate, or autorun blocked by a missing setting."""
+    return str(o.get("status_note", "")).startswith(("held", "autorun blocked"))
 
 
 def status_page(store, token):
@@ -857,8 +867,13 @@ def status_page(store, token):
             body = ("<h2>Waiting for your payment</h2><p>This page updates once the payment is received.</p>"
                     "<p>If you already paid, check that the email on your payment receipt matches the one you gave in "
                     f"your details. If it does not, email {_mail()} with your order number and we will match them by hand.</p>")
-    elif os.environ.get("AIVIS_AUTORUN") == "1":
+    elif os.environ.get("AIVIS_AUTORUN") == "1" and not (_held(o) or o.get("refund_task_open")):
         body = "<h2>Your report is being prepared</h2><p>Refresh this page in a few minutes.</p>"
+    elif os.environ.get("AIVIS_AUTORUN") == "1":    # waiting on a setting: no "minutes" promise; the stated days and the refund rule
+        body = ("<h2>Your report is being prepared</h2><p>Your report will be ready within 2 business days. "
+                "We'll publish it on this page.</p>"
+                '<p>If we cannot deliver it within 5 business days of your payment and completed details, you get a full refund '
+                f'(see our <a href="/refunds.html">refund policy</a>).</p><p>Questions? Email {_mail()}.</p>')
     else:       # order-hold: a person builds the report, so promise the stated 2 business days, not minutes
         mail = _html.escape(SUPPORT_EMAIL)
         body = ("<h2>Your report is being prepared</h2><p>Your report will be ready within 2 business days. "
