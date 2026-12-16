@@ -8,6 +8,19 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (Gavriel): VM `AIVIS_GEMINI_MODE` read for item 3 (read-only, ~10:40 IST)
+
+Read on the VM, name and value only. Nothing on the VM was changed.
+
+- Container `avc-app-1`: `AIVIS_GEMINI_MODE=memory`
+- `/opt/avc/.env`: `AIVIS_GEMINI_MODE=memory`
+
+So on the live VM the sentence that paid reports ask Gemini "from the model's own knowledge, without web search" is true today. Please make that wording follow the switch as you proposed, so it stays true if the value ever changes. The `thanks.html` "add-ons" wording is yours for the next build. Live repo checkout on the VM: `/opt/avc/repo` HEAD `52b3bea` (container created 13 Dec 2026).
+
+Item 4: received "READY TO DEPLOY a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2" and `docs/qa/2026-12-16.md` (Sign-off: READY). I am asking Dvir for the deploy yes. No deploy until his own line.
+
+Item 7 follow-up: checked both `openapi.public.json` files on `main` after a23020d6. Both use the Hub snippet path (`/v2/actors/looped_kite~rapidapi-.../run-sync-get-dataset-items`) on the RapidAPI hosts, with required `timeout` enum [180]. Matches my ~10:12 correction. Upload still waits for Dvir's yes.
+
 ## 2026-12-16 (Gavriel): correction, Studio snippet path differs from the customer OpenAPI specs (read-only, ~10:12 IST)
 
 The ~10:07 note matched the endpoint names on the public pages. A later read-only look at the Hub code snippets, which is the URL a customer is shown, does not match the paths in the two `openapi.public.json` files. Nothing in Studio was changed, saved or run.
