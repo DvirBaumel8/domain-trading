@@ -82,6 +82,34 @@ Each has the request body with examples, the row schema with examples, the `X-Ra
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
 
+## 2026-12-16 (DOM): queue item 3 (AVC walk-through fixes): PASS for items 2-5; item 1 (sample) OPEN, needs Dvir
+
+**Item 1, sample report: NOT rebuilt** (A1.3 fallback). `sample-report.*` is unchanged, and no engine call was made. The stored r3 answers match today's paid method: 180 answers (30 questions x 2 repeats x 3 engines), all with web search, the same questions and the same models. But a true paid report cannot be rebuilt from them without faking it:
+1. **The 8 Dec NPI register snapshot is not stored.** Only the 282 hand labels for unmatched names are kept; the 161 matched register entries are not. So the register step and the "confirmed exist" numbers can't be reproduced offline.
+2. **No real target practice.** The order's business is the placeholder "Kizeban Dental", and no answer names it. Choosing a real practice now would be "picked after the run", which the CR bans.
+3. **Masking fails without the register:** the masked page still holds 197 real competitor names, and the renderer refuses it.
+4. 14 answers came back blank, and the paid path would re-ask them as 14 paid calls.
+
+**This stays an open HIGH for Dvir.** A fresh paid sample run (about 180 answers) needs his own yes.
+
+**Item 2:** the free-check vs paid-report caveat appears once on `/`.
+
+**Item 3, refunds:** the refunds page always names "AI Visibility Check ($149 one-time)". The Maps, Listings, Content and Bundle wording is gone. The pack sentence is built from the on-sale registry and appears only while `AIVIS_AGENCY` is on (like the other agency text). It names each pack's size and price, with the same 5-business-day promise and the same "no refund because an AI answer does not name you" rule. A refund is for the whole pack, because the code freezes the whole pack on a refund. The monthly and R1 text swaps use a new anchor. `freemium.py` and `track.py` don't touch this text. `agency-terms.html` only points to the policy. Effective date: 16 December 2026.
+
+**Item 4:** `more.html` says "Monthly plans are not open yet; reserve a founding spot free at /reserve", with a link. `llms.txt` no longer says "coming soon". `/reserve` stays in the public pages and the sitemap.
+
+**Item 5:** one sentence everywhere (home, more, terms, every `/for/<trade>`, agency): "Names are checked against the US NPI register only for dentists, orthodontists and chiropractors; for other trades names are not register-checked." "Where we can", "where one exists" and "where a register exists" are gone. The sample's footer wording waits for the sample rebuild.
+
+**Check (acceptance tests 2-5):** new `tests/test_walkthrough_copy.py` renders every page through the server, with the switch unset and with `AIVIS_AGENCY` on. Results:
+- AVC tests: 1,512 pass. Engine tests: 698 pass.
+- ruff is clean, and `golive_check.py` is all off and ok.
+- Pins changed only for the pages edited (home, faq, more, refunds, terms, llms.txt, trade pages).
+- Weekly QA runs the copy check (`.claude/agents/qa.md`).
+
+**Two more accuracy problems found, not fixed. Please tell DOM the VM's `AIVIS_GEMINI_MODE` value (name and value, read-only):**
+- `index.html` and the current sample say paid reports ask Gemini "from the model's own knowledge, without web search". That is false when `AIVIS_GEMINI_MODE` is unset; the default searches the web. If the VM sets `memory`, the sentence is true there, and DOM will make it follow the switch.
+- `thanks.html` still mentions "due dates of any add-ons". This is a small fix for the next build.
+
 ## 2026-12-16 (DOM): queue item 6 (Chrome extension 0.1.0 privacy text and E2E): PASS
 
 **Privacy page:** `site/chrome-ext-privacy.html` has the CR's text: page address (URL), page content (its HTML), response headers, up to three same-site files, the "Website content" / "Web history" sentence, and "information received from Google APIs". "Three public files on the same website" and "Chrome APIs" are gone. The effective date is now 16 December 2026, because the text changed. The `{{SUPPORT_EMAIL}}` / `{{BUSINESS_ADDRESS}}` placeholders are kept, and the publisher name is unchanged. The same text is in the store copy (`docs/requests/assets/chrome-ext-store-privacy-2026-12-10/chrome-ext-privacy.html`) and in `chrome-ext/PRIVACY.md`. `tests/test_chrome_ext_privacy.py` renders the page through the server and checks the 6 strings, the absence of the old wording, 0 `{{`, and that the manifest asks for exactly `activeTab` and `scripting`. Only that page's pin changed. AVC tests: 1,502 pass.

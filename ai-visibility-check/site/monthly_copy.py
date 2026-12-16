@@ -27,13 +27,12 @@ TERMS_FIXPACK = (b" The monthly plan repeats the same questions and includes a d
                  b"site at the time you order.")
 TERMS_SERVICE_ANCHOR = b"send you a written report and a list of possible fixes.</p>"   # W-T1 goes before its </p>
 TERMS_SECTION_ANCHOR = b"<h2>Intellectual property</h2>"
-REFUNDS_PARA_ANCHOR = b"applies equally to an add-on or bundle deliverable.</p>"
+REFUNDS_PARA_ANCHOR = b'Everything below that says "Check" or "report" applies to it.</p>'
 REFUNDS_SECTION_ANCHOR = b"<h2>What we do not refund</h2>"
 PRIVACY_PARA_ANCHOR = b"unless we must keep it by law.</p>"
 THANKS_ANCHOR = b'<form id="intake" class="card">'
 INDEX_ANCHOR = b'<section id="buy"><div class="wrap">\n {{PRICE_CARD}}'
-MORE_ANCHOR = (b'<p style="margin-top:22px">Monthly plans: coming soon. <a href="mailto:{{SUPPORT_EMAIL}}?subject=AVC%20monthly'
-               b'%20plans">Email us</a> and we will tell you when they open.</p>')
+MORE_ANCHOR = b'<p style="margin-top:22px">Monthly plans are not open yet; reserve a founding spot free at <a href="/reserve">/reserve</a>.</p>'
 CARD_PATH = "/go/" + products.MONTHLY_PAY_KEY
 
 

@@ -4,7 +4,7 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "cd6ff4493e05b5d3d601e6b1a264eaa1c333938489550a92b62f00a2572b6308",
+    "sha256": "e0d5bfc7fa7d3ccfd0bf595aad6a1a232c5aa1ce6b94bd1cd273b6bc8402e6ca",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
@@ -34,22 +34,22 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "2299d2603043094b8ebad01b32adf060938cddc3aab9d8a7e2e4005f1892c668",
+    "sha256": "cf8989f639aa1779beac99f7dba37ca59b9eb0a9d0226bb126f4307772bfbc8a",
     "status": 200
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "95e8da7e91dccf1f8e9ff056be4d87ef4a8c3fad0a877f341749d799c8392d02",
+    "sha256": "cdd23b70694ecab2c9a6aa9fb21abf74ee2c658b0a84aa7cba7abb75460d505d",
     "status": 200
    },
    "GET /llms.txt": {
     "cache_control": "public, max-age=3600",
-    "sha256": "8fb806ad183da50bc2559275adb0ac6b3b5b1939d1260442c146114d1504ae2f",
+    "sha256": "384db158132bc641790130b0ed70cac555991af911243d4a6ee24416accc7db6",
     "status": 200
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "43618bc78260456699a90aef6982932f11f7375607ef0519f5ffaf54c4b9d280",
+    "sha256": "f81eb50bb9aa816b046a2274b5519b6fafd3c8f3ce45072e12cc2fde7e881e55",
     "status": 200
    },
    "GET /privacy.html": {
@@ -59,7 +59,7 @@
    },
    "GET /refunds.html": {
     "cache_control": null,
-    "sha256": "d1a014a997730394346bc436cf77ebd3c9165256f8def38dbb8908e9944ecdb8",
+    "sha256": "e90a6f50c8d4b0289dc4a7c1cc603dd7e56c539af3606c92a22fcf6b4319c22b",
     "status": 200
    },
    "GET /reserve.html": {
@@ -79,7 +79,7 @@
    },
    "GET /terms.html": {
     "cache_control": null,
-    "sha256": "e19945657fa32ca32c9c37cb1f34b18cb23d131aaa4d3083850886ef37d722b3",
+    "sha256": "6734e8675e03baa903a0ff6f34e5dd51458696556e04769504848257179cb2a3",
     "status": 200
    },
    "GET /thanks.html": {
@@ -151,29 +151,29 @@
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9a530557ec4c088ea7396c96d75f326ae017c544f7f9b2be9bf79de1ce093213",
+    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9a530557ec4c088ea7396c96d75f326ae017c544f7f9b2be9bf79de1ce093213",
+    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9a530557ec4c088ea7396c96d75f326ae017c544f7f9b2be9bf79de1ce093213",
+    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "02799bbb9336aaae8f8c0a413d672561a00d03f424658e572d5c944d236a94c4",
+    "sha256": "908c5fed6ab6d44a4741636d33175ac2c765f87d990e46f1840ccf1289bc3691",
     "status": 200
    }
   },
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "36747fcabdb3683d329ea487058aeb8a5d8235f999e8459c5af9be40eb45acd6",
+    "sha256": "6b23ff837cb0cf616a6e3073e141c061dabbc846a4701bbf56f3970d5e4d1d69",
     "status": 200
    },
    "GET /accuracy": {
@@ -283,7 +283,7 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "54ec7f1195d1d14b7feb1fe73cf501daeb0e77b37b83275f729b380de2d61aa5",
+    "sha256": "d990fa6a87fc65d070e47542b4b9128ef4bb9e2967e3444d0691be4a722f198a",
     "status": 200
    },
    "GET /favicon.ico": {
@@ -298,22 +298,22 @@
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "07af442dae52dadf5b18cf996156ba005edbbeaedbf9dcdfad5298bf0c01f31d",
+    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "07af442dae52dadf5b18cf996156ba005edbbeaedbf9dcdfad5298bf0c01f31d",
+    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "07af442dae52dadf5b18cf996156ba005edbbeaedbf9dcdfad5298bf0c01f31d",
+    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "public, max-age=3600",
-    "sha256": "07af442dae52dadf5b18cf996156ba005edbbeaedbf9dcdfad5298bf0c01f31d",
+    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
     "status": 200
    },
    "GET /go/payLinkAccuracy": {
@@ -338,17 +338,17 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "36747fcabdb3683d329ea487058aeb8a5d8235f999e8459c5af9be40eb45acd6",
+    "sha256": "6b23ff837cb0cf616a6e3073e141c061dabbc846a4701bbf56f3970d5e4d1d69",
     "status": 200
    },
    "GET /llms.txt": {
     "cache_control": "public, max-age=3600",
-    "sha256": "8fb806ad183da50bc2559275adb0ac6b3b5b1939d1260442c146114d1504ae2f",
+    "sha256": "384db158132bc641790130b0ed70cac555991af911243d4a6ee24416accc7db6",
     "status": 200
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "43618bc78260456699a90aef6982932f11f7375607ef0519f5ffaf54c4b9d280",
+    "sha256": "f81eb50bb9aa816b046a2274b5519b6fafd3c8f3ce45072e12cc2fde7e881e55",
     "status": 200
    },
    "GET /no-such-page": {
@@ -363,7 +363,7 @@
    },
    "GET /refunds.html": {
     "cache_control": null,
-    "sha256": "f969b59f05318ed60e30a70da1ce759ff19b4a7901748d2a88a9c5cbf5347da0",
+    "sha256": "86af22139cf0c4fe48de1801ae4cf8b174915fe9b48198d557c0448006fa4550",
     "status": 200
    },
    "GET /reserve.html": {
@@ -403,7 +403,7 @@
    },
    "GET /terms.html": {
     "cache_control": null,
-    "sha256": "e19945657fa32ca32c9c37cb1f34b18cb23d131aaa4d3083850886ef37d722b3",
+    "sha256": "6734e8675e03baa903a0ff6f34e5dd51458696556e04769504848257179cb2a3",
     "status": 200
    },
    "GET /thanks.html": {

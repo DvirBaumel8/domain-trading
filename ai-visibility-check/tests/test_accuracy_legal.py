@@ -75,7 +75,7 @@ class Anchors(unittest.TestCase):
 class FlagOnRefunds(AccBase):
     def test_the_scope_sentence_and_the_section_are_in_place(self):
         page = served("/refunds.html")
-        scope = ("applies equally to an add-on or bundle deliverable." + APPX["refunds_scope_add"] + "</p>")
+        scope = ('Everything below that says "Check" or "report" applies to it.' + APPX["refunds_scope_add"] + "</p>")
         self.assertEqual(page.count(scope), 1)
         self.assertEqual(page.count(APPX["refunds_section"]), 1)
         self.assertEqual(page.count("<h2>What we do not refund</h2>"), 1)

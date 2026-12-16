@@ -27,7 +27,8 @@ You are **QA**, the company's quality engineer. You do not build features. You b
    - **Browser:** console errors, broken links, mobile width (375 px), accessibility basics, copy that contradicts the price or terms.
 4. Confirm every suspected bug with a minimal reproduction (a command or a short script) before you report it. Drop anything you cannot reproduce.
 5. Judge quality: run each product's unit tests and note the time and coverage where cheap, plus error-handling consistency and response times from the sandbox.
-6. Promote each confirmed new probe that should stay into `qa/scenarios/`, as a scenario with a stable id. Add it to `qa/baseline.json` as `known-failing` with the reason, until DOM fixes it. That is how today's bug becomes tomorrow's regression test.
+6. **Copy consistency (AVC):** run `python -m pytest -q ai-visibility-check/tests/test_walkthrough_copy.py ai-visibility-check/tests/test_on_sale_guard.py` (served pages vs the on-sale registry `products.on_sale()`: refunds, more, sitemap and Buy buttons, switch unset and `AIVIS_AGENCY` on; the one register sentence `discovery.REGISTER_SENTENCE` and no "where we can" on any page) and record pass or fail under Quality notes. A product named on a page but not on sale, or a register claim for a trade with no register, is a high bug.
+7. Promote each confirmed new probe that should stay into `qa/scenarios/`, as a scenario with a stable id. Add it to `qa/baseline.json` as `known-failing` with the reason, until DOM fixes it. That is how today's bug becomes tomorrow's regression test.
 
 ## Report
 Write `docs/qa/YYYY-MM-DD.md` (at most about 150 lines). Sections, in this order:

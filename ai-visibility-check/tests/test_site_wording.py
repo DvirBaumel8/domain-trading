@@ -59,13 +59,14 @@ class SiteWording(unittest.TestCase):
 
     def test_register_claim_is_qualified_and_no_email_promise(self):
         import re as _re
-        qual = "where one exists (dentists, orthodontists, chiropractors)"
+        import discovery
         pages = served_pages()
-        for n in ("index.html",):
-            self.assertIn(qual, pages[n], n)
+        for n in ("index.html", "more.html", "terms.html"):         # the one register sentence (walk-through item 5)
+            self.assertIn(discovery.REGISTER_SENTENCE, pages[n], n)
         for n, text in pages.items():
-            for m in _re.finditer(r"checked against official registers", text):
-                self.assertIn(qual, text[m.start():m.start() + 120], n)
+            self.assertNotIn("where we can", text, n)
+            for m in _re.finditer(r"checked against official registers", text):     # only the sample's own footer
+                self.assertIn("where one exists (dentists, orthodontists, chiropractors)", text[m.start():m.start() + 120], n)
         assets = {p.name: p.read_text(encoding="utf-8") for p in (SITE / "assets").glob("*.js")}
         for n, text in {**pages, **assets}.items():
             for banned in ("Email me my result", "we will send your free result", "will send your free result"):
@@ -79,8 +80,9 @@ class SiteWording(unittest.TestCase):
     def test_terms_and_refunds(self):
         pages = served_pages()
         self.assertIn("Tel Aviv have exclusive jurisdiction", pages["terms.html"])
-        for w in ("Maps", "Listings", "Content", "Bundle"):
-            self.assertIn(w, pages["refunds.html"])
+        for w in ("Maps", "Listings", "Content", "Bundle", "add-on"):     # not on sale: the policy names only the $149 check
+            self.assertNotIn(w, pages["refunds.html"])
+        self.assertIn("AI Visibility Check ($149 one-time)", pages["refunds.html"])
 
 
 if __name__ == "__main__":

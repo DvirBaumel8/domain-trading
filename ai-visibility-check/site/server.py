@@ -198,7 +198,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.swap(raw)        # AVC_MONTHLY=1 and a valid AIVIS_MONTHLY_EFFECTIVE: refunds and thanks wording
     if discovery.memory_mode():     # AIVIS_GEMINI_MODE=memory only: refunds.html says how Gemini is delivered
         raw = raw.replace(REFUND_SUBSTITUTE_GROUNDED, REFUND_SUBSTITUTE_MEMORY)
-    if products.agency_on():        # AIVIS_AGENCY=1 only: "For agencies" links and the pack sentences in terms and privacy
+    if products.agency_on():        # AIVIS_AGENCY=1 only: "For agencies" links and the pack sentences in terms, privacy and refunds
         raw = agency_web.links_page(raw)
         if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
             raw = raw.replace(AGENCY_METHOD_TODAY, AGENCY_METHOD_COST_CUT)

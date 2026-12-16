@@ -6,7 +6,7 @@ import page_pins
 import track_base as tb
 import monthly_base as mb
 import store_files as sf
-import freemium, monthly, monthly_copy, server
+import agency_web, freemium, monthly, monthly_copy, server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(os.path.dirname(HERE), "site")
@@ -110,9 +110,10 @@ class TermsMonthly(WithEnv):
 
 # ---------------------------------------------------------------- C5
 def swap_anchors():
-    """Every byte string that render_page, freemium.privacy_page and track_page look for in refunds.html / privacy.html."""
+    """Every byte string that render_page, freemium.privacy_page, agency_web.refunds_page and track_page look for in refunds.html / privacy.html."""
     mc = monthly_copy
-    return {"refunds.html": [server.REFUND_SUBSTITUTE_GROUNDED, mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR],
+    return {"refunds.html": [server.REFUND_SUBSTITUTE_GROUNDED, mc.REFUNDS_PARA_ANCHOR, mc.REFUNDS_SECTION_ANCHOR,
+                             agency_web.REFUNDS_ANCHOR],
             "privacy.html": [freemium.PRIVACY_ANCHOR, server.PRIVACY_ANCHOR, mc.PRIVACY_PARA_ANCHOR],
             "terms.html": [server.TERMS_MONTHLY, mc.TERMS_SERVICE_ANCHOR, mc.TERMS_SECTION_ANCHOR],
             "thanks.html": [mc.THANKS_ANCHOR, server.THANKS_EMAIL_ANCHOR],

@@ -225,10 +225,42 @@ PRIVACY_ANCHOR = b"only as needed to provide the service or as the law requires.
 PRIVACY_ON = b" We may also share a report with an agency that ordered it for you, if you are their client."
 
 
+# refunds.html (CR-avc-walkthrough-fixes-2026-12-14 A1.1): one sentence for the packs, only for the packs in the on-sale registry
+# (products.on_sale()), so the policy never names a pack that is not on sale. It goes after the scope paragraph.
+REFUNDS_ANCHOR = b"<h2>If we don't deliver</h2>"
+
+
+def _or_list(items):
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " or " + items[-1]
+
+
+def refunds_sentence():
+    """The pack sentence of the refund policy, or "" when no pack is on sale: the Check's 5-business-day promise and its
+    "no refund because an AI answer does not name you" rule, per pack, with each pack's size and price."""
+    packs = sorted((e["reports"], e["price_usd"]) for e in products.on_sale() if e["type"] == "agency_bundle")
+    if not packs:
+        return ""
+    sizes = _or_list([f"the {n}-report pack for ${p:,}" for n, p in packs])
+    return (f"An Agency Report Pack ({sizes}) is covered the same way, per pack: if we do not deliver a report from your pack "
+            "within <b>5 business days</b> after we have both your payment and that report's completed request (business "
+            "name, city and type of business), you get a <b>full refund</b> of that pack, and we do not refund a pack solely "
+            "because an AI assistant still does not name a client business in a delivered report.")
+
+
+def refunds_page(raw):
+    """refunds.html: the pack sentence as its own paragraph before "If we don't deliver" (nothing when no pack is on sale)."""
+    text = refunds_sentence()
+    if not text or REFUNDS_ANCHOR not in raw:
+        return raw
+    return raw.replace(REFUNDS_ANCHOR, b"<p>" + text.encode("utf-8") + b"</p>\n\n" + REFUNDS_ANCHOR, 1)
+
+
 def links_page(raw):
     """AIVIS_AGENCY=1: "For agencies" in the footer (home, FAQ, other services) and the reserve page's nav, the pack sentence
-    in the terms, the agency-sharing sentence in the privacy notice. Any other page is returned unchanged."""
+    in the terms and in the refund policy (packs on sale only), the agency-sharing sentence in the privacy notice. Any other
+    page is returned unchanged."""
     raw = raw.replace(_FOOTER, b'<a href="faq.html">All questions</a> \xc2\xb7 <a href="agency.html">For agencies</a></p>')
     raw = raw.replace(_RESERVE_NAV, b'<div class="links"><a href="agency.html">For agencies</a><a href="index.html#faq">FAQ</a>')
     raw = raw.replace(TERMS_OFF, TERMS_ON)
+    raw = refunds_page(raw)
     return raw.replace(PRIVACY_ANCHOR + b"</p>", PRIVACY_ANCHOR + PRIVACY_ON + b"</p>", 1)

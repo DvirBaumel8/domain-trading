@@ -115,7 +115,7 @@ def email_text(link, support_email):
 
 
 # ---------------------------------------------------------------- the byte anchors (each exactly once in its raw file)
-REFUNDS_PARA_ANCHOR = b"applies equally to an add-on or bundle deliverable.</p>"      # the same bytes as monthly_copy
+REFUNDS_PARA_ANCHOR = b'Everything below that says "Check" or "report" applies to it.</p>'      # the same bytes as monthly_copy
 REFUNDS_SECTION_ANCHOR = b"<h2>What we do not refund</h2>"                            # the same bytes as monthly_copy
 TERMS_ANCHOR = b"<h2>No guaranteed results</h2>"        # the next heading after the one paragraph of "The service"
 PRIVACY_PARA_ANCHOR = b"unless we must keep it by law.</p>"                            # the same bytes as monthly_copy

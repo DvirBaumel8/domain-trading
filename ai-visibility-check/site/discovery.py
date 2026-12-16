@@ -71,8 +71,11 @@ FAQ = (
      "runs (SparkToro, January 2026). That's why we ask many questions several times and report a rate with a range, "
      "instead of one screenshot."),
     ("Which AI assistants do you check?",
-     "The paid report checks ChatGPT, Gemini and Claude with their web-search features turned on. The free quick check "
-     "is AI output from one AI model with web search, asked once for the businesses it would name, so treat it as a first look."),
+     "The paid report checks ChatGPT, Gemini and Claude with their web-search features turned on."),
+    # Not on the home page, which states the free-check caveat once, under the check button (walk-through item 2).
+    ("Is the free quick check the same as the paid report?",
+     "No. The free quick check is AI output from one AI model with web search, asked once for the businesses it would name, "
+     "so treat it as a first look."),
     ("What do the fixes involve?",
      "Mostly the basics AI assistants read: complete and consistent profiles on the sites they cite for your trade "
      "(Google, Yelp, Healthgrades, Avvo and so on), clear service and city information on your website, and honest "
@@ -103,6 +106,11 @@ HOME_FAQ_QUESTIONS = ("Can you guarantee", "Is this what I'd see", "Which AI ass
                       "What do you do with my data?", "What is the refund policy?")
 HOME_FAQ = tuple(next(x for x in FAQ if x[0].startswith(s)) for s in HOME_FAQ_QUESTIONS)
 _FAQ_LINKS = (("privacy policy", "/privacy.html"), ("refund policy", "/refunds.html"))
+
+# The one register sentence every public page uses (CR-avc-walkthrough-fixes-2026-12-14 item 5): only the NPI trades are
+# register-checked. index.html, more.html, terms.html and agency.html carry the same words (tests/test_walkthrough_copy.py).
+REGISTER_SENTENCE = ("Names are checked against the US NPI register only for dentists, orthodontists and chiropractors; "
+                     "for other trades names are not register-checked.")
 
 PUBLIC_PAGES = ("/", "/more.html", "/faq.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
 
@@ -394,12 +402,12 @@ def robots_txt(origin=""):
 
 
 def _monthly_line():
-    """The end of the 'Other services' line: 'coming soon' until the public monthly card is live (AVC_MONTHLY, the stamp,
+    """The end of the 'Other services' line: 'not open yet' with the free /reserve list until the public monthly card is live (AVC_MONTHLY, the stamp,
     the paid runner), then the $29 re-check on the home page."""
     import monthly                       # lazy: monthly imports delivery
     if monthly.public_on():
         return f"a ${products.MONTHLY_PRICE_USD} a month light re-check is on the home page"
-    return "monthly plans are coming soon"
+    return "monthly plans are not open yet; reserve a founding spot free at /reserve"
 
 
 def llms_txt(origin=""):
@@ -454,6 +462,7 @@ def trade_page(slug, origin=""):
             {"@type": "ListItem", "position": 2, "name": title, "item": url}]}]}
     faq = faq_items_html()
     cap = e(plural)
+    unmatched = "<li>Names that match no registered business</li>" if niche.npi_taxonomy else ""   # NPI trades only
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} — {e(brand)}</title>
@@ -473,12 +482,12 @@ def trade_page(slug, origin=""):
 </div></div></header>
 <section><div class="wrap">
 <h2>What the check does for {cap}</h2>
-<p class="sub">We ask each assistant the questions your customers ask, several times, and count how often your business is named. Every name is checked against official registers where we can, so you see real competitors and names that match no registered business.</p>
+<p class="sub">We ask each assistant the questions your customers ask, several times, and count how often your business is named. {e(REGISTER_SENTENCE)}</p>
 <h3>Questions customers ask AI</h3>
 <p>Examples of the questions we use for this trade:</p>
 <ul>{prompts}</ul>
 <h3>What you get</h3>
-<ul><li>How often each assistant names your business, with a range</li><li>Who is named instead, and how often</li><li>Names that match no registered business</li><li>Likely reasons and a prioritized fix list, with the strength of evidence behind each fix</li></ul>
+<ul><li>How often each assistant names your business, with a range</li><li>Who is named instead, and how often</li>{unmatched}<li>Likely reasons and a prioritized fix list, with the strength of evidence behind each fix</li></ul>
 <p>The report is delivered within 2 business days after payment and completed intake. It is a measurement, not a ranking promise. <a href="/sample-report.html">See the sample report</a>.</p>
 <h3>Price</h3>
 <p>${CHECK_PRICE}, one time, in US dollars. <a class="btn" data-pay="payLinkCheck" href="{e(pay, quote=True)}">Buy the {e(BASE_NAME)}</a> &nbsp; <a href="/#check">or run the free quick check first</a>.</p>

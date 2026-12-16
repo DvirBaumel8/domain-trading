@@ -8,8 +8,7 @@ os.environ.setdefault("ORDERS_LOCAL_DIR", os.path.join(tempfile.mkdtemp(), "orde
 import server, discovery  # noqa: E402
 
 SITE = os.path.join(HERE, "..", "site")
-OLD_ANSWER = ("The paid report checks ChatGPT, Gemini and Claude with their web-search features turned on. The free quick check "
-              "is AI output from one AI model with web search, asked once for the businesses it would name, so treat it as a first look.")
+OLD_ANSWER = "The paid report checks ChatGPT, Gemini and Claude with their web-search features turned on."   # the free-check caveat is its own question
 NEW_START = ("The paid report checks ChatGPT, Gemini and Claude. ChatGPT and Claude answer with their web-search features turned on. "
              "Gemini answers from the model's own knowledge, without web search, and the report labels it that way. ")
 OLD_REFUND = "we will not substitute a free-model or memory-only result and call it the paid report."
@@ -66,7 +65,7 @@ class Copy(unittest.TestCase):
             self.assertNotIn("Gemini and Claude with their web-search features turned on", r[key], key)
         ld = json.loads(re.search(r">(\{.*\})<", r["faq_ld"], re.S).group(1))
         answers = [x["acceptedAnswer"]["text"] for x in ld["@graph"][0]["mainEntity"]]
-        self.assertIn(NEW_START + OLD_ANSWER.split("turned on. ", 1)[1], answers)
+        self.assertIn(NEW_START.rstrip(), answers)
         self.assertFalse(any("Gemini and Claude with their web-search" in a for a in answers))
         self.assertIn("without web search", r["home_ld"])
         self.assertNotIn("Gemini and Claude with their web-search", r["home_ld"])

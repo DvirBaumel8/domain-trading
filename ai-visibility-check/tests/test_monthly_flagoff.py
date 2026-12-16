@@ -188,7 +188,7 @@ class DisplayWhileOff(Flow):
             for needle in ("payLinkMonthly", "monthlycard", "The monthly plan"
                            if p in ("/refunds.html", "/privacy.html", "/thanks.html") else "monthlycard", "Applies from"):
                 self.assertNotIn(needle, t, p)
-        self.assertIn("monthly plans are coming soon", self.call("GET", "/llms.txt")[1].decode())
+        self.assertIn("monthly plans are not open yet; reserve a founding spot free at /reserve", self.call("GET", "/llms.txt")[1].decode())
 
     def test_07_a_first_payment_recorded_while_on_is_matched_by_an_intake_after_the_flag_is_off(self):
         self.assertEqual(self.mpay("pol_m1")[1], {"status": "unmatched"})

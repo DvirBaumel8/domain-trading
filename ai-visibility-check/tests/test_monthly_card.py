@@ -42,12 +42,12 @@ class Card(MonthlyBase):
                 t = self.txt(p)
                 self.assertNotIn("monthlycard", t, (name, p)); self.assertNotIn("payLinkMonthly", t, (name, p))
                 self.assertNotIn("a month light re-check", t)
-            self.assertIn("Monthly plans: coming soon", self.txt("/more.html"))
+            self.assertIn("Monthly plans are not open yet", self.txt("/more.html"))
             os.environ.pop(key, None)
             if saved is not None:
                 os.environ[key] = saved
 
-    def test_18_the_card_is_in_buy_once_and_replaces_coming_soon(self):
+    def test_18_the_card_is_in_buy_once_and_replaces_not_open_yet(self):
         t = self.txt("/")
         self.assertEqual(t.count("monthlycard"), 1)
         buy = t[t.index('<section id="buy">'):]
@@ -56,7 +56,7 @@ class Card(MonthlyBase):
         hero = t[:t.index('<section id="buy">')]
         self.assertNotIn("monthlycard", hero)
         m = self.txt("/more.html")
-        self.assertEqual(m.count("monthlycard"), 1); self.assertNotIn("Monthly plans: coming soon", m)
+        self.assertEqual(m.count("monthlycard"), 1); self.assertNotIn("Monthly plans are not open yet", m)
         for page in (t, m):
             self.assertNotIn("buy.polar.sh/polar_cl_TESTONLY", page)
             self.assertEqual(len(re.findall(r'data-pay="payLinkMonthly"', page)), 0)
@@ -115,7 +115,7 @@ class Card(MonthlyBase):
         diff = [(x, y) for x, y in zip(a, b) if x != y]
         self.assertEqual(len(diff), 1)
         self.assertTrue(diff[0][0].endswith("the check and the reports not on sale yet; a $29 a month light re-check is on the home page"))
-        self.assertTrue(diff[0][1].endswith("the check and the reports not on sale yet; monthly plans are coming soon"))
+        self.assertTrue(diff[0][1].endswith("the check and the reports not on sale yet; monthly plans are not open yet; reserve a founding spot free at /reserve"))
 
     def test_20_go_link_page_carries_the_reference(self):
         os.environ["AVC_TRACK"] = "1"

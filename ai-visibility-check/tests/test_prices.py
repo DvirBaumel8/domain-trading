@@ -74,12 +74,14 @@ class PriceTests(unittest.TestCase):
 
 
 class MonthlyTests(unittest.TestCase):
-    """Monthly plans are one plain 'coming soon' line on /more.html: no prices, no buttons, no checkout."""
+    """Monthly plans are one plain 'not open yet' line on /more.html that links the free /reserve list (DEC-050): no prices,
+    no buttons, no checkout."""
 
-    def test_one_plain_line_with_an_email_link(self):
+    def test_one_plain_line_with_the_reserve_link(self):
         html = read("more.html")
-        self.assertEqual(html.count("Monthly plans: coming soon"), 1)
-        self.assertRegex(html, r'Monthly plans: coming soon\. <a href="mailto:\{\{SUPPORT_EMAIL\}\}[^"]*">')
+        self.assertEqual(html.count("Monthly plans are not open yet; reserve a founding spot free at "), 1)
+        self.assertIn('reserve a founding spot free at <a href="/reserve">/reserve</a>.', html)
+        self.assertNotIn("coming soon", html)
         self.assertNotIn("/ month", html)
         self.assertNotIn("join waitlist", html)
 

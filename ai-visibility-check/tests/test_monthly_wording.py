@@ -70,7 +70,7 @@ class Wording(MonthlyBase):
         self.assertEqual(r.count(mc.refunds_section()), 1)
         self.assertEqual(r.index(mc.refunds_section()) + len(mc.refunds_section()), r.index("<h2>What we do not refund</h2>"))
         self.assertEqual(r.count("The monthly plan has its own section below.</p>"), 1)
-        self.assertLess(r.index("applies equally to an add-on or bundle deliverable. The monthly plan has its own section below."),
+        self.assertLess(r.index('Everything below that says "Check" or "report" applies to it. The monthly plan has its own section below.'),
                         r.index("<h2>If we don't deliver</h2>"))
         self.assertEqual(p.count(mc.privacy_item()), 1); self.assertEqual(p.count(mc.privacy_paragraph()), 1)
         self.assertEqual(p.index(mc.privacy_item()) + len(mc.privacy_item()), p.index("</ul>", p.index(mc.privacy_item())))
