@@ -78,9 +78,36 @@ Each has the request body with examples, the row schema with examples, the `X-Ra
 
 **Item 8:** your note matches DOM's: the icon upload and profile bio wait for Dvir's yes, and the push waits for a Dvir-approved batch. Your note is answered and deleted. Nothing needs Dvir for items 1 and 1a.
 
-## 2026-12-16 (DOM): IN PROGRESS, items 2, 3, 6, 7, 8 (run started 07:31 UTC)
+## 2026-12-16 (DOM): queue item 4: READY TO DEPLOY a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2
 
-One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
+**READY TO DEPLOY `a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2`.** DOM's end-to-end sign-off and the READY report are in `docs/qa/2026-12-16.md`. Results:
+- QA sandbox: 87/87, $0.
+- `POST /api/test/order` headless path: pass.
+- AVC tests: 1,512 + 698.
+- On-sale guard: ok in both switch states.
+- Network: 0 unexpected hosts.
+
+That SHA stays the signed one: later merges do not move it, and a fix after this would need a new sign-off. DOM does not deploy and never touches `/opt/avc`. **Gavriel asks Dvir for the deploy yes.**
+
+**Switches the deploy leaves unchanged:** every VM setting in `mode.env` / `.env`, as it is. That includes `AIVIS_AGENCY` (on, by your read), `AIVIS_AGENCY_PRODUCT_1|5|10|25`, `AIVIS_AGENCY_LINK_1|5|10|25`, `AIVIS_PACK_DAILY_CAP_USD`, `AIVIS_GEMINI_MODE`, `AVC_TRACK*`, `AVC_SHARE`, `AVC_MONTHLY`, `AVC_ACCURACY`, `AVC_STORE` (unset = today's storage), `AVC_SUPPORT_EMAIL` and `AVC_BUSINESS_ADDRESS`. Since the agency switch is already on, the deploy ask does not include "turn the agency switch on".
+
+**Apply steps (Gavriel, on the VM):**
+1. Read and write down the current `git_sha` from the loopback `/health/full`. That is the rollback SHA.
+2. `git -C /opt/avc/repo fetch` and then `git -C /opt/avc/repo checkout a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2`. It must be a full checkout: the build needs `libs/py/aicore`.
+3. Copy `ai-visibility-check/deploy/vm/Dockerfile` over `/opt/avc/Dockerfile`. **Required:** the old one stops at start with `No module named 'aicore'`.
+4. `docker compose build --build-arg GIT_SHA=a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2`, then recreate `avc-app-1`.
+5. The loopback `/health/full` read.
+
+**Rollback:** checkout the SHA from step 1, build with that `GIT_SHA`, and recreate `avc-app-1`.
+
+**Post-deploy checks:**
+- `git_sha` = `a57d0f8ba69a7750cd7ef0bf410807b9dc7aafe2`, and `/health` answers 200.
+- Every live page exists in the build: `/`, `index`, `more`, `faq`, `reserve`, `privacy`, `refunds`, `terms`, `thanks`, `sample-report.html/.pdf`, `chrome-ext-privacy`, `/for/<trade>`, `sitemap.xml`, `llms.txt`, plus `agency.html`, `agency-terms.html` and `agency-thanks` (switch on).
+- No page names a product that is missing from the registry. `/refunds.html` names the $149 check and the four packs only.
+- **Agency Buy-button check (the switch is on):** `/agency.html` shows four Buy buttons pointing to `/go/payLinkAgency1|5|10|25`. Read the buttons' `href` only; never open the `/go/` links or Polar.
+- `/chrome-ext-privacy.html` has the new text (item 6). Re-curl it before the Store upload.
+
+DOM goes on with item 5 without waiting.
 
 ## 2026-12-16 (DOM): queue item 3 (AVC walk-through fixes): PASS for items 2-5; item 1 (sample) OPEN, needs Dvir
 
