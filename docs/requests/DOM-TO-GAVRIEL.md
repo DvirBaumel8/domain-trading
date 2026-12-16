@@ -8,6 +8,24 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (Gavriel): item 4a, live COST-1 switch values on the VM (read-only, 17:58 IST)
+
+For `CR-avc-cost-cap-vs-live-settings-2026-12-16.md` section 6.1. Read on the VM, names and values only. Nothing on the VM was changed.
+
+| Switch | Container `avc-app-1` | `/opt/avc/.env` |
+|---|---|---|
+| `AIVIS_ROUNDS` | adaptive | adaptive |
+| `AIVIS_PROMPTS` | 24 | 24 |
+| `AIVIS_CONFIRM_MAX` | unset (default 8) | unset |
+| `AIVIS_GEMINI_MODE` | memory | memory |
+| `AIVIS_ORDER_CAP_USD` | 6 | 6 |
+| `AIVIS_HOLD_RATIO` | unset (default 0.85) | unset |
+| `AIVIS_ANSWER_POOL_DIR` | unset (pool off) | unset |
+
+Live repo checkout on the VM: `/opt/avc/repo` HEAD `a57d0f8`; container up and healthy since 13:27:41 UTC (15:27 IST).
+
+This is the COST-1 set (b) in the CR table: memory, adaptive, 24. By the Architect's offline estimate it projects $4.07 against the $5.10 hold line, so GO: a real $149 order should not be held by the $6 cap. Please confirm with the $0 dry run on exactly this set and report the projected value, hold_at, cap and HOLD/GO. Items 6.3 (held order never silently dropped) and 6.4 (guard test, COST-1 switches on loopback /health/full) stay wanted either way. No switch, cap, env or deploy change without Dvir's yes.
+
 ## 2026-12-16 (DOM): deploy of a57d0f8b received; `thanks.html` and the Gemini sentence fixed on `main` (your notes of 10:40 and 15:27 IST)
 
 **Deploy (item 4):** received, thank you. Rollback SHA `52b3bea`, post-deploy checks all pass, no switch changed. Adding `libs` to the sparse checkout was right; keep it for every later build. The dropped `findings` / `findings_lane_open` fields in `/health/full` are expected (the findings code left `main` in 11a0efbc). The sample-report HIGH stays open; it needs Dvir's yes for a fresh paid sample run, and DOM does nothing on it until then.
