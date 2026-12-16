@@ -5,14 +5,18 @@
     python3 golive_check.py --env <path>
 
 The file is only read: never sourced, never executed. Standard library only; it imports nothing from the server, so it
-has no side effect and makes no network call. It prints names and fixed words only: never a value, never the length of a
+has no side effect and makes no network call. It also runs the on-sale guard (`site/onsale.py`, the same check as CI) in a
+separate process with an empty environment: the registry of what is on sale, the /go/ keys, the Buy buttons and the order.paid
+delivery mapping must agree, with every switch unset and with the agency packs on (test-only values, never the file's). It prints names and fixed words only: never a value, never the length of a
 value. The rules below restate what the site and the engine do with each setting; `tests/test_golive.py` pins every
 rule to the real module, so a rule cannot drift.
 """
 import argparse
 import datetime
 import math
+import os
 import re
+import subprocess
 import sys
 import urllib.parse
 
@@ -182,6 +186,49 @@ def check_g4(env):
 
 CHECKS = {"G1": check_g1, "G2": check_g2, "G3": check_g3, "G4": check_g4}
 
+AGENCY_SIZES = (1, 5, 10, 25)
+AGENCY_KEYS = ("AIVIS_AGENCY", "AIVIS_PACK_DAILY_CAP_USD") + tuple(
+    f"AIVIS_AGENCY_{w}_{n}" for w in ("PRODUCT", "LINK") for n in AGENCY_SIZES)
+
+
+def check_agency(env):
+    """The Agency Report Packs (no group: their values stay as they are on the host). On: all four packs need a distinct
+    product id and a Polar checkout link, or a pack has no Buy button. -> (problems, on)."""
+    out = []
+    on = _flag(env, "AIVIS_AGENCY", out)
+    if on:
+        seen = set()
+        for n in AGENCY_SIZES:
+            pid = env.get(f"AIVIS_AGENCY_PRODUCT_{n}", "").strip().lower()
+            if not _UUID.fullmatch(pid):
+                out.append(f"AIVIS_AGENCY_PRODUCT_{n} is missing or not a product id")
+            elif pid in seen:
+                out.append(f"AIVIS_AGENCY_PRODUCT_{n} repeats another pack's product id")
+            seen.add(pid)
+            if not _LINK.fullmatch(env.get(f"AIVIS_AGENCY_LINK_{n}", "").strip()):
+                out.append(f"AIVIS_AGENCY_LINK_{n} is missing or not a Polar checkout link")
+    cap = env.get("AIVIS_PACK_DAILY_CAP_USD", "").strip()
+    if cap and (_num(cap) is None or _num(cap) < 0):
+        out.append("AIVIS_PACK_DAILY_CAP_USD is not a number of 0 or more")
+    return out, on or bool(out)
+
+
+GUARD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "onsale.py")
+
+
+def onsale_guard():
+    """The on-sale guard's own lines ('on-sale guard (<state>): ok' or 'broken: ...'), run as a separate process with an
+    empty environment (nothing of the env file reaches it). A guard that cannot run is broken."""
+    try:
+        p = subprocess.run([sys.executable, GUARD], capture_output=True, text=True, timeout=120,
+                           env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")}, cwd=os.path.dirname(GUARD))
+    except (OSError, subprocess.SubprocessError):
+        return ["on-sale guard: broken: it did not run"]
+    lines = [x for x in p.stdout.splitlines() if x.startswith("on-sale guard")]
+    if p.returncode != 0 and not any("broken" in x for x in lines):
+        lines.append("on-sale guard: broken: it did not run")
+    return lines or ["on-sale guard: broken: it did not run"]
+
 
 def evaluate(text):
     """-> (lines, broken, info). `lines` is [(group id, title, 'on'|'off'|'broken: ...')]; `info` is the extra lines."""
@@ -199,8 +246,12 @@ def evaluate(text):
         problems, on = results[gid]
         state = "broken: " + "; ".join(problems) if problems else ("on" if on else "off")
         lines.append((gid, title, state))
-    other_dups = [k for k in dups if k not in OWNER]
-    info = [f"paid runner: {'on' if paid_runner(env) else 'off'}"]
+    other_dups = [k for k in dups if k not in OWNER and k not in AGENCY_KEYS]
+    agency_problems, agency_on = check_agency(env)
+    agency_problems += [f"{k} is set twice" for k in dups if k in AGENCY_KEYS]
+    info = [f"paid runner: {'on' if paid_runner(env) else 'off'}",
+            "agency packs: " + ("broken: " + "; ".join(agency_problems) if agency_problems else "on" if agency_on else "off")]
+    info += onsale_guard()
     g4_on = env.get("AVC_MONTHLY") == "1"
     if g4_on and env.get("AIVIS_GEMINI_MODE", "").strip().lower() != "memory":
         info.append("note: AIVIS_GEMINI_MODE=memory is recommended with the monthly plan")
@@ -210,7 +261,8 @@ def evaluate(text):
         info.append("env file: " + ", ".join(f"line {n}" for n in bad[:20]) + " is not KEY=VALUE")
     if other_dups:
         info.append("env file: set twice: " + ", ".join(other_dups))
-    broken = any(s.startswith("broken") for _, _, s in lines) or bool(bad) or bool(other_dups)
+    broken = (any(s.startswith("broken") for _, _, s in lines) or bool(bad) or bool(other_dups) or bool(agency_problems)
+              or any(": broken" in x for x in info if x.startswith("on-sale guard")))
     return lines, broken, info
 
 

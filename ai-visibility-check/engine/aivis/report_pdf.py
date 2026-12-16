@@ -1,17 +1,18 @@
 """A real PDF of the same report (pure pip: fpdf2, which needs Pillow; no Chrome, no system packages).
 
-build(result, date, brand, ...) -> bytes.
-The numbers come from the same result object as the HTML.
+build(result, brand=..., logo_png=..., accent=..., prepared_for=..., contact_line=..., footer=...) -> bytes.
+The numbers come from the same result object as the HTML; only the header and the footer differ per brand.
 Text is limited to the PDF core font (Latin-1); `<` and `>` are dropped so no markup can ride along.
 Body text is BODY_PT or larger; a long line is cut only at a word boundary, with "..."; every page carries the report
 ID and "Page n of N". The PDF shows every headline number of the HTML report.
 """
+import io
 import re
 
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import report_parts as rp
-from .report_pro import _anonymizer, _evidence_text, _guard, method_footer
+from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer
 from .score import other_businesses
 from .sources import TYPE_LABEL, unresolved_line
 
@@ -43,7 +44,12 @@ def _t(v, limit=1200):
     return _cut(re.sub(r"\s+", " ", s).strip(), limit)
 
 
-def build(result, date, brand, partial_note="",
+def _rgb(accent):
+    a = accent if accent and ACCENT_RE.fullmatch(accent) else "#4f46e5"
+    return tuple(int(a[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None, partial_note="",
           report_id=None, support_email=None, anonymize=False, target_label=None):
     from fpdf import FPDF
     s = result.score
@@ -73,7 +79,7 @@ def build(result, date, brand, partial_note="",
     pdf.set_margin(16)
     pdf.set_title(_t(brand, 120))
     pdf.add_page()
-    r, g, b = 79, 70, 229        # the accent colour (#4f46e5)
+    r, g, b = _rgb(accent)
     ink = (17, 24, 39)
 
     def body(text, bold=False, grey=False, lh=LINE):
@@ -89,10 +95,16 @@ def build(result, date, brand, partial_note="",
         pdf.cell(0, 8, T(text), new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(*ink)
 
+    y0 = pdf.get_y()
+    if logo_png:
+        pdf.image(io.BytesIO(logo_png), x=16, y=y0, h=14)
+        pdf.set_xy(16, y0 + 16)
     pdf.set_text_color(r, g, b)
     pdf.set_font("Helvetica", "B", HEAD_PT)
     pdf.cell(0, 8, _t(brand, 120), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(*ink)
+    if prepared_for:
+        body(T("Prepared for " + prepared_for, 160))
     pdf.set_font("Helvetica", "B", 20)
     pdf.multi_cell(0, 10, T(tl, 160), new_x="LMARGIN", new_y="NEXT")
     body(T(f"{niche_label(result.niche.label)} - {result.city} - {len(result.prompts)} customer questions - "
@@ -100,7 +112,8 @@ def build(result, date, brand, partial_note="",
     blank_line = rp.blank_sentence(s.blank_answers)
     if blank_line:
         body(T(blank_line), bold=True)
-    body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid}" + (f" | Support: {support}" if support else "")))
+    if not (logo_png or accent or prepared_for or contact_line or footer):
+        body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid}" + (f" | Support: {support}" if support else "")))
     body(T(rp.REFUND_LINE))
     outage = getattr(result, "register_unavailable", False)
     if outage:
@@ -210,11 +223,13 @@ def build(result, date, brand, partial_note="",
         pdf.ln(2)
         body(T(rp.NOT_MEDICAL))
     pdf.ln(3)
+    if contact_line:
+        body(T(contact_line, 300), grey=True)
     if rp.confirmation_line(result):
         body(T(rp.confirmation_line(result), 300), grey=True)
     if rp.pool_line(result):
         body(T(rp.pool_line(result), 300), grey=True)
-    body(T(method_footer(result, date), 1500), grey=True)
+    body(T(footer or method_footer(result, date), 1500), grey=True)
     if anonymize:          # the same last line of defence as the HTML
         _guard(" ".join(drawn), secret, city_name, secret_words)
     return bytes(pdf.output())

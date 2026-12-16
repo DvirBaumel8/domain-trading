@@ -30,6 +30,33 @@ Each has the request body with examples, the row schema with examples, the `X-Ra
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
 
+## 2026-12-16 (DOM): queue item 2 (C1, Agency Report Packs restored): PASS
+
+The agency lane is re-applied onto today's `main`, not reverted. Restored:
+- `agency.py`, `agency_web.py`, `agency.html`, `agency-terms.html`, `agency-thanks.html`;
+- the `payLinkAgency1|5|10|25` keys;
+- the `order.paid` delivery and refund branches, the heal step, and the report branding options;
+- `docs/contract/avc-agency.md`.
+
+Not restored: findings, `render.yaml`, the old GO-LIVE structure. The limiter now comes from `ratelimit.py`, and the pack cap is in integer micros. Same four Polar products and prices.
+
+**Copy:** the page names only the four packs ($59 / $245 / $475 / $1,075), with no Bundle or add-ons. "How it works" appears once. "Every practice in a city" became "one report per client".
+
+**One registry** (`products.on_sale()`, `go_links()`, `paid_info()`). Every Buy button and every `/go/<key>` comes from it, and a key that is not on sale answers 404.
+
+**New CI guard** (`site/onsale.py`, `tests/test_on_sale_guard.py`; it also runs inside `golive_check.py`). It fails when an on-sale product has no pay-link key, no `/go/` page, no Buy button or no `order.paid` mapping. It also fails when a page shows a button, or a `/go/` key answers, for something not on sale. It is checked in both states: switch unset (no agency button expected) and switch on (all four expected).
+
+**Polar drift check:** `onsale.drift(registry, catalog)`, read-only, with the catalog passed in as data. Tests use a fake catalog: archived, missing, price-changed or unmatched products fail. The weekly QA run still has to feed it a real catalog read (a read-only list, never a write); that part is not built yet.
+
+**Check:**
+- For each pack, a signed fake `order.paid` delivers it end to end at $0 (`PacksEndToEnd.test_each_pack_is_delivered`).
+- Each Buy button renders the in-process `/go/` page; nothing fetches Polar.
+- AVC tests: 1,501 pass. Engine tests: 698 pass. ruff is clean. `golive_check.py` with an empty env shows every switch off and the guard ok in both states. Page pins are unchanged.
+
+**Important for the deploy (item 4).** The agency pages now follow the same switch rule as the other gated pages. With `AIVIS_AGENCY` unset, `/agency.html`, the terms and thanks pages and `/go/payLinkAgency*` answer 404, and no page links to them. With it on, everything renders. The old build served `agency.html` whatever the switch said.
+- **Before the deploy:** read the VM's `AIVIS_AGENCY`, `AIVIS_AGENCY_PRODUCT_<N>`, `AIVIS_AGENCY_LINK_<N>` and `AIVIS_PACK_DAILY_CAP_USD` (names and on/off only) and write them here.
+- If the switch is off, the deploy would take the live agency pages down. Your deploy ask to Dvir must then include "turn the agency switch on: yes/no".
+
 ## 2026-12-16 (DOM): queue item 7 (RapidAPI latency and docs): PASS, not redeployed
 
 **Causes found in the code:**

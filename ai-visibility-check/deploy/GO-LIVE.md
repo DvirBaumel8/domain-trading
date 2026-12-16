@@ -87,6 +87,10 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AIVIS_ACCURACY_CAP_USD` | unset | dollars one R1 order may spend; no default, so R1 fails closed (calls nothing) until Dvir names a value; leave unset | config | `config.py` | config |
 | `AIVIS_ACCURACY_MAX_SECONDS` | unset (= 600) | whole number 60 to 1200: wall-clock stop of one R1 run; else 600 | config | `config.py` | config |
 | `AIVIS_COST_GEMINI` | unset (= memory price 0.0183) | estimated dollars per Gemini call in R1; leave unset | config | `providers/paid.py` | config |
+| `AIVIS_AGENCY` | unset (= off) | exactly `1`: the Agency Report Packs ($59 / $245 / $475 / $1,075, on sale in Polar): `agency.html`, `agency-terms.html`, `/agency-thanks`, the pack portal `/agency/...`, the "For agencies" links and the pack sentences in the terms and privacy pages, the `/go/payLinkAgency<N>` keys and the `order.paid` pack delivery; off: those pages and keys answer 404 and a pack payment is an unknown product. The host's value stays as it is (CR-avc-agency-page-only-on-sale A3.2); turning it on is Dvir's yes | config | `products.py` | config |
+| `AIVIS_AGENCY_PRODUCT_<N>` | unset | the Polar product id of the pack of N reports (N = 1, 5, 10, 25); ignored unless a valid id, not a repeat and not another product's id | config | `products.py` | config |
+| `AIVIS_AGENCY_LINK_<N>` | unset | the checkout link of the pack of N reports (`https://buy.polar.sh/polar_cl_...`); with the switch and the product id, the pack is in the on-sale registry and gets its Buy button (`/go/payLinkAgency<N>`) | config | `products.py` | config |
+| `AIVIS_PACK_DAILY_CAP_USD` | unset (= 60) | dollars of estimated spend all pack runs may reserve per day; a run over it waits ("daily pack cap reached"); not a number = 0 | config | `agency.py` | config |
 | `AVC_STORE` | unset (= `github`: the GitHub contents store, or the local folder without `ORDERS_REPO`) | `sqlite`: the order store is one SQLite file on the VM volume (`AVC_DB_PATH`); `github` or unset: as before; any other value is an error | off-planned (no group) | `server.py` | no date; cutover window with Gavriel on the VM (runbook "Storage cutover" below) |
 | `AVC_DB_PATH` | unset (= `/data/avc.sqlite`) | the SQLite store file; its folder also holds `backup/` (local copies and `last-backup.json`) | off-planned (no group) | `store_sqlite.py` | no date; cutover window with Gavriel on the VM |
 | `AVC_BACKUP_KEY` | unset | secret, kept by Gavriel in his secure store next to the VM settings file (never in git, never with Dvir): the passphrase of the encrypted offsite backup; unset = local backup copies only | off-planned (no group) | `store_sqlite.py` | no date; cutover window with Gavriel on the VM |
@@ -144,7 +148,7 @@ Everything else equals the old build. This section was written from the code on 
 ### After the deploy
 
 1. `<operator health>`: the four new keys above are `false`; the old keys (`ok`, `autorun`, `allow_paid`, `alerts`, `cap_usd`, `hold_at`, `tracking`) are what they were.
-2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>` shows `off` for every group and exit code 0.
+2. `python3 ai-visibility-check/deploy/golive_check.py --env <copy of the settings file>` shows `off` for every group, `agency packs:` as the host has it (not `broken`), both `on-sale guard` lines `ok`, and exit code 0.
 3. The short legal addresses answer 301 (check 5 above).
 4. `assets/app.js` equals the pre-deploy bytes: `curl -s <site>/assets/app.js | sha256sum` against the value saved before the deploy.
 5. The pages of check 2 to 4 above show the expected text.

@@ -139,8 +139,12 @@ class CheckerFixtures(unittest.TestCase):
     def test_the_checker_imports_nothing_from_the_server(self):
         src = read(os.path.join(DEPLOY, "golive_check.py"))
         self.assertEqual(sorted(set(re.findall(r"^(?:import|from) ([\w.]+)", src, re.M))),
-                         ["argparse", "datetime", "math", "re", "sys", "urllib.parse"])
-        self.assertNotRegex(src, r"import (server|aivis|track|monthly|socket|requests|http)|urllib\.request|\bsubprocess\b|\bos\.system")
+                         ["argparse", "datetime", "math", "os", "re", "subprocess", "sys", "urllib.parse"])
+        self.assertNotRegex(src, r"import (server|aivis|track|monthly|socket|requests|http)|urllib\.request|\bos\.system")
+        # the one process it starts: the on-sale guard (site/onsale.py), with an environment of PATH alone
+        self.assertEqual(src.count("subprocess.run("), 1)
+        self.assertIn('[sys.executable, GUARD]', src)
+        self.assertIn('env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")}', src)
 
 
 class CheckerRulesMatchTheModules(unittest.TestCase):

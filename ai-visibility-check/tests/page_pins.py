@@ -49,30 +49,7 @@ INTAKE = {"business": "Maple Leaf Dental", "city": "Austin, TX", "niche": "denti
           "consent": True, "website": ""}
 
 
-class _Conn:
-    def __init__(self, raw):
-        self.inp, self.out = io.BytesIO(raw), io.BytesIO()
-
-    def makefile(self, mode, *a, **k):
-        return self.inp if "r" in mode else self.out
-
-    def sendall(self, b):
-        self.out.write(b)
-
-    def settimeout(self, t):
-        pass
-
-    def setsockopt(self, *a):
-        pass
-
-
-def _http(server, method, path, body=b"", headers=None):
-    h = {"Host": "127.0.0.1:1", "Content-Length": str(len(body)), **(headers or {})}
-    raw = (f"{method} {path} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k, v in h.items()) + "\r\n").encode() + body
-    c = _Conn(raw)
-    server.H(c, ("127.0.0.1", 1), None)
-    head, _, rest = c.out.getvalue().partition(b"\r\n\r\n")
-    return int(head.split(b" ", 2)[1]), head.decode("latin-1"), rest
+from onsale import Conn as _Conn, http as _http  # noqa: E402,F401  (the server in memory, one copy: site/onsale.py)
 
 
 def _norm(b):
@@ -91,7 +68,8 @@ def get_paths(server, state):
         return [p + q for p in REF_PATHS for q in REF_VARIANTS]
     if state == "monthly_settings":
         return MONTHLY_PATHS
-    accuracy = sorted("/" + n for n in server.PUBLIC_FILES if n not in server.ACCURACY_FILES) + [
+    accuracy = sorted("/" + n for n in server.PUBLIC_FILES                     # the agency pages, off, are 404s: test_on_sale_guard.py
+                      if n not in server.ACCURACY_FILES and n not in server.AGENCY_FILES) + [
         "/", "/health", "/healthz", "/robots.txt", "/sitemap.xml", "/llms.txt", "/assets/config.js", "/assets/style.css",
         "/accuracy.html", "/go/payLinkAccuracy", "/go/payLinkCheck", "/no-such-page", "/api/intake-accuracy", "/for/plumber"]
     ref = [p + q for p in REF_PATHS for q in REF_VARIANTS]

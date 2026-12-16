@@ -10,6 +10,7 @@ Phase 1 (Dvir, 23 Nov 2026): the app is stateless, has no database and **only re
 | `prefilter.md` | The daily auction pre-filter and the shadow log |
 | `ops-monitors.md` | The daily health ping and GoDaddy inventory save in GitHub Actions; red run = alert |
 | `comps.md` | The comps helper `npm run comps` (CR-143): a comp per name, never a bid; one-sided comps capped (CR-144) |
+| `avc-agency.md` | AI Visibility Check Agency Report Packs (CR-133), on sale behind `AIVIS_AGENCY`; the on-sale registry, its guard and the Polar drift check |
 | `CHANGELOG.md` | Contract versions |
 
 ## Base URL

@@ -199,7 +199,8 @@ class Checkout(PageBase):
         low = text_of(page).lower()
         for w in ("pre-order", "coming soon", "waitlist"):
             self.assertNotIn(w, low)
-        self.assertEqual(http("GET", "/go/payLinkAccuracy")[0], 404 if not os.environ.get("AIVIS_ACCURACY_LINK") else 200)
+        # not on sale (no product id, or no link): not in the on-sale registry, so its /go/ key is a 404 (CR-avc-agency-page-only-on-sale item 2)
+        self.assertEqual(http("GET", "/go/payLinkAccuracy")[0], 404)
 
     def test_no_product_id_means_not_available(self):
         os.environ.pop("AIVIS_ACCURACY_PRODUCT")

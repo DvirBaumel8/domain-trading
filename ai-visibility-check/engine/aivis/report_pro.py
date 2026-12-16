@@ -59,6 +59,13 @@ def _evidence_text(e):
     return e if e.startswith("Observed:") else "Evidence: " + e
 
 
+def _agency_css(accent):
+    if not accent:
+        return ""
+    return (f".brand{{color:{accent}}}.bar i{{background:{accent}}}.q{{border-left-color:{accent}}}"
+            f".tag{{color:{accent}}}")
+
+
 def _alias_map(names, keep):
     letters = list(string.ascii_uppercase) + [a + b for a in string.ascii_uppercase for b in string.ascii_uppercase]
     out, i = {}, 0
@@ -185,13 +192,15 @@ def _anonymizer(result, others, tlabel):
 FREE_MODEL = rp.FREE_MODEL
 
 
+ACCENT_RE = re.compile(r"#[0-9a-fA-F]{6}")
 HEALTH_NICHES = rp.HEALTH_NICHES
-NOT_MEDICAL = "This report measures how AI assistants name businesses. It is not medical advice."   # the PDF method footer
+NOT_MEDICAL = "This report measures how AI assistants name businesses. It is not medical advice."   # agency footer
+UNBRANDED_NAME = "AI Visibility Report"
 OUTAGE_NOTE = "Named by AI, not verified: the official register could not be checked today."
 
 
 def method_footer(result, date):
-    """The fixed method footer of the PDF: engines used, answers counted,
+    """The fixed method footer of every agency report (branded or not): engines used, answers counted,
     run date, and the honest limits. Health niches add the not-medical-advice line."""
     one = rp.uniform_mode(result.score.providers)
     engines = rp.engines_line(result.score.providers)
@@ -210,7 +219,14 @@ def method_footer(result, date):
 
 def render(result, sample=False, anonymize=False, brand="AI Visibility Check", target_label=None,
            run_note="", date=None, register=None, partial_note="", names_asked=None, names_min=0,
+           logo=None, accent=None, hide_vendor=False, footer=None, prepared_for=None, contact_line=None,
            report_id=None, support_email=None) -> str:
+    """logo (a data: URI), accent (#rrggbb), hide_vendor, footer, prepared_for and contact_line are the agency
+    options: with none of them the output is byte-for-byte the same as before they existed."""
+    agency = bool(logo or accent or hide_vendor or footer or prepared_for or contact_line)
+    accent = accent if accent and ACCENT_RE.fullmatch(accent) else None
+    if logo and not re.fullmatch(r"data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+", logo):
+        logo = None
     s = result.score
     target = result.target
     tlabel = target_label or target
@@ -235,10 +251,16 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     models_txt = ("Engines and exact models: " + "; ".join(f"{E(p)} {E(m)}" for p, m in models) +
                   f"; run date {E(date)}. ") if models else ""
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-         f"<title>{E(brand)} — {E(tlabel)}</title><style>{CSS}</style></head><body><div class='page'>"]
+         f"<title>{E(brand)} — {E(tlabel)}</title><style>{CSS}{_agency_css(accent) if agency else ''}</style></head><body><div class='page'>"]
     if sample:
         h.append("<div class='ribbon'>SAMPLE</div>")
-    h.append(f"<div class='brand'><i></i>{E(brand.upper())}</div>")
+    if agency:
+        mark = f"<img src='{logo}' alt='' style='max-height:44px;max-width:220px'>" if logo else ("" if hide_vendor else "<i></i>")
+        h.append(f"<div class='brand'>{mark}{E(brand.upper())}</div>")
+        if prepared_for:
+            h.append(f"<div class='sub'>Prepared for {E(prepared_for)}</div>")
+    else:
+        h.append(f"<div class='brand'><i></i>{E(brand.upper())}</div>")
     h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(scrub(result.city))} · "
              f"{len(result.prompts)} customer questions · {s.total_answers} AI answers · {E(date)}</div>")
     blank_line = rp.blank_sentence(s.blank_answers)
@@ -249,10 +271,13 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append(f"<div class='notice'><b>{E(rp.register_outage_line(support))}</b></div>")
     if getattr(result, "website_line", ""):
         h.append(f"<div class='notice'>{E(result.website_line)}</div>")
-    h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
-             f"{E(report_id or rp.report_id(result, date))} · "
-             + (f"Support: <a href='mailto:{E(support)}'>{E(support)}</a> · " if support else "")
-             + f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
+    if not agency:
+        h.append(f"<div class='sub'>Business: {E(tlabel)} · Report date: {E(date)} · Report ID: "
+                 f"{E(report_id or rp.report_id(result, date))} · "
+                 + (f"Support: <a href='mailto:{E(support)}'>{E(support)}</a> · " if support else "")
+                 + f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
+    else:
+        h.append(f"<div class='sub'><a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
     if partial_note:
         h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
@@ -369,7 +394,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  f"<span class='tag'>effort: {E(f.effort)}</span></li>")
     if result.findings:
         h.append("</ol>")
-    if result.niche.key in HEALTH_NICHES:
+    if not agency and result.niche.key in HEALTH_NICHES:
         h.append(f"<div class='foot'>{E(rp.NOT_MEDICAL)}</div>")
     again = rp.confirmation_line(result)
     if again:
@@ -377,6 +402,11 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     dated = rp.pool_line(result)
     if dated:
         h.append(f"<div class='foot'>{E(dated)}</div>")
+    if agency:
+        if contact_line:
+            h.append(f"<div class='foot'>{E(contact_line)}</div>")
+        h.append(f"<div class='foot'>{E(footer or method_footer(result, date))}</div></div></body></html>")
+        return _guard("".join(h), secret, city_name, secret_words)
     h.append("<div class='foot'><b>Method" + (" (partial)" if partial_note else "") + ".</b> Fixed set of real customer questions for this trade and city, asked to each "
              "assistant; " + ("every business name is checked against official registers (e.g. the US NPI registry). " if reg else
              ("business names are listed as named by the AI; the official register could not be checked today. " if outage else

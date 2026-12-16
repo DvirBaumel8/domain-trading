@@ -1,4 +1,5 @@
-"""terms.html and privacy.html: the report-use sentence names no agency, and no page file mentions an agency product."""
+"""terms.html and privacy.html files: the report-use sentence names no agency (the pack sentences are added at render time only
+while AIVIS_AGENCY=1: test_terms_agency_sentence.py)."""
 import pathlib
 import unittest
 
