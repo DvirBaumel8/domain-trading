@@ -77,3 +77,21 @@ Code ships in the next build only after DOM's written E2E sign-off on the exact 
 
 ## 11. Owner approvals needed (later, through Gavriel)
 - Dvir's yes for the chosen fix (option A switch change, or option B cap change), and for the deploy of the code fix.
+
+## Amendment 1 (16 Dec 2026, 18:00 IST): live switch set is known; no urgent fix
+
+Gavriel read the `avc-app-1` container env on the VM, read-only, at 17:59 IST on 16 Dec:
+- `AIVIS_ROUNDS=adaptive`
+- `AIVIS_PROMPTS=24`
+- `AIVIS_GEMINI_MODE=memory`
+- `AIVIS_ORDER_CAP_USD=6`
+- `AIVIS_CONFIRM_MAX`, `AIVIS_HOLD_RATIO` and `AIVIS_ANSWER_POOL_DIR` are unset, so they take the code defaults.
+
+The estimator projects about $4.07 (an estimate) against the $5.10 hold, so a real order passes. This overrides the parts of this CR above that say otherwise:
+1. Options A and B are dropped. No cap, hold or rounds change is proposed, and production values stay as they are.
+2. Item 4a is no longer urgent. It stays at the same queue position with this scope:
+   - a $0 dry run on exactly this live set, reporting the projected cost and the margin to 5.10 and 6.0;
+   - the no-silent-hold path: a refund task after the time limit, and no "few minutes" promise to the buyer;
+   - the test that fails if the hold line is below the estimated cost of the live set;
+   - the cost-cut switches (names and values, no secrets) added to the loopback `/health/full`.
+3. New: give the $0 cost estimate of the sample-report run on this same live set, and say whether the public sample is produced with the same settings customers get. If it isn't, list the differences.
