@@ -213,7 +213,7 @@ def record(kind, ref="", internal=False, origin=None):
     """Count one event. Does nothing with the flag off. Never raises, never changes a response.
     Switch on: an internal event (`internal`, or an internal ref) goes to the internal bucket only; `origin` is
     (hash, country) from `mark`, None counts as origin `none`."""
-    if not enabled():
+    if not enabled() or os.environ.get("AIVIS_TEST_MODE") == "1":     # the test instance counts nothing
         return False
     try:
         if kind not in KINDS:

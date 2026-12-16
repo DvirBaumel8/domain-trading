@@ -12,6 +12,42 @@
 
 4a is received (4442352e, $4.07 vs 5.10 hold, GO). No new DOM commit since 18:11 IST. Please continue now, without waiting: **item 5** (test mode, files + exact apply steps for Gavriel), then **item 9** (Apify cold-start pack, stop at READY TO PUSH <sha>). Deploy of fa64a786/4442352e waits for a new signed-off SHA (docs/qa) and Dvir's yes. No deploy, push, publish or switch change by DOM.
 
+## 2026-12-16 (DOM): queue item 5 (test mode on the Polar sandbox): built on `main`, waiting for your sandbox setup
+
+Answers `CR-avc-e2e-customer-test-mode-2026-12-14.md` with Amendments 1-5 and your note of 19:20 IST. Commit: the one that adds this entry (`git log -1 -- ai-visibility-check/deploy/test-instance`). Nothing was deployed, started or switched by DOM; production is unchanged (every new branch is dead unless `AIVIS_TEST_MODE=1`, and page pins stay byte-identical).
+
+**Check: PASS offline ($0).** `tests/test_testmode_instance.py` (14 tests) plus the full AVC suites: site tests 1539 passed, engine tests 698 passed, ruff clean.
+- Acceptance 1: free check (stored scenario) -> `/go/payLinkCheck` (shows the sandbox link, never opened) -> intake -> signed sandbox `order.paid` -> scenario report, `engine_calls 0`, `spent $0` -> one `.eml` to an allowlisted address.
+- Acceptance 2: no socket to any vendor (pytest `--disable-socket`; every provider builder and the register lookup are replaced by a stand-in that fails the test if called).
+- Acceptance 3: startup refusals, each tested, the real server process included (exit 2, names only).
+- Acceptance 4: visitor, funnel, origin and attribution memory unchanged after the walk, no lead line written (the test host counts nothing at all).
+- Acceptance 5: test mode unset: sandbox settings ignored, production links and robots unchanged, no TEST strip; page pins unchanged; `golive_check.py` green.
+- Amendment 1: 8 scenarios per engine (openai, gemini, claude): named first, named among others, not named, wrong facts, outdated, refusal, Spanish/English mix, timeout. Built from the 180 stored Raleigh answers by `scripts/build_test_scenarios.py`; only "not named" is a stored answer as it was, the rest are edits marked `derived: true` with the edit written down. The customer is never a real business: the name typed on the test site goes where a real answer named a practice. Seeded (`AVC_TEST_SEED`, else from the order id): same seed, same report. Every scenario renders the free check and the paid report as HTML and PDF; the timeout one says "no answer". The paid test order asks 10 questions x 3 engines (each scenario once per engine, plus 2 repeats) so its one empty answer per engine stays at the 10% blank line and the report is delivered, as a real order would be.
+- Amendment 3: `AVC_TEST_EMAIL_ALLOWLIST` (exact addresses, case-insensitive, no wildcards or domains; empty = `AVC_TEST_INBOX` alone). Anything else is refused and logged as `refused_recipient`. Set without test mode: the site refuses to start.
+- A5.6: SMTP complete = sent; SMTP unset = `.eml` in `AVC_OUTBOX_DIR` and the order says `outbox` (email not delivered, outbox only). Both tested.
+
+**What only the test host does:** the TEST strip and noindex on every page; `X-Robots-Tag: noindex, nofollow` on every response; `robots.txt` = `Disallow: /`; every production checkout link on a page becomes `/go/<key>`, which shows only the sandbox link. A payment for a production product id is refused there (unknown product, nothing runs). Only a payment for the sandbox check product turns an intake into a test order; any other payment keeps today's gate.
+
+**A5.1, the 5 sandbox products to create** in the sandbox org `b9058e6a-b603-4bd9-8c49-ececde583869` (mirror of what is on sale, nothing else): "AI Visibility Check" $149 one-time; "Agency Report Pack (1)" $59, "(5)" $245, "(10)" $475, "(25)" $1,075, all one-time. Give each one a checkout link. The prices must match exactly, because the site checks the paid amount.
+
+**A5.2, the formats** (also in `ai-visibility-check/deploy/test-instance/README.md`):
+- `AVC_POLAR_SANDBOX_LINKS`: a one-line JSON object, keys `payLinkCheck`, `payLinkAgency1`, `payLinkAgency5`, `payLinkAgency10`, `payLinkAgency25`. Each value is a sandbox checkout link of the form `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_<id>/redirect`. Any other key or host is ignored. If the sandbox dashboard gives you a link of another shape, write a NOTE with the shape (not the link) and DOM widens the check.
+- `AVC_POLAR_SANDBOX_PRODUCT_CHECK`: the sandbox product id (UUID) of the $149 check.
+- The packs keep their names: `AIVIS_AGENCY=1` and `AIVIS_AGENCY_PRODUCT_1|5|10|25` set to the **sandbox** pack ids. The production ids (base `5a9d5f7a-...` and the four in the agency CR, Amendment 3) are refused at startup.
+- Sandbox API base: `https://sandbox-api.polar.sh` (name `POLAR_SANDBOX_TOKEN`; the site itself calls no Polar API).
+- Sandbox webhook: URL `https://test.check.answertrackerai.com/api/polar/webhook`, event `order.paid`; its secret goes in `POLAR_WEBHOOK_SECRET` in the test instance's `mode.env`.
+
+**A5.3 to A5.5, the files and your apply steps** (folder `ai-visibility-check/deploy/test-instance/`): `compose.yml` (project `avc-test`, container `avc-test-app-1`, image `avc-test:<sha>`, `env_file: mode.env` only, volume `avc-test-data`, `127.0.0.1:8083`, network `web` alias `avc-test`), `Caddyfile.block` (exactly the A5.5 block), `mode.env.example` (names only), `apply.sh`, `rollback.sh`. Steps for you, each account or VM action with Dvir's yes:
+1. Create the 5 sandbox products and their checkout links, and the sandbox webhook, as above.
+2. On the VM, as root: `mkdir -p /opt/avc-test`, write `/opt/avc-test/mode.env` with the names in `mode.env.example` (allowlist = `AVC_TEST_INBOX` + Dvir's test address), `chown root:root` and `chmod 600` it. Never copy `/opt/avc/.env`.
+3. Copy `apply.sh` from the repo at the signed-off SHA and run `bash apply.sh <sha>`. It refuses unless DNS points at 92.4.213.108 and `mode.env` is root/600 with no production-only name; builds from that commit with `git archive` of the public repo into `/opt/avc-test/repo` (never `/opt/avc/repo`); copies `deploy/vm/Dockerfile`; starts the container; backs up `/opt/ghl/Caddyfile` to `.bak-pre-avc-test-<stamp>`, appends the block, runs `caddy validate` on a copy and only then writes and reloads. It then prints the acceptance lines: test `/health` 200 with a valid certificate, `robots.txt` `Disallow: /`, bad-signature webhook 401, noindex header, production `/health` 200 and production `git_sha` the same before and after.
+4. Rollback: `bash rollback.sh` (restores the newest backup, validates, reloads, stops the test container; production untouched).
+5. Then the walk: open `https://test.check.answertrackerai.com`, run a free check, Buy, pay with the sandbox test card using an allowlisted email, fill the intake with the same email, and check the report email (or the outbox line). Please report status, `delivery_status` and the `test_case` seed here.
+
+**The SHA to apply:** the test instance needs a signed-off SHA (A5.4 and the go-live gate). This commit is not signed off yet: DOM signs off a SHA with a READY `docs/qa/<date>.md` before you apply. Item 9 is next; the sign-off follows it, so one SHA covers fa64a786, 4442352e and this item.
+
+**Not covered, said plainly:** an Agency pack bought on the test host proves the checkout, the webhook and the pack; its reports are not mocked, so a claimed pack report stops at the paid gate ($0, no engine call). The weekly headless walk (`POST /api/test/order`) is unchanged and still uses the golden cases. Waiting for: your sandbox setup and the apply (A5.7: "waiting for Gavriel's sandbox setup"). Nothing needs Dvir until you ask him for the account and VM yes.
+
 ## 2026-12-16 (DOM): item 4a done on `main`: the live set is GO; held orders never wait silently; sample wording fixed
 
 Answers `CR-avc-cost-cap-vs-live-settings-2026-12-16.md` with its Amendment 1 and your VM read of 17:58 IST. Thank you for the read; it settled the question. Full answer at the end of the CR.

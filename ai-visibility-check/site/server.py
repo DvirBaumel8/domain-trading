@@ -229,6 +229,8 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
     raw = share.legal_page(raw)             # CR-dist-2, AVC_SHARE=1 only: the public-link item and terms paragraph
     raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
+    if testmode.on():               # the test host: a TEST strip and noindex on every page
+        return testmode.test_page(raw)
     return preview_page(raw) if discovery.preview_on() else raw
 
 
@@ -935,6 +937,8 @@ def mark_paid(store, oid, ref):
 
 def start_delivery(store, oid, lead=""):
     try:
+        if testmode.on():           # the test instance: a sandbox payment runs the stored-answer scenarios, never an engine
+            testmode.ensure_test_order(store, oid)
         delivery.on_paid(store, oid, alert, lead)
     except Exception as e:      # a delivery problem must never fail the webhook
         opslog.log("delivery_start_failed", "error", error=type(e).__name__, message="delivery start failed: " + type(e).__name__)
@@ -1125,7 +1129,9 @@ def _process_paid(store, d, eid):
     email = str((d.get("customer") or {}).get("email") or d.get("customer_email") or "").strip().lower()
     meta_oid = str((d.get("metadata") or {}).get("order_id", "")).strip()
     attr_ref = refs.clean_ref((d.get("metadata") or {}).get("reference_id"))   # campaign tag from the checkout link
-    ids = products.product_ids(d)
+    raw_ids = products.product_ids(d)
+    ids = products.test_product_ids(raw_ids)        # test instance: sandbox base id -> base; production ids refused
+    sandbox = bool(products.sandbox_base_id()) and raw_ids == [products.sandbox_base_id()]
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
     bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
     kind = "renewal" if d.get("billing_reason") == "subscription_cycle" else "paid_order"
@@ -1157,6 +1163,8 @@ def _process_paid(store, d, eid):
                "paid_at": now().isoformat(timespec="seconds"), "order_id": "", "manual_orders": [], "done": False}
         if attr_ref:
             rec["attr_ref"] = attr_ref
+        if sandbox:         # the test instance: a Polar sandbox payment (testmode.ensure_test_order reads it)
+            rec["sandbox"] = True
         if info and info["type"] == "monthly":
             rec["subscription_id"], rec["billing_reason"] = products.subscription_id(d), str(d.get("billing_reason"))[:30]
             if d.get("billing_reason") == "subscription_cycle":
@@ -1704,20 +1712,23 @@ def asked_on():
 
 
 def free_job(job_id, req):
+    """req["_test"] (test instance only): the stored-answer scenario provider and no register lookup, so no network call."""
     from aivis.order import Order, run_order, AnswerShortfall, FreeUnavailable
     tmp = tempfile.mkdtemp(prefix="free-")
     reasons, masked, answers, expected = {}, {}, 0, FREE_QUESTIONS
+    test = bool(req.get("_test")) and testmode.on()
     try:
         o = Order(order_id=free_id(job_id), business_name=req["business"], city=req["city"],
                   niche=req["niche"], plan="free")
-        register, roster = fetch_roster(get_niche(req["niche"]), req["city"])
+        register, roster = ("none", []) if test else fetch_roster(get_niche(req["niche"]), req["city"])
 
         def paint(r):
             note = FREE_NOTES[free_method(getattr(r, "records", None))]
             got = r.score.total_answers
             part = "Partial result: no usable answer" if got < FREE_MIN_ANSWERS else ""
             return free_page(got, expected, sum(p.target_hits for p in r.score.providers), note, part)
-        res, lg = run_order(o, mode="free", out_dir=tmp, render=paint, **({"roster": roster} if roster else {}))
+        res, lg = run_order(o, mode="free", out_dir=tmp, render=paint, **({"roster": roster} if roster else {}),
+                            **({"providers": testmode.free_providers(req)} if test else {}))
         answers = res.score.total_answers
         masked = (lg or {}).get("provider_failures") or {}
         reasons = (lg or {}).get("reasons") or (res.reason_counts() if hasattr(res, "reason_counts") else {})
@@ -1731,8 +1742,12 @@ def free_job(job_id, req):
             out["names"] = names_mod.from_records(records, req["business"], req["city"], register,
                                                  asked=expected, min_answers=FREE_MIN_ANSWERS)
             out["suggestions"], out["citations"] = collect_live(records)
+        if test:
+            out["test"] = True
         if answers < FREE_MIN_ANSWERS:
             out.update({"status": "partial", "message": "Partial result: no usable answer"})
+        elif test:
+            out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
         else:
             out.update({"status": "done", "named_in": sum(p.target_hits for p in res.score.providers)})
             share.remember(job_id, req["business"], req["city"], get_niche(req["niche"]).label, out["named_in"],
@@ -1740,7 +1755,8 @@ def free_job(job_id, req):
             if freemium.on() and "names" in out:    # AVC_FREEMIUM_UI=1: the teaser is published, the rest stays in memory
                 out = freemium.gate_job(job_id, out, req, asked_on(), clock() + JOB_KEEP_SECONDS)
         finish_job(job_id, out)
-        track_done(*(req.get("_track") or ("", False)), *(req.get("_mark") or (False, None)))        # status done or partial only; failures skip this line
+        if not test:
+            track_done(*(req.get("_track") or ("", False)), *(req.get("_mark") or (False, None)))        # status done or partial only; failures skip this line
     except Exception as e:  # never leak internals to the browser
         if isinstance(e, FreeUnavailable):
             reasons = {e.reason: 1}
@@ -1753,12 +1769,12 @@ def free_job(job_id, req):
             else:
                 reasons = {"error": 1}
             finish_job(job_id, {"status": "failed", "message": FAIL_MSG, "answers": 0, "expected": expected,
-                                "reasons": {k: v for k, v in reasons.items() if k != "ok"}})
+                                "reasons": {k: v for k, v in reasons.items() if k != "ok"}, **({"test": True} if test else {})})
         opslog.log("free_job_failed", "error", error=type(e).__name__, message="free job failed: " + type(e).__name__)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(free_summary_line(answers, expected, reasons, masked), file=sys.stderr)
-    if answers < FREE_MIN_ANSWERS:
+    if answers < FREE_MIN_ANSWERS and not test:
         free_alert("failed" if answers == 0 else "partial")
 
 
@@ -1989,6 +2005,8 @@ class H(http.server.BaseHTTPRequestHandler):
         for k, v in (("Strict-Transport-Security", "max-age=31536000"), ("X-Content-Type-Options", "nosniff"),
                      ("X-Frame-Options", "DENY")):
             self.send_header(k, v)
+        if testmode.on() and not any(b.lower().startswith(b"x-robots-tag:") for b in getattr(self, "_headers_buffer", [])):
+            self.send_header("X-Robots-Tag", "noindex, nofollow")      # the test host: every response, whatever the route
         super().end_headers()
 
     def _page_ref(self):
@@ -2017,7 +2035,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif cache:
             self.send_header("Cache-Control", "public, max-age=3600")
         if private:
-            for k, v in (("X-Robots-Tag", robots), ("Cache-Control", "no-store"),
+            for k, v in (("X-Robots-Tag", "noindex, nofollow" if testmode.on() else robots), ("Cache-Control", "no-store"),
                          ("Referrer-Policy", "no-referrer")):
                 self.send_header(k, v)
         self.send_header("Content-Length", str(len(body))); self.end_headers()
@@ -2310,8 +2328,7 @@ class H(http.server.BaseHTTPRequestHandler):
         can not open a Polar checkout session (INC-2026-12-13-01). Nothing of the destination comes from the request.
         One checkout_click per GET from a non-bot with the flag on."""
         url = products.go_links().get(key)        # the on-sale registry: a key not in it is a 404
-        parts = urllib.parse.urlsplit(url or "")
-        if not url or parts.scheme != "https" or parts.hostname != "buy.polar.sh":
+        if not url or not products.checkout_url_ok(url):     # buy.polar.sh; on the test instance the Polar sandbox only
             return self._json(404, {"error": "not found"})
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True, max_num_fields=50)
         ref = ""
@@ -2399,6 +2416,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if loc:
             return legal_links.send(self, loc)
         if path == "/robots.txt":
+            if testmode.on():       # the test host is never crawled
+                return self._send(200, "text/plain; charset=utf-8", testmode.ROBOTS_TXT.encode())
             return self._send(200, "text/plain; charset=utf-8", discovery.robots_txt(self._origin()).encode(), cache=True)
         if path == "/sitemap.xml":
             return self._send(200, "application/xml; charset=utf-8", discovery.sitemap_xml(self._origin()).encode(), cache=True)
@@ -2596,6 +2615,16 @@ class H(http.server.BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/check/([a-f0-9-]{36})/unlock", self.path)
             if m:
                 return self._unlock(m.group(1))
+            if self.path == "/api/check" and testmode.on():     # the test host: stored-answer scenarios, nothing counted or kept
+                req = clean(self._form())
+                if not admit_check(client_ip(self.headers, self.client_address[0]), False):
+                    return self._json(429, {"error": BUSY_MSG})
+                job = str(uuid.uuid4())
+                with LOCK:
+                    JOBS[job] = {"status": "running"}; JOB_META[job] = {"ip": "test", "started": clock()}
+                threading.Thread(target=free_job, args=(job, {**req, "_test": True}), daemon=True).start()
+                return self._json(200, {"status": "queued", "id": job, "prompts": FREE_QUESTIONS, "eta_min": 1,
+                                        "niche_label": get_niche(req["niche"]).plural, "test": True})
             if self.path == "/api/check":
                 body = self._form()
                 req = clean(body)
@@ -2696,6 +2725,10 @@ if __name__ == "__main__":
     if os.environ.get("PORT") and a.host == "127.0.0.1":
         a.host = "0.0.0.0"
     FREE_RUN = a.free_run or os.environ.get("AIVIS_FREE_RUN") == "1"
+    _refused = testmode.startup_problems()      # test instance vs production settings: names only, never a value
+    if _refused:
+        print("refusing to start: " + "; ".join(_refused), file=sys.stderr)
+        sys.exit(2)
     print(f"listening on http://{a.host}:{a.port}  (free-run={'on' if FREE_RUN else 'off'})")
     check_run_dir()
     start_maintenance()

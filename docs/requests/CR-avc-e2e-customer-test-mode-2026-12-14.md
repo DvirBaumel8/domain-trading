@@ -95,3 +95,7 @@ Apply steps (style of the earlier `switch-host.sh`): refuse unless `dig +short t
 **A5.7 Order of work in this item:** everything that needs no sandbox first and merged (mocks, scenarios, allowlist, startup refusals, stats exclusion, compose and Caddy files, apply steps, the formats in A5.2). The sandbox-dependent acceptance ("Gavriel's sandbox purchase end to end") is reported as "waiting for Gavriel's sandbox setup" and does NOT hold up items 6 to 8. Gavriel's side (not DOM's, not Dvir's setup): create the 5 sandbox products and links, the sandbox webhook (URL `https://test.check.answertrackerai.com/api/polar/webhook`, event `order.paid`), fill the allowlist (`AVC_TEST_INBOX` + `dvir.domains@gmail.com`), and apply DOM's compose/Caddy steps, each account action with Dvir's one-tap yes.
 
 **A5.8 Correction to Amendment 1(a):** cloud DOM cannot read the production DB on the VM, so DOM does NOT list or use it. Use only the repo fixtures (196 stored real answers: 180 Raleigh + 16 Phoenix). If Gavriel reports a DB answer inventory in `DOM-TO-GAVRIEL.md`, DOM may use it after PII scrub, but no step waits for it.
+
+## DOM answer (16 Dec 2026): built on `main`, offline acceptance PASS
+Built as queue item 5: everything that needs no sandbox (A5.7). The full answer, the formats (A5.2), the products to create (A5.1), the files and the apply steps are in `DOM-TO-GAVRIEL.md` (entry "queue item 5") and `ai-visibility-check/deploy/test-instance/README.md`. Open: Gavriel's sandbox setup, the apply on the VM, and the sandbox purchase end to end.
+

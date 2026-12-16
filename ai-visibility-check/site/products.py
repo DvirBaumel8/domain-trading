@@ -8,7 +8,7 @@ Order types: base | maps | listings_check | listings | content | bundle.
 Only `base` and `bundle` may reach the paid-run path (delivery.on_paid, behind its own gate).
 maps / listings_check / listings / content are delivered by hand: no engine is ever called for them.
 """
-import datetime, math, os, re, sys
+import datetime, json, math, os, re, sys, urllib.parse
 
 MANUAL_DELIVERY_BUSINESS_DAYS = 3        # Mon-Fri; inside the 5 business days promised in refunds.html
 
@@ -115,9 +115,12 @@ def agency_info(product_id):
 
 
 def agency_pay_links():
-    """Bundle checkout URLs to show, from AIVIS_AGENCY_LINK_<N>: only valid ones, only with the flag on."""
+    """Bundle checkout URLs to show, from AIVIS_AGENCY_LINK_<N>: only valid ones, only with the flag on. On the test instance
+    (AIVIS_TEST_MODE=1) they come from AVC_POLAR_SANDBOX_LINKS only, never from the production settings."""
     if not agency_on():
         return {}
+    if test_instance():
+        return {k: v for k, v in sandbox_links().items() if k in AGENCY_PAY_KEYS}
     out = {}
     for key, n in AGENCY_PAY_KEYS.items():
         v = os.environ.get(f"AIVIS_AGENCY_LINK_{n}", "").strip()
@@ -256,12 +259,73 @@ BASE_PRODUCT_ID = "5a9d5f7a-72a6-4ea4-8ae7-e9d4ac498fde"
 BASE_PAY_KEY = "payLinkCheck"
 
 
+# ---- the test instance (CR-avc-e2e-customer-test-mode-2026-12-14): Polar SANDBOX checkout only ----------------------------
+# AIVIS_TEST_MODE=1 runs only on the separate test host. There, every checkout link and the base product id come from the
+# sandbox settings below, never from PAY_LINKS or a production id (site/testmode.py refuses to start with one). Formats:
+#   AVC_POLAR_SANDBOX_LINKS          JSON object {"payLinkCheck": "<url>", "payLinkAgency1": "<url>", ...}; each url is a sandbox
+#                                    checkout link: https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_<id>/redirect
+#   AVC_POLAR_SANDBOX_PRODUCT_CHECK  the sandbox product id (UUID) of the $149 check; the agency packs keep their own
+#                                    AIVIS_AGENCY_PRODUCT_<N> names, set to the sandbox ids on the test instance.
+SANDBOX_KEYS = (BASE_PAY_KEY, *AGENCY_PAY_KEYS)
+SANDBOX_LINK = re.compile(r"https://sandbox-api\.polar\.sh/v1/checkout-links/polar_cl_[A-Za-z0-9_-]+/redirect")
+HEADLESS_TEST_PRODUCT_ID = "00000000-0000-4000-8000-000000000149"   # the in-process walk (POST /api/test/order); not Polar's
+
+
+def test_instance():
+    """AIVIS_TEST_MODE, read at call time: only the exact string '1'. NEVER set on the production server."""
+    return os.environ.get("AIVIS_TEST_MODE") == "1"
+
+
+def sandbox_links():
+    """{pay key: sandbox checkout URL} from AVC_POLAR_SANDBOX_LINKS: only on-sale keys and valid sandbox links; empty when test
+    mode is off or the value is not a JSON object."""
+    if not test_instance():
+        return {}
+    try:
+        raw = json.loads(os.environ.get("AVC_POLAR_SANDBOX_LINKS", "") or "{}")
+    except ValueError:
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {k: v.strip() for k, v in raw.items() if k in SANDBOX_KEYS and isinstance(v, str) and SANDBOX_LINK.fullmatch(v.strip())}
+
+
+def sandbox_base_id():
+    """The sandbox product id of the base check (AVC_POLAR_SANDBOX_PRODUCT_CHECK), or "" (test mode off, invalid, or equal to
+    a production id)."""
+    v = os.environ.get("AVC_POLAR_SANDBOX_PRODUCT_CHECK", "").strip().lower() if test_instance() else ""
+    return v if _UUID.fullmatch(v) and v not in PRODUCTS else ""
+
+
+def test_product_ids(ids):
+    """Test instance only: the sandbox base id stands for the base product; a production id is refused (it becomes an unknown
+    product, so nothing runs). Test mode off: `ids` unchanged."""
+    if not test_instance():
+        return ids
+    base = {HEADLESS_TEST_PRODUCT_ID, sandbox_base_id()} - {""}
+    return [BASE_PRODUCT_ID if i in base else ("production-id-refused" if i in PRODUCTS else i) for i in ids]
+
+
+def checkout_url_ok(url):
+    """The only checkout hosts /go/ may show: buy.polar.sh on production, the sandbox API host on the test instance."""
+    if test_instance():
+        return bool(SANDBOX_LINK.fullmatch(url or ""))
+    parts = urllib.parse.urlsplit(url or "")
+    return parts.scheme == "https" and parts.hostname == "buy.polar.sh"
+
+
 def on_sale():
     """[{key, product_id, type, name, price_usd, link, page}] for each product on sale now, read at call time: the base check
-    always; the monthly plan, the R1 audit and the four agency packs only with their switch on and a valid id and link."""
+    always; the monthly plan, the R1 audit and the four agency packs only with their switch on and a valid id and link.
+    Test instance: the base check only with its sandbox link and id; never a production link."""
     base = PRODUCTS[BASE_PRODUCT_ID]
-    out = [{"key": BASE_PAY_KEY, "product_id": BASE_PRODUCT_ID, "type": base["type"], "name": base["name"],
-            "price_usd": base["price_usd"], "link": PAY_LINKS[BASE_PAY_KEY], "page": "/"}]
+    if test_instance():
+        link, pid = sandbox_links().get(BASE_PAY_KEY, ""), sandbox_base_id()
+        out = [{"key": BASE_PAY_KEY, "product_id": pid, "type": base["type"], "name": base["name"],
+                "price_usd": base["price_usd"], "link": link, "page": "/"}] if link and pid else []
+    else:
+        out = [{"key": BASE_PAY_KEY, "product_id": BASE_PRODUCT_ID, "type": base["type"], "name": base["name"],
+                "price_usd": base["price_usd"], "link": PAY_LINKS[BASE_PAY_KEY], "page": "/"}]
     if monthly_on() and monthly_product_id() and monthly_link():
         out.append({"key": MONTHLY_PAY_KEY, "product_id": monthly_product_id(), "type": "monthly",
                     "name": "AI Visibility monthly plan", "price_usd": MONTHLY_PRICE_USD, "link": monthly_link(), "page": "/"})
@@ -286,6 +350,7 @@ def paid_info(product_id):
     would be an unknown product. The same lookups, in the same order, as server._process_paid."""
     if not isinstance(product_id, str):
         return None
+    product_id = test_product_ids([product_id])[0]
     return (PRODUCTS.get(product_id) or agency_info(product_id) or monthly_info(product_id)
             or accuracy_info(product_id))
 
@@ -300,6 +365,8 @@ def addons_checkout_on():
 
 def visible_pay_links():
     """Checkout URLs that may appear in a served response right now (the single hook for any page or script)."""
+    if test_instance():             # the test host shows sandbox checkout links only
+        return {k: u for k, u in sandbox_links().items() if k == BASE_PAY_KEY}
     on = addons_checkout_on()
     return {k: u for k, u in PAY_LINKS.items() if on or k not in ADDON_PAY_KEYS}
 

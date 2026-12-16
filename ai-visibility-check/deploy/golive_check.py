@@ -213,6 +213,22 @@ def check_agency(env):
     return out, on or bool(out)
 
 
+TEST_ONLY_KEYS = ("AVC_TEST_EMAIL_ALLOWLIST", "AVC_POLAR_SANDBOX_LINKS", "AVC_POLAR_SANDBOX_PRODUCT_CHECK", "POLAR_SANDBOX_TOKEN")
+PRODUCTION_HOSTS = ("check.answertrackerai.com", "answertrackerai.com", "www.answertrackerai.com")
+
+
+def check_testmode(env):
+    """AIVIS_TEST_MODE belongs to the separate test instance only (site/testmode.py startup_problems has the full list).
+    Broken: test mode on with the production public host, or a test-only setting without test mode. -> (problems, on)."""
+    on = env.get("AIVIS_TEST_MODE", "").strip() == "1"
+    out = []
+    if on and (urllib.parse.urlsplit(env.get("AIVIS_PUBLIC_BASE_URL", "").strip()).hostname or "").lower() in PRODUCTION_HOSTS:
+        out.append("AIVIS_TEST_MODE is 1 and AIVIS_PUBLIC_BASE_URL is the production host")
+    if not on:
+        out += [f"{k} is set but AIVIS_TEST_MODE is not 1" for k in TEST_ONLY_KEYS if env.get(k, "").strip()]
+    return out, on
+
+
 GUARD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "onsale.py")
 
 
@@ -251,6 +267,8 @@ def evaluate(text):
     agency_problems += [f"{k} is set twice" for k in dups if k in AGENCY_KEYS]
     info = [f"paid runner: {'on' if paid_runner(env) else 'off'}",
             "agency packs: " + ("broken: " + "; ".join(agency_problems) if agency_problems else "on" if agency_on else "off")]
+    test_problems, test_on = check_testmode(env)
+    info.append("test mode: " + ("broken: " + "; ".join(test_problems) if test_problems else "on" if test_on else "off"))
     info += onsale_guard()
     g4_on = env.get("AVC_MONTHLY") == "1"
     if g4_on and env.get("AIVIS_GEMINI_MODE", "").strip().lower() != "memory":
@@ -262,6 +280,7 @@ def evaluate(text):
     if other_dups:
         info.append("env file: set twice: " + ", ".join(other_dups))
     broken = (any(s.startswith("broken") for _, _, s in lines) or bool(bad) or bool(other_dups) or bool(agency_problems)
+              or bool(test_problems)
               or any(": broken" in x for x in info if x.startswith("on-sale guard")))
     return lines, broken, info
 

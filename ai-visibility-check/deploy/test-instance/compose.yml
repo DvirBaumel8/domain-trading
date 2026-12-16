@@ -1,0 +1,32 @@
+# The AVC TEST instance (CR-avc-e2e-customer-test-mode-2026-12-14, Amendment 5). Lives in /opt/avc-test on the VM, never /opt/avc.
+# Build: GIT_SHA=<sha> docker compose -p avc-test -f /opt/avc-test/compose.yml build   (apply.sh does this)
+# Its own env file (mode.env, root-owned, chmod 600), its own volume, its own container name and port. 8081 = production,
+# 8082 = avc-preview, so this one is 8083. The site refuses to start with a production setting (site/testmode.py).
+name: avc-test
+services:
+  app:
+    image: avc-test:${GIT_SHA:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    container_name: avc-test-app-1
+    env_file: mode.env
+    environment:
+      AIVIS_TEST_MODE: "1"
+      AVC_OUTBOX_DIR: /data/outbox
+    volumes:
+      - avc-test-data:/data
+    ports:
+      - "127.0.0.1:8083:8080"
+    mem_limit: 512m
+    restart: unless-stopped
+    networks:
+      web:
+        aliases: [avc-test]
+volumes:
+  avc-test-data:
+networks:
+  web:
+    external: true

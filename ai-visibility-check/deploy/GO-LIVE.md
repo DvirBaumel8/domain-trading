@@ -37,7 +37,8 @@ A group is `on` when its first switch is set (G3: when any of `AIVIS_ROUNDS`, `A
 - Never a paid smoke run (a real engine call, a real order, a real Polar payment) without Dvir's yes for that run. Every check below uses `/health/full` (on the VM), `curl`, the free lane that is already live, or the stub order path of `scripts/testmode_order.py`.
 - Never print, paste or log a secret: no token, key, link id or password in a chat, a ticket, a commit or a log. The checker prints names only; keep it that way.
 - Never edit any file under `/opt/avc` except the `mode.env` lines this runbook names, and only Gavriel does that. Never touch the Caddy files or the image file by hand.
-- Never set `AIVIS_TEST_MODE` or `AIVIS_PREVIEW` on the production service. The stub order runs on a separate checkout.
+- Never set `AIVIS_TEST_MODE` or `AIVIS_PREVIEW` on the production service. The stub order runs on a separate checkout, and the
+  customer-like test walk on the separate test instance (`deploy/test-instance/README.md`, `test.check.answertrackerai.com`).
 - Never turn on a switch, change a cap, a price, a Polar product or a host setting without Dvir's yes for that switch. Deploying with everything off needs none.
 - Never delete data to "undo" a switch. Rows written while a switch was on (counts, leads, subscriptions, orders, pool files, marks) stay; the switch only stops reading and writing more.
 
@@ -110,7 +111,12 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AIVIS_PREVIEW` | unset | exactly `1`: preview mode; never set on the live site | config | `server.py` | config |
 | `AIVIS_TEST_MODE` | unset | exactly `1`: the $0 test order walk; never set on the live site | config | `testmode.py` | config |
 | `AVC_TEST_TOKEN` | unset | secret: bearer token of the test order route (test mode only) | config | `testmode.py` | config |
-| `AVC_TEST_INBOX` | unset | the one recipient the test order may email (test mode only) | config | `testmode.py` | config |
+| `AVC_TEST_INBOX` | unset | the default recipient the test order may email (test mode only) | config | `testmode.py` | config |
+| `AVC_TEST_EMAIL_ALLOWLIST` | unset | test instance only: comma-separated exact addresses test mode may email (default `AVC_TEST_INBOX`); set without test mode = refuses to start | config | `testmode.py` | config |
+| `AVC_TEST_SEED` | unset | test instance only: a whole number that fixes the scenario mix of every test report | config | `testmode.py` | config |
+| `AVC_POLAR_SANDBOX_LINKS` | unset | test instance only: JSON of Polar sandbox checkout links per pay key (`deploy/test-instance/README.md`); set without test mode = refuses to start | config | `products.py` | config |
+| `AVC_POLAR_SANDBOX_PRODUCT_CHECK` | unset | test instance only: the sandbox product id of the $149 check; set without test mode = refuses to start | config | `products.py` | config |
+| `POLAR_SANDBOX_TOKEN` | unset | test instance only, secret: the Polar sandbox token (the site makes no Polar API call); set without test mode = refuses to start | config | `testmode.py` | config |
 | `AVC_TEST_BYPASS_TOKEN` | unset | secret: header value that lets our own checks skip the free limits | config | `server.py` | config |
 | `AVC_OUTBOX_DIR` | unset | folder for test emails (test mode only) | config | `testmode.py` | config |
 | `AVC_SMTP_HOST` | unset | test mail server (test mode only) | config | `testmode.py` | config |

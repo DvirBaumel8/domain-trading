@@ -1,0 +1,8 @@
+
+test.check.answertrackerai.com {
+    encode gzip
+    header X-Robots-Tag "noindex, nofollow"
+    reverse_proxy avc-test:8080 {
+        header_up -CF-Connecting-IP
+    }
+}

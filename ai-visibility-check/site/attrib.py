@@ -129,7 +129,7 @@ def _slot(day, key):
 def record(kind, ft="", ref="", own=()):
     """Count one visitor event (the caller has already applied `reason`). `own`: our own host names (a referrer that is
     one of them is internal navigation: the visitor counts, the host is dropped). Off: nothing. Never raises."""
-    if not on():
+    if not on() or os.environ.get("AIVIS_TEST_MODE") == "1":       # the test instance counts nothing
         return False
     try:
         if kind not in KINDS:

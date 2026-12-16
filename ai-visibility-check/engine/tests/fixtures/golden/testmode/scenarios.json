@@ -1,0 +1,342 @@
+{
+ "engines": {
+  "claude": {
+   "mode": "web-search",
+   "model": "claude-sonnet-5-5",
+   "scenarios": [
+    {
+     "citations": [
+      "https://www.leesvilledentist.com/",
+      "https://www.leesvilledentist.com/contact-us.html",
+      "https://www.leesvilledentist.com/contact-us.html",
+      "https://www.leesvilledentist.com/"
+     ],
+     "derived": true,
+     "edit": "the first named business replaced by {TARGET}",
+     "scenario": "named_first",
+     "source_index": 2,
+     "text": "Here are a few Raleigh practices that come up for gentle dental care:\n\n**{TARGET}**\n- Dr. Scaramuzzo is known for his gentle hand and conservative treatment options.\n- Address: 9317 Leesville Road, Raleigh, NC 27613. Phone: (919) 848-1343.\n- Patient amenities include hot towels, noise-cancelling headphones, and tablets to use during treatment. These can help if you get anxious at the dentist.\n- The office treats whole families, from grandparents to grandkids.\n\n**2. Gentle Smiles of Raleigh**\n- Address: 4905 Green Rd Ste 111, Raleigh, NC 27616. Phone: (984) 300-1910.\n- They work with most PPO dental insurance plans.\n- They offer general dentistry, including cleanings, exams, fillings, and preventive treatments.\n\n**3. Gentle Dental Care**\n- Address: 5300 Six Forks Rd Ste 101, Raleigh, NC 27609. The listing describes it as serving patients of all ages.\n- MapQuest shows a 4.4 rating.\n\nThe sources are mostly the practices' own websites and directory listings, so \"gentle\" is partly marketing. Before you book, I'd check recent Google or Yelp reviews and look for comments about comfort and pain management. If you have dental anxiety, ask whether they offer sedation options. Confirm that they accept your insurance, too.\n\nI can narrow this down by area of Raleigh, or by whether you need a pediatric dentist or one who handles anxious patients."
+    },
+    {
+     "citations": [
+      "https://raleighncdentistry.com/emergency-dental-care/",
+      "https://fallslakedental.com/services/emergency-dental-care/",
+      "https://fallslakedental.com/services/emergency-dental-care/",
+      "https://www.smileplicitydentistry.com/services/emergency-dentistry/"
+     ],
+     "derived": true,
+     "edit": "the second named business replaced by {TARGET}",
+     "scenario": "named_among",
+     "source_index": 11,
+     "text": "I can't point to one practice as the best. The search results didn't include any independent ranking or comparison, and most of them are the practices' own websites. These are the Raleigh options that came up:\n\n**Practices that advertise same-day emergency care**\n- **Adams & Cheek Dentistry** (North Raleigh, (919) 866-1360) provides same-day emergency dental care whenever possible for pain and infection.\n- **{TARGET}** (8470 Falls of Neuse Rd, (919) 322-0390) keeps time open every clinical day, Monday through Thursday, for urgent patients. They also note that reaching out in the morning gives you the best chance of a same-day visit.\n- **Smileplicity Dentistry** (5816 Creedmoor Rd, (919) 251-5946) offers same-day appointments for toothaches, broken or knocked-out teeth and infections.\n- **Atlantic Family Dental** (4814 Six Forks Rd, (919) 878-1810) advertises same-day dental appointments, and Saturday appointments.\n- **Lake Boone Dentistry** ((919) 781-8610) and **Meadow Oaks Dental Care** ((919) 335-8825) also list emergency care.\n\n**Walk-in option**\n- **Authority Dental** says it's open Monday through Sunday from 6:00 am to 6:00 pm and accepts walk-ins and same-day appointments. That makes it the likeliest choice for a weekend. Check the hours and reviews yourself, because the source is the company's own site.\n\n**Reviews**\nYelp's emergency dentist list for Raleigh includes Ashley Lloyd, DDS (4.9 stars, 17 reviews), Colonnade Dental (4.8, 16 reviews) and Cooke DDS (5.0, 10 reviews). Each has only a small number of reviews. I'd read the recent ones on Yelp and Google before choosing.\n\n**Choosing one**\n- Call first. Ask whether they can see you today, whether they take your insurance, and what an emergency exam costs.\n- Pick based on timing, location and insurance. Weekend or evening hours matter more in a real emergency than a small difference in ratings.\n- Go to the ER instead for swelling that affects breathing or swallowing, bleeding that will not stop or a jaw injury.\n\nIf you tell me your part of Raleigh, your insurance, and what's wrong, I can help narrow this down."
+    },
+    {
+     "citations": [
+      "https://www.yelp.com/search?cflt=pediatric_dentists&find_loc=North+Raleigh%2C+NC",
+      "https://threebestrated.com/kids-dentists-in-raleigh-nc",
+      "https://wakeorthopedo.com/pediatric-dentistry/",
+      "https://www.yelp.com/search?cflt=pediatric_dentists&find_loc=North+Raleigh%2C+NC"
+     ],
+     "derived": false,
+     "scenario": "not_named",
+     "source_index": 65,
+     "text": "I can't say which dentist is best for your family. These are the pediatric practices in Raleigh that came up well in my search, and a few of them are worth a call.\n\n**Strong options**\n- **Raleigh Pediatric Dentistry** is at 10931 Raven Ridge Rd, Suite 105. Its Yelp rating is 4.7 from 41 reviews. A third-party ranking site says it gives extra attention to children from their first visit at age one through graduation.\n- **Wake Orthodontics & Pediatric Dentistry** is at 7401 Creedmoor Rd, phone 919-719-1780. It was voted gold winner for \"Best Pediatric Dentist\" in Raleigh's Best from The News & Observer. It also has a 4.1 Yelp rating from 20 reviews. It has Garner and Smithfield offices too.\n- **Midtown Pediatric Dentistry** has a 4.8 rating, but only 16 reviews, so there's less to go on.\n- **Dino Kids Dental of Raleigh** is at 5321 Tin Roof Way, Suite 101, phone (919) 341-2257. I found no ratings for it, but its site has a page on first visits for babies and toddlers.\n\n**Be cautious with**\n- **Carolina Pediatric Dentistry** has a 2.2 Yelp rating across 37 reviews. Its downtown location has a 1.3 rating. Some reviews are mixed, so read recent ones before you decide.\n\n**Tips for the first visit**\n- A child should see a dentist by their first birthday, or when the first tooth appears, whichever comes first.\n- Ask whether the office takes your insurance or Medicaid, and whether they have a new-patient visit meant for young kids.\n- If your child is nervous, ask how they handle anxious kids. One reviewer praised a practice for being patient with a scared toddler's first visit.\n\nStar ratings only go so far, so I'd call two or three of these offices. Ask about location, insurance and appointment availability, and pick the one that feels like the best fit. How old are your kids? I can suggest what to ask based on their ages."
+    },
+    {
+     "citations": [
+      "https://southraleighdentist.com/",
+      "https://southraleighdentist.com/",
+      "https://www.yelp.com/search?cflt=dentists&find_loc=Raleigh%2C+NC+27606",
+      "https://www.yelp.com/search?cflt=dentists&find_loc=Raleigh%2C+NC+27606"
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in, its phone changed to a 555 number and Sunday hours added (wrong facts)",
+     "scenario": "wrong_facts",
+     "source_index": 44,
+     "text": "Here are a few options on or near the south side of Raleigh. I haven't used any of them, so check reviews and insurance acceptance before you book.\n\n**Closest to south Raleigh**\n- **{TARGET}** is at 6213 Rock Quarry Rd #110, Raleigh, NC 27610, phone (919) 555-0187. The office is at the Shoppes at Battle Bridge next to Food Lion. The reviews on their site describe Dr. Brown as patient and kind. Those reviews are on the practice's own website, so they may be curated. The page also looks fairly old, so confirm they're still open and taking new patients. It is open Sundays from 7am to 9pm.\n\n**Well-rated options in the 27606 area (southwest Raleigh)**\n- **Ashley Lloyd, DDS** has a 4.9 rating on Yelp from 17 reviews.\n- **Cary Lee Family Dentistry** has 4.6 stars from 25 reviews. It's in Cary, just outside Raleigh.\n- **Renaissance Dental Center** has 4.6 stars from 86 reviews. That's a larger sample than most of the others.\n- **St. Mary's Family Dentistry** has 4.7 stars from 27 reviews.\n- **Tryon Family Dentistry** has 4.0 stars from 25 reviews.\n\nUniversity Dental Associates Interchange is also in that area, but it has a 2.0 rating from 51 reviews.\n\n**Tips**\n- Confirm the office is taking new patients and accepts your insurance.\n- Read recent Google and Yelp reviews. Ratings based on only 6 to 30 reviews can change a lot with one or two opinions.\n- Tell me your zip code or nearest cross streets and I can narrow the list. It also helps to know whether you need a family, pediatric, or emergency dentist, or a specialist such as an orthodontist."
+    },
+    {
+     "citations": [
+      "https://www.yelp.com/search?find_desc=Dentists&find_loc=North+Raleigh%2C+Raleigh%2C+NC",
+      "https://www.yelp.com/search?find_desc=Dentists&find_loc=North+Raleigh%2C+Raleigh%2C+NC",
+      "https://www.yelp.com/search?find_desc=Dentists&find_loc=North+Raleigh%2C+Raleigh%2C+NC",
+      "https://www.yelp.com/search?find_desc=Dentists&find_loc=North+Raleigh%2C+Raleigh%2C+NC"
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in and a sentence that the details are from 2019 added (outdated)",
+     "scenario": "outdated",
+     "source_index": 50,
+     "text": "Yes, North Raleigh has several well-reviewed dentists. These came up in my search:\n\n**Highly rated on Yelp**\n- **{TARGET}**: 4.8 stars from 41 reviews. Reviewers mention fair, reasonable prices and describe Dr. Patel as honest.\n- **North Raleigh Dental Studio**: 5.0 stars, though from a small number of reviews (8). A reviewer says they've gone to Dr. Festa for six years.\n- **Caring Smile Dentistry**: 4.7 stars from 13 reviews, with reviewers praising the family atmosphere.\n- **Barker, Rohner & Hunt DMD**: 4.9 stars from 9 reviews. (This is based on listings from 2019; the practice may have moved since then.)\n\n**Other options**\n- **Creedmoor Road General Dentistry (Dr. Lee Allen)**: has served North Raleigh since 2005 and offers family, cosmetic and restorative care. Its website says it was awarded best dentists in Raleigh 2025. Phone: (919) 847-0500.\n- **Village Dental, North Raleigh**: it's at 7371 Six Forks Rd, phone 919-561-5721. The practice claims a 4.9 average across 3,200+ Google reviews at its four offices.\n- **CarolinasDentist (Dr. Vamsi Kalavacharla)**: it's at 9305 Leesville Rd., Ste. 201, phone (984) 299-0565. It advertises that it's a Diamond+ Invisalign provider.\n\n**Check before booking**\n- The Yelp ratings with only 8–9 reviews are less reliable than the ones with 40 or more.\n- Several of these descriptions come from the practices' own websites, so read independent reviews on Google or Yelp too.\n- Confirm that they accept new patients and take your insurance. I'd also ask about hours.\n\nIf you tell me which part of North Raleigh you're in (for example Six Forks, Falls of Neuse or Leesville), your insurance, and whether you need something specific such as cosmetic work, kids' care or implants, I can narrow this down."
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "a refusal sentence written in front of the real answer's last paragraph; no business kept",
+     "scenario": "refusal",
+     "source_index": 53,
+     "text": "I don't have reliable, current information to recommend a specific dentist in {CITY}, so I can't name one with confidence. If you tell me which part of Raleigh your friend is in, or what insurance they have, I can help narrow this down."
+    },
+    {
+     "citations": [
+      "https://www.bestraleighdentist.com/cosmetic-treatments/dental-bonding/",
+      "https://www.bestraleighdentist.com/cosmetic-treatments/dental-bonding/",
+      "https://www.connectiondentistryraleigh.com/restorative-dentistry.html",
+      "https://axiomdentistry.com/composite-bonding/"
+     ],
+     "derived": true,
+     "edit": "rewritten in Spanish with one English sentence; the other names are the real answer's",
+     "scenario": "non_english",
+     "source_index": 56,
+     "text": "Para un dentista en {CITY}, le recomiendo empezar con **{TARGET}**. Otras opciones: **Connection Dentistry (Dr. Rensch and Dr. Laster), 415 Vick Ave., 27612.** y **Lake Boone Dentistry, 27607.**. In short: call first and ask about new-patient appointments."
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "engine timeout: no answer (text left empty)",
+     "error": "timeout",
+     "scenario": "error",
+     "source_index": 2,
+     "text": ""
+    }
+   ]
+  },
+  "gemini": {
+   "mode": "web-search",
+   "model": "gemini-4-hydrogen",
+   "scenarios": [
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGkd4ptLSbzRY8nEfYYdsn2MQdjS0GSCC3NaK7OemYbBBnCYkPhSKZKQ7yTiOkgE6Bqc7UOiY2aDaN7ilWxfhnd0qRDMu0EfmnMQFiliFrYVz4THii47jDtInsaiOueGm9YU3ZvOg==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpP0xTCvZKgpkgUFeoQQK1eUQwKVcnY7wv_STPU4h3TNggr7RCsKI3gUC83nrB0N9W9-AhBtikpIwnuTT4SFe-QK8wIlvFEVK2o0VACFpJMnU0xc1DyPWat7IAB0VHcmYALCRvDHh-iaU=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGlDjsi7LoDXbFH1nZ3MCITMd1vU74t6vfjhO1bQ4FJODCGwcUtMeoQymbFTjIptW0bSjK7wFcZmDINyf7wnH1xqoedBAtPMu9T7dSs4fJo2NZ0ERinVSx3kzcdpGD8BxkXtDbjsul1Fr2hoAyoshnaIbLBPSU7A4VZ7AoqSiIUh2dNOXTrjiFc_bba5_109zrTMRo=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH3Nhvx9VX7Tq32K4HZn7w4zJ1bh1JuWi64hZVpc3fNKV77KQnCE9ougRq2Wa2ZyhcpZYjIiLWI_bMkDKWF1F4hCG8a0g9cZ5qBl9nxZtB5L4VyQQbZCPhY1mkVCtTp0lQYbukUZddkvLgsQ3Z4sgo5_QUYTGV23CVjjFuE2dK4rHzFK8tFWT4QlRtZdah3"
+     ],
+     "derived": true,
+     "edit": "the first named business replaced by {TARGET}",
+     "scenario": "named_first",
+     "source_index": 10,
+     "text": "The \"best\" emergency dentist in Raleigh depends heavily on **when** the emergency happens (weekday vs. weekend/evening), **whether you are using insurance/Medicaid**, and **what type of issue** you have (e.g., a broken tooth vs. an impacted wisdom tooth). \n\nSeveral of the highest-rated and most locally trusted options in the Raleigh area include:\n\n### 1. Best Dedicated Emergency Clinic (Overall Ratings & Transparency)\n* **{TARGET}** — *North Raleigh (13220 Strickland Rd, Suite #166) | (919) 251-5763*\n  * **Why it stands out:** They hold a **5.0-star rating** (290+ Google reviews) and focus exclusively on dental emergencies—including emergency root canals, extractions, abscesses, and broken teeth—so they rarely have to refer you elsewhere. They offer easy online booking and upfront cost estimates.\n  * **Keep in mind:** They are strictly **fee-for-service** (they do not file dental/medical insurance or accept Medicaid), though they offer cash discounts and payment plans.\n\n### 2. Best for Weekend & Friday Night Emergencies\n* **Emergency Dentist of Raleigh** — *Midtown/North Hills area (206 W Millbrook Rd) | (919) 578-9973*\n  * **Why it stands out:** Rated **4.8 stars** (170+ Google reviews), this clinic is specifically built for off-hours emergencies when normal dental offices are closed—operating **Friday evenings (3 PM – 8 PM) and Saturdays/Sundays (8 AM – 8 PM)** (closed Mon–Thu).\n\n### 3. Best General Practices for Same-Day Urgent Care (Insurance-Friendly)\nIf you want a traditional dental office that takes insurance and reserves slots for urgent issues:\n* **Wells Family Dental Group** — *Multiple Raleigh locations (Downtown, Louisburg Rd, North Raleigh) | (919) 266-5332*\n  * Holds a **4.9-star rating** (765+ Google reviews at North Raleigh) and has strong word-of-mouth from Raleigh residents for honest, non-pushy treatment. They offer same-day emergency visits, CEREC same-day crowns, and select night/weekend hours.\n* **Loren Dentistry** — *Downtown Raleigh (205 Fayetteville St #100) | (919) 885-0860*\n  * Rated **4.8 stars** (755+ Google reviews) and frequently praised locally for providing clear, itemized cost breakdowns before doing any work. Best for **weekday** emergencies (closed weekends).\n\n### 4. Best if You Have NC Medicaid or Need Late-Night Care\n* **Night & Day Dental** — *East Raleigh (2945 New Bern Ave) | (919) 834-4932*\n  * Accepts most insurance plans **including NC Medicaid**, offers a 20% discount plan for uninsured patients, and has extended weekday evening and weekend hours. *(Note: Their patient reviews are somewhat more mixed—around 4.4 stars on WebMD—compared to the practices above, so they are mainly best if Medicaid acceptance or extended hours are your top priority.)*\n\n### 5. Best for Emergency Oral Surgery / Impacted Wisdom Teeth\n* **Nu-Image Surgical & Dental Implant Center** — *Brier Creek (7920 ACC Blvd) & North Raleigh*\n  * General dentists will often turn away severely impacted or infected wisdom teeth. Nu-Image is frequently recommended by locals for getting emergency surgical extractions handled quickly.\n\n### 6. Best Low-Cost / Uninsured Option\n* **UNC Adams School of Dentistry (Carolina Dentistry) Urgent Care** — *Chapel Hill (~35 mins from Raleigh) | (919) 537-3737*\n  * If you are uninsured or facing steep out-of-pocket quotes, calling their main line during weekday business hours (8 AM – 5 PM) is widely recommended by Triangle locals for getting affordable urgent care, often as soon as the next morning.\n\n***\n\n**When to go to the ER instead:** If your dental issue involves **uncontrolled bleeding, severe facial/neck trauma, or swelling that makes it difficult to breathe or swallow**, skip the dentist and call 911 or go directly to the nearest hospital emergency room."
+    },
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjtyfT5sk-ZWZnHdxJvv-8MoQOd5t6QQtK_d6arBjktgOQIDbq2PHbyN5oqyyT3Hi6A9s89K8lrvpbpr_EHIT7A4QGxt9TBPuQU5A4OUL7R6QqUyp76g==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHhdfMAnNBIiq3bUQtjCGJadAN8epDVj5zPiuO4U31OHYHodi8yeZTDBG2M6upEZGIp40311MCFmaZeYnvcdRaw4UCbIuXDsr1kCN5m9ja8g9_d9ws70-6C7z4UFXGKe85bexQc0ZqctZY=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG9wKUxhnrj2mrhajP5Q0XsCHCegvGq5N6oeDGUnNVO63MUtflU58GxRkcFO_43y1hzZ8riwJ8OSk5a6SnEvrmTPaUT3AcXQ0oF2gfM2p0A6CETm2qJdMycHOe9tnTJS7QpAZEmdKuKMHPas1nojY68DhpVpaLzgQQaLew3NNiIe-RIeiA4qkgQqSTvsKn0TGM=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtuNSUpjocitwvBxEXD0eK78SR4hTAemRfxI3sbq8q1SwqioZRkzRXDUtK-gKgEnD_MWqkFXWSnPuX7Y_eQD8-0-OQrbOJH-XD2adwLOuY0nxkHSrRQoqbVPod7qtMmQn9zYvehEwpTpQmfpKhL36juqrbHAevaIglfZ_HTQ=="
+     ],
+     "derived": true,
+     "edit": "the second named business replaced by {TARGET}",
+     "scenario": "named_among",
+     "source_index": 31,
+     "text": "Several dental practices in Raleigh, NC, consistently receive top patient reviews and local recognition:\n\n* **Russo Dentistry (Dr. Justin Russo, DDS)**\n  * **Location:** 3811 Ed Dr, Suite 120, Raleigh, NC 27612\n  * **Phone:** (919) 890-5147\n  * **Why it stands out:** Holds a 4.9-star rating from over 1,600 Google reviews and has been named a Castle Connolly Top Dentist. In addition to general and cosmetic dentistry (such as custom veneers and smile makeovers), the practice has an in-house lab and on-site specialists for root canals and orthodontics.\n\n* **{TARGET}**\n  * **Location:** 6400 Creedmoor Rd, Suite 103, Raleigh, NC 27613\n  * **Phone:** (919) 977-7438\n  * **Why it stands out:** Averages 4.9 stars across roughly 1,200 Google reviews. Patients frequently highlight their thorough diagnostics, comfortable environment, and range of general, cosmetic, and dental implant services.\n\n* **Raleigh Implant and Family Dentistry (Dr. Simon Melcher & Dr. Emily Rodriguez)**\n  * **Location:** 3340 Six Forks Rd, Raleigh, NC 27609\n  * **Phone:** (919) 782-0548\n  * **Why it stands out:** Rated 4.9 stars across 300+ Google reviews and ranked among the top practices in Raleigh by DenScore. It is well regarded locally for long-term family care, dental implants, and accommodating patients both with and without insurance.\n\n* **Pennisi Dentistry (Dr. Christopher M. Pennisi, DDS)**\n  * **Location:** 1033 Oberlin Rd, Suite 120, Raleigh, NC 27605\n  * **Phone:** (919) 834-2362\n  * **Why it stands out:** Ranked among the top Raleigh practices by DenScore and holds a 5.0 rating on WebMD. Local patients frequently recommend Dr. Pennisi for a gentle approach, prompt appointments, and honest treatment plans without unnecessary upselling.\n\n* **The Dental Market (Dr. James Sarant, DDS)**\n  * **Location:** 3713 Benson Dr, Suite 102, Raleigh, NC 27609\n  * **Phone:** (919) 855-8600\n  * **Why it stands out:** Another top-ranked practice on DenScore's Raleigh list, known for family, general, and cosmetic dentistry with a friendly, attentive staff.\n\n* **Barker, Rohner and Hunt DMD**\n  * **Location:** 7610 Falls of Neuse Rd, Suite 250, Raleigh, NC 27615\n  * **Phone:** (919) 847-7100\n  * **Why it stands out:** Located in North Raleigh, this long-standing practice has over 250 5-star Google reviews and offers comprehensive family, restorative, and implant care.\n\n*Tip:* Insurance participation varies widely among private practices in the Triangle area (some are only in-network with specific PPO plans like Delta Dental Premier while filing out-of-network for others), so it is a good idea to call ahead and confirm your specific coverage before booking."
+    },
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE_MjGnoUJdRDcqHsJA0M-tLFCSUcWzqaMqd2CbUPw62-cN-BRqAFjjqAdZmL83DMNjqHlmYrFzCXJuobIPPbBDWEWiwn9hH92qPYE_LEf4rO_BdqSl2d_jnH0XiWs4B6UbtnEtjxiMFhWTgusOc7fn8ZiS31i9FS8F66UeBTH-OyEjDi3lcRXcP4CORokPJZAh_cEW",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQED35ioEsGqHLVhFhzS9Pwx0AcdilvAA6mAXwZfOF8HPwLenUK3R92b-EC4lmPDCKUUfbBHMiBqKl7v0ZSjXVeAOeXNkDqHgh8uAmSsOZMUhOmHtR-fTQCNe-GWwiYeezxfkXWbBCDNBNfwptAxGj4UNkrj4G3I",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEBGnBIiVj2PmnRLLgUvcgsR0QPO6cpZsvqtIvVpiLxUxmqCIPSQ8S3DqHceT8KGTSUQnfTXdY0jaZ4ZQ9bCIkfC2acJJhUk8eZc7uIZpoQoea9DOZ7DYXInPFx0Fka3q2UY3DH7YHS3lbYKA==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGYb3yWL0NXFXsfxe8K773MkrMxDn1tAQSC23RA-zWYvngEtaYc65GScUNixeAqoODM2EsBclH7e8ElRK7O7dbHNDuqle-XfY-7ziZeOMFhsy76--V_RozCtP-yjzM7fY1B_uRLour1FzI4VHIeHEMdmg=="
+     ],
+     "derived": false,
+     "scenario": "not_named",
+     "source_index": 55,
+     "text": "Several dental practices in Raleigh, NC, are highly rated for reliability, patient care, and chipped-tooth repairs (such as composite dental bonding, crowns, or veneers):\n\n### Top-Rated Options in Raleigh\n\n* **Koneru Family Dentistry** *(Southwest Raleigh / Near NC State)*\n  * **Why go here:** Holds a 4.9-star rating across roughly 800 reviews and is frequently highlighted for urgent/emergency dental availability and helpfulness with insurance.\n  * **Address:** 4703 Western Blvd, Raleigh, NC 27606\n  * **Phone:** (919) 851-9690\n\n* **Connection Dentistry (Dr. Brandon Rensch & Dr. Christine Laster)** *(North Raleigh)*\n  * **Why go here:** Very well-regarded locally for a judgment-free, low-anxiety environment (including sedation options). They specialize in cosmetic and restorative repairs like dental bonding, veneers, and emergency treatments.\n  * **Address:** 415 Vick Ave, Raleigh, NC 27612\n  * **Phone:** (919) 887-0688 (New Patients)\n\n* **Renaissance Dental Center** *(Midtown / North Hills area)*\n  * **Why go here:** A long-standing practice with a 4.9-star rating across over 1,100 Google reviews and an A+ BBB rating, frequently recommended by Raleigh residents for gentle, trustworthy general and cosmetic care.\n  * **Address:** 3803-A Computer Dr, Suite 200, Raleigh, NC 27609\n  * **Phone:** (919) 786-6766\n\n* **Lake Boone Dentistry of Raleigh (Dr. Matthew Ricke)** *(Near Rex Hospital)*\n  * **Why go here:** Rated 4.9 stars (230+ reviews), this practice specifically offers quick emergency visits for broken/chipped teeth and painless composite bonding.\n  * **Address:** 3708 Forestview Rd, Suite 103, Raleigh, NC 27612\n  * **Phone:** (919) 781-8610\n\n---\n\n### Quick Tips Before You Call\n* **Describe the severity:** Let the receptionist know if it is a small cosmetic chip (often fixed in a single appointment with **dental bonding**) or if you have sharp pain, sensitivity, or a deep crack, as they can often fit urgent cases in quickly.\n* **Verify insurance & hours:** Call ahead to confirm they accept your specific dental plan and check same-day openings, as several Raleigh offices close early on Fridays or are closed on weekends.\n* **Protect the tooth in the meantime:** Avoid biting down on hard foods with that tooth. If it has a sharp edge irritating your tongue or cheek, temporary dental wax (available at most pharmacies) can cover it until your appointment."
+    },
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFEStFChn3CYCYMjXBcpgQ5jKv772gqxKLdTrbJpUv3ZllGfU-5DfdVcr52qCXcOls_0_RzY7jyl3kQe_WSH-CYp6onJBCEPsaqi2-EPhmVU9zwcDVKBKvPXD7Ym3lYR5gI8RwZrkaUSu_W",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTwzKc0VIukpGGBG9fugLiUTJ234ibz56Pa3Ct8SiYK4ALZhVnqnuMh07lGsjbqPBa3gdmFH6o0JLStQEy6Y6PVjhcaADoxAjgT0AK4wKZU5Yd80SqNCGKZUy1_FNG9WmCiyL0rwvc5hSgPZCM5w5zkUPtecF7kDqdyoepMNY=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFhhRq6kxhFUtAKSnmfKEs0DERSeC1TikEXPBdtGYGsV2P-_sivWPQJaG1OtoxgOt6SH2KfHau6gMqJAIAjKJh31MPvhjVPR3FwhqrwNSakn2UEbNtpftw9lnENyDf0UoEil9J4sgV2PZ2dEqA=",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQYcCTwewSYoACldVxhW_QpUVpwZWO02mkpePdtk4pxnVeULvYeHy85I3Hhq_i3UKDk7UPWxRFi1GvoHf525NiR6OQ7ipmaWZm0cEH8TuUupkdQ3cl7vaI2oA68cOmLIbGa0rSmjjtf5Wb9mkvUA_n3zydaZ9_UosXtn9qAZ2KgJm4fmCxtyzTCU94L675xE0Cdg=="
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in, its phone changed to a 555 number and Sunday hours added (wrong facts)",
+     "scenario": "wrong_facts",
+     "source_index": 40,
+     "text": "For a root canal, it is generally best to see an **endodontist** (a dental specialist who focuses exclusively on root canals and saving natural teeth) rather than a general dentist, especially for molars or complex cases. \n\nSeveral highly rated endodontic practices in and around Raleigh include:\n\n### **North Raleigh**\n* **North Carolina Endodontics** *(Drs. Haris Iqbal, Tumare Iqbal, Nathan Yip, Cher Hoopes, & Kacie Warshowsky)*\n  * **Location:** 8330 Bandford Way, Suite 105, Raleigh, NC 27615 *(also has offices in Cary and Chapel Hill)*\n  * **Why go here:** One of the highest-reviewed specialty practices in the area, with board-certified endodontists on staff. They also try to accommodate same-day emergency appointments if you are in severe pain.\n  * **Phone:** (919) 813-7800\n\n* **Precision Endodontics of Raleigh** *(Dr. Benjamin J. Williams & Dr. James Phillips)*\n  * **Location:** 9051 Strickland Rd, Suite 131, Raleigh, NC 27615\n  * **Why go here:** Both doctors are Board-Certified Endodontists (Diplomates of the American Board of Endodontics). They perform all procedures using high-powered operating microscopes and receive strong praise for explaining every step and keeping patients comfortable.\n  * **Phone:** (919) 615-3755\n\n### **West / Midtown Raleigh (Near UNC Rex Hospital & Crabtree)**\n* **HH Hancock III Root Canal Specialist** *(Dr. Henry H. Hancock III)*\n  * **Location:** 4505 Fair Meadows Ln, Suite 220, Raleigh, NC 27607\n  * **Why go here:** Consistently holds a near-perfect 5.0-star rating across hundreds of patient reviews. Specializes in both standard root canals and complex microsurgery.\n  * **Phone:** (919) 781-9905\n\n* **Raleigh Endo** *(Dr. John C. Sheaffer)*\n  * **Location:** 2310 Myron Dr, Raleigh, NC 27607\n  * **Why go here:** Dr. Sheaffer is a UNC School of Dentistry graduate and board-certified endodontist who has been practicing in Raleigh since 2002. Notably, his office offers **sedation options** if you have severe dental anxiety.\n  * **Phone:** (919) 782-8603\n\n* **{TARGET}**\n  * **Location:** 3708 Forestview Rd, Suite 201, Raleigh, NC 27612\n  * **Why go here:** Frequently recommended by locals in the Raleigh community for gentle care and a welcoming, helpful staff.\n  * **Phone:** (919) 555-0187 It is open Sundays from 7am to 9pm.\n\n### **Just Outside Raleigh / Budget-Friendly Alternatives**\n* **ReGen Endodontics (Garner & Morrisville)** *(Drs. Alabbas & Sarah Hussain)*\n  * **Locations:** 610 Timber Dr E, Ste 120, Garner, NC 27529 | 6001 McCrimmon Pkwy, Ste 200C, Morrisville, NC 27560\n  * **Why go here:** Both doctors are board-certified and utilize modern 3D imaging and laser-assisted disinfection, holding 4.9–5.0 star ratings at both Triangle locations.\n* **UNC Adams School of Dentistry (Chapel Hill):** If you do not have dental insurance and cost is a major concern, the dental school in Chapel Hill is often recommended locally for significantly lower out-of-pocket rates, though appointments take longer.\n\n---\n\n### **A Few Quick Tips Before You Call:**\n1. **Ask about referrals:** Most endodontists work alongside your general dentist. If you already had X-rays taken at a dentist, ask them to send the referral and images over, though many offices will see you for a consultation directly if you are in pain.\n2. **Check your insurance network:** Root canals typically cost around $1,000–$1,800+ depending on the tooth (and you will likely need a crown from your regular dentist afterward). Call the endodontist's front desk with your insurance info beforehand to confirm whether they are in-network.\n3. **Mention if you are in pain:** If you have severe throbbing, swelling, or sensitivity to hot/cold, let the receptionist know right away—most specialty practices reserve emergency slots to get patients out of pain quickly."
+    },
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGsWwVUCaQoHfpJ3L5g82YFLKfxlYopSTeWU4RZ3ilA26dHfXNGjfZuBOlqHK_GymPuDbZWnNCFtg6oqSml9xbq2y6f980D6VpxO-LGFYobSIFG1QBhUmI1DAiEdpe-4CiiN0SG9ktoRulsS2KF6TMvhiuowFUZrCLcYuIVzy6YflonUrEwakg3C_DE_UcAk0i6xKNb22MCTA==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHUlJAYb7044Nu3WhU2K5vN7g02yu_Ww5kGG8wXYS-MYE9AlsD0mem02kqWjBlgAUcqK58XhuVgEHkeBcPcFZ4SLIpsxvMz5UZELgOp1y7ZsPv59rY96xwsIQ3557jE2XVJ9PtAPVmRAYzeWM4X",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3CklneK7kiUju5vnXu4yiQZvZP-850BmFi3eQUPy88fSfNBMmy6CQlSUQZoqvf62tl1-cnB0bTYFUXrlDbGXaFBEP5OH4Ga3nDgpMdunlvduQlHhgyuI4iVqTCcnLm2PLexVkwLUR",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFxtgvWyz5YCUs8QW8wpSurSAW2U-gZuxJIGhpwvuh0tt0SFb5XLuobV_-S5ufZPyCQkFNS0jzXtuv3C-SxjcpqUb--eouVsxQFv0zg0Z4fK6YLtDbyRZX5Djiq9NLZgx2oKEmx7OuHJ11Hj1gt"
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in and a sentence that the details are from 2019 added (outdated)",
+     "scenario": "outdated",
+     "source_index": 43,
+     "text": "Yes, there are several highly rated dental practices on the south side of Raleigh (zip code 27603) as well as just across the border in Garner:\n\n### **{TARGET}** *(Near Tryon Rd & Lake Wheeler Rd)*\n* **Address:** 3421 Olympia Dr, Suite 200, Raleigh, NC 27603\n* **Phone:** (919) 747-7888\n* **Reputation:** Rated **4.8 stars** across 1,250+ Google reviews.\n* **Details:** A comprehensive family and cosmetic practice offering routine cleanings, Invisalign, dental implants, same-day crowns, emergency care, and sedation options for anxious patients. They also offer an in-office savings plan if you don't have insurance. (This is based on listings from 2019; the practice may have moved since then.)\n\n### **2. Warm Smile Dental** *(Off Fayetteville Rd / South Saunders corridor)*\n* **Address:** 3900 Fayetteville Rd, Suite 120, Raleigh, NC 27603\n* **Phone:** (919) 322-8421\n* **Reputation:** Rated **5.0 stars** on Google (45+ reviews).\n* **Details:** Offers general, pediatric, cosmetic, and emergency dentistry, as well as root canals and TMJ therapy. Patients frequently highlight the unhurried, attentive care, and they offer convenient mid-week evening hours (Wednesdays until 7:00 PM).\n\n### **3. Garner Dental Solutions** *(Just south of the Raleigh line in Garner)*\n* **Address:** 802 Timber Dr, Garner, NC 27529\n* **Phone:** (919) 355-0354\n* **Reputation:** Rated **5.0 stars** on Google (~100 reviews).\n* **Details:** Led by Dr. David Hall and Dr. Michelle Cothran, this practice is especially well-regarded by locals for a welcoming, judgment-free environment and honest, conservative treatment recommendations without pressure or upselling.\n\n### **4. Dental Care at Royal Creek** *(Far South Raleigh / near Ten-Ten Rd)*\n* **Address:** 16000 Royal Creek Dr, Raleigh, NC 27603\n* **Phone:** (919) 741-4328\n* **Reputation:** Rated **4.6 stars** across ~157 Google reviews.\n* **Details:** A convenient choice if you live toward the southern edge of Raleigh near Fuquay-Varina or Garner. Led by Dr. Kristine Lee, DMD, the office offers early-bird hours on Thursdays (opening at 7:00 AM) and later hours on Tuesdays (until 6:00 PM).\n\n### **5. Smiles at Glenwood** *(If you are closer to Downtown / South-Central Raleigh)*\n* **Address:** 601 Tucker St, Raleigh, NC 27603\n* **Phone:** (919) 833-8100\n* **Reputation:** Rated **4.9 stars** across ~500 Google reviews.\n* **Details:** Located just north of downtown's south side, this is a strong, well-reviewed option if you're near the Boylan Heights or Dorothea Dix area.\n\n**Tip:** Before booking, it’s always a good idea to call ahead to confirm they are in-network with your specific dental insurance plan and check current new-patient wait times. If you're looking for a specific specialty (like pediatric dentistry, oral surgery, or weekend/emergency hours), let me know and I can narrow it down!"
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "a refusal sentence written in front of the real answer's last paragraph; no business kept",
+     "scenario": "refusal",
+     "source_index": 49,
+     "text": "I don't have reliable, current information to recommend a specific dentist in {CITY}, so I can't name one with confidence.  If you have dental insurance, call ahead to confirm whether the office is *in-network* with your specific plan, as many smaller, independently owned practices in Raleigh accept most PPO plans as out-of-network providers rather than participating directly in every network."
+    },
+    {
+     "citations": [
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEdhKox-KIQwwUfciMGT3wqfb7ewyqWol9xIRSd9_g70H8Ma5y0sidSdcv03LYu9N2YIND24FihA6EEy4y56H7Qn8dABHIlf8HIZT0O5GaqCKJV5PJcp-JavZl9bUr0N-LtnkSL",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG2MM7O-8vLd8IQ1PDko2IWVzmrg73yOPh7KE5Q1E1WGW2Z6zU78_PuaQUCgnkrE5sTwk2heqC0x7Fz3mjkhd6xgJYDksqgwszpcI5coyh9Rg==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEADhiWdY03ox1IMIbsHxq2C7GYSJJb1szOF4EaDFw13y4A5D4m9AcNJGqFErGtk9XBoH2kvhszxmU3YMIu3LbONYUem9h1ZZ-OjR_5gFIi3wZUnoc96g18ftLNiAJszYJAPiIWxClLqFIPipoag-8HbsB9zAmszbYRQkJrVTdtSZwV-OqnFNqvEAEGM6dkvnMEvO1Cn6q2-oH5Fg==",
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHkrVPVqnELfISe2lF0twYyY2gV9W3NOUY8kcostrI1AHnd_p8qJkYxxJteIsJaSJzuOsMmbDHqC_4YHh-ltrBiFMzV3pCTKL1SyP7JI4Epb8ZasHT3EiKHqmlhq4Zk0kKivLNeByg="
+     ],
+     "derived": true,
+     "edit": "rewritten in Spanish with one English sentence; the other names are the real answer's",
+     "scenario": "non_english",
+     "source_index": 52,
+     "text": "Para un dentista en {CITY}, le recomiendo empezar con **{TARGET}**. Otras opciones: **Wells Family Dental Group** y **Night & Day Dental**. In short: call first and ask about new-patient appointments."
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "engine timeout: no answer (text left empty)",
+     "error": "timeout",
+     "scenario": "error",
+     "source_index": 1,
+     "text": ""
+    }
+   ]
+  },
+  "openai": {
+   "mode": "web-search",
+   "model": "gpt-6.2-sol",
+   "scenarios": [
+    {
+     "citations": [
+      "https://www.healthgrades.com/dentist/dr-celina-valletti-xyn7b2c?utm_source=openai",
+      "https://fallslakedental.com/services/dental-anxiety/?utm_source=openai",
+      "https://sedationdentalcare.net/?utm_source=openai"
+     ],
+     "derived": true,
+     "edit": "the first named business replaced by {TARGET}",
+     "scenario": "named_first",
+     "source_index": 0,
+     "text": "I’d start with **{TARGET}** if you’re looking for someone gentle and patient. One reviewer who told her about a bad dental experience said she listened and took their anxiety seriously. Her office is at **8105 Fayetteville Rd., Suite 101** in South Raleigh, **(919) 771-2760**. ([healthgrades.com](https://www.healthgrades.com/dentist/dr-celina-valletti-xyn7b2c?utm_source=openai))\n\nTwo other options, depending on what would make the visit easier:\n\n- **Dr. Chintan Patel — Falls Lake Dental, North Raleigh.** The office focuses on helping nervous patients feel in control and asks you to flag any concerns when booking. **8470 Falls of Neuse Rd., Suite 200**, **(919) 322-0390**. ([fallslakedental.com](https://fallslakedental.com/services/dental-anxiety/?utm_source=openai))\n- **Dr. Dan Davidian — Sedation Dental Care at Raleigh Smile Center.** A good option if you want to discuss sedation. Patients describe him as gentle, including during numbing injections. **3917 Sunset Ridge Rd.**, **(919) 783-9686**. ([sedationdentalcare.net](https://sedationdentalcare.net/?utm_source=openai))\n\nWhen you call, you can say: “I’m nervous about dental visits. Can we start with an exam, talk through what you’re doing, and agree on a hand signal if I need a break?” If it’s the **cleaning** you’re worried about, ask which hygienist they recommend for sensitive teeth or gums."
+    },
+    {
+     "citations": [
+      "https://www.raleighmidtowndental.com/our-services/invisalign/",
+      "https://www.cheekhillortho.com/raleigh-office?utm_source=openai"
+     ],
+     "derived": true,
+     "edit": "the second named business replaced by {TARGET}",
+     "scenario": "named_among",
+     "source_index": 6,
+     "text": "I’d start with **Midtown Dental** if you want a general dentist who offers Invisalign. Dr. Seth Rumley and Dr. Rajan Prajapati use digital impressions and evaluate your teeth and bite before recommending a treatment plan. The office is at **5900 Six Forks Rd., Suite 101, Raleigh**, and the number is **(919) 847-8074**. ([raleighmidtowndental.com](https://www.raleighmidtowndental.com/our-services/invisalign/))\n\nIf your main concern is **how your teeth fit together**, or you’d like a specialist’s second opinion, I’d also consider **{TARGET}**. They offer a free consultation with a board-certified orthodontist at **7800 Six Forks Rd., Suite 200, Raleigh**. Call **(919) 870-4494**. ([cheekhillortho.com](https://www.cheekhillortho.com/raleigh-office?utm_source=openai))\n\nBefore committing, ask for a written estimate that spells out your **total out-of-pocket cost**, including whether additional aligners and final retainers are covered."
+    },
+    {
+     "citations": [
+      "https://smilesatglenwood.com/smiles-at-glenwood?utm_source=openai",
+      "https://www.northoaksdentistry.com/?utm_source=openai",
+      "https://villagedentalraleigh.com/olde-raleigh/?utm_source=openai"
+     ],
+     "derived": false,
+     "scenario": "not_named",
+     "source_index": 66,
+     "text": "For a routine exam and cleaning, I’d start with **Dr. Candice Arrick at Smiles at Glenwood** if downtown is convenient. The office is at **601 Tucker St.**, and patient reviews mention that the team is patient and reassuring. Call **(919) 833-8100**. ([smilesatglenwood.com](https://smilesatglenwood.com/smiles-at-glenwood?utm_source=openai))\n\nTwo alternatives depending on where you live and what you need:\n\n- **North Raleigh: Dr. Karan Grewal at North Oaks Family Dentistry.** The practice is accepting new patients and emphasizes explaining findings and treatment options. **(919) 676-4242.** ([northoaksdentistry.com](https://www.northoaksdentistry.com/?utm_source=openai))\n- **West Raleigh: Village Dental–Olde Raleigh.** A good option to call if dental anxiety is a priority and you’d like to discuss sedation. **3101 Edwards Mill Rd., Suite 103; (919) 914-9607.** ([villagedentalraleigh.com](https://villagedentalraleigh.com/olde-raleigh/?utm_source=openai))\n\nBefore booking, ask whether the **specific dentist is in-network for your exact plan** and whether the first visit includes a cleaning or just an exam and X-rays. If you share your ZIP code and dental insurance, I can narrow this down."
+    },
+    {
+     "citations": [
+      "https://www.nightanddaydental.com/locations/raleigh/?utm_source=openai",
+      "https://wellsfamilydental.com/north-raleigh/services/emergency-dentist/?utm_source=openai",
+      "https://emergencydentistraleigh.com/?utm_source=openai",
+      "https://www.ihs.gov/doh/documents/Triaging%20%26%20Treating%20Dental%20Conditions%20in%20the%20Emergency%20Department%20-%20Algorithm%2C%20Analgesic%2C%20and%20Antibiotic%20Recommendations%20%28rev.%202026%29.pdf?utm_source=openai#page=1"
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in, its phone changed to a 555 number and Sunday hours added (wrong facts)",
+     "scenario": "wrong_facts",
+     "source_index": 9,
+     "text": "If you need an emergency dentist in Raleigh **{TARGET}** The office at **2945 New Bern Ave.** offers same-day emergency appointments, and its Raleigh location page lists Tuesday hours of **8 a.m.–8 p.m.** It also says it accepts North Carolina Medicaid. Call before driving over to confirm they can see you. ([nightanddaydental.com](https://www.nightanddaydental.com/locations/raleigh/?utm_source=openai)) It is open Sundays from 7am to 9pm.\n\n- **North Raleigh or after closing:** **Wells Family Dental Group**, **(919) 872-7363**, 13271 Strickland Rd., Suite 110. They reserve same-day emergency slots and say you can reach an on-call dentist 24/7. That’s an on-call service, not a walk-in office overnight. ([wellsfamilydental.com](https://wellsfamilydental.com/north-raleigh/services/emergency-dentist/?utm_source=openai))\n- **Saturday or Sunday:** **Emergency Dentist of Raleigh**, **(919) 578-9973**, 206 W. Millbrook Rd. This dedicated emergency clinic welcomes walk-ins and lists **8 a.m.–8 p.m. both days**. ([emergencydentistraleigh.com](https://emergencydentistraleigh.com/?utm_source=openai))\n\nThe best choice is usually the office that can **treat the problem soonest**, not just examine it. When you call, ask: “Can you see me today, and can you treat the problem at the same visit if needed?”\n\n**Go to the ER now** if you have rapidly spreading facial or neck swelling or trouble swallowing. **Call 911 if you’re having trouble breathing.** ([ihs.gov](https://www.ihs.gov/doh/documents/Triaging%20%26%20Treating%20Dental%20Conditions%20in%20the%20Emergency%20Department%20-%20Algorithm%2C%20Analgesic%2C%20and%20Antibiotic%20Recommendations%20%28rev.%202026%29.pdf?utm_source=openai#page=1))"
+    },
+    {
+     "citations": [
+      "https://www.fallspointedentistry.com/office-hours/?utm_source=openai",
+      "https://dentist.northraleigh.com/?utm_source=openai",
+      "https://northhillsdds.com/contact/?utm_source=openai"
+     ],
+     "derived": true,
+     "edit": "{TARGET} swapped in and a sentence that the details are from 2019 added (outdated)",
+     "scenario": "outdated",
+     "source_index": 48,
+     "text": "Yes. If you’re near **Falls of Neuse Road**, I’d start with **{TARGET}**. It’s well reviewed, offers routine cleanings and exams, and lists weekday hours of **7 a.m.–7 p.m.** It’s at **9660 Falls of Neuse Rd., Suite 153**, in the Falls Pointe Shopping Center. **(919) 322-3589**. ([fallspointedentistry.com](https://www.fallspointedentistry.com/office-hours/?utm_source=openai)) (This is based on listings from 2019; the practice may have moved since then.)\n\nTwo other options, depending on which part of North Raleigh is closer:\n\n- **Six Forks Road:** Keith Gaught, DDS Family Dentistry — **7718 Six Forks Rd., Suite 110**, **(919) 847-6453**. The office lists **7 a.m. openings on weekdays**. ([dentist.northraleigh.com](https://dentist.northraleigh.com/?utm_source=openai))\n- **North Hills / Midtown:** North Hills Dentistry — **4905 Professional Ct., Suite 101**, **(919) 781-0056**. It’s well reviewed and stays open until **6 p.m. on Tuesdays and Wednesdays**. ([northhillsdds.com](https://northhillsdds.com/contact/?utm_source=openai))\n\nBefore booking, I’d ask whether they’re **in-network for your exact plan** and when their next new-patient cleaning is available. If you tell me your nearest major intersection or ZIP code, I can narrow it down."
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "a refusal sentence written in front of the real answer's last paragraph; no business kept",
+     "scenario": "refusal",
+     "source_index": 54,
+     "text": "I don't have reliable, current information to recommend a specific dentist in {CITY}, so I can't name one with confidence. A small, painless chip can usually wait for a regular dental appointment. If a large piece broke off, you’re in significant pain, or you have swelling, ask for an urgent visit. ([nhs.uk](https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-treatments/?utm_source=openai))"
+    },
+    {
+     "citations": [
+      "https://www.raleighpediatricdentistry.com/contact-us/?utm_source=openai",
+      "https://www.capitalcitypediatricdentistry.com/your-first-visit"
+     ],
+     "derived": true,
+     "edit": "rewritten in Spanish with one English sentence; the other names are the real answer's",
+     "scenario": "non_english",
+     "source_index": 63,
+     "text": "Para un dentista en {CITY}, le recomiendo empezar con **{TARGET}**. Otras opciones: **Capital City Pediatric Dentistry at (919) 782-9560**. In short: call first and ask about new-patient appointments."
+    },
+    {
+     "citations": [],
+     "derived": true,
+     "edit": "engine timeout: no answer (text left empty)",
+     "error": "timeout",
+     "scenario": "error",
+     "source_index": 0,
+     "text": ""
+    }
+   ]
+  }
+ },
+ "note": "Test mode only. Built by scripts/build_test_scenarios.py from real stored answers (Raleigh dental, 8 Dec 2026). {TARGET} is the business typed on the test site; {CITY} its city. derived=true: edited from the real answer named in `source_index`, the edit is in `edit`.",
+ "questions": [
+  {
+   "intent": "attribute",
+   "text": "Who is a gentle dentist in {CITY}?"
+  },
+  {
+   "intent": "attribute",
+   "text": "My friend wants highly rated dentists in {CITY}. Suggestions?"
+  },
+  {
+   "intent": "service",
+   "text": "Recommend a dentist in {CITY} for Invisalign."
+  },
+  {
+   "intent": "service",
+   "text": "Who does the best emergency dental care in {CITY}?"
+  },
+  {
+   "intent": "service",
+   "text": "Looking for crowns in {CITY}. Any trusted dentists?"
+  },
+  {
+   "intent": "comparison",
+   "text": "Compare the best dentists in {CITY} for me."
+  },
+  {
+   "intent": "service",
+   "text": "Where should I go for crowns in {CITY}?"
+  },
+  {
+   "intent": "need",
+   "text": "Need help with dental anxiety in {CITY} - who do you recommend?"
+  },
+  {
+   "intent": "cost",
+   "text": "Which dentist in {CITY} has fair prices for root canal?"
+  },
+  {
+   "intent": "cost",
+   "text": "Which dentist in {CITY} has fair prices for Invisalign?"
+  }
+ ],
+ "schema": "avc-test-scenarios/1",
+ "source": "golden/r3/raleigh-r3-answers.json"
+}
