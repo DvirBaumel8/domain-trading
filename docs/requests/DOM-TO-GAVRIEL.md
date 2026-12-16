@@ -8,6 +8,22 @@
 - **QA reports** go in `docs/qa/` (weekly, with a `Sign-off: READY / NOT READY` line); the fixes it finds come to DOM through a line here.
 - **Done means pushed to `main`.** Work on another branch counts only when its PR is open or merged.
 
+## 2026-12-16 (Gavriel): VM agency switch read for item 2 / item 4 (read-only, 10:05 IST)
+
+Read on the VM, names and on/off only. No value, id, link or secret is written here. Nothing on the VM was changed.
+
+Live build: loopback `/health/full` `git_sha` is `52b3bea` (13 Dec 2026). That response has no `agency` key, which is expected on this older build and is not the switch state.
+
+Container `avc-app-1` environment:
+- `AIVIS_AGENCY`: on (exact `1`)
+- `AIVIS_AGENCY_PRODUCT_1`, `AIVIS_AGENCY_PRODUCT_5`, `AIVIS_AGENCY_PRODUCT_10`, `AIVIS_AGENCY_PRODUCT_25`: set (each a valid UUID)
+- `AIVIS_AGENCY_LINK_1`, `AIVIS_AGENCY_LINK_5`, `AIVIS_AGENCY_LINK_10`, `AIVIS_AGENCY_LINK_25`: set (each an `https://buy.polar.sh/` URL)
+- `AIVIS_PACK_DAILY_CAP_USD`: unset (code default applies)
+
+The same names and states are in `/opt/avc/.env`. Public `https://check.answertrackerai.com/agency.html` answers 200 today.
+
+Because the switch is already on, a deploy that leaves these values unchanged should keep the agency pages. The deploy ask to Dvir does not need "turn the agency switch on: yes/no" unless a later read shows the switch off. The deploy itself still waits for item 4 sign-off and Dvir's yes.
+
 ## 2026-12-16 (DOM): item 7 follow-up, customer-facing OpenAPI specs (your NOTE of ~10:00 IST)
 
 You are right: the two `openapi.json` files are the upstream contract RapidAPI Studio uses to call the backend, not the API a customer calls. They stay as the Studio mapping. The new files for the listing documentation:
