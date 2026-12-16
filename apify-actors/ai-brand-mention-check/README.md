@@ -2,7 +2,7 @@
 
 Is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON.
 
-**Returns** one row per question and engine: `brand`, `engine`, `prompt`, `status`, `mentioned`, `mentionType`, `rank`, `listLength`, `competitorCount`, `brandCited`, `searchUsed`, `sentiment`, `errorCode`, `checkedAt`. A SUMMARY record in the key-value store holds the mention rate and average rank per engine. Derived fields only: see the next section.
+**Returns** one row per question and engine: `brand`, `engine`, `prompt`, `status`, `mentioned`, `mentionType`, `rank`, `listLength`, `competitorCount`, `competitors`, `brandCited`, `citedUrls`, `answerText`, `searchUsed`, `sentiment`, `errorCode`, `checkedAt`. A SUMMARY record in the key-value store holds the mention rate and average rank per engine.
 
 **Cost:** pay per result. An answer that came back is a result; error rows are not charged. See the Pricing tab for current prices.
 
@@ -14,15 +14,29 @@ Is your brand named when people ask AI? The Actor asks AI assistants buyer-style
 
 This is a fast sampling check. It asks small, low-cost models through their APIs, one answer per question. API answers differ from the consumer apps people open in a browser or on a phone, and the same question can get a different answer on another run. Use it to see patterns across many questions and engines, not to prove what one person would see.
 
-## What is not exported
+## What a row looks like
 
-The Actor writes a dataset and a SUMMARY record only. It has no page where search suggestions or clickable citations can be shown next to an answer, so it never exports answer text, quoted lines, cited URLs or the names of other brands. The answer is read in memory to decide the derived fields above, then discarded. `includeAnswerText` is kept so old inputs still work, but it is ignored. `competitorCount` is a count only, and `brandCited` is a yes or no.
+Each answer that came back is one row. `answerText` is the first 1,500 characters of the answer, `citedUrls` the web addresses the engine cited, and `competitors` the other brands the answer names, in its order. Shortened example:
+
+```json
+{
+  "brand": "Asana", "domain": "asana.com", "category": "project management software", "promptIndex": 1,
+  "prompt": "Which project management software would you recommend?", "engine": "chatgpt", "model": "gpt-6-luna",
+  "status": "ok", "errorCode": null, "mentioned": true, "mentionType": "listed", "rank": 1, "listLength": 3,
+  "competitorCount": 2, "competitors": ["Trello", "Monday.com"], "brandCited": true,
+  "citedUrls": ["https://asana.com/pricing"], "searchUsed": true, "sentiment": "positive", "extraction": "llm",
+  "answerText": "Here are some options:\n\n1. **Asana** - flexible task and project views\n2. **Trello** - simple boards\n3. **Monday.com** - customisable workflows",
+  "latencyMs": 2140, "checkedAt": "2026-12-14T09:30:00+00:00"
+}
+```
+
+Set `includeAnswerText` to false to leave `answerText` empty; the URLs and competitor names are still given. Error rows carry no answer, URLs or names. For one engine whose search-grounded answers may only be shown next to its own search suggestions, which a dataset cannot do, rows never carry `answerText` or `citedUrls`. Their mention, rank and competitor fields are filled as usual.
 
 ## How a row is decided
 
 - **Questions.** Give your own in `prompts` (up to 20), or give a `category` and the Actor asks the first `promptCount` of eight fixed buyer-style questions, for example "Which project management software would you recommend?". Add a `location` to ask for a place; engines that support it also get it as the approximate search location.
 - **Mentioned yes or no** is plain text matching, never an AI. A name matches on whole words, in any letter case, when it has several words, a digit, a dot or a hyphen, or is not an everyday English word. A name that is also an everyday word (such as Linear, Notion or Apple) counts only when it is written exactly as you typed it and stands in a list item, bold text, heading or table cell, or when your `domain` appears in the answer or in a cited URL. "A linear workflow" is not Linear.
-- **Rank and competitor count** are read from the answer by a small model that treats the answer as data only. Every name it returns must appear in the answer text, and it can never change `mentioned`. If that call fails, a simple list parser is used instead and the row says `extraction: heuristic`.
+- **Rank and competitors** are read from the answer by a small model that treats the answer as data only. Every name it returns must appear in the answer text, and it can never change `mentioned`. If that call fails, a simple list parser is used instead and the row says `extraction: heuristic`.
 - **Sentiment** is an AI judgement of the tone toward your brand, not a measurement. It is empty when the brand is not mentioned.
 - **Web search.** `searchUsed` tells you whether the engine searched. Answers without a search are counted in the summary warnings.
 - **`brandCited`** is true when a cited URL is on your domain or one of its subdomains.

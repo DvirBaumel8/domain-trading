@@ -82,9 +82,9 @@ def test_a7_snippet_is_a_verbatim_substring_and_short():
     assert mention("nothing here", "Asana").snippet is None
 
 
-def test_a7_row_has_no_quoted_line_or_answer_text():
+def test_a7_row_has_answer_text_but_no_quoted_line():
     row = drive(inp(engines=["claude"], promptCount=1)).rows[0]
-    assert row["mentioned"] is True and not {"snippet", "answerText", "citedUrls", "competitors"} & set(row)
+    assert row["mentioned"] is True and "snippet" not in row and row["answerText"].startswith("Top picks:")
 
 
 def test_common_word_list_is_bundled():

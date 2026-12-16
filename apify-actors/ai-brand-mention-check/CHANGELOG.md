@@ -12,5 +12,9 @@
 ## 0.3.0 (actor.json version `0.3`)
 - Free-plan runs make no provider call (CR-apify-brand-mention-zero-free-burn-2026-12-13): `FREE_PLAN_MAX_ROWS` now defaults to 0, and a run with 0 rows allowed stops before any call with a paid-plan message. The owner can still raise it as an Actor environment variable; local fake mode (`USE_FAKE_PROVIDERS=1`) keeps 6. Paying runs and the spend guard are unchanged.
 
+## Unreleased (actor.json version stays `0.3`; not pushed, goes with a Dvir-approved push batch)
+- Rows carry what the answer gave again (CR-apify-brand-mention-output-and-listing-2026-12-14): `answerText` (the first 1,500 characters; null when `includeAnswerText` is false, which now works again), `citedUrls` and `competitors` (names, up to 15). Error rows carry null. `SUMMARY` stays rates and counts only. Price, version and environment switches unchanged.
+- Icon: `.actor/icon.png` (512x512) and its source `.actor/icon.svg`, drawn by `scripts/make_icon.py`; for upload by hand.
+
 ## Release checklist
 Only from Dvir's machine, after his OK: `apify push`, then add the actor id to `ACTOR_IDS` in `../tools/sync-store-meta.py` and run it, then check the Store page. Provider keys are set as Actor environment variables on Apify, never in the repo.

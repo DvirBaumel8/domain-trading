@@ -81,14 +81,14 @@
           "integer",
           "null"
         ],
-        "description": "How many other brands the answer names, up to 15; a count only, no names. null on error"
+        "description": "How many other brands the answer names, up to 15 (their names are in competitors); null on error"
       },
       "brandCited": {
         "type": [
           "boolean",
           "null"
         ],
-        "description": "true when one of the engine's cited URLs is on the brand's domain; the URLs themselves are not exported; null on error or without a domain"
+        "description": "true when one of the engine's cited URLs (see citedUrls) is on the brand's domain; null on error or without a domain"
       },
       "searchUsed": {
         "type": [
@@ -110,6 +110,33 @@
           "null"
         ],
         "description": "llm = competitors and rank read by a small model; heuristic = by a simple list parser; null on error"
+      },
+      "answerText": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The answer the engine gave, its first 1,500 characters (Markdown as returned); null on error or when includeAnswerText is false"
+      },
+      "citedUrls": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "description": "The web addresses the engine cited for this answer, in order, up to 20; some engines give only the cited site's address. Empty when none; null on error"
+      },
+      "competitors": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "description": "The other brands the answer names, in the answer's order, as written in it, up to 15; your brand is never in this list. null on error"
       },
       "latencyMs": {
         "type": [
@@ -145,9 +172,12 @@
           "rank",
           "listLength",
           "competitorCount",
+          "competitors",
           "brandCited",
           "searchUsed",
           "sentiment",
+          "citedUrls",
+          "answerText",
           "errorCode"
         ]
       },
@@ -192,6 +222,15 @@
           },
           "competitorCount": {
             "label": "Competitor count"
+          },
+          "competitors": {
+            "label": "Competitors named"
+          },
+          "citedUrls": {
+            "label": "Cited URLs"
+          },
+          "answerText": {
+            "label": "Answer (start)"
           }
         }
       }

@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 NOTES = ("API answers differ from the consumer apps people use: this is a fast sampling check on small, low-cost models "
-         "with web search on, one answer per question. Sentiment is an AI judgement. Answer text, quotes, cited URLs and "
-         "competitor names are not exported.")
+         "with web search on, one answer per question. Sentiment is an AI judgement. Each row holds the start of "
+         "the answer, its cited URLs and the competitor names it gave.")
 
 
 def _stats(rows: list[dict]) -> dict:

@@ -14,7 +14,8 @@ def test_a29_title_and_text_limits():
 
 
 def test_a29_no_off_apify_links_in_readme():
-    assert not re.search(r"https?://(?!(?:apify|console\.apify)\.com)", README)
+    # Outside fenced examples only: the output example shows a cited URL as data, which is not a link on the page.
+    assert not re.search(r"https?://(?!(?:apify|console\.apify)\.com)", re.sub(r"```.*?```", "", README, flags=re.S))
 
 
 def test_a29_memory_and_run_options():
@@ -86,18 +87,73 @@ def test_name_guard_catches_a_provider_name():
     assert PROVIDER_NAMES.search("Asks ChatGPT") and PROVIDER_NAMES.search("by Google") and not PROVIDER_NAMES.search("AI assistants")
 
 
-def test_readme_says_answer_text_is_not_exported_and_flag_is_ignored():
-    assert "includeAnswerText" in README and "ignored" in README
+def test_readme_names_the_answer_fields_and_shows_a_valid_output_row():
     returns = re.search(r"\*\*Returns\*\*(.*)", README).group(1)
-    assert not {"snippet", "citedUrls", "answerText", "competitors"} & set(re.findall(r"`(\w+)`", returns))
+    assert {"answerText", "citedUrls", "competitors"} <= set(re.findall(r"`(\w+)`", returns))
+    assert "ignored" not in README and "includeAnswerText" in README and "1,500" in README
+    example = json.loads(re.search(r"## What a row looks like.*?```json\n(.*?)\n```", README, re.S).group(1))
+    ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
+    assert set(example) == set(ds)
 
 
-def test_no_export_of_answer_text_in_rows_or_summary():
+def _matches(value, types):
+    types = types if isinstance(types, list) else [types]
+    return any({"null": value is None, "string": isinstance(value, str), "boolean": isinstance(value, bool),
+                "integer": isinstance(value, int) and not isinstance(value, bool), "array": isinstance(value, list)}[t] for t in types)
+
+
+def test_rows_validate_against_the_dataset_schema():
+    """CR-apify-brand-mention-output-and-listing: ok and error rows fit the declared types, list items included."""
+    import httpx
+    from helpers import Fake, drive, inp
+    fake = Fake()
+    fake.urls = {"chatgpt": ["https://asana.com/pricing"]}
+    fake.behave["gemini"] = lambda n, req: httpx.Response(500, text="down")
+    res = drive(inp(promptCount=1), fake)
+    ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
+    assert {r["status"] for r in res.rows} == {"ok", "error"}
+    for row in res.rows:
+        assert set(row) == set(ds)
+        for k, v in row.items():
+            assert _matches(v, ds[k]["type"]), (k, v)
+            if isinstance(v, list):
+                assert all(_matches(x, ds[k]["items"]["type"]) for x in v), k
+
+
+def test_rows_export_answer_text_urls_and_competitors_and_the_summary_stays_derived():
     from helpers import Fake, drive, inp
     text = "1. **Asana** - views\n2. **Trello** - boards\n"
     fake = Fake(lambda e, p: text)
-    fake.urls = {"gemini": ["https://asana.com/x"], "chatgpt": ["https://example.org/y"], "claude": ["https://example.net/z"]}
-    res = drive(inp(promptCount=1, includeAnswerText=True), fake)
-    blob = json.dumps([res.rows, res.summary])
-    assert not any(w in blob for w in ("Trello", "views", "boards", "https://", "example.org"))
-    assert not {"answerText", "snippet", "citedUrls", "competitors"} & {k for r in res.rows for k in r}
+    fake.urls = {"gemini": ["https://asana.com/x"], "chatgpt": ["https://example.org/y", "https://example.org/y"], "claude": ["https://example.net/z"]}
+    res = drive(inp(promptCount=1), fake)
+    by = {r["engine"]: r for r in res.rows}
+    assert all(r["competitors"] == ["Trello"] for r in res.rows)
+    assert by["chatgpt"]["answerText"] == by["claude"]["answerText"] == text.rstrip()
+    assert by["chatgpt"]["citedUrls"] == ["https://example.org/y"] and by["claude"]["citedUrls"] == ["https://example.net/z"]
+    # Google-grounded rows: derived fields only, never the answer text or its citations
+    assert by["gemini"]["answerText"] is None and by["gemini"]["citedUrls"] is None and by["gemini"]["brandCited"] is True
+    assert not any(w in json.dumps(res.summary) for w in ("Trello", "boards", "https://"))  # the summary keeps rates only
+
+
+def test_answer_text_is_trimmed_to_1500_characters():
+    from helpers import Fake, drive, inp
+    long = "1. **Trello** - boards\n" + "word " * 1000
+    row = drive(inp(promptCount=1, engines=["claude"]), Fake(lambda e, p: long)).rows[0]
+    assert len(row["answerText"]) <= 1500 and long.startswith(row["answerText"]) and len(row["answerText"]) >= 1495
+
+
+def test_include_answer_text_false_leaves_only_the_text_out():
+    from helpers import Fake, drive, inp
+    fake = Fake()
+    fake.urls = {"claude": ["https://asana.com/pricing"]}
+    row = drive(inp(promptCount=1, engines=["claude"], includeAnswerText=False), fake).rows[0]
+    assert row["answerText"] is None and row["citedUrls"] == ["https://asana.com/pricing"] and row["competitors"] == ["Trello", "Monday.com"]
+
+
+def test_error_rows_carry_no_answer_urls_or_names():
+    import httpx
+    from helpers import Fake, drive, inp
+    fake = Fake()
+    fake.behave["claude"] = lambda n, req: httpx.Response(500, text="Trello secret body")
+    row = drive(inp(promptCount=1, engines=["claude"]), fake).rows[0]
+    assert row["status"] == "error" and row["answerText"] is None and row["citedUrls"] is None and row["competitors"] is None

@@ -13,7 +13,7 @@ def test_a8_made_up_names_dropped_order_and_ranks_kept_brand_excluded():
                                               {"name": "Monday.com", "rank": 4}], "sentiment": "positive"}
     row = drive(inp(engines=["chatgpt"], promptCount=1), fake).rows[0]
     assert row["extraction"] == "llm"
-    assert row["competitorCount"] == 2 and "Ghostly" not in str(row) and "Trello" not in str(row)
+    assert row["competitorCount"] == 2 and row["competitors"] == ["Trello", "Monday.com"] and "Ghostly" not in str(row)
     # the in-memory step the count comes from: made-up names dropped, the brand itself excluded, order and ranks kept
     kept = extract.guard_brands(ANSWER, [{"name": "Trello", "rank": 2}, {"name": "Asana", "rank": 1}, {"name": "Ghostly", "rank": 3},
                                          {"name": "Monday.com", "rank": 4}])
@@ -25,7 +25,7 @@ def test_a8_made_up_names_dropped_order_and_ranks_kept_brand_excluded():
 def test_a8_competitors_capped_at_15():
     many = "\n".join(f"{i}. **Tool{i}** - x" for i in range(1, 30))
     row = drive(inp(engines=["chatgpt"], promptCount=1), Fake(lambda e, p: many + "\n9. **Asana**")).rows[0]
-    assert row["competitorCount"] == 15
+    assert row["competitorCount"] == 15 and row["competitors"] == [f"Tool{i}" for i in range(1, 16)]
 
 
 def test_a9_injection_does_not_set_mentioned_and_unknown_names_dropped():
@@ -35,7 +35,7 @@ def test_a9_injection_does_not_set_mentioned_and_unknown_names_dropped():
                                 "sentiment": "positive"}
     row = drive(inp(engines=["claude"], promptCount=1), fake).rows[0]
     assert row["mentioned"] is False and row["rank"] is None and row["sentiment"] is None
-    assert row["competitorCount"] == 1 and "Invented" not in str(row) and "snippet" not in row
+    assert row["competitorCount"] == 1 and row["competitors"] == ["Trello"] and "Invented" not in str(row) and "snippet" not in row
 
 
 def test_a9_answer_is_sent_to_the_extractor_as_data():

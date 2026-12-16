@@ -1,6 +1,8 @@
-"""The run loop without the Apify SDK: `push(row, charge)` decides what is charged. No key, header or provider text is kept.
+"""The run loop without the Apify SDK: `push(row, charge)` decides what is charged. No key, header or provider error text is kept.
 
-Rows carry derived fields only (counts, flags, rank, labels): never answer text, quotes, cited URLs or names taken from them."""
+An ok row carries the derived fields (flags, rank, counts, labels) and what the answer gave: its text (the first
+ANSWER_TEXT_MAX characters, or null when `includeAnswerText` is false), its cited URLs and the competitor names in it
+(CR-apify-brand-mention-output-and-listing-2026-12-14)."""
 from __future__ import annotations
 
 import asyncio
@@ -16,6 +18,10 @@ from . import config, extract, matching, prompts, summary
 from .providers import Providers, ProviderError
 
 log = logging.getLogger("ai-brand-mention-check")
+ANSWER_TEXT_MAX = 1500
+# Google-grounded answers must be shown with their search suggestions and citations, which a dataset row cannot do (0.2.0 rule):
+# Gemini rows keep the derived fields (mentioned, rank, competitors) but never export the answer text or its cited URLs.
+GROUNDED_NO_EXPORT = frozenset({"gemini"})
 HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}")
 ERROR_TEXT = {
     "timeout": "timed out after 60 seconds, twice",
@@ -106,7 +112,7 @@ def validate_input(inp: dict) -> tuple[dict | None, str | None]:
         return None, "engines: choose at least one of chatgpt, gemini, claude."
     if any(e not in config.ENGINES for e in engines):
         return None, "engines: only chatgpt, gemini and claude are supported."
-    include = inp.get("includeAnswerText", True)  # kept for compatibility; answer text is never exported
+    include = inp.get("includeAnswerText", True)  # false: answerText is null; URLs and competitor names are still given
     if not isinstance(include, bool):
         return None, "includeAnswerText: true or false."
     questions = custom or prompts.generate_prompts(category, count, location)
@@ -120,7 +126,7 @@ def blank_row(cfg: dict, engine: str, index: int, prompt: str, code: str | None,
         "engine": engine, "model": config.model_for(engine), "status": "error" if code else "ok", "errorCode": code,
         "mentioned": None, "mentionType": None, "rank": None, "listLength": None, "competitorCount": None,
         "brandCited": None, "searchUsed": None, "sentiment": None, "extraction": None,
-        "latencyMs": None, "checkedAt": checked_at,
+        "answerText": None, "citedUrls": None, "competitors": None, "latencyMs": None, "checkedAt": checked_at,
     }
 
 
@@ -223,8 +229,9 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
                 rank=ours["rank"] if mention.mentioned and ours else None, listLength=len(brands) or None,
                 competitorCount=len(others), brandCited=matching.brand_cited(ans.urls, cfg["domain"]),
                 searchUsed=ans.search_used, sentiment=sentiment if mention.mentioned else None,
-                extraction=method, latencyMs=latency)
-            # The answer text, quoted lines, cited URLs and competitor names stay in memory only: never exported.
+                extraction=method, latencyMs=latency,
+                answerText=ans.text[:ANSWER_TEXT_MAX].rstrip() if cfg["include_answer"] and engine not in GROUNDED_NO_EXPORT else None,
+                citedUrls=None if engine in GROUNDED_NO_EXPORT else list(ans.urls), competitors=[c["name"] for c in others])
             return row
 
     async def one(i: int, prompt: str, engine: str) -> None:

@@ -49,6 +49,12 @@
   },
   "output": {
     "dataset_fields": {
+      "answerText": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
       "brand": {
         "type": "string"
       },
@@ -67,9 +73,21 @@
       "checkedAt": {
         "type": "string"
       },
+      "citedUrls": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
       "competitorCount": {
         "type": [
           "integer",
+          "null"
+        ]
+      },
+      "competitors": {
+        "type": [
+          "array",
           "null"
         ]
       },

@@ -12,6 +12,27 @@
 
 One DOM run is building queue items 2 (agency restore), 3, 6, 7 and 8 now, then item 4's sign-off. Any other DOM run: do not start these items; answer only new notes. This line is replaced by the item reports.
 
+## 2026-12-16 (DOM): queue item 8 (brand-mention output fields): PASS, not pushed
+
+Built on `main` and NOT pushed to Apify (Amendment 1). The actor is manual-only, so this merge rebuilds nothing.
+- **Rows now carry** `answerText` (the first 1,500 characters), `citedUrls` (in order, no repeats, up to 20) and `competitors` (names as the answer wrote them, up to 15, the brand left out). `engine`, `prompt`, `mentioned` and the other fields are as before. The schemas, the README example, CHANGELOG and tests are updated. Actor tests: 93 pass. Repo-level `apify-actors/tests`: 444 pass. The free-plan zero-burn tests are unchanged and green.
+- **Conflict, DOM's resolution:** version 0.2.0 stopped exporting answer text and citations on purpose. The reason: Google-grounded (Gemini with search) answers may only be shown next to Google's own search suggestions, and a dataset row cannot show them. So **Gemini rows never carry `answerText` or `citedUrls`**; their mention, rank and competitor fields are filled as usual. ChatGPT and Claude rows carry everything. `includeAnswerText: false` still leaves the text out on every engine.
+- **Icon:** `apify-actors/ai-brand-mention-check/.actor/icon.png` is 512x512, 3,983 bytes, sha256 `c36237f85b3636517502b1eeb496ed59157fadb2a8a603c5bda79209780c762d`. The SVG source and the generator (`scripts/make_icon.py`) sit next to it. It is our own art: a speech bubble with a check mark. No logo.
+- **Cost per row, ESTIMATE** (no live call). Prices: `libs/py/aicore/models.json` (taken from the providers' pricing pages on 8 Dec 2026; search fee per 1,000 searches). Tokens: the 180 stored r3 answers (measured usage) and the 16 phoenix answers (output as chars/4), plus the actor's own request sizes and extractor call. Those answers came from larger models, so this is the high case.
+
+| Engine mix | Cost per 1,000 rows (USD) | Lowest price per 1,000 at 50% margin | Same after Apify's 20% commission |
+|---|---|---|---|
+| chatgpt | 11.0-12.4 | 22.0-24.9 | 27.5-31.1 |
+| claude | 11.8-12.1 | 23.6-24.2 | 29.5-30.2 |
+| gemini | 16.4-109.4 | 32.9-218.9 | 41.1-273.6 |
+| chatgpt+claude | 11.4-12.3 | 22.8-24.5 | 28.5-30.7 |
+| chatgpt+gemini | 13.7-60.9 | 27.5-121.9 | 34.3-152.3 |
+| gemini+claude | 14.1-60.8 | 28.3-121.5 | 35.3-151.9 |
+| all three | 13.1-44.7 | 26.2-89.3 | 32.7-111.6 |
+
+  What it means: **Gemini's search fee is the risk.** It is charged per search query, the stored answers used about 7.4 queries each, and the actor sets no cap. The spend guard's Gemini estimate ($0.035 + $0.001 a row) is too low in the high case. Today's ~$50-60 per 1,000 keeps a 50% margin for every mix without Gemini. A ~$20 per 1,000 price would lose money on every engine. The 20% commission figure was not re-checked. **Any price change is a money action: Dvir's own line naming this actor and the new price.** DOM proposes none. A cap on Gemini searches would be a separate fix.
+- **You next:** upload the icon and update the profile bio in the browser, with Dvir's yes. The push waits for a Dvir-approved batch.
+
 ## 2026-12-16 (DOM): queue of 16 Dec, items 1, 1a, 1b
 
 **Item 1 (C2, Apify free-plan AI spend): PASS, pushed.** Fix `26f6940b`: `apify_push_source.py` puts the source into the repo's version when Apify has it, otherwise into the LATEST EXISTING version (keeps its env vars); it creates a version only when none exists, and never sends an `envVars` field. `ai-brand-mention-check` is on the LIVE list (manual push only), and the baseline refuses the push while `FREE_PLAN_MAX_ROWS` is set on the live actor.

@@ -90,7 +90,7 @@
     "includeAnswerText": {
       "title": "Include answer text",
       "type": "boolean",
-      "description": "Kept for compatibility and ignored: answer text is never put in a result row or the summary. Default: on.",
+      "description": "On: each row holds the first 1,500 characters of the answer in answerText. Off: answerText is empty; cited URLs and competitor names are still given. Default: on.",
       "editor": "checkbox",
       "default": true,
       "prefill": true
