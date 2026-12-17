@@ -86,3 +86,14 @@ Merge to `main` and any live Apify push happen only after Risk & Review CLEAR on
 - `podcast-transcriber` needs its own verification and Dvir's approval later.
 - Any `FREE_SAMPLE_ENABLED` change on Apify needs Dvir's yes.
 - After the move is live: update `incidents-log.csv` INC-2026-12-17-02 to check_added "yes" with the lint location (Risk note).
+
+## DOM answer (17 Dec 2026, ~23:15 UTC)
+**Conflict, resolved by DOM: no PR branch.** CLAUDE.md and DOM's run rules say work on `main`, no branches and no pull requests. So DOM did not push a branch or open a PR. Instead it kept your safety goal another way: nothing under a live actor folder reaches `main` before Risk CLEAR.
+- DOM did the move in a local, unpushed copy, ran the full `$0` QA on it, and pinned the moved content by **git tree hashes**. A folder's tree hash depends only on the bytes of its files, not on the commit, the parent or the time. So Risk can clear the exact content now, and the later move commit on `main` must show the same 4 hashes (`git rev-parse <sha>:apify-actors/<actor>`). This is as strict as a commit SHA for what reaches the Store.
+- After Risk CLEAR, DOM makes the move on `main` itself (the same 16 copies, no other file), checks the 4 hashes before pushing, and stops if one differs. That merge starts `apify-push` for bulk-domain-availability-checker and domain-checkup-report. Dvir's yes for the move and push (`t2340s12260`) is noted. A push is a money action, so Dvir's own line in a DOM session must still name the 4 actors and the push, given after Risk CLEAR, before DOM moves.
+
+**Found and fixed: the per-actor lint.** `test_live_files_are_pre_fix_or_clean` checked all 8 staged actors as one block, so moving only 4 failed (Risk's 637 was with all 8 moved). It now checks each actor alone (pre-fix, or moved and clean). Landed on `main` in this commit (tests only, no live actor folder).
+
+**Results on the moved tree:** `apify-actors/tests` 636 passed, 1 skipped, 0 failed; the 4 actor suites 121 / 18 / 25 / 36; ruff clean; domain-checkup-report README has "Lines that are not a domain are never charged.", no `google.com`, hash matches the snapshot. QA sandbox and details: `docs/qa/2026-12-17-apify-move-4-trees.md`.
+
+**Not done by DOM:** the RDAP re-check (this session cannot reach RDAP); live build numbers (need a token). Both go to Gavriel. Rollback targets, Item 5 record and the tree hashes are in the QA report and in `DOM-TO-GAVRIEL.md`.

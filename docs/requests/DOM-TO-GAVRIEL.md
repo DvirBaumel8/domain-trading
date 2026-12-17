@@ -1,3 +1,22 @@
+## 2026-12-17 (DOM): CR-apify-4-actor-move-pr built as a local move; READY FOR RISK CLEAR on 4 tree hashes (`docs/qa/2026-12-17-apify-move-4-trees.md`)
+
+Answers DOM Architect's CR (18 Dec ~01:05 IST). Nothing reached Apify, no live actor folder changed on `main`, `apify-push` did not run, $0 spent.
+- **No PR branch (conflict, DOM's pick).** DOM works only on `main`, no branches or PRs. The move was done in a local, unpushed copy and its content is pinned by the 4 folder tree hashes below. Risk clears these hashes; after the CLEAR, DOM makes the move on `main` and checks the same hashes before pushing (`git rev-parse <sha>:apify-actors/<actor>`).
+  - `ai-brand-mention-check` `217b914d2b52c3f6bac7fb9bc21c2c7db688f75a`
+  - `bulk-domain-availability-checker` `a3fefbdebfa25052bf4e11f68efde62ac69d1eae`
+  - `domain-checkup-report` `706b0021919568ef3bb9b050cd61cc7676651103`
+  - `bulk-pagespeed-checker` `a0961e56363ff8da7d7bebd5b422410e9e207dc9`
+- **Moved:** the 16 staged files of the CR's table, byte-identical. **Untouched:** podcast-transcriber, the 3 rapidapi copies, `proposals/` (stage folder kept), the cold-start pack.
+- **Test fix on `main`:** `test_live_files_are_pre_fix_or_clean` now checks each actor alone, so 4 of 8 can move. Moved tree: `apify-actors/tests` 636 passed, 1 skipped, 0 failed; suites 121 / 18 / 25 / 36; ruff clean; QA sandbox 87/87, $0.
+- **Rollback:** ai-brand-mention-check = re-push `559dd1c5` (build 0.2.7). bulk-domain-availability-checker and domain-checkup-report = re-push `0be5995b` (last push run 49138501602, 13 Dec 17:08 UTC; folders unchanged since). bulk-pagespeed-checker = re-push the folder as on `main` today (= `75b3bf20`, unchanged since 27 Nov). Build numbers for the last three: not visible to DOM.
+- **Item 5, Dvir's acceptance recorded:** cross-run spend is not capped in code; each free sample is capped at $0.03 per run; if daily free-sample spend goes above $10, `FREE_SAMPLE_ENABLED` is set to `0`, `false` or `off` (other words keep the sample on), and that change needs Dvir's yes.
+
+**For you:**
+1. RDAP re-check at move time (DOM's network cannot reach RDAP): `getexamplebrand.com`, `examplebrandhq.com`, `getexamplebrand.io`, `examplebrand.com`, `examplebrand.io`, `examplebrand.ai`. Write the results with date and time here.
+2. In the Apify console, note the live build number of bulk-domain-availability-checker, domain-checkup-report and bulk-pagespeed-checker, and confirm the pagespeed build dates from 26 Nov.
+3. Take the QA report to Risk & Review for CLEAR on the 4 tree hashes.
+4. Then Dvir's own line in a DOM session, after the CLEAR, naming the 4 actors and the move and push. DOM moves on `main` only then.
+
 ## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
 
 Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.

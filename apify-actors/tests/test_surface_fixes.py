@@ -65,9 +65,9 @@ def resolve(actor, rel, view):
     return s if s is not None and s.exists() else ROOT / actor / rel
 
 
-def domain_problems(view):
+def domain_problems(view, actors=ACTORS12):
     out = []
-    for actor in ACTORS12:
+    for actor in actors:
         for rel in SURFACE:
             p = resolve(actor, rel, view)
             if not p.exists():
@@ -113,10 +113,10 @@ def states(text, n, word):
     return any(word in s.lower() and re.search(rf"(?<![\d.]){n}(?![\d.])", s) for s in re.split(r"(?<=[.!?])\s+|\n", text))
 
 
-def disclosure_problems(view):
+def disclosure_problems(view, actors=ACTORS12):
     import json
     out = []
-    for actor in ACTORS12:
+    for actor in actors:
         cap = free_cap(actor, view)
         if cap is None:
             continue
@@ -139,10 +139,11 @@ def test_real_domain_lint_passes_on_staged_files():
 
 
 def test_live_files_are_pre_fix_or_clean():
-    # before the move the live folders still hold the pre-fix files; after it they must pass both lints
-    live_is_prefix = all((ROOT / p.relative_to(PREFIX)).read_bytes() == p.read_bytes() for p in prefix_files())
-    if not live_is_prefix:
-        assert domain_problems("live") == [] and disclosure_problems("live") == []
+    # per actor: a live folder still holds its pre-fix files, or it is moved and passes both lints (actors may move one at a time)
+    for actor in sorted({p.relative_to(PREFIX).parts[0] for p in prefix_files()}):
+        mine = [p for p in prefix_files() if p.relative_to(PREFIX).parts[0] == actor]
+        if not all((ROOT / p.relative_to(PREFIX)).read_bytes() == p.read_bytes() for p in mine):
+            assert domain_problems("live", [actor]) == [] and disclosure_problems("live", [actor]) == [], actor
 
 
 def prefix_files():
