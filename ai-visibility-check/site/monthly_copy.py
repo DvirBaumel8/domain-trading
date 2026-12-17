@@ -32,7 +32,7 @@ REFUNDS_SECTION_ANCHOR = b"<h2>What we do not refund</h2>"
 PRIVACY_PARA_ANCHOR = b"unless we must keep it by law.</p>"
 THANKS_ANCHOR = b'<form id="intake" class="card">'
 INDEX_ANCHOR = b'<section id="buy"><div class="wrap">\n {{PRICE_CARD}}'
-MORE_ANCHOR = b'<p style="margin-top:22px">Monthly plans are not open yet; reserve a founding spot free at <a href="/reserve">/reserve</a>.</p>'
+MORE_ANCHOR = b'<p style="margin-top:22px">Monthly plans are not open yet; reserve a founding spot free on <a href="/reserve">the reserve page</a>.</p>'
 CARD_PATH = "/go/" + products.MONTHLY_PAY_KEY
 
 

@@ -142,7 +142,7 @@ class Reserve(unittest.TestCase):
     def test_more_links_reserve_and_nothing_says_coming_soon(self):
         with state("unset"):
             more = get("/more.html")[1]
-            self.assertIn('Monthly plans are not open yet; reserve a founding spot free at <a href="/reserve">/reserve</a>.', more)
+            self.assertIn('Monthly plans are not open yet; reserve a founding spot free on <a href="/reserve">the reserve page</a>.', more)
             self.assertNotIn("coming soon", more.lower())
             self.assertNotIn("coming soon", get("/llms.txt")[1].lower())
             self.assertEqual(get("/reserve")[0], 200)

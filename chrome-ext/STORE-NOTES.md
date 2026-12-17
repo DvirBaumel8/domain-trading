@@ -36,6 +36,6 @@ Store reviews, review rejections and user questions go to Gavriel. A code fix is
 
 ## Before the first upload
 
-- Fill `{{CONTACT_ADDRESS}}` and `{{DATE}}` in `PRIVACY.md`. The address must not be a founder's personal mailbox.
+- `PRIVACY.md` sends readers to the hosted privacy page for contact (the repo holds no address) and is dated 16 December 2026, the date on that page. Change both together.
 - The icons in `icons/` are the final art (CR-chrome-ext-store-assets-2026-12-10).
 - Run the manual smoke test in `README.md`.

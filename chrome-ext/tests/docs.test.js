@@ -8,13 +8,14 @@ const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const SECRETS = /[\w.+-]+@[\w-]+\.[\w.]+|sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{20,}|Bearer\s+\S{12,}/;
 
 describe('37: the text files', () => {
-  it('PRIVACY.md has the promises, the ref and placeholders only', () => {
+  it('PRIVACY.md has the promises, the ref, the hosted contact page and the date, and no placeholder or address', () => {
     const p = read('PRIVACY.md');
     expect(p).toContain('does not send the page, its address or anything about you anywhere');
     expect(p).toContain('stores nothing');
     expect(p).toContain('ref=ext-chrome');
-    expect(p).toContain('{{CONTACT_ADDRESS}}');
-    expect(p).toContain('{{DATE}}');
+    expect(p).toContain('https://check.answertrackerai.com/chrome-ext-privacy.html');
+    expect(p).toContain('Effective date: 16 December 2026.');
+    expect(p).not.toMatch(/\{\{[^}]*\}\}/);
     expect(p).not.toMatch(SECRETS);
   });
 

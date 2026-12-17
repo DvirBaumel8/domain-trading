@@ -12,7 +12,7 @@ import re
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import report_parts as rp
-from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer
+from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer, sample_notice
 from .score import other_businesses
 from .sources import TYPE_LABEL, unresolved_line
 
@@ -50,14 +50,16 @@ def _rgb(accent):
 
 
 def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None, partial_note="",
-          report_id=None, support_email=None, anonymize=False, target_label=None):
+          report_id=None, support_email=None, anonymize=False, target_label=None, run_note="", city_label=None):
+    """run_note (the public sample only): the sample note of the HTML sample is printed under the summary, and the
+    web-search lines say "on that run"."""
     from fpdf import FPDF
     s = result.score
     rid = report_id or rp.report_id(result, date)
     support = support_email or rp.support_email()
     tl = target_label or result.target
     others = other_businesses(result.records, result.target)     # the same list as the HTML table
-    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tl) if anonymize
+    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tl, city_label) if anonymize
                                               else (lambda t, words=False: t, [], [], ""))
     drawn = []
 
@@ -125,6 +127,10 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     if partial_note:
         pdf.ln(2)
         body(T(partial_note, 600), bold=True)
+    if run_note:
+        pdf.ln(2)
+        body(T("This is a sample report.", 100), bold=True)
+        body(T(sample_notice(run_note, anonymize), 1500))
     pdf.ln(3)
     pdf.set_font("Helvetica", "B", 26)
     pdf.cell(0, 12, f"{s.score} / 100", new_x="LMARGIN", new_y="NEXT")
@@ -145,7 +151,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         body(T(f"{rp.engine_name(p.provider)}{'' if one_mode else ' (' + p.mode + ')'}: named you "
                f"{p.target_hits}/{p.answers} ({p.rate:.0%}), 95% range {p.ci[0]:.0%}-{p.ci[1]:.0%}"))
     if one_mode:
-        body(T(f"Every answer used {one_mode.replace('-', ' ')}."))
+        body(T(f"Every answer used {one_mode.replace('-', ' ')}" + (" on that run." if run_note else ".")))
     rows = rp.question_view(result)
     if rows:
         heading("What was asked, question by question")
@@ -175,7 +181,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
             if prac:
                 doms = [{"host": f"{len(prac)} practice websites", "count": sum(d["count"] for d in prac), "type": "practice"}] + doms
         for d in doms[:8]:
-            body(T(f"{d['host']} ({TYPE_LABEL.get(d['type'], d['type'])}): cited {d['count']} times"))
+            body(T(f"{d['host']} ({TYPE_LABEL.get(d['type'], d['type'])}): cited {d['count']} {'time' if d['count'] == 1 else 'times'}"))
         you = ev.get("you_cited", 0)
         body(T((f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
                 "No cited page looked like your own site or listing.")
@@ -218,7 +224,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         pdf.ln(1)
         body(T(f"{i}. {f.reason}"), bold=True)
         body(T(f.fix))
-        body(T(f"{_evidence_text(f.evidence)} ({GRADE_LABEL[f.grade]}; effort: {f.effort})"), grey=True)
+        body(T(f"{_evidence_text(f.evidence, anonymize)} ({GRADE_LABEL[f.grade]}; effort: {f.effort})"), grey=True)
     if result.niche.key in rp.HEALTH_NICHES:
         pdf.ln(2)
         body(T(rp.NOT_MEDICAL))
@@ -229,7 +235,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         body(T(rp.confirmation_line(result), 300), grey=True)
     if rp.pool_line(result):
         body(T(rp.pool_line(result), 300), grey=True)
-    body(T(footer or method_footer(result, date), 1500), grey=True)
+    body(T(footer or method_footer(result, date, sample_run=bool(run_note)), 1500), grey=True)
     if anonymize:          # the same last line of defence as the HTML
         _guard(" ".join(drawn), secret, city_name, secret_words)
     return bytes(pdf.output())

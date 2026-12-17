@@ -50,6 +50,7 @@ input,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid #6474
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mut);font-size:14px}footer p{margin:8px 0}
 .addr{white-space:normal}
+img.card-img{max-width:100%;height:auto}code{overflow-wrap:anywhere}
 
 h3.price-head{font-size:20px;margin:28px 0 4px}
 table.sheet{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}

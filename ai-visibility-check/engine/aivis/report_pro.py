@@ -46,17 +46,41 @@ th{color:#6b7280;font-weight:600;font-size:11.5px}
 .warn{background:#fef2f2;border-left:3px solid #ef4444}
 ol{padding-left:18px;font-size:12.8px}ol li{margin-bottom:8px}.tag{display:inline-block;font-size:10.5px;border-radius:999px;
 padding:1px 8px;margin-left:6px;background:#eef2ff;color:#3730a3}.tag.e{background:#ecfdf5;color:#065f46}
+.tw-hint{display:none;font-size:11.5px;color:#6b7280;margin:0 0 4px}
 .foot{margin-top:22px;font-size:11px;color:#6b7280;border-top:1px solid #eef0f4;padding-top:10px}
 @media(max-width:640px){.page{margin:0;border-radius:0;padding:18px 16px}.ribbon{position:static;transform:none;display:block;margin:-18px -16px 12px;padding:4px 0;text-align:center}\
 .grid{grid-template-columns:1fr;justify-items:center}.grid>div{min-width:0;max-width:100%}.kpis{grid-template-columns:1fr;width:100%}\
-.kpi b,.kpi span{overflow-wrap:anywhere}h1{font-size:22px}table{font-size:12px;table-layout:fixed;width:100%}\
-th,td{word-break:break-word;overflow-wrap:anywhere}}
+.kpi b,.kpi span{overflow-wrap:anywhere}h1{font-size:22px}table{font-size:12px}\
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tw-hint{display:block}th{white-space:nowrap}td{min-width:72px}td:first-child{min-width:150px}}
 @page{size:Letter;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}tr,li,.q,.kpi,.notice{break-inside:avoid}h2{break-after:avoid}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
 """
 
 
-def _evidence_text(e):
+_EXAMPLE_HOSTS = re.compile(r" \(for example [A-Za-z0-9.-]+(?:, [A-Za-z0-9.-]+)*\)")
+
+
+TABLE_HINT = "Scroll the table sideways to see every column →"
+
+
+def _wrap_tables(page):
+    """Every table sits in a .tw box: on a phone the box scrolls sideways, so no word is broken and no column is cut
+    off (desktop and print: the box has no style)."""
+    return page.replace("<table>", "<div class='tw'><table>").replace("</table>", "</table></div>")
+
+
+def _evidence_text(e, anonymize=False):
+    """An anonymized report drops the "(for example host, host)" list: a practice's own host would name it, and the
+    stored anonymized hosts (siteNN.example) read like an unfilled placeholder."""
+    if anonymize:
+        e = _EXAMPLE_HOSTS.sub("", e)
     return e if e.startswith("Observed:") else "Evidence: " + e
+
+
+def sample_notice(run_note, anonymize):
+    """The sample note of the public sample, the same words in the HTML and the PDF (no drift)."""
+    return (run_note + (" Business names are hidden on this public sample." if anonymize else "") +
+            " A paid report checks ChatGPT, Gemini and Claude, on more questions and repeats; its numbers will differ "
+            "from this sample.")
 
 
 def _agency_css(accent):
@@ -143,7 +167,7 @@ def _word_rx(words):
                       re.I) if words else None
 
 
-def _scrubber(amap, city="", wmap=None):
+def _scrubber(amap, city="", wmap=None, city_label=CITY_LABEL):
     """text -> text with every known name replaced by its alias (longest names first, case-insensitive, whole words)
     and the city of the run replaced by CITY_LABEL. Stable: one name, one alias, everywhere. wmap ({word: alias}):
     the distinctive words of the names, replaced too (used for quotes, where an answer may give half a name)."""
@@ -158,14 +182,15 @@ def _scrubber(amap, city="", wmap=None):
             t = names_rx.sub(lambda m: amap[m.group(0).lower()], t)
         if words and words_rx:
             t = words_rx.sub(lambda m: wmap[m.group(0).lower()], t)
-        return city_rx.sub(CITY_LABEL, t) if city_rx else t
+        return city_rx.sub(city_label, t) if city_rx else t
     return scrub
 
 
-def _anonymizer(result, others, tlabel):
+def _anonymizer(result, others, tlabel, city_label=None):
     """-> (scrub, secret names, secret words, city name). scrub(text) replaces every known name by its alias, the
     city by CITY_LABEL; scrub(text, words=True) also replaces each distinctive word of a name (the target's own words
-    by its label). Used by the HTML and the PDF alike, so an alias is the same in both."""
+    by its label). Used by the HTML and the PDF alike, so an alias is the same in both. city_label replaces the city
+    (default CITY_LABEL); the public sample passes its public city, which is not the fixture's city."""
     target = result.target
     groups = _known_names(result, others)
     aliases = _alias_map([g[0] for g in groups], target)
@@ -185,7 +210,7 @@ def _anonymizer(result, others, tlabel):
         words.setdefault(w.lower(), tlabel)
     amap.setdefault(target.lower(), tlabel)
     keep = {w.lower() for w in _distinctive(tlabel)}
-    return (_scrubber(amap, result.city, words), secret, [w for w in words if w not in keep],
+    return (_scrubber(amap, result.city, words, city_label or CITY_LABEL), secret, [w for w in words if w not in keep],
             _city_name(result.city))
 
 
@@ -199,13 +224,13 @@ UNBRANDED_NAME = "AI Visibility Report"
 OUTAGE_NOTE = "Named by AI, not verified: the official register could not be checked today."
 
 
-def method_footer(result, date):
+def method_footer(result, date, sample_run=False):
     """The fixed method footer of every agency report (branded or not): engines used, answers counted,
     run date, and the honest limits. Health niches add the not-medical-advice line."""
     one = rp.uniform_mode(result.score.providers)
     engines = rp.engines_line(result.score.providers)
     if one:
-        engines += f"; every answer used {one.replace('-', ' ')}"
+        engines += f"; every answer used {one.replace('-', ' ')}" + (" on that run" if sample_run else "")
     elif result.score.providers:
         engines += ". " + rp.MODE_NOTE.rstrip(".")
     text = (f"Method: engines used: {engines}. Answers counted: {result.score.total_answers}. Run date: {date}. "
@@ -220,7 +245,7 @@ def method_footer(result, date):
 def render(result, sample=False, anonymize=False, brand="AI Visibility Check", target_label=None,
            run_note="", date=None, register=None, partial_note="", names_asked=None, names_min=0,
            logo=None, accent=None, hide_vendor=False, footer=None, prepared_for=None, contact_line=None,
-           report_id=None, support_email=None) -> str:
+           report_id=None, support_email=None, city_label=None) -> str:
     """logo (a data: URI), accent (#rrggbb), hide_vendor, footer, prepared_for and contact_line are the agency
     options: with none of them the output is byte-for-byte the same as before they existed."""
     agency = bool(logo or accent or hide_vendor or footer or prepared_for or contact_line)
@@ -238,7 +263,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     total_named = sum(len(ms) for _, ms, _ in result.records)
     reg = getattr(result, "has_register", False)
     others = other_businesses(result.records, target)     # the one list: KPI, findings and table
-    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tlabel) if anonymize
+    scrub, secret, secret_words, city_name = (_anonymizer(result, others, tlabel, city_label) if anonymize
                                               else (lambda t, words=False: t, [], [], ""))
     nm = lambda n: E(tlabel if n == target else scrub(n))
     ftext = lambda t: E(scrub(t))
@@ -283,10 +308,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
                  + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers.") + "</div>")
     if sample:
-        h.append("<div class='notice'><b>This is a sample report.</b> " + E(run_note) +
-                 (" Business names are hidden on this public sample." if anonymize else "") +
-                 " A paid report checks ChatGPT, Gemini and Claude, "
-                 "on more questions and repeats; its numbers will differ from this sample.</div>")
+        h.append("<div class='notice'><b>This is a sample report.</b> " + E(sample_notice(run_note, anonymize)) + "</div>")
     unconfirmed = [n for n, _, _, ok in others if not ok]
     outage = getattr(result, "register_unavailable", False)
     kpi3 = (f"<div class='kpi'><b>{len(others) - len(unconfirmed)} of {len(others)}</b><span>practices AI named that we "
@@ -314,6 +336,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("<h2>What was asked, question by question</h2>")
         h.append(f"<p class='sub'>{E(scrub(rp.appear_line(rows)))}</p>")
         engs = [p.provider for p in s.providers] or sorted({e for r in rows for e in r["engines"]})
+        h.append(f"<p class='tw-hint'>{TABLE_HINT}</p>")
         h.append("<table><tr><th>Question</th>" + "".join(f"<th>{E(rp.engine_name(e))}</th>" for e in engs)
                  + "<th>AI named instead</th></tr>")
         for r in rows:
@@ -390,7 +413,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append(f"<p class='sub'>{E(rp.NO_PROOF)}</p><ol>")
     for f in result.findings:
         cls = "tag e" if f.grade == "strong-correlation" else "tag"
-        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>{ftext(_evidence_text(f.evidence))}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
+        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>{ftext(_evidence_text(f.evidence, anonymize))}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
                  f"<span class='tag'>effort: {E(f.effort)}</span></li>")
     if result.findings:
         h.append("</ol>")
@@ -406,7 +429,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         if contact_line:
             h.append(f"<div class='foot'>{E(contact_line)}</div>")
         h.append(f"<div class='foot'>{E(footer or method_footer(result, date))}</div></div></body></html>")
-        return _guard("".join(h), secret, city_name, secret_words)
+        return _guard(_wrap_tables("".join(h)), secret, city_name, secret_words)
     h.append("<div class='foot'><b>Method" + (" (partial)" if partial_note else "") + ".</b> Fixed set of real customer questions for this trade and city, asked to each "
              "assistant; " + ("every business name is checked against official registers (e.g. the US NPI registry). " if reg else
              ("business names are listed as named by the AI; the official register could not be checked today. " if outage else
@@ -414,4 +437,4 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "
              "ranking and never use fake reviews. " + models_txt + (rp.method_sentence(result, date) + " " if rp.method_sentence(result, date) else "") + "Not affiliated with OpenAI, Google or Anthropic.</div>")
     h.append("</div></body></html>")
-    return _guard("".join(h), secret, city_name, secret_words)
+    return _guard(_wrap_tables("".join(h)), secret, city_name, secret_words)

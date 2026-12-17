@@ -72,9 +72,14 @@ class TestSwitches(NoNetwork, Base):
     def test_p1_health_flags_default_off(self):
         os.environ.pop("AUDIT_LIVE_BILLING")
         h = health()
-        for k, v in {"live_ai": False, "live_billing": False, "ai_paused": False, "ai_ready": False, "cost_per_scan_usd": 0.25,
-                     "spend_cap_usd": 20.0, "spend_month_usd": 0.0, "warnings": []}.items():
+        for k, v in {"live_ai": False, "live_billing": False, "ai_paused": False, "ai_ready": False, "warnings": []}.items():
             self.assertEqual(h[k], v, k)
+
+    def test_public_health_shows_no_cost_or_spend_figure(self):
+        # CR-surface-bug-hunt-fixes item 6: internal cost and spend numbers are not public (the cap is still enforced)
+        h = health()
+        self.assertTrue(h["ok"])
+        self.assertEqual([k for k in h if "cost" in k or "spend" in k], [])
 
     def test_p1_health_has_no_secret(self):
         os.environ.update({"AUDIT_GEMINI_API_KEY": "test-key-not-real-1", "AUDIT_FORM_SECRET": "test-secret-not-real-2",

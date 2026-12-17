@@ -188,10 +188,15 @@ class C3Questions(unittest.TestCase):
         page = sample_page()
         css = page.split("<style>", 1)[1].split("</style>", 1)[0]
         media = css.split("@media(max-width:640px){", 1)[1].split("@page", 1)[0]
-        self.assertIn("table{font-size:12px;table-layout:fixed;width:100%}", media)
-        self.assertIn("th,td{word-break:break-word;overflow-wrap:anywhere}", media)
+        # CR-surface-bug-hunt-fixes item 1: on a phone each table scrolls sideways in its .tw box, words are never cut
+        self.assertIn(".tw{overflow-x:auto", media)
+        self.assertIn(".tw-hint{display:block}", media)
+        self.assertNotIn("table-layout:fixed", media)
+        self.assertNotIn("th,td{word-break:break-word;overflow-wrap:anywhere}", media)
         sec = page.split("What was asked, question by question</h2>", 1)[1].split("<h2>", 1)[0]
         self.assertTrue(sec.count("<table>") == 1 and "min-width" not in sec and "width:" not in sec.split("<table>")[1])
+        self.assertIn("<p class='tw-hint'>", sec)
+        self.assertEqual(page.count("<table>"), page.count("<div class='tw'><table>"))
 
     def test_pdf_of_the_fixture_is_three_pages_or_fewer(self):
         from pypdf import PdfReader

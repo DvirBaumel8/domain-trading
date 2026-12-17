@@ -28,6 +28,7 @@ PNG = os.path.join(SITE, "assets", "sample-report.png")
 PINS = os.path.join(golden.FIX, "sample-pins.json")
 CASE = "raleigh-dental"
 LABEL = "A general dental practice in Raleigh, NC"     # the public label; the fixture city never appears
+CITY = "Raleigh, NC"     # shown where the fixture city was (not "your city"); the fixture city never appears
 WIDTH = 900
 RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld): "
             "three AI assistants (ChatGPT, Gemini, Claude), all three with live web search on that run, 5 customer questions, "
@@ -57,7 +58,8 @@ def build_files():
     from aivis.config import PROMPTS_RANGE
     q = PROMPTS_RANGE[0]          # true for every AIVIS_PROMPTS / AIVIS_ROUNDS setting (CR 4a): the floor, never 30 x 2
     note = RUN_NOTE.format(q=q)
-    html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=golden.DATE)
+    html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=golden.DATE,
+                             city_label=CITY)
     if "</body>" not in html:
         raise RuntimeError("renderer output has no </body>")
     # the two page edits the site keeps on its sample: the qualified register claim (test_site_wording) and the ref tag
@@ -66,7 +68,8 @@ def build_files():
     html = html.replace(REG_WORDING[0], REG_WORDING[1], 1).replace("</body>", REF_TAG, 1)
     undo = golden._fixed_pdf_date()
     try:
-        pdf = report_pdf.build(result, golden.DATE, "AI Visibility Check", anonymize=True, target_label=LABEL)
+        pdf = report_pdf.build(result, golden.DATE, "AI Visibility Check", anonymize=True, target_label=LABEL,
+                               run_note=note, city_label=CITY)
     finally:
         undo()
     return case, fx, answers, result, html, pdf

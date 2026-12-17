@@ -204,7 +204,7 @@ def city_page(m, base):
             f'<p><a class="btn" data-pay="payLinkCheck" href="/#pricing">Get the full report — {PRICE}</a> &nbsp; '
             f'<a class="btn ghost" href="/#check">Run a free quick check</a></p>\n'
             f'<h2>Share this snapshot</h2>\n'
-            f'<p><img src="/city/{e(m["slug"])}/card.svg" width="600" height="315" '
+            f'<p><img class="card-img" src="/city/{e(m["slug"])}/card.svg" width="600" height="315" '
             f'alt="Report card: {e(headline(m))} {m["questions"]} questions, {m["distinct"]} businesses named, {e(m["date"])}"></p>\n'
             f'<p>Page link: <code>{e(url)}</code></p>\n'
             f'<p><a href="{e(mail)}">Email this page</a> · <a href="{e(tw)}" rel="noopener nofollow">Share on X</a> · '

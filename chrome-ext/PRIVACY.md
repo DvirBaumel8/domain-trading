@@ -8,4 +8,4 @@ The extension has no server, no account, no analytics, no ads and no tracking. I
 
 If you click "See if ChatGPT, Gemini and Claude actually mention your business" or "See a sample report", your browser opens check.answertrackerai.com, which receives a normal visit (including your IP address, as any website does). The link carries the tag `ref=ext-chrome` so that visits from this extension can be counted. We add no page data to the link. How that site handles visits is in its own privacy page.
 
-Contact: {{CONTACT_ADDRESS}}. Effective date: {{DATE}}.
+Contact: see the contact line of the hosted privacy page, https://check.answertrackerai.com/chrome-ext-privacy.html. Effective date: 16 December 2026.

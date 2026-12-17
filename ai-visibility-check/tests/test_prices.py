@@ -79,8 +79,8 @@ class MonthlyTests(unittest.TestCase):
 
     def test_one_plain_line_with_the_reserve_link(self):
         html = read("more.html")
-        self.assertEqual(html.count("Monthly plans are not open yet; reserve a founding spot free at "), 1)
-        self.assertIn('reserve a founding spot free at <a href="/reserve">/reserve</a>.', html)
+        self.assertEqual(html.count("Monthly plans are not open yet; reserve a founding spot free on "), 1)
+        self.assertIn('reserve a founding spot free on <a href="/reserve">the reserve page</a>.', html)
         self.assertNotIn("coming soon", html)
         self.assertNotIn("/ month", html)
         self.assertNotIn("join waitlist", html)
