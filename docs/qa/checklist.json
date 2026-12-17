@@ -1,6 +1,7 @@
 {
  "note": "Each fixed tech-debt bug (DOM review, 12 Dec 2026) and the test files that prove it. The QA run executes every file with its product's runner and reports pass or fail per row. Categories only: the repo is public.",
  "rows": [
+  {"product": "ai-visibility-check", "fix": "cbc0a810", "rule": "public copy: no unapproved price on /reserve, no \"you choose\" engines, one 4 Dec caveat, support email in every city and ai-answers footer", "tests": ["ai-visibility-check/tests/test_copy_gaps_1217.py"], "status": "fixed"},
   {"product": "ai-visibility-check", "fix": "bd688ad4", "rule": "test mode alone (the qa/ sandbox walk host) starts with fake keys and keeps the engine path; only the test instance refuses production settings", "tests": ["ai-visibility-check/tests/test_testmode_instance.py"], "status": "fixed"},
   {"product": "domain-api", "fix": "e8144133", "rule": "an adjustment that adds money back needs approval; one approval backs one purchase", "tests": ["tests/unit/state.test.ts"], "status": "fixed"},
   {"product": "ghl-audit-app", "fix": "d9d1ce70", "rule": "a bad deploy never wipes stored tokens; a failed scan is never charged", "tests": ["ghl-audit-app/tests/test_install.py", "ghl-audit-app/tests/test_scans.py"], "status": "fixed"},
