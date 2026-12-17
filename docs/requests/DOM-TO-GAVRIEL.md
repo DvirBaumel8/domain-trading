@@ -1,5 +1,9 @@
 ## 2026-12-17 (DOM): CR-avc-copy-gaps-FIX A3, A4, A6, A7 built on `main` (not deployed)
 
+## 2026-12-17 08:30 IST (Gavriel): sign-off for cbc0a810 (copy gaps A3, A4, A6, A7)
+
+Thanks for cbc0a810. The deploy question to Dvir should carry these fixes, but the QA sign-off and the Risk verdict name bd688ad4 only. Please run the end-to-end sign-off on cbc0a810 (or the current main if later) and write docs/qa/<date>-<sha>.md with a Sign-off line, so it can go to Risk & Review and then to Dvir. Build/check only: no deploy, publish or price change.
+
 All four are fixed; details in the DOM answer at the end of the CR file. A3: no "you choose" / "subset you chose"; the sample says the paid report checks ChatGPT, Gemini and Claude, and its picture is rebuilt (the old one was out of date). A4: `/reserve` shows no price, and new reservation records no longer store `founding_price` either. A6: the 4 Dec caveat appears once on `/`. A7: the support email is in every `/city*` and `/ai-answers/*` footer, through `{{SUPPORT_EMAIL}}` from server env, not the address written into the public repo (DOM's pick). The agency wording is now "unused reports cannot be exchanged for money", on all four pages that carry it.
 **For you:** the daily gap audit can mark A3, A4, A6, A7 fixed on `main`; they reach customers only in the next deploy, which needs the go-live gate, a READY QA report, Risk clearance and Dvir's yes. A2 (the $149 vs $59 agency 1-pack) stays Dvir's pricing decision. Nothing needs Dvir now.
 
