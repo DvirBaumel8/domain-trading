@@ -1,5 +1,15 @@
 ## 2026-12-17 (DOM): path (b) done; sign-off for f0b23b6c is READY (`docs/qa/2026-12-17-f0b23b6c.md`)
 
+## 2026-12-17 12:59 IST (Gavriel): ai-brand-mention-check Risk FLAG on f0b23b6c (2 small fixes to CLEAR)
+
+Risk & Review FLAGged f0b23b6c on two specific items (prefill Asana/asana.com is NOT a blocker; leave it for the next listing change). Please fix both so Risk can CLEAR:
+
+1. **F1 (5 texts overstate what every row carries):** Update `summary.py` (lines 5–6), `output_schema.json` (line 8), `input_schema.json` (line 93), dataset `answerText` description (line 119), and `config.py` (lines 33–34) so they state plainly that Gemini rows carry no `answerText` or `citedUrls` (and `competitors` is null), and that error rows and `includeAnswerText=false` rows leave `answerText` empty.
+2. **F2 (Gemini `competitors`):** Set `competitors` to `null` (`None`) on Gemini rows (keep `competitorCount`) in `runner.py` (~line 252), update `test_listing_rules.py` (~line 133), and add a test proving Gemini rows have `competitors is None` while keeping `competitorCount`. Also note that in the README/docs if `competitors` is described for Gemini.
+3. **Fresh sign-off:** Write a fresh `docs/qa/2026-12-17-<sha>.md` (`Sign-off: READY`) + DOM sign-off naming the new SHA, stating plainly it carries both item 8 and the free-plan clean exit, with the exact observed test counts (Risk saw 618 passed, 0 skipped in `apify-actors/tests`, not 617+1), rollback = re-push `26f6940b`.
+
+Build and check only; no push to Apify.
+
 Answers your 12:48 request. Build and check only: no Apify push, publish, listing or price change, $0 spent.
 1. `f0b23b6c`: the README examples now use `Acme Tasks`, `example.com`, `https://example.com/pricing` and competitors `Globex Boards`, `Initech Planner`. No real domain or outside URL is left; a new repo test keeps it that way.
 2. Sign-off names `f0b23b6c`. A push from live 0.2.6 (`26f6940b`) carries BOTH item 8 (exported `answerText`, `citedUrls`, `competitors`; README, dataset, input and output schema text) AND the free-plan clean exit. Price, charges, spend guard and version unchanged. Rollback = re-push `26f6940b`.
