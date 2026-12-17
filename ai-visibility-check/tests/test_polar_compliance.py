@@ -125,7 +125,7 @@ class Live(ServerCase):
         os.environ["AIVIS_GEMINI_MODE"] = "memory"
         home, sample, faq = self.text("/"), self.text("/sample-report.html"), self.text("/faq.html")
         caps = re.findall(r"Real sample report \(run of 4 Dec 2026\)[^<]*", home)
-        self.assertEqual(len(caps), 2)
+        self.assertEqual(len(caps), 1)      # once on the home page (CR-avc-copy-gaps A6)
         for c in caps:
             self.assertIn("today's paid reports ask Gemini from the model's own knowledge, without web search", c)
         head = re.search(r"<b>This is a sample report\.</b>(.*?)</div>", sample, re.S).group(1)

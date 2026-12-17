@@ -285,8 +285,8 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     if sample:
         h.append("<div class='notice'><b>This is a sample report.</b> " + E(run_note) +
                  (" Business names are hidden on this public sample." if anonymize else "") +
-                 " A paid report runs the AI assistants you "
-                 "choose, on more questions and repeats; its numbers will differ from this sample.</div>")
+                 " A paid report checks ChatGPT, Gemini and Claude, "
+                 "on more questions and repeats; its numbers will differ from this sample.</div>")
     unconfirmed = [n for n, _, _, ok in others if not ok]
     outage = getattr(result, "register_unavailable", False)
     kpi3 = (f"<div class='kpi'><b>{len(others) - len(unconfirmed)} of {len(others)}</b><span>practices AI named that we "

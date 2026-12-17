@@ -70,7 +70,7 @@ class SampleSwap(unittest.TestCase):
                     self.assertNotIn("Austin", line)
 
     def test_index_caption_is_exact_twice(self):
-        self.assertEqual(read("index.html").count(CAPTION), 2)
+        self.assertEqual(read("index.html").count(CAPTION), 1)      # once (CR-avc-copy-gaps A6)
 
     def test_sample_counts_agree(self):
         """Every number comes from sample-pins.json (written by scripts/build_sample.py from the golden run)."""
@@ -123,7 +123,7 @@ class SampleSwap(unittest.TestCase):
         docs = os.path.join(HERE, "..", "..", "docs", "requests", "assets", "avc-round2-sample-png-2026-12-05", "sample-report.png")
         digest = lambda path: hashlib.sha256(open(path, "rb").read()).hexdigest()
         self.assertEqual(digest(os.path.join(SITE, "assets", "sample-report.png")), digest(docs))
-        self.assertEqual(digest(docs), "43cd802542dd7bc8329038dae26d956f8c7c031b44360347d1b67b61c2ebe6d8")
+        self.assertEqual(digest(docs), "63a105c05f7cd10348dde26cde3c6448d2ca662ec8fb36600b205d52f3a59280")
 
     def test_picture_is_900_wide_and_declared_so(self):
         self.assertEqual(png_dims()[0], 900)

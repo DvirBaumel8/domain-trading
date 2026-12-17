@@ -12,7 +12,7 @@ OLD_ANSWER = "The paid report checks ChatGPT, Gemini and Claude with their web-s
 NEW_START = ("The paid report checks ChatGPT, Gemini and Claude. ChatGPT and Claude answer with their web-search features turned on. "
              "Gemini answers from the model's own knowledge, without web search, and the report labels it that way. ")
 OLD_REFUND = "we will not substitute a free-model or memory-only result and call it the paid report."
-NEW_REFUND = ("If we cannot run the paid AI assistants named in your order (ChatGPT, Gemini and Claude, or the subset you chose), "
+NEW_REFUND = ("If we cannot run the paid AI assistants named in your order (ChatGPT, Gemini and Claude), "
               "we will not substitute a free-model result, or a memory-only result for an assistant your report shows as web-search, "
               "and call it the paid report. In your report Gemini is shown as model-memory (no web search); that is how Gemini is "
               "delivered, not a substitute. We will either complete the paid run within those 5 business days or refund you in full.")
@@ -89,7 +89,7 @@ class GeminiTodayLines(unittest.TestCase):
 
     def test_memory_keeps_the_without_web_search_lines(self):
         os.environ["AIVIS_GEMINI_MODE"] = "memory"
-        self.assertEqual(self.page("index.html").count("ask Gemini from the model's own knowledge, without web search"), 2)
+        self.assertEqual(self.page("index.html").count("ask Gemini from the model's own knowledge, without web search"), 1)      # one caveat on the home page (CR-avc-copy-gaps A6)
         self.assertIn("Gemini from the model&#x27;s own knowledge, without web search.", self.page("sample-report.html"))
 
     def test_grounded_never_says_gemini_skips_web_search(self):
@@ -99,5 +99,5 @@ class GeminiTodayLines(unittest.TestCase):
             home, sample = self.page("index.html"), self.page("sample-report.html")
             for text in (home, sample):
                 self.assertNotIn("own knowledge", text)
-            self.assertEqual(home.count("today's paid reports also ask all 3 with web search"), 2)
+            self.assertEqual(home.count("today's paid reports also ask all 3 with web search"), 1)
             self.assertIn("Today&#x27;s paid reports also ask ChatGPT, Gemini and Claude with web search.", sample)

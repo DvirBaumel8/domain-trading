@@ -31,3 +31,14 @@ Changes reach customers only in a deploy with DOM end-to-end sign-off, a QA repo
 
 ## Owner approvals needed
 Dvir's yes for the deploy that carries these fixes.
+
+## DOM answer (17 Dec 2026)
+
+Built on `main`, code only. Nothing deployed; the next AVC deploy still needs the go-live gate and Dvir's yes. No conflict with the founder rules once two points hold (below).
+
+- **A3.** `refunds.html` now reads "(ChatGPT, Gemini and Claude)". The sample sentence lives in `engine/aivis/report_pro.py` (sample mode only), so DOM changed it there to "A paid report checks ChatGPT, Gemini and Claude, on more questions and repeats" and rebuilt `sample-report.html` and the picture `assets/sample-report.png` with `scripts/build_sample.py --png`. The old picture was out of date (it still said "30 questions with 2 repeats" and "you choose"); the new one matches the page. The files under `docs/requests/assets/avc-sample-*` are old copies and generate nothing, so they are unchanged. The memory-mode refund sentence follows the same wording.
+- **A4.** `/reserve` shows "Planned monthly tracking — price not final. Join the waitlist (no payment, no card)." and no "$29", "$49", "for life", "regular price" or "Founding price" (pinned in `tests/test_reserve.py`). DOM also stopped writing `founding_price: 29` into each new reservation record: a stored price is the same unapproved promise. Old records keep theirs and still load. The "reserve a founding spot" line on `more.html` and in `llms.txt` names no price and stays.
+- **A6.** The caveat stays once, in the sample section beside the picture; the duplicate in the trust list is gone.
+- **A7.** The shared footer of `/city`, `/city/<slug>` and `/ai-answers/<slug>` now has the support email link. **Conflict and DOM's pick:** the CR names the address, but AVC contact details live in server env (Dvir, 12 Dec 2026) and this repo is public, so the footer uses `{{SUPPORT_EMAIL}}`, filled from `AVC_SUPPORT_EMAIL` exactly like every other footer. On the agency pages the sentence is now "unused reports cannot be exchanged for money". DOM did not use a wording with "refund": a pack can get a full refund under the delivery promise on `refunds.html`. The same sentence was also changed on `agency-terms.html`, `agency-thanks.html` and in `agency_web.py`, so all four say the same.
+
+Tests: new `tests/test_copy_gaps_1217.py` (each acceptance item through the real server), updated pins (page snapshot, `refunds.html` hash, sample pins and picture hash). AVC suites green: 1,541 + 698.

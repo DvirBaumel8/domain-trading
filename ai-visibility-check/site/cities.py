@@ -149,7 +149,7 @@ def _head(title, desc, canonical, extra=""):
 _NAV = ('<body>\n<nav><div class="wrap"><a class="logo" href="/"><i></i>' + e(SITE_NAME) + '</a>'
         '<div class="links"><a href="/city">City snapshots</a><a class="btn" href="/#check">Free check</a></div></div></nav>\n')
 _FOOT = ('<footer><div class="wrap">\n'
-         '<p>© 2026 Dvir Baumel · <span class="addr">{{BUSINESS_ADDRESS}}</span></p>\n'
+         '<p>© 2026 Dvir Baumel · <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a> · <span class="addr">{{BUSINESS_ADDRESS}}</span></p>\n'
          '<p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refunds.html">Refunds</a>'
          ' · Not affiliated with OpenAI, Google or Anthropic.</p>\n</div></footer>\n'
          '<script src="/assets/ref.js"></script><script src="/assets/config.js"></script><script src="/assets/app.js"></script>\n</body></html>\n')

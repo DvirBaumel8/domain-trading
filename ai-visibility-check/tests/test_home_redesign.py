@@ -10,7 +10,7 @@ from site_config import BUSINESS_ADDRESS
 
 SITE = os.path.join(os.path.dirname(HERE), "site")
 ORDER = {"business": "Acme Dental", "niche": "dentist", "email": ""}
-REFUNDS_SHA256 = "953fd6713b172acb7748b496c2778f724eeaf49153ae26388d251235c8fb3abe"  # C5 comment; walk-through item 3: the $149 check only, effective 16 Dec 2026
+REFUNDS_SHA256 = "e14811c2141238cbafcacd4978c3996fb96a347231aece6e1b204c182f719bbc"  # C5 comment; walk-through item 3: the $149 check only, effective 16 Dec 2026
 CHECK_URL = products.PAY_LINKS["payLinkCheck"]
 
 

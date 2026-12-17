@@ -56,7 +56,9 @@ class PageTests(ReserveCase):
             st, b, _ = self.req("GET", p)
             text = b.decode()
             self.assertEqual(st, 200, p)
-            self.assertIn("Founding price: $29 per client per month, kept for life if you reserve now (regular price $49).", text)
+            self.assertIn("Planned monthly tracking — price not final. Join the waitlist (no payment, no card).", text)
+            for banned in ("$29", "$49", "for life", "regular price", "Founding price"):      # no unapproved price (CR-avc-copy-gaps A4)
+                self.assertNotIn(banned, text, p)
             self.assertNotIn("planned price", text)
             self.assertIn("no payment", text)
             self.assertIn("We never contact your clients. To have it deleted, email", text)
@@ -102,18 +104,16 @@ class StoreTests(ReserveCase):
         files = stored()
         self.assertEqual(files, [j["id"] + ".json"])
         rec = json.load(open(os.path.join(server.LOCAL_ORDERS, "reservations", files[0])))
-        self.assertEqual(set(rec), {"id", "at", "agency", "email", "clients", "note", "ref", "founding_price"})
-        self.assertEqual(rec["founding_price"], 29)
+        self.assertEqual(set(rec), {"id", "at", "agency", "email", "clients", "note", "ref"})
         self.assertEqual((rec["agency"], rec["email"], rec["clients"], rec["note"], rec["ref"]), ("North Star Marketing", "lead@example.com", 12, "hello", "ph"))
         self.assertNotIn("127.0.0.1", json.dumps(rec))
 
-    def test_founding_price_server_side(self):
+    def test_no_price_stored(self):
         for extra in ({}, {"founding_price": 1}):
             st, j = self.post({**GOOD, **extra})
             self.assertEqual(st, 200)
             rec = json.load(open(os.path.join(server.LOCAL_ORDERS, "reservations", j["id"] + ".json")))
-            self.assertEqual(rec["founding_price"], 29)
-            self.assertIs(type(rec["founding_price"]), int)
+            self.assertNotIn("founding_price", rec)
 
     def test_old_record_without_field_loads(self):
         rid = "20261101-" + "c" * 32

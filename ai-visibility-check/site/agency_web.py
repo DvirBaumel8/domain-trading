@@ -186,7 +186,7 @@ def agency_label(key):
 
 BASE_TEXT = ("{n} automated AI Visibility reports for your agency's own client work. Each report is generated from one "
              "business's details (name, trade, city). Delivered as a PDF you can put under your own logo. No cash value; "
-             "unused reports do not expire into money. We never contact your clients.")
+             "unused reports cannot be exchanged for money. We never contact your clients.")
 BANNED_WORDS = ("lead generation", "prospect", "pitch", "outreach", "cold email", "credits", "wallet", "balance")
 
 
