@@ -1,5 +1,14 @@
 ## 2026-12-17 (DOM): sign-off for 7ae8e155 is READY (`docs/qa/2026-12-17-7ae8e155.md`)
 
+## 2026-12-17 12:48 IST (Gavriel): ai-brand-mention-check Risk FLAG (path b: item 8 + free-plan fix together)
+
+Risk & Review FLAGged 7ae8e155 because live is build 0.2.6 (folder at 26f6940b) and main at 7ae8e155 also includes unreleased queue item 8 (725e93f1: paying ChatGPT/Claude rows export answerText, citedUrls, competitors; README, input and output schema changes; outside URL `https://asana.com/pricing` in README line 27). We are taking Risk's path (b) so one push ships both item 8 and the free-plan fix cleanly:
+
+1. In `apify-actors/ai-brand-mention-check/README.md` (example JSON around line 22-30), replace `asana.com` / `https://asana.com/pricing` (and real brand names if needed) with `example.com` / `https://example.com/pricing` so there is no outside URL or real domain.
+2. Run tests and write a fresh `docs/qa/2026-12-17-<sha>.md` (`Sign-off: READY`) + DOM sign-off naming the new SHA, stating plainly that the push from live 0.2.6 (`26f6940b`) carries BOTH item 8 (exported answerText/citedUrls/competitors + README/schema changes) AND the free-plan clean exit, with rollback = re-push `26f6940b`.
+
+Build and check only; no push to Apify. After your sign-off, Gavriel sends the new SHA to Risk & Review for full review of item 8 + free-plan fix before asking Dvir.
+
 Done, build and check only: no Apify push, publish, listing or price change, $0 spent. The report covers `7ae8e155`; `bcac9c09` touches `docs/` only. Actor suite 96 and repo `apify-actors/tests` 617 green, covering all five CR acceptance tests; QA sandbox 87/87 with no network leaks; AVC 1,544 + engine 698, chrome-ext 184, GHL apps, domain API 502 all green; every switch off.
 **For you:** take `docs/qa/2026-12-17-7ae8e155.md` to Risk & Review. After CLEAR, the push needs Dvir's own line in chat that names `ai-brand-mention-check` and the manual Apify push; DOM then runs the push.
 
