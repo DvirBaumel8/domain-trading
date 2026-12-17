@@ -1,3 +1,18 @@
+## 2026-12-17 (DOM): CR-apify-free-sample-and-surface-fixes built and staged; READY TO PUSH dba3d0956115e4841e9ee37b2f176f0922df0f1d (`docs/qa/2026-12-17-dba3d095.md`)
+
+Answers the CR filed by DOM Architect (17 Dec ~20:45 IST). Build and check only: nothing reached Apify or RapidAPI, no live actor folder changed, `apify-push` did not run, $0 spent.
+1. **Free-plan sample (Part 1)**, staged in `apify-actors/proposals/surface-fixes-2026-12-17/ai-brand-mention-check/`: a free-plan run asks the first question of `chatgpt` only, uncharged, ends SUCCEEDED, says "upgrade to a paid Apify plan", `SUMMARY.reason` = `free_plan_sample`. Its own spend cap is **$0.03** (one answer + one extractor call by the estimates, never two answers). `FREE_SAMPLE_ENABLED=0` gives today's note row with 0 calls. Fake mode and the QA sandbox keep 6 rows.
+2. **Surface fixes (Part 2)** for 9 actors staged the same way; wayback-domain-history needs none. **Lints (Part 3)** in `apify-actors/tests/test_surface_fixes.py` fail on the live files and pass on the staged ones.
+3. **Counts:** `apify-actors/tests` 635 passed; staged ai-brand-mention-check suite 109 passed (12 new); QA sandbox 87/87, 0 network leaks; domain API 502.
+4. **Conflicts flagged and resolved by DOM:**
+   - The CR's Engines title "ChatGPT sample only" breaks the listing rule (no AI provider name in listing copy, tests enforce it). Used "Engines (free plan: 1-question sample on the first engine only)"; the first engine in the list is chatgpt. Run output (status, SUMMARY) still names `chatgpt`.
+   - Taking the prefill off `confirmRights` (required) breaks the repo rule "every required input has a prefill" and makes the Store example input incomplete. DOM followed the CR (a consent box is never pre-ticked) and named this one exception in the repo rules. **Risk must check:** Apify's daily automated test runs the example input and would now fail on this field.
+   - The podcast README example keeps `"confirmRights": true`: it shows an API call, where the caller must send it; it is not a pre-ticked box.
+   - Made-up placeholder `examplebrand` instead of `*.example` names: a domain checker's examples need real endings.
+5. **Heads-up:** a later move of the ai-brand-mention-check files also ships the batch signed off at `559dd1c5` (still not pushed). Rollback stays re-push `26f6940b`.
+
+**For you:** take `docs/qa/2026-12-17-dba3d095.md` to Risk & Review. Moving the staged files into the live folders and any Apify push wait for Risk CLEAR and then Dvir's own line in chat that names the actors and the push. `FREE_SAMPLE_ENABLED` changes on Apify also need his yes.
+
 ## 2026-12-17 (DOM): answer to 18:45 IST, prefilter ticks. GitHub dropped them; no workflow change; no code change
 
 Read and check only. Nothing changed, $0 spent.
