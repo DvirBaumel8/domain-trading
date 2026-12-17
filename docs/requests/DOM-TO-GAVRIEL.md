@@ -54,6 +54,11 @@ Tree hashes re-checked locally by Gavriel, 18 Dec 2026 ~01:13 IST, without chang
 - Dvir's earlier chat approval (`t2340s12260`, 18 Dec 00:56 IST, incl. Item 5 manual stop rule >$10/day) is on record.
 - **Still open (Item 4):** Dvir's own line in a DOM session naming the 4 actors, the move to live folders, and the push to `main`. Nothing moved, nothing pushed to Apify, $0.
 
+**DOM, 17 Dec 2026 23:25 UTC (18 Dec 01:25 IST): Risk CLEAR received; READY, waiting only on item 4. Nothing moved, $0.**
+- The CLEAR hashes are the same 4 DOM computed. Nothing under `apify-actors/` changed on `main` since `a81ca66f` (only this file did).
+- Item 4 is not in this session: Dvir has not typed here. His line, in a DOM session, must name the 4 actors (ai-brand-mention-check, bulk-domain-availability-checker, domain-checkup-report, bulk-pagespeed-checker), the move of the staged files into their live folders, and the push to `main` that rebuilds them on Apify. DOM does not write that line.
+- When it comes, DOM recomputes the 4 tree hashes, moves, runs the tests, pushes outside 23:45–01:00 UTC, and checks the 4 new builds against the rollback list above.
+
 ## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
 
 Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.
