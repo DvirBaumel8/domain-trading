@@ -150,6 +150,24 @@ def _fmt(x: Decimal) -> str:
     return f"{x:.4f}".rstrip("0").rstrip(".") if x != x.to_integral() else str(int(x))
 
 
+def paid_plan_row(cfg: dict, pricing: Pricing, checked_at: str) -> dict:
+    """The one free-plan row (CR-apify-brand-mention-free-plan-clean-exit-2026-12-17): same fields as every row, never charged."""
+    price = (f" A paid run costs {_fmt(pricing.result_usd)} USD per result." if pricing.result_usd is not None else "")
+    row = blank_row(cfg, cfg["engines"][0], 0, "No question was asked (free Apify plan).", "paid_plan_required", checked_at)
+    row.update(engine="none", model="none", status="skipped",
+               answerText=f"{config.PAID_PLAN_MESSAGE} {config.PAID_RUN_RETURNS}{price} This row is not charged.")
+    return row
+
+
+async def _paid_plan_note(cfg: dict, pricing: Pricing, push, set_summary, now) -> tuple[bool, str]:
+    at = now()
+    await push(paid_plan_row(cfg, pricing, at), False)
+    data = summary.build_summary(cfg["brand"], cfg["domain"], cfg["category"], cfg["engines"], [], at)
+    data.update(reason="paid_plan_required", warnings=[config.PAID_PLAN_MESSAGE])
+    await set_summary(data)
+    return True, f"{config.PAID_PLAN_MESSAGE} {config.PAID_RUN_RETURNS}"
+
+
 async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pricing | None = None,
               sleep=asyncio.sleep, clock=time.monotonic, now=utc_now) -> tuple[bool, str]:
     for noisy in ("httpx", "httpcore"):
@@ -162,8 +180,8 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
     jobs = [(i, p, e) for i, p in enumerate(cfg["prompts"], 1) for e in cfg["engines"]]
     notes = ""
     cap = config.max_rows()
-    if cap == 0:
-        return False, config.PAID_PLAN_MESSAGE  # free plan: no provider call, no charged row
+    if cap == 0:  # free plan: no provider call, one uncharged note row, and the run ends cleanly
+        return await _paid_plan_note(cfg, pricing, push, set_summary, now)
     if len(jobs) > cap:
         who = "On the free plan" if not config.is_paying() else "Per run"
         notes = f" {who} a run covers at most {cap} rows (question x engine); {len(jobs) - cap} of {len(jobs)} rows were not run."

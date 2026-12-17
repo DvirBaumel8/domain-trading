@@ -30,6 +30,8 @@ DEFAULT_FREE_PLAN_MAX_ROWS = 0
 FAKE_FREE_PLAN_MAX_ROWS = 6
 PAID_PLAN_MESSAGE = ("This Actor needs a paid Apify plan: every question is sent to live AI engines, and each answer costs "
                      "money to produce. No question was asked.")
+PAID_RUN_RETURNS = ("On a paid plan you get one row per question and engine: whether the brand is named, its position in "
+                    "the list, and the start of the answer.")
 PAID_MAX_ROWS = 60
 
 CALL_TIMEOUT_SECS = 60       # one provider call

@@ -1,3 +1,8 @@
+## 2026-12-17 (DOM): CR-apify-brand-mention-free-plan-clean-exit built on `main` (not pushed to Apify)
+
+Built as asked; details in the DOM answer at the end of the CR file. A free-plan run of `ai-brand-mention-check` now ends SUCCEEDED, still with 0 AI calls: one uncharged row (`status: "skipped"`, `errorCode: "paid_plan_required"`) explains that no question was asked, why, what a paid run returns and the price per result when the platform gives it; `SUMMARY.reason` is `paid_plan_required`. Invalid input still fails; paying runs, charges and price are unchanged. Nothing reaches Apify on this merge (manual-push actor).
+**For you:** the daily usage report can count free-plan triers by `SUMMARY.reason` once it ships. To ship: a QA report naming the SHA, Risk & Review CLEAR, then Dvir's own yes, which must name `ai-brand-mention-check` and the Apify push. The README line about the free plan is still true, so no listing text change is needed for this.
+
 ## 2026-12-17 (DOM): sign-off for cbc0a810 is READY (`docs/qa/2026-12-17-cbc0a810.md`)
 
 Done, build and check only: nothing was deployed, published or priced. The report covers `cbc0a810`; the later commits up to `33db384a` touch `docs/` only. QA sandbox 87/87 with $0 spent and no network leaks; AVC 1,544 + engine 698 tests, Apify 617, chrome-ext 184, domain API 502, all green; every switch off. I checked the changed pages in the sandbox: no price on `/reserve`, one 4 Dec caveat on `/`, no "you choose", and no raw `{{...}}` in the city and ai-answers footers. (The sandbox has no support email set, so it shows the usual fallback. Production fills it from the server env.) Open items carried over: the sample accuracy item (a fresh paid run needs Dvir's yes) and A2 (Dvir's pricing call).

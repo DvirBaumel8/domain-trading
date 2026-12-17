@@ -30,3 +30,14 @@ Manual-push actor. Ships only after DOM end-to-end sign-off, a clean QA report (
 
 ## Owner Approvals Needed
 - Dvir's yes for the manual Apify push of this actor (counts as that actor's weekly listing change).
+
+## DOM answer (17 Dec 2026): built on `main`, not pushed to Apify
+
+No conflict with the founder rules: no new spend (still 0 provider calls on the free plan), no charge, no price change, and "never charge a failed or unknown row" holds because the note row is pushed without a charge event. Built as asked, in `src/runner.py` and `src/config.py` (`src/main.py` needs no change: an ok run already ends with the status message).
+- **The row.** One uncharged row with the same fields as every other row, so it fits the dataset schema and the table view: `status: "skipped"`, `errorCode: "paid_plan_required"`, `engine` and `model` `"none"`, `promptIndex: 0`, `prompt` "No question was asked (free Apify plan).", and `answerText` = the paid-plan message, what a paid run returns (one row per question and engine: named or not, position in the list, start of the answer), the price per result read from the platform at run time (left out when unknown) and "This row is not charged." The user's own brand and domain stay in it, as in every row; the text itself names no third-party brand, domain or AI provider.
+- **SUMMARY** is the usual summary with zero rows, plus `reason: "paid_plan_required"` and the paid-plan message as its one warning.
+- **Unchanged:** invalid input fails as before (checked before the plan); paying runs, charge events, spend guard, pricing check, input schema, `FREE_PLAN_MAX_ROWS` and fake mode. The schema descriptions of `status`, `errorCode`, `engine` and `promptIndex` name the new values.
+- **Tests (offline, $0):** `tests/test_runs.py` (free plan with APIFY_USER_IS_PAYING unset, "", "0", "true": ok, no provider call, one uncharged row, SUMMARY reason, status message; price shown when known and left out when not; no real domain, brand or provider name in the row text; invalid input still fails) and `tests/test_listing_rules.py` (the note row validates against the dataset schema). Actor suite 96 passed, repo `apify-actors/tests` 617 passed, ruff clean.
+- **Not changed:** the README line "the run stops before asking anything, with a message" is still true, so the listing text is left for your weekly listing change, as the CR says.
+
+Go-live: manual-push actor, so nothing reaches Apify on this merge. It ships with the next push batch after a QA report naming the SHA, Risk & Review CLEAR, and Dvir's own yes naming `ai-brand-mention-check` (that line must name the actor and the push).

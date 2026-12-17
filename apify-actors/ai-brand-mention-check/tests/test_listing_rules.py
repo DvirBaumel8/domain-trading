@@ -102,7 +102,7 @@ def _matches(value, types):
                 "integer": isinstance(value, int) and not isinstance(value, bool), "array": isinstance(value, list)}[t] for t in types)
 
 
-def test_rows_validate_against_the_dataset_schema():
+def test_rows_validate_against_the_dataset_schema(monkeypatch):
     """CR-apify-brand-mention-output-and-listing: ok and error rows fit the declared types, list items included."""
     import httpx
     from helpers import Fake, drive, inp
@@ -112,7 +112,10 @@ def test_rows_validate_against_the_dataset_schema():
     res = drive(inp(promptCount=1), fake)
     ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
     assert {r["status"] for r in res.rows} == {"ok", "error"}
-    for row in res.rows:
+    monkeypatch.delenv("APIFY_USER_IS_PAYING")
+    note = drive(inp(promptCount=1)).rows  # the free-plan note row fits the schema too
+    assert [r["status"] for r in note] == ["skipped"]
+    for row in res.rows + note:
         assert set(row) == set(ds)
         for k, v in row.items():
             assert _matches(v, ds[k]["type"]), (k, v)

@@ -3,7 +3,7 @@ import asyncio
 
 import httpx
 
-from helpers import Fake, drive, inp
+from helpers import Fake, drive, inp, runner
 
 TOO_MANY = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "Too many requests, slow down"}}
 
@@ -188,8 +188,10 @@ def test_free_plan_makes_zero_provider_calls_and_says_why(monkeypatch):
         else:
             monkeypatch.setenv("APIFY_USER_IS_PAYING", value)
         res = drive(inp(promptCount=3))
-        assert res.ok is False and "paid Apify plan" in res.msg and "No question was asked" in res.msg
-        assert res.fake.calls == [] and res.pushes == [] and res.summary is None and res.statuses == []
+        assert res.ok is True and "paid Apify plan" in res.msg and "No question was asked" in res.msg
+        assert "one row per question and engine" in res.msg
+        assert res.fake.calls == [] and res.charged == [] and len(res.uncharged) == 1 and res.statuses == []
+        assert res.summary["reason"] == "paid_plan_required" and res.summary["overall"]["rowsOk"] == 0
 
 
 def test_free_plan_zero_burn_ignores_a_bad_or_negative_override(monkeypatch):
@@ -197,7 +199,7 @@ def test_free_plan_zero_burn_ignores_a_bad_or_negative_override(monkeypatch):
     for value in ("-3", "abc", "0"):
         monkeypatch.setenv("FREE_PLAN_MAX_ROWS", value)
         res = drive(inp(promptCount=2))
-        assert res.ok is False and res.fake.calls == []
+        assert res.ok is True and res.fake.calls == [] and res.charged == [] and res.summary["reason"] == "paid_plan_required"
 
 
 def test_paying_run_is_unchanged_and_keeps_the_spend_guard(monkeypatch):
@@ -207,3 +209,36 @@ def test_paying_run_is_unchanged_and_keeps_the_spend_guard(monkeypatch):
     monkeypatch.setenv("MAX_PROVIDER_COST_PER_RUN_USD", "0.016")  # one chatgpt row plus its extractor call
     res = drive(inp(promptCount=3, engines=["chatgpt"]))
     assert [r["errorCode"] or "ok" for r in res.rows].count("budget_cap") == 2 and res.fake.count("chatgpt") == 1
+
+
+# CR-apify-brand-mention-free-plan-clean-exit-2026-12-17: the free-plan run ends SUCCEEDED with one uncharged note row.
+def test_free_plan_note_row_explains_and_names_the_price_when_known(monkeypatch):
+    from decimal import Decimal
+    monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
+    res = drive(inp(promptCount=3), pricing=runner.Pricing(result_usd=Decimal("0.05")))
+    (row,) = res.uncharged
+    assert res.ok and res.charged == [] and res.fake.calls == []
+    assert row["status"] == "skipped" and row["errorCode"] == "paid_plan_required" and row["engine"] == "none"
+    assert row["promptIndex"] == 0 and row["mentioned"] is None and row["brand"] == "Asana"
+    text = row["answerText"]
+    assert "No question was asked" in text and "costs money" in text and "one row per question and engine" in text
+    assert "0.05 USD per result" in text and "not charged" in text
+    res = drive(inp(promptCount=3))  # no pricing information: the price is left out
+    assert "per result" not in res.uncharged[0]["answerText"]
+
+
+def test_free_plan_note_row_names_no_real_domain_or_brand(monkeypatch):
+    import re
+    from decimal import Decimal
+    monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
+    row = drive(inp(promptCount=1), pricing=runner.Pricing(result_usd=Decimal("0.05"))).uncharged[0]
+    for key in ("prompt", "answerText", "model", "engine"):
+        text = row[key]
+        assert not runner.HOST.search(text.lower().replace("0.05", "")), (key, text)
+        assert not re.search(r"(?i)chatgpt|openai|gemini|google|claude|anthropic|asana", text), (key, text)
+
+
+def test_free_plan_still_fails_on_invalid_input(monkeypatch):
+    monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
+    res = drive({"brand": ""})
+    assert res.ok is False and res.pushes == [] and res.summary is None
