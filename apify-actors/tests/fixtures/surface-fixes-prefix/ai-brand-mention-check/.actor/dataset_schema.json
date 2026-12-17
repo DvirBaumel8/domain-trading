@@ -1,0 +1,239 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "brand": {
+        "type": "string",
+        "description": "The brand that was checked"
+      },
+      "domain": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The brand's domain, normalised (no scheme, www or path); null when none was given"
+      },
+      "category": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The category used for the questions; null when you gave your own questions without one"
+      },
+      "promptIndex": {
+        "type": "integer",
+        "description": "Position of the question in this run, starting at 1; 0 on the free-plan note row"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "The question that was asked"
+      },
+      "engine": {
+        "type": "string",
+        "description": "The engine id, as given in the input; none on the free-plan note row"
+      },
+      "model": {
+        "type": "string",
+        "description": "The model id that answered (or would have answered, on an error row)"
+      },
+      "status": {
+        "type": "string",
+        "description": "ok = an answer came back (one charged result); error = it did not (see errorCode), not charged; skipped = the one note row of a free-plan run (no question was asked, not charged; answerText says why)"
+      },
+      "errorCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "timeout, rate_limited, quota_exhausted, provider_error, engine_not_configured, budget_cap, charge_limit or paid_plan_required (free-plan note row); null when status is ok"
+      },
+      "mentioned": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true when the brand (or an alias) is named in the answer by the matching rules; decided by text matching, not by an AI; null on error"
+      },
+      "mentionType": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "listed = named in a list, bold text, heading or table; prose = named in running text; none = not named; null on error"
+      },
+      "rank": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Position of the brand in the list the answer gives (1 = first); null when not mentioned or not in a list"
+      },
+      "listLength": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "How many brands the answer lists, the brand included; null when no list was found"
+      },
+      "competitorCount": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "How many other brands the answer names, up to 15 (their names are in competitors, except on rows of the one engine whose search-grounded answers cannot be exported); null on error"
+      },
+      "brandCited": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true when one of the engine's cited URLs (see citedUrls) is on the brand's domain; null on error or without a domain"
+      },
+      "searchUsed": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true when the engine ran a web search for this answer; false means it answered from memory; null on error"
+      },
+      "sentiment": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "positive, neutral or negative: an AI judgement of the answer's tone toward the brand, not a measurement; null when not mentioned or when the simple list parser was used"
+      },
+      "extraction": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "llm = competitors and rank read by a small model; heuristic = by a simple list parser; null on error"
+      },
+      "answerText": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The answer the engine gave, its first 1,500 characters (Markdown as returned); null on rows of the one engine whose search-grounded answers cannot be exported, on error and when includeAnswerText is false"
+      },
+      "citedUrls": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "description": "The web addresses the engine cited for this answer, in order, up to 20; some engines give only the cited site's address. Empty when none; null on rows of the one engine whose search-grounded answers cannot be exported and on error"
+      },
+      "competitors": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "description": "The other brands the answer names, in the answer's order, as written in it, up to 15; your brand is never in this list. null on rows of the one engine whose search-grounded answers cannot be exported (competitorCount is still given) and on error"
+      },
+      "latencyMs": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Milliseconds the engine took to answer; null on error"
+      },
+      "checkedAt": {
+        "type": "string",
+        "description": "UTC time of the check (ISO 8601)"
+      }
+    },
+    "required": [
+      "brand",
+      "engine",
+      "prompt",
+      "status",
+      "checkedAt"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Brand mentions",
+      "transformation": {
+        "fields": [
+          "brand",
+          "engine",
+          "prompt",
+          "status",
+          "mentioned",
+          "mentionType",
+          "rank",
+          "listLength",
+          "competitorCount",
+          "competitors",
+          "brandCited",
+          "searchUsed",
+          "sentiment",
+          "citedUrls",
+          "answerText",
+          "errorCode"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "brand": {
+            "label": "Brand"
+          },
+          "engine": {
+            "label": "Engine"
+          },
+          "prompt": {
+            "label": "Question"
+          },
+          "status": {
+            "label": "Status"
+          },
+          "mentioned": {
+            "label": "Mentioned"
+          },
+          "mentionType": {
+            "label": "Mention type"
+          },
+          "rank": {
+            "label": "Rank"
+          },
+          "listLength": {
+            "label": "List length"
+          },
+          "brandCited": {
+            "label": "Brand cited"
+          },
+          "searchUsed": {
+            "label": "Web search used"
+          },
+          "sentiment": {
+            "label": "Sentiment (AI judgement)"
+          },
+          "errorCode": {
+            "label": "Error"
+          },
+          "competitorCount": {
+            "label": "Competitor count"
+          },
+          "competitors": {
+            "label": "Competitors named"
+          },
+          "citedUrls": {
+            "label": "Cited URLs"
+          },
+          "answerText": {
+            "label": "Answer (start)"
+          }
+        }
+      }
+    }
+  }
+}

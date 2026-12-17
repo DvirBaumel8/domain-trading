@@ -103,9 +103,12 @@ def free_plan_max_rows() -> int:
     return n if n >= 0 else default
 
 
+FREE_SAMPLE_OFF_WORDS = ("0", "false", "off")
+
+
 def free_sample_enabled() -> bool:
-    """The free-plan sample is on unless the owner sets FREE_SAMPLE_ENABLED=0."""
-    return os.environ.get("FREE_SAMPLE_ENABLED", "").strip() != "0"
+    """The free-plan sample is on unless the owner sets FREE_SAMPLE_ENABLED to 0, false or off (any case, spaces trimmed)."""
+    return os.environ.get("FREE_SAMPLE_ENABLED", "").strip().lower() not in FREE_SAMPLE_OFF_WORDS
 
 
 def free_sample_max_provider_cost() -> Decimal:

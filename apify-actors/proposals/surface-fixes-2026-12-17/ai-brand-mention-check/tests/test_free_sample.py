@@ -43,15 +43,24 @@ def test_free_plan_sample_skips_the_max_charge_check():
 
 
 @pytest.mark.usefixtures("free")
-def test_kill_switch_returns_the_note_row_and_zero_calls(monkeypatch):
-    monkeypatch.setenv("FREE_SAMPLE_ENABLED", "0")
+@pytest.mark.parametrize("value", ["0", "false", "FALSE", "off", "Off", " Off ", " 0 "])
+def test_kill_switch_returns_the_note_row_and_zero_calls(monkeypatch, value):
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
     res = drive(inp(promptCount=3))
     assert res.ok is True and res.fake.calls == [] and res.charged == []
     (row,) = res.uncharged
     assert row["status"] == "skipped" and row["errorCode"] == "paid_plan_required" and res.summary["reason"] == "paid_plan_required"
-    for value in ("", "1", "yes"):  # only 0 switches it off
+
+
+@pytest.mark.usefixtures("free")
+@pytest.mark.parametrize("value", [None, "", "1", "true", "on", "yes"])
+def test_kill_switch_unset_or_on_gives_the_sample(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("FREE_SAMPLE_ENABLED", raising=False)
+    else:
         monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
-        assert drive(inp(promptCount=1)).summary["reason"] == "free_plan_sample"
+    res = drive(inp(promptCount=1))
+    assert res.summary["reason"] == "free_plan_sample" and res.fake.count("chatgpt") == 1
 
 
 def test_sample_spend_cap_is_small_and_covers_one_answer_and_one_extraction():
