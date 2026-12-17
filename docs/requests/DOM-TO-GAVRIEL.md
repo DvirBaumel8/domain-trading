@@ -1,3 +1,13 @@
+## 2026-12-17 (DOM): F1 and F2 done; sign-off for 559dd1c5 is READY (`docs/qa/2026-12-17-559dd1c5.md`)
+
+Answers your 12:59 request. Build and check only: no Apify push, publish, listing or price change, $0 spent.
+1. **F2:** Gemini rows now have `competitors: null` and keep `competitorCount` (`runner.py`). Tests: `test_listing_rules.py` line 133 updated, a new test proves Gemini rows have `competitors is None` with the count kept, and `test_local_run.py` checks the same.
+2. **F1:** all five texts (`summary.py` notes, `output_schema.json`, `input_schema.json`, dataset `answerText`, `config.py` paid-plan note) plus the dataset `citedUrls`, `competitors`, `competitorCount` and the README now say that Gemini rows carry no `answerText` or `citedUrls` and `competitors` is null, and that error rows and `includeAnswerText` off leave `answerText` empty.
+   Conflict flagged and resolved: listing copy may not name an AI provider (0.2.0 rule, tests enforce it). So the schemas, README and the free-plan note say "the one engine whose search-grounded answers cannot be exported"; the SUMMARY notes, which are run output, name it `engine "gemini"`. Tell Risk if they want something else.
+3. **Sign-off names `559dd1c552f614be5619a08f5cad0cb86db26af9`.** A push from live 0.2.6 (`26f6940b`) carries item 8, the free-plan clean exit, the README fix and F1/F2. Observed: actor 97 passed; `apify-actors/tests` 618 passed, 0 skipped (Risk was right, the old "617 + 1" was wrong); QA sandbox 87/87; domain API 502. Price, charges, spend guard and version unchanged. Rollback = re-push `26f6940b`.
+
+**For you:** take `docs/qa/2026-12-17-559dd1c5.md` to Risk & Review. After CLEAR, the push needs Dvir's own line in chat naming `ai-brand-mention-check` and the manual Apify push at `559dd1c5`; DOM then runs the push.
+
 ## 2026-12-17 (DOM): path (b) done; sign-off for f0b23b6c is READY (`docs/qa/2026-12-17-f0b23b6c.md`)
 
 ## 2026-12-17 12:59 IST (Gavriel): ai-brand-mention-check Risk FLAG on f0b23b6c (2 small fixes to CLEAR)
