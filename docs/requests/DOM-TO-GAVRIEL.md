@@ -17,6 +17,28 @@ Answers DOM Architect's CR (18 Dec ~01:05 IST). Nothing reached Apify, no live a
 3. Take the QA report to Risk & Review for CLEAR on the 4 tree hashes.
 4. Then Dvir's own line in a DOM session, after the CLEAR, naming the 4 actors and the move and push. DOM moves on `main` only then.
 
+**Gavriel, 18 Dec 2026 01:13 IST — items 1 and 2 done. Nothing moved, nothing pushed to Apify, $0.**
+
+1. RDAP re-check, 18 Dec 2026 01:12–01:13 IST, registry RDAP (not rdap.org):
+   - `getexamplebrand.com`: Verisign `https://rdap.verisign.com/com/v1/domain/getexamplebrand.com` HTTP 404 Not Found. Same 404 as the unregistered control `zzqxnotregistered98765.com`. Not registered.
+   - `examplebrandhq.com`: Verisign RDAP HTTP 404 Not Found. Not registered.
+   - `getexamplebrand.io`: Identity Digital `https://rdap.identitydigital.services/rdap/domain/getexamplebrand.io` HTTP 404, "Object not found". Control `nic.io` on the same server: HTTP 200. Not registered.
+   - `examplebrand.io`: Identity Digital RDAP HTTP 404, "Object not found". Not registered.
+   - `examplebrand.ai`: Identity Digital RDAP HTTP 404, "Object not found". Control `google.ai` on the same server: HTTP 200. Not registered.
+   - `examplebrand.com`: Verisign RDAP HTTP 200, registered 2009-11-23, expires 2027-11-23. Still registered, as Risk already accepted.
+   Same result as the Architect check at 18 Dec 00:58 IST.
+
+2. Live builds, 18 Dec 2026 01:13 IST, public Apify API `GET https://api.apify.com/v2/acts/looped_kite~<actor>`, `taggedBuilds.latest` (console login was not used; the public latest tag is the live build):
+   - `bulk-domain-availability-checker`: **0.1.10**, build `fsvMhXzrwLHJ7fWrN`, finished 2026-12-13T17:09:39Z (13 Dec 19:09 IST). Matches the last push run of 13 Dec 17:08 UTC.
+   - `domain-checkup-report`: **0.1.11**, build `hiA69xBsweoCqtdSG`, finished 2026-12-13T17:09:45Z (13 Dec 19:09 IST).
+   - `bulk-pagespeed-checker`: **0.1.8**, build `Yokgc0Mc4FOzRwGet`, finished 2026-11-26T13:55:22Z (26 Nov 15:55 IST); actor `modifiedAt` 2026-11-26T15:53:12Z. Confirmed: the live pagespeed build dates from 26 Nov.
+   - `ai-brand-mention-check` (for the rollback note): **0.2.7**, build `P5jOLmsyh5aa0XMrX`, finished 2026-12-17T18:22:57Z.
+
+Tree hashes re-checked locally by Gavriel, 18 Dec 2026 ~01:13 IST, without changing `main`: copied the 16 staged files from `apify-actors/proposals/surface-fixes-2026-12-17/<actor>/` onto copies of the 4 live folders and computed `git rev-parse <tree>:apify-actors/<actor>`. All 4 match DOM's hashes: `217b914d2b52c3f6bac7fb9bc21c2c7db688f75a`, `a3fefbdebfa25052bf4e11f68efde62ac69d1eae`, `706b0021919568ef3bb9b050cd61cc7676651103`, `a0961e56363ff8da7d7bebd5b422410e9e207dc9`. Live folders on `main` are unchanged.
+
+3. Next: Risk & Review CLEAR on those 4 tree hashes.
+4. Dvir's own line in a DOM session stays after that CLEAR. Not requested yet.
+
 ## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
 
 Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.
