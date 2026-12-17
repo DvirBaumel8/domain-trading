@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape as _xml_escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import discovery                                       # noqa: E402  (origin helper, trade slugs)
+import card_text                                       # noqa: E402  (SVG text fit for the share card)
 MARKETS_DIR = os.path.join(HERE, "data", "markets")   # tests point this at a temp folder
 
 SHOW_NAMES = False     # one switch; False (shipped) keeps every business name off the pages and the card
@@ -226,16 +227,28 @@ def index_page(ms, base):
     return _head(title, desc, url) + _NAV + body + _FOOT
 
 
+CARD_LEFT, CARD_RIGHT = 70, 1130      # 70 px margin on both sides of the 1200-wide card
+
+
 def card_svg(m):
+    """The headline and the trade/city line wrap at word boundaries and shrink (card_text.fit) so they end by
+    CARD_RIGHT in the widest common fallback font. The other lines are short and fixed."""
     x = _xml_escape
-    lines = [(70, 150, 54, "800", headline(m)),
-             (70, 250, 30, "400", f"{m['label'].capitalize()} · {m['city']} · data date {m['date']}"),
-             (70, 360, 44, "700", f"{m['questions']} questions asked"),
-             (70, 430, 44, "700", f"{m['distinct']} distinct businesses named"),
-             (70, 520, 28, "400", "Snapshot of AI answers, not a ranking"),
-             (70, 580, 28, "700", SITE_NAME)]
-    text = "".join(f'<text x="{a}" y="{b}" font-size="{c}" font-weight="{d}" fill="#0f172a">{x(t)}</text>'
-                   for a, b, c, d, t in lines)
+    max_w = CARD_RIGHT - CARD_LEFT
+    sub_top = 250 - card_text.ASCENT * 30                     # top of the trade/city line at its full size
+    h_size, head = card_text.fit(headline(m), weight="800", sizes=(54, 50, 46, 42, 38, 34, 30), max_w=max_w,
+                                 anchor=150, top=30, bottom=sub_top - 6)       # 6 px gap above the next line
+    s_size, sub = card_text.fit(f"{m['label'].capitalize()} · {m['city']} · data date {m['date']}", weight="400",
+                                sizes=(30, 28, 26, 24, 22), max_w=max_w, anchor=250, top=sub_top,
+                                bottom=360 - card_text.ASCENT * 44, keep_anchor=True)
+    lines = ([(y, h_size, "800", t, sq) for y, t, sq in head] + [(y, s_size, "400", t, sq) for y, t, sq in sub] +
+             [(360, 44, "700", f"{m['questions']} questions asked", None),
+              (430, 44, "700", f"{m['distinct']} distinct businesses named", None),
+              (520, 28, "400", "Snapshot of AI answers, not a ranking", None),
+              (580, 28, "700", SITE_NAME, None)])
+    squeeze = lambda w: f' textLength="{w}" lengthAdjust="spacingAndGlyphs"' if w else ""
+    text = "".join(f'<text x="{CARD_LEFT}" y="{y:g}" font-size="{size}" font-weight="{wt}" fill="#0f172a"'
+                   f'{squeeze(sq)}>{x(t)}</text>' for y, size, wt, t, sq in lines)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" '
             'font-family="Inter, Segoe UI, Arial, sans-serif">'
