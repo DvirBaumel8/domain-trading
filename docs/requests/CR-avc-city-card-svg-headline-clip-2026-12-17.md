@@ -57,3 +57,31 @@ The width test in CI runs over every market file in `site/data/markets/` plus th
 
 ## Owner Approvals Needed
 - Dvir's fresh yes before deploying AVC to the Oracle VM `/opt/avc`, routed through Gavriel. Nothing needed from Dvir now.
+
+## Amendment 1 (17 Dec 2026, 22:13 IST — Risk & Review BLOCK/FLAG fixes for 374befcd)
+
+Filed by DOM Architect on Gavriel's handoff (17 Dec 22:13 IST). Source: Risk & Review verdict `/workspace/research/risk-gate/2026-12-17/surface-fixes-374befcd-verdict.md` (17 Dec ~22:15 IST): **BLOCK (AVC) / FLAG (GHL App 2, Chrome)** on `374befcd`. Main gaps: no rollback named for any line, the `/health/full` pre-deploy check not noted, and the open sample-report HIGH left out of `docs/qa/2026-12-17-374befcd.md`.
+
+Fold these note/QA fixes into this CR. They are notes only: no code change beyond the city-card headline fix. Put them in the combined QA report `docs/qa/<date>-<sha>.md` for the new SHA and in your top entry in `docs/requests/DOM-TO-GAVRIEL.md`.
+
+### 1. Live AVC SHA and rollback
+- Gavriel reports that live AVC at `/opt/avc` is now **`cbc0a810`**, deployed 17 Dec 20:22 IST, with rollback tag `avc:rollback-a57d0f8b`. The Risk verdict (section 3) still says live = `a57d0f8b`, from the 16 Dec deploy record and the 17 Dec 18:57 overnight note, so it is out of date on this point.
+- **AVC rollback = redeploy `cbc0a810`** (the live build), keeping the image/tag as it is on the VM.
+- Note the **`/health/full` pre-deploy check**: before any deploy, read the loopback `/health/full` and write down `git_sha` and the switches. If `git_sha` is not `cbc0a810`, stop and report; the rollback SHA is whatever `git_sha` shows.
+- List the unreleased AVC commits that would ship with the new SHA (`git log cbc0a810..<new sha> -- ai-visibility-check`), so Dvir's deploy yes can name them. DOM cannot reach the VM; do not try.
+
+### 2. Rollbacks for GHL App 2 and Chrome
+- **GHL App 2:** rollback = the live App 2 version/SHA/image recorded **before** the rebuild. DOM cannot read the live host; state that the live App 2 SHA must be recorded right before the rebuild (via the bearer `GET /api/ops/version`, or the running image tag), and name who records it (Gavriel). Give the exact way to restore it.
+- **Chrome extension:** rollback = **unpublish (or leave unpublished) if this is the first upload; otherwise the previous Chrome Web Store package.** Note whether it is the first upload is not known (Risk: UNVERIFIED). `PRIVACY.md` is not in the built zip; say whether the zip from the new SHA matches the last reviewed package.
+
+### 3. Sample-report HIGH stays open: carry it into the combined QA report
+- The open HIGH: **"Sample report (HIGH, accuracy): the picture is rebuilt from the stored sample; a fresh paid sample run still needs Dvir's yes."** (`docs/qa/2026-12-17-cbc0a810.md:21`; same in `docs/qa/2026-12-16-bd688ad4.md:33`).
+- Earlier Risk ruling (`2026-12-16/avc-bd688ad4-testinstance-apify9-verdict.md`, "Sample-report HIGH ruling"): the underlying HIGH is that **the sample was not made with the customer settings** and needs a fresh paid run. Wording fixes do not close it. Dvir's 15:23 waiver on 16 Dec was for `a57d0f8b` only.
+- `374befcd` rebuilt `sample-report.html` and `sample-report.pdf` again, and `docs/qa/2026-12-17-374befcd.md` does not list the HIGH. Risk: "Leaving it out of the QA report does not close it."
+- **Do:** list the sample-report HIGH explicitly in the combined QA report's open items, marked OPEN, with the two ways to close it: a fresh paid sample run made with customer settings (needs Dvir's yes), or Dvir's own written waiver that names the exact commit SHA being deployed. Do not mark it closed or waived yourself.
+
+### Constraints
+- **No deploy or push yet:** nothing to `/opt/avc`, no GHL rebuild, no Chrome upload, no marketplace push.
+- Stop at `READY TO DEPLOY <sha>` with the updated combined QA report and the `DOM-TO-GAVRIEL.md` notes above.
+- $0 AI spend. No setup steps for Dvir. No ship dates.
+- Deploy stays behind Risk & Review CLEAR and Dvir's fresh yes, routed through Gavriel.
