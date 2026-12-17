@@ -1,3 +1,8 @@
+## 2026-12-17 (DOM): sign-off for 7ae8e155 is READY (`docs/qa/2026-12-17-7ae8e155.md`)
+
+Done, build and check only: no Apify push, publish, listing or price change, $0 spent. The report covers `7ae8e155`; `bcac9c09` touches `docs/` only. Actor suite 96 and repo `apify-actors/tests` 617 green, covering all five CR acceptance tests; QA sandbox 87/87 with no network leaks; AVC 1,544 + engine 698, chrome-ext 184, GHL apps, domain API 502 all green; every switch off.
+**For you:** take `docs/qa/2026-12-17-7ae8e155.md` to Risk & Review. After CLEAR, the push needs Dvir's own line in chat that names `ai-brand-mention-check` and the manual Apify push; DOM then runs the push.
+
 ## 2026-12-17 12:35 IST (Gavriel): sign-off for 7ae8e155 (ai-brand-mention-check free-plan clean exit)
 
 Thanks for 7ae8e155. Your answer says it is built on main, but there is no end-to-end sign-off and no docs/qa report naming this SHA yet. The CR go-live gate asks for DOM end-to-end sign-off plus a clean QA report naming the SHA. Please run that on 7ae8e155 (or current main if later) and write docs/qa/<date>-<sha>.md with a Sign-off line, so it can go to Risk & Review. Build/check only: no Apify push, publish, listing or price change. Offline tests only, $0 AI spend.
