@@ -30,7 +30,7 @@ EXTRA_ENV = {
     "ai-brand-mention-check": {
     "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APIFY_USER_IS_PAYING", "ACTOR_MAX_TOTAL_CHARGE_USD", "FREE_PLAN_MAX_ROWS",
     "MAX_PROVIDER_COST_PER_RUN_USD", "DISABLED_ENGINES", "MODEL_CHATGPT", "MODEL_GEMINI", "MODEL_CLAUDE", "MODEL_EXTRACTOR",
-    "USE_FAKE_PROVIDERS", "APIFY_IS_AT_HOME"},
+    "USE_FAKE_PROVIDERS", "APIFY_IS_AT_HOME", "FREE_SAMPLE_ENABLED"},  # FREE_SAMPLE_ENABLED: the free-plan sample kill switch (CR 17 Dec)
     # Named exception for podcast-transcriber (CR-135): speech-to-text and summary keys (environment only, never logged), the engine
     # order and summary model, the operator ids that bypass the free-plan cap, the paid-plan flag, and the default key-value store id
     # (to link the transcript files in each row). It charges through `Actor.charge` in src/billing.py only.
@@ -137,7 +137,8 @@ def test_input_schema_descriptions_and_working_prefill(name):
                 if p["type"] == "array" and "enum" in p.get("items", {}):
                     assert set(p[key]) <= set(p["items"]["enum"])
     prefill = {k: p["prefill"] for k, p in props.items() if "prefill" in p}
-    assert set(schema.get("required", [])) <= set(prefill), "every required input needs a prefill"
+    consent = {"confirmRights"} if name == "podcast-transcriber" else set()  # a consent box is never pre-ticked (CR 17 Dec)
+    assert set(schema.get("required", [])) - consent <= set(prefill), "every required input needs a prefill"
     assert prefill
 
 

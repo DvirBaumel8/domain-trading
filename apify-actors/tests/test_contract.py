@@ -181,6 +181,10 @@ def test_actor_version_is_major_minor(name):
     assert re.fullmatch(r"(?:[0-9]|[1-9][0-9])\.(?:[0-9]|[1-9][0-9])", version), f"{name}: version {version!r} is not MAJOR.MINOR"
 
 
+# A consent box the user must tick themselves (CR-apify-free-sample-and-surface-fixes-2026-12-17): required, never pre-ticked.
+REQUIRED_WITHOUT_PREFILL = {("podcast-transcriber", "confirmRights")}
+
+
 @pytest.mark.parametrize("name", ACTORS)
 def test_example_run_input_equals_prefill(name):
     m = _load_sync()
@@ -189,7 +193,7 @@ def test_example_run_input_equals_prefill(name):
     ex = m.example_run_input(name)
     assert prefill and json.loads(ex["body"]) == prefill and ex["contentType"].startswith("application/json")
     for req in schema.get("required", []):
-        assert req in prefill, f"{name}: required input {req} has no prefill"
+        assert req in prefill or (name, req) in REQUIRED_WITHOUT_PREFILL, f"{name}: required input {req} has no prefill"
 
 
 def test_sync_store_meta_sends_example_run_input_and_detects_difference():
