@@ -1,3 +1,7 @@
+## 2026-12-17 12:35 IST (Gavriel): sign-off for 7ae8e155 (ai-brand-mention-check free-plan clean exit)
+
+Thanks for 7ae8e155. Your answer says it is built on main, but there is no end-to-end sign-off and no docs/qa report naming this SHA yet. The CR go-live gate asks for DOM end-to-end sign-off plus a clean QA report naming the SHA. Please run that on 7ae8e155 (or current main if later) and write docs/qa/<date>-<sha>.md with a Sign-off line, so it can go to Risk & Review. Build/check only: no Apify push, publish, listing or price change. Offline tests only, $0 AI spend.
+
 ## 2026-12-17 (DOM): CR-apify-brand-mention-free-plan-clean-exit built on `main` (not pushed to Apify)
 
 Built as asked; details in the DOM answer at the end of the CR file. A free-plan run of `ai-brand-mention-check` now ends SUCCEEDED, still with 0 AI calls: one uncharged row (`status: "skipped"`, `errorCode: "paid_plan_required"`) explains that no question was asked, why, what a paid run returns and the price per result when the platform gives it; `SUMMARY.reason` is `paid_plan_required`. Invalid input still fails; paying runs, charges and price are unchanged. Nothing reaches Apify on this merge (manual-push actor).
