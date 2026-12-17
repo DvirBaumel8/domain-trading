@@ -15,6 +15,7 @@
 ## Unreleased (actor.json version stays `0.3`; not pushed, goes with a Dvir-approved push batch)
 - Rows carry what the answer gave again (CR-apify-brand-mention-output-and-listing-2026-12-14): `answerText` (the first 1,500 characters; null when `includeAnswerText` is false, which now works again), `citedUrls` and `competitors` (names, up to 15). Error rows carry null. `SUMMARY` stays rates and counts only. Price, version and environment switches unchanged.
 - A free-plan run ends SUCCEEDED, not FAILED (CR-apify-brand-mention-free-plan-clean-exit-2026-12-17). It still makes no provider call. It pushes one uncharged row (`status: "skipped"`, `errorCode: "paid_plan_required"`, `engine: "none"`, `promptIndex: 0`; `answerText` says why no question was asked, what a paid run returns, and the price per result when the platform gives it), writes `SUMMARY` with `reason: "paid_plan_required"`, and the status message carries the paid-plan message. Invalid input still fails. Paying runs, charges, spend guard, price and input schema unchanged.
+- README examples use a made-up brand (`Acme Tasks`, `example.com`, competitors `Globex Boards`, `Initech Planner`): no real domain or outside URL (Risk & Review FLAG on 7ae8e155). A repo test (`tests/test_cold_start_pack.py`) keeps real domains out of this README.
 - Icon: `.actor/icon.png` (512x512) and its source `.actor/icon.svg`, drawn by `scripts/make_icon.py`; for upload by hand.
 
 ## Release checklist

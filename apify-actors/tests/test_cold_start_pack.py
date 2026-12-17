@@ -356,6 +356,11 @@ def test_no_real_domain_in_readme_or_sample_output(name, fname):
     assert real_domains((PACK / name / fname).read_text(encoding="utf-8")) == []
 
 
+def test_no_real_domain_in_brand_mention_readme():
+    # Risk & Review FLAG on 7ae8e155 (17 Dec 2026): the output example cited asana.com.
+    assert real_domains((ROOT / "ai-brand-mention-check" / "README.md").read_text(encoding="utf-8")) == []
+
+
 @pytest.mark.parametrize("text,found", [
     ('"domain": "getrentguitar.io"', ["getrentguitar.io"]),
     ("Mail sales@acme-widgets.com today.", ["acme-widgets.com"]),

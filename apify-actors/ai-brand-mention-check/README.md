@@ -7,7 +7,7 @@ Is your brand named when people ask AI? The Actor asks AI assistants buyer-style
 **Cost:** pay per result. An answer that came back is a result; error rows are not charged. See the Pricing tab for current prices.
 
 ```json
-{ "brand": "Asana", "domain": "asana.com", "category": "project management software", "promptCount": 3, "engines": ["chatgpt", "gemini", "claude"] }
+{ "brand": "Acme Tasks", "domain": "example.com", "category": "project management software", "promptCount": 3, "engines": ["chatgpt", "gemini", "claude"] }
 ```
 
 ## What it is, and what it is not
@@ -20,12 +20,12 @@ Each answer that came back is one row. `answerText` is the first 1,500 character
 
 ```json
 {
-  "brand": "Asana", "domain": "asana.com", "category": "project management software", "promptIndex": 1,
+  "brand": "Acme Tasks", "domain": "example.com", "category": "project management software", "promptIndex": 1,
   "prompt": "Which project management software would you recommend?", "engine": "chatgpt", "model": "gpt-6-luna",
   "status": "ok", "errorCode": null, "mentioned": true, "mentionType": "listed", "rank": 1, "listLength": 3,
-  "competitorCount": 2, "competitors": ["Trello", "Monday.com"], "brandCited": true,
-  "citedUrls": ["https://asana.com/pricing"], "searchUsed": true, "sentiment": "positive", "extraction": "llm",
-  "answerText": "Here are some options:\n\n1. **Asana** - flexible task and project views\n2. **Trello** - simple boards\n3. **Monday.com** - customisable workflows",
+  "competitorCount": 2, "competitors": ["Globex Boards", "Initech Planner"], "brandCited": true,
+  "citedUrls": ["https://example.com/pricing"], "searchUsed": true, "sentiment": "positive", "extraction": "llm",
+  "answerText": "Here are some options:\n\n1. **Acme Tasks** - flexible task and project views\n2. **Globex Boards** - simple boards\n3. **Initech Planner** - customisable workflows",
   "latencyMs": 2140, "checkedAt": "2026-12-14T09:30:00+00:00"
 }
 ```
