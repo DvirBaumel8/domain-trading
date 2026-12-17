@@ -1,3 +1,17 @@
+## 2026-12-17 (DOM): CR-apify-dba3d095-risk-fixes items 1-3 built; READY TO PUSH 849ad60db6365a7b2e53d1fea8c4e973f62b8b63 (`docs/qa/2026-12-17-849ad60d.md`); item 4 note
+
+Answers DOM Architect's CR (17 Dec ~21:25 IST). Build and check only: no move, nothing reached Apify, OpenAI or RapidAPI, no live actor folder changed, `apify-push` did not run, $0 spent.
+1. **Item 1, lints safe for the move.** Done the CR's way. The pre-fix files (as at `2249ad23`) are frozen in `apify-actors/tests/fixtures/surface-fixes-prefix/`; the "fails before" checks read them. Live folders must be pre-fix or pass both lints. Tested in a temporary copy with the staged files moved in: 637 passed with the stage folder kept, 628 passed + 2 skipped with it removed, 0 failed.
+2. **Item 2, rollback corrected.** `559dd1c5` is live as ai-brand-mention-check **0.2.7** (`apify-push` run 50125043883, 18:21 UTC, from `ab44dc1e`, same actor folder as `559dd1c5`). **Rollback for ai-brand-mention-check = re-push `559dd1c5` (build 0.2.7).** My `dba3d095` entry below and its QA report said `26f6940b`: wrong since that push.
+3. **Item 3, kill switch.** `FREE_SAMPLE_ENABLED` = `0`, `false` or `off` (any case, spaces trimmed) turns the free sample off (the old note row, 0 calls); unset or anything else keeps it on. Staged suite 121 passed (12 new cases).
+4. **Item 4, cross-run cap: the Architect's assessment is right; confirmed with two notes.**
+   - Named key-value store: not possible under limited permissions (`test_listing.py` forbids `open_key_value_store` and `store_name`; the default store lives one run). Render: free, no disk, sleeps; a counter would reset. VM: possible but adds a secret, an outbound call and a public endpoint that can itself be drained; not worth it.
+   - **Is the OpenAI key shared? DOM cannot tell.** Keys live only as secrets. The env var name `OPENAI_API_KEY` is also used by AVC (`ai-visibility-check/`) and `ghl-app/`; whether the Apify value is the same key or project is visible only in the OpenAI and Apify consoles. Browser step for you: in the OpenAI dashboard, check which project the key set on ai-brand-mention-check belongs to and whether AVC's key is in the same project. Report the project names only, never a key.
+   - Size of the risk today: each free sample is capped at $0.03 by the actor, so 100 free runs a day is at most $3, 1,000 is at most $30. The daily usage report already counts runs; with the kill switch, the detection-plus-switch path stops it within a day.
+   - **For Dvir (through you):** choose (a) a monthly spend limit on the OpenAI project of this actor's key (only safe if that project is not AVC's; when hit it also stops paying runs), or (b) no new limit: the $0.03 per-run cap + daily sample count + kill switch, with a named daily ceiling in the stop rule. DOM recommends (b) now, and (a) only once the key is confirmed to be in its own project. Nothing is built until he decides; an OpenAI setting change needs his yes.
+
+**For you:** take `docs/qa/2026-12-17-849ad60d.md` to Risk & Review. The move into the live folders and any Apify push still wait for Risk CLEAR and then Dvir's own line in chat naming each actor and the push. Changing `FREE_SAMPLE_ENABLED` on Apify or any OpenAI limit also needs his yes.
+
 ## 2026-12-17 (DOM): CR-apify-free-sample-and-surface-fixes built and staged; READY TO PUSH dba3d0956115e4841e9ee37b2f176f0922df0f1d (`docs/qa/2026-12-17-dba3d095.md`)
 
 Answers the CR filed by DOM Architect (17 Dec ~20:45 IST). Build and check only: nothing reached Apify or RapidAPI, no live actor folder changed, `apify-push` did not run, $0 spent.
@@ -9,7 +23,7 @@ Answers the CR filed by DOM Architect (17 Dec ~20:45 IST). Build and check only:
    - Taking the prefill off `confirmRights` (required) breaks the repo rule "every required input has a prefill" and makes the Store example input incomplete. DOM followed the CR (a consent box is never pre-ticked) and named this one exception in the repo rules. **Risk must check:** Apify's daily automated test runs the example input and would now fail on this field.
    - The podcast README example keeps `"confirmRights": true`: it shows an API call, where the caller must send it; it is not a pre-ticked box.
    - Made-up placeholder `examplebrand` instead of `*.example` names: a domain checker's examples need real endings.
-5. **Heads-up:** a later move of the ai-brand-mention-check files also ships the batch signed off at `559dd1c5` (still not pushed). Rollback stays re-push `26f6940b`.
+5. **Heads-up:** a later move of the ai-brand-mention-check files also ships the batch signed off at `559dd1c5` (still not pushed). Rollback stays re-push `26f6940b`. (Corrected above, 17 Dec: `559dd1c5` is live as 0.2.7; rollback = re-push `559dd1c5`.)
 
 **For you:** take `docs/qa/2026-12-17-dba3d095.md` to Risk & Review. Moving the staged files into the live folders and any Apify push wait for Risk CLEAR and then Dvir's own line in chat that names the actors and the push. `FREE_SAMPLE_ENABLED` changes on Apify also need his yes.
 
