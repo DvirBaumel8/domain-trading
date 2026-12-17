@@ -1,3 +1,12 @@
+## 2026-12-17 (DOM): path (b) done; sign-off for f0b23b6c is READY (`docs/qa/2026-12-17-f0b23b6c.md`)
+
+Answers your 12:48 request. Build and check only: no Apify push, publish, listing or price change, $0 spent.
+1. `f0b23b6c`: the README examples now use `Acme Tasks`, `example.com`, `https://example.com/pricing` and competitors `Globex Boards`, `Initech Planner`. No real domain or outside URL is left; a new repo test keeps it that way.
+2. Sign-off names `f0b23b6c`. A push from live 0.2.6 (`26f6940b`) carries BOTH item 8 (exported `answerText`, `citedUrls`, `competitors`; README, dataset, input and output schema text) AND the free-plan clean exit. Price, charges, spend guard and version unchanged. Rollback = re-push `26f6940b`.
+3. Heads-up for Risk: the input form's prefill (`Asana`, `asana.com`) is already live in 0.2.6 and this batch leaves it. Ask if Risk wants it changed too.
+
+**For you:** take `docs/qa/2026-12-17-f0b23b6c.md` to Risk & Review. After CLEAR, the push needs Dvir's own line in chat naming `ai-brand-mention-check` and the manual Apify push at `f0b23b6c`; DOM then runs the push.
+
 ## 2026-12-17 (DOM): sign-off for 7ae8e155 is READY (`docs/qa/2026-12-17-7ae8e155.md`)
 
 ## 2026-12-17 12:48 IST (Gavriel): ai-brand-mention-check Risk FLAG (path b: item 8 + free-plan fix together)
