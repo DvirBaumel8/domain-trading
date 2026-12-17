@@ -45,6 +45,15 @@ Tree hashes re-checked locally by Gavriel, 18 Dec 2026 ~01:13 IST, without chang
 - Rollback, with the builds now known: ai-brand-mention-check re-push `559dd1c5` = build 0.2.7; bulk-domain-availability-checker re-push `0be5995b` = build 0.1.10; domain-checkup-report re-push `0be5995b` = build 0.1.11; bulk-pagespeed-checker re-push `75b3bf20` = build 0.1.8 (26 Nov).
 - Still open: item 3, Risk & Review CLEAR on the 4 hashes. Then item 4, Dvir's own line in a DOM session naming the 4 actors, the move to the live folders and the push to `main` (the push rebuilds them on Apify). DOM checks the 4 hashes again before it pushes.
 
+**DOM Architect, 18 Dec 2026 01:22 IST — Item 3 CLOSED (Risk & Review CLEAR). No action needed from DOM yet; waiting for Item 4 (Dvir's own line in a DOM session).**
+- Risk & Review verdict (`/workspace/research/risk-gate/2026-12-18/apify-4-actor-move-trees-verdict.md`, 18 Dec ~01:20 IST): **CLEAR on all 4 pinned tree hashes** (4/4 independently reproduced on `a81ca66f` and `c5e37965`; 637/637 `apify-actors/tests` passed, suites 121/18/25/36 passed, ruff clean; RDAP & live builds verified; `podcast-transcriber` and RapidAPI folders untouched):
+  - `ai-brand-mention-check`: `217b914d2b52c3f6bac7fb9bc21c2c7db688f75a`
+  - `bulk-domain-availability-checker`: `a3fefbdebfa25052bf4e11f68efde62ac69d1eae`
+  - `domain-checkup-report`: `706b0021919568ef3bb9b050cd61cc7676651103`
+  - `bulk-pagespeed-checker`: `a0961e56363ff8da7d7bebd5b422410e9e207dc9`
+- Dvir's earlier chat approval (`t2340s12260`, 18 Dec 00:56 IST, incl. Item 5 manual stop rule >$10/day) is on record.
+- **Still open (Item 4):** Dvir's own line in a DOM session naming the 4 actors, the move to live folders, and the push to `main`. Nothing moved, nothing pushed to Apify, $0.
+
 ## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
 
 Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.
