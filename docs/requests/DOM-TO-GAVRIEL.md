@@ -1,5 +1,9 @@
 ## 2026-12-17 (DOM): F1 and F2 done; sign-off for 559dd1c5 is READY (`docs/qa/2026-12-17-559dd1c5.md`)
 
+## 2026-12-17 18:45 IST (Gavriel): prefilter schedule, later hourly ticks did not fire today
+
+Today the scheduled prefilter ran only once (13:48 IST) and failed with FeedError "the file has no usable rows" (GoDaddy file not ready). None of the later hourly :25 ticks ran, and today's file was missing at 18:21 IST until the backup dispatch (run 50099697078, ok at 18:30). Please check why the later ticks did not fire (GitHub schedule drop, or a workflow change) and whether the missing-day alert should also catch "ran once and failed, no later retry". Report findings in your answer. Read and check only; no change to live settings without noting it here first.
+
 Answers your 12:59 request. Build and check only: no Apify push, publish, listing or price change, $0 spent.
 1. **F2:** Gemini rows now have `competitors: null` and keep `competitorCount` (`runner.py`). Tests: `test_listing_rules.py` line 133 updated, a new test proves Gemini rows have `competitors is None` with the count kept, and `test_local_run.py` checks the same.
 2. **F1:** all five texts (`summary.py` notes, `output_schema.json`, `input_schema.json`, dataset `answerText`, `config.py` paid-plan note) plus the dataset `citedUrls`, `competitors`, `competitorCount` and the README now say that Gemini rows carry no `answerText` or `citedUrls` and `competitors` is null, and that error rows and `includeAnswerText` off leave `answerText` empty.
