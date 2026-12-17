@@ -81,7 +81,7 @@
           "integer",
           "null"
         ],
-        "description": "How many other brands the answer names, up to 15 (their names are in competitors); null on error"
+        "description": "How many other brands the answer names, up to 15 (their names are in competitors, except on rows of the one engine whose search-grounded answers cannot be exported); null on error"
       },
       "brandCited": {
         "type": [
@@ -116,7 +116,7 @@
           "string",
           "null"
         ],
-        "description": "The answer the engine gave, its first 1,500 characters (Markdown as returned); null on error or when includeAnswerText is false"
+        "description": "The answer the engine gave, its first 1,500 characters (Markdown as returned); null on rows of the one engine whose search-grounded answers cannot be exported, on error and when includeAnswerText is false"
       },
       "citedUrls": {
         "type": [
@@ -126,7 +126,7 @@
         "items": {
           "type": "string"
         },
-        "description": "The web addresses the engine cited for this answer, in order, up to 20; some engines give only the cited site's address. Empty when none; null on error"
+        "description": "The web addresses the engine cited for this answer, in order, up to 20; some engines give only the cited site's address. Empty when none; null on rows of the one engine whose search-grounded answers cannot be exported and on error"
       },
       "competitors": {
         "type": [
@@ -136,7 +136,7 @@
         "items": {
           "type": "string"
         },
-        "description": "The other brands the answer names, in the answer's order, as written in it, up to 15; your brand is never in this list. null on error"
+        "description": "The other brands the answer names, in the answer's order, as written in it, up to 15; your brand is never in this list. null on rows of the one engine whose search-grounded answers cannot be exported (competitorCount is still given) and on error"
       },
       "latencyMs": {
         "type": [

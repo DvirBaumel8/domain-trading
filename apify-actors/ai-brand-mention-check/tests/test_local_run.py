@@ -42,10 +42,10 @@ def test_prefill_input_with_fake_providers_gives_valid_rows_and_summary(monkeypa
     ok, msg = asyncio.run(go())
     assert ok and len(pushed) == 9 and all(c and r["status"] == "ok" and r["mentioned"] and r["rank"] == 1 for r, c in pushed)
     for r, _ in pushed:  # the output fields are non-empty (the weekly QA check of CR-apify-brand-mention-output-and-listing)
-        assert r["competitors"] == ["Trello", "Monday.com"]
-        if r["engine"] == "gemini":       # Google-grounded: no answer text or citations in the dataset
-            assert r["answerText"] is None and r["citedUrls"] is None
+        if r["engine"] == "gemini":       # Google-grounded: no answer text, citations or competitor names in the dataset
+            assert r["answerText"] is None and r["citedUrls"] is None and r["competitors"] is None and r["competitorCount"] == 2
         else:
+            assert r["competitors"] == ["Trello", "Monday.com"]
             assert r["answerText"].startswith("Here are some options") and r["citedUrls"] == ["https://asana.com/pricing"]
     assert box["s"]["overall"]["mentionRate"] == 1.0 and box["s"]["engines"]["gemini"]["rowsOk"] == 3
 

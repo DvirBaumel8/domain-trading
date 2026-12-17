@@ -16,7 +16,7 @@ This is a fast sampling check. It asks small, low-cost models through their APIs
 
 ## What a row looks like
 
-Each answer that came back is one row. `answerText` is the first 1,500 characters of the answer, `citedUrls` the web addresses the engine cited, and `competitors` the other brands the answer names, in its order. Shortened example:
+Each answer that came back is one row. `answerText` is the first 1,500 characters of the answer, `citedUrls` the web addresses the engine cited, and `competitors` the other brands the answer names, in its order. Rows of one engine carry none of the three (see below). Error rows, and runs with `includeAnswerText` off, leave `answerText` empty. Shortened example:
 
 ```json
 {
@@ -30,7 +30,7 @@ Each answer that came back is one row. `answerText` is the first 1,500 character
 }
 ```
 
-Set `includeAnswerText` to false to leave `answerText` empty; the URLs and competitor names are still given. Error rows carry no answer, URLs or names. For one engine whose search-grounded answers may only be shown next to its own search suggestions, which a dataset cannot do, rows never carry `answerText` or `citedUrls`. Their mention, rank and competitor fields are filled as usual.
+Set `includeAnswerText` to false to leave `answerText` empty; the URLs and competitor names are still given. Error rows carry no answer, URLs or names. For one engine whose search-grounded answers may only be shown next to its own search suggestions, which a dataset cannot do, rows never carry `answerText` or `citedUrls`, and their `competitors` is null. Their mention, rank and `competitorCount` fields are filled as usual.
 
 ## How a row is decided
 

@@ -5,7 +5,7 @@
     "results": {
       "type": "string",
       "title": "Results",
-      "description": "All result rows in the default dataset: per question and engine, the mention fields, the start of the answer, its cited URLs and the competitor names",
+      "description": "All result rows in the default dataset: per question and engine, the mention fields, and the start of the answer, its cited URLs and the competitor names. Rows of the one engine whose search-grounded answers cannot be exported carry no answerText or citedUrls and competitors is null (competitorCount is kept); error rows and includeAnswerText off leave answerText empty",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "summary": {

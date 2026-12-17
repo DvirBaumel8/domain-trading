@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 NOTES = ("API answers differ from the consumer apps people use: this is a fast sampling check on small, low-cost models "
-         "with web search on, one answer per question. Sentiment is an AI judgement. Each row holds the start of "
-         "the answer, its cited URLs and the competitor names it gave.")
+         "with web search on, one answer per question. Sentiment is an AI judgement. A row holds the start of the "
+         "answer, its cited URLs and the competitor names it gave, except: rows with engine \"gemini\" (search-grounded) "
+         "carry no answerText or citedUrls and competitors is null (competitorCount is kept); error rows and runs with "
+         "includeAnswerText off leave answerText empty.")
 
 
 def _stats(rows: list[dict]) -> dict:

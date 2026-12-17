@@ -2,7 +2,7 @@
 
 An ok row carries the derived fields (flags, rank, counts, labels) and what the answer gave: its text (the first
 ANSWER_TEXT_MAX characters, or null when `includeAnswerText` is false), its cited URLs and the competitor names in it
-(CR-apify-brand-mention-output-and-listing-2026-12-14)."""
+(CR-apify-brand-mention-output-and-listing-2026-12-14). Gemini rows carry none of the three (GROUNDED_NO_EXPORT)."""
 from __future__ import annotations
 
 import asyncio
@@ -20,7 +20,8 @@ from .providers import Providers, ProviderError
 log = logging.getLogger("ai-brand-mention-check")
 ANSWER_TEXT_MAX = 1500
 # Google-grounded answers must be shown with their search suggestions and citations, which a dataset row cannot do (0.2.0 rule):
-# Gemini rows keep the derived fields (mentioned, rank, competitors) but never export the answer text or its cited URLs.
+# Gemini rows keep the derived fields (mentioned, rank, competitorCount) but never export the answer text, its cited URLs
+# or the competitor names (competitors is null).
 GROUNDED_NO_EXPORT = frozenset({"gemini"})
 HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}")
 ERROR_TEXT = {
@@ -249,7 +250,7 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
                 searchUsed=ans.search_used, sentiment=sentiment if mention.mentioned else None,
                 extraction=method, latencyMs=latency,
                 answerText=ans.text[:ANSWER_TEXT_MAX].rstrip() if cfg["include_answer"] and engine not in GROUNDED_NO_EXPORT else None,
-                citedUrls=None if engine in GROUNDED_NO_EXPORT else list(ans.urls), competitors=[c["name"] for c in others])
+                citedUrls=None if engine in GROUNDED_NO_EXPORT else list(ans.urls), competitors=None if engine in GROUNDED_NO_EXPORT else [c["name"] for c in others])
             return row
 
     async def one(i: int, prompt: str, engine: str) -> None:

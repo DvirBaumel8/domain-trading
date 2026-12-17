@@ -90,7 +90,7 @@
     "includeAnswerText": {
       "title": "Include answer text",
       "type": "boolean",
-      "description": "On: each row holds the first 1,500 characters of the answer in answerText. Off: answerText is empty; cited URLs and competitor names are still given. Default: on.",
+      "description": "On: each row holds the first 1,500 characters of the answer in answerText. Off: answerText is empty; cited URLs and competitor names are still given. Rows of the one engine whose search-grounded answers cannot be exported never carry answerText or citedUrls, and their competitors is null. Error rows leave answerText empty. Default: on.",
       "editor": "checkbox",
       "default": true,
       "prefill": true

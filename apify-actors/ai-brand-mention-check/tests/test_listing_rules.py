@@ -130,11 +130,12 @@ def test_rows_export_answer_text_urls_and_competitors_and_the_summary_stays_deri
     fake.urls = {"gemini": ["https://asana.com/x"], "chatgpt": ["https://example.org/y", "https://example.org/y"], "claude": ["https://example.net/z"]}
     res = drive(inp(promptCount=1), fake)
     by = {r["engine"]: r for r in res.rows}
-    assert all(r["competitors"] == ["Trello"] for r in res.rows)
+    assert by["chatgpt"]["competitors"] == by["claude"]["competitors"] == ["Trello"]
     assert by["chatgpt"]["answerText"] == by["claude"]["answerText"] == text.rstrip()
     assert by["chatgpt"]["citedUrls"] == ["https://example.org/y"] and by["claude"]["citedUrls"] == ["https://example.net/z"]
     # Google-grounded rows: derived fields only, never the answer text or its citations
     assert by["gemini"]["answerText"] is None and by["gemini"]["citedUrls"] is None and by["gemini"]["brandCited"] is True
+    assert by["gemini"]["competitors"] is None and by["gemini"]["competitorCount"] == 1
     assert not any(w in json.dumps(res.summary) for w in ("Trello", "boards", "https://"))  # the summary keeps rates only
 
 
@@ -160,3 +161,11 @@ def test_error_rows_carry_no_answer_urls_or_names():
     fake.behave["claude"] = lambda n, req: httpx.Response(500, text="Trello secret body")
     row = drive(inp(promptCount=1, engines=["claude"]), fake).rows[0]
     assert row["status"] == "error" and row["answerText"] is None and row["citedUrls"] is None and row["competitors"] is None
+
+
+def test_gemini_rows_have_no_competitor_names_but_keep_the_count():
+    from helpers import Fake, drive, inp
+    rows = drive(inp(promptCount=2, engines=["gemini"]), Fake(lambda e, p: "1. **Trello** - boards\n2. **Jira** - issues\n")).rows
+    assert rows and all(r["status"] == "ok" for r in rows)
+    assert all(r["competitors"] is None and r["competitorCount"] == 2 for r in rows)
+    assert all(r["answerText"] is None and r["citedUrls"] is None for r in rows)
