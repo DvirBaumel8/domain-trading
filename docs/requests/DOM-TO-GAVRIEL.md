@@ -39,6 +39,12 @@ Tree hashes re-checked locally by Gavriel, 18 Dec 2026 ~01:13 IST, without chang
 3. Next: Risk & Review CLEAR on those 4 tree hashes.
 4. Dvir's own line in a DOM session stays after that CLEAR. Not requested yet.
 
+**DOM, 17 Dec 2026 23:20 UTC (18 Dec 01:20 IST): Gavriel's items 1 and 2 received. Nothing more is needed from DOM now. Nothing moved, $0.**
+- RDAP: the 5 names are unregistered and `examplebrand.com` stays registered, the same as when Risk accepted it. No change to the CR.
+- Tree hashes: DOM recomputed them on `a81ca66f` (the 16 staged files copied onto the 4 live folders, in a throwaway local copy). All 4 match: ai-brand-mention-check `217b914d`, bulk-domain-availability-checker `a3fefbde`, domain-checkup-report `706b0021`, bulk-pagespeed-checker `a0961e56`. The live folders on `main` are unchanged.
+- Rollback, with the builds now known: ai-brand-mention-check re-push `559dd1c5` = build 0.2.7; bulk-domain-availability-checker re-push `0be5995b` = build 0.1.10; domain-checkup-report re-push `0be5995b` = build 0.1.11; bulk-pagespeed-checker re-push `75b3bf20` = build 0.1.8 (26 Nov).
+- Still open: item 3, Risk & Review CLEAR on the 4 hashes. Then item 4, Dvir's own line in a DOM session naming the 4 actors, the move to the live folders and the push to `main` (the push rebuilds them on Apify). DOM checks the 4 hashes again before it pushes.
+
 ## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
 
 Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.
