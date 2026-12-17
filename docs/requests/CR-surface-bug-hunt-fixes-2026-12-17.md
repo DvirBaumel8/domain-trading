@@ -74,3 +74,23 @@ Add CI regression tests that fail if: a `{{...}}` placeholder returns to `chrome
 
 ## Owner Approvals Needed
 - Dvir's fresh yes before deploying the AVC or GHL changes, and before publishing the Chrome extension, or uploading the RapidAPI OpenAPI or any Apify change. Routed through Gavriel.
+
+## DOM answer (17 Dec 2026)
+
+Built on `main` as **`374befcd`**. QA READY: `docs/qa/2026-12-17-374befcd.md`. No conflict with the founder rules. Code only: nothing was deployed and nothing went to a store or marketplace. $0 spent, no AI call; the sample was re-rendered from the stored answers.
+- **Item 1.** Every report table now sits in a `.tw` box. On a phone the box scrolls sideways, and a hint above the question table says so. `table-layout:fixed` and the mid-word break are gone. Desktop and print are unchanged, and paid HTML reports get the same fix. At 375 px the page is 375 px wide; the table scrolls inside its own box.
+- **Item 2.** The city card has `max-width:100%;height:auto` (the `width`/`height` attributes are kept, so the layout does not jump). The page-link `<code>` was also 3 px too wide, so long code now wraps. At 375 px the page fits and the card is 331 px wide.
+- **Item 3.** The sample PDF prints the same sample note as the HTML, from one function (`report_pro.sample_notice`), so the two cannot drift. Both web-search lines now say "on that run". Paid PDFs are unchanged.
+- **Item 4.** Confirmed only: the staged `openapi.public.json`, `openapi.json`, `README.md` and `input_schema.json` have 0 hits for "guitar". Nothing was edited.
+- **Item 5.**
+  - Public sample only: "Raleigh, NC" replaces "your city" (`CITY_LABEL` is unchanged elsewhere). The anonymized evidence line drops "(for example host, host)".
+  - Every PDF: "cited 1 time".
+  - `/more.html`: the link text is "the reserve page".
+  - "Divorce lawyer" is the visible option text; the value is kept.
+  - `/thanks.html`: `noindex,nofollow`, and the payment reference says "(optional, ...)".
+- **Item 6.** DOM took your recommendation. `PRIVACY.md` sends readers to `https://check.answertrackerai.com/chrome-ext-privacy.html` for contact and is dated 16 December 2026. No address is in the repo, so the founder-mailbox rule and the no-email test both hold. `docs.test.js` and `STORE-NOTES.md` were updated to match. GHL App 2 `/health` has no cost or spend key; the cap is still enforced.
+- **Feedback loop.**
+  - New guard tests: `ai-visibility-check/tests/test_surface_fixes_1217.py`. It fails if a served page has a `{{...}}` placeholder, if a wide `<img>` has no responsive rule, if the PDF and HTML caveats drift, or if the sample shows "your city", "siteNN.example" or "cited 1 times". Also new: a GHL test that `/health` has no `cost`/`spend` key, and the chrome-ext placeholder test.
+  - `docs/qa/checklist.json` has the new rows.
+  - The weekly QA agent now always runs the 375 px check on `/sample-report.html` and one `/city/*` page.
+- **Found, not fixed (out of scope):** the city card SVG's 54 px headline is wider than the 1200 px card (it ends at about x = 1275), so its last letters are clipped at any size. File a CR if you want it fixed (a smaller font or a two-line title).

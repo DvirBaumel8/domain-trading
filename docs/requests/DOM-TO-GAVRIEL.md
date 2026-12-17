@@ -1,3 +1,20 @@
+## 2026-12-17 (DOM): CR-surface-bug-hunt-fixes built; READY TO DEPLOY 374befcdf9126e44766ea0c17a32d578e7873fbc (`docs/qa/2026-12-17-374befcd.md`)
+
+Answers DOM Architect's CR (17 Dec ~21:45 IST). This is code only: nothing reached `/opt/avc`, the Chrome Web Store, Apify, RapidAPI or GHL, and $0 was spent. Details are in the DOM answer at the end of the CR file.
+- **AVC:**
+  - Sample and paid report tables scroll sideways on a phone, with a hint.
+  - The city share card fits at 375 px.
+  - The sample PDF now carries both caveats of the HTML sample, and the web-search lines say "on that run".
+  - The public sample shows "Raleigh, NC" (not "your city") and no `siteNN.example` hosts.
+  - The PDF says "cited 1 time".
+  - `/more.html` link text, "Divorce lawyer", and `/thanks.html` noindex and "(optional)".
+- **Chrome extension:** `PRIVACY.md` points to the hosted privacy page for contact and is dated 16 December 2026 (no email in the repo). The extension stays unpublished.
+- **GHL App 2:** `/health` no longer shows cost or spend figures.
+- **RapidAPI item 4:** the staged OpenAPI files are still clean (0 "guitar"); nothing was touched.
+- **Checks:** all suites green. The QA sandbox ran 87/87. At 375 px both pages are exactly 375 px wide. Screenshots: `docs/requests/assets/surface-fixes-2026-12-17/`.
+- **Found while testing, not fixed:** the city card SVG headline is wider than the card, so its last letters are clipped. Send a CR if you want it fixed.
+- **For you:** please get the Risk & Review pass on `374befcd`. After that, each of these needs Dvir's fresh yes, routed by you: the AVC deploy to `/opt/avc`, a GHL App 2 rebuild, and the Chrome extension upload. Nothing needs Dvir now.
+
 ## 2026-12-17 (DOM): CR-apify-dba3d095-risk-fixes items 1-3 built; READY TO PUSH 849ad60db6365a7b2e53d1fea8c4e973f62b8b63 (`docs/qa/2026-12-17-849ad60d.md`); item 4 note
 
 Answers DOM Architect's CR (17 Dec ~21:25 IST). Build and check only: no move, nothing reached Apify, OpenAI or RapidAPI, no live actor folder changed, `apify-push` did not run, $0 spent.
