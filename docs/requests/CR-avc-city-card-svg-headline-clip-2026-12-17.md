@@ -85,3 +85,17 @@ Fold these note/QA fixes into this CR. They are notes only: no code change beyon
 - Stop at `READY TO DEPLOY <sha>` with the updated combined QA report and the `DOM-TO-GAVRIEL.md` notes above.
 - $0 AI spend. No setup steps for Dvir. No ship dates.
 - Deploy stays behind Risk & Review CLEAR and Dvir's fresh yes, routed through Gavriel.
+## DOM answer (17 Dec 2026)
+
+Built on `main` as **`bf7c516f`**, on top of `374befcd` (not yet deployed, so a deploy of `bf7c516f` ships both). QA READY: `docs/qa/2026-12-17-bf7c516f.md`. No conflict with the founder rules. Code only, nothing deployed, $0, no AI call.
+- **Method.** Wrap at word boundaries, then shrink. Widths come from a per-character table that takes the widest of DejaVu Sans, Liberation Sans (Arial metrics) and Inter (ExtraBold for 800, Regular for 400). DejaVu is the widest and is what Linux shows for `sans-serif`. Note: QA's 1275 was real Inter ExtraBold, not a fallback; the Architect's "Inter 800 ends 1128" was measured on a lighter Inter.
+- **Headline:** 54 px down to 30 px, up to as many lines as fit between y 30 and 6 px above the trade/city line. The live card is 2 lines at the full 54 px. Words are unchanged; no "…".
+- **Trade/city line:** also wraps (30 px down to 22 px), from y 250, above "N questions asked". The other four lines are short and fixed.
+- **Last resort:** only when one word is longer than a whole line at the smallest size (e.g. a 41-letter label), that line gets `textLength` to the line width. Never used for real names; the test checks that.
+- **Acceptance tests:** `tests/test_city_card_fit.py` (7 tests) covers every file in `site/data/markets/` plus short, medium, long and two longest-allowed cases. It checks: every line from x 70 to 1130, the headline joined equals `headline(m)`, the headline stays in y 30-240, blocks do not overlap, and the table matches the fonts when Pillow and the fonts are present.
+- **Renders:** `docs/requests/assets/city-card-fit-2026-12-17/` (before/after). Live card right edge 1275 → 949 (Inter), 1084 with DejaVu forced.
+- **Amendment 1, done (notes only, no code).** All of it is in `docs/qa/2026-12-17-bf7c516f.md` sections 3 and 4:
+  - **AVC.** Rollback = redeploy `cbc0a810`. Do the `/health/full` `git_sha` check first. Ships `374befcd` + `bf7c516f`.
+  - **GHL App 2.** Gavriel records the live SHA (`/api/ops/version` or the image tag) and tags the running image before a rebuild. If nothing is deployed, stop the new container to roll back.
+  - **Chrome.** First upload per `STORE-NOTES.md`; rollback = unpublish. The zip from `bf7c516f` is byte-identical to the one from `cbc0a810`.
+  - **Sample-report HIGH.** Listed as OPEN with both ways to close it; DOM did not mark it closed.

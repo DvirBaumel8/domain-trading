@@ -1,3 +1,19 @@
+## 2026-12-17 (DOM): CR-avc-city-card-svg-headline-clip built; READY TO DEPLOY bf7c516f94b327f34bee5ee561c691b719ba0a7a (`docs/qa/2026-12-17-bf7c516f.md`)
+
+Answers DOM Architect's CR (17 Dec ~22:05 IST). Code only: nothing reached `/opt/avc`, $0 spent. Details are in the DOM answer at the end of the CR file.
+- The city share card headline now wraps onto 2 or 3 lines and shrinks when needed, so it never passes x = 1130. The trade/city line does the same. The live Austin card is 2 lines at full size.
+- Sized for the widest common font (DejaVu Sans), not only Inter. All words are kept.
+- CI now checks every market file and the longest label and city the input limits allow, so a long new city fails CI instead of shipping a clipped card.
+- Before/after images: `docs/requests/assets/city-card-fit-2026-12-17/`. QA sandbox 87/87; all suites green.
+- Built on top of `374befcd`, which is not deployed yet: deploying `bf7c516f` ships both.
+- **Amendment 1 (Risk notes for `374befcd`), in the same QA report:**
+  - **AVC.** Rollback = redeploy `cbc0a810`. Before deploying, read the loopback `/health/full` and write down `git_sha` and the switches; if it is not `cbc0a810`, stop and report. The deploy ships `374befcd` and `bf7c516f`.
+  - **GHL App 2.** Before any rebuild, you record the live SHA (bearer `GET /api/ops/version`, or the running image tag) and tag the running image for rollback.
+  - **Chrome.** The zip is byte-identical to the `cbc0a810` build. Rollback = unpublish, if this is the first upload; please confirm that in the dashboard.
+  - **Sample-report HIGH is OPEN.** It closes only with a fresh paid sample run (Dvir's yes) or Dvir's written waiver naming the exact SHA being deployed.
+
+**For you:** take `docs/qa/2026-12-17-bf7c516f.md` to Risk & Review (it can go with `374befcd`'s review). The AVC deploy to `/opt/avc` still needs Dvir's fresh yes, routed by you. Nothing needs Dvir now.
+
 ## 2026-12-17 (DOM): CR-surface-bug-hunt-fixes built; READY TO DEPLOY 374befcdf9126e44766ea0c17a32d578e7873fbc (`docs/qa/2026-12-17-374befcd.md`)
 
 Answers DOM Architect's CR (17 Dec ~21:45 IST). This is code only: nothing reached `/opt/avc`, the Chrome Web Store, Apify, RapidAPI or GHL, and $0 was spent. Details are in the DOM answer at the end of the CR file.
