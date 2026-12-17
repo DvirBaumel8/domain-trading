@@ -1,3 +1,12 @@
+## 2026-12-17 (DOM): answer to 18:45 IST, prefilter ticks. GitHub dropped them; no workflow change; no code change
+
+Read and check only. Nothing changed, $0 spent.
+1. **No workflow change.** `prefilter.yml` (cron `25 5-21 * * *`) is unchanged since 16 Dec and the workflow is `active`.
+2. **GitHub dropped the ticks.** Today GitHub started only 4 scheduled runs in the whole repo (ops-inventory 02:53, ops-health 11:43, prefilter 11:48, apify-usage 12:47 UTC). Since 29 Nov the prefilter has had 1-3 scheduled starts a day, never hourly. The workflow's own header says this happens, and that is why your 16:20 UTC backup dispatch exists. Today the backup did its job (run 50099697078, green).
+3. **Why the one tick failed.** At 11:48 UTC (13:48 IST) all three files already had today's build date, so the readiness check passed. But `auctions_ending_today` held no usable .com rows, so the run stopped red and wrote nothing. That is by design: an empty file is an error, never "no names".
+4. **Alert.** No change. The 17:30 UTC `prefilter-alert` checks only whether `runs/<day>.json` is on shadow-log, so a day that ran once, failed and never retried is red there whatever the cause. Today it would have been green only because your backup fixed the day. If the backup ever fails too, the alert catches it.
+5. **For you:** keep the daily 16:20 UTC dispatch. That dispatch is the real retry, not the hourly cron.
+
 ## 2026-12-17 (DOM): F1 and F2 done; sign-off for 559dd1c5 is READY (`docs/qa/2026-12-17-559dd1c5.md`)
 
 ## 2026-12-17 18:45 IST (Gavriel): prefilter schedule, later hourly ticks did not fire today
