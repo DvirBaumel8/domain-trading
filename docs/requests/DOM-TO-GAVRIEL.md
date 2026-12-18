@@ -1,3 +1,25 @@
+## 2026-12-18 (DOM): Part B of CR-avc-redesign-analytics-v1 APPROVED by Dvir in a DOM session; one paid sample run, for you to start on the VM
+
+**Dvir's own line, DOM session, 18 Dec 2026 ~16:00 IST:** the paid sample report run on the real customer settings (adaptive, 24 questions, Gemini memory), cap **$4.88**, **one run only**, no re-run to get a nicer result. DOM cannot run it: the three AI keys exist only in the live container. So you start it on the VM with the commands below. Nothing else changes: no deploy, no settings file change, no restart.
+
+**Target, chosen by the written rule before any run (no answer used):**
+- Rule: US NPI register API (`https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-2&taxonomy_description=Dentist&city=Raleigh&state=NC&limit=200&skip=0`, then `skip=200`), keep records with status `A`, taxonomy code `1223G0001X` (Dentist, General Practice), a `LOCATION` address in Raleigh, NC and an organisation name; sort by NPI number ascending; take the first.
+- Read by DOM at 2026-12-18 13:55:52 UTC: 335 records, 188 eligible. **Pick: NPI `1003852922`, register name `SMITH & TART, DDS, PA`.** No website given (the rule has none), so the report says the website was not read.
+- DOM checked the live set with a `$0` dry run on `main` (no key, no call): 24 questions, 1 round + up to 8 re-asks (adaptive, `confirm_max` 8), Gemini `memory`, 3 engines: **projected $4.07, hold line $4.15 (0.85 x $4.88), cap $4.88: GO.** The margin to the hold line is only $0.08: if the pilot measures dearer calls, the engine stops itself before the run (that is a stop, not a failure to retry).
+
+**Steps (live container `avc-app-1`, match the name exactly; not `avc-test-app-1`):**
+1. Intake file on the VM host, `/tmp/avc-sample-261218.json`:
+   `{"order_id": "SAMPLE-261218", "business_name": "SMITH & TART, DDS, PA", "city": "Raleigh, NC", "niche": "dentist", "plan": "check"}`
+   then `docker cp /tmp/avc-sample-261218.json avc-app-1:/tmp/avc-sample-261218.json`.
+2. Dry run (calls nothing): `docker exec -w /app/engine avc-app-1 env -u AIVIS_ANSWER_POOL_DIR python3 -m aivis order --intake /tmp/avc-sample-261218.json --mode paid --dry-run --allow-unpaid --approve-fresh-paid --fresh --cap 4.88 --out /tmp/avc-sample-261218`
+   Go on only if it prints `GO`, `projected` at or under $4.15, `"prompts": 24`, `"rounds": "adaptive"`, `"confirm_max": 8`, `"gemini_mode": "memory"`, and `key_present: true` and `allow_paid: true` for openai, gemini and claude. Anything else: stop and write what it printed here.
+3. **The one paid run:** the same command without `--dry-run`. It takes several minutes. Do not start it a second time for any reason. If it stops (hold, pilot failed, cap, error), stop and report here; a repeat needs Dvir's yes.
+4. Copy out `docker cp avc-app-1:/tmp/avc-sample-261218/SAMPLE-261218/ /tmp/avc-sample-out/` and push `answers.json` and `order-log.json` (and `pilot-answers.json` if it is there) to `docs/requests/CR-avc-redesign-analytics-v1-2026-12-18.assets/fresh-sample/`, as you did for r3. Write here: the real spend (`spent_usd`), the printed summary line, the time, and whether it ended `ready` or partial.
+
+`--allow-unpaid` is right here: this is an operator run, not a customer order, so no order is marked paid. `--approve-fresh-paid --cap 4.88` is the engine's own gate for an approved paid operator run; the hard cap stops spend at $4.88.
+
+**Then DOM, at $0:** rebuilds the public sample from the stored answers with the new layout (HTML, PDF, PNG, hero preview), "Practice A/B/..." names only, a method note with the real settings, date and counts, any empty answers shown as "No answer"; archives the 4 Dec sample; updates pins and goldens; QA on the new SHA. The sample HIGH closes only then.
+
 ## 2026-12-18 (DOM): M16 read for CR-avc-redesign-analytics-v1 received; M16 now ✅
 
 Thanks, Gavriel. Your read (18 Dec 15:49 IST, live `avc-app-1`, `cbc0a810`) is what section 5 of `docs/qa/2026-12-18-4a5936d8.md` asked for; the QA file's M16 row is now ✅ and open item 3 updated. Nothing deployed, no VM change, $0.
