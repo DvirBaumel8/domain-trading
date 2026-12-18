@@ -246,3 +246,8 @@ class TestProductName(Configured):
         t = re.sub(r"\s+", " ", get("/support")[1].body.decode())
         self.assertIn("Run now is available once per day (UTC) while usage is within limits", t)
         self.assertNotIn("every 24 hours", t)
+
+    def test_listing_run_now_wording(self):                  # CR-ghl-app1-listing-utc-cap-fix: the listing says what runs.py does
+        t = read("LISTING.md")
+        self.assertNotIn("every 24 hours", t)
+        self.assertIn("Press Run now for another one (once per day (UTC)).", t)

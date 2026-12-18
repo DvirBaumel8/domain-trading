@@ -66,7 +66,7 @@ Privacy: `/privacy`. Terms: `/terms`. (On the app domain.)
 2. Approve the read-only access to business details.
 3. Open the app from the menu of the business account.
 4. Check the questions shown, or edit them (one per line, up to 10).
-5. The first check starts right after install. Press Run now for another one (once every 24 hours).
+5. The first check starts right after install. Press Run now for another one (once per day (UTC)).
 
 ## Uninstall and disconnect
 Remove the app from your CRM account at any time. The platform then notifies the app, and:
