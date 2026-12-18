@@ -36,6 +36,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import apify_changed as changed  # noqa: E402
 import apify_compat as compat  # noqa: E402
 
+# CR-apify-risk-followups-and-icon-2026-12-18: the one file added to a copy (bulk-pagespeed-checker had no icon)
+NEW_FILES = {("bulk-pagespeed-checker", "logo.png")}
+
 pytestmark = pytest.mark.skipif(not STAGE.exists(), reason="stage folder removed after the move")
 
 
@@ -60,6 +63,8 @@ def test_stage_holds_the_five_actors_and_no_new_file():
     assert sorted(p.name for p in STAGE.iterdir()) == ACTORS5
     for p in staged_files():
         actor, rel = p.relative_to(STAGE).parts[0], Path(*p.relative_to(STAGE).parts[1:])
+        if (actor, str(rel)) in NEW_FILES:
+            continue
         assert (ROOT / actor / rel).exists(), p  # a full copy of the live folder, no file added
 
 
@@ -239,3 +244,39 @@ def test_staged_customer_text_tests_pass_in_a_temporary_copy(actor, tmp_path):
     res = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *targets], cwd=work, env=env,
                          capture_output=True, text=True, timeout=900)
     assert res.returncode == 0, res.stdout[-3000:] + res.stderr[-2000:]
+
+
+# ---- CR-apify-risk-followups-and-icon-2026-12-18
+def test_brand_mention_engines_wording_matches_the_readme_and_names_no_provider():
+    a = "ai-brand-mention-check"
+    i = json.loads(text(a, ".actor/input_schema.json"))
+    title, desc = i["properties"]["engines"]["title"], i["description"]
+    for t in (title, desc):
+        assert "first engine of the Engines list" not in t and "first engine only" not in t
+        assert not re.search(r"(?i)chat ?gpt|openai|gemini|google|claude|anthropic", t)
+    assert "one fixed engine" in title and "the first in the default" in title
+    assert "one fixed engine only (the first in the default Engines list, whatever you chose)" in desc
+    assert "(the first in the default Engines list, whatever you chose)" in text(a)  # the README's own words
+    assert i["properties"]["engines"]["items"]["enum"] == ["chatgpt", "gemini", "claude"]  # engine ids stay
+
+
+def test_podcast_merges_the_surface_fixes_copy():
+    a, sf_copy = "podcast-transcriber", ROOT / "proposals" / "surface-fixes-2026-12-17" / "podcast-transcriber"
+    assert text(a, ".actor/input_schema.json") == (sf_copy / ".actor" / "input_schema.json").read_text(encoding="utf-8")
+    i = json.loads(text(a, ".actor/input_schema.json"))
+    assert "confirmRights" in i["required"] and "prefill" not in i["properties"]["confirmRights"]
+    assert i["properties"]["confirmRights"].get("default") is not True
+    r = text(a)
+    assert "**15 audio minutes**" in r and "| episodeTitle |" in first_screen(a)
+    assert "Deploying from the repo" not in r and "@assemblyaiApiKey" not in r
+    assert r.rstrip().split("\n## ")[-1].startswith("Permissions")
+
+
+def test_pagespeed_logo_is_512_and_reproduced_by_its_generator():
+    path = STAGE / "bulk-pagespeed-checker" / "logo.png"
+    assert test_listing.png_size(path) == (512, 512)
+    assert not (ROOT / "bulk-pagespeed-checker" / "logo.png").exists()  # staged only, the live folder is untouched
+    spec = importlib.util.spec_from_file_location("pslogo", ROOT / "tools" / "make_pagespeed_logo.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.png(m.render()) == path.read_bytes()
