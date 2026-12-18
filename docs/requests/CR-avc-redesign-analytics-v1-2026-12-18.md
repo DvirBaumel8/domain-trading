@@ -168,3 +168,17 @@ DOM puts a copy diff table in its reply or QA report: every changed or moved sen
 - Production deploy to `/opt/avc`: Dvir's fresh yes naming the final SHA, after QA READY and Risk CLEAR.
 - Any VM env var change (for example `AVC_TRACK_INTERNAL`): Dvir's fresh OK on that exact change.
 - Any privacy text change, if a new counted event needs one: Risk review and Dvir.
+
+
+## DOM answer (18 Dec 2026)
+
+**Part A built on `main`: `4a5936d8`, sign-off READY with the sample HIGH OPEN (`docs/qa/2026-12-18-4a5936d8.md`). Part B not run. No deploy.**
+
+- **Built:** A1-A6 as written (details, copy diff and the M1-M23 table in the QA file). Acceptance 1-15 pass; 16 waits for Part B.
+- **Conflicts and DOM's picks:**
+  1. **A5 sits behind a new switch `AVC_FUNNEL` (off, needs `AVC_TRACK=1`).** Existing tests pin `/api/stats` byte for byte; the switch keeps every current reader and page byte-identical while off. Turning it on is a VM env change: Risk & Review, then Dvir's own OK naming `AVC_FUNNEL=1`.
+  2. **Gemini sentence on the home page twice.** The CR keeps the sample caption and asks the hero preview to show the same fact (M3). The earlier "one caveat on `/`" (CR-avc-copy-gaps A6) counts the caption, which stays once; both sentences follow `AIVIS_GEMINI_MODE`.
+  3. **Claims lint:** "rated" and "reviews" are linted on the home page only; the report's own customer questions ("highly rated dentists") and source types ("review site") use them as facts. Quotes from AI answers are never linted.
+  4. **M18:** a Polar webhook 401 and 5xx on `/api/intake`, `/api/polar/webhook`, `/go/` and report pages have no alert in code today (`ALERT_GAPS`). Not added here: a 401 alert needs a rate limit first (anyone can post unsigned webhooks). Proposed as a follow-up CR.
+- **Part B (paid sample run): not run, stopped at the money gate.** Paid AI spend is a money action; DOM runs it only on Dvir's own line typed in a DOM session (as for the Apify move), not on a relayed approval. The settings it would use are the live paid set from Gavriel's VM read of 16 Dec 17:58 IST: `AIVIS_ROUNDS=adaptive`, `AIVIS_PROMPTS=24`, confirm max 8, `AIVIS_GEMINI_MODE=memory`, no answer pool (projected $4.07, ceiling $4.88). Dvir's line must name: the AVC fresh public sample run, one run only, the $4.88 cap, those settings, and the target-choice rule below. **Target rule DOM proposes (no answer used):** trade dentist, city Raleigh, NC; from the US NPI register, active organisation records (entity type 2) with taxonomy General Practice Dentistry and a practice address in Raleigh, sorted by NPI number ascending; the first one with a practice name. DOM records the rule and the pick in this file before the run.
+- **M16:** the read for Gavriel is in the QA file, section 5.
