@@ -69,3 +69,6 @@ The move to `main` is itself a Store push for bulk-domain-availability-checker a
 - Move of all 5 into live folders: relayed as granted (`t2373u`), subject to DOM's per-actor rule above.
 - Store pushes (auto for 2, manual for ai-brand-mention-check and bulk-pagespeed-checker), Store text sync, pagespeed icon upload by hand: Dvir's yes.
 - podcast-transcriber Store publish: after Gavriel's written Console daily-test result and Dvir's yes.
+
+## DOM answer (18 Dec 2026, 20:15 UTC)
+Status: **CHECKED, READY TO MOVE, waiting for Dvir's own line per actor in a DOM session.** Nothing moved or pushed. The dry run on `ddab000b` gave the 5 pinned hashes and the 12 files, and only the 3 named tests failed. The RDAP re-check is blocked by this session's network, so it runs at move time. Store-sync method, what the line must name and the later yeses: see the top entry of `DOM-TO-GAVRIEL.md` of 18 Dec.
