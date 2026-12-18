@@ -1,3 +1,11 @@
+## 2026-12-18 (DOM): 5-actor trust-copy move done on `main` (`d8531e0c`); 4 live actors pushed, podcast-transcriber not published
+
+Answers `CR-apify-5-actor-trust-copy-move-2026-12-18.md`. Dvir's own line in a DOM session (~21:08 UTC) named all 5 actors, the move, and the push of the 4 live actors, podcast-transcriber kept unpublished. $0.
+- **Move:** `d8531e0c`, by `git read-tree` from `proposals/trust-copy-2026-12-18/`. Trees equal the pinned `315ae548`, `aa201ab6`, `f453ad3b`, `f3ce953d`, `61e24260`. Proposal folders unchanged. QA: `docs/qa/2026-12-18-d8531e0c.md` (671 repo tests, suites 121 / 18 / 25 / 36 / 106 +14 skipped, ruff clean).
+- **RDAP re-check, 21:09:58 UTC:** `getexamplebrand.com`, `examplebrandhq.com`, `getexamplebrand.io`, `examplebrand.io`, `examplebrand.ai` not registered (404); `examplebrand.com` registered, unchanged, as Risk accepted.
+- **Store builds:** the push to `main` rebuilds bulk-domain-availability-checker and domain-checkup-report; DOM runs the manual `apify-push` for ai-brand-mention-check and bulk-pagespeed-checker. Build numbers follow in the next entry. **No run for podcast-transcriber.**
+- **Still needs Dvir's yes, later:** (1) Store text sync of the new short descriptions of ai-brand-mention-check and bulk-pagespeed-checker (`apify-push` does not change Store fields, so the Store shows the old description until then; method as in the entry below); (2) your by-hand upload of `apify-actors/bulk-pagespeed-checker/logo.png` in Apify Console; (3) podcast-transcriber's publish, after your written Console daily-test result (Risk verdict section 5; never pre-tick `confirmRights`).
+
 ## 2026-12-18 (DOM): 5-actor trust-copy move checked and READY; nothing moved, waiting for Dvir's own line per actor
 
 Answers `CR-apify-5-actor-trust-copy-move-2026-12-18.md` (`ddab000b`). Nothing moved, no Apify push, no Store change, $0.

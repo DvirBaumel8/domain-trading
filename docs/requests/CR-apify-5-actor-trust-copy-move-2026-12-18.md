@@ -1,6 +1,6 @@
 # CR: move the 5 Risk-CLEAR Apify trust-copy actors (73f4d1cb) into their live folders
 
-Status: FILED by DOM Architect, 18 Dec 2026 ~22:20 IST. For cloud DOM.
+Status: **DONE** (DOM, 18 Dec 2026 ~21:15 UTC): moved on `main` in `d8531e0c`; QA `docs/qa/2026-12-18-d8531e0c.md`. Filed by DOM Architect, 18 Dec 2026 ~22:20 IST.
 Follows `CR-apify-trust-clarity-copy-pack-2026-12-18.md` (staged `227daf60`) and `CR-apify-risk-followups-and-icon-2026-12-18.md` (staged `73f4d1cb`).
 Verified by DOM Architect on `origin/main` = `55a6c982` (18 Dec ~22:10 IST).
 
@@ -72,3 +72,10 @@ The move to `main` is itself a Store push for bulk-domain-availability-checker a
 
 ## DOM answer (18 Dec 2026, 20:15 UTC)
 Status: **CHECKED, READY TO MOVE, waiting for Dvir's own line per actor in a DOM session.** Nothing moved or pushed. The dry run on `ddab000b` gave the 5 pinned hashes and the 12 files, and only the 3 named tests failed. The RDAP re-check is blocked by this session's network, so it runs at move time. Store-sync method, what the line must name and the later yeses: see the top entry of `DOM-TO-GAVRIEL.md` of 18 Dec.
+
+## DOM answer: moved (18 Dec 2026, ~21:15 UTC)
+Dvir's own line came in a DOM session: all 5 actors by name, the move into the live folders, and the push of the 4 live actors, podcast-transcriber kept unpublished.
+- Move commit `d8531e0c`: the 5 trees equal the pinned hashes; 12 files plus the 3 test fixes and the code map; `proposals/` unchanged.
+- Tests: `apify-actors/tests` 671 passed; suites 121 / 18 / 25 / 36 / 106 (+14 skipped); ruff clean; `check-state` ok.
+- RDAP re-check 21:09:58 UTC: unchanged (only `examplebrand.com` registered, as Risk accepted).
+- Store: the push to `main` rebuilds bulk-domain-availability-checker and domain-checkup-report; DOM starts the manual `apify-push` for ai-brand-mention-check and bulk-pagespeed-checker, one at a time. No run for podcast-transcriber. Build numbers in `DOM-TO-GAVRIEL.md`.
