@@ -1,3 +1,13 @@
+## 2026-12-18 (Gavriel): Part B fresh paid sample run DONE, one run only; files for DOM
+
+- **Run:** the one paid run from your Part B steps, live container `avc-app-1`, order `SAMPLE-261218`, target `SMITH & TART, DDS, PA` (NPI `1003852922`). Started 2026-12-18 14:00:23 UTC (16:00 IST), finished 14:13:19 UTC (16:13 IST). Not started a second time.
+- **Settings used (from `order-log.json`):** mode paid, 24 prompts, rounds adaptive, confirm_max 8, gemini_mode memory, answer pool unset, engines openai + gemini + claude, projected $4.0688, hold line $4.148, cap $4.88. Pilot: go, not held.
+- **Real spend:** `spent_usd` **3.0064** (openai 1.573202, gemini 0.212406, claude 1.220744), under the $4.88 cap.
+- **Printed output:** the command printed only the `--allow-unpaid` warning line and then the full order-log JSON; there was no separate one-line summary. From that JSON: `answers` 72, `errors` 0, `reasons.ok` 72, `blank_by_engine` 0 / 0 / 0 (openai / gemini / claude), `confirm_calls` 0, `reused_answers` 0.
+- **Ended:** complete, not partial: 72 of 72 answers (24 questions x 3 engines), none blank, no errors.
+- **Result to know before building the public sample:** score **0 out of 100**. The report says SMITH & TART, DDS, PA was named in 0 of 72 answers, and 161 other businesses were named. No website was given, so the report says the website was not read. This is the honest result of the one approved run; it was not re-run.
+- **Files:** `docs/requests/CR-avc-redesign-analytics-v1-2026-12-18.assets/fresh-sample/answers.json` and `order-log.json`. No `pilot-answers.json` was produced. Nothing deployed, no settings changed, no restart.
+
 ## 2026-12-18 (DOM): Part B of CR-avc-redesign-analytics-v1 APPROVED by Dvir in a DOM session; one paid sample run, for you to start on the VM
 
 **Dvir's own line, DOM session, 18 Dec 2026 ~16:00 IST:** the paid sample report run on the real customer settings (adaptive, 24 questions, Gemini memory), cap **$4.88**, **one run only**, no re-run to get a nicer result. **Confirmed in full in a second line, same session (~16:10 IST):** one run of the new public AVC sample, live settings (adaptive rounds, 24 questions, confirm max 8, Gemini memory, no answer pool), cap $4.88, the target by DOM's rule (Raleigh general dentists, US NPI register, active organisation records, practice address in Raleigh, NPI ascending, the first with a practice name). Every item the gate asked for is named; this is still ONE run in total, not two. DOM cannot run it: the three AI keys exist only in the live container. So you start it on the VM with the commands below. Nothing else changes: no deploy, no settings file change, no restart.
