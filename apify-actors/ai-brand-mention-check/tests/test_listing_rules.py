@@ -26,7 +26,7 @@ def test_input_schema_shape():
     schema = json.loads((ROOT / ".actor" / "input_schema.json").read_text())
     assert schema["required"] == ["brand"] and schema["properties"]["engines"]["items"]["enum"] == ["chatgpt", "gemini", "claude"]
     assert {k: v["prefill"] for k, v in schema["properties"].items() if "prefill" in v} == {
-        "brand": "Asana", "domain": "asana.com", "category": "project management software", "promptCount": 3,
+        "brand": "Acme Tasks", "domain": "example.com", "category": "project management software", "promptCount": 3,
         "engines": ["chatgpt", "gemini", "claude"], "includeAnswerText": True}
 
 
@@ -113,8 +113,11 @@ def test_rows_validate_against_the_dataset_schema(monkeypatch):
     ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
     assert {r["status"] for r in res.rows} == {"ok", "error"}
     monkeypatch.delenv("APIFY_USER_IS_PAYING")
-    note = drive(inp(promptCount=1)).rows  # the free-plan note row fits the schema too
-    assert [r["status"] for r in note] == ["skipped"]
+    note = drive(inp(promptCount=1)).rows  # the free-plan sample row fits the schema too
+    assert [r["status"] for r in note] == ["ok"]
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", "0")
+    note += drive(inp(promptCount=1)).rows  # and so does the note row when the sample is switched off
+    assert [r["status"] for r in note] == ["ok", "skipped"]
     for row in res.rows + note:
         assert set(row) == set(ds)
         for k, v in row.items():

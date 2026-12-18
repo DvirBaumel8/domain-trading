@@ -34,6 +34,14 @@ PAID_RUN_RETURNS = ("On a paid plan you get one row per question and engine: whe
                     "the list, how many competitors it names, and (except for one search-grounded engine) the start of the "
                     "answer, its cited URLs and the competitor names.")
 PAID_MAX_ROWS = 60
+# Free-plan sample (CR-apify-free-sample-and-surface-fixes-2026-12-17, Dvir 17 Dec 2026): a free-plan run asks 1 question of
+# the cheapest engine that returns answer text and citations, uncharged. FREE_SAMPLE_ENABLED=0 turns it off (the note row again).
+FREE_SAMPLE_ENGINE = "chatgpt"
+FREE_SAMPLE_QUESTIONS = 1
+# Its own provider spend cap: one answer call plus one extractor call (estimates 0.015 + 0.001) and no more.
+FREE_SAMPLE_MAX_PROVIDER_COST = Decimal("0.03")
+FREE_SAMPLE_MESSAGE = ("Free-plan sample: 1 question on 1 engine, not charged. Upgrade to a paid Apify plan to ask all engines, "
+                       "up to 60 rows per run. This limit is set by the Actor developer, not by Apify.")
 
 CALL_TIMEOUT_SECS = 60       # one provider call
 ENGINE_CONCURRENCY = 2       # at most this many calls at once per engine
@@ -93,6 +101,19 @@ def free_plan_max_rows() -> int:
     except ValueError:
         return default
     return n if n >= 0 else default
+
+
+FREE_SAMPLE_OFF_WORDS = ("0", "false", "off")
+
+
+def free_sample_enabled() -> bool:
+    """The free-plan sample is on unless the owner sets FREE_SAMPLE_ENABLED to 0, false or off (any case, spaces trimmed)."""
+    return os.environ.get("FREE_SAMPLE_ENABLED", "").strip().lower() not in FREE_SAMPLE_OFF_WORDS
+
+
+def free_sample_max_provider_cost() -> Decimal:
+    """The sample's spend cap: FREE_SAMPLE_MAX_PROVIDER_COST, or the run cap when that is lower."""
+    return min(FREE_SAMPLE_MAX_PROVIDER_COST, max_provider_cost())
 
 
 def max_rows() -> int:

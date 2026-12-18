@@ -11,7 +11,7 @@
       "editor": "stringList",
       "prefill": [
         "example.com",
-        "google.com"
+        "example.net"
       ]
     },
     "lookupRdap": {

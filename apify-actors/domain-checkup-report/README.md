@@ -7,7 +7,7 @@ Due diligence before you buy a domain: paste domains, URLs or emails and get one
 **Cost:** pay per result, one result (a report) per domain. Lines that are not a domain are never charged. See the Pricing tab for current prices.
 
 ```json
-{ "domains": ["example.com", "google.com"], "lookupRdap": true, "fetchLandingPage": true }
+{ "domains": ["example.com", "example.net"], "lookupRdap": true, "fetchLandingPage": true }
 ```
 
 ## What each report includes

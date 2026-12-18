@@ -15,10 +15,10 @@
       "sectionDescription": "Use this instead of, or as well as, a finished domain list. Each keyword is combined with every TLD, and with any prefixes or suffixes you add.",
       "title": "Keywords / names",
       "type": "array",
-      "description": "Name ideas without a TLD, one per line, for example rentguitar or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
+      "description": "Name ideas without a TLD, one per line, for example examplebrand or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
       "editor": "stringList",
       "prefill": [
-        "rentguitar",
+        "examplebrand",
         "solarpet",
         "quietfalcon"
       ]
@@ -43,7 +43,7 @@
     "prefixes": {
       "title": "Prefixes (optional)",
       "type": "array",
-      "description": "Optional. Words placed before each keyword, for example get, try, my, giving getrentguitar.com. Each prefix adds one more variant per keyword and TLD.",
+      "description": "Optional. Words placed before each keyword, for example get, try, my, giving getexamplebrand.com. Each prefix adds one more variant per keyword and TLD.",
       "editor": "stringList",
       "prefill": [
         "get"
@@ -52,7 +52,7 @@
     "suffixes": {
       "title": "Suffixes (optional)",
       "type": "array",
-      "description": "Optional. Words placed after each keyword, for example hq, app, online, giving rentguitarhq.com. Each suffix adds one more variant per keyword and TLD.",
+      "description": "Optional. Words placed after each keyword, for example hq, app, online, giving examplebrandhq.com. Each suffix adds one more variant per keyword and TLD.",
       "editor": "stringList"
     },
     "onlyAvailable": {

@@ -88,7 +88,7 @@ async def run(inp: dict, *, client, push, set_status, sleep=asyncio.sleep, limit
     pairs = [(u, s) for u in urls for s in strategies]
     cap_note = ""
     if using_fallback and len(pairs) > (cap := fallback_row_cap()):
-        cap_note = (f" Free runs check up to {cap} URL/strategy rows. {len(pairs) - cap} rows were not checked. "
+        cap_note = (f" Without your own API key a run checks up to {cap} URL/strategy rows. {len(pairs) - cap} rows were not checked. "
                     "Add your own Google PageSpeed API key in the apiKey field to check more.")
         pairs = pairs[:cap]
     limiter = limiter or HostLimiter(INTERVAL)

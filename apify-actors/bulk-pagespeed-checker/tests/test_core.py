@@ -267,7 +267,7 @@ def test_fallback_run_over_cap_processes_first_50_with_message(monkeypatch, capl
     monkeypatch.setenv("PAGESPEED_API_KEY", ENV_KEY)
     seen, ((ok, msg), pushed, statuses) = keys_sent(rows_inp(60))
     assert ok and len(seen) == 50 and len(pushed) == 50
-    assert "Free runs check up to 50 URL/strategy rows" in msg and "apiKey field to check more" in msg
+    assert "Without your own API key a run checks up to 50 URL/strategy rows" in msg and "apiKey field to check more" in msg
     assert ENV_KEY not in msg + json.dumps(pushed) + " ".join(statuses) + caplog.text
 
 
@@ -275,20 +275,20 @@ def test_fallback_run_over_cap_processes_first_50_with_message(monkeypatch, capl
 def test_fallback_run_within_cap_has_no_message(monkeypatch, n):
     monkeypatch.setenv("PAGESPEED_API_KEY", ENV_KEY)
     seen, ((ok, msg), pushed, _) = keys_sent(rows_inp(n))
-    assert ok and len(pushed) == n and "Free runs" not in msg
+    assert ok and len(pushed) == n and "Without your own API key" not in msg
 
 
 def test_blank_input_key_is_fallback_and_capped(monkeypatch):
     monkeypatch.setenv("PAGESPEED_API_KEY", ENV_KEY)
     seen, ((ok, msg), pushed, _) = keys_sent(rows_inp(60, apiKey="  "))
-    assert len(pushed) == 50 and "Free runs" in msg
+    assert len(pushed) == 50 and "Without your own API key" in msg
 
 
 def test_own_key_has_no_cap(monkeypatch, caplog):
     caplog.set_level(logging.DEBUG)
     monkeypatch.setenv("PAGESPEED_API_KEY", ENV_KEY)
     seen, ((ok, msg), pushed, statuses) = keys_sent(rows_inp(60, apiKey=SECRET))
-    assert ok and len(pushed) == 60 and set(seen) == {SECRET} and "Free runs" not in msg
+    assert ok and len(pushed) == 60 and set(seen) == {SECRET} and "Without your own API key" not in msg
     assert SECRET not in msg + json.dumps(pushed) + " ".join(statuses) + caplog.text
 
 

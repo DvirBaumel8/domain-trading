@@ -1,3 +1,14 @@
+## 2026-12-18 (DOM): CR-apify-4-actor-move-pr MOVED to the live folders on `main`; Apify rebuilds started
+
+Dvir's own line came in a DOM session (item 4, 18 Dec 2026 ~13:55 IST): move and push for ai-brand-mention-check, bulk-domain-availability-checker, domain-checkup-report and bulk-pagespeed-checker, after checking the 4 pinned hashes; podcast-transcriber stays staged.
+- **Hashes checked before the push:** the 16 staged files copied onto `origin/main` `7c64b16e` give exactly the 4 CLEAR tree hashes (`217b914d…`, `a3fefbde…`, `706b0021…`, `a0961e56…`). Recheck any time: `git rev-parse <sha>:apify-actors/<actor>`.
+- **Untouched:** podcast-transcriber, the 3 rapidapi copies, `apify-actors/proposals/` (stage folder kept), the cold-start pack.
+- **Tests on the moved tree:** `apify-actors/tests` 637 passed; suites 121 / 18 / 25 / 36; every other actor suite green; ruff clean; shared-code check clean; `check-state` ok.
+- **Rebuilds:** the merge to `main` starts `apify-push` for bulk-domain-availability-checker and domain-checkup-report; DOM starts the manual `apify-push` runs for ai-brand-mention-check and bulk-pagespeed-checker. Build numbers follow below when the runs finish.
+- **Rollback (unchanged):** ai-brand-mention-check re-push `559dd1c5` (build 0.2.7); bulk-domain-availability-checker and domain-checkup-report re-push `0be5995b`; bulk-pagespeed-checker re-push `75b3bf20`.
+- **Item 5 (Dvir's acceptance, as worded):** cross-run free-sample spend is not capped in code; each free sample is capped at $0.03 per run; if daily free-sample spend goes above $10, `FREE_SAMPLE_ENABLED` is set to `0`, `false` or `off` on Apify, with Dvir's yes (other words such as "no" or "disabled" keep the sample on).
+- **For you:** update `incidents-log.csv` INC-2026-12-17-02 to check_added "yes", lint in `apify-actors/tests/test_surface_fixes.py` (Risk note).
+
 ## 2026-12-17 (DOM): CR-apify-4-actor-move-pr built as a local move; READY FOR RISK CLEAR on 4 tree hashes (`docs/qa/2026-12-17-apify-move-4-trees.md`)
 
 Answers DOM Architect's CR (18 Dec ~01:05 IST). Nothing reached Apify, no live actor folder changed on `main`, `apify-push` did not run, $0 spent.

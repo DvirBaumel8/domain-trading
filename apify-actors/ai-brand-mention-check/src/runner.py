@@ -85,7 +85,7 @@ def validate_input(inp: dict) -> tuple[dict | None, str | None]:
     if text("domain"):
         domain = normalise_domain(text("domain"))
         if not HOST.fullmatch(domain):
-            return None, "domain: use a website address such as asana.com (a hostname with a dot)."
+            return None, "domain: use a website address such as example.com (a hostname with a dot)."
     aliases, err = _text_list(inp, "aliases", "aliases", 5, 2, 80)
     if err:
         return None, err
@@ -181,13 +181,18 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
     jobs = [(i, p, e) for i, p in enumerate(cfg["prompts"], 1) for e in cfg["engines"]]
     notes = ""
     cap = config.max_rows()
-    if cap == 0:  # free plan: no provider call, one uncharged note row, and the run ends cleanly
+    sample = cap == 0
+    if sample and not config.free_sample_enabled():  # free plan, sample off: no provider call, one uncharged note row
         return await _paid_plan_note(cfg, pricing, push, set_summary, now)
-    if len(jobs) > cap:
+    if sample:  # free plan: 1 question on 1 engine, uncharged, under its own small spend cap
+        engine = config.FREE_SAMPLE_ENGINE
+        cfg = dict(cfg, engines=[engine], prompts=cfg["prompts"][:config.FREE_SAMPLE_QUESTIONS])
+        jobs = [(i, p, engine) for i, p in enumerate(cfg["prompts"], 1)]
+    elif len(jobs) > cap:
         who = "On the free plan" if not config.is_paying() else "Per run"
         notes = f" {who} a run covers at most {cap} rows (question x engine); {len(jobs) - cap} of {len(jobs)} rows were not run."
         jobs = jobs[:cap]
-    if pricing.result_usd is not None and max_total is not None:
+    if not sample and pricing.result_usd is not None and max_total is not None:
         need = len(jobs) * pricing.result_usd + pricing.start_usd
         if need > max_total:
             return False, (f"This run can cost up to {_fmt(need)} USD ({len(jobs)} rows x {_fmt(pricing.result_usd)} per result "
@@ -195,14 +200,15 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
                            "Raise the maximum charge or ask fewer questions or engines.")
     names = matching.build_names(cfg["brand"], cfg["aliases"])
     providers = Providers(client, sleep)
-    spend = Spend(config.max_provider_cost())
+    spend = Spend(config.free_sample_max_provider_cost() if sample else config.max_provider_cost())
     sems = {e: asyncio.Semaphore(config.ENGINE_CONCURRENCY) for e in cfg["engines"]}
     off = config.disabled_engines()
     state = {"stop": False}
     dead: dict[str, str] = {}
     rows: list[dict] = []
     started = clock()
-    await set_status(f"Asking {len(cfg['engines'])} engines {len(cfg['prompts'])} questions ({len(jobs)} answers).")
+    await set_status("Free-plan sample: asking 1 engine 1 question (not charged)." if sample else
+                     f"Asking {len(cfg['engines'])} engines {len(cfg['prompts'])} questions ({len(jobs)} answers).")
 
     async def answer(i: int, prompt: str, engine: str) -> dict:
         def fail(code: str) -> dict:
@@ -258,7 +264,7 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
         if row["status"] == "ok":
             if state["stop"]:  # the charge limit was hit while this answer was on its way: it is not delivered
                 row = blank_row(cfg, engine, i, prompt, "charge_limit", now())
-            elif await push(row, True):
+            elif await push(row, not sample):  # a free-plan sample row is never charged
                 state["stop"] = True
         if row["status"] != "ok":
             await push(row, False)
@@ -266,7 +272,10 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
 
     await asyncio.gather(*(one(*j) for j in jobs))
     rows.sort(key=lambda r: (r["promptIndex"], cfg["engines"].index(r["engine"])))
-    await set_summary(summary.build_summary(cfg["brand"], cfg["domain"], cfg["category"], cfg["engines"], rows, now()))
+    data = summary.build_summary(cfg["brand"], cfg["domain"], cfg["category"], cfg["engines"], rows, now())
+    if sample:
+        data.update(reason="free_plan_sample", warnings=[*data.get("warnings", []), config.FREE_SAMPLE_MESSAGE])
+    await set_summary(data)
     ok = sum(r["status"] == "ok" for r in rows)
     failed = []
     for e in cfg["engines"]:
@@ -275,6 +284,9 @@ async def run(inp: dict, *, client, push, set_status, set_summary, pricing: Pric
             code, n = codes.most_common(1)[0]
             failed.append(f"{e}: {n} of {sum(r['engine'] == e for r in rows)} rows failed ({code}: {ERROR_TEXT.get(code, code)})")
     detail = ("; ".join(failed) + ".") if failed else ""
+    if sample:  # the run ends SUCCEEDED either way: nothing is charged and the message says what happened
+        got = "the answer is in the dataset" if ok else f"no answer came back. {detail}"
+        return True, f"{config.FREE_SAMPLE_MESSAGE} Engine {cfg['engines'][0]}: {got}".strip()
     if not ok:
         return False, f"No answer came back, nothing was charged. {detail}{notes}".strip()
     return True, f"Done: {ok} answers ({len(rows) - ok} errors, not charged). {detail}{notes}".strip()

@@ -23,7 +23,7 @@
       },
       "promptIndex": {
         "type": "integer",
-        "description": "Position of the question in this run, starting at 1; 0 on the free-plan note row"
+        "description": "Position of the question in this run, starting at 1 (1 on the free-plan sample row); 0 on the free-plan note row (sample switched off)"
       },
       "prompt": {
         "type": "string",
@@ -31,7 +31,7 @@
       },
       "engine": {
         "type": "string",
-        "description": "The engine id, as given in the input; none on the free-plan note row"
+        "description": "The engine id, as given in the input; on a free-plan run the sample row has the first engine of the list whatever was chosen, and the note row (sample switched off) has none"
       },
       "model": {
         "type": "string",
@@ -39,14 +39,14 @@
       },
       "status": {
         "type": "string",
-        "description": "ok = an answer came back (one charged result); error = it did not (see errorCode), not charged; skipped = the one note row of a free-plan run (no question was asked, not charged; answerText says why)"
+        "description": "ok = an answer came back (one charged result on a paid plan; the one free-plan sample row is not charged); error = it did not (see errorCode), not charged; skipped = the one note row of a free-plan run when the sample is switched off (no question was asked, not charged; answerText says why)"
       },
       "errorCode": {
         "type": [
           "string",
           "null"
         ],
-        "description": "timeout, rate_limited, quota_exhausted, provider_error, engine_not_configured, budget_cap, charge_limit or paid_plan_required (free-plan note row); null when status is ok"
+        "description": "timeout, rate_limited, quota_exhausted, provider_error, engine_not_configured, budget_cap, charge_limit (budget_cap on a free-plan sample row means its small spend cap was reached) or paid_plan_required (free-plan note row, sample switched off); null when status is ok"
       },
       "mentioned": {
         "type": [

@@ -9,18 +9,18 @@
     "brand": {
       "title": "Brand",
       "type": "string",
-      "description": "Required. The brand or product name to look for in the answers, 2 to 80 characters, for example Asana.",
+      "description": "Required. The brand or product name to look for in the answers, 2 to 80 characters, for example Acme Tasks.",
       "editor": "textfield",
       "minLength": 2,
       "maxLength": 80,
-      "prefill": "Asana"
+      "prefill": "Acme Tasks"
     },
     "domain": {
       "title": "Domain",
       "type": "string",
-      "description": "Optional. The brand's website, for example asana.com. A scheme, www. and any path are removed. It helps to tell the brand from an everyday word and to check cited URLs.",
+      "description": "Optional. The brand's website, for example example.com. A scheme, www. and any path are removed. It helps to tell the brand from an everyday word and to check cited URLs.",
       "editor": "textfield",
-      "prefill": "asana.com"
+      "prefill": "example.com"
     },
     "aliases": {
       "title": "Aliases",
@@ -64,7 +64,7 @@
       "default": ""
     },
     "engines": {
-      "title": "Engines",
+      "title": "Engines (free plan: 1-question sample on the first engine only)",
       "type": "array",
       "description": "Which AI engines to ask. Choose at least one. Default: all three. Each question and engine gives one result row.",
       "editor": "select",
@@ -96,5 +96,5 @@
       "prefill": true
     }
   },
-  "description": "Enter your brand, its website and what it sells, then click Start. The Actor asks AI assistants buyer-style questions with web search on and tells you where the brand is named. It is a sample on small, low-cost models, not a view of the consumer apps."
+  "description": "Free Apify plan: each run is a free sample of 1 question on the first engine of the Engines list only, not charged. This limit is set by the Actor developer, not by Apify. A paid Apify plan asks all engines, up to 60 rows per run. Enter your brand, its website and what it sells, then click Start. The Actor asks AI assistants buyer-style questions with web search on and tells you where the brand is named. It is a sample on small, low-cost models, not a view of the consumer apps."
 }

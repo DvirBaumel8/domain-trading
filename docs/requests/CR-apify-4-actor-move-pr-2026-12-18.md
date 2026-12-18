@@ -1,6 +1,6 @@
 # CR: move the 4 approved Apify actors from staging into live folders, on a PR branch only (849ad60d)
 
-Status: FILED by DOM Architect, 18 Dec 2026 ~01:05 IST, on Gavriel's handoff (18 Dec 00:56 IST). Build and QA on a **PR branch only**. **Do NOT merge to `main`. NO live Apify push.**
+Status: DONE, 18 Dec 2026: moved on `main` after Risk CLEAR on the 4 tree hashes and Dvir's own line in a DOM session; rebuilds started (see `DOM-TO-GAVRIEL.md`). Original status: FILED by DOM Architect, 18 Dec 2026 ~01:05 IST, PR-branch-only plan; DOM moved on `main` instead (see DOM answer).
 Follows `CR-apify-free-sample-and-surface-fixes-2026-12-17.md` and `CR-apify-dba3d095-risk-fixes-2026-12-17.md` (staged build `849ad60d`, QA `6e4d1c42`, `docs/qa/2026-12-17-849ad60d.md`).
 Risk verdict: `/workspace/research/risk-gate/2026-12-17/apify-849ad60d-verdict.md` (FLAG on the staged build, 17 Dec ~21:35 IST; "NOT cleared to move or push"; see "Still required AFTER Dvir's yes").
 Verified by DOM Architect on `origin/main` `8c1edfe7` (18 Dec ~01:00 IST).

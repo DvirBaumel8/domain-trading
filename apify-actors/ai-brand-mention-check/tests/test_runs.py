@@ -2,6 +2,7 @@
 import asyncio
 
 import httpx
+import pytest
 
 from helpers import Fake, drive, inp, runner
 
@@ -181,6 +182,13 @@ def test_per_engine_concurrency_is_at_most_two():
 
 
 # CR-apify-brand-mention-zero-free-burn-2026-12-13: a free-plan run makes no provider call on our keys.
+# Since CR-apify-free-sample-and-surface-fixes-2026-12-17 that is the behaviour with the sample switched off (FREE_SAMPLE_ENABLED=0).
+@pytest.fixture
+def sample_off(monkeypatch):
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", "0")
+
+
+@pytest.mark.usefixtures("sample_off")
 def test_free_plan_makes_zero_provider_calls_and_says_why(monkeypatch):
     for value in (None, "", "0", "true"):
         if value is None:
@@ -194,6 +202,7 @@ def test_free_plan_makes_zero_provider_calls_and_says_why(monkeypatch):
         assert res.summary["reason"] == "paid_plan_required" and res.summary["overall"]["rowsOk"] == 0
 
 
+@pytest.mark.usefixtures("sample_off")
 def test_free_plan_zero_burn_ignores_a_bad_or_negative_override(monkeypatch):
     monkeypatch.delenv("APIFY_USER_IS_PAYING")
     for value in ("-3", "abc", "0"):
@@ -212,6 +221,7 @@ def test_paying_run_is_unchanged_and_keeps_the_spend_guard(monkeypatch):
 
 
 # CR-apify-brand-mention-free-plan-clean-exit-2026-12-17: the free-plan run ends SUCCEEDED with one uncharged note row.
+@pytest.mark.usefixtures("sample_off")
 def test_free_plan_note_row_explains_and_names_the_price_when_known(monkeypatch):
     from decimal import Decimal
     monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
@@ -227,6 +237,7 @@ def test_free_plan_note_row_explains_and_names_the_price_when_known(monkeypatch)
     assert "per result" not in res.uncharged[0]["answerText"]
 
 
+@pytest.mark.usefixtures("sample_off")
 def test_free_plan_note_row_names_no_real_domain_or_brand(monkeypatch):
     import re
     from decimal import Decimal

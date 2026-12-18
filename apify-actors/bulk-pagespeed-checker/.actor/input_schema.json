@@ -58,5 +58,5 @@
       "isSecret": true
     }
   },
-  "description": "Paste the page URLs to test, one per line, then click Start. Each URL is tested once per strategy (mobile and desktop by default) with Google's PageSpeed Insights API. Add your own Google API key to test more than the free-run limit."
+  "description": "Paste the page URLs to test, one per line, then click Start. Each URL is tested once per strategy (mobile and desktop by default) with Google's PageSpeed Insights API. Without your own API key a run tests at most 50 URL/strategy rows. This limit is set by the Actor developer, not by Apify. Add your own Google API key in the apiKey field to test more."
 }

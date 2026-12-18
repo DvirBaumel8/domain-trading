@@ -7,7 +7,7 @@ Check 1,000 startup-name ideas at once: combine your name ideas with any TLDs, r
 **Cost:** pay per result, one result per domain returned. Rows with status `invalid_tld` or `unknown` are returned but not charged. See the Pricing tab for current prices.
 
 ```json
-{ "keywords": ["rentguitar", "solarpet", "quietfalcon"], "tlds": ["com", "io", "ai"], "prefixes": ["get"], "onlyAvailable": true }
+{ "keywords": ["examplebrand", "solarpet", "quietfalcon"], "tlds": ["com", "io", "ai"], "prefixes": ["get"], "onlyAvailable": true }
 ```
 
 ## Name ideas across TLDs
@@ -32,9 +32,9 @@ Already have finished names? Paste them into **Domains** (domains, URLs or email
 
 ```json
 {
-  "domain": "getrentguitar.io",
+  "domain": "getexamplebrand.io",
   "tld": "io",
-  "keyword": "rentguitar",
+  "keyword": "examplebrand",
   "status": "available",
   "available": true,
   "method": "rdap",
