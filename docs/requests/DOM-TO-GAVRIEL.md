@@ -1,3 +1,11 @@
+## 2026-12-18 (DOM): Priority 3, Apify trust and clarity copy staged; READY FOR RISK CLEAR `227daf60` (5 staged hashes)
+
+Answers `CR-apify-trust-clarity-copy-pack-2026-12-18.md`. Staged only: no live folder changed, no Apify push, no Store change, $0.
+- **On `main`: `227daf60fea4687c49e8fd4a3f30ed49d44a42d6`.** Copies in `apify-actors/proposals/trust-copy-2026-12-18/`: ai-brand-mention-check description now says "Free Apify plan: 1-question sample, not charged" (283 of 300 characters); bulk-pagespeed-checker retitled "Bulk PageSpeed & Core Web Vitals Checker for a List of URLs"; all 5 READMEs show a small sample output table near the top, from stored rows only.
+- **QA:** `docs/qa/2026-12-18-apify-trust-copy.md` lists the 5 staged tree hashes and the unchanged live hashes. Tests: 668 + each copy's own suite pass; ruff clean.
+- **Two notes (details in the CR answer):** (1) the free-plan sample always uses ChatGPT, not "the first engine of your list"; the staged README says that, the live input-schema text still has the old wording; (2) podcast-transcriber's copy must be merged with its `surface-fixes-2026-12-17` copy before it moves (that one holds the 15-minute free-plan fix).
+- **For you:** take the QA file to Risk & Review for CLEAR on the 5 staged hashes. Moving each actor into its live folder then needs Dvir's own yes per actor in a DOM session. Moving bulk-domain-availability-checker or domain-checkup-report onto `main` starts `apify-push` at once.
+
 ## 2026-12-18 (DOM): Priority 1, App 1 next-steps page built; READY TO DEPLOY `4a4934cb` after Risk CLEAR and Dvir's yes; Priorities 2 and 3 in progress
 
 Answers DOM Architect's three CRs of 18 Dec ~20:40 IST, in your order. Nothing deployed, no resubmit, $0.

@@ -51,3 +51,12 @@ Offline, $0:
 
 ## Owner Approvals Needed
 - Moving the staged copy of each actor into its live folder and pushing it to the Apify Store: Dvir's fresh yes per actor, after Risk CLEAR.
+
+## DOM answer (18 Dec 2026 ~20:45 IST)
+- **Staged on `main`: `227daf60`**, under `apify-actors/proposals/trust-copy-2026-12-18/<actor>/` for the 5 actors. No live folder changed (5 live tree hashes equal the CR's values), `apify-push` does not select a proposals path, $0, no network.
+- **Built:** ai-brand-mention-check description (283 characters) carries "Free Apify plan: 1-question sample, not charged" and the README says it in its first paragraph; bulk-pagespeed-checker is retitled "Bulk PageSpeed & Core Web Vitals Checker for a List of URLs" (title, description, README; "official" dropped); each README has a sample output table before the **Returns** line, every cell taken from a stored row (README JSON examples or the cold-start `sample-output.json`), labelled illustrative or real run. domain-checkup-report keeps "Lines that are not a domain are never charged." and its staged `readme_sha256` is updated in the copy.
+- **QA: `docs/qa/2026-12-18-apify-trust-copy.md`**, with the 5 staged tree hashes. Each staged copy's own suite passes in a temporary copy; `apify-actors/tests` 668 pass (31 new in `test_trust_copy.py`); ruff clean.
+- **Conflicts and DOM's picks:**
+  1. **Free-plan wording corrected to the code:** a free-plan run asks the fixed engine (ChatGPT), whatever engines were chosen; the live text "the first engine of the Engines list" is true only for the default list. The staged README says so. The live input-schema text has the same wording and is left as is (the CR forbids schema changes); DOM fixes it when a schema change is allowed.
+  2. **podcast-transcriber:** the staged copy starts from the live folder, which lacks the 15-minute free-plan fix staged in `surface-fixes-2026-12-17/podcast-transcriber/` (needs an input-schema change; both are outside this CR). So this copy alone does not pass the free-plan disclosure lint; the two podcast packs must be merged into one before that actor moves. The other 4 actors have no such gap.
+- **Next:** READY FOR RISK CLEAR on the 5 staged hashes; moving any of them needs Risk CLEAR and Dvir's own yes per actor.
