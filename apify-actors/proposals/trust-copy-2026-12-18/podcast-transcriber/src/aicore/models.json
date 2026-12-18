@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-13",
+  "about": "The ONE table of model ids and prices. USD per 1,000,000 input tokens (in), per 1,000,000 output tokens (out, thinking tokens count as output) and per 1,000 searches (search). Changing a model a product uses is one line in that product plus a row here; cost() refuses a model with no row, and each product has a test that its model is priced.",
+  "aliases": {"openai_chat": "openai"},
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.2-sol": {"in": 2.00, "out": 10.00, "search": 10.00,
+                        "source": "AVC's own table before it moved here (engine/aivis/config.py RATES_BY_MODEL, removed 13 Dec 2026); https://platform.openai.com/docs/pricing, 8 Dec 2026. Used by AVC (default, through config.rates_for) and ghl-audit-app drift test."},
+        "gpt-6.1-terra": {"in": 1.00, "out": 5.00, "search": 10.00,
+                          "source": "AVC config.py candidate rows; https://platform.openai.com/docs/pricing, 8 Dec 2026. Data only, no product selects it."},
+        "gpt-6-luna": {"in": 0.10, "out": 0.50, "search": 10.00,
+                       "source": "AVC config.py; https://platform.openai.com/docs/pricing, 8 Dec 2026 (search fee: the engine's 10 per 1,000). Used by ai-brand-mention-check (chatgpt, extractor) and podcast-transcriber add-ons."},
+        "gpt-4o-mini": {"in": 0.15, "out": 0.60, "search": 10.00,
+                        "notes": "OUTDATED: a 2024 model, still what ghl-app/runs.py MODELS['openai'] uses (left unchanged on purpose; moving to gpt-6-luna is a one-line change there plus a price check).",
+                        "source": "ghl-app/config.py PRICE_DEFAULTS comment, https://platform.openai.com/docs/pricing, 4 Dec 2026 (web_search low context: $10 per 1,000 calls)."}
+      }
+    },
+    "anthropic": {
+      "models": {
+        "claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "search": 10.00,
+                              "source": "AVC's own table before it moved here (config.py RATES_BY_MODEL, removed 13 Dec 2026); https://platform.claude.com/docs/en/about-claude/pricing, 8 Dec 2026. Used by AVC and ghl-audit-app."},
+        "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "search": 10.00,
+                             "source": "AVC config.py ($0.10 / $0.50 for prompts up to 100,000 tokens), https://platform.claude.com/docs/en/about-claude/pricing, 8 Dec 2026. Used by ghl-app and ai-brand-mention-check."}
+      }
+    },
+    "gemini": {
+      "models": {
+        "gemini-4-hydrogen": {"in": 1.50, "out": 7.50, "search": 14.00,
+                              "source": "AVC's own table before it moved here (config.py RATES_BY_MODEL, removed 13 Dec 2026); https://ai.google.dev/gemini-api/docs/pricing, 8 Dec 2026 (grounding $14 per 1,000). Used by AVC and ghl-audit-app (memory mode, no search)."},
+        "gemini-3.5-flash-lite": {"in": 0.30, "out": 2.50, "search": 14.00,
+                                  "source": "AVC config.py; https://ai.google.dev/gemini-api/docs/pricing, 8 Dec 2026. Used by ghl-app, ai-brand-mention-check and podcast-transcriber add-ons."}
+      }
+    },
+    "perplexity": {
+      "models": {
+        "fast": {"in": 0.0, "out": 0.0, "search": 2.50, "reported_cost": true,
+                 "notes": "An Agent API effort level, not a model id. The response carries usage.cost.total_cost and that number is the cost; the token rates are not published for it, so only the search fee is listed.",
+                 "source": "ghl-app/config.py PRICE_DEFAULTS comment; https://docs.perplexity.ai/guides/pricing (web search tool $0.0025 per call), 4 Dec 2026."}
+      }
+    }
+  }
+}

@@ -14,4 +14,4 @@ Rules checked by `python3 apify-actors/tools/apify_compat.py proposal [<actor>]`
 
 The compatibility baselines are in `apify-actors/compat/`.
 
-Subfolders hold DOM's staged packs, checked by their own tests and ignored by `apify_compat.py proposal`: `cold-start-2026-12-16/` (README, listing, examples and sample output per Store actor; checks in `tests/test_cold_start_pack.py`).
+Subfolders hold DOM's staged packs, checked by their own tests and ignored by `apify_compat.py proposal`: `cold-start-2026-12-16/` (README, listing, examples and sample output per Store actor; checks in `tests/test_cold_start_pack.py`); `surface-fixes-2026-12-17/` (changed files at live paths; `tests/test_surface_fixes.py`); `trust-copy-2026-12-18/` (full copies of 5 live actor folders with trust and clarity Store text; `tests/test_trust_copy.py`).
