@@ -4,7 +4,7 @@ Two free scheduled jobs. A green run writes nothing to `main` and sends nothing;
 
 ## `ops-health` (`.github/workflows/ops-health.yml`, `scripts/ops-health.ts`)
 - **When:** once a day, cron `17 5 * * *` (UTC; GitHub may start it hours late), and by hand (`workflow_dispatch`).
-- **API step:** `GET https://domain-trading-api.onrender.com/health/ping` until it answers, for up to about 4 minutes (70 s a try, waits 5, 10, 20, 40 s; Render free can take ~60 s to wake). Passes on HTTP 200 with `"status": "ok"`. `/health` and `/report` need a token, so the job does not read them.
+- **API step:** `GET <host>/health/ping`, host = the repo variable `OPS_API_BASE` if set, else `https://domain-trading-api.onrender.com`; the variable is how the check moves to the VM and back, until it answers, for up to about 4 minutes (70 s a try, waits 5, 10, 20, 40 s; Render free can take ~60 s to wake). Passes on HTTP 200 with `"status": "ok"`. `/health` and `/report` need a token, so the job does not read them.
 - **AVC step:** `GET https://check.answertrackerai.com/health`, 3 tries. Passes on HTTP 200 with `"ok": true`; nothing else in the body is read.
 - **Red means:** the API did not answer in time, answered non-200, or `status` was not `ok`; or the AVC check failed. The failing step names which, and the job summary has the reason.
 - **Green summary:** version, commit, response time in ms and tries.

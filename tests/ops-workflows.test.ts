@@ -56,6 +56,9 @@ describe('the schedules', () => {
   it('health: once a day', () => {
     expect(crons(health)).toEqual(['17 5 * * *']);
   });
+  it('health: the API host comes from the repo variable OPS_API_BASE (empty = the default in the script), so the switch to the VM and back is one step', () => {
+    expect(health).toContain('OPS_API_BASE: ${{ vars.OPS_API_BASE }}');
+  });
   it('inventory: hourly after GoDaddy builds the files (15:50-22:50 UTC); the artifact kept 90 days, never committed', () => {
     expect(crons(inventory)).toEqual(['50 15-22 * * *']);
     expect(inventory).toMatch(/uses: actions\/upload-artifact@v\d+/);

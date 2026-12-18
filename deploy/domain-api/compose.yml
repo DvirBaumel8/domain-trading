@@ -1,0 +1,23 @@
+# The domain API on the Oracle VM: own project, own folder (/opt/domain-api), never under /opt/avc.
+#   cd /opt/domain-api && DOMAIN_API_SHA=<sha> docker compose -p domain-api -f repo/deploy/domain-api/compose.yml up -d
+# Caddy (container ghl-caddy-1, network `web`) reaches it as domain-api:3000; the host port is loopback only, for checks.
+name: domain-api
+services:
+  api:
+    image: domain-api:${DOMAIN_API_SHA:?set DOMAIN_API_SHA to the deployed commit}
+    restart: unless-stopped
+    env_file: /opt/domain-api/domain-api.env
+    ports:
+      - "127.0.0.1:8094:3000"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      web:
+        aliases: [domain-api]
+networks:
+  web:
+    external: true

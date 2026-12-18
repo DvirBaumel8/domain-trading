@@ -16,6 +16,7 @@ Phase 1 (Dvir, 23 Nov 2026): the app is stateless, has no database and **only re
 
 ## Base URL
 `https://domain-trading-api.onrender.com` (Render free). It sleeps when idle: call `GET /health/ping` first and wait up to 180 seconds for a 200. Do not poll it to keep it awake.
+Moving (built, not live): `https://domain-trading-api.92.4.213.108.sslip.io` on the Oracle VM, which does not sleep. This page names it as the base URL only after the live check passes (`deploy/domain-api/README.md`).
 
 ## Access
 Every route except `GET /health/ping` needs `Authorization: Bearer <token>`. A token can only read; there is nothing to write. Missing or wrong: **401** `UNAUTHORIZED`. More than 20 failures from one address in 10 minutes, or more than 60 requests by one token in a minute: **429** `RATE_LIMITED` with `Retry-After`.

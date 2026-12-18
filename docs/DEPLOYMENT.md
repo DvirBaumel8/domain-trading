@@ -24,5 +24,8 @@ Free services sleep after about 15 minutes. Wake it with `GET /health/ping` and 
 
 The repo is public, so the file has no private data: no floor price, walk-away, approval text, address or key; the schema refuses any unlisted field. `approval.ref` says where the approval is recorded.
 
+## Oracle VM (built, not live)
+`deploy/domain-api/` runs the same app as one container behind the VM's Caddy at `https://domain-trading-api.92.4.213.108.sslip.io`, $0, no sleep. Same keys as above in `/opt/domain-api/domain-api.env` (mode 600, never in git); `RENDER_GIT_COMMIT` is set at build time to the built SHA. It goes live only after Risk CLEAR and Dvir's deploy yes; steps and rollback in `deploy/domain-api/README.md`. On the VM a state commit needs a rebuild with the new SHA (Render deploys by itself). Render stays up until the VM passes its live check and Dvir says yes to deleting it.
+
 ## Rollback
 Revert the commit and push. For the old database version: tag `v6.7.0`. The Neon project is idle and kept, and the last dump is `~/domain-trading-backups-keep/` on the Mac; neither is used or deleted.

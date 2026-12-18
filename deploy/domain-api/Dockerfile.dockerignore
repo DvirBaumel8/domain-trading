@@ -1,0 +1,9 @@
+# Used only by deploy/domain-api/Dockerfile (BuildKit reads <Dockerfile>.dockerignore). Allow-list: nothing else enters the image.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src/
+!data/
+!shared/

@@ -1,7 +1,7 @@
 name: ops-health
 
 # CR-ops-github-actions-monitors: the daily health ping. Silent on success (nothing written, nothing sent); a red run is the alert.
-# Wakes the Render API with GET /health/ping (cold start up to ~60 s; ~4 min of tries) and checks 200 + status "ok", then the AVC
+# Wakes the API with GET /health/ping (Render cold start up to ~60 s; ~4 min of tries). Host: the repo variable OPS_API_BASE, else Render and checks 200 + status "ok", then the AVC
 # GET /health (200 + "ok": true). /health and /report on the API need a token: not read, no secret in this job. Contract: docs/contract/ops-monitors.md
 on:
   schedule:
@@ -25,7 +25,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-      - name: API health (Render)
+      - name: API health
+        env:
+          OPS_API_BASE: ${{ vars.OPS_API_BASE }}
         run: node scripts/ops-health.ts api
       - name: AVC health
         if: ${{ !cancelled() }}
