@@ -349,6 +349,7 @@ def flush():
     """Add the in-memory counts to SQLite (all tables in one transaction). Safe to call at any time; nothing to write
     means no disk access. Internal and origin counts are written only with the switch on (no new table otherwise)."""
     _attrib().flush()               # CR-dist-1: the attrib rows ride the same timer and shutdown flush (off: nothing)
+    _funnel().flush()               # CR-avc-redesign-analytics-v1 A5: same flush; nothing held = no disk access
     with _IO:
         extra = internal_on()
         with _LOCK:
@@ -528,6 +529,8 @@ def stats(query):
         body["internal"] = {"rows": iout, "totals": itot}
         body["all"] = {"rows": aout, "totals": atot}
         body["origins"] = _origins_block(f, t)
+    if _funnel().on():          # A5, AVC_FUNNEL=1: new keys after the old ones; off: none is present
+        body.update(_funnel().stats_keys(f, t, group, src, prefix, rows))
     return 200, body
 
 
@@ -615,12 +618,13 @@ def restore(store):
     for p in sorted(paths):
         day = p[len("analytics/"):-5]
         have = _disk_rows(day, day) or (extra and (_disk_rows(day, day, INTERNAL_TABLE) or _disk_origins(day, day)))
-        if have and not att.on():
+        if have and not (att.on() or _funnel().on()):
             continue
         obj = store.get(p)[0]
         if not isinstance(obj, dict) or obj.get("day") != day:
             continue
         att.restore_day(day, obj.get("attrib"))     # CR-dist-1: own check (no attrib row for that day); off: nothing
+        _funnel().restore_day(day, obj.get("funnel"))   # A5: own check (no funnel row for that day); off: nothing
         if have:
             continue
         batch = _rows_of(obj.get("rows", []), day)
@@ -662,12 +666,20 @@ def snapshot(store):
     att = _attrib().snapshot_rows(day)      # CR-dist-1: key `attrib` only with AVC_ATTRIB=1 (restore above ignores it)
     if att is not None:
         obj["attrib"] = att
+    fun = _funnel().snapshot_rows(day)      # A5: key `funnel` only with AVC_FUNNEL=1 (restore above ignores it when off)
+    if fun is not None:
+        obj["funnel"] = fun
     return bool(store.put(path, obj))
 
 
 def _attrib():
     import attrib                   # late import: attrib imports this module
     return attrib
+
+
+def _funnel():
+    import funnel                   # late import: funnel imports this module
+    return funnel
 
 
 def reset():

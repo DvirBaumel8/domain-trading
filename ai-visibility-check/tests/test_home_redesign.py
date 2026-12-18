@@ -71,17 +71,17 @@ class HomeCheckout(PageBase):
     def test_every_149_control_has_a_static_href_and_one_link(self):
         body = self.get("/")[1]
         pays = re.findall(r'<a [^>]*data-pay="([^"]+)"[^>]*href="([^"]*)"', body)
-        self.assertGreaterEqual(len(pays), 3)                                  # nav, hero, repeat block
+        self.assertEqual(len(pays), 2)              # nav (desktop only) and the #buy block; the hero has none (CR-avc-redesign-analytics-v1 A1)
         self.assertEqual({k for k, _ in pays}, {"payLinkCheck"})
         self.assertEqual({h for _, h in pays}, {CHECK_URL})                    # static, so it works with JavaScript off
         self.assertEqual(len(set(re.findall(r"https://buy\.polar\.sh/\S+?(?=\")", body))), 1)
         self.assertEqual(body.count(CHECK_URL), len(pays))
 
-    def test_the_two_price_cards_are_identical_and_say_2_business_days(self):
+    def test_the_one_price_card_is_in_buy_and_says_2_business_days(self):
         body = self.get("/")[1]
         cards = re.findall(r'<div class="pricecard">.*?</div>', body, re.S)
-        self.assertEqual(len(cards), 2)
-        self.assertEqual(cards[0], cards[1])
+        self.assertEqual(len(cards), 1)
+        self.assertIn(cards[0], body.split('<section id="buy">', 1)[1].split("</section>", 1)[0])
         for text in ("$149</b> one-time", "Delivered within 2 business days after payment and completed intake.",
                      "Refund policy", "Secure checkout by Polar", "Get the full report", "Try the free quick check",
                      "No ranking guarantees. </b>" if False else "No ranking guarantees."):

@@ -90,6 +90,28 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         pdf.multi_cell(0, lh, text, new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(*ink)
 
+    def card(draw, accent_bar=None, pad=3):
+        """A bordered card (rounded, light line) around what draw() prints; it starts on a new page if little room is
+        left, and a card that runs past a page gets no frame rather than a broken one."""
+        if pdf.get_y() > pdf.page_break_trigger - 40:
+            pdf.add_page()
+        page0, y0 = pdf.page_no(), pdf.get_y()
+        pdf.set_y(y0 + pad)
+        pdf.set_left_margin(16 + pad + (2 if accent_bar else 0))
+        pdf.set_right_margin(16 + pad)
+        pdf.set_x(pdf.l_margin)
+        draw()
+        pdf.set_left_margin(16)
+        pdf.set_right_margin(16)
+        y1 = pdf.get_y() + pad
+        if pdf.page_no() == page0:
+            pdf.set_draw_color(226, 232, 240)
+            pdf.rect(16, y0, pdf.w - 32, y1 - y0, round_corners=True, corner_radius=2.5)
+            if accent_bar:
+                pdf.set_fill_color(*accent_bar)
+                pdf.rect(16, y0, 1.6, y1 - y0, style="F")
+        pdf.set_xy(16, y1 + 2)
+
     def heading(text):
         pdf.ln(4)
         pdf.set_text_color(r, g, b)
@@ -112,38 +134,63 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     body(T(f"{niche_label(result.niche.label)} - {result.city} - {len(result.prompts)} customer questions - "
            f"{s.total_answers} AI answers - {date}"), grey=True)
     blank_line = rp.blank_sentence(s.blank_answers)
-    if blank_line:
-        body(T(blank_line), bold=True)
     if not (logo_png or accent or prepared_for or contact_line or footer):
         body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid}" + (f" | Support: {support}" if support else "")))
     body(T(rp.REFUND_LINE))
+    if partial_note:                 # M4: the partial notice stays at the top, before the score
+        pdf.ln(2)
+        card(lambda: body(T(partial_note + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers."), 700),
+                          bold=True), accent_bar=(71, 85, 105))
     outage = getattr(result, "register_unavailable", False)
     if outage:
         body(T(rp.register_outage_line(support)), bold=True)
     if getattr(result, "website_line", ""):
         body(T(result.website_line))
-    pdf.ln(1)
-    body(T(rp.summary(result, tl), 900))
-    if partial_note:
-        pdf.ln(2)
-        body(T(partial_note, 600), bold=True)
-    if run_note:
-        pdf.ln(2)
-        body(T("This is a sample report.", 100), bold=True)
-        body(T(sample_notice(run_note, anonymize), 1500))
-    pdf.ln(3)
-    pdf.set_font("Helvetica", "B", 26)
-    pdf.cell(0, 12, f"{s.score} / 100", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
     hits = sum(p.target_hits for p in s.providers)
-    body(f"AI visibility. {hits} of {s.total_answers} answers named this business. {rp.SCORE_DEFINITION}")
     unconfirmed = [n for n, _, _, ok in others if not ok]
     total_named = sum(len(ms) for _, ms, _ in result.records)
     reg = bool(result.has_register)
-    body(f"Answers that named this business: {hits}/{s.total_answers}", bold=True)
-    body(f"Other businesses named (names AI gave instead): {len(others)}", bold=True)
-    body((f"Practices AI named that we confirmed exist: {len(others) - len(unconfirmed)} of {len(others)}" if reg else
-          f"Mentions in total: {total_named} (" + ("names were not confirmed today" if outage else
-                                                   "names for this trade are not register-checked") + ")"), bold=True)
+    kpis = [(f"{hits}/{s.total_answers}", "answers that named this business"),
+            (f"{len(others)}", "other businesses named (names AI gave instead)"),
+            ((f"{len(others) - len(unconfirmed)} of {len(others)}", "practices AI named that we confirmed exist") if reg else
+             (f"{total_named}", "mentions in total; " + ("names were not confirmed today" if outage else
+                                                          "names for this trade are not register-checked")))]
+
+    def summary_card():
+        body(T(rp.verdict(result, tl), 400), bold=True)
+        pdf.ln(1)
+        y = pdf.get_y()
+        pdf.set_font("Helvetica", "B", 26)
+        pdf.set_text_color(r, g, b)
+        pdf.cell(42, 12, f"{s.score} / 100")
+        pdf.set_text_color(*ink)
+        pdf.set_xy(pdf.l_margin, y + 12)
+        pdf.set_font("Helvetica", "", BODY_PT)
+        pdf.cell(42, 5, "AI visibility")
+        x0, tw = pdf.l_margin + 44, (pdf.w - pdf.r_margin - pdf.l_margin - 44 - 6) / 3
+        for i, (big, small) in enumerate(kpis):
+            x = x0 + i * (tw + 3)
+            pdf.set_fill_color(249, 250, 251)
+            pdf.set_draw_color(238, 240, 244)
+            pdf.rect(x, y, tw, 27, style="DF", round_corners=True, corner_radius=2)
+            pdf.set_xy(x + 2, y + 1.5)
+            pdf.set_font("Helvetica", "B", 13)
+            pdf.cell(tw - 4, 6.5, T(big, 40))
+            pdf.set_xy(x + 2, y + 8.5)
+            pdf.set_font("Helvetica", "", BODY_PT)
+            pdf.multi_cell(tw - 4, 4.6, T(small, 120), align="L")
+        pdf.set_xy(pdf.l_margin, y + 29)
+        if reg:
+            body(T(rp.CONFIRMED_NOTE), grey=True)
+        body(f"AI visibility. {hits} of {s.total_answers} answers named this business. {rp.SCORE_DEFINITION}")
+        if blank_line:
+            body(T(f"{rp.counted_line(s)} {blank_line} Every rate below uses only the answers that came back with text."))
+        pdf.ln(1)
+        body(T(rp.summary(result, tl), 900))
+    card(summary_card, accent_bar=(r, g, b))
+    if run_note:                     # M3: the sample facts right under the summary card, body size, in full
+        card(lambda: (body(T("This is a sample report.", 100), bold=True), body(T(sample_notice(run_note, anonymize), 1500))))
     one_mode = rp.uniform_mode(s.providers)
     body(T(f"Engines: {rp.engines_line(s.providers)}." + ("" if one_mode else " " + rp.MODE_NOTE)))
     heading("By AI assistant")
@@ -157,14 +204,18 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         heading("What was asked, question by question")
         body(T(rp.appear_line(rows), 1500))
         pdf.ln(1)
-        for rw in rows:
-            marks = []
-            for e, (n, a) in sorted(rw["engines"].items()):
-                marks.append(f"{rp.engine_name(e)}: " + ("no answer" if not a else "named" if n == a else
-                                                         "not named" if not n else f"named {n} of {a}"))
-            inst = ", ".join(rw["others"]) or "-"
-            body(T(f"{rw['prompt']} | {'; '.join(marks)} | AI named instead: {inst}", 700))
-            pdf.ln(1)
+        engs = [p.provider for p in s.providers] or sorted({e for rw in rows for e in rw["engines"]})
+        for rw in rows:              # one block per question: the question, a text status per engine, who was named
+            def block(rw=rw):
+                body(T(rw["prompt"], 400), bold=True)
+                marks = []
+                for e in engs:
+                    n, a = rw["engines"].get(e, (0, 0))
+                    marks.append(f"{rp.engine_name(e)}: " + ("No answer" if not a else "Named" if n == a else
+                                                             "Not named" if not n else f"Named {n} of {a}"))
+                body(T("; ".join(marks), 400))
+                body(T("AI named instead: " + (", ".join(rw["others"]) or "-"), 700), grey=True)
+            card(block, pad=2)
     heading("Who AI recommends instead" if reg else "Business names AI gave instead (named by AI, not verified)")
     if others:
         for n, c, share, ok in others[:6]:
@@ -206,7 +257,8 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
                f"businesses. Customers asking AI may be sent to them.", 1500))
         shown = unconfirmed[:MAX_LISTED]
         more = len(unconfirmed) - len(shown)
-        body(T("; ".join(shown) + (f"; and {more} more" if more else ""), 6000))
+        pdf.set_font("Helvetica", "", BODY_PT)
+        pdf.multi_cell(0, LINE, T("; ".join(shown) + (f"; and {more} more" if more else ""), 6000), new_x="LMARGIN", new_y="NEXT")
     elif unv:
         heading("Names we could not verify")
         body(T(f"{len(unv)} of {total_named} business-name mentions in these answers. "
@@ -220,11 +272,13 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     if result.findings:
         heading("Likely reasons and what to fix")
         body(T(rp.NO_PROOF))
-    for i, f in enumerate(result.findings, 1):
-        pdf.ln(1)
-        body(T(f"{i}. {f.reason}"), bold=True)
-        body(T(f.fix))
-        body(T(f"{_evidence_text(f.evidence, anonymize)} ({GRADE_LABEL[f.grade]}; effort: {f.effort})"), grey=True)
+    for i, f in enumerate(result.findings, 1):      # numbered cards: evidence grade and effort, never an impact badge
+        def rec(i=i, f=f):
+            body(T(f"{i}. {f.reason}"), bold=True)
+            body(T(f.fix))
+            body(T(_evidence_text(f.evidence, anonymize)), grey=True)
+            body(T(f"Evidence: {GRADE_LABEL[f.grade]} | Effort: {f.effort}"), bold=True)
+        card(rec, pad=2)
     if result.niche.key in rp.HEALTH_NICHES:
         pdf.ln(2)
         body(T(rp.NOT_MEDICAL))

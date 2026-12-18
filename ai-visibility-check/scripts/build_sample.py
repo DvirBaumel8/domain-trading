@@ -3,7 +3,8 @@
 
   python3 ai-visibility-check/scripts/build_sample.py [--png]
 
-Writes site/sample-report.html, site/sample-report.pdf and engine/tests/fixtures/sample-pins.json, and prints the
+Writes site/sample-report.html, site/sample-report.pdf, the hero preview in site/index.html (between its markers) and
+engine/tests/fixtures/sample-pins.json, and prints the
 pins. With --png it also makes site/assets/sample-report.png with a headless Chrome/Chromium (900 px wide, full
 page height) and sets the <img> size in site/index.html from the real picture. Without --png the PNG is read as it is.
 Re-running on unchanged inputs gives byte-identical HTML, PDF and pins.
@@ -39,6 +40,17 @@ RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleig
 REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
                "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
 REF_TAG = '<script src="assets/ref.js"></script></body>'
+# The home hero's mini report (CR-avc-redesign-analytics-v1 A1): the sample facts, in body-size text, never collapsed.
+# The Gemini sentence is the exact words server.GEMINI_TODAY_MEMORY[0] swaps at serve time when AIVIS_GEMINI_MODE is not memory.
+PREVIEW_FACTS = (
+    "This is a sample: a real run of 4 Dec 2026 for a dental practice in Raleigh, NC, name withheld. "
+    "The practice was picked after the run from the businesses the AI named.",
+    "On that run all 3 AI assistants used live web search; today's paid reports ask Gemini from the model's own "
+    "knowledge, without web search.",
+    "A paid report asks more questions, with repeats, so its numbers will differ from this sample.",
+    "{blank} of the {total} answers came back empty and were not counted.",
+)
+PREVIEW_START, PREVIEW_END = "<!-- sample-preview: made by scripts/build_sample.py -->", "<!-- /sample-preview -->"
 
 
 def make_result():
@@ -72,7 +84,24 @@ def build_files():
                                run_note=note, city_label=CITY)
     finally:
         undo()
-    return case, fx, answers, result, html, pdf
+    blank = result.score.blank_answers
+    facts = [f.format(blank=blank, total=result.score.total_answers + blank) for f in PREVIEW_FACTS if blank or "{blank}" not in f]
+    preview = report_pro.preview_card(result, LABEL, CITY, facts)
+    return case, fx, answers, result, html, pdf, preview
+
+
+def set_preview(preview):
+    """Write the hero preview between its two markers in site/index.html."""
+    path = os.path.join(SITE, "index.html")
+    with open(path, encoding="utf-8") as f:
+        s = f.read()
+    a, b = s.find(PREVIEW_START), s.find(PREVIEW_END)
+    if a < 0 or b < a:
+        raise RuntimeError("index.html has no sample-preview markers")
+    new = s[:a + len(PREVIEW_START)] + preview + s[b:]
+    if new != s:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
 
 
 def png_size(path):
@@ -131,12 +160,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--png", action="store_true", help="make the PNG with a headless browser")
     args = ap.parse_args(argv)
-    case, fx, answers, result, html, pdf = build_files()
+    case, fx, answers, result, html, pdf, preview = build_files()
     nums = golden.numbers(case, fx, answers, result)
     with open(os.path.join(SITE, "sample-report.html"), "w", encoding="utf-8", newline="") as f:
         f.write(html)
     with open(os.path.join(SITE, "sample-report.pdf"), "wb") as f:
         f.write(pdf)
+    set_preview(preview)
     if args.png:
         make_png(os.path.join(SITE, "sample-report.html"))
     w, h = png_size(PNG)

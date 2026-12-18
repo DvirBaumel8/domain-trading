@@ -122,6 +122,21 @@ def summary(result, tlabel: str) -> str:
     return " ".join((s1, s2, s3))
 
 
+def verdict(result, tlabel: str) -> str:
+    """The one-sentence verdict at the top of the summary card (HTML and PDF): a plain band and the count it rests on."""
+    s = result.score
+    if not s.total_answers:
+        return "No usable answers came back, so this report has no score."
+    hits = sum(p.target_hits for p in s.providers)
+    band = "Rarely named" if s.score < 20 else "Sometimes named" if s.score < 50 else "Often named"
+    return f"{band}: AI assistants named {tlabel} in {hits} of the {s.total_answers} answers we counted."
+
+
+def counted_line(s) -> str:
+    """'13 of 15 answers counted.' (only shown when some answers came back empty)."""
+    return f"{s.total_answers} of {s.total_answers + s.blank_answers} answers counted."
+
+
 def all_named(result) -> bool:
     """Score 100 in the strict sense: at least one counted answer, and every counted answer named the business."""
     s = result.score

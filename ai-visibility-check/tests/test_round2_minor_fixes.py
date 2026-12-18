@@ -134,12 +134,13 @@ class SummaryAndCss(unittest.TestCase):
         label = "A general dental practice in Raleigh, NC"
         self.assertEqual(report_parts.summary(golden_result(), label).count(label), 1)
         html = open(os.path.join(SITE, "sample-report.html"), encoding="utf-8").read()
-        para = re.search(r"<p class='q' style='margin-top:14px'>(.*?)</p>", html).group(1)
+        para = re.search(r"<p class='counted summ'>(.*?)</p>", html).group(1)
         self.assertEqual(para.count(label), 1)
 
     def test_long_names_wrap_and_print_is_readable(self):
         css = report_pro.CSS
-        self.assertRegex(css, r"h1\{[^}]*overflow-wrap:anywhere")
+        self.assertRegex(css, r"h1\{[^}]*overflow-wrap:break-word")         # wraps a too-long word, never mid-word otherwise
+        self.assertNotIn("anywhere", css)
         self.assertIn("break-inside:avoid", css)
         self.assertIn("print-color-adjust:exact", css)
 

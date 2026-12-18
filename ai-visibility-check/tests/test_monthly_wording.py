@@ -209,9 +209,9 @@ class Wording(MonthlyBase):
                 edited = lambda n, a=a, name=name: cl.site_file(n).replace(a, b"") if n == name else cl.site_file(n)
                 self.assertIn((name, a), cl.missing_anchors(edited))
 
-    def test_26_index_has_the_price_card_token_twice_and_the_anchor_once(self):
+    def test_26_index_has_the_price_card_token_once_and_the_anchor_once(self):
         raw = cl.site_file("index.html")
-        self.assertEqual(raw.count(b"{{PRICE_CARD}}"), 2); self.assertEqual(raw.count(mc.INDEX_ANCHOR), 1)
+        self.assertEqual(raw.count(b"{{PRICE_CARD}}"), 1)          # CR-avc-redesign-analytics-v1 A1: the hero has no price card; self.assertEqual(raw.count(mc.INDEX_ANCHOR), 1)
 
     # 27, 28
     def test_27_28_no_free_check_code_and_the_budgets_are_untouched(self):

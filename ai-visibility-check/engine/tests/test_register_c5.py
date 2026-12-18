@@ -35,8 +35,8 @@ def kpi_row(page):
 
 
 def unconfirmed_list(page):
-    box = page.split("Could not confirm; check these yourself</h2>", 1)[1].split("</div>", 1)[0]
-    return re.findall(r"<li>(.*?)</li>", box)
+    box = page.split("Could not confirm; check these yourself</h2>", 1)[1].split("</details>", 1)[0]
+    return re.findall(r"<span class='chip'>(.*?)</span>", box)
 
 
 class Headline(unittest.TestCase):
@@ -90,11 +90,11 @@ class Headline(unittest.TestCase):
         lst = unconfirmed_list(page)
         self.assertEqual(sorted(lst), sorted(__import__("html").escape(o[0]) for o in others if not o[3]))
         self.assertEqual(x + len(lst), len(others))
-        self.assertNotIn(f"<li>{TARGET}</li>", page)
+        self.assertNotIn(f"<span class='chip'>{TARGET}</span>", page)
         self.assertEqual((x, len(others)), (4, 48))      # baseline on the name-only fixture (49 before round-1 E merged two forms of one name)
 
     def test_non_anonymised_list_has_real_names(self):
-        self.assertIn("<li>Gamma Grin Studio</li>", render(small()))
+        self.assertIn("<span class='chip'>Gamma Grin Studio</span>", render(small()))
 
 
 class Anonymised(unittest.TestCase):

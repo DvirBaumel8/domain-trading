@@ -40,6 +40,7 @@ import discovery                            # noqa: E402
 import refs                                 # noqa: E402
 import track                                # noqa: E402
 import attrib                               # noqa: E402
+import funnel                               # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
 import monthly                              # noqa: E402
@@ -803,6 +804,19 @@ ALERT_TITLES = {"free_check": "free check degraded", "free_cap": "free check mon
                 "overdue": "overdue manual order", "unmatched": "unmatched payment", "held": "held payment",
                 "unknown_product": "unknown product payment", "reservation": "new reservation", "webhook_failed": "webhook event failed",
                 "email_failed": "ready email not sent", "refunded": "order refunded"}
+
+
+# CR-avc-redesign-analytics-v1 M18: the real-error alerts that no bot filter, traffic rule or dedupe change may silence
+# (tests/test_alert_never_mute.py). Bot filtering applies to traffic counts only; 404s and crawler bursts never alert.
+NEVER_MUTE_EVENTS = ("webhook_failed", "unmatched", "held", "unknown_product", "failed", "blocked", "stuck", "overdue",
+                     "email_failed", "free_cap")                     # notify_event kinds
+NEVER_MUTE_OPSLOG = ("order_held", "order_pilot_failed", "order_spend_cap_partial", "order_spend_cap_stopped",
+                     "free_cap_reached", "free_daily_cap_reached")   # opslog.alert events of the engine
+NEVER_MUTE_TEXTS = ("[AVC] database backup failed", "[AVC] database backup is older than 13 hours")   # backup_step / backup_db
+# Named in the M18 list but with no alert in the code today (logged only, never silenced by a filter either): a Polar
+# webhook 401 (bad signature, `handle_polar`), and a 5xx on /api/intake, /api/polar/webhook, /go/ or a report page
+# (opslog `request_error`, level error). Adding an alert for them is a separate change.
+ALERT_GAPS = ("webhook_401", "5xx_api_intake", "5xx_polar_webhook", "5xx_go", "5xx_report_page")
 
 
 def github_alert_token():
@@ -2051,7 +2065,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 if line:
                     print(line, flush=True)
                 try:                        # AVC_TRACK=1: the raw view count (counts only; record never raises)
-                    track.record("view_raw", refs.ref_from_target(self.path), *track.mark(self.headers, self.client_address[0]))
+                    mk = track.mark(self.headers, self.client_address[0])
+                    track.record("view_raw", refs.ref_from_target(self.path), *mk)
+                    funnel.hit(mk[1])       # A5, AVC_FUNNEL=1 and origins on: the burst window only (memory)
                 except Exception:
                     pass
         except Exception:
@@ -2340,6 +2356,8 @@ class H(http.server.BaseHTTPRequestHandler):
             track.record("checkout_click", ref, *track.mark(self.headers, self.client_address[0]))
         if self.command == "GET":       # CR-dist-1: reads only ft= of the query (off: nothing)
             self._attrib("checkout_click", (q.get("ft") or [""])[0], ref, track.mark(self.headers, self.client_address[0])[0])
+        if funnel.on():                 # A5: the filtered count beside the raw one (GET and HEAD; raw above unchanged)
+            funnel.click(self.command, self.headers, ref, track.mark(self.headers, self.client_address[0]))
         self._send(200, "text/html; charset=utf-8", go_page(dest), private=True)
 
     def _beacon(self):
@@ -2358,6 +2376,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     if (isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p"))
                             and not track.is_bot(self.headers.get("User-Agent"))):
                         track.record("view", d.get("ref"), *track.mark(self.headers, self.client_address[0]))
+                        if funnel.on():     # A5: the same view under its fixed page bucket
+                            funnel.page(d.get("p"), d.get("ref"), track.mark(self.headers, self.client_address[0]))
                     if isinstance(d, dict) and d.get("k") == "view" and beacon_path_ok(d.get("p")):
                         self._attrib("view", d.get("ft"), d.get("ref"), track.mark(self.headers, self.client_address[0])[0])
                 else:

@@ -22,44 +22,75 @@ from .sources import TYPE_LABEL, unresolved_line
 E = html.escape
 
 CSS = """
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#111827}
-.page{position:relative;max-width:820px;margin:24px auto;background:#fff;border-radius:14px;padding:34px 40px;
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#111827;font-size:15px;line-height:1.5}
+.page{position:relative;max-width:860px;margin:24px auto;background:#fff;border-radius:14px;padding:34px 40px;
 box-shadow:0 6px 24px rgba(17,24,39,.08);overflow:hidden}
-.ribbon{position:absolute;top:22px;right:-46px;transform:rotate(45deg);background:#b45309;color:#fff;font-weight:800;
+.ribbon{position:absolute;top:22px;right:-46px;transform:rotate(45deg);background:#334155;color:#fff;font-weight:800;
 letter-spacing:.12em;padding:6px 60px;font-size:12px}
 .brand{display:flex;align-items:center;gap:10px;color:#4f46e5;font-weight:800;font-size:14px;letter-spacing:.04em}
 .brand i{display:inline-block;width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#6366f1,#06b6d4)}
-h1{font-size:26px;margin:10px 0 2px;overflow-wrap:anywhere;word-break:break-word;hyphens:auto}.sub{color:#6b7280;font-size:13px}
-.notice{margin:16px 0;border:1px solid #fcd34d;background:#fffbeb;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#78350f}
-.grid{display:grid;grid-template-columns:200px 1fr;gap:22px;margin-top:18px;align-items:center}
-.gauge{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;
+h1{font-size:26px;margin:10px 0 2px;overflow-wrap:break-word;hyphens:none}.sub{color:#6b7280;font-size:13px}
+.notice{margin:16px 0;border:1px solid #cbd5e1;border-left:4px solid #475569;background:#f8fafc;border-radius:10px;padding:12px 14px;color:#111827}
+.summary{margin:18px 0 0;border:1px solid #e5e7eb;border-radius:14px;padding:20px;background:#fff;box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.verdict{font-size:17px;font-weight:600;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}
+.gauge{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;
 background:conic-gradient(var(--c) calc(var(--v)*1%),#e5e7eb 0)}
-.gauge div{width:136px;height:136px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+.gauge div{width:128px;height:128px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
 .gauge b{font-size:40px;display:block}.gauge span{font-size:11px;color:#6b7280}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kpi{background:#f9fafb;border-radius:10px;padding:12px}.kpi b{font-size:22px;display:block}.kpi span{font-size:11.5px;color:#6b7280}
-h2{font-size:15px;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:#374151}
-table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f4}
-th{color:#6b7280;font-weight:600;font-size:11.5px}
+.kpi{background:#f9fafb;border:1px solid #eef0f4;border-radius:10px;padding:12px}.kpi b{font-size:22px;display:block}.kpi span{font-size:12px;color:#4b5563}
+.counted{margin:12px 0 0;color:#111827}
+.disclose{margin:14px 0 0;border:1px solid #e5e7eb;background:#f8fafc;border-radius:12px;padding:14px 16px;color:#111827}
+.disclose p{margin:0 0 6px}.disclose p:last-child{margin:0}
+h2{font-size:15px;margin:26px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:#374151}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f4;vertical-align:top}
+th{color:#6b7280;font-weight:600;font-size:12px}
+table.qt{table-layout:fixed}table.qt th,table.qt td{overflow-wrap:normal;word-break:normal;hyphens:none}
+table.qt col.qc{width:34%}
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.y{background:#dcfce7;color:#14532d}.st.n{background:#fee2e2;color:#7f1d1d}.st.na{background:#e5e7eb;color:#374151}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;margin:0 4px 4px 0;background:#eef2ff;color:#3730a3;white-space:nowrap}
+.inst-l{display:none}
 .bar{height:9px;border-radius:5px;background:#e0e7ff}.bar i{display:block;height:9px;border-radius:5px;background:#6366f1}
-.q{background:#f9fafb;border-left:3px solid #6366f1;border-radius:6px;padding:10px 12px;font-size:12.5px}
-.warn{background:#fef2f2;border-left:3px solid #ef4444}
-ol{padding-left:18px;font-size:12.8px}ol li{margin-bottom:8px}.tag{display:inline-block;font-size:10.5px;border-radius:999px;
-padding:1px 8px;margin-left:6px;background:#eef2ff;color:#3730a3}.tag.e{background:#ecfdf5;color:#065f46}
-.tw-hint{display:none;font-size:11.5px;color:#6b7280;margin:0 0 4px}
-.foot{margin-top:22px;font-size:11px;color:#6b7280;border-top:1px solid #eef0f4;padding-top:10px}
+.q{background:#f9fafb;border-left:3px solid #6366f1;border-radius:6px;padding:10px 12px;font-size:13px}
+.warn{background:#f9fafb;border-left:3px solid #64748b}
+.chips{margin-top:8px}.chip{display:inline-block;font-size:12px;border:1px solid #e5e7eb;border-radius:999px;padding:2px 9px;margin:0 4px 4px 0;background:#fff}
+details.cc{margin-top:8px}details.cc summary{cursor:pointer;font-weight:600;color:#3730a3}
+.print-list{display:none}
+ol.recs{list-style:none;padding:0;margin:0;counter-reset:rec}
+.rec{border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px 12px 52px;margin:0 0 10px;position:relative;font-size:13.5px}
+.rec:before{counter-increment:rec;content:counter(rec);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;
+background:#eef2ff;color:#3730a3;font-weight:700;display:grid;place-items:center;font-size:13px}
+.tag{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 9px;margin:6px 6px 0 0;background:#eef2ff;color:#3730a3}
+.tag.e{background:#ecfdf5;color:#065f46}
+.foot{margin-top:22px;font-size:11.5px;color:#6b7280;border-top:1px solid #eef0f4;padding-top:10px}
 @media(max-width:640px){.page{margin:0;border-radius:0;padding:18px 16px}.ribbon{position:static;transform:none;display:block;margin:-18px -16px 12px;padding:4px 0;text-align:center}\
-.grid{grid-template-columns:1fr;justify-items:center}.grid>div{min-width:0;max-width:100%}.kpis{grid-template-columns:1fr;width:100%}\
-.kpi b,.kpi span{overflow-wrap:anywhere}h1{font-size:22px}table{font-size:12px}\
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tw-hint{display:block}th{white-space:nowrap}td{min-width:72px}td:first-child{min-width:150px}}
-@page{size:Letter;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}tr,li,.q,.kpi,.notice{break-inside:avoid}h2{break-after:avoid}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}}
+.summary{padding:14px}.grid{grid-template-columns:1fr;justify-items:center}.grid>div{min-width:0;max-width:100%}.kpis{grid-template-columns:1fr;width:100%}\
+.kpi b,.kpi span{overflow-wrap:break-word}h1{font-size:22px}table{font-size:12.5px}\
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}th{white-space:nowrap}\
+table.qt,table.qt tbody,table.qt tr,table.qt td{display:block;width:100%}table.qt colgroup,table.qt tr.qh{display:none}\
+table.qt tr{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin:0 0 10px}table.qt td{border:0;padding:3px 0}\
+table.qt td.qq{font-weight:600;margin-bottom:4px}table.qt td.eng:before{content:attr(data-label) ": ";color:#4b5563}\
+.inst-l{display:inline;color:#4b5563}}
+@page{size:Letter;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}tr,li,.q,.kpi,.notice,.summary,.disclose,.rec{break-inside:avoid}h2{break-after:avoid}.page{box-shadow:none;margin:0;border-radius:0;padding:6px 8px;zoom:.78}h2{margin:14px 0 6px}.ribbon{top:14px}details.cc{display:none}.print-list{display:block}}
 """
 
 
 _EXAMPLE_HOSTS = re.compile(r" \(for example [A-Za-z0-9.-]+(?:, [A-Za-z0-9.-]+)*\)")
 
 
-TABLE_HINT = "Scroll the table sideways to see every column →"
+MAX_LISTED = 60         # names printed in "could not confirm" (screen: all, in a <details>); the rest is "and M more"
+STATUS = {"y": "Named", "n": "Not named", "na": "No answer"}
+
+
+def status_badge(n, a):
+    """One engine's answer(s) to one question as a text badge (colour plus words, never a glyph alone)."""
+    if not a:
+        return f"<span class='st na'>{STATUS['na']}</span>"
+    if not n:
+        return f"<span class='st n'>{STATUS['n']}</span>"
+    return f"<span class='st y'>{STATUS['y'] if n == a else f'Named {n} of {a}'}</span>"
 
 
 def _wrap_tables(page):
@@ -289,8 +320,9 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
     h.append(f"<h1>{E(tlabel)}</h1><div class='sub'>{E(niche_label(result.niche.label))} · {E(scrub(result.city))} · "
              f"{len(result.prompts)} customer questions · {s.total_answers} AI answers · {E(date)}</div>")
     blank_line = rp.blank_sentence(s.blank_answers)
-    if blank_line:
-        h.append(f"<div class='notice'><b>{E(blank_line)}</b> Every rate below uses only the answers that came back with text.</div>")
+    if partial_note:                 # M4: the partial notice stays at the top of the report, before the score
+        h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
+                 + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers.") + "</div>")
     support = support_email or rp.support_email()
     if getattr(result, "register_unavailable", False):
         h.append(f"<div class='notice'><b>{E(rp.register_outage_line(support))}</b></div>")
@@ -303,12 +335,6 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  + f"<a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
     else:
         h.append(f"<div class='sub'><a href='{rp.REFUND_PATH}'>Refund policy</a></div>")
-    h.append(f"<p class='q' style='margin-top:14px'>{E(scrub(rp.summary(result, tlabel)))}</p>")
-    if partial_note:
-        h.append("<div class='notice'><b>" + E(partial_note) + "</b>"
-                 + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers.") + "</div>")
-    if sample:
-        h.append("<div class='notice'><b>This is a sample report.</b> " + E(sample_notice(run_note, anonymize)) + "</div>")
     unconfirmed = [n for n, _, _, ok in others if not ok]
     outage = getattr(result, "register_unavailable", False)
     kpi3 = (f"<div class='kpi'><b>{len(others) - len(unconfirmed)} of {len(others)}</b><span>practices AI named that we "
@@ -316,14 +342,20 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
             f"<div class='kpi'><b>{total_named}</b><span>mentions in total; "
             f"{'names were not confirmed today' if outage else 'names for this trade are not register-checked'}</span></div>")
     kpi2 = f"<div class='kpi'><b>{len(others)}</b><span>other businesses named (names AI gave instead)</span></div>"
-    h.append(f"<div class='grid'><div class='gauge' style='--v:{max(s.score,1)};--c:{color}'><div><div>"
+    counted = (f"<p class='counted'>{E(rp.counted_line(s))} {E(blank_line)} Every rate below uses only the answers "
+               "that came back with text.</p>" if blank_line else "")
+    h.append(f"<div class='summary'><p class='verdict'>{E(scrub(rp.verdict(result, tlabel)))}</p>"
+             f"<div class='grid'><div class='gauge' style='--v:{max(s.score,1)};--c:{color}'><div><div>"
              f"<b>{s.score}</b><span>out of 100<br>AI visibility</span></div></div></div><div><div class='kpis'>"
              f"<div class='kpi'><b>{sum(p.target_hits for p in s.providers)}/{s.total_answers}</b><span>answers that named this business</span></div>"
              f"{kpi2}{kpi3}</div>"
              + (f"<p class='sub' style='margin-top:8px'>{E(rp.CONFIRMED_NOTE)}</p>" if reg else "") +
              f"<p class='sub' style='margin-top:10px'>Engines: {E(engines)}.{' ' + E(rp.MODE_NOTE) if not one_mode else ''} We report how often you are named across many "
              f"questions, with a 95% range, because AI answers change every time.</p>"
-             f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>")
+             f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>{counted}"
+             f"<p class='counted summ'>{E(scrub(rp.summary(result, tlabel)))}</p></div>")
+    if sample:                       # M3: the sample facts, right under the summary card, never collapsed, body size
+        h.append("<div class='disclose'><p><b>This is a sample report.</b> " + E(sample_notice(run_note, anonymize)) + "</p></div>")
     mode_th = "" if one_mode else "<th>Mode</th>"
     h.append(f"<h2>By AI assistant</h2><table><tr><th>Assistant</th>{mode_th}<th>Named you</th><th>95% range</th></tr>")
     for p in s.providers:
@@ -336,16 +368,16 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("<h2>What was asked, question by question</h2>")
         h.append(f"<p class='sub'>{E(scrub(rp.appear_line(rows)))}</p>")
         engs = [p.provider for p in s.providers] or sorted({e for r in rows for e in r["engines"]})
-        h.append(f"<p class='tw-hint'>{TABLE_HINT}</p>")
-        h.append("<table><tr><th>Question</th>" + "".join(f"<th>{E(rp.engine_name(e))}</th>" for e in engs)
+        h.append("<table class='qt'><colgroup><col class='qc'>" + "<col>" * (len(engs) + 1) + "</colgroup>"
+                 "<tr class='qh'><th>Question</th>" + "".join(f"<th>{E(rp.engine_name(e))}</th>" for e in engs)
                  + "<th>AI named instead</th></tr>")
         for r in rows:
             cells = ""
             for e in engs:
                 n, a = r["engines"].get(e, (0, 0))
-                cells += ("<td>no answer</td>" if not a else f"<td>{'✓ named' if n == a else '✗ not named' if not n else f'✓ named {n} of {a}'}</td>")
-            inst = ", ".join(nm(o) for o in r["others"]) or "—"
-            h.append(f"<tr><td>{E(scrub(r['prompt']))}</td>{cells}<td>{inst}</td></tr>")
+                cells += f"<td class='eng' data-label='{E(rp.engine_name(e), quote=True)}'>{status_badge(n, a)}</td>"
+            inst = "".join(f"<span class='pill'>{nm(o)}</span>" for o in r["others"]) or "—"
+            h.append(f"<tr><td class='qq'>{E(scrub(r['prompt']))}</td>{cells}<td><span class='inst-l'>AI named instead: </span>{inst}</td></tr>")
         h.append("</table>")
     h.append("<h2>Who AI recommends instead</h2>" if reg else
              "<h2>Business names AI gave instead (named by AI, not verified)</h2>")
@@ -395,12 +427,17 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                 f"<b>Not you.</b>")
         h.append("<h2>Example answer</h2><div class='q'>" + re.sub(r"\s+,", ",", line) + "</div>")
     if unconfirmed and reg:
+        shown = unconfirmed[:MAX_LISTED]
+        more = len(unconfirmed) - len(shown)
         h.append(f"<h2>Could not confirm; check these yourself</h2><div class='q warn'>{len(unconfirmed)} of the "
                  f"{len(others)} other practices AI named could not be found in the official register for {E(scrub(result.city))} "
                  f"under that name, a listed other name, a practitioner or that address. That is often a trade name, a "
                  f"different legal name or another town: the register is incomplete and these may well be real "
-                 f"businesses. Customers asking AI may be sent to them.<ul>"
-                 + "".join(f"<li>{nm(n)}</li>" for n in unconfirmed) + "</ul></div>")
+                 f"businesses. Customers asking AI may be sent to them."
+                 f"<details class='cc'><summary>Show all {len(unconfirmed)} names</summary><div class='chips'>"
+                 + "".join(f"<span class='chip'>{nm(n)}</span>" for n in unconfirmed) + "</div></details>"
+                 "<p class='print-list'>" + "; ".join(nm(n) for n in shown) + (f"; and {more} more" if more else "")
+                 + "</p></div>")
     elif unv:
         h.append(f"<h2>Names we could not verify</h2><div class='q warn'>{len(unv)} of {total_named} business-name mentions in "
                  f"these answers. {E(OUTAGE_NOTE if outage else rp.NO_REGISTER_NOTE)}</div>")
@@ -410,11 +447,11 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
                  + "".join(f"<li>{E(scrub(b))}</li>" for b in bullets) + "</ul></div>")
     if result.findings:
         h.append("<h2>Likely reasons and what to fix</h2>")
-        h.append(f"<p class='sub'>{E(rp.NO_PROOF)}</p><ol>")
+        h.append(f"<p class='sub'>{E(rp.NO_PROOF)}</p><ol class='recs'>")
     for f in result.findings:
         cls = "tag e" if f.grade == "strong-correlation" else "tag"
-        h.append(f"<li><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>{ftext(_evidence_text(f.evidence, anonymize))}</span><br><span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span>"
-                 f"<span class='tag'>effort: {E(f.effort)}</span></li>")
+        h.append(f"<li class='rec'><b>{ftext(f.reason)}</b><br>{ftext(f.fix)}<br><span class='sub'>{ftext(_evidence_text(f.evidence, anonymize))}</span><br>"
+                 f"<span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span><span class='tag'>effort: {E(f.effort)}</span></li>")
     if result.findings:
         h.append("</ol>")
     if not agency and result.niche.key in HEALTH_NICHES:
@@ -438,3 +475,32 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              "ranking and never use fake reviews. " + models_txt + (rp.method_sentence(result, date) + " " if rp.method_sentence(result, date) else "") + "Not affiliated with OpenAI, Google or Anthropic.</div>")
     h.append("</div></body></html>")
     return _guard(_wrap_tables("".join(h)), secret, city_name, secret_words)
+
+
+PREVIEW_LABEL = "Sample report (example)"
+
+
+def preview_card(result, target_label, city_label, facts):
+    """The home page hero's mini report (static HTML, made by scripts/build_sample.py from the same sample data): the
+    "Sample report (example)" label, the score card, one question card with anonymized names only, and the sample facts
+    (`facts`, a list of plain sentences) in body-size text, never collapsed. Same anonymizer and guard as the report."""
+    s = result.score
+    others = other_businesses(result.records, result.target)
+    scrub, secret, secret_words, city_name = _anonymizer(result, others, target_label, city_label)
+    nm = lambda n: E(target_label if n == result.target else scrub(n))
+    rows = [r for r in rp.question_view(result) if r["appears"] is not None]
+    won = [r for r in rows if r["appears"]]
+    row = max(won, key=lambda r: sum(n for n, _ in r["engines"].values())) if won else rows[0]
+    engs = [p.provider for p in s.providers]
+    hits = sum(p.target_hits for p in s.providers)
+    color = "#ef4444" if s.score < 20 else "#f59e0b" if s.score < 50 else "#10b981"
+    badges = "".join(f"<li><span>{E(rp.engine_name(e))}</span>{status_badge(*row['engines'].get(e, (0, 0)))}</li>" for e in engs)
+    pills = "".join(f"<span class='pill'>{nm(o)}</span>" for o in row["others"][:3])
+    page = (f"<div class='mini' role='figure' aria-label='{PREVIEW_LABEL}'><p class='mini-label'>{PREVIEW_LABEL}</p>"
+            f"<div class='mini-score'><div class='ring' style='--v:{max(s.score, 1)};--c:{color}'><b>{s.score}</b><span>/100</span></div>"
+            f"<div><b>{E(rp.verdict(result, 'this practice'))}</b><p class='small'>{E(scrub(niche_label(result.niche.label)))}"
+            f" · {E(city_label)} · {hits}/{s.total_answers} answers named it</p></div></div>"
+            f"<div class='mini-q'><p class='mini-qt'>“{E(scrub(row['prompt'], words=True))}”</p><ul>{badges}</ul>"
+            + (f"<p class='small'>AI named instead: {pills}</p>" if pills else "") + "</div>"
+            + "<div class='mini-facts'>" + "".join(f"<p>{E(f, quote=False)}</p>" for f in facts) + "</div></div>")
+    return _guard(page, secret, city_name, secret_words)

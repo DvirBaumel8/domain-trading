@@ -89,7 +89,8 @@ class GeminiTodayLines(unittest.TestCase):
 
     def test_memory_keeps_the_without_web_search_lines(self):
         os.environ["AIVIS_GEMINI_MODE"] = "memory"
-        self.assertEqual(self.page("index.html").count("ask Gemini from the model's own knowledge, without web search"), 1)      # one caveat on the home page (CR-avc-copy-gaps A6)
+        # the sample caption (one 4 Dec caveat, CR-avc-copy-gaps A6) and the hero preview's sample facts (CR-avc-redesign-analytics-v1 M3)
+        self.assertEqual(self.page("index.html").count("ask Gemini from the model's own knowledge, without web search"), 2)
         self.assertIn("Gemini from the model&#x27;s own knowledge, without web search.", self.page("sample-report.html"))
 
     def test_grounded_never_says_gemini_skips_web_search(self):
@@ -99,5 +100,5 @@ class GeminiTodayLines(unittest.TestCase):
             home, sample = self.page("index.html"), self.page("sample-report.html")
             for text in (home, sample):
                 self.assertNotIn("own knowledge", text)
-            self.assertEqual(home.count("today's paid reports also ask all 3 with web search"), 1)
+            self.assertEqual(home.count("today's paid reports also ask all 3 with web search"), 2)      # caption + hero preview
             self.assertIn("Today&#x27;s paid reports also ask ChatGPT, Gemini and Claude with web search.", sample)

@@ -1,5 +1,5 @@
 """The Raleigh sample swap (CR-avc-sample-raleigh-2026-12-04, Part A): static files only, no network."""
-import hashlib, json, os, struct, sys, unittest
+import hashlib, json, os, re, struct, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..", "site")
@@ -98,7 +98,8 @@ class SampleSwap(unittest.TestCase):
         self.assertIn(f"while {oth} other businesses were named", s)
         self.assertIn("What was asked, question by question", s)
         table = s[s.index("What was asked, question by question"):s.index("Who AI recommends instead")]
-        self.assertEqual(table.count("<tr>") - 1, pins["questions"])      # one header row, one row per question
+        self.assertEqual(table.count("<tr class='qh'>"), 1)
+        self.assertEqual(table.count("<tr>"), pins["questions"])          # one header row, one row per question
         self.assertNotIn("10%", s)
         self.assertNotIn("may not exist", s)
         for page in (s, text):
@@ -120,10 +121,10 @@ class SampleSwap(unittest.TestCase):
         self.assertEqual(PINS["register"], exp["register"])
 
     def test_site_png_is_byte_identical_to_the_docs_asset(self):
-        docs = os.path.join(HERE, "..", "..", "docs", "requests", "assets", "avc-round2-sample-png-2026-12-05", "sample-report.png")
+        docs = os.path.join(HERE, "..", "..", "docs", "requests", "assets", "avc-redesign-v1-2026-12-18", "sample-report.png")
         digest = lambda path: hashlib.sha256(open(path, "rb").read()).hexdigest()
         self.assertEqual(digest(os.path.join(SITE, "assets", "sample-report.png")), digest(docs))
-        self.assertEqual(digest(docs), "63a105c05f7cd10348dde26cde3c6448d2ca662ec8fb36600b205d52f3a59280")
+        self.assertEqual(digest(docs), "bdc4e7d8015bf92d4112fe53cb88499c256193c91824e704c8be90fd172edc87")
 
     def test_picture_is_900_wide_and_declared_so(self):
         self.assertEqual(png_dims()[0], 900)
@@ -156,6 +157,8 @@ class SampleSwap(unittest.TestCase):
         for name, text in public_page_texts().items():
             if name == "/sample-report.html":
                 continue
+            if name in ("/", "/index.html"):           # the hero preview is the sample, labelled (CR-avc-redesign-analytics-v1 A1)
+                text = re.sub(r"<!-- sample-preview: .*?<!-- /sample-preview -->", "", text, flags=re.S)
             for fig in own:
                 self.assertNotIn(fig, text, f"{name}: {fig}")
 
@@ -164,11 +167,12 @@ class SampleSwap(unittest.TestCase):
         import build_sample
         saved = os.environ.pop("AVC_SUPPORT_EMAIL", None)       # the public sample is built without a support address
         try:
-            _, _, _, _, html, pdf = build_sample.build_files()
+            _, _, _, _, html, pdf, preview = build_sample.build_files()
         finally:
             if saved is not None:
                 os.environ["AVC_SUPPORT_EMAIL"] = saved
         self.assertEqual(html, read("sample-report.html"))
+        self.assertIn(build_sample.PREVIEW_START + preview + build_sample.PREVIEW_END, read("index.html"))
         with open(os.path.join(SITE, "sample-report.pdf"), "rb") as f:
             self.assertEqual(pdf, f.read())
 

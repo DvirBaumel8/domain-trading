@@ -164,8 +164,8 @@ class C3Questions(unittest.TestCase):
             self.assertEqual(rows[q]["engines"]["claude"], (0, 0))
         page = sample_page()
         tbl = page.split("What was asked, question by question</h2>", 1)[1].split("</table>", 1)[0]
-        self.assertEqual(tbl.count("no answer"), 2)
-        self.assertEqual(tbl.count("✓ named"), 2)
+        self.assertEqual(tbl.count("<span class='st na'>No answer</span>"), 2)      # a grey text badge, never "Not named"
+        self.assertEqual(tbl.count("<span class='st y'>Named</span>"), 2)
 
     def test_appear_line(self):
         page = sample_page()
@@ -188,14 +188,16 @@ class C3Questions(unittest.TestCase):
         page = sample_page()
         css = page.split("<style>", 1)[1].split("</style>", 1)[0]
         media = css.split("@media(max-width:640px){", 1)[1].split("@page", 1)[0]
-        # CR-surface-bug-hunt-fixes item 1: on a phone each table scrolls sideways in its .tw box, words are never cut
+        # CR-avc-redesign-analytics-v1 A2 (M9): the question table is fixed-width on a desktop and one card per question
+        # on a phone; words are never cut mid-word; every other table still scrolls sideways in its .tw box
         self.assertIn(".tw{overflow-x:auto", media)
-        self.assertIn(".tw-hint{display:block}", media)
-        self.assertNotIn("table-layout:fixed", media)
-        self.assertNotIn("th,td{word-break:break-word;overflow-wrap:anywhere}", media)
+        self.assertIn("table.qt,table.qt tbody,table.qt tr,table.qt td{display:block", media)
+        self.assertIn("table.qt{table-layout:fixed}", css.split("@media", 1)[0])
+        self.assertIn("table.qt th,table.qt td{overflow-wrap:normal;word-break:normal;hyphens:none}", css)
+        self.assertNotIn("anywhere", css)
         sec = page.split("What was asked, question by question</h2>", 1)[1].split("<h2>", 1)[0]
-        self.assertTrue(sec.count("<table>") == 1 and "min-width" not in sec and "width:" not in sec.split("<table>")[1])
-        self.assertIn("<p class='tw-hint'>", sec)
+        self.assertEqual(sec.count("<table class='qt'>"), 1)
+        self.assertNotIn("tw-hint", page)
         self.assertEqual(page.count("<table>"), page.count("<div class='tw'><table>"))
 
     def test_pdf_of_the_fixture_is_three_pages_or_fewer(self):
@@ -284,7 +286,7 @@ class C6Presentation(unittest.TestCase):
     @mock.patch.dict(os.environ, {"AVC_SUPPORT_EMAIL": "support@example.com"})
     def test_everything_on_the_anonymised_raleigh_render(self):
         page = sample_page()
-        summary = re.search(r"<p class='q' style='margin-top:14px'>(.*?)</p>", page).group(1)
+        summary = re.search(r"<p class='counted summ'>(.*?)</p>", page).group(1)
         self.assertEqual(len(re.findall(r"[.!?](?:\s|$)", re.sub(r"“[^”]*”", "Q", summary))), 3)
         for name in ("ChatGPT (OpenAI)", "Gemini (Google)", "Claude (Anthropic)"):
             self.assertIn(name, page)
@@ -459,7 +461,7 @@ class F213EndToEnd(unittest.TestCase):
                 confirmed = [o[0] for o in oth if o[3]]
                 self.assertIn(PRACTICE, confirmed, (caller, how))
                 page = render(res, date=DATE)
-                unconf = re.findall(r"<li>(.*?)</li>", page.split("Could not confirm; check these yourself</h2>", 1)[1].split("</div>", 1)[0])
+                unconf = re.findall(r"<span class='chip'>(.*?)</span>", page.split("Could not confirm; check these yourself</h2>", 1)[1].split("</details>", 1)[0])
                 self.assertNotIn(PRACTICE, unconf, (caller, how))
                 self.assertEqual(unconf, ["Rival Smiles Dental"])
                 self.assertNotIn(self.TARGET, confirmed + unconf)

@@ -4,7 +4,7 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "f08f614e90774c6c305259da4718d21f3329be9a08284ea66d33e1a0ea63184f",
+    "sha256": "9967db53ffe53e577ee8ffc29137d5da98d70ef2834702b84da5a39bba3bef8b",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
@@ -24,7 +24,7 @@
    },
    "GET /assets/style.css": {
     "cache_control": null,
-    "sha256": "2ccf1bb19ec2b793b2fe9a1a3e1b1f00fd33abfcd85adfa009496f10f0d1ace0",
+    "sha256": "687a077d49281c4654cbeb128130b5c174c3f85a0fa283ad12453dd4d1ecde42",
     "status": 200
    },
    "GET /city": {
@@ -173,7 +173,7 @@
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "9dfbf8e2a02d6bfb63bd0e34caa4562f044f3e6cbc5461c5d3bcc1c8e0cca6eb",
+    "sha256": "b715f51534e7c7dc0cedb3dae3f42bf72c194dfa7c4104e7455a20870c970506",
     "status": 200
    },
    "GET /accuracy": {
@@ -233,7 +233,7 @@
    },
    "GET /assets/style.css": {
     "cache_control": null,
-    "sha256": "2ccf1bb19ec2b793b2fe9a1a3e1b1f00fd33abfcd85adfa009496f10f0d1ace0",
+    "sha256": "687a077d49281c4654cbeb128130b5c174c3f85a0fa283ad12453dd4d1ecde42",
     "status": 200
    },
    "GET /chrome-ext-privacy.html": {
@@ -338,7 +338,7 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "9dfbf8e2a02d6bfb63bd0e34caa4562f044f3e6cbc5461c5d3bcc1c8e0cca6eb",
+    "sha256": "b715f51534e7c7dc0cedb3dae3f42bf72c194dfa7c4104e7455a20870c970506",
     "status": 200
    },
    "GET /llms.txt": {
@@ -388,12 +388,12 @@
    },
    "GET /sample-report.html": {
     "cache_control": null,
-    "sha256": "dde8ec47a09d9cd2757bf9164195a38defe8c24f92ace958a8c5a1b73c73de22",
+    "sha256": "dbc60a9617cd70ecc867bd7e9e483d7637415ad0e8aa578a26dad871c3e5ef72",
     "status": 200
    },
    "GET /sample-report.pdf": {
     "cache_control": null,
-    "sha256": "2d853675c52661d4059f9ff4d683310e71e07172932ffadea85541773830cc84",
+    "sha256": "408076f985293d1b407edc753a1e97350ff274efc3810cc92e4ff2c600205a3e",
     "status": 200
    },
    "GET /sitemap.xml": {

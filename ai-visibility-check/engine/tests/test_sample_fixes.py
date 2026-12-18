@@ -60,7 +60,7 @@ class Mobile(unittest.TestCase):
         self.assertIn(blk, CSS)
         self.assertRegex(blk, r"\.grid\{[^}]*grid-template-columns:1fr")
         self.assertRegex(blk, r"\.kpis\{[^}]*grid-template-columns:1fr")
-        self.assertIn("overflow-wrap:anywhere", blk)
+        self.assertNotIn("anywhere", blk)          # CR-avc-redesign-analytics-v1 (M9): no mid-word breaks
         for m in re.finditer(r"(?<![-\w])(?:min-)?width:\s*(\d+)px", blk):
             self.assertLessEqual(int(m.group(1)), 360)
 
