@@ -34,9 +34,10 @@ class Hero(PageBase):
 
     def test_preview_carries_the_sample_facts_in_body_text(self):
         facts = flat(self.hero.split("<div class='mini-facts'>", 1)[1].split("</div>", 1)[0])
-        for fact in ("This is a sample", "picked after the run", "today's paid reports also ask all 3 with web search",
-                     "its numbers will differ", "2 of the 15 answers came back empty"):
+        for fact in ("This is a sample", "picked before the run by a fixed rule", "real run of 18 Dec 2026",
+                     "today's paid reports also ask all 3 with web search", "its numbers will differ"):
             self.assertIn(fact, facts)
+        self.assertNotIn("came back empty", facts)      # the 18 Dec run had 0 empty answers: no empty-count line (CR A4)
         self.assertNotIn("<details", self.hero)
         css = open(os.path.join(SITE, "assets", "style.css"), encoding="utf-8").read()
         self.assertNotRegex(css, r"\.mini-facts[^{]*\{[^}]*font-size")

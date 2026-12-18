@@ -25,7 +25,7 @@ class CopyGaps(ServerCase):
         self.assertIn("A paid report checks ChatGPT, Gemini and Claude", self.get("/sample-report.html")[1])
 
     def test_a6_caveat_once_on_home(self):
-        self.assertEqual(self.get("/")[1].count("Real sample report (run of 4 Dec 2026)"), 1)
+        self.assertEqual(self.get("/")[1].count("Real sample report (run of 18 Dec 2026"), 1)
 
     def test_a7_city_and_answer_pages_carry_the_support_email(self):
         paths = ["/city"] + ["/city/" + s for s in sorted(cities.load_markets())[:3]] + \

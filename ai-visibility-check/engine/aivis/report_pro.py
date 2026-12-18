@@ -107,11 +107,13 @@ def _evidence_text(e, anonymize=False):
     return e if e.startswith("Observed:") else "Evidence: " + e
 
 
-def sample_notice(run_note, anonymize):
-    """The sample note of the public sample, the same words in the HTML and the PDF (no drift)."""
-    return (run_note + (" Business names are hidden on this public sample." if anonymize else "") +
+def sample_notice(run_note, anonymize, paid_settings=False):
+    """The sample note of the public sample, the same words in the HTML and the PDF (no drift). paid_settings: the
+    sample was run on a paid report's own settings (it has a run record): its run note says how a paid report differs."""
+    tail = ("" if paid_settings else
             " A paid report checks ChatGPT, Gemini and Claude, on more questions and repeats; its numbers will differ "
             "from this sample.")
+    return run_note + (" Business names are hidden on this public sample." if anonymize else "") + tail
 
 
 def _agency_css(accent):
@@ -161,7 +163,10 @@ def _known_names(result, others):
 # Words that may stay in an anonymized page even when a business name contains them: they are plain trade or
 # question wording (the generic words of parse.GENERIC_WORDS and these), never a way to find one business.
 COMMON_WORDS = frozenset("emergency urgent general gentle sedation trusted highly rated best top local quality "
-                         "nearby affordable same-day prosthodontics prosthodontist implants dentistry".split())
+                         "nearby affordable same-day prosthodontics prosthodontist implants dentistry "
+                         # plain English and report wording that some register names also use (the 18 Dec sample's
+                         # 161 names: "Your ...", "Root ...", "Community ...", "Hygiene ..."); a whole name is still aliased
+                         "your about have most root hygiene community association complex restorative work".split())
 CITY_LABEL = "your city"
 
 
@@ -241,8 +246,20 @@ def _anonymizer(result, others, tlabel, city_label=None):
         words.setdefault(w.lower(), tlabel)
     amap.setdefault(target.lower(), tlabel)
     keep = {w.lower() for w in _distinctive(tlabel)}
+    # a "name" that is a plain phrase of one of our own public questions (the 18 Dec sample: "Dental Anxiety") identifies
+    # no business: it is shown as it is everywhere, never aliased and never secret, so the questions read as asked
+    texts = [p.text.lower() for p in result.prompts]
+    asked = {n for n in amap if amap[n] != tlabel
+             and any(re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", t) for t in texts)}
+    asked_words = {w.lower() for n in asked for w in _distinctive(n, city_words)}
+    secret = [v for v in secret if v.lower() not in asked]
+    words = {w: a for w, a in words.items() if w not in asked_words}
+    amap = {n: a for n, a in amap.items() if n not in asked}
+    # a public city label naming the run's own city (the 18 Dec sample: a real Raleigh run shown as Raleigh) is a
+    # disclosed fact, not a secret: the guard then checks names only
+    shown = city_label and _city_name(city_label).lower() == _city_name(result.city).lower()
     return (_scrubber(amap, result.city, words, city_label or CITY_LABEL), secret, [w for w in words if w not in keep],
-            _city_name(result.city))
+            "" if shown else _city_name(result.city))
 
 
 FREE_MODEL = rp.FREE_MODEL
@@ -355,7 +372,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              f"<p class='sub'>{E(rp.SCORE_DEFINITION)}</p></div></div>{counted}"
              f"<p class='counted summ'>{E(scrub(rp.summary(result, tlabel)))}</p></div>")
     if sample:                       # M3: the sample facts, right under the summary card, never collapsed, body size
-        h.append("<div class='disclose'><p><b>This is a sample report.</b> " + E(sample_notice(run_note, anonymize)) + "</p></div>")
+        h.append("<div class='disclose'><p><b>This is a sample report.</b> " + E(sample_notice(run_note, anonymize, bool(getattr(result, "run_info", None)))) + "</p></div>")
     mode_th = "" if one_mode else "<th>Mode</th>"
     h.append(f"<h2>By AI assistant</h2><table><tr><th>Assistant</th>{mode_th}<th>Named you</th><th>95% range</th></tr>")
     for p in s.providers:

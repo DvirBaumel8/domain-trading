@@ -4,7 +4,7 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "9967db53ffe53e577ee8ffc29137d5da98d70ef2834702b84da5a39bba3bef8b",
+    "sha256": "2fd9c65a85e497c8e7f17c951fb083b48c4519afd47e8b9bdf2932e03d6e6f6b",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
@@ -173,7 +173,7 @@
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "b715f51534e7c7dc0cedb3dae3f42bf72c194dfa7c4104e7455a20870c970506",
+    "sha256": "9910b82c2d7e3e6110bc1a8258b12310415546ceb33a0ef5448c6b3a7d2e9aba",
     "status": 200
    },
    "GET /accuracy": {
@@ -338,7 +338,7 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "b715f51534e7c7dc0cedb3dae3f42bf72c194dfa7c4104e7455a20870c970506",
+    "sha256": "9910b82c2d7e3e6110bc1a8258b12310415546ceb33a0ef5448c6b3a7d2e9aba",
     "status": 200
    },
    "GET /llms.txt": {
@@ -388,12 +388,12 @@
    },
    "GET /sample-report.html": {
     "cache_control": null,
-    "sha256": "dbc60a9617cd70ecc867bd7e9e483d7637415ad0e8aa578a26dad871c3e5ef72",
+    "sha256": "23cc63b1a431a76b52547f3f173b33675437b0fa259c3629b9f772df4c08aab8",
     "status": 200
    },
    "GET /sample-report.pdf": {
     "cache_control": null,
-    "sha256": "408076f985293d1b407edc753a1e97350ff274efc3810cc92e4ff2c600205a3e",
+    "sha256": "46171c30a6d3f1c0dcf542271a557de6220eb831d0109d5832c97ca55723a349",
     "status": 200
    },
    "GET /sitemap.xml": {

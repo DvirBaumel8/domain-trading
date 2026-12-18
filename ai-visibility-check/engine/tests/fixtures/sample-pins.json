@@ -1,40 +1,41 @@
 {
- "answers_blank": 2,
- "answers_counted": 13,
- "answers_total": 15,
- "case": "raleigh-dental",
- "date": "2026-12-04",
+ "answers_blank": 0,
+ "answers_counted": 72,
+ "answers_total": 72,
+ "case": "sample-2026-12-18",
+ "date": "2026-12-18",
  "engines": {
   "claude": {
-   "answers": 5,
-   "blank": 2,
-   "counted": 3,
-   "rate": 0.3333,
-   "target_hits": 1
+   "answers": 24,
+   "blank": 0,
+   "counted": 24,
+   "rate": 0.0,
+   "target_hits": 0
   },
   "gemini": {
-   "answers": 5,
+   "answers": 24,
    "blank": 0,
-   "counted": 5,
-   "rate": 0.2,
-   "target_hits": 1
+   "counted": 24,
+   "rate": 0.0,
+   "target_hits": 0
   },
   "openai": {
-   "answers": 5,
+   "answers": 24,
    "blank": 0,
-   "counted": 5,
+   "counted": 24,
    "rate": 0.0,
    "target_hits": 0
   }
  },
- "other_businesses": 48,
- "png_height": 3391,
+ "other_businesses": 161,
+ "png_height": 5409,
  "png_width": 900,
- "questions": 5,
+ "questions": 24,
+ "reasks": 0,
  "register": {
-  "confirmed": 4,
-  "named": 48
+  "confirmed": 92,
+  "named": 161
  },
- "score": 18,
- "target_hits": 2
+ "score": 0,
+ "target_hits": 0
 }

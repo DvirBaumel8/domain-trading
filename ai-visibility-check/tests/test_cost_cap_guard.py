@@ -51,7 +51,8 @@ class SampleWording(unittest.TestCase):
         with open(os.path.join(HERE, "..", "site", "sample-report.html"), encoding="utf-8") as fh:
             page = fh.read()
         self.assertNotIn("30 questions with 2 repeats", page)
-        self.assertIn(f"A paid report asks {config.PROMPTS_RANGE[0]} or more questions per assistant", page)
+        self.assertIn("on that day&#x27;s paid-report settings", page)     # the run's own counts are dated facts
+        self.assertIn(f"asks {config.PROMPTS_RANGE[0]} or more questions per assistant", page)
 
 
 if __name__ == "__main__":

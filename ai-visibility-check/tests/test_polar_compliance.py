@@ -10,6 +10,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "engine"))
 os.environ.setdefault("ORDERS_LOCAL_DIR", os.path.join(tempfile.mkdtemp(), "orders"))
 from server_base import ServerCase  # noqa: E402
 import server, products, discovery  # noqa: E402
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "engine", "tests", "fixtures", "sample-pins.json"),
+          encoding="utf-8") as _f:
+    PINS = json.load(_f)       # the public sample's numbers (scripts/build_sample.py)
 
 ADDON_KEYS = ("payLinkMaps", "payLinkListingsCheck", "payLinkListings", "payLinkContent", "payLinkBundle")
 CONFIRMED_NOTE = ("Matched in the official register under the name AI used. A name not matched is often a trade name, "
@@ -124,16 +127,17 @@ class Live(ServerCase):
     def test_3_memory_mode_sample_and_captions_do_not_claim_gemini_searches_today(self):
         os.environ["AIVIS_GEMINI_MODE"] = "memory"
         home, sample, faq = self.text("/"), self.text("/sample-report.html"), self.text("/faq.html")
-        caps = re.findall(r"Real sample report \(run of 4 Dec 2026\)[^<]*", home)
+        caps = re.findall(r"Real sample report \(run of 18 Dec 2026[^<]*", home)
         self.assertEqual(len(caps), 1)      # once on the home page (CR-avc-copy-gaps A6)
         for c in caps:
             self.assertIn("today's paid reports ask Gemini from the model's own knowledge, without web search", c)
         head = re.search(r"<b>This is a sample report\.</b>(.*?)</div>", sample, re.S).group(1)
-        self.assertIn("Real run on 4 Dec 2026", head)
-        self.assertIn("all three with live web search on that run", head)
+        self.assertIn("Real run on 18 Dec 2026", head)
+        self.assertIn("On that run ChatGPT and Claude used live web search and Gemini answered without it", head)
         self.assertIn("Gemini from the model&#x27;s own knowledge, without web search", head)
         self.assertIn("from the model's own knowledge, without web search", faq.replace("&#x27;", "'"))
-        for s in ("4 of 48", "2/13"):
+        reg = PINS["register"]
+        for s in (f"{reg['confirmed']} of {reg['named']}", f"{PINS['target_hits']}/{PINS['answers_counted']}"):
             self.assertIn(s, sample)
 
     # 4
@@ -143,7 +147,7 @@ class Live(ServerCase):
         self.assertEqual(sample.count(CONFIRMED_NOTE), 1)
         self.assertLess(kpi, sample.index(CONFIRMED_NOTE))
         self.assertLess(sample.index(CONFIRMED_NOTE), sample.index("Engines:"))
-        self.assertIn("<b>4 of 48</b>", sample)
+        self.assertIn(f"<b>{PINS['register']['confirmed']} of {PINS['register']['named']}</b>", sample)
 
     # 5
     def test_5_public_health_is_ok_only_whatever_the_flags(self):

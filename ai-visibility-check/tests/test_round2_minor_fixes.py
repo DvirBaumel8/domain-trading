@@ -1,6 +1,6 @@
 """AVC round 2 minor fixes (issue 243): page copy, refund link, percent vs counts, intake casing and IDN,
 thanks text vs the buyer-email flag, sample summary, heading and print CSS. $0, no network."""
-import os, re, sys, unittest
+import json, os, re, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -72,11 +72,11 @@ class PercentMatchesCounts(unittest.TestCase):
         self.assertTrue(ev)
         for e in ev:
             self.assertIn(f"named in {pct}% of answers", e)
-        for path in (os.path.join(SITE, "sample-report.html"),):
-            html = open(path, encoding="utf-8").read()
-            self.assertIn("2 of the 13 answers", html)
-            self.assertIn("named in 15% of answers", html)
-            self.assertNotIn("named in 18% of answers", html)
+        # the public sample is the 18 Dec run now: its own x-of-y line, from its pins
+        with open(os.path.join(SITE, "..", "engine", "tests", "fixtures", "sample-pins.json"), encoding="utf-8") as f:
+            pins = json.load(f)
+        html = open(os.path.join(SITE, "sample-report.html"), encoding="utf-8").read()
+        self.assertIn(f"{pins['target_hits']} of the {pins['answers_counted']} answers", html)
 
 
 class WebsiteIntake(unittest.TestCase):

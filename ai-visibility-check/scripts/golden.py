@@ -47,14 +47,14 @@ def load_answers(case):
     return fx, answers, roster
 
 
-def _fixed_pdf_date():
+def _fixed_pdf_date(when=datetime.datetime(2026, 12, 4, tzinfo=datetime.timezone.utc)):
     """Make fpdf2 stamp a fixed creation date so the PDF bytes repeat."""
     import fpdf
     orig = fpdf.FPDF.__init__
 
     def init(self, *a, **k):
         orig(self, *a, **k)
-        self.creation_date = datetime.datetime(2026, 12, 4, tzinfo=datetime.timezone.utc)
+        self.creation_date = when
     fpdf.FPDF.__init__ = init
     return lambda: setattr(fpdf.FPDF, "__init__", orig)
 

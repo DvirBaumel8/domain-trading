@@ -190,7 +190,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         body(T(rp.summary(result, tl), 900))
     card(summary_card, accent_bar=(r, g, b))
     if run_note:                     # M3: the sample facts right under the summary card, body size, in full
-        card(lambda: (body(T("This is a sample report.", 100), bold=True), body(T(sample_notice(run_note, anonymize), 1500))))
+        card(lambda: (body(T("This is a sample report.", 100), bold=True), body(T(sample_notice(run_note, anonymize, bool(getattr(result, "run_info", None))), 1500))))
     one_mode = rp.uniform_mode(s.providers)
     body(T(f"Engines: {rp.engines_line(s.providers)}." + ("" if one_mode else " " + rp.MODE_NOTE)))
     heading("By AI assistant")

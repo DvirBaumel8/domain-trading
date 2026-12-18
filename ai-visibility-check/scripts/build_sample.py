@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Build the public sample report from golden case `raleigh-dental` (CR-avc-r1m1, $0, stored answers, no network).
+"""Build the public sample report from the 18 Dec 2026 paid-settings run (CR-avc-redesign-analytics-v1 Part B), $0, no network.
 
   python3 ai-visibility-check/scripts/build_sample.py [--png]
 
+Inputs (engine/tests/fixtures/sample-2026-12-18/): the run's stored answers.json and order-log.json and the NPI register
+snapshot that run used. The answers are replayed through the real paid order path (aivis.order.run_order, live
+settings: AIVIS_ROUNDS=adaptive, AIVIS_PROMPTS=24, AIVIS_GEMINI_MODE=memory); every answer is stored, so no provider
+is called and nothing is spent (the script stops if the replay would make a call).
 Writes site/sample-report.html, site/sample-report.pdf, the hero preview in site/index.html (between its markers) and
-engine/tests/fixtures/sample-pins.json, and prints the
-pins. With --png it also makes site/assets/sample-report.png with a headless Chrome/Chromium (900 px wide, full
-page height) and sets the <img> size in site/index.html from the real picture. Without --png the PNG is read as it is.
-Re-running on unchanged inputs gives byte-identical HTML, PDF and pins.
+engine/tests/fixtures/sample-pins.json, and prints the pins. With --png it also makes site/assets/sample-report.png
+with a headless Chrome/Chromium (900 px wide, full page height) and sets the <img> size in site/index.html from the
+real picture. Without --png the PNG is read as it is. Re-running on unchanged inputs gives byte-identical HTML, PDF and pins.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -21,56 +25,95 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import golden  # noqa: E402  (loads the case the same way golden.py does)
+import golden  # noqa: E402  (puts the engine on the path; numbers() and write_json() are shared)
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 SITE = os.path.join(ROOT, "site")
 PNG = os.path.join(SITE, "assets", "sample-report.png")
 PINS = os.path.join(golden.FIX, "sample-pins.json")
-CASE = "raleigh-dental"
-LABEL = "A general dental practice in Raleigh, NC"     # the public label; the fixture city never appears
-CITY = "Raleigh, NC"     # shown where the fixture city was (not "your city"); the fixture city never appears
+RUN = os.path.join(golden.FIX, "sample-2026-12-18")     # answers.json, order-log.json, register-snapshot.json
+CASE = "sample-2026-12-18"
+DATE = "2026-12-18"
+# The run's order, exactly as Gavriel started it on the VM (DOM-TO-GAVRIEL.md, 18 Dec 2026). Target fixed before the
+# run by the written rule: NPI register, active general-dentistry organisations with a Raleigh practice address, lowest NPI.
+INTAKE = {"order_id": "SAMPLE-261218", "business_name": "SMITH & TART, DDS, PA", "city": "Raleigh, NC",
+          "niche": "dentist", "plan": "check"}
+LIVE_ENV = {"AIVIS_ROUNDS": "adaptive", "AIVIS_PROMPTS": "24", "AIVIS_CONFIRM_MAX": "8", "AIVIS_GEMINI_MODE": "memory",
+            "AIVIS_ANSWER_POOL_DIR": ""}
+LABEL = "A general dental practice in Raleigh, NC"     # the public label; the practice's name never appears
+CITY = "Raleigh, NC"
 WIDTH = 900
-RUN_NOTE = ("Real run on 4 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld): "
-            "three AI assistants (ChatGPT, Gemini, Claude), all three with live web search on that run, 5 customer questions, "
-            "1 answer each (15 answers; 2 came back empty and are not counted), names checked against the US NPI registry. "
-            "The practice was picked after the run from the businesses the AI named. Today's paid reports ask ChatGPT and "
-            "Claude with web search and Gemini from the model's own knowledge, without web search. A paid report asks "
-            "{q} or more questions per assistant, so its ranges are much tighter.")
+RULE = ("The practice was picked before the run by a fixed rule, not from the answers: in the US NPI registry, the "
+        "active general-dentistry practice with a Raleigh practice address and the lowest NPI number.")
+RUN_NOTE = ("Real run on 18 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld), on that "
+            "day's paid-report settings: {q} customer questions, each asked once of ChatGPT, Gemini and Claude ({total} "
+            "answers; {blank_words}), then one re-ask round for the questions whose answer named the practice ({reasks} "
+            "re-asks on this run). On that run ChatGPT and Claude used live web search and Gemini answered without it, "
+            "from the AI model alone. Names were checked against the US NPI registry as read on the run day. " + RULE +
+            " Today's paid reports ask ChatGPT and Claude with web search and Gemini from the model's own knowledge, "
+            "without web search. A paid report checks ChatGPT, Gemini and Claude and asks {floor} or more questions per "
+            "assistant, about your business, so its numbers will differ from this sample.")
 REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
                "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
 REF_TAG = '<script src="assets/ref.js"></script></body>'
-# The home hero's mini report (CR-avc-redesign-analytics-v1 A1): the sample facts, in body-size text, never collapsed.
-# The Gemini sentence is the exact words server.GEMINI_TODAY_MEMORY[0] swaps at serve time when AIVIS_GEMINI_MODE is not memory.
+# The home hero's mini report (CR-avc-redesign-analytics-v1 A1, M3): the sample facts, in body-size text, never collapsed.
+# The Gemini sentence holds the exact words server.GEMINI_TODAY_MEMORY[0] swaps at serve time when AIVIS_GEMINI_MODE is not memory.
 PREVIEW_FACTS = (
-    "This is a sample: a real run of 4 Dec 2026 for a dental practice in Raleigh, NC, name withheld. "
-    "The practice was picked after the run from the businesses the AI named.",
-    "On that run all 3 AI assistants used live web search; today's paid reports ask Gemini from the model's own "
-    "knowledge, without web search.",
-    "A paid report asks more questions, with repeats, so its numbers will differ from this sample.",
+    "This is a sample: a real run of 18 Dec 2026 for a dental practice in Raleigh, NC, name withheld. "
+    "The practice was picked before the run by a fixed rule, not from the answers.",
+    "On that run ChatGPT and Claude used live web search and Gemini answered without it; today's paid reports ask "
+    "Gemini from the model's own knowledge, without web search.",
+    "Your own report asks about your business, so its numbers will differ from this sample.",
     "{blank} of the {total} answers came back empty and were not counted.",
 )
 PREVIEW_START, PREVIEW_END = "<!-- sample-preview: made by scripts/build_sample.py -->", "<!-- /sample-preview -->"
 
 
+def roster():
+    from aivis.roster import RosterEntry
+    with open(os.path.join(RUN, "register-snapshot.json"), encoding="utf-8") as f:
+        snap = json.load(f)
+    if snap["count"] != len(snap["entries"]) or not snap["entries"]:
+        raise RuntimeError("register snapshot count does not match its entries")
+    return [RosterEntry(**{**e, "other_names": tuple(e["other_names"]), "practitioners": tuple(e["practitioners"])})
+            for e in snap["entries"]]
+
+
 def make_result():
-    from aivis.audit import result_from_saved
-    from aivis.niches import get_niche
-    case = next(c for c in golden.load_cases() if c["id"] == CASE)
-    fx, answers, roster = golden.load_answers(case)
-    result = result_from_saved(get_niche(case["niche"]), fx["city"], case["target"], answers, roster,
-                               run_findings=False)     # the public free sample keeps its generic findings (R3-3 is for paid reports)
+    """Replay the stored run through run_order at $0: same settings, same register, no provider call."""
+    from aivis.order import Order, run_order
+    saved = {k: os.environ.get(k) for k in LIVE_ENV}
+    os.environ.update(LIVE_ENV)
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = os.path.join(tmp, INTAKE["order_id"])
+            os.makedirs(folder)
+            for name in ("answers.json", "order-log.json"):
+                shutil.copyfile(os.path.join(RUN, name), os.path.join(folder, name))
+            result, log = run_order(Order(**INTAKE), mode="paid", roster=roster(), out_dir=tmp, unpaid_override=True)
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    if log.get("new_calls") or log.get("spent_usd"):
+        raise RuntimeError("the replay made a provider call; the sample is built from stored answers only")
     result.score.competitors = sorted(result.score.competitors, key=lambda c: (-c[1], c[0]))   # as golden.py
-    return case, fx, answers, result
+    with open(os.path.join(RUN, "answers.json"), encoding="utf-8") as f:
+        answers = json.load(f)
+    return answers, result
 
 
 def build_files():
     from aivis import report_pdf, report_pro
-    case, fx, answers, result = make_result()
+    answers, result = make_result()
+    blank = result.score.blank_answers
+    total = result.score.total_answers + blank
     from aivis.config import PROMPTS_RANGE
-    q = PROMPTS_RANGE[0]          # true for every AIVIS_PROMPTS / AIVIS_ROUNDS setting (CR 4a): the floor, never 30 x 2
-    note = RUN_NOTE.format(q=q)
-    html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=golden.DATE,
+    note = RUN_NOTE.format(q=len(result.prompts), total=total, reasks=result.run_info["reasks"], floor=PROMPTS_RANGE[0],
+                           blank_words=f"{blank} came back empty and are not counted" if blank else "none came back empty")
+    html = report_pro.render(result, sample=True, anonymize=True, target_label=LABEL, run_note=note, date=DATE,
                              city_label=CITY)
     if "</body>" not in html:
         raise RuntimeError("renderer output has no </body>")
@@ -78,16 +121,15 @@ def build_files():
     if REG_WORDING[0] not in html:
         raise RuntimeError("the renderer's register wording changed; update REG_WORDING")
     html = html.replace(REG_WORDING[0], REG_WORDING[1], 1).replace("</body>", REF_TAG, 1)
-    undo = golden._fixed_pdf_date()
+    undo = golden._fixed_pdf_date(datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc))
     try:
-        pdf = report_pdf.build(result, golden.DATE, "AI Visibility Check", anonymize=True, target_label=LABEL,
+        pdf = report_pdf.build(result, DATE, "AI Visibility Check", anonymize=True, target_label=LABEL,
                                run_note=note, city_label=CITY)
     finally:
         undo()
-    blank = result.score.blank_answers
-    facts = [f.format(blank=blank, total=result.score.total_answers + blank) for f in PREVIEW_FACTS if blank or "{blank}" not in f]
+    facts = [f.format(blank=blank, total=total) for f in PREVIEW_FACTS if blank or "{blank}" not in f]
     preview = report_pro.preview_card(result, LABEL, CITY, facts)
-    return case, fx, answers, result, html, pdf, preview
+    return answers, result, html, pdf, preview
 
 
 def set_preview(preview):
@@ -160,8 +202,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--png", action="store_true", help="make the PNG with a headless browser")
     args = ap.parse_args(argv)
-    case, fx, answers, result, html, pdf, preview = build_files()
-    nums = golden.numbers(case, fx, answers, result)
+    answers, result, html, pdf, preview = build_files()
+    case = {"id": CASE, "kind": "real-paid-settings", "provenance": "SAMPLE-261218", "niche": INTAKE["niche"]}
+    nums = golden.numbers(case, None, answers, result)
     with open(os.path.join(SITE, "sample-report.html"), "w", encoding="utf-8", newline="") as f:
         f.write(html)
     with open(os.path.join(SITE, "sample-report.pdf"), "wb") as f:
@@ -173,7 +216,7 @@ def main(argv=None):
     set_img_size(w, h)
     pins = {k: nums[k] for k in ("case", "questions", "answers_total", "answers_blank", "answers_counted", "engines",
                                  "target_hits", "score", "other_businesses", "register")}
-    pins.update({"date": golden.DATE, "png_width": w, "png_height": h})
+    pins.update({"date": DATE, "reasks": result.run_info["reasks"], "png_width": w, "png_height": h})
     golden.write_json(PINS, pins)
     print(json.dumps(pins, indent=1, sort_keys=True))
     return 0
