@@ -91,7 +91,8 @@ class TestOAuthBodies(OAuthCase):
         os.environ.pop("GHL_CLIENT_ID")
         cases.append(self.callback())
         for status, body in cases:
-            self.assertEqual(banned_in(json.dumps(body)), [], str(body))
+            text = body.body.decode() if isinstance(body, page.Html) else json.dumps(body)
+            self.assertEqual(banned_in(text), [], text)
         self.assertEqual(cases[1][0], 502)
 
 

@@ -185,7 +185,9 @@ def handle_callback(req):
 
 
 def handle_success(req):
-    return 200, {"ok": True, "message": "AI Visibility Tracker is installed. You can close this window."}
+    """The next-steps page after install (HTML, static; the query string is never read)."""
+    import legal                                    # legal imports page; import here to keep oauth light
+    return legal.installed()
 
 
 # ---- webhooks ----

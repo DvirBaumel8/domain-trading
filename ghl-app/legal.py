@@ -180,6 +180,43 @@ def root(req):
     return 302, {"location": "/support"}
 
 
+INSTALLED = """
+<p class="business">{APP_NAME} is installed in your CRM account.</p>
+<p>If you installed it for several business accounts at once, it is installed in each of them.</p>
+<section class="panel"><h2>Next steps</h2><ol>
+<li>Open the app from the menu of your business account. The app page opens inside your CRM account.</li>
+<li>Review the business name and city shown at the top of the app page.</li>
+<li>Check the questions the app tracks. You can edit them (one per line, up to your plan's limit) and press
+<b>Save prompts</b>. If the list is empty, add at least one question and save it.</li>
+<li>The first check runs automatically soon after install; its results then appear on the app page.</li>
+<li>Press <b>Run now</b> to start another check. Run now is available once per day (UTC) while usage is within limits.
+Checks also run on a schedule: weekly on Pro and during the trial, every 2 weeks on Free.</li>
+</ol></section>
+<p class="muted">Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is
+chosen.</p>
+<p>You can close this window now. Questions? See <a href="/support">Support</a>.</p>
+"""
+
+
+def installed():
+    """The page shown after install (GET /oauth/success): static, reads no query string, no data, no login.
+    Facts mirror page.py (Save prompts, Run now, RUN_MESSAGES), runs.py and tiers.py (first run, cadence) and
+    listing/LISTING.md (trial). It renders without the publisher settings, so an install never ends on an error."""
+    body = INSTALLED.replace("{APP_NAME}", APP_NAME)
+    h = page.Html(f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                  f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+                  f'<title>Installed - {APP_NAME}</title>'
+                  f'<link rel="stylesheet" href="/page/static/page.css"></head><body><main>'
+                  f'<h1>You are all set</h1>{body}'
+                  f'<hr><p class="muted small">{DISCLAIMER}</p>'
+                  f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
+                  f'<a href="/support">Support</a></p></main></body></html>')
+    h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
+                                            "base-uri 'none'; form-action 'none'")
+    h.headers["Cache-Control"] = "no-store"
+    return 200, h
+
+
 def register(routes):
     routes[("GET", "/")] = root
     routes[("GET", "/privacy")] = privacy

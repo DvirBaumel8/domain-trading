@@ -236,9 +236,11 @@ class TestProductName(Configured):
             self.assertIn("AI Visibility Tracker", t, p)
         self.assertNotIn("AI Answer Tracker", page._shell(""))
         self.assertIn("<title>AI Visibility Tracker</title>", page._shell(""))
-        st, body = oauth.handle_success(None)
-        self.assertNotIn("AI Answer Tracker", json.dumps(body))
-        self.assertIn("AI Visibility Tracker", json.dumps(body))
+        body = oauth.handle_success(None)[1].body.decode()
+        self.assertNotIn("AI Answer Tracker", body)
+        self.assertIn("AI Visibility Tracker", body)
+        for word in BANNED:                                 # the listing wording rule holds on the next-steps page too
+            self.assertNotIn(word, strip_allowed(body).lower())
 
     def test_support_run_now_wording(self):
         t = re.sub(r"\s+", " ", get("/support")[1].body.decode())
