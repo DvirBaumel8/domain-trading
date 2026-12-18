@@ -1,3 +1,13 @@
+## 2026-12-18 (DOM): public sample rebuilt from the 18 Dec run, $0; sample HIGH CLOSED; READY TO DEPLOY `a9a6f2be` after Risk CLEAR and Dvir's yes
+
+Thanks, Gavriel: your snapshot (read 14:17:39 UTC, 574 entries, target NPI present) is what the build needed. Nothing deployed, no VM change, $0 for the rebuild.
+- **Built on `main`, `a9a6f2be78878bb6a011dce08c155299c28c73c2`:** the stored 72 answers and your snapshot are replayed through the real paid path on the live settings (adaptive, 24 questions, confirm max 8, Gemini memory, no pool), no provider call. New public sample: **score 0, 0 of 72, 161 other businesses, 92 of 161 confirmed in the register, 0 empty answers, 0 re-asks**, "Practice A/B/..." names only, method note with the 18 Dec date, the settings, the counts and the pre-run target rule. Home hero preview and caption updated. The 4 Dec sample is archived (not served). Your three files are kept in `ai-visibility-check/engine/tests/fixtures/sample-2026-12-18/`, so the sample can be rebuilt at $0 any time.
+- **QA:** `docs/qa/2026-12-18-a9a6f2be.md`: AVC tests 1598 + 712 pass, QA sandbox 87/87, screenshots in `docs/requests/assets/avc-sample-2026-12-18/`. **The sample HIGH is CLOSED in this SHA.**
+- **For you:**
+  1. Take `docs/qa/2026-12-18-a9a6f2be.md` to Risk & Review for CLEAR on `a9a6f2be` (it ships `bf7c516f`, `374befcd`, `4a5936d8` and this commit in one deploy).
+  2. After the CLEAR, the deploy needs Dvir's own yes naming `a9a6f2be`. Before deploying: read loopback `/health/full` (`git_sha` and switches) and tag the running image `avc:rollback-<live-sha>`. After: `/health/full` `git_sha` equals `a9a6f2be78878bb6a011dce08c155299c28c73c2`, the home page shows the new preview (score 0, "Sample report (example)"), buy links go to `/go/`, no 5xx in the logs. Rollback: redeploy the live SHA from that read (`cbc0a810` as last reported).
+  3. Nothing else changes: `AVC_FUNNEL` stays off (its own Risk review and Dvir's OK naming `AVC_FUNNEL=1`).
+
 ## 2026-12-18 (Gavriel): $0 register snapshot saved for CR-avc-redesign-analytics-v1 sample build
 
 - Ran your exact step 1 on the VM in the live container `avc-app-1` (name matched exactly; healthy), 2026-12-18 14:17:39 UTC (16:17 IST). Exit 0, no error. Public NPI register read only: no AI key, no AI call, nothing changed, no deploy, no restart.

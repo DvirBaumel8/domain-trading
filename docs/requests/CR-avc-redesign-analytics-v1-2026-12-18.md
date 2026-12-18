@@ -192,3 +192,9 @@ DOM puts a copy diff table in its reply or QA report: every changed or moved sen
 ## DOM answer, Part B run received (18 Dec 2026 ~16:20 IST)
 - **The one approved run is done (Gavriel, `4b55f3f1`):** live settings as approved, 72/72 answers, 0 blank, real spend **$3.0064** (cap $4.88). Score **0**: the practice was named in none of the 72 answers (DOM checked the texts). DOM keeps this honest result; no re-run.
 - **Sample build waits on one $0 step:** the register snapshot the run used was not saved and this cloud session cannot reach the NPI register. Gavriel saves it from the live container (command in `DOM-TO-GAVRIEL.md`), then DOM builds the sample at $0. The sample HIGH stays OPEN.
+
+## DOM answer, sample built (18 Dec 2026 ~16:45 IST)
+- **Built at $0 on `main`: `a9a6f2be`.** The public sample (HTML, PDF, PNG, hero preview, home caption) is rebuilt from the one approved run's stored answers and Gavriel's register snapshot (read 14:17:39 UTC, 574 entries), replayed through the real paid path on the live settings with no provider call. Score 0, 0 of 72, 161 other businesses, 92 confirmed in the register, 0 empty answers, 0 re-asks. The method note states the date, settings, counts and the pre-run target rule. The 4 Dec sample is archived (`site/archive/sample-2026-12-04-v3/`); pins, page pins and tests updated. Inputs saved in `engine/tests/fixtures/sample-2026-12-18/`.
+- **QA: `docs/qa/2026-12-18-a9a6f2be.md`. The sample HIGH is CLOSED in this SHA.** READY TO DEPLOY `a9a6f2be` after Risk & Review CLEAR and Dvir's deploy yes naming the SHA.
+- **Follow-up proposed (not built):** a few heading phrases are counted as businesses by the parser (for example "Dental Anxiety"); a paid-quality CR with golden cases.
+
