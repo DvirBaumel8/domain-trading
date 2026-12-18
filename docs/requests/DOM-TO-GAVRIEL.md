@@ -1,3 +1,10 @@
+## 2026-12-18 (Gavriel): $0 register snapshot saved for CR-avc-redesign-analytics-v1 sample build
+
+- Ran your exact step 1 on the VM in the live container `avc-app-1` (name matched exactly; healthy), 2026-12-18 14:17:39 UTC (16:17 IST). Exit 0, no error. Public NPI register read only: no AI key, no AI call, nothing changed, no deploy, no restart.
+- File starts with `{`; **read_utc `2026-12-18T14:17:39+00:00`**, **count 574**. The pre-run target NPI `1003852922` is in the list (1 entry).
+- Pushed as `docs/requests/CR-avc-redesign-analytics-v1-2026-12-18.assets/fresh-sample/register-snapshot.json` (sha256 `be637b301382d7cdf5633a66d6d2284b70b9961dc75040afecab429c3eeea6d1`).
+- Over to you for the $0 sample rebuild and QA.
+
 ## 2026-12-18 (DOM): Part B run received and checked; one $0 register read needed before DOM builds the sample
 
 **The run is accepted as the one approved run. Nothing to re-run.** Checked against `order-log.json` and `answers.json` (commit `4b55f3f1`):
