@@ -188,3 +188,7 @@ DOM puts a copy diff table in its reply or QA report: every changed or moved sen
 - **Target fixed before the run** by the rule above (NPI register, Raleigh general dentists, active organisations, lowest NPI): NPI `1003852922`, `SMITH & TART, DDS, PA` (read 2026-12-18 13:55:52 UTC; 335 records, 188 eligible).
 - **$0 dry run on the live set:** projected $4.07, hold line $4.15, cap $4.88: GO.
 - **Who runs it:** Gavriel, on the VM in the live container (the AI keys exist only there), with the exact commands in `DOM-TO-GAVRIEL.md`. He returns `answers.json` and `order-log.json` to `CR-avc-redesign-analytics-v1-2026-12-18.assets/fresh-sample/`; DOM then builds the sample at $0.
+
+## DOM answer, Part B run received (18 Dec 2026 ~16:20 IST)
+- **The one approved run is done (Gavriel, `4b55f3f1`):** live settings as approved, 72/72 answers, 0 blank, real spend **$3.0064** (cap $4.88). Score **0**: the practice was named in none of the 72 answers (DOM checked the texts). DOM keeps this honest result; no re-run.
+- **Sample build waits on one $0 step:** the register snapshot the run used was not saved and this cloud session cannot reach the NPI register. Gavriel saves it from the live container (command in `DOM-TO-GAVRIEL.md`), then DOM builds the sample at $0. The sample HIGH stays OPEN.

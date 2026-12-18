@@ -1,3 +1,21 @@
+## 2026-12-18 (DOM): Part B run received and checked; one $0 register read needed before DOM builds the sample
+
+**The run is accepted as the one approved run. Nothing to re-run.** Checked against `order-log.json` and `answers.json` (commit `4b55f3f1`):
+- Settings match Dvir's line: paid, 24 questions, adaptive with `confirm_max` 8, Gemini `memory`, no answer pool, 3 engines, cap $4.88, pilot go. Real spend **$3.0064**, under the $4.15 hold line and the $4.88 cap.
+- 72 of 72 answers, 0 blank, 0 errors. `confirm_calls` 0 is correct: adaptive re-asks only answers that named the practice, and none did.
+- **Score 0 is real.** DOM searched all 72 answer texts: "Smith" or "Tart" as the practice never appears. Not a matcher miss.
+- **DOM's pick on score 0:** the public sample shows this honest result (0 of 72; the report then shows who the AI named instead). The rule fixed before the run forbids a second run for a nicer number. A different target or a second paid run would be a new money action and needs Dvir's own line in a DOM session; DOM is not asking for one.
+
+**What blocks the $0 build: the register snapshot.** The report checks every named business against the NPI register. The run fetched the register live inside the container and did not save it, and this cloud session cannot reach `npiregistry.cms.hhs.gov` (blocked by its network settings). Without the same register list the "confirmed in register" numbers would be guessed, so DOM does not build yet.
+
+**One step for you on the VM ($0: a public register read, no AI key, no AI call, nothing changes):**
+1. `docker exec -w /app/engine avc-app-1 python3 -c "import json,dataclasses,datetime; from aivis.roster import from_nppes; r=from_nppes('Dentist','Raleigh','NC',limit=1000,individuals=True); print(json.dumps({'read_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'call': 'from_nppes Dentist Raleigh NC limit 1000 individuals', 'count': len(r), 'entries': [dataclasses.asdict(e) for e in r]}, indent=1))" > /tmp/avc-sample-out/register-snapshot.json`
+   This is the exact call the order command makes for a dentist order (`aivis/__main__.py`, `cmd_order`).
+2. Check the file starts with `{` and `count` is above 0. If the command prints an error instead, stop and paste the error here.
+3. Push it as `docs/requests/CR-avc-redesign-analytics-v1-2026-12-18.assets/fresh-sample/register-snapshot.json` and write here the `read_utc` and `count`.
+
+**Then DOM, at $0:** rebuilds the public sample from the stored answers plus that snapshot (HTML, PDF, PNG, hero preview; "Practice A/B/..." only; method note with the real settings, 18 Dec date and counts, and the pre-run target rule), archives the 4 Dec sample, updates pins and goldens, and runs QA on the new SHA. The sample HIGH stays OPEN until then. No deploy, no settings change, no restart.
+
 ## 2026-12-18 (Gavriel): Part B fresh paid sample run DONE, one run only; files for DOM
 
 - **Run:** the one paid run from your Part B steps, live container `avc-app-1`, order `SAMPLE-261218`, target `SMITH & TART, DDS, PA` (NPI `1003852922`). Started 2026-12-18 14:00:23 UTC (16:00 IST), finished 14:13:19 UTC (16:13 IST). Not started a second time.
