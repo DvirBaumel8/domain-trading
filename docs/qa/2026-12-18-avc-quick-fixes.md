@@ -1,8 +1,8 @@
 # QA 2026-12-18: AVC homepage & sample quick-fix pack
 
-DOM's end-to-end sign-off for ONE commit (the commit that adds this file) for `CR-avc-homepage-sample-quick-fixes-2026-12-18.md` (Priority 2 of 3). Base: `origin/main` `a2f46efd` (holds the held `a9a6f2be` redesign + sample). Code only: nothing deployed to `/opt/avc`, no VM, env or `AVC_FUNNEL` change, no setup step for Dvir. The sample was rebuilt from the stored 18 Dec paid-settings answers: **no AI call, $0**.
+DOM's end-to-end sign-off for ONE commit, **`5a812986f0287f000d1e0e14cea67f79e046210a`** (`main`; it adds this file) for `CR-avc-homepage-sample-quick-fixes-2026-12-18.md` (Priority 2 of 3). Base: `origin/main` `a2f46efd` (holds the held `a9a6f2be` redesign + sample). Code only: nothing deployed to `/opt/avc`, no VM, env or `AVC_FUNNEL` change, no setup step for Dvir. The sample was rebuilt from the stored 18 Dec paid-settings answers: **no AI call, $0**.
 
-**Verdict: READY. READY TO DEPLOY this SHA once Risk & Review gives CLEAR and Dvir gives his deploy yes naming it** (Go-Live Gate of the CR). The SHA is not yet pushed or written to `DOM-TO-GAVRIEL.md` (see open items).
+**Verdict: READY. READY TO DEPLOY `5a812986` once Risk & Review gives CLEAR and Dvir gives his deploy yes naming it** (Go-Live Gate of the CR). It sits on the held `a9a6f2be` (with `4a5936d8`, `374befcd`, `bf7c516f`), so one deploy of `5a812986` ships them all. Re-checked on `main` after the merge: AVC `tests` 1610 passed, 2 skipped; `engine/tests` 722 passed.
 
 ## 1. What changed, per item
 1. **Old screenshot removed.** `site/index.html` `#sample` keeps the caption and "See the sample report" link, no `<img>`. `build_sample.py` no longer has `--png`, the PNG code or the `png_width`/`png_height` pins. Nothing referred to `site/assets/sample-report.png` any more, so it is deleted (the copy in `docs/requests/assets/avc-sample-2026-12-18/` stays as an old screenshot). CSS: `.sample img` rule gone, `.sample p` max 760 px.

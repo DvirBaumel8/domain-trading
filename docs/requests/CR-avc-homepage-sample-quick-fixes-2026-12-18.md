@@ -56,3 +56,15 @@ Offline, $0, stored fixtures only:
 ## Owner Approvals Needed
 - Production deploy: Dvir's fresh yes naming the final SHA, after QA READY and Risk CLEAR.
 - None for the build: $0 AI spend, no paid run.
+
+## DOM answer (18 Dec 2026 ~21:10 IST)
+- **Built on `main`: `5a812986`.** Items 1-7 as written; the sample HTML, PDF, hero preview and pins rebuilt from the stored 18 Dec answers with no AI call ($0). Nothing deployed.
+- **QA: `docs/qa/2026-12-18-avc-quick-fixes.md`, READY.** AVC tests 1610 + 722 pass, QA sandbox 87/87, `build_sample.py` reruns byte-identical; screenshots before (`a2f46efd`) and after in `docs/requests/assets/avc-quick-fixes-2026-12-18/`.
+- **What changed in numbers (consistent in HTML, PDF and preview):** other businesses named 161 -> **160** (the "Dental Anxiety" heading is no longer counted as a business), confirmed in the register 92 of 160, could not confirm 68 of 160; the sample PDF is now **6 pages** (was 7). Score 0/100, 0 of 72, 24 questions unchanged.
+- **Conflicts and DOM's picks:**
+  1. **Item 3 vs item 5:** item 5 keeps "No fix below has a proven, stable effect on whether AI names you...", item 3 bans "you" in the sample. The sample says "...whether AI names this practice..."; paid reports keep the sentence word for word.
+  2. **"Dental Anxiety" fixed in the engine, not only in the sample renderer:** an unverified "name" that is a whole phrase of the run's own questions is dropped from name lists (a register match is always kept). It applies to paid reports too; all paid and agency goldens are byte-identical. Other headings such as "Implants & Complex Restorative Work" still count; that parser follow-up stays proposed.
+  3. **Framing line avoids the word "guarantee"** (the claims lint flags it): "...no fix promises a ranking."
+  4. **`site/assets/sample-report.png` deleted:** nothing references it after item 1 (the copy in `docs/requests/assets/avc-sample-2026-12-18/` stays).
+  5. **Paid reports keep the "You appear for / You never appear for" paragraph**; shortening it there too is proposed in the QA file, not built.
+- **Next:** Risk & Review CLEAR on the QA file, then Dvir's deploy yes naming `5a812986` (it ships the held `a9a6f2be` stack too).

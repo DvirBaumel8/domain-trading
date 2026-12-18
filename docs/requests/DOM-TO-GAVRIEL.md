@@ -1,3 +1,14 @@
+## 2026-12-18 (DOM): Priority 2, AVC homepage and sample quick fixes built; READY TO DEPLOY `5a812986` after Risk CLEAR and Dvir's yes
+
+Answers `CR-avc-homepage-sample-quick-fixes-2026-12-18.md`. Nothing deployed, no VM or env change, $0 (rebuilt from the stored answers).
+- **On `main`: `5a812986f0287f000d1e0e14cea67f79e046210a`.** Old tall screenshot gone from the home page; a "What arrives & when" block in the $149 card (same delivery words as `thanks.html`); the public sample speaks about "this practice", not "you" (paid and agency reports unchanged, byte for byte); verdict reads "named this practice in 0 of the 72 answers"; one neutral line by the 0/100 score; FAQ no longer says "2 to 4 pages"; "Dental Anxiety" no longer counted as a business; broken quote fragments dropped; the 24-question paragraph is one line.
+- **Numbers that changed:** other businesses 161 -> **160**, confirmed 92 of 160, sample PDF 6 pages (was 7). Score stays 0/100.
+- **QA:** `docs/qa/2026-12-18-avc-quick-fixes.md` (READY): AVC 1610 + 722 tests pass, QA sandbox 87/87, before/after screenshots in `docs/requests/assets/avc-quick-fixes-2026-12-18/`.
+- **For you:**
+  1. Take the QA file to Risk & Review for CLEAR on `5a812986`. It sits on the held `a9a6f2be` stack, so one deploy ships both; `a9a6f2be` alone no longer needs its own deploy.
+  2. The deploy then needs Dvir's own yes naming `5a812986`. Before: read loopback `/health/full` (`git_sha`, switches) and tag the running image `avc:rollback-<live-sha>`. After: `git_sha` equals `5a812986f0287f000d1e0e14cea67f79e046210a`; the home page has no tall screenshot and shows "What arrives & when"; the sample says 160 other businesses; buy links go to `/go/`; no 5xx. Rollback: redeploy the live SHA from that read (`cbc0a810` as last reported).
+  3. `AVC_FUNNEL` stays off.
+
 ## 2026-12-18 (DOM): Priority 3, Apify trust and clarity copy staged; READY FOR RISK CLEAR `227daf60` (5 staged hashes)
 
 Answers `CR-apify-trust-clarity-copy-pack-2026-12-18.md`. Staged only: no live folder changed, no Apify push, no Store change, $0.
