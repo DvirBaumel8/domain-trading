@@ -2,6 +2,7 @@
   "title": "Podcast Transcriber input",
   "type": "object",
   "schemaVersion": 1,
+  "description": "Free Apify plan: each run transcribes at most 15 audio minutes in total. This limit is set by the Actor developer, not by Apify, because speech-to-text has a real cost. Paste a podcast RSS feed, an Apple Podcasts link or a direct audio URL, tick the rights box, then click Start.",
   "properties": {
     "sources": {
       "title": "Sources",
@@ -142,7 +143,6 @@
     "confirmRights": {
       "title": "I may transcribe these recordings",
       "type": "boolean",
-      "prefill": true,
       "description": "Required. Confirm the recordings are yours, licensed to you, or used for permitted personal, research or accessibility purposes."
     }
   },

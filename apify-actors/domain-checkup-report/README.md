@@ -1,6 +1,10 @@
 # Domain Due Diligence Report: Check a Domain Before You Buy
 
-Due diligence before you buy a domain: paste domains, URLs or emails and get one report row per domain with its age, registrar, expiry, DNS, for-sale signals, email auth and safety check.
+Due diligence before you buy a domain: paste domains, URLs or emails and get one report row per domain with its age, registrar, expiry, DNS, for-sale signals, email auth and safety check. Example row (illustrative, a made-up parked domain; the example further down):
+
+| domain | status | domainAgeYears | registrar | isParkedOrForSale | nameserverProvider | hasSpf | hasDmarc | safetyStatus | score |
+|---|---|---|---|---|---|---|---|---|---|
+| parked-name.example | registered | 6.27 | Example Registrar, Inc. | true | Afternic (listed for sale) | false | false | not_flagged | 45 |
 
 **Returns** one row per domain: `domain`, `status`, `createdDate`, `domainAgeYears`, `expiryDate`, `daysUntilExpiry`, `registrar`, `rdapStatus`, DNS facts (`hasA`, `hasMx`, `hasNs`, `nameservers`, `nameserverProvider`, `emailProvider`), for-sale signals (`isParkedOrForSale`, `parkedOrForSaleReason`, `forSaleUrl`, `askingPrice`), landing page (`httpStatus`, `httpsValid`, `finalUrl`, `pageTitle`), email auth (`hasSpf`, `spfPolicy`, `hasDmarc`, `dmarcPolicy`), `safetyStatus`, a `trademarkRisk` hint, a 0-100 `score` with `scoreReasons`, and a one-line `summary`.
 

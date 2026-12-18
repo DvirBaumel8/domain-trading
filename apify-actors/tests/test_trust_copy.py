@@ -275,7 +275,7 @@ def test_podcast_merges_the_surface_fixes_copy():
 def test_pagespeed_logo_is_512_and_reproduced_by_its_generator():
     path = STAGE / "bulk-pagespeed-checker" / "logo.png"
     assert test_listing.png_size(path) == (512, 512)
-    assert not (ROOT / "bulk-pagespeed-checker" / "logo.png").exists()  # staged only, the live folder is untouched
+    assert (ROOT / "bulk-pagespeed-checker" / "logo.png").read_bytes() == path.read_bytes()  # moved live 18 Dec, byte for byte
     spec = importlib.util.spec_from_file_location("pslogo", ROOT / "tools" / "make_pagespeed_logo.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

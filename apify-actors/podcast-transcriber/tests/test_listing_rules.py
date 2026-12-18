@@ -1,10 +1,29 @@
 """U-28 to U-30 for this Actor (the repo-wide tests in apify-actors/tests cover the shared listing rules too)."""
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DRAFT = ROOT.parents[1] / "docs" / "requests" / "podcast-transcriber" / "listing"
+DRAFT = Path(os.environ.get("REPO_ROOT") or ROOT.parents[1]) / "docs" / "requests" / "podcast-transcriber" / "listing"
+# Two staged changes to the bot draft, merged here (CR-apify-risk-followups-and-icon-2026-12-18):
+# - CR-apify-free-sample-and-surface-fixes-2026-12-17: the free-plan line names the cap, the internal deploy section is
+#   gone, and the rights box is not pre-ticked.
+# - CR-apify-trust-clarity-copy-pack-2026-12-18: a sample output table on the first screen, with its label at the end of
+#   the first paragraph.
+DRAFT_FREE_LINE = ("- Runs on the Apify free plan are capped to a short total length per run, because the speech-to-text step has a real "
+                   "cost to the author. The cap and the reason are shown in the run status message.")
+FREE_LINE = ("- Runs on the Apify free plan are capped to **15 audio minutes** per run in total. This limit is set by the Actor "
+             "developer, not by Apify, because the speech-to-text step has a real cost to the author. The cap and the reason are "
+             "shown in the run status message.")
+SAMPLE_LABEL = " Example rows (the first from a real run on a public-domain recording, the second illustrative):"
+SAMPLE_TABLE_RE = r"\n\n\| episodeTitle \|[^\n]*\n(?:\|[^\n]*\n)+(?=\n\*\*Returns\*\*)"
+
+
+def without_sample(readme):
+    """The README as the bot draft wrote it: the sample label and table taken out (each must be there once)."""
+    assert readme.count(SAMPLE_LABEL) == 1 and len(re.findall(SAMPLE_TABLE_RE, readme)) == 1
+    return re.sub(SAMPLE_TABLE_RE, "\n", readme.replace(SAMPLE_LABEL, ""))
 
 
 def load(rel):
@@ -16,21 +35,20 @@ def test_u28_listing_text_lengths_and_first_screen():
     assert (len(a["title"]), len(a["seoTitle"]), len(a["seoDescription"])) == (55, 53, 140)
     text = (ROOT / "README.md").read_text()
     first = text.split("\n## ", 1)[0]
-    assert len(first.strip().splitlines()) == 11
+    assert len(first.strip().splitlines()) == 16  # 11 lines of the bot draft + the 5-line sample table
+    assert len(without_sample(text).split("\n## ", 1)[0].strip().splitlines()) == 11
 
 
 def test_u28_bot_drafts_copied_unchanged():
     if not DRAFT.exists():
         return
     draft = (DRAFT / "README.draft.md").read_text()
-    readme = (ROOT / "README.md").read_text()
-    # the draft ends with the Permissions section: the whole draft is required, in order, and the only
-    # addition allowed is the "Deploying from the repo" section immediately above Permissions
-    head, sep, perms = draft.rpartition("## Permissions")
-    assert sep and readme.startswith(head) and readme.endswith(sep + perms)
-    extra = readme[len(head) : len(readme) - len(sep + perms)]
-    assert extra == "" or extra.startswith("## Deploying from the repo\n")
-    assert extra.count("\n## ") == 0
+    assert draft.count(DRAFT_FREE_LINE) == 1
+    readme = without_sample((ROOT / "README.md").read_text())
+    # the whole draft, in order, with the one free-plan line changed and the sample taken out; nothing else added
+    assert readme == draft.replace(DRAFT_FREE_LINE, FREE_LINE)
+    assert "Deploying from the repo" not in readme and "@assemblyaiApiKey" not in readme
+    assert readme.rstrip().split("\n## ")[-1].startswith("Permissions")
     a = load("actor.json")
     for k, v in json.loads((DRAFT / "actor-text.json").read_text()).items():
         if k == "description":  # the draft is 414 characters; Apify takes at most 300, so DOM shortened it (told Gavriel)
@@ -38,12 +56,16 @@ def test_u28_bot_drafts_copied_unchanged():
             continue
         assert a[k] == v, k
     prefill = {k: p["prefill"] for k, p in load("input_schema.json")["properties"].items() if "prefill" in p}
-    assert prefill == json.loads((DRAFT / "example-input.json").read_text())
+    example = json.loads((DRAFT / "example-input.json").read_text())
+    assert example.pop("confirmRights") is True and prefill == example  # the rights box is never pre-ticked
 
 
 def test_u28_schemas():
     i = load("input_schema.json")
     assert set(i["required"]) == {"sources", "confirmRights"}
+    rights = i["properties"]["confirmRights"]
+    assert "prefill" not in rights and rights.get("default") is not True  # never pre-ticked
+    assert "15 audio minutes" in i["description"]
     assert i["properties"]["sources"]["editor"] == "stringList"
     d = load("dataset_schema.json")["fields"]
     assert set(d["required"]) == {"source", "status"}

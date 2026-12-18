@@ -1,6 +1,11 @@
 # Check 1,000 Startup Name Ideas at Once (DNS + RDAP)
 
-Check 1,000 startup-name ideas at once: combine your name ideas with any TLDs, run a fast DNS pre-check, and confirm with the registry's RDAP server. The input allows up to 50,000 names per run.
+Check 1,000 startup-name ideas at once: combine your name ideas with any TLDs, run a fast DNS pre-check, and confirm with the registry's RDAP server. The input allows up to 50,000 names per run. Example rows (illustrative, with reserved example names):
+
+| domain | status | available | method | registrar | createdDate | expiryDate |
+|---|---|---|---|---|---|---|
+| getexamplebrand.io | available | true | rdap |  |  |  |
+| taken-name.example | registered | false | dns | Example Registrar, Inc. | 2019-04-02 | 2027-04-02 |
 
 **Returns** one row per domain: `domain`, `status`, `available`, `method`, `registrar`, `createdDate`, `expiryDate`, `domainAgeYears`, `rdapStatus`, `nameservers`, `parkedOrForSale`, `keyword`, `tld`, `length`, `error`, `checkedAt`.
 

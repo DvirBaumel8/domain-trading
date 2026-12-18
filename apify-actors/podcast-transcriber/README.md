@@ -1,6 +1,11 @@
 # Podcast Transcriber: RSS Feeds to Text, SRT and Summary
 
-Turn podcast episodes into searchable text. Give it a podcast RSS feed, an Apple Podcasts link or a direct audio file URL. If the publisher already ships a transcript in the feed, the Actor uses it. Otherwise it transcribes the audio.
+Turn podcast episodes into searchable text. Give it a podcast RSS feed, an Apple Podcasts link or a direct audio file URL. If the publisher already ships a transcript in the feed, the Actor uses it. Otherwise it transcribes the audio. Example rows (the first from a real run on a public-domain recording, the second illustrative):
+
+| episodeTitle | durationSeconds | language | transcriptSource | text | status |
+|---|---|---|---|---|---|
+| Introduction | 167 | en | stt | Introduction to the Meditations of Marcus Aurelius. This is a LibriVox recording. All LibriVox recordings are in the public domain. ... | ok |
+| Episode 12: Getting started | 167 | en | stt | Welcome to Example Show. Today we talk about getting started. ... | ok |
 
 **Returns** one row per episode: `episodeTitle`, `publishedAt`, `durationSeconds`, `language`, `transcriptSource`, `text`, `segments` (start, end, text, speaker), `summary`, `chapters`, `keyQuotes`, `files` (TXT, SRT, VTT, JSON in the key-value store), `status` and `errorCode`.
 
@@ -51,7 +56,7 @@ Turn podcast episodes into searchable text. Give it a podcast RSS feed, an Apple
 
 ## Limits and honest notes
 
-- Runs on the Apify free plan are capped to a short total length per run, because the speech-to-text step has a real cost to the author. The cap and the reason are shown in the run status message.
+- Runs on the Apify free plan are capped to **15 audio minutes** per run in total. This limit is set by the Actor developer, not by Apify, because the speech-to-text step has a real cost to the author. The cap and the reason are shown in the run status message.
 - Long episodes are split at pauses and merged again. Timestamps are for the whole episode.
 - Speech-to-text can make mistakes with names, accents, music and cross-talk. Check anything you publish.
 - The audio is sent to a third-party speech-to-text service to be processed. Do not use this Actor for recordings that must not leave your control.
@@ -59,10 +64,6 @@ Turn podcast episodes into searchable text. Give it a podcast RSS feed, an Apple
 ## Your responsibility
 
 You confirm with a checkbox that you may transcribe the recordings you submit: they are yours, licensed to you, or you use them for personal, research or accessibility purposes where the law allows it. A transcript is a copy of the speech. Do not republish other people's transcripts without permission.
-
-## Deploying from the repo
-
-`.actor/actor.json` passes `ASSEMBLYAI_API_KEY` to the run as the Apify account secret `@assemblyaiApiKey`. That secret must already exist in the Apify account under the name `assemblyaiApiKey` before a push, or the run will not receive `ASSEMBLYAI_API_KEY`. No secret value is kept in this repo. If the key is missing, the AssemblyAI engine is skipped while another engine still has a key; if no engine has a key, the run ends as `stt_failed`.
 
 ## Permissions
 

@@ -1,6 +1,11 @@
 # AI Brand Mention Check: AI Assistant Answers
 
-Is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON.
+Is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON. **Free Apify plan: 1-question sample.** On the free plan each run asks 1 question of one engine only (the first in the default Engines list, whatever you chose), and that row is not charged. Example rows (illustrative, made up to show the shape; the first is the example further down):
+
+| brand | prompt | mentioned | mentionType | rank | competitorCount | competitors | sentiment |
+|---|---|---|---|---|---|---|---|
+| Acme Tasks | Which project management software would you recommend? | true | listed | 1 | 2 | Globex Boards, Initech Planner | positive |
+| Example Co | Which accounting software would you recommend? | false |  |  | 4 | Ledger One, Books Two, Tally Three, Sum Four |  |
 
 **Returns** one row per question and engine: `brand`, `engine`, `prompt`, `status`, `mentioned`, `mentionType`, `rank`, `listLength`, `competitorCount`, `competitors`, `brandCited`, `citedUrls`, `answerText`, `searchUsed`, `sentiment`, `errorCode`, `checkedAt`. A SUMMARY record in the key-value store holds the mention rate and average rank per engine.
 
@@ -44,7 +49,7 @@ Set `includeAnswerText` to false to leave `answerText` empty; the URLs and compe
 ## Limits
 
 - Up to 60 rows per run (20 questions on 3 engines).
-- **Free Apify plan: a 1-question sample.** On the free Apify plan each run asks 1 question of the first engine in the Engines list only, whatever you chose, and the row is not charged. This limit is set by the Actor developer, not by Apify, because every answer costs money to produce. Upgrade to a paid Apify plan to ask all engines, up to 60 rows per run.
+- **Free Apify plan: a 1-question sample.** On the free Apify plan each run asks 1 question of one engine only (the first in the default Engines list), whatever you chose, and the row is not charged. This limit is set by the Actor developer, not by Apify, because every answer costs money to produce. Upgrade to a paid Apify plan to ask all engines, up to 60 rows per run.
 - Each engine gets at most 2 requests at a time, each request has a 60 second limit, and a timeout, a rate limit or a server error is tried once more.
 - An engine can be switched off on the server; its rows then carry `engine_not_configured`.
 - Not included: other AI search products, repeated asks of the same question, history, and your own provider keys.

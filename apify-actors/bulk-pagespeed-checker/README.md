@@ -1,6 +1,10 @@
-# Core Web Vitals for Every Page in Your Sitemap, as CSV
+# Bulk PageSpeed & Core Web Vitals Checker for a List of URLs
 
-Core Web Vitals for every page in your sitemap, as CSV: give a list of page URLs and get Google PageSpeed Insights results for each one, for mobile and desktop. Export the dataset as CSV, Excel or JSON.
+PageSpeed and Core Web Vitals for a list of page URLs, as CSV: paste the URLs and get Google PageSpeed Insights results for each one, for mobile and desktop. Export the dataset as CSV, Excel or JSON. Example row (illustrative, the example further down):
+
+| url | strategy | status | scores.performance | labMetrics.lcpMs | labMetrics.cls | fieldDataPresent | fieldData.overallCategory |
+|---|---|---|---|---|---|---|---|
+| https://example.com/ | mobile | ok | 87 | 2413 | 0.046 | true | FAST |
 
 **Returns** one row per URL and strategy: `url`, `strategy`, `status`, `scores` (Lighthouse category scores), `labMetrics` (LCP, CLS, TBT, FCP, speed index, TTI), `fieldDataPresent`, `fieldData` and `originFieldData` (real-user Core Web Vitals when Google has them), `error`, `checkedAt`.
 
