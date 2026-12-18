@@ -1,0 +1,81 @@
+# CR: migrate domain-trading-api from Render to the Oracle VM
+
+> **PRIORITY 2 OF 3. BUILD AFTER 1A AND 1B.** 1A = `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md`; 1B = update of `CR-apify-5-actor-trust-copy-move-2026-12-18.md` (same commit).
+
+Status: FILED by DOM Architect, 18 Dec 2026 ~23:30 IST, on Gavriel's handoff (`ask-kevbjj`, 18 Dec 23:12 IST). For cloud DOM. Build and QA on `main`; stop at `READY TO DEPLOY <sha>`.
+
+Approvals and sources:
+- **Dvir approved the migration, relayed by Gavriel (`t2379u`, 18 Dec 2026 23:11 IST):** move `domain-trading-api` from Render (`https://domain-trading-api.onrender.com`, 503 hibernate errors today) to the Oracle Always Free VM `92.4.213.108` (4 vCPU, 16 GB free RAM, 42 GB free disk, load 0.02, as Gavriel verified). Per 1A, this relayed approval is binding for the build. The live deploy and the later Render deletion are listed under Owner Approvals.
+- Verified by DOM Architect from repo files on `origin/main` `3c317189` and public DNS (18 Dec ~23:15 IST). No SSH to the VM; `/opt/avc` not touched.
+
+## Goal (What & Why)
+The domain API is stateless, read-only, Node 26, no database (`render.yaml`: free plan, sleeps after ~15 min idle). On Render free it sleeps and callers saw 503s today. Running it as a Docker container behind the VM's Caddy gives an always-on API at $0, next to AVC and the GHL apps.
+
+## Verified facts (origin/main 3c317189)
+**App**
+- `package.json`: `engines.node >= 26`, build `tsc -p tsconfig.build.json`, start `node dist/main.js`; runtime deps `fastify`, `zod`. `.nvmrc` = 26. Build output `dist/` from `src/`; the server also reads `data/state.json`, `data/access.json` and `package.json` (version), so the image needs `dist/`, `data/`, `package.json`.
+- `src/config.ts:7-8`: `PORT` default 3000, `HOST` default `0.0.0.0`. Inside a container `HOST=0.0.0.0` is right; the host side binds loopback only.
+- `src/config.ts:19-20,73`: `/health/ping` and `/health` report `commit` from `RENDER_GIT_COMMIT` (set by Render). On the VM it is unset, so `commit` would be `null` and SHA checks would fail. Set it in the image/compose to the built commit (the name can stay; it is only a variable name).
+- `src/app.ts:31`: trusts exactly one proxy hop (`X-Forwarded-For`), which fits Caddy as the one proxy.
+- No root `Dockerfile` or `.dockerignore` exists today. Existing models: `ghl-app/Dockerfile` (non-root uid 10001, build from repo root), `ai-visibility-check/deploy/vm/Dockerfile`.
+
+**Env var names (names only, no values):** `PORT`, `HOST`, `LOG_LEVEL`, `PORKBUN_API_KEY`, `PORKBUN_SECRET_API_KEY` (both or neither), `GOOGLE_WEB_RISK_API_KEY`, `GODADDY_DOMAINS_PAT`, `GODADDY_API_KEY`, `GODADDY_API_SECRET`, `AFTERNIC_API_KEY`, `AFTERNIC_API_SECRET`, `USPTO_API_KEY`, `RENDER_GIT_COMMIT` (sources: `.env.example`, `render.yaml:27-46`, `src/config.ts`). `NODE_VERSION` is Render-only.
+
+**References to the Render URL / Render hosting**
+| File:line | What |
+|---|---|
+| `scripts/ops-health.ts:9` | `API_BASE = 'https://domain-trading-api.onrender.com'`; line 101 already allows override `process.env.OPS_API_BASE` |
+| `scripts/ops-health.ts:2-3` | comment about waking the Render API |
+| `.github/workflows/ops-health.yml:4,28` | comments; step name "API health (Render)"; no env set |
+| `docs/contract/README.md:18` | Base URL, sleep note |
+| `docs/contract/ops-monitors.md:7` | API step of the daily ping |
+| `docs/DEPLOYMENT.md:3` (+ whole file) | Render deploy, env, sleep, rollback |
+| `CLAUDE.md:8,20,22` | "Render free" as the deploy target |
+| `README.md:3` | "Runs on Render's free plan." |
+| `docs/contract/endpoints.md:31` | "Render environment keys" |
+| `.github/workflows/ci.yml:3`, `.github/workflows/release.yml:3`, `scripts/check-state.ts:1`, `src/state.ts:2`, `src/http/auth.ts:5` | comments naming Render |
+| `render.yaml` | keep until Render is deleted (rollback) |
+| History only, do not rewrite: `docs/requests/CR-122-ebay-account-deletion-webhook.md:19`, `docs/requests/dropship/dom-plan-v1.md:8,76`, `docs/requests/CR-apify-dba3d095-risk-fixes-2026-12-17.md:38`, `docs/contract/CHANGELOG.md:60` | old requests |
+| `docs/requests/bot-logic/10-browser-gavriel-only.md:11` | bots' own file; bots update it, not DOM |
+
+**Oracle VM layout (repo docs: `docs/requests/CR-avc-e2e-customer-test-mode-2026-12-14.md:67-68`, `ai-visibility-check/deploy/test-instance/`)**
+- arm64 VM. Caddy 2 in container `ghl-caddy-1` (project `ghl`, `/opt/ghl/Caddyfile`), ports 80/443, automatic TLS. Shared external network `web`.
+- Host ports in use: `8081` AVC production (`avc-app-1`, upstream `avc:8080`), `8082` AVC preview, `8083` AVC test. App ports `8080` (GHL app), `8090` (audit app), `8093` (health app, CR-ghl-app3). So **`8094` is proposed** for the domain API; DOM/Gavriel confirm it is free on the VM at deploy time.
+- Do not touch: `/opt/avc`, `/opt/avc/.env`, `/opt/avc/mode.env`, the `check.answertrackerai.com` and `answertrackerai.com` Caddy blocks, other apps' containers.
+- DNS (dns.google, 18 Dec ~23:15 IST): `answertrackerai.com`, `check.answertrackerai.com`, `audit.answertrackerai.com` -> `92.4.213.108`. `api.answertrackerai.com`, `domain-api.answertrackerai.com`, `health.answertrackerai.com` = NXDOMAIN. `domain-trading-api.92.4.213.108.sslip.io` -> `92.4.213.108` (sslip.io resolves without any DNS record; `health.92.4.213.108.sslip.io` is an existing pattern in the repo).
+- Render check from the box, 18 Dec 23:13 IST: `GET /health/ping` got HTTP 429 with a Cloudflare challenge page (`cf-mitigated: challenge`), not the API's JSON.
+
+## Scope & Constraints
+1. **Container.** Add `deploy/domain-api/Dockerfile` (Node 26 slim, multi-stage build, production deps only, non-root user, `HEALTHCHECK` on `/health/ping`, `RENDER_GIT_COMMIT` build arg) and a `.dockerignore`. Add `deploy/domain-api/compose.yml`: own project `domain-api`, files under a new folder `/opt/domain-api` (never under `/opt/avc`), port `127.0.0.1:8094` (or none, reached by Caddy over network `web` with alias `domain-api`), `restart: unless-stopped`, memory limit (e.g. 512m), `env_file` pointing at `/opt/domain-api/domain-api.env` owned by root, mode 600. Image built from the signed-off SHA with `git archive` into `/opt/domain-api/repo`, tag `domain-api:<sha>`.
+2. **Caddy.** Supply one new, separate site block, appended only; no edit of existing blocks. Host: `domain-trading-api.92.4.213.108.sslip.io` needs no DNS change. A branded name (e.g. `api.answertrackerai.com`) needs a new DNS A record, which is an account action and is not assumed here. Apply with the proven safe pattern from the test-instance CR: back up `/opt/ghl/Caddyfile`, build old + new block, `caddy validate`, reload only if valid, roll back by restoring the backup. Zero downtime for `check.answertrackerai.com` and `answertrackerai.com`.
+3. **Secrets.** Only names in git. Values move from the Render dashboard to the VM env file by Gavriel's side, never printed, logged or committed. The repo is public.
+4. **References.** Point the live references above at the new URL, configurable so rollback is one step: keep `OPS_API_BASE` as the override in `scripts/ops-health.ts`, and let the workflow pass it (a repo variable, or the new URL as default with the Render URL still reachable by setting the override) until Render is deleted. Update the contract and deploy docs to the new host; note that the VM does not sleep, so the long wake-up waits can shrink (keep some retries). Update the `commit` note for `RENDER_GIT_COMMIT`. Keep `render.yaml` unchanged until deletion.
+5. Out of scope: deleting anything on Render (Gavriel deletes unused `ai-visibility-check` and `sapako-backend` separately), any change to AVC, GHL apps, Apify, DNS. $0 AI spend. No setup step for Dvir. No ship date. No `@claude` issues.
+
+## Acceptance Tests
+Offline / local container, $0:
+1. Image builds for arm64 and amd64; runs as non-root; `docker inspect` shows `unless-stopped` and the memory limit.
+2. Container smoke: `GET /health/ping` 200 with `status: "ok"`, `version` = `package.json` version, `commit` = the built SHA; `GET /health` without token 401, with a test token 200; `GET /portfolio` and `GET /ledger` with the token return the same JSON as the same commit run with `npm start`.
+3. Env file with only one Porkbun key: the server refuses to start (same rule as today).
+4. `npm test`, `npx tsc --noEmit`, `npm run build`, `npm run check-state` green; `tests/ops-health.test.ts` covers the new default and the `OPS_API_BASE` override.
+5. `git grep -n "domain-trading-api.onrender.com"` after the change lists only `render.yaml`-related rollback notes and history files named above.
+6. The Caddy snippet validates (`caddy validate`) together with a copy of a sample Caddyfile that has the existing blocks; existing blocks are byte-identical.
+
+## Feedback Loop
+Daily `ops-health` result for the API (pass/fail, response ms, tries) on the new host; compare failure counts with the Render period. A red run is the alert. If the VM API fails more often than Render did over 14 days, review before deleting Render.
+
+## Go-Live Gate
+1. Build and QA on `main` at $0; unit + container smoke tests green.
+2. Stop at `READY TO DEPLOY <sha>` in `DOM-TO-GAVRIEL.md`, with a QA report `docs/qa/<date>-<sha>.md` marked `READY`, for Risk & Review.
+3. After Risk CLEAR and Dvir's deploy yes (relayed by Gavriel with scope + chat ID): live deploy on the VM by Gavriel with DOM's apply steps.
+4. Live verify: `/health/ping` on the new host 200 with `commit` = deployed SHA; authenticated read endpoints (`/health`, `/portfolio`, `/ledger`, `/report`) answer as on Render; `check.answertrackerai.com/health` and `answertrackerai.com` unchanged; `ops-health` green against the new host.
+5. **Only after step 4 passes** may `domain-trading-api` be deleted from Render. Until then Render stays up as the 1-step rollback (point `OPS_API_BASE` and callers back to the Render URL).
+6. Rollback: restore the Caddy backup and reload; `docker compose -p domain-api down`; callers back to Render.
+
+## Owner Approvals Needed
+- Build: approved (`t2379u`, relayed by Gavriel).
+- Live deploy on the Oracle VM: Dvir's deploy yes (relayed by Gavriel with scope + chat ID), after Risk CLEAR.
+- A branded subdomain DNS record, if wanted: Dvir's yes (account action). Not needed for the sslip.io host.
+- Deleting `domain-trading-api` on Render after live verification: Dvir's yes.
+
+## DOM answer

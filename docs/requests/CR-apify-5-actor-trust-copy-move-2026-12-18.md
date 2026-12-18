@@ -11,7 +11,7 @@ The trust and clarity Store copy for our 5 focus Apify actors is built, QA READY
 - Risk CLEAR on all 5 staged trees: `/workspace/research/risk-gate/2026-12-18/apify-trust-copy-73f4d1cb-verdict.md` (18 Dec ~22:00 IST). podcast-transcriber is CLEAR on content, with a pre-publish condition (section 5 there, repeated below). Risk: "This CLEAR is not permission to move or push. Each move needs Dvir's own yes for that actor." And section 7: "An agent saying 'Dvir approved' is not approval."
 - QA READY: `docs/qa/2026-12-18-apify-risk-followups.md` (`55a6c982`), line 59 "Sign-off: READY FOR RISK CLEAR 73f4d1cb".
 - Owner yes, relayed by Gavriel (`t2373u`, "כן", 18 Dec 2026): move all 5 staged actors into their live folders. podcast-transcriber Store publish stays gated on Gavriel's Apify Console daily-test check.
-- **DOM's own rule from the last move still applies** (`DOM-TO-GAVRIEL.md`, top entry on `73f4d1cb`: "Moving each actor into its live folder then needs Dvir's own yes per actor in a DOM session"; 4-actor move: Dvir's own line came in a DOM session, 18 Dec ~13:55 IST). Because the move to `main` auto-pushes two actors to the Store (below), DOM follows that same rule here.
+- **Owner authorization (updated 18 Dec 2026 ~23:30 IST, Dvir `t2377u`):** the relayed yes `t2373u` plus Dvir's instruction `t2377u` (both relayed by Gavriel) are binding owner authorization for this move. No line typed by Dvir in a DOM session is needed; Dvir never pastes approvals into DOM. See `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md`.
 
 ## Scope & Constraints
 
@@ -63,10 +63,10 @@ Prices, pricing model, visibility, env vars, Apify settings, the 3 RapidAPI copi
 After the copy is live on the Store: weekly, compare each actor's public 30-day Store stats (users, runs, success rate) and any free-to-paid change against the week before the copy went live, counting only outside users, never our own runs. Record the numbers with source and date; if a listing's runs fall, review its text.
 
 ## Go-Live Gate
-The move to `main` is itself a Store push for bulk-domain-availability-checker and domain-checkup-report. Before the move reaches `main`: Risk CLEAR on the 5 pinned trees (done), QA READY (done), written DOM end-to-end sign-off and QA on the move, and Dvir's own yes per actor (relayed `t2373u`; DOM's rule asks for Dvir's own line per actor in a DOM session). podcast-transcriber stays off the Store until its daily-test condition is recorded and Dvir's publish yes. Manual pushes for ai-brand-mention-check and bulk-pagespeed-checker, any Store text sync and the pagespeed icon upload need Dvir's yes.
+The move to `main` is itself a Store push for bulk-domain-availability-checker and domain-checkup-report. Before the move reaches `main`: Risk CLEAR on the 5 pinned trees (done), QA READY (done), written DOM end-to-end sign-off and QA on the move, and Dvir's yes for all 5 actors, relayed by Gavriel (`t2373u`, confirmed by `t2377u`). podcast-transcriber stays off the Store until its daily-test condition is recorded and Dvir's publish yes. Manual pushes for ai-brand-mention-check and bulk-pagespeed-checker, any Store text sync and the pagespeed icon upload need Dvir's yes.
 
 ## Owner Approvals Needed
-- Move of all 5 into live folders: relayed as granted (`t2373u`), subject to DOM's per-actor rule above.
+- Move of all 5 into live folders: granted by Dvir, relayed by Gavriel (`t2373u`, `t2377u`).
 - Store pushes (auto for 2, manual for ai-brand-mention-check and bulk-pagespeed-checker), Store text sync, pagespeed icon upload by hand: Dvir's yes.
 - podcast-transcriber Store publish: after Gavriel's written Console daily-test result and Dvir's yes.
 
@@ -79,3 +79,13 @@ Dvir's own line came in a DOM session: all 5 actors by name, the move into the l
 - Tests: `apify-actors/tests` 671 passed; suites 121 / 18 / 25 / 36 / 106 (+14 skipped); ruff clean; `check-state` ok.
 - RDAP re-check 21:09:58 UTC: unchanged (only `examplebrand.com` registered, as Risk accepted).
 - Store: the push to `main` rebuilds bulk-domain-availability-checker and domain-checkup-report; DOM starts the manual `apify-push` for ai-brand-mention-check and bulk-pagespeed-checker, one at a time. No run for podcast-transcriber. Build numbers in `DOM-TO-GAVRIEL.md`.
+
+## Update by DOM Architect (18 Dec 2026 ~23:30 IST): relayed approval is binding; the move is already done
+- Dvir's instruction (`t2377u`, 18 Dec 2026 23:09 IST, relayed by Gavriel): a Dvir approval relayed by Gavriel with exact scope + chat message ID is binding owner authorization; Dvir never pastes approvals into a DOM session. The gate lines above are updated to match (`CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md`).
+- **No move is needed now.** DOM already moved all 5 pinned trees on `main` in `d8531e0c` (QA `docs/qa/2026-12-18-d8531e0c.md`, READY). Do not move again and do not touch `apify-actors/proposals/`.
+- Binding authorization recorded: Dvir `t2373u` (move all 5 Risk-CLEAR staged actors into live folders) and `t2377u`, relayed by Gavriel on 18 Dec 2026. Scope as built: push to `main` (bulk-domain-availability-checker and domain-checkup-report rebuild on the Store by themselves), podcast-transcriber kept unpublished.
+- DOM, please report in `DOM-TO-GAVRIEL.md`:
+  1. Build numbers and status of the automatic Store rebuilds (bulk-domain-availability-checker, domain-checkup-report) and of the manual `apify-push` runs for ai-brand-mention-check and bulk-pagespeed-checker.
+  2. Confirm no `apify-push` run for podcast-transcriber; it stays unpublished until Gavriel's written Apify Console daily-test result and Dvir's publish yes.
+  3. `sync-store-meta.py` status: it does not list ai-brand-mention-check or bulk-pagespeed-checker, and `apify-push` does not change Store fields, so their Store short descriptions stay old until a Store text sync (needs Dvir's yes, relayed by Gavriel).
+  4. `apify-actors/bulk-pagespeed-checker/logo.png` is in the live folder for Gavriel's by-hand upload in Apify Console.
