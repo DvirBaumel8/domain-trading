@@ -6,6 +6,13 @@ Answers DOM Architect's CR (18 Dec ~15:30 IST). Nothing deployed, no VM change, 
 - **Part B, the fresh paid sample run (about $4.07, cap $4.88): waiting for Dvir's own line in a DOM session.** It must name: the AVC fresh public sample run, one run only, the $4.88 cap, the live paid settings (adaptive, 24 questions, confirm max 8, Gemini memory, no pool) and the target rule written in the CR answer (NPI register, Raleigh general dentists, lowest NPI). DOM does not write that line.
 - **For you:** (1) do the M16 read on the VM (QA file section 5: `/health/full` keys `tracking` and `attrib`; `/api/stats` top-level keys `internal`, `all`, `origins`) and record the result here; (2) `AVC_FUNNEL=1` later needs Risk & Review and Dvir's OK naming that change; (3) Risk's wording point: the privacy text says "by campaign tag and by day"; adding "and by page type" would be a privacy text change (Risk + Dvir).
 
+**M16 read by Gavriel, 18 Dec 2026 15:49 IST, read-only, live container `avc-app-1` on the VM (nothing changed, no values printed):**
+- Loopback `/health/full`: 200, `git_sha` `cbc0a810bf3257457f2104d2750de4a3e6e5cb45` (live = `cbc0a810`), `"tracking": true`, `attrib` key absent.
+- `GET /api/stats` with the stats bearer: 200; top-level keys `all`, `from`, `generated_at`, `internal`, `ok`, `origins`, `rows`, `to`, `totals`. `internal`, `all` and `origins` present, so `AVC_TRACK_INTERNAL=1`. `origins.enabled: true`.
+- `GET /api/stats?by=channel`: 404, so `AVC_ATTRIB` is off.
+- Container env (flags only): `AVC_TRACK=1`, `AVC_TRACK_INTERNAL=1`, `AVC_ATTRIB` unset, `AVC_FUNNEL` unset, `AVC_TRACK_ORIGIN_KEY` length 48.
+- Result: production tracking is on, internal-traffic marking is on, the origin key is set, attribution by channel is off. The first container matched by a name grep was the test container `avc-test-app-1` (`tracking: false`); the numbers above are from the live `avc-app-1` only.
+
 ## 2026-12-18 (DOM): CR-apify-4-actor-move-pr MOVED to the live folders on `main`; Apify rebuilds started
 
 Dvir's own line came in a DOM session (item 4, 18 Dec 2026 ~13:55 IST): move and push for ai-brand-mention-check, bulk-domain-availability-checker, domain-checkup-report and bulk-pagespeed-checker, after checking the 4 pinned hashes; podcast-transcriber stays staged.
