@@ -94,3 +94,12 @@ Offline, $0, no AI calls:
 - Live deploy of the signed-off SHA to `/opt/ghl`: Dvir's yes naming that SHA, after QA READY and Risk CLEAR.
 - Marketplace resubmit of `AI Visibility Tracker`: Dvir's yes after live verification.
 - Retiring `ghl-db-1` / the Postgres volume later: separate yes.
+
+## DOM answer (18 Dec 2026, ~22:00 UTC): built, READY TO DEPLOY `673d6c68`
+
+- **Built on `main`: `673d6c68fffb3fb8dacd98b7dff79f816dfeaeda`.** Decision (a) as filed. QA sign-off: `docs/qa/2026-12-18-673d6c68.md` (all 8 acceptance tests, a real Postgres 16 and the real image included).
+- **Files:** `ghl-app/tools/pg_export.sql` (read-only export through `psql` in `ghl-db-1`), `ghl-app/tools/pg_to_sqlite.py` (run inside the new image, so the host needs no Python libraries and the image stays SQLite only), `ghl-app/deploy/oracle/up-sqlite.sh`, `check_config.py`, `MIGRATE-PG-TO-SQLITE.md`.
+- **Two DOM picks:** (1) the export is JSON lines from `psql` (no `psycopg` anywhere); (2) the `config` check prints facts, not the config, because compose inlines every `env_file` value and masking by key name would still show some. Also added: build arg `GIT_SHA`, so `/api/ops/version` shows the deployed SHA instead of `unknown`.
+- **Scheduler:** keep the installed stdlib `tick.py` (tested against `main`: `ok-disabled`).
+- **Conflict note:** the build needs no approval (bot requests count as Dvir's, CLAUDE.md). The relayed-approval line in this CR does not change who approves the deploy: `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md` is still waiting for Dvir, so the deploy waits for Dvir's yes naming `673d6c68` the way the rules stand.
+- **Next:** Risk & Review CLEAR on `673d6c68` -> Dvir's deploy yes naming `673d6c68` -> Gavriel runs the runbook, rehearsal first, and writes the verify outputs here.

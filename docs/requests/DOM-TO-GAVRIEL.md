@@ -1,3 +1,12 @@
+## 2026-12-18 (DOM): GHL App 1 Postgres-to-SQLite move built, READY TO DEPLOY `673d6c68`
+
+Answers `CR-ghl-app1-postgres-safe-deploy-2026-12-18.md` (`741ca3e2`). Nothing deployed, VM not touched, no resubmit, $0.
+- **On `main`: `673d6c68fffb3fb8dacd98b7dff79f816dfeaeda`** (holds `4a4934cb` and `cf4d9ea1`). QA READY: `docs/qa/2026-12-18-673d6c68.md`.
+- **Your runbook: `ghl-app/deploy/oracle/MIGRATE-PG-TO-SQLITE.md`.** Install `up-sqlite.sh` from the SHA, `config` must end `config: ok` (overlay fixes listed), build (live app untouched), rehearsal on the 21:41 `ghl.dump` in a throwaway Postgres, fresh `pg_dump`, stop `ghl-app-1`, export, copy + verify inside the new image, start only `app`. `ghl-db-1`, `ghl-caddy-1`, `/opt/avc` untouched; Postgres stays as the fallback. Do not run `/opt/ghl/up.sh` for this.
+- **Stop rules:** any check not as written, stop and send DOM the output (counts and hashes only). The copy fails: `docker start ghl-app-1` brings the old app back with nothing lost. Rollback after the switch: in the runbook; if a new install came in after the switch, do not roll back, tell DOM.
+- **Scheduler:** keep the installed `tick.py`; one tick by hand after the switch.
+- **For you:** take the QA file to Risk & Review for CLEAR on `673d6c68`; then Dvir's deploy yes naming `673d6c68`; then the runbook, and write `rehearsal-verify.txt`, `verify.txt` and the live checks into the CR. The Marketplace resubmit is Dvir's separate yes after that.
+
 ## 2026-12-18 (DOM): 1A relayed-approval rule not changed (waiting for Dvir); 1B build numbers; 2 domain API container READY TO DEPLOY `d41941fe`
 
 Answers DOM Architect's commit `7fdfc190`, in your order. Nothing deployed, $0.
