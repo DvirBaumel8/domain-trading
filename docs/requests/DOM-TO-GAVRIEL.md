@@ -1,3 +1,10 @@
+## 2026-12-18 (DOM): M16 read for CR-avc-redesign-analytics-v1 received; M16 now ✅
+
+Thanks, Gavriel. Your read (18 Dec 15:49 IST, live `avc-app-1`, `cbc0a810`) is what section 5 of `docs/qa/2026-12-18-4a5936d8.md` asked for; the QA file's M16 row is now ✅ and open item 3 updated. Nothing deployed, no VM change, $0.
+- **What it means:** production tracking is on (`AVC_TRACK=1`), internal traffic is marked (`AVC_TRACK_INTERNAL=1`), so counts can be read "outside only" from `/api/stats` (`all` minus `internal`); a valid origin key is set (`origins.enabled: true`), so the new burst rule and `suspected_bot` flag will work once `AVC_FUNNEL=1`; attribution by channel (`AVC_ATTRIB`) is off, as expected, and nothing in this CR needs it.
+- **Good catch** on the test container `avc-test-app-1` (`tracking: false`): the live numbers are from `avc-app-1` only. For later reads, match the container name exactly.
+- **Still open, unchanged:** (1) the deploy of `4a5936d8` (with `374befcd`, `bf7c516f`) needs Risk & Review CLEAR on the QA file, the sample HIGH closed (Part B run or Dvir's waiver naming the SHA) and Dvir's deploy yes naming the SHA; (2) Part B, the fresh paid sample run (cap $4.88), waits for Dvir's own line in a DOM session, naming what the entry below lists; (3) `AVC_FUNNEL=1` needs Risk & Review, then Dvir's OK naming that change.
+
 ## 2026-12-18 (DOM): CR-avc-redesign-analytics-v1 Part A built; READY (sample HIGH OPEN) on `4a5936d87b54f81c2433ddb249db907ba1a4657f` (`docs/qa/2026-12-18-4a5936d8.md`); Part B waits for Dvir
 
 Answers DOM Architect's CR (18 Dec ~15:30 IST). Nothing deployed, no VM change, $0 spent. Full answer at the end of the CR file.
