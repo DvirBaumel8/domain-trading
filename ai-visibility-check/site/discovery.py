@@ -90,7 +90,8 @@ FAQ = (
      "We use your business details to run your check and your email to identify your order. We don't sell data. "
      "See the privacy policy."),
     ("What do I get, and when?",
-     "A short report (2 to 4 pages as a PDF): how often you're named, who's named instead, the likely reasons, and a prioritized fix list. "
+     "A report on a private web page and the same report as a PDF (its length depends on the run): how often you're named, "
+     "who's named instead, the likely reasons, and a prioritized fix list. "
      "The AI Visibility Check is delivered within 2 business days after payment and completed intake."),
     ("What does it cost?",
      f"The AI Visibility Check is ${CHECK_PRICE}, one time, in US dollars, paid at checkout."),
@@ -328,10 +329,23 @@ def agency_nav_item():
     return '<a href="/agency.html">For agencies</a>' if products.agency_on() else ""
 
 
+# The delivery promise, word for word as thanks.html says it (tests/test_quick_fixes_1218.py).
+DELIVERY_TIMING = "within 2 business days after payment and completed intake"
+
+
+def arrives_html():
+    """"What arrives & when", inside the price card next to the $149 button (CR-avc-homepage-sample-quick-fixes-2026-12-18
+    item 2): what the buyer gets and when, in three short lines."""
+    return ('<div class="arrives"><p><b>What arrives &amp; when</b></p><ul>'
+            '<li>Your report on a private web page (HTML), plus the same report as a PDF.</li>'
+            '<li>A prioritized fix list, each fix with its evidence grade and effort.</li>'
+            f'<li>Delivered {DELIVERY_TIMING}.</li></ul></div>')
+
+
 def price_card_html():
     """The price card: used by the hero and the repeat block, one copy and one link."""
-    return (f'<div class="pricecard"><p class="priceline"><b>$149</b> one-time</p>'
-            '<p class="small">Delivered within 2 business days after payment and completed intake.</p>'
+    return ('<div class="pricecard"><p class="priceline"><b>$149</b> one-time</p>'
+            + arrives_html() +
             f'<a class="btn" data-pay="payLinkCheck" href="{PAY_URL()}">Get the full report \u2014 $149</a>'
             '<a class="btn ghost" href="/#check">Try the free quick check</a>'
             '<p class="small"><a href="/refunds.html">Refund policy</a> \u00b7 Secure checkout by Polar</p>'

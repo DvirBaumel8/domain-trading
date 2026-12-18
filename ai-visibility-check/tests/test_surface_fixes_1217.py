@@ -68,14 +68,13 @@ class ServedPages(unittest.TestCase):
 
     def test_wide_images_have_a_responsive_rule(self):
         rules = {m.group(1) for m in re.finditer(r"img\.([\w-]+)\{[^}]*max-width:100%", CSS)}
-        sample_rule = re.search(r"\.sample img\{[^}]*width:100%", CSS)
         for p, html in self.pages.items():
             for img in re.findall(r"<img\b[^>]*>", html):
                 w = re.search(r'\bwidth="(\d+)"', img)
                 if not w or int(w.group(1)) <= 360:
                     continue
                 cls = re.search(r'\bclass="([^"]*)"', img)
-                ok = bool(cls and set(cls.group(1).split()) & rules) or bool(sample_rule and "sample-report.png" in img)
+                ok = bool(cls and set(cls.group(1).split()) & rules)
                 self.assertTrue(ok, f"{p}: {img}")
 
     def test_city_card_scales(self):

@@ -1,6 +1,6 @@
 """The public sample (CR-avc-sample-raleigh-2026-12-04; rebuilt from the 18 Dec 2026 paid-settings run, CR-avc-redesign-analytics-v1
 Part B): static files only, no network."""
-import hashlib, json, os, re, struct, sys, unittest
+import json, os, re, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..", "site")
@@ -26,13 +26,6 @@ OLD_FIGURES = ("2/15", "6 / 62", "6 of 62", "56 of 62", "15 AI answers", "score 
 def pdf_text():
     from pypdf import PdfReader
     return " ".join(p.extract_text() for p in PdfReader(os.path.join(SITE, "sample-report.pdf")).pages)
-
-
-def png_dims():
-    with open(os.path.join(SITE, "assets", "sample-report.png"), "rb") as f:
-        head = f.read(24)
-    assert head[:8] == b"\x89PNG\r\n\x1a\n"
-    return struct.unpack(">II", head[16:24])
 
 
 def public_page_texts():
@@ -113,9 +106,6 @@ class SampleSwap(unittest.TestCase):
                 self.assertNotIn(old, page, old)
             self.assertNotIn(DUSANUN, page)
         self.assertNotRegex(s, r"\bscore 13\b|<b>13</b>\s*<span>out of 100")
-        w, h = png_dims()
-        self.assertEqual((w, h), (pins["png_width"], pins["png_height"]))
-        self.assertIn(f'width="{w}" height="{h}"', read("index.html"))
 
     def test_sample_pins_equal_the_run_record(self):
         """The pins agree with the 18 Dec run's own order log (CR-avc-redesign-analytics-v1 Part B): same score, same
@@ -136,16 +126,12 @@ class SampleSwap(unittest.TestCase):
         self.assertEqual(snap["count"], len(snap["entries"]))
         self.assertTrue(any(e["npi"] == "1003852922" for e in snap["entries"]))     # the target fixed before the run
 
-    def test_site_png_is_byte_identical_to_the_docs_asset(self):
-        docs = os.path.join(HERE, "..", "..", "docs", "requests", "assets", "avc-sample-2026-12-18", "sample-report.png")
-        digest = lambda path: hashlib.sha256(open(path, "rb").read()).hexdigest()
-        self.assertEqual(digest(os.path.join(SITE, "assets", "sample-report.png")), digest(docs))
-        self.assertEqual(digest(docs), "fc4974eb606df1b96263398972df50df8ebb14c561861f5895197c6ac28c2ade")
-
-    def test_picture_is_900_wide_and_declared_so(self):
-        self.assertEqual(png_dims()[0], 900)
-        self.assertEqual(PINS["png_width"], 900)
-        self.assertIn(f'width="900" height="{PINS["png_height"]}"', read("index.html"))
+    def test_home_has_no_full_page_picture(self):
+        """CR-avc-homepage-sample-quick-fixes-2026-12-18 item 1: the tall picture is gone from the home page and the site;
+        the hero preview and the sample link stay, and the pins no longer carry a picture size."""
+        self.assertNotIn("sample-report.png", read("index.html"))
+        self.assertFalse(os.path.exists(os.path.join(SITE, "assets", "sample-report.png")))
+        self.assertFalse({"png_width", "png_height"} & set(PINS))
 
     def test_public_pages_agree_with_the_sample(self):
         import re

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from .money import micros, usd
 from .niches import Niche
-from .parse import find_mentions
+from .parse import drop_question_phrases, find_mentions, question_phrases
 from .prompts import generate_prompts
 from .providers.base import ProviderError
 from .reasons import build_findings
@@ -68,6 +68,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     if target not in [getattr(r, "name", r) for r in roster_names]:
         roster_names.append(target)
     prompts = list(prompts) if prompts else generate_prompts(niche, city, n_prompts, seed)   # prompts: test mode only
+    asked = question_phrases(prompts)       # a "name" that is a phrase of our own questions is left out (parse.py)
     records = records_out if records_out is not None else []
     errors, cost_m, real_m, outcomes = [], 0, 0, []        # money in whole micro-dollars (aicore.meter.micros)
     stopped_info, reused, calls = None, 0, 0
@@ -114,7 +115,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
                     cost_m += micros(ans.cost_usd)
                     real_m += micros((ans.usage or {}).get("cost_usd", 0.0))
                 try:
-                    mentions = find_mentions(ans.text, roster_names, city=city)
+                    mentions = drop_question_phrases(find_mentions(ans.text, roster_names, city=city), asked)
                 except Exception:       # a malformed answer must not stop the run
                     errors.append(f"{prov.name}: parse_error")
                     outcomes.append({"provider": prov.name, "prompt_no": pi, "run": r, "ok": False,
@@ -140,7 +141,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
             if (eng, text, r) in done or text not in intents or (ans.usage or {}).get("reused") or not (ans.text or "").strip():
                 continue
             try:
-                records.append((ans, find_mentions(ans.text, roster_names, city=city), intents[text]))
+                records.append((ans, drop_question_phrases(find_mentions(ans.text, roster_names, city=city), asked), intents[text]))
             except Exception:
                 errors.append(f"{eng}: parse_error")
     sc = score_audit(target, records)
@@ -171,9 +172,10 @@ def result_from_saved(niche, city, target, raw_answers, roster_names, citation_o
     if target not in [getattr(r, "name", r) for r in names]:
         names.append(target)
     records = []
+    asked = question_phrases({x["prompt"] for x in raw_answers})
     for x in raw_answers:
         ans = saved_answer(x)
-        records.append((ans, find_mentions(ans.text, names, city=city), x["intent"]))
+        records.append((ans, drop_question_phrases(find_mentions(ans.text, names, city=city), asked), x["intent"]))
     sc = score_audit(target, records)
     prompts = []
     for x in raw_answers:

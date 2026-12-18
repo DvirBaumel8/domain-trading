@@ -34,7 +34,8 @@ class PageCopy(unittest.TestCase):
         pages.append(" ".join(a for _, a in discovery.HOME_FAQ))
         for p in pages:
             self.assertNotRegex(p, r"(?i)one[- ]page|1[- ]page")
-        self.assertIn("2 to 4 pages", " ".join(a for _, a in discovery.HOME_FAQ))
+        # no page count any more: the length depends on the run (CR quick fixes 18 Dec, item 6; tests/test_quick_fixes_1218.py)
+        self.assertIn("its length depends on the run", " ".join(a for _, a in discovery.HOME_FAQ))
 
 
 class RefundLink(unittest.TestCase):
@@ -135,7 +136,8 @@ class SummaryAndCss(unittest.TestCase):
         self.assertEqual(report_parts.summary(golden_result(), label).count(label), 1)
         html = open(os.path.join(SITE, "sample-report.html"), encoding="utf-8").read()
         para = re.search(r"<p class='counted summ'>(.*?)</p>", html).group(1)
-        self.assertEqual(para.count(label), 1)
+        self.assertEqual(para.count(label), 0)                 # the sample says "This practice" (CR quick fixes 18 Dec)
+        self.assertEqual(para.count("This practice scores"), 1)
 
     def test_long_names_wrap_and_print_is_readable(self):
         css = report_pro.CSS

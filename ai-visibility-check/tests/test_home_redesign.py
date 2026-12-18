@@ -79,9 +79,10 @@ class HomeCheckout(PageBase):
 
     def test_the_one_price_card_is_in_buy_and_says_2_business_days(self):
         body = self.get("/")[1]
-        cards = re.findall(r'<div class="pricecard">.*?</div>', body, re.S)
-        self.assertEqual(len(cards), 1)
-        self.assertIn(cards[0], body.split('<section id="buy">', 1)[1].split("</section>", 1)[0])
+        self.assertEqual(body.count('<div class="pricecard">'), 1)
+        buy = body.split('<section id="buy">', 1)[1].split("</section>", 1)[0]
+        cards = [discovery.price_card_html()]          # the card holds the "What arrives & when" block (a nested div)
+        self.assertIn(cards[0], buy)
         for text in ("$149</b> one-time", "Delivered within 2 business days after payment and completed intake.",
                      "Refund policy", "Secure checkout by Polar", "Get the full report", "Try the free quick check",
                      "No ranking guarantees. </b>" if False else "No ranking guarantees."):

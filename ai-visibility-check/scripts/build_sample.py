@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
 """Build the public sample report from the 18 Dec 2026 paid-settings run (CR-avc-redesign-analytics-v1 Part B), $0, no network.
 
-  python3 ai-visibility-check/scripts/build_sample.py [--png]
+  python3 ai-visibility-check/scripts/build_sample.py
 
 Inputs (engine/tests/fixtures/sample-2026-12-18/): the run's stored answers.json and order-log.json and the NPI register
 snapshot that run used. The answers are replayed through the real paid order path (aivis.order.run_order, live
 settings: AIVIS_ROUNDS=adaptive, AIVIS_PROMPTS=24, AIVIS_GEMINI_MODE=memory); every answer is stored, so no provider
 is called and nothing is spent (the script stops if the replay would make a call).
 Writes site/sample-report.html, site/sample-report.pdf, the hero preview in site/index.html (between its markers) and
-engine/tests/fixtures/sample-pins.json, and prints the pins. With --png it also makes site/assets/sample-report.png
-with a headless Chrome/Chromium (900 px wide, full page height) and sets the <img> size in site/index.html from the
-real picture. Without --png the PNG is read as it is. Re-running on unchanged inputs gives byte-identical HTML, PDF and pins.
+engine/tests/fixtures/sample-pins.json, and prints the pins. The sample speaks about the practice in the third person
+(report_pro.render(sample=True), report_pdf.build(sample=True)). The home page shows the hero preview and a link, no
+full-page picture (CR-avc-homepage-sample-quick-fixes-2026-12-18 item 1). Re-running on unchanged inputs gives
+byte-identical HTML, PDF and pins.
 """
 import argparse
 import datetime
 import json
 import os
-import re
 import shutil
-import struct
-import subprocess
 import sys
 import tempfile
 
@@ -29,7 +27,6 @@ import golden  # noqa: E402  (puts the engine on the path; numbers() and write_j
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 SITE = os.path.join(ROOT, "site")
-PNG = os.path.join(SITE, "assets", "sample-report.png")
 PINS = os.path.join(golden.FIX, "sample-pins.json")
 RUN = os.path.join(golden.FIX, "sample-2026-12-18")     # answers.json, order-log.json, register-snapshot.json
 CASE = "sample-2026-12-18"
@@ -42,7 +39,6 @@ LIVE_ENV = {"AIVIS_ROUNDS": "adaptive", "AIVIS_PROMPTS": "24", "AIVIS_CONFIRM_MA
             "AIVIS_ANSWER_POOL_DIR": ""}
 LABEL = "A general dental practice in Raleigh, NC"     # the public label; the practice's name never appears
 CITY = "Raleigh, NC"
-WIDTH = 900
 RULE = ("The practice was picked before the run by a fixed rule, not from the answers: in the US NPI registry, the "
         "active general-dentistry practice with a Raleigh practice address and the lowest NPI number.")
 RUN_NOTE = ("Real run on 18 Dec 2026 for a real general dental practice in Raleigh, NC (its name is withheld), on that "
@@ -52,7 +48,7 @@ RUN_NOTE = ("Real run on 18 Dec 2026 for a real general dental practice in Ralei
             "from the AI model alone. Names were checked against the US NPI registry as read on the run day. " + RULE +
             " Today's paid reports ask ChatGPT and Claude with web search and Gemini from the model's own knowledge, "
             "without web search. A paid report checks ChatGPT, Gemini and Claude and asks {floor} or more questions per "
-            "assistant, about your business, so its numbers will differ from this sample.")
+            "assistant, about the business that ordered it, so its numbers will differ from this sample.")
 REG_WORDING = ("checked against official registers (e.g. the US NPI registry)",
                "checked against official registers where one exists (dentists, orthodontists, chiropractors), e.g. the US NPI registry")
 REF_TAG = '<script src="assets/ref.js"></script></body>'
@@ -124,11 +120,11 @@ def build_files():
     undo = golden._fixed_pdf_date(datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc))
     try:
         pdf = report_pdf.build(result, DATE, "AI Visibility Check", anonymize=True, target_label=LABEL,
-                               run_note=note, city_label=CITY)
+                               run_note=note, city_label=CITY, sample=True)
     finally:
         undo()
     facts = [f.format(blank=blank, total=total) for f in PREVIEW_FACTS if blank or "{blank}" not in f]
-    preview = report_pro.preview_card(result, LABEL, CITY, facts)
+    preview = report_pro.preview_card(result, LABEL, CITY, facts, framing=report_pro.rp.SAMPLE_SCORE_LINE)
     return answers, result, html, pdf, preview
 
 
@@ -146,62 +142,8 @@ def set_preview(preview):
             f.write(new)
 
 
-def png_size(path):
-    with open(path, "rb") as f:
-        head = f.read(24)
-    if head[:8] != b"\x89PNG\r\n\x1a\n":
-        raise RuntimeError(path + " is not a PNG")
-    return struct.unpack(">II", head[16:24])
-
-
-def browser():
-    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
-        p = shutil.which(name)
-        if p:
-            return p
-    raise RuntimeError("no headless browser found (google-chrome, chromium)")
-
-
-def make_png(html_path):
-    """Screenshot of the sample opened as a file: 900 px wide, full page height."""
-    exe = browser()
-    base = [exe, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1"]
-    with tempfile.TemporaryDirectory() as tmp:
-        probe = os.path.join(tmp, "probe.html")        # a copy that writes its own height into the page title
-        with open(html_path, encoding="utf-8") as f:
-            page = f.read()
-        page = page.replace("</body>", "<script>document.title='H='+document.documentElement.scrollHeight</script></body>", 1)
-        with open(probe, "w", encoding="utf-8") as f:
-            f.write(page)
-        out = subprocess.run(base + [f"--window-size={WIDTH},2000", "--dump-dom", "file://" + probe],
-                             capture_output=True, text=True, timeout=120, check=True).stdout
-        m = re.search(r"<title>H=(\d+)</title>", out)
-        if not m:
-            raise RuntimeError("could not measure the page height")
-        height = int(m.group(1))
-        shot = os.path.join(tmp, "shot.png")
-        subprocess.run(base + [f"--window-size={WIDTH},{height}", "--screenshot=" + shot, "file://" + html_path],
-                       capture_output=True, text=True, timeout=120, check=True)
-        shutil.copyfile(shot, PNG)
-    print("browser:", exe)
-
-
-def set_img_size(w, h):
-    path = os.path.join(SITE, "index.html")
-    with open(path, encoding="utf-8") as f:
-        s = f.read()
-    new, n = re.subn(r'(<img[^>]*src="[^"]*sample-report\.png"[^>]*?)width="\d+" height="\d+"', rf'\1width="{w}" height="{h}"', s)
-    if n != 1:
-        raise RuntimeError(f"expected one sample <img> with width and height in index.html, found {n}")
-    if new != s:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(new)
-
-
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--png", action="store_true", help="make the PNG with a headless browser")
-    args = ap.parse_args(argv)
+    argparse.ArgumentParser(description=__doc__).parse_args(argv)
     answers, result, html, pdf, preview = build_files()
     case = {"id": CASE, "kind": "real-paid-settings", "provenance": "SAMPLE-261218", "niche": INTAKE["niche"]}
     nums = golden.numbers(case, None, answers, result)
@@ -210,13 +152,9 @@ def main(argv=None):
     with open(os.path.join(SITE, "sample-report.pdf"), "wb") as f:
         f.write(pdf)
     set_preview(preview)
-    if args.png:
-        make_png(os.path.join(SITE, "sample-report.html"))
-    w, h = png_size(PNG)
-    set_img_size(w, h)
     pins = {k: nums[k] for k in ("case", "questions", "answers_total", "answers_blank", "answers_counted", "engines",
                                  "target_hits", "score", "other_businesses", "register")}
-    pins.update({"date": DATE, "reasks": result.run_info["reasks"], "png_width": w, "png_height": h})
+    pins.update({"date": DATE, "reasks": result.run_info["reasks"]})
     golden.write_json(PINS, pins)
     print(json.dumps(pins, indent=1, sort_keys=True))
     return 0

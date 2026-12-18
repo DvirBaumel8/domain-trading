@@ -168,12 +168,15 @@ class C3Questions(unittest.TestCase):
         self.assertEqual(tbl.count("<span class='st y'>Named</span>"), 2)
 
     def test_appear_line(self):
-        page = sample_page()
+        page = render(result(), anonymize=True, target_label=LABEL, date=DATE)     # a paid report lists the questions
         line = re.search(r"You appear for: (.*?)\. You never appear for: (.*?)</p>", page, re.S)
         self.assertIn("crowns", line.group(1))
         self.assertNotIn("crowns", line.group(2))
         for word in ("gentle", "highly rated", "Invisalign", "emergency"):
             self.assertIn(word, line.group(2))
+        # the public sample says it in one line; the table below shows each question (CR quick fixes 18 Dec, item 7)
+        self.assertRegex(sample_page(), r"<p class='sub'>This practice appears for 1 of the \d+ questions\.</p>")
+        self.assertNotIn("You appear for", sample_page())
 
     def test_anonymised_section_has_no_real_name_and_guard_still_raises(self):
         res = result()

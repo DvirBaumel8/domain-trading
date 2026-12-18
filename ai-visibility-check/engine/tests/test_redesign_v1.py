@@ -118,10 +118,10 @@ class Layout(unittest.TestCase):                # acceptance 5 (M7, M9)
             self.assertIn("effort: ", c)
             self.assertRegex(c, r"<span class='tag( e)?'>[^<]+</span><span class='tag'>effort")
         self.assertNotRegex(self.page.lower(), r"impact")
-        self.assertIn(rp.NO_PROOF, self.page)
+        self.assertIn(rp.third_person(rp.NO_PROOF), self.page)       # the sample: "whether AI names this practice"
 
     def test_could_not_confirm_keeps_the_explanation_outside_details_and_prints_the_list(self):
-        sec = self.page.split("Could not confirm; check these yourself</h2>", 1)[1]
+        sec = self.page.split("Could not confirm; check these by hand</h2>", 1)[1]      # the sample's third person
         before, inside = sec.split("<details class='cc'>", 1)
         self.assertIn("may well be real businesses", before)
         self.assertRegex(inside, r"^<summary>Show all 44 names</summary>")
@@ -165,15 +165,17 @@ class PdfParity(unittest.TestCase):             # acceptance 7 (M8): every headl
             brand = kw.pop("brand", "AI Visibility Check")
             html_kw = dict(kw, sample=bool(kw.get("run_note")))
             page = flat(render(res, date=DATE, brand=brand, **html_kw))
-            text = text_of(report_pdf.build(res, DATE, brand, **kw))
+            text = text_of(report_pdf.build(res, DATE, brand, **html_kw))
             kw["brand"] = brand if name == "agency" else kw.get("brand")
+            # the public sample's verdict says "this practice" (CR quick fixes 18 Dec, item 4); the others name the business
+            label = rp.SAMPLE_SUBJECT if html_kw["sample"] else (kw.get("target_label") or res.target)
             wanted = [f"{s.score}", f"{hits}/{s.total_answers}", "4 of 48", "48", rp.counted_line(s),
-                      rp.blank_sentence(s.blank_answers), rp.verdict(res, kw.get("target_label") or res.target)]
+                      rp.blank_sentence(s.blank_answers), rp.verdict(res, label)]
             wanted += [f"{p.target_hits}/{p.answers} ({p.rate:.0%})" for p in s.providers]
             if "partial_note" in kw:
                 wanted += [PARTIAL, "Do not rely on these numbers."]
             if kw.get("run_note"):
-                wanted += ["This is a sample report.", re.sub(r"\s+", " ", sample_notice(NOTE, True))]
+                wanted += ["This is a sample report.", re.sub(r"\s+", " ", sample_notice(NOTE, True)), rp.SAMPLE_SCORE_LINE]
             for w in wanted:
                 self.assertIn(w, page, (name, w))
                 self.assertIn(w, text, (name, w))

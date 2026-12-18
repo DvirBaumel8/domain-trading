@@ -2,6 +2,7 @@
 engine display names, the blank-answer sentence, the 3-sentence summary, one row per question, the sources view."""
 import hashlib
 import os
+import re
 
 from .score import other_businesses, question_rows, QUESTION_LABEL
 
@@ -93,11 +94,61 @@ def _short(q: str) -> str:
     return q.strip().rstrip("?").strip()
 
 
-def appear_line(rows) -> str:
+def appear_line(rows, sample=False) -> str:
+    """The line above the question table. The public sample says it in one line (the table shows each question);
+    a paid report lists the questions as before."""
+    if sample:
+        asked = [r for r in rows if r["appears"] is not None]
+        yes = sum(1 for r in asked if r["appears"])
+        return f"This practice appears for {yes or 'none'} of the {len(asked)} questions."
     yes = [f"“{_short(r['prompt'])}”" for r in rows if r["appears"]]
     no = [f"“{_short(r['prompt'])}”" for r in rows if r["appears"] is False]
     return (f"You appear for: {'; '.join(yes) if yes else 'none of the questions'}. "
             f"You never appear for: {'; '.join(no) if no else 'none of the questions'}.")
+
+
+# The public sample speaks about the practice, never to the reader as if the sample were theirs (CR-avc-homepage-sample-
+# quick-fixes-2026-12-18 item 3). Paid and agency reports keep "you". Text inside “...” (questions and AI answers,
+# quoted as asked) is never changed.
+SAMPLE_SUBJECT = "this practice"
+SAMPLE_SCORE_LINE = ("The score measures how often AI named this practice, not how good it is. The report shows who AI "
+                     "names instead and lists the concrete fixes, each with its evidence grade; no fix promises a ranking.")
+_THIRD = tuple((re.compile(a), b) for a, b in (
+    (r"\bYour own\b", "This practice's own"), (r"\byour own\b", "this practice's own"),
+    (r"\bYour\b", "The practice's"), (r"\byour\b", "the practice's"),
+    (r"\bYou were named\b", "This practice was named"), (r"\byou were named\b", "this practice was named"),
+    (r"\byou are named\b", "this practice is named"), (r"\bwho you treat\b", "who it treats"),
+    (r"\bservice you offer\b", "service it offers"), (r"\bwhere you ordered this report\b", "where this report was ordered"),
+    (r"\bbusinesses you should know about\b", "businesses worth knowing about"),
+    (r"\bcheck these yourself\b", "check these by hand"),
+    (r"\bYou\b", "This practice"), (r"\byou\b", "this practice"),     # what is left is an object: "named you", "instead of you"
+))
+_QUOTED = re.compile(r"(“[^”]*”)")
+
+
+def third_person(text: str) -> str:
+    """The sample's wording of a report sentence: second person about the business becomes third person about the
+    practice. Quoted questions and AI answers (“...”) stay exactly as asked or given."""
+    parts = _QUOTED.split(text)
+    for i in range(0, len(parts), 2):
+        for rx, sub in _THIRD:
+            parts[i] = rx.sub(sub, parts[i])
+    return "".join(parts)
+
+
+_CREDENTIAL = frozenset("dds dmd md do pa pc pllc llc inc ltd lp llp rn np jd esq ms ma phd".split())
+
+
+def readable_quote(q: str) -> bool:
+    """A quote that reads as a sentence on its own once the name before it is gone: it starts with a capital letter, a
+    digit or an opening quote, and not with a credential or legal suffix that belonged to the name ("DDS (4.9 from 17
+    reviews)." is what is left of "Jane Roe, DDS (4.9 from 17 reviews)."). The anonymized sample drops the rest; nothing
+    is rewritten."""
+    q = q.strip()
+    first = re.match(r"[A-Za-z]+", q)
+    if not q or not (q[0].isupper() or q[0].isdigit() or q[0] in "“\"'"):
+        return False
+    return not (first and first.group(0).lower() in _CREDENTIAL)
 
 
 def summary(result, tlabel: str) -> str:

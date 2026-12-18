@@ -223,7 +223,7 @@ class RegisterMatch(unittest.TestCase):
         self.assertNotIn("names matched the official register", page)
         self.assertNotIn("not found", kpis)
         self.assertNotIn("may not exist", page)
-        self.assertIn("Could not confirm; check these yourself", page)
+        self.assertIn("Could not confirm; check these by hand", page)
 
 
 class OneCount(unittest.TestCase):

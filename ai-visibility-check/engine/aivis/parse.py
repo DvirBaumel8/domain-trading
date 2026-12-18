@@ -505,6 +505,27 @@ class Found(list):
         self.short_forms = []      # bare forms with no business word ('Kedefen'): see score.other_businesses
 
 
+def question_phrases(questions) -> list:
+    """The run's own questions, normalized and padded, for drop_question_phrases."""
+    return [f" {normalize(getattr(q, 'text', q))} " for q in questions]
+
+
+def drop_question_phrases(mentions, phrases):
+    """Leave out an unverified "name" that is a whole phrase of one of the run's own questions: an answer heading such as
+    "Dental Anxiety:" (asked "Need help with dental anxiety ...") is the question's topic, not a business. A register
+    match is always kept. phrases: question_phrases(...). Works in place (a Found keeps its identity); a drop is counted
+    in `dropped`, like every other name-filter drop. -> mentions."""
+    if not phrases:
+        return mentions
+    keep = [m for m in mentions if m.verified or not normalize(m.raw)
+            or not any(f" {normalize(m.raw)} " in q for q in phrases)]
+    if len(keep) != len(mentions):
+        if isinstance(mentions, Found):
+            mentions.dropped += len(mentions) - len(keep)
+        mentions[:] = keep
+    return mentions
+
+
 def find_mentions(text: str, roster_names=(), city: str = "") -> list:
     """Structured candidates first; then roster names that appear in prose.
 

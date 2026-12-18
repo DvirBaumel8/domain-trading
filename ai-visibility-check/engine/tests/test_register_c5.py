@@ -35,7 +35,8 @@ def kpi_row(page):
 
 
 def unconfirmed_list(page):
-    box = page.split("Could not confirm; check these yourself</h2>", 1)[1].split("</details>", 1)[0]
+    # a paid report says "check these yourself"; the public sample (sample=True) "check these by hand"
+    box = re.split(r"Could not confirm; check these (?:yourself|by hand)</h2>", page, maxsplit=1)[1].split("</details>", 1)[0]
     return re.findall(r"<span class='chip'>(.*?)</span>", box)
 
 

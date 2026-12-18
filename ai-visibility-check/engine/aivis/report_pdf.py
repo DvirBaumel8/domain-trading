@@ -12,7 +12,7 @@ import re
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import report_parts as rp
-from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer, sample_notice
+from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer, rp_quotes, sample_notice
 from .score import other_businesses
 from .sources import TYPE_LABEL, unresolved_line
 
@@ -50,9 +50,11 @@ def _rgb(accent):
 
 
 def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, contact_line=None, footer=None, partial_note="",
-          report_id=None, support_email=None, anonymize=False, target_label=None, run_note="", city_label=None):
+          report_id=None, support_email=None, anonymize=False, target_label=None, run_note="", city_label=None,
+          sample=False):
     """run_note (the public sample only): the sample note of the HTML sample is printed under the summary, and the
-    web-search lines say "on that run"."""
+    web-search lines say "on that run". sample=True: the public sample's wording, as in report_pro.render(sample=True):
+    third person about the practice, the one-line question summary and the score line."""
     from fpdf import FPDF
     s = result.score
     rid = report_id or rp.report_id(result, date)
@@ -62,6 +64,9 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     scrub, secret, secret_words, city_name = (_anonymizer(result, others, tl, city_label) if anonymize
                                               else (lambda t, words=False: t, [], [], ""))
     drawn = []
+    v = rp.third_person if sample else (lambda t: t)
+    slabel = rp.SAMPLE_SUBJECT if sample else tl
+    sumlabel = slabel[:1].upper() + slabel[1:] if sample else tl
 
     def T(v, limit=1200, words=False):
         out = _t(scrub(str(v), words=words), limit)
@@ -136,7 +141,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     blank_line = rp.blank_sentence(s.blank_answers)
     if not (logo_png or accent or prepared_for or contact_line or footer):
         body(T(f"Business: {tl} | Report date: {date} | Report ID: {rid}" + (f" | Support: {support}" if support else "")))
-    body(T(rp.REFUND_LINE))
+    body(T(v(rp.REFUND_LINE)))
     if partial_note:                 # M4: the partial notice stays at the top, before the score
         pdf.ln(2)
         card(lambda: body(T(partial_note + ("" if partial_note.startswith("Partial report:") else " Do not rely on these numbers."), 700),
@@ -158,7 +163,9 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
                                                           "names for this trade are not register-checked")))]
 
     def summary_card():
-        body(T(rp.verdict(result, tl), 400), bold=True)
+        body(T(rp.verdict(result, slabel), 400), bold=True)
+        if sample:
+            body(T(rp.SAMPLE_SCORE_LINE, 400))
         pdf.ln(1)
         y = pdf.get_y()
         pdf.set_font("Helvetica", "B", 26)
@@ -187,7 +194,7 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         if blank_line:
             body(T(f"{rp.counted_line(s)} {blank_line} Every rate below uses only the answers that came back with text."))
         pdf.ln(1)
-        body(T(rp.summary(result, tl), 900))
+        body(T(v(rp.summary(result, sumlabel)), 900))
     card(summary_card, accent_bar=(r, g, b))
     if run_note:                     # M3: the sample facts right under the summary card, body size, in full
         card(lambda: (body(T("This is a sample report.", 100), bold=True), body(T(sample_notice(run_note, anonymize, bool(getattr(result, "run_info", None))), 1500))))
@@ -195,14 +202,14 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     body(T(f"Engines: {rp.engines_line(s.providers)}." + ("" if one_mode else " " + rp.MODE_NOTE)))
     heading("By AI assistant")
     for p in s.providers:
-        body(T(f"{rp.engine_name(p.provider)}{'' if one_mode else ' (' + p.mode + ')'}: named you "
+        body(T(f"{rp.engine_name(p.provider)}{'' if one_mode else ' (' + p.mode + ')'}: {v('named you')} "
                f"{p.target_hits}/{p.answers} ({p.rate:.0%}), 95% range {p.ci[0]:.0%}-{p.ci[1]:.0%}"))
     if one_mode:
         body(T(f"Every answer used {one_mode.replace('-', ' ')}" + (" on that run." if run_note else ".")))
     rows = rp.question_view(result)
     if rows:
         heading("What was asked, question by question")
-        body(T(rp.appear_line(rows), 1500))
+        body(T(rp.appear_line(rows, sample=sample), 1500))
         pdf.ln(1)
         engs = [p.provider for p in s.providers] or sorted({e for rw in rows for e in rw["engines"]})
         for rw in rows:              # one block per question: the question, a text status per engine, who was named
@@ -234,11 +241,11 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         for d in doms[:8]:
             body(T(f"{d['host']} ({TYPE_LABEL.get(d['type'], d['type'])}): cited {d['count']} {'time' if d['count'] == 1 else 'times'}"))
         you = ev.get("you_cited", 0)
-        body(T((f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
-                "No cited page looked like your own site or listing.")
+        body(T(v(f"Your own site or listing looks to be among the cited pages ({you} citations)." if you else
+                 "No cited page looked like your own site or listing.")
                + (" " + unresolved_line(ev) if unresolved_line(ev) else
                   f" {ev['unresolved']} cited pages were Google redirect links we could not resolve." if ev.get("unresolved") else "")))
-    quotes = [(n, q) for n, q in ev.get("quotes", []) if n != result.target]
+    quotes = rp_quotes(ev, result.target, anonymize)
     if quotes:
         heading("Why AI picked the top names")
         for n, qs in quotes:
@@ -247,10 +254,10 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     ex = rp.example_answer(result)
     if ex:
         heading("Example answer")
-        body(T(f"Asked \"{ex[0]}\", {ex[1]} named: {', '.join(ex[2])}. Not you.", 900))
+        body(T(f"Asked \"{ex[0]}\", {ex[1]} named: {', '.join(ex[2])}. " + v("Not you."), 900))
     unv = [m.raw for _, ms, _ in result.records for m in ms if not m.verified]
     if unconfirmed and reg:
-        heading("Could not confirm; check these yourself")
+        heading(v("Could not confirm; check these yourself"))
         body(T(f"{len(unconfirmed)} of the {len(others)} other practices AI named could not be found in the official register "
                f"for {result.city} under that name, a listed other name, a practitioner or that address. That is often a "
                f"trade name, a different legal name or another town: the register is incomplete and these may well be real "
@@ -262,21 +269,21 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     elif unv:
         heading("Names we could not verify")
         body(T(f"{len(unv)} of {total_named} business-name mentions in these answers. "
-               f"{'Named by AI, not verified: the official register could not be checked today.' if outage else rp.NO_REGISTER_NOTE}", 900))
+               + v('Named by AI, not verified: the official register could not be checked today.' if outage else rp.NO_REGISTER_NOTE), 900))
     if rp.all_named(result):
         head, intro, bullets = rp.keep_it_up(result, tl)
         heading(head)
-        body(T(intro, 900))
+        body(T(v(intro), 900))
         for b_ in bullets:
-            body(T("- " + b_, 900))
+            body(T("- " + v(b_), 900))
     if result.findings:
         heading("Likely reasons and what to fix")
-        body(T(rp.NO_PROOF))
+        body(T(v(rp.NO_PROOF)))
     for i, f in enumerate(result.findings, 1):      # numbered cards: evidence grade and effort, never an impact badge
         def rec(i=i, f=f):
-            body(T(f"{i}. {f.reason}"), bold=True)
-            body(T(f.fix))
-            body(T(_evidence_text(f.evidence, anonymize)), grey=True)
+            body(T(f"{i}. {v(f.reason)}"), bold=True)
+            body(T(v(f.fix)))
+            body(T(v(_evidence_text(f.evidence, anonymize))), grey=True)
             body(T(f"Evidence: {GRADE_LABEL[f.grade]} | Effort: {f.effort}"), bold=True)
         card(rec, pad=2)
     if result.niche.key in rp.HEALTH_NICHES:
@@ -286,10 +293,10 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
     if contact_line:
         body(T(contact_line, 300), grey=True)
     if rp.confirmation_line(result):
-        body(T(rp.confirmation_line(result), 300), grey=True)
+        body(T(v(rp.confirmation_line(result)), 300), grey=True)
     if rp.pool_line(result):
-        body(T(rp.pool_line(result), 300), grey=True)
-    body(T(footer or method_footer(result, date, sample_run=bool(run_note)), 1500), grey=True)
+        body(T(v(rp.pool_line(result)), 300), grey=True)
+    body(T(v(footer or method_footer(result, date, sample_run=bool(run_note))), 1500), grey=True)
     if anonymize:          # the same last line of defence as the HTML
         _guard(" ".join(drawn), secret, city_name, secret_words)
     return bytes(pdf.output())

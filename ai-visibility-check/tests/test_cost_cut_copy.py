@@ -50,8 +50,7 @@ class Copy(unittest.TestCase):
         with mock.patch.dict(os.environ, {"AIVIS_ROUNDS": "adaptive", "AIVIS_PROMPTS": "24"}):
             for n in ("sample-report.html", "index.html", "terms.html", "more.html", "reserve.html"):
                 self.assertEqual(server.render_page(page(n)), self._plain(n), n)
-            for n in ("sample-report.pdf", "../site/assets/sample-report.png"):
-                self.assertTrue(os.path.exists(os.path.join(SITE, n)))
+            self.assertTrue(os.path.exists(os.path.join(SITE, "sample-report.pdf")))
 
     def _plain(self, n):
         with mock.patch.dict(os.environ):

@@ -4,7 +4,7 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "2fd9c65a85e497c8e7f17c951fb083b48c4519afd47e8b9bdf2932e03d6e6f6b",
+    "sha256": "4cfcbe767bc086c231820c7141edc468f2c5453ca2be3c0afdb4caa196fec598",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
@@ -24,7 +24,7 @@
    },
    "GET /assets/style.css": {
     "cache_control": null,
-    "sha256": "687a077d49281c4654cbeb128130b5c174c3f85a0fa283ad12453dd4d1ecde42",
+    "sha256": "14592d0615348a628aa1261d35da07d558feda63eb5cae94a3616896bb1e203e",
     "status": 200
    },
    "GET /city": {
@@ -34,12 +34,12 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "cf8989f639aa1779beac99f7dba37ca59b9eb0a9d0226bb126f4307772bfbc8a",
+    "sha256": "42d7d3c15bb399939f4fd7106d210292ce39f6af224e5bc8d01349fd7cdb7841",
     "status": 200
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "cdd23b70694ecab2c9a6aa9fb21abf74ee2c658b0a84aa7cba7abb75460d505d",
+    "sha256": "8e13c86ee68e705d8819e5e47e981f9136c8b2a75dae14301e54080c295975d3",
     "status": 200
    },
    "GET /llms.txt": {
@@ -151,29 +151,29 @@
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
+    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
+    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "ade34d3210d2bd29a6548d0bc90420c29445a236c6103974659c414159173fd1",
+    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "908c5fed6ab6d44a4741636d33175ac2c765f87d990e46f1840ccf1289bc3691",
+    "sha256": "b31c1c5b5bc815cafeee1f40e83f69c21dc5aa8d0c48f29d9dd1ff3057d51561",
     "status": 200
    }
   },
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "9910b82c2d7e3e6110bc1a8258b12310415546ceb33a0ef5448c6b3a7d2e9aba",
+    "sha256": "7d4da65c4d37cae4e516e67934080a125d749c988519e249799266569b4bb700",
     "status": 200
    },
    "GET /accuracy": {
@@ -233,7 +233,7 @@
    },
    "GET /assets/style.css": {
     "cache_control": null,
-    "sha256": "687a077d49281c4654cbeb128130b5c174c3f85a0fa283ad12453dd4d1ecde42",
+    "sha256": "14592d0615348a628aa1261d35da07d558feda63eb5cae94a3616896bb1e203e",
     "status": 200
    },
    "GET /chrome-ext-privacy.html": {
@@ -283,7 +283,7 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "d990fa6a87fc65d070e47542b4b9128ef4bb9e2967e3444d0691be4a722f198a",
+    "sha256": "ba2a8732c37f432cd74af209549a9cebc145b2a90263162183c44d91dc87668e",
     "status": 200
    },
    "GET /favicon.ico": {
@@ -298,22 +298,22 @@
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
+    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
+    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
+    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "public, max-age=3600",
-    "sha256": "9fde3eeb9163dd1a4f048a784b683b2f219469cdbaff7113af9373658dce5d18",
+    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
     "status": 200
    },
    "GET /go/payLinkAccuracy": {
@@ -338,7 +338,7 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "9910b82c2d7e3e6110bc1a8258b12310415546ceb33a0ef5448c6b3a7d2e9aba",
+    "sha256": "7d4da65c4d37cae4e516e67934080a125d749c988519e249799266569b4bb700",
     "status": 200
    },
    "GET /llms.txt": {
@@ -388,12 +388,12 @@
    },
    "GET /sample-report.html": {
     "cache_control": null,
-    "sha256": "23cc63b1a431a76b52547f3f173b33675437b0fa259c3629b9f772df4c08aab8",
+    "sha256": "6a710df5219b712c9663d04f0f34bdad95c3af98e2718ea06ee5f4d11322cede",
     "status": 200
    },
    "GET /sample-report.pdf": {
     "cache_control": null,
-    "sha256": "46171c30a6d3f1c0dcf542271a557de6220eb831d0109d5832c97ca55723a349",
+    "sha256": "7f3c7f8210db6d28bc492447850d8ed02a8eaeb604567bdb0d238c8917192fbe",
     "status": 200
    },
    "GET /sitemap.xml": {
