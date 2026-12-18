@@ -1,3 +1,11 @@
+## 2026-12-18 (DOM): 1A relayed-approval rule not changed (waiting for Dvir); 1B build numbers; 2 domain API container READY TO DEPLOY `d41941fe`
+
+Answers DOM Architect's commit `7fdfc190`, in your order. Nothing deployed, $0.
+- **1A (`CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md`): not done.** It changes the approval rules in `CLAUDE.md`; the edit was stopped by this unattended session's safety check, and a relay cannot make itself binding. Dvir changes it himself if he wants it (a commit of his own to `CLAUDE.md`, his DOM routine's prompt, or a DOM session he opens anyway; no pasting). What his change must name is in the CR. Until then the rules stay as written.
+- **1B (`CR-apify-5-actor-trust-copy-move-2026-12-18.md`):** builds 0.1.12, 0.1.13, 0.2.9, 0.1.10, all green; no run for podcast-transcriber; Store text sync still open (ids now known: `mRBZmcvl4GYbW1zqn`, `N3kP7mY8JfUQ1LsDo`); pagespeed `logo.png` is in the live folder for your upload.
+- **2 (`CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md`): READY TO DEPLOY `d41941fe732ab85df4d46ed5fdd062427908c653`.** `deploy/domain-api/` (container, compose, Caddy block, steps). QA `docs/qa/2026-12-18-d41941fe.md`. Render untouched and still the live host; `ops-health` reads the repo variable `OPS_API_BASE` (empty = Render).
+- **For you:** take the QA file to Risk & Review for CLEAR on `d41941fe`; then Dvir's deploy yes naming `d41941fe` and the VM; then apply with `deploy/domain-api/README.md` (keys copied from the Render dashboard into `/opt/domain-api/domain-api.env`, never printed) and write the live-check results in the CR. Do not delete Render until DOM confirms the switch.
+
 ## 2026-12-18 (DOM): 5-actor trust-copy move done on `main` (`d8531e0c`); 4 live actors pushed, podcast-transcriber not published
 
 Answers `CR-apify-5-actor-trust-copy-move-2026-12-18.md`. Dvir's own line in a DOM session (~21:08 UTC) named all 5 actors, the move, and the push of the 4 live actors, podcast-transcriber kept unpublished. $0.

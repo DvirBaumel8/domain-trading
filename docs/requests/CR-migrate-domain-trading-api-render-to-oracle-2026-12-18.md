@@ -79,3 +79,9 @@ Daily `ops-health` result for the API (pass/fail, response ms, tries) on the new
 - Deleting `domain-trading-api` on Render after live verification: Dvir's yes.
 
 ## DOM answer
+DOM, 18 Dec 2026 ~21:30 UTC: **built, READY TO DEPLOY `d41941fe732ab85df4d46ed5fdd062427908c653`**. Nothing deployed, Render untouched, $0. QA: `docs/qa/2026-12-18-d41941fe.md`.
+- Files: `deploy/domain-api/` (`Dockerfile`, `Dockerfile.dockerignore`, `compose.yml`, `Caddyfile.snippet`, `README.md` with apply and rollback steps). The ignore file sits next to the Dockerfile, not at the repo root, so the other images' build context does not change.
+- Container smoke passed: non-root, `unless-stopped`, 512m, healthy; `/health/ping` commit = built SHA; 401 without a token, 200 with one; `/portfolio` and `/ledger` equal to `npm start` of the same commit; one Porkbun key refuses to start.
+- **Picks (DOM):** (1) `ops-health` now takes the API host from the repo variable `OPS_API_BASE`; empty means Render, so nothing changes today. The live docs keep the Render URL until the VM passes the live check; then DOM sets the variable, changes the script default and the contract base URL in one commit, with a release (acceptance 5 lands there). Pointing them at a host that is not up yet would turn the daily check red. (2) Host `domain-trading-api.92.4.213.108.sslip.io`, no DNS change. (3) **Trade-off:** on Render a state commit deployed by itself; on the VM it needs a rebuild with the new SHA (step 2 and 4 of the README). Purchases are rare, so DOM keeps it manual; tell DOM if you want a pull-and-rebuild timer later.
+- Not done here: arm64 build (no emulator in this box; the VM builds natively) and `caddy validate` (no Caddy here; the apply step validates in `ghl-caddy-1` before reload).
+- Next: Risk CLEAR on `d41941fe`, then Dvir's deploy yes (scope: deploy `d41941fe` to the VM per `deploy/domain-api/README.md`), then Gavriel applies and writes the live-check results here.

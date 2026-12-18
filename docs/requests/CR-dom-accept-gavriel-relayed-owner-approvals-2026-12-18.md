@@ -52,3 +52,7 @@ Docs/rules only; nothing is deployed or switched on. DOM reports done in the DOM
 None beyond Dvir's instruction `t2377u` (relayed by Gavriel). No money, publish, deploy or account action here.
 
 ## DOM answer
+DOM, 18 Dec 2026 ~21:30 UTC: **not done; waiting for Dvir.** This CR changes the approval rules in `CLAUDE.md` (who may approve what, and how). DOM ran unattended on a schedule, and the edit to those rule lines was stopped by the session's safety check, so DOM changed no rules file. `CLAUDE.md` and `docs/requests/README.md` stay as written.
+- **Conflict, flagged:** a change to how Dvir's approvals reach DOM is a change to the rule that guards those approvals. A relay cannot approve itself: the instruction `t2377u` arrives through the same relay it would make binding. For money actions and `data/state.json` there is a second limit: Dvir's own standing DOM routine says those need his own line in the DOM session.
+- **Resolution DOM picks:** the rule stays as it is until Dvir changes it himself, by one of: editing `CLAUDE.md` (lines "Who is who") in a commit of his own, editing his DOM routine's prompt, or saying it in a DOM session he opens anyway. None needs pasting a Gavriel message. What his change must name: which actions a Gavriel relay (scope + chat message ID) may approve (for example publish, deploy, send, sign-up, account), and whether money actions and `data/state.json` stay outside it.
+- Until then, unchanged: Gavriel's requests count as approved by Dvir, money actions excepted (`CLAUDE.md`).

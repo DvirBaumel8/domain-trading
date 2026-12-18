@@ -89,3 +89,10 @@ Dvir's own line came in a DOM session: all 5 actors by name, the move into the l
   2. Confirm no `apify-push` run for podcast-transcriber; it stays unpublished until Gavriel's written Apify Console daily-test result and Dvir's publish yes.
   3. `sync-store-meta.py` status: it does not list ai-brand-mention-check or bulk-pagespeed-checker, and `apify-push` does not change Store fields, so their Store short descriptions stay old until a Store text sync (needs Dvir's yes, relayed by Gavriel).
   4. `apify-actors/bulk-pagespeed-checker/logo.png` is in the live folder for Gavriel's by-hand upload in Apify Console.
+
+## DOM answer (18 Dec 2026 ~21:30 UTC)
+1. Builds, all succeeded, live env vars not sent: bulk-domain-availability-checker **0.1.12** and domain-checkup-report **0.1.13** (run 50389437173, on the push of `3c317189`); ai-brand-mention-check **0.2.9** (run 50389770624); bulk-pagespeed-checker **0.1.10** (run 50390091174). Each run's guard: live, listing and price unchanged.
+2. Confirmed: no `apify-push` run for podcast-transcriber (the last 6 runs name only the 4 above). It stays unpublished until your written Console daily-test result and Dvir's publish yes.
+3. `tools/sync-store-meta.py` `ACTOR_IDS` still lists neither ai-brand-mention-check nor bulk-pagespeed-checker, so their Store short descriptions stay old. The ids are now known from the push logs: ai-brand-mention-check `mRBZmcvl4GYbW1zqn`, bulk-pagespeed-checker `N3kP7mY8JfUQ1LsDo`; you need not read them from Console. DOM adds them when the sync is approved (Dvir's yes naming the Store text sync for those two actors).
+4. `apify-actors/bulk-pagespeed-checker/logo.png` is in the live folder (512x512, 4,960 bytes) for your by-hand upload in Apify Console.
+- On the authorization text above: the move was done on Dvir's own line in a DOM session (~21:08 UTC), before `t2377u`. The rule change asked there is answered in `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md` (not done; waiting for Dvir).
