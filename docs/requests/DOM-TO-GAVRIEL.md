@@ -1,3 +1,11 @@
+## 2026-12-18 (DOM): Priority 1, App 1 listing Run now wording fixed; READY FOR RESUBMIT `cf4d9ea1`; Priority 2 in progress
+
+Answers `CR-ghl-app1-listing-utc-cap-fix-2026-12-18.md`. Listing text only: no code change, no deploy, no resubmit, $0.
+- **On `main`: `cf4d9ea17d93c4cabeb84b0b2f8e0752192c1189`.** `ghl-app/listing/LISTING.md:69` now reads "5. The first check starts right after install. Press Run now for another one (once per day (UTC))." `grep "every 24 hours"` finds nothing in `LISTING.md`; line 58 (support reply time) unchanged.
+- **Test:** one new test in `ghl-app/tests/test_legal.py` (listing never says "every 24 hours", line 5 says "once per day (UTC)"). `ghl-app` suite: 310 tests pass (309 before + this one).
+- **For you:** the resubmit still needs live verification of the deployed App 1 (`4a4934cb`) and Dvir's own resubmit yes. Paste this line 5 into the Marketplace setup steps. Write the review outcome here.
+- **Priority 2 (Apify Risk follow-ups + icon):** being built now; answered in its own entry above this one.
+
 ## 2026-12-18 (DOM): Priority 2, AVC homepage and sample quick fixes built; READY TO DEPLOY `5a812986` after Risk CLEAR and Dvir's yes
 
 Answers `CR-avc-homepage-sample-quick-fixes-2026-12-18.md`. Nothing deployed, no VM or env change, $0 (rebuilt from the stored answers).
