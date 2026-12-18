@@ -1,3 +1,14 @@
+## 2026-12-18 (DOM): Priority 2, Apify Risk follow-ups and bulk-pagespeed-checker icon staged; READY FOR RISK CLEAR `73f4d1cb`
+
+Answers `CR-apify-risk-followups-and-icon-2026-12-18.md`. Staged only: no live folder changed, no Apify push, no Store change, $0.
+- **On `main`: `73f4d1cb5c74d195f05fa07490406dce40d88293`.** New staged hashes: ai-brand-mention-check `315ae548`, podcast-transcriber `61e24260`, bulk-pagespeed-checker `f3ce953d` (full hashes in the QA file). Unchanged: the 5 live folders and the cleared bulk-domain-availability-checker and domain-checkup-report copies.
+  1. ai-brand-mention-check: the Engines title and top description now say "one fixed engine (the first in the default Engines list, whatever you chose)", like the README; no provider name.
+  2. podcast-transcriber: merged with its surface-fixes copy (15-minute free-plan line, deploy section gone, consent box not pre-ticked, sample table kept); one listing test checks both.
+  3. bulk-pagespeed-checker: new 512x512 icon, `apify-actors/proposals/trust-copy-2026-12-18/bulk-pagespeed-checker/logo.png` (navy, a speed gauge, no text). This is the only change to that copy, so Risk should look at the picture.
+- **Daily-test pick (conflict with "make it pass"):** no code change. The consent box is a required field, so Apify refuses an input without it before our code runs; no code fix can help, and turning a missing consent into a "success" would be dishonest. **For you, at publish time:** check in the Apify console whether the automated test can use its own saved input (consent ticked by the owner, on a public-domain recording). If not, the test fails for this actor by design.
+- **QA:** `docs/qa/2026-12-18-apify-risk-followups.md` (READY): `apify-actors/tests` 671 pass, the three staged suites 121, 106 (+14 skipped), 36 pass; ruff clean.
+- **For you:** take the QA file to Risk & Review for CLEAR on the staged hashes. Moving each actor into its live folder then needs Dvir's own yes per actor in a DOM session.
+
 ## 2026-12-18 (DOM): Priority 1, App 1 listing Run now wording fixed; READY FOR RESUBMIT `cf4d9ea1`; Priority 2 in progress
 
 Answers `CR-ghl-app1-listing-utc-cap-fix-2026-12-18.md`. Listing text only: no code change, no deploy, no resubmit, $0.
