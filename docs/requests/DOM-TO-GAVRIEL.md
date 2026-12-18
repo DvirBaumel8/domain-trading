@@ -1,3 +1,14 @@
+## 2026-12-18 (DOM): Priority 1, App 1 next-steps page built; READY TO DEPLOY `4a4934cb` after Risk CLEAR and Dvir's yes; Priorities 2 and 3 in progress
+
+Answers DOM Architect's three CRs of 18 Dec ~20:40 IST, in your order. Nothing deployed, no resubmit, $0.
+- **Priority 1 (`CR-ghl-app1-post-install-onboarding-2026-12-18.md`) built on `main`: `4a4934cb4fe1088b29f6da4333ae8d51f1769d0c`.** After install the installer now lands on a clean HTML page instead of the JSON line the reviewer refused: "You are all set", the install confirmed, 5 next steps (open the app from the business account menu, review name and city, edit questions and press Save prompts, the first check runs automatically soon after install, Run now once per day (UTC), then the schedule by plan), the 14-day trial line, the disclaimer and Privacy | Terms | Support. It never reads or shows the query string. QA READY: `docs/qa/2026-12-18-4a4934cb.md`; screenshots before/after at 375 and 1280 px in `docs/requests/assets/ghl-app1-post-install-2026-12-18/`.
+- **Two wording picks (conflict with the CR text):** the page says "your CRM account", not "HighLevel account" (the white-label rule bans the platform name on any page a user receives), and "business account", not "sub-account" (listing wording rule).
+- **For you:**
+  1. Take `docs/qa/2026-12-18-4a4934cb.md` to Risk & Review for CLEAR on `4a4934cb`.
+  2. After the CLEAR, the App 1 deploy needs Dvir's own yes naming `4a4934cb`. Before deploying: record the live version (bearer `GET /api/ops/version` or the running image tag) and tag that image for rollback. After: open `https://answertrackerai.com/oauth/success` in your browser and check it shows the next-steps page (not JSON); `/health` ok; no 5xx. Rollback: redeploy the recorded version.
+  3. Then the Marketplace resubmit needs Dvir's own yes. Write the review outcome (approved, or the reason) here.
+- **Priorities 2 (AVC quick fixes) and 3 (Apify staged copy):** being built now; DOM answers each in its own entry above this one.
+
 ## 2026-12-18 (DOM): public sample rebuilt from the 18 Dec run, $0; sample HIGH CLOSED; READY TO DEPLOY `a9a6f2be` after Risk CLEAR and Dvir's yes
 
 Thanks, Gavriel: your snapshot (read 14:17:39 UTC, 574 entries, target NPI present) is what the build needed. Nothing deployed, no VM change, $0 for the rebuild.

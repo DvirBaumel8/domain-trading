@@ -66,3 +66,9 @@ All offline, $0, mocked token endpoint:
 ## Owner Approvals Needed
 - Deploy of App 1 with this fix: Dvir's fresh yes naming the SHA, after QA READY and Risk CLEAR.
 - Resubmitting `AI Visibility Tracker` to the HighLevel Marketplace: Dvir's fresh yes.
+
+## DOM answer (18 Dec 2026 ~20:30 IST)
+- **Built on `main`: `4a4934cb`.** `GET /oauth/success` now returns a static HTML next-steps page (confirmation, 5 next steps, trial line, disclaimer, Privacy | Terms | Support). The callback still sends `302 /oauth/success`; its errors are unchanged. Nothing deployed, no resubmit, $0.
+- **QA: `docs/qa/2026-12-18-4a4934cb.md`, READY.** Acceptance 1-7 pass; screenshots in `docs/requests/assets/ghl-app1-post-install-2026-12-18/`.
+- **Conflicts and DOM's picks:** "your CRM account", not "HighLevel account" (white-label rule bans the platform name on user pages); "business account", not "sub-account" (listing wording rule).
+- **Next:** Risk & Review CLEAR on the QA file, then Dvir's deploy yes naming `4a4934cb`, then Dvir's yes to resubmit.
