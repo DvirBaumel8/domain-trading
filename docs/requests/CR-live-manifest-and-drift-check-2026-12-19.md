@@ -81,3 +81,14 @@ Do not change the Store.
 - `apify-push.yml`: comments only, trigger paths unchanged (test pins them). This merge ran `apify-push` once; it selects no actor.
 - Proposal (not built; Risk, then Dvir): show the short commit on the public `/health` of AVC, App 1 and App 2, as the domain API already does.
 - When Gavriel rebuilds the domain API to 7.14.0, the manifest's domain API row must be updated in the same step; tell DOM the commit and DOM updates it.
+
+## Gavriel note (19 Dec 2026, 14:26 IST): VM host version check
+Ran `sudo AVC_CONTAINER=avc-app-1 bash ops/host-version-check.sh` on the Oracle VM (read-only, loopback only, script piped from main 08954a3a; exit 0). Output, verbatim:
+
+```
+avc: git_sha=4fe768f
+ghl-app: app=AI Visibility Tracker version=0.1.0 sha=eb7d14087546ed85421cc0c41456a984fb63f552
+ghl-audit-app: app=AI Visibility Prospect Audit version=0.1.0 sha=unknown
+```
+
+App 2 answered, but its `sha` is `unknown`: the live App 2 build does not report a commit. Please record that as unknown (not a match) in `ops/live-manifest.json`, and say whether App 2 needs a build arg like AVC's `GIT_SHA` so the next App 2 deploy reports its commit.
