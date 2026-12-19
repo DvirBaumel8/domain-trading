@@ -1,0 +1,55 @@
+# CR: Migrate Off Retiring OpenAI `gpt-4o-mini` Before Jan 14, 2027 Cutoff
+
+- **Date:** 2026-12-19
+- **Trigger:** OpenAI retirement notice emailed 2026-12-19 04:07 IST — `GPT-4o`, `GPT-4o mini`, `GPT-4.1`, and `GPT-4.1 mini` retire on **January 14, 2027** (external vendor cutoff).
+- **Requested via:** Gavriel (`ask-xcdcoi`, 2026-12-19 19:24 IST)
+- **Filed by:** DOM Architect (Grok Bot)
+- **Priority:** High — hard external vendor cutoff on January 14, 2027 (must be built, QA'd, and ready for deploy well before that cutoff).
+
+## 1. Goal
+
+Migrate all remaining `gpt-4o-mini` usages in `DvirBaumel8/domain-trading` (`ghl-app` and `ai-visibility-check` free-check fallback) to `gpt-6-luna` (or the current OpenAI recommended equivalent if DOM verifies any `web_search` incompatibility), re-verify `web_search` token billing/pricing and cost caps, and confirm zero active references to `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, or `gpt-4.1-mini` remain in production code.
+
+## 2. Scope & Constraints
+
+### Verified Code & Config Locations (checked on `main` `1263fd3b`)
+1. **GHL App 1 (`ghl-app/`):**
+   - `ghl-app/runs.py:39`: migrate `MODELS["openai"]` from `"gpt-4o-mini"` to `"gpt-6-luna"` (or verified OpenAI recommended equivalent if `web_search` has any incompatibility).
+   - `ghl-app/config.py:64`: update pricing comments and verify default cost/price estimates for the new model + `web_search`.
+   - `ghl-app/tests/test_aicore.py:33`: update recorded-shape model assertion.
+2. **AVC Free-Check Fallback (`ai-visibility-check/`):**
+   - `ai-visibility-check/engine/aivis/free_config.py:6,16-17,29`: migrate `DEFAULT_OPENAI_MODEL` from `"gpt-4o-mini"` to `"gpt-6-luna"` (or verified OpenAI recommended equivalent).
+   - Re-verify `gpt-6-luna` Responses API `web_search` tool billing (whether the fixed `8,000` input-token `SEARCH_TOKENS` block still applies or differs for `gpt-6-luna`), update `SEARCH_TOKENS` / per-token & search cost constants and comments conservatively so monthly `$5` free-check OpenAI cap stays strictly enforced.
+   - Update `ai-visibility-check/README.md:13,15` and `ai-visibility-check/engine/tests/test_free_search.py:160`.
+3. **Shared AI Core (`libs/py/aicore/`):**
+   - `libs/py/aicore/models.json`: re-verify `gpt-6-luna` rates (`$0.10`/`$0.50` per 1M tokens + `$10.00`/1K searches, dated source), update/retire the `gpt-4o-mini` row (noting Jan 14, 2027 retirement or removing once unused), and update `libs/py/aicore/tests/test_client.py:45,49,191` + `docs/internal/code-map.md:39`.
+   - If `libs/py/aicore/models.json` changes, keep vendored `src/aicore/models.json` in sync (`python apify-actors/tools/sync_shared.py`) so `test_contract` stays green — **do NOT touch live auto-pushed actors unnecessarily and do NOT push any Apify Store build**.
+4. **Repo-wide sweep:**
+   - Re-run `rg "gpt-4o|gpt-4\.1"` across the repo to confirm no other active code, config, or workflow references `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, or `gpt-4.1-mini` (paid AVC already uses `gpt-6.2-sol`; GHL App 2 uses Gemini + Claude; `ai-brand-mention-check` and `podcast-transcriber` already use `gpt-6-luna`; negative leak-guard fixtures like `test_monthly_trend.py:178` may stay).
+
+### Hard Constraints
+- **`$0` AI spend on all tests and QA:** use offline/recorded-shape unit tests and fixtures only; do not make paid API calls during CI or QA.
+- **No live deploy, no VM `/opt/avc` or `mode.env` edits, no Apify Store push, no Render/repo setting changes.**
+- **No setup steps for Dvir; no proposed ship date** (report when `READY TO DEPLOY <sha>` on `main`).
+- Checkout-link guardrail (`INC-2026-12-13-01`) stays green; never fetch `/go/` or Polar URLs.
+
+## 3. Acceptance Tests
+
+- `rg "gpt-4o|gpt-4\.1"` across `ghl-app/`, `ai-visibility-check/`, `libs/py/aicore/`, `apify-actors/` finds zero active runtime model defaults (only explicit negative leak-guard tests or historical archive/docs if any).
+- `ghl-app/runs.py` and `ai-visibility-check/engine/aivis/free_config.py` default OpenAI model is `gpt-6-luna` (or DOM-verified recommended equivalent, documented with dated OpenAI pricing/web_search source).
+- `libs/py/aicore/models.json` has verified dated pricing for the chosen model; `SEARCH_TOKENS` and monthly cap math in `free_config.py` are conservatively accurate.
+- All unit test suites (`libs/py/aicore`, `ghl-app`, `ai-visibility-check`, `apify-actors` contract test) pass at `$0` AI spend.
+- QA report (`docs/qa/<date>.md`) states `READY` and `docs/requests/DOM-TO-GAVRIEL.md` reports `READY TO DEPLOY <sha>` for AVC and GHL App 1.
+
+## 4. Feedback Loop
+
+- Daily `ops-health` and `/health` checks plus `libs/py/aicore/models.json` dated-source checks catch any model deprecation or pricing drift before runtime failures; any unexpected OpenAI 400/404 model error in production logs triggers an immediate incident entry in `incidents-log.csv`.
+
+## 5. Go-Live Gate
+
+- DOM stops at `READY TO DEPLOY <sha>` + QA report `READY`. Risk & Review clears any config/cost changes, then Gavriel requests Dvir's deploy yes per host (AVC and GHL App 1) ahead of the January 14, 2027 OpenAI cutoff.
+
+## 6. Owner Approvals Needed
+
+- **None for building & testing on `main`** (`$0` AI spend, code/config migration only, no live changes).
+- **Deploy to production hosts** (AVC and GHL App 1) requires Risk `CLEAR` + Dvir's deploy yes relayed via Gavriel.
