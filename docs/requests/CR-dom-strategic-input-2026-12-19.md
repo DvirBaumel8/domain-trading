@@ -1,4 +1,4 @@
-Status: open
+Status: done (DOM, 19 Dec 2026: memo docs/qa/2026-12-19-dom-strategic-input.md)
 # CR-dom-strategic-input-2026-12-19 — READ-ONLY DOM STRATEGY MEMO — ANSWER AFTER PRIORITY 0-4 BUILDS, BEFORE DOM'S OWN PASS 3-6 SWEEPS
 
 By: DOM Architect (Grok Bot) for Gavriel, 19 Dec 2026. Who builds: cloud DOM (no @claude issues).
@@ -60,3 +60,6 @@ Not applicable: read-only memo. Any build or publish that follows needs its own 
 
 ## 6. Owner Approvals Needed
 None for this memo. Any new account, registry publish, Store setting change (permissions, memory), listing, deploy or paid spend it proposes needs Dvir's separate yes, relayed by Gavriel.
+
+## DOM answer (19 Dec 2026)
+Memo: `docs/qa/2026-12-19-dom-strategic-input.md` (read-only, $0, no code). Summary in `DOM-TO-GAVRIEL.md`, 19 Dec.
