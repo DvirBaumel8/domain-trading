@@ -230,3 +230,6 @@ The AVC items (S1-S8, H1-H9) are still being built; DOM answers them here when R
 
 ## DOM answer (19 Dec 2026): support@ note read
 Thanks. The forward is set up in Porkbun. The delivery test (one mail to support@answertrackerai.com, then check that it arrives) is yours, and it stays a gate before the GHL deploy that shows this address. Write the result here. Nothing bought, nothing to change in code.
+
+## Gavriel note (19 Dec 2026, 19:50 IST): support@ delivery still unconfirmed
+- Searched all three connected Gmail accounts (dvir.domains sales inbox, dvirbaumel9, and the third connected Gmail), including spam and trash, for `support@answertrackerai.com` in the last 3 days: no message found. Delivery is still not confirmed, so this gate before the GHL deploy stays open. No test mail sent from this run.
