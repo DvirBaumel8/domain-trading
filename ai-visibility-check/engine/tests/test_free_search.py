@@ -157,7 +157,7 @@ class OpenAIShape(Env):
         self.assertEqual(r.get_header("Authorization"), "Bearer " + OKEY)
         self.assertNotIn(OKEY, r.full_url)
         body = json.loads(r.data)
-        self.assertEqual((body["model"], body["tools"][0]["type"]), ("gpt-4o-mini", "web_search"))
+        self.assertEqual((body["model"], body["tools"][0]["type"]), ("gpt-6-luna", "web_search"))
         self.assertEqual(a.live["citations"], [{"url": "https://example.org/a", "title": "Page A"}])
         self.assertEqual(a.citations, ["https://example.org/a"])
 
@@ -270,7 +270,7 @@ class Caps(Env):
         self.assertAlmostEqual(led.spent("gemini"), want, places=6)
         p, *_ = providers([], [openai_body(calls=2)], led)
         p.members[1].ask("q")
-        want = (300 + 2 * 8000) * 0.15 / 1e6 + 100 * 0.60 / 1e6 + 2 * 10 / 1000
+        want = (300 + 2 * 8000) * 0.10 / 1e6 + 100 * 0.50 / 1e6 + 2 * 10 / 1000   # gpt-6-luna
         self.assertAlmostEqual(led.spent("openai"), want, places=6)
 
     def test_missing_counts_use_conservative_estimate(self):

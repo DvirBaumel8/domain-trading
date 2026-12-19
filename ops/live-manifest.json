@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-19T14:00:00+02:00",
+  "updated": "2026-12-19T19:45:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -194,12 +194,11 @@
       "name": "AI Visibility Check",
       "host": "check.answertrackerai.com",
       "expected_public": true,
-      "expected_commit": "unknown",
-      "expected_commit_reason": "the deployed SHA is shown only on loopback /health/full on the VM; no deploy record names it in the repo. Gavriel runs ops/host-version-check.sh and DOM records the SHA here",
+      "expected_commit": "4fe768fd",
       "live_source": {
         "commit": "not readable from CI: /health/full is loopback-only by design (server.py operator_local); ops/host-version-check.sh on the VM"
       },
-      "note": "Pending deploy: 4fe768fd (READY TO DEPLOY, waiting for Risk CLEAR and Dvir's deploy yes)."
+      "note": "Live 4fe768fd (Gavriel's ops/host-version-check.sh run on the VM, 19 Dec 2026 14:26 IST: git_sha=4fe768f). Re-run the script after every AVC deploy and update this entry in that change."
     },
     {
       "key": "host:ghl-app",
@@ -207,12 +206,11 @@
       "name": "GHL App 1",
       "host": "answertrackerai.com",
       "expected_public": true,
-      "expected_commit": "unknown",
-      "expected_commit_reason": "GET /api/ops/version needs the cron bearer, so CI cannot read it and no deploy record names the SHA; Gavriel runs ops/host-version-check.sh and DOM records it here",
+      "expected_commit": "eb7d1408",
       "live_source": {
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-app/ops.py); ops/host-version-check.sh on the VM"
       },
-      "note": "Marketplace app draft, not submitted. Pending deploy: eb7d1408 (READY TO DEPLOY)."
+      "note": "Marketplace app draft, not submitted. Live eb7d1408 (Gavriel's ops/host-version-check.sh run on the VM, 19 Dec 2026 14:26 IST). Next deploy: the newest READY TO DEPLOY sha in docs/requests/DOM-TO-GAVRIEL.md."
     },
     {
       "key": "host:ghl-audit-app",
@@ -221,11 +219,11 @@
       "host": "audit.answertrackerai.com",
       "expected_public": true,
       "expected_commit": "unknown",
-      "expected_commit_reason": "GET /api/ops/version needs the cron bearer, so CI cannot read it and no deploy record names the SHA; Gavriel runs ops/host-version-check.sh and DOM records it here",
+      "expected_commit_reason": "the live App 2 reports sha=unknown: its Dockerfile had no GIT_SHA build arg until 19 Dec 2026, so the image never set it",
       "live_source": {
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-audit-app/app.py); ops/host-version-check.sh on the VM"
       },
-      "note": "Marketplace app draft, not submitted."
+      "note": "Marketplace app draft, not submitted. Inferred, not reported: bf7c516f (Gavriel, 19 Dec 2026 14:35 IST: all 59 Python files in the container byte-identical to /opt/audit/repo at bf7c516f, container created 18 Dec 2026 19:39 UTC). The next build passes --build-arg GIT_SHA so the app reports it."
     },
     {
       "key": "chrome-ext",

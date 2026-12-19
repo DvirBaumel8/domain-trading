@@ -3,7 +3,7 @@
 Separate from config.py on purpose: the paid report pipeline (PAID_ENGINES, DEFAULT_MODELS, AIVIS_ALLOW_PAID)
 is not touched. The free check only READS the two vendor keys that the host already has.
 
-Env (all optional): AVC_GEMINI_MODEL (default gemini-3.5-flash-lite), AVC_OPENAI_MODEL (default gpt-4o-mini).
+Env (all optional): AVC_GEMINI_MODEL (default gemini-3.5-flash-lite), AVC_OPENAI_MODEL (default gpt-6-luna).
 Keys: GEMINI_API_KEY and OPENAI_API_KEY, set in the host dashboard only.
 
 Prices, checked against the official pages on 27 Nov 2026 (the pages now redirect, 301, to
@@ -13,9 +13,12 @@ aistudio.google.com/docs/... and developers.openai.com/api/docs/...); re-verify 
   (the paid report pipeline uses the same pool), then $14 per 1,000; 1,500 a day cap. One prompt can run
   several search queries and each is billed; webSearchQueries is "for attribution and debugging, not billing".
   https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite and /docs/pricing
-- OpenAI gpt-4o-mini: $0.15 / 1M input, $0.60 / 1M output. Responses API web_search tool: $10.00 per 1,000 calls
-  plus search content tokens; for gpt-4o-mini with the non-preview tool that is a fixed block of 8,000 input tokens
-  per call. https://platform.openai.com/docs/pricing and /docs/guides/tools-web-search
+- OpenAI gpt-6-luna (since 19 Dec 2026; gpt-4o-mini retires on 14 Jan 2027): $0.10 / 1M input, $0.50 / 1M output
+  (libs/py/aicore/models.json row, 8 Dec 2026; same figures on public price lists 19 Dec 2026). Responses API web_search
+  tool: $10.00 per 1,000 calls plus search content tokens. For gpt-4o-mini those were a fixed block of 8,000 input tokens;
+  for newer models they are billed at the model's input rate and appear in the response's input token count. We still add
+  the 8,000-token block per call on top (SEARCH_TOKENS), which can only overcount, so the $5 cap stays strict.
+  https://platform.openai.com/docs/pricing and /docs/guides/tools-web-search
 
 Conservative choice: every free-check Gemini search is counted at the paid $14 / 1,000 rate, even though the first
 5,000 a month may be free, because that pool is shared with the paid pipeline and is not ours to assume.
@@ -26,7 +29,7 @@ import os
 GEMINI_KEY_ENV = "GEMINI_API_KEY"
 OPENAI_KEY_ENV = "OPENAI_API_KEY"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 
 # Hard monthly caps, free-check usage only (calendar month, UTC).
 CAP_USD = {"gemini": 10.00, "openai": 5.00}

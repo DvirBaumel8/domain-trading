@@ -42,11 +42,11 @@ class FakeOpener:
 
 class TestBuild(unittest.TestCase):
     def test_openai_search_body(self):
-        r = c.build_request("openai", "gpt-4o-mini", "q", key="K", max_tokens=700,
+        r = c.build_request("openai", "gpt-6-luna", "q", key="K", max_tokens=700,
                             search={"context_size": "low", "location": {"country": "US", "city": "Austin"}})
         self.assertEqual(r.url, "https://api.openai.com/v1/responses")
         self.assertEqual(r.headers["Authorization"], "Bearer K")
-        self.assertEqual(r.body, {"model": "gpt-4o-mini", "input": "q", "max_output_tokens": 700,
+        self.assertEqual(r.body, {"model": "gpt-6-luna", "input": "q", "max_output_tokens": 700,
                                   "tools": [{"type": "web_search", "search_context_size": "low",
                                              "user_location": {"type": "approximate", "country": "US", "city": "Austin"}}]})
 

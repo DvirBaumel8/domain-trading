@@ -30,7 +30,7 @@ class TestAicoreUse(RunsBase):
         out, seen = self._sent(runs._call_openai, reply, {"OPENAI_API_KEY": "k-openai"})
         self.assertEqual(out, {"text": "1. **A**", "sources": ["https://a.example"]})
         self.assertEqual(seen["url"], "https://api.openai.com/v1/responses")
-        self.assertEqual(seen["body"], {"model": "gpt-4o-mini", "input": "best plumber in Austin", "max_output_tokens": 700,
+        self.assertEqual(seen["body"], {"model": "gpt-6-luna", "input": "best plumber in Austin", "max_output_tokens": 700,
                                         "tools": [{"type": "web_search", "search_context_size": "low",
                                                    "user_location": {"type": "approximate", "country": "US", "city": "Austin"}}]})
         self.assertEqual((seen["headers"]["authorization"], seen["timeout"]), ("Bearer k-openai", 60))

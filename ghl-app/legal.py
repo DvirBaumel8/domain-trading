@@ -10,7 +10,7 @@ import page
 import tiers
 APP_NAME = "AI Visibility Tracker"
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
-UPDATED = "4 December 2026"
+UPDATED = "19 December 2026"
 
 
 def _shell(title, body, publisher):

@@ -36,7 +36,7 @@ ENGINES = tiers.ALL_ENGINES          # global order: openai, gemini, anthropic, 
 # checked 4 Dec 2026). Each is overridable with GHL_PRICE_<ENGINE>_USD; read them through price_of().
 # Reconcile with each provider's billing after the first live week.
 PRICE_PER_CALL_USD = dict(config.PRICE_DEFAULTS)
-MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5",
+MODELS = {"openai": "gpt-6-luna", "gemini": "gemini-3.5-flash-lite", "anthropic": "claude-haiku-5-5",
           "perplexity": "fast"}           # perplexity: Agent API effort level, not a model id
 
 _lock = threading.RLock()

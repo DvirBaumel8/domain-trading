@@ -61,8 +61,9 @@ def _count(name, default, maximum=None):
 
 # Default USD per call, search included. Public list prices checked 4 Dec 2026; reconcile with each provider's
 # billing after the first live week. Override with GHL_PRICE_<ENGINE>_USD.
-#   openai: https://platform.openai.com/docs/pricing  gpt-4o-mini + web_search (low context): search $10 / 1,000 calls
-#     = 0.0100, a fixed 8,000 input tokens at $0.15 / 1M = 0.0012, ~450 output tokens at $0.60 / 1M = 0.0003 -> 0.012
+#   openai: https://platform.openai.com/docs/pricing  gpt-6-luna + web_search (low context; moved off gpt-4o-mini, which
+#     OpenAI retires on 14 Jan 2027): search $10 / 1,000 calls = 0.0100, search content counted as 8,000 input tokens
+#     at $0.10 / 1M = 0.0008, ~450 output tokens at $0.50 / 1M = 0.0002 -> 0.011; 0.012 kept as the conservative default
 #   gemini: https://ai.google.dev/gemini-api/docs/pricing  gemini-3.5-flash-lite, NO grounding: $0.30 / 1M in,
 #     $2.50 / 1M out (thinking counts as output); ~50 in + at most 700 out = 0.000015 + 0.00175 -> 0.002
 #   anthropic: https://platform.claude.com/docs/en/about-claude/pricing  claude-haiku-5-5, 1 web search: search $10 / 1,000
