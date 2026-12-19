@@ -31,7 +31,7 @@ Open: 56. Waiting: 8. Done (kept because code or the ledger points at it): 16.
 | open | CR-avc-predeploy-cleanup-2026-12-13: Remove unused home email field (D5), block bots on `/go/` (D6), and add ` | `CR-avc-predeploy-cleanup-2026-12-13.md` | 2026-12-13 |
 | open | CR: AVC redesign + $0 analytics upgrade (v1) + fresh paid sample run | `CR-avc-redesign-analytics-v1-2026-12-18.md` | 2026-12-18 |
 | open | CR-avc-sqlite-store-2026-12-13: AVC storage from the GitHub contents API to SQLite on the VM (gaps T-2) | `CR-avc-sqlite-store-2026-12-13.md` | 2026-12-13 |
-| open | CR: AVC paid-intake error must not say Preview mode: not connected | `CR-avc-thanks-intake-error-preview-mode-2026-12-19.md` | uncommitted |
+| open | CR: AVC paid-intake error must not say Preview mode: not connected | `CR-avc-thanks-intake-error-preview-mode-2026-12-19.md` | 2026-12-19 |
 | open | CR-avc-walkthrough-fixes-2026-12-14: FIX customer walk-through findings on AVC public pages | `CR-avc-walkthrough-fixes-2026-12-14.md` | 2026-12-15 |
 | open | CR-chrome-ext-privacy-edits-and-e2e-signoff-2026-12-14: FIX privacy page text + E2E sign-off for chrome-ext 0. | `CR-chrome-ext-privacy-edits-and-e2e-signoff-2026-12-14.md` | 2026-12-15 |
 | open | CR-dist-1-avc-attribution-plumbing-2026-12-12: see which channel each real outside visitor came from (AVC) | `CR-dist-1-avc-attribution-plumbing-2026-12-12.md` | 2026-12-13 |
@@ -40,14 +40,14 @@ Open: 56. Waiting: 8. Done (kept because code or the ledger points at it): 16.
 | open | CR-dist-3-mcp-server-wrappers-2026-12-12: open-source, read-only MCP server that wraps our free checks and poi | `CR-dist-3-mcp-server-wrappers-2026-12-12.md` | 2026-12-13 |
 | open | CR: DOM accepts Dvir approvals relayed by Gavriel (no pasting into a DOM session) | `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18.md` | 2026-12-18 |
 | open | CR-dom-ai-tld-live-check-2026-12-09: show whether the same name is live on .ai and .io, next to the other-endi | `CR-dom-ai-tld-live-check-2026-12-09.md` | 2026-12-13 |
-| open | CR: GHL App 1 must not show our AI cost as Usage this month | `CR-ghl-app1-hide-internal-usage-cost-2026-12-19.md` | uncommitted |
+| open | CR: GHL App 1 must not show our AI cost as Usage this month | `CR-ghl-app1-hide-internal-usage-cost-2026-12-19.md` | 2026-12-19 |
 | open | CR: GHL App 1 listing, fix the Run now limit wording (listing text only) | `CR-ghl-app1-listing-utc-cap-fix-2026-12-18.md` | 2026-12-18 |
 | open | CR: HighLevel App 1 (AI Visibility Tracker) post-install next-steps page + App 2 readiness note | `CR-ghl-app1-post-install-onboarding-2026-12-18.md` | 2026-12-18 |
 | open | CR: GHL App 1 Postgres-safe deploy of `main` (migrate live Postgres data to SQLite, zero data loss) | `CR-ghl-app1-postgres-safe-deploy-2026-12-18.md` | 2026-12-18 |
 | open | CR-ghl-app2-build-2026-12-10: GHL App 2 (prospect audit) live scanner, real cost cap and kill switch, all behi | `CR-ghl-app2-build-2026-12-10.md` | 2026-12-13 |
 | open | CR-ghl-app2-compliance-and-app3-cleanup-2026-12-12: App 2 compliance gaps + App 3 PR #342 cleanup + deploy SHA | `CR-ghl-app2-compliance-and-app3-cleanup-2026-12-12.md` | 2026-12-13 |
 | open | CR-ghl-app3-email-domain-health-2026-12-10: GHL App 3 "Domain & Site Health" (email-auth checks daily, workflo | `CR-ghl-app3-email-domain-health-2026-12-10.md` | 2026-12-13 |
-| open | CR: migrate domain-trading-api from Render to the Oracle VM | `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md` | 2026-12-18 |
+| open | CR: migrate domain-trading-api from Render to the Oracle VM | `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md` | 2026-12-19 |
 | open | CR-outcomes-phase1-2026-12-12: Phase 1 of the self-improvement loop, a weekly outcomes report on the `outcomes | `CR-outcomes-phase1-2026-12-12.md` | 2026-12-13 |
 | open | CR-outcomes-phase2-2026-12-12: Phase 2 of the self-improvement loop, capture real outcomes on every line (CR-O | `CR-outcomes-phase2-2026-12-12.md` | 2026-12-13 |
 | open | CR-prefilter-missed-schedule-and-alert-2026-12-14: pre-filter schedule writes nothing; alert when today's file | `CR-prefilter-missed-schedule-and-alert-2026-12-14.md` | 2026-12-15 |
