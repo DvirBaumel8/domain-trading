@@ -14,6 +14,8 @@ When the owner did not run it in those 30 days and the Store count is > 0, nothi
 `active_30d_outside` is the string "unproven" (`active_30d_outside_upper_bound` keeps the number), unless the listed runs
 show at least that many distinct outside users in the window (CR-apify-cold-start-pack A.5). `active_30d_outside_proof`
 says which rule decided: "owner_subtracted", "outside_runs_in_window", "zero" or "none".
+Build (CR-live-manifest-and-drift-check): each actor's `build` is the `latest` tagged build number from the same actor read, or
+null; scripts/live-drift-check.ts compares it with ops/live-manifest.json.
 Run origin (A.2): `runs.ours_by_origin` counts our listed runs by `run.meta.origin` (WEB, API, SCHEDULER, ...); "UNKNOWN"
 when a run has no origin, and `runs.origin_field_seen` is false when no listed run carried the field. Apify lists only the
 owner's runs, so this never attributes outside runs.
@@ -193,6 +195,7 @@ def actor_report(item: dict, token: str, now: datetime, our_id, **kw) -> dict:
     by_origin, origin_seen = origin_counts(runs)
     return {
         "id": actor.get("id") or item["id"], "name": actor.get("name"), "isPublic": actor.get("isPublic"),
+        "build": ((actor.get("taggedBuilds") or {}).get("latest") or {}).get("buildNumber"),  # live drift check (ops/live-manifest.json)
         "prices": price_view(actor, now),
         "users": {"total_includes_owner": stats.get("totalUsers"), "active_7d": stats.get("totalUsers7Days"),
                   "active_30d": stats.get("totalUsers30Days"), "active_90d": stats.get("totalUsers90Days")},

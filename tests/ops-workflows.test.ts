@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const health = readFileSync('.github/workflows/ops-health.yml', 'utf8');
 const inventory = readFileSync('.github/workflows/ops-inventory.yml', 'utf8');
+const drift = readFileSync('.github/workflows/live-drift.yml', 'utf8');
 const block = (wf: string, key: string) => { const m = new RegExp(`^${key}:\\n((?:[ #].*\\n|\\n)*)`, 'm').exec(wf); return m ? m[1]! : ''; };
 const crons = (wf: string) => [...wf.matchAll(/- cron: '([^']+)'/g)].map((m) => m[1]!);
 /** Every `run:` script, one-line or block. */
@@ -21,7 +22,7 @@ const runs = (wf: string) => {
   return out;
 };
 
-describe.each([['ops-health', health], ['ops-inventory', inventory]])('%s workflow', (name, wf) => {
+describe.each([['ops-health', health], ['ops-inventory', inventory], ['live-drift', drift]])('%s workflow', (name, wf) => {
   it('runs on a schedule and by hand', () => {
     expect(block(wf, 'on')).toMatch(/^ {2}schedule:\n {4}- cron: '/m);
     expect(block(wf, 'on')).toMatch(/^ {2}workflow_dispatch:\s*$/m);

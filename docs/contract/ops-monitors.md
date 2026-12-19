@@ -1,6 +1,6 @@
 # Ops monitors in GitHub Actions (CR-ops-github-actions-monitors)
 
-Two free scheduled jobs. A green run writes nothing to `main` and sends nothing; **a red run is the alert** (GitHub's own failure notice, and the bots' event-driven watch on this repo). No secret, no AI call, no third-party monitor.
+Three free scheduled jobs. A green run writes nothing to `main` and sends nothing; **a red run is the alert** (GitHub's own failure notice, and the bots' event-driven watch on this repo). No secret, no AI call, no third-party monitor.
 
 ## `ops-health` (`.github/workflows/ops-health.yml`, `scripts/ops-health.ts`)
 - **When:** once a day, cron `17 5 * * *` (UTC; GitHub may start it hours late), and by hand (`workflow_dispatch`).
@@ -20,3 +20,11 @@ Two free scheduled jobs. A green run writes nothing to `main` and sends nothing;
   - *failed* (red): a file is missing, empty (0 bytes), not a valid zip (no end-of-central-directory record or a bad one), or its `Last-Modified` is older than the expected day outside that window. Each problem names the file. Nothing is uploaded.
 - **Where:** run artifacts of this repo, never a branch. Actions tab -> `ops-inventory` -> a green run -> Artifacts, or:
   `gh api repos/DvirBaumel8/domain-trading/actions/artifacts?name=godaddy-inventory-YYYY-MM-DD` then `gh run download <run_id> -R DvirBaumel8/domain-trading -n godaddy-inventory-YYYY-MM-DD`. Downloading an artifact needs a signed-in GitHub account (any account for a public repo). A day with no artifact is a gap in the archive.
+
+## `live-drift` (`.github/workflows/live-drift.yml`, `scripts/live-drift-check.ts`, `ops/live-manifest.json`)
+- **What:** compares live state with `ops/live-manifest.json`, the one record of what should be live (every Apify actor of `looped_kite`, AVC, GHL App 1, GHL App 2, the domain API, the Chrome extension): `expected_public`, the expected build or commit, where the live value is read, and labelled `known_drift`. The manifest changes in the same commit as any deploy, push or publish; prose notes never override it.
+- **When:** cron `40 6 * * *` (UTC, after `apify-usage` at 06:00) and by hand. Permissions `contents: read`; no secret.
+- **Reads:** the public Store list `GET https://api.apify.com/v2/store?username=looped_kite`; the newest `usage/<date>.json` of the `apify-usage` branch (isPublic, id and, from the next usage run on, `build` of all 12 actors, private ones included; older than 2 days = unknown); `GET <domain API>/health/ping` (version, commit); the repo's `chrome-ext/manifest.json`. One retry at most, 20 s a try, https on an allow-list, never `/go/`, `/r/` or Polar.
+- **Not read from CI:** the AVC, App 1 and App 2 SHAs (`/health/full` is loopback-only, `/api/ops/version` needs the cron bearer). Their rows say NOT CHECKED; Gavriel runs `bash ops/host-version-check.sh` on the VM (loopback GETs, the secret read inside the script and never printed; prints `app`, `version`, `sha` only) and DOM records the SHAs in the manifest.
+- **Output:** a table in the job summary: surface | field | expected | live | status | note. Status `MATCH`, `MISMATCH`, `KNOWN DRIFT` (labelled in the manifest, with its reason), `UNKNOWN` (could not be read: a warning, never a match), `NOT CHECKED`.
+- **Red means:** any `MISMATCH` or `KNOWN DRIFT` (exit 1): a public actor that should not be, an actor missing live or missing from the manifest, a build, version or commit that differs. A bad manifest exits 2. While podcast-transcriber's old build 0.1.6 stays (owner decision, 19 Dec 2026), the job is red every day by design.

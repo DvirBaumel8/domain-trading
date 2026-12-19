@@ -325,6 +325,16 @@ def test_actor_with_zero_runs():
                          "origin_field_seen": False, "last_started_at": None}
 
 
+def test_usage_records_the_latest_build_number_or_null():
+    """CR-live-manifest-and-drift-check: `build` comes from the same actor read (no extra call); null when Apify has none."""
+    built = {**actor("A"), "taggedBuilds": {"latest": {"buildId": "b1", "buildNumber": "0.1.6", "finishedAt": "x"}}}
+    http, calls = fake_api({"A": {"actor": built, "runs": [], "reviews": [], "issues": []},
+                            "B": {"actor": actor("B"), "runs": [], "reviews": [], "issues": []}})
+    by = {a["id"]: a for a in usage.collect("t", NOW, http=http)["actors"]}
+    assert by["A"]["build"] == "0.1.6" and by["B"]["build"] is None
+    assert not any("/builds" in c for c in calls)
+
+
 @pytest.mark.parametrize("status", [401, 429])
 def test_failure_writes_no_file(tmp_path, status):
     http, _ = fake_api({"A": {"actor": actor("A"), "runs": [], "reviews": [], "issues": []}}, fail=("/reviews", status))

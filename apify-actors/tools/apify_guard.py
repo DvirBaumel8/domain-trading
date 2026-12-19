@@ -28,7 +28,7 @@ BASE = "https://api.apify.com"
 PRIVATE = ("wayback-domain-history",)  # stays private, unpriced
 LIVE = ("bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report",
         "podcast-transcriber", "bulk-dns-email-auth-checker", "ai-brand-mention-check",
-        "bulk-pagespeed-checker")  # already public and priced (bulk-pagespeed-checker: pay-per-event since 26 Nov 2026)
+        "bulk-pagespeed-checker")  # the 8 public, priced Store actors (state of record: ops/live-manifest.json; bulk-pagespeed-checker pay-per-event since 26 Nov 2026)
 MANUAL_ONLY = ("podcast-transcriber", "ai-brand-mention-check", "bulk-pagespeed-checker")  # live, but never rebuilt by a merge to main (apify_changed.py skips it)
 FORBIDDEN_ENV = {"ai-brand-mention-check": ("FREE_PLAN_MAX_ROWS",)}  # a live env var with this name blocks the push (C2: it could re-open free-plan AI spend)
 LIVE_TIMEOUTS = {"broken-link-auditor": 7200, "podcast-transcriber": 7200}  # timeoutSecs the live path sets and checks; other actors keep theirs

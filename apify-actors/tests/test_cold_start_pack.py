@@ -236,13 +236,15 @@ def _config_int(name, rel, const):
 
 def test_free_plan_caps_stated_for_paid_ai_actors_match_the_code():
     brand = load(PACK / "ai-brand-mention-check" / "examples.json")["freePlanCap"]
-    assert _config_int("ai-brand-mention-check", "src/config.py", "DEFAULT_FREE_PLAN_MAX_ROWS") == 0 and "0 rows" in brand
+    assert _config_int("ai-brand-mention-check", "src/config.py", "DEFAULT_FREE_PLAN_MAX_ROWS") == 0 and "plan: 0 rows" not in brand
+    sample = _config_int("ai-brand-mention-check", "src/config.py", "FREE_SAMPLE_QUESTIONS")
+    assert f"a {sample}-question sample" in brand and f"FREE_SAMPLE_QUESTIONS = {sample}" in brand  # S5: the code gives a sample
     assert f"at most {_config_int('ai-brand-mention-check', 'src/config.py', 'PAID_MAX_ROWS')} rows" in brand
     pod = load(PACK / "podcast-transcriber" / "examples.json")["freePlanCap"]
     minutes = _config_int("podcast-transcriber", "src/config.py", "FREE_PLAN_MINUTES")
     assert f"at most {minutes} audio minutes per run" in pod
     index = (PACK / "README.md").read_text()
-    assert "free Apify plan: 0 rows" in index and f"free Apify plan: at most {minutes} audio minutes per run" in index
+    assert "free Apify plan: 0 rows" not in index and f"free Apify plan: a {sample}-question sample" in index and f"free Apify plan: at most {minutes} audio minutes per run" in index
     for name in set(STORE8) - PAID_AI:
         assert "freePlanCap" not in load(PACK / name / "examples.json")
 

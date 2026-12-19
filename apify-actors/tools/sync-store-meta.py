@@ -21,8 +21,11 @@ ACTOR_IDS = {
     "bulk-dns-email-auth-checker": "VnrYq91nbRYrRMmS1",
     "sitemap-url-extractor": "HcsxPAYrb95rOsOrQ",
     "bulk-domain-availability-checker": "mKqSGmlx8krmtqgpU",
-    # TODO(CR-134): add "ai-brand-mention-check" here only after its first private push gives an id. Not pushed yet.
-}
+    "broken-link-auditor": "LMy1jvSaxBuRsQzYd",
+    "bulk-pagespeed-checker": "N3kP7mY8JfUQ1LsDo",
+    "ai-brand-mention-check": "mRBZmcvl4GYbW1zqn",
+    "podcast-transcriber": "UmFPTSBE8dWmESgmP",
+}  # the 8 public Store actors (ids as in ops/live-manifest.json). Running this sync needs Dvir's yes naming it.
 
 
 def text_payload(actor_json: dict) -> dict:

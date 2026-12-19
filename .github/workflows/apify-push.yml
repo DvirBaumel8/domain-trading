@@ -1,8 +1,10 @@
 name: apify-push
 
 # Two paths, one allow-list each (allow-lists live in apify-actors/tools). Never publishes or unpublishes, never sets prices or Store listing.
+# Which actor is public and which build is live: ops/live-manifest.json (the source of truth, checked daily by live-drift.yml); these comments never override it.
 # PRIVATE (manual): wayback-domain-history. Pushed private and unpriced; the guard fails if public or priced.
-# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber, ai-brand-mention-check, bulk-pagespeed-checker. Already public and priced;
+# LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber, ai-brand-mention-check, bulk-pagespeed-checker. Public and priced (manifest: expected_public true;
+#   podcast-transcriber's Store build is the old 0.1.6, known drift in the manifest until its manual push);
 #   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber, ai-brand-mention-check and bulk-pagespeed-checker: manual only).
 #   ai-brand-mention-check: the baseline refuses the push if FREE_PLAN_MAX_ROWS is set on the live actor. The source goes into the repo's version if Apify has it, else the latest existing one (keeps its env vars).
 # Manual runs need Dvir's OK through Gavriel.

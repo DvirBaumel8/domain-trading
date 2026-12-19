@@ -7,7 +7,7 @@
 |---|---|---|---|---|
 | Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Oracle VM (`deploy/domain-api/`), rebuilt by Gavriel after `ci` passes |
 | AI Visibility Check (Py) | `ai-visibility-check/` (`site/`, `engine/`) | live; many features behind switches, off (`deploy/GO-LIVE.md`) | `avc-tests.yml`: `pytest --disable-socket` on `tests/` and `engine/tests/` | VM by Gavriel, per `deploy/GO-LIVE.md` |
-| Apify actors (Py) | `apify-actors/` | 5 public priced actors, the rest private | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
+| Apify actors (Py) | `apify-actors/` | 8 public priced actors, the rest private (`ops/live-manifest.json`) | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
 | GHL app (Py) | `ghl-app/` | draft, not submitted | `python -m unittest discover -s tests` | Docker, not deployed |
 | GHL audit app (Py) | `ghl-audit-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
 | GHL health app (Py) | `ghl-health-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |

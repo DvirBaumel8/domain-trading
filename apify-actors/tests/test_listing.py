@@ -214,6 +214,20 @@ def test_sync_store_meta_text_keys_and_ids_unchanged():
     assert 'TEXT_KEYS = ("title", "description", "seoTitle", "seoDescription")' in text
 
 
+def test_sync_store_meta_lists_all_8_public_store_actors_with_manifest_ids():
+    """CR-pass1-sweep S1-S3: ACTOR_IDS holds exactly the 8 public Store actors, each id equal to ops/live-manifest.json."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ssm_ids", ROOT / "tools" / "sync-store-meta.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    manifest = json.loads((ROOT.parent / "ops" / "live-manifest.json").read_text())
+    public = {e["name"]: e["actor_id"] for e in manifest["entries"] if e["surface"] == "apify-actor" and e["expected_public"]}
+    assert len(public) == 8 and m.ACTOR_IDS == public
+    assert "TODO" not in (ROOT / "tools" / "sync-store-meta.py").read_text()
+    for name in m.ACTOR_IDS:  # the sync validates this before any call; keep every listed actor within it
+        assert len(json.loads((ROOT / name / ".actor" / "actor.json").read_text())["description"]) <= m.MAX_DESCRIPTION
+
+
 LIVE_DESCRIPTIONS = {
     "sitemap-url-extractor": "Get every URL of a site for an SEO or AI audit, or to feed a crawler. Finds sitemaps from robots.txt, follows indexes and .gz files, and returns each URL with lastmod, priority, hreflang and an optional HTTP status. Filter by regex or date. Export CSV, Excel or JSON, or use the API.",
     "bulk-dns-email-auth-checker": "Pre-send check for cold-email lead lists: see which prospect domains have no DMARC or MX. Also a bulk email-auth audit: SPF, DKIM, DMARC, MX and provider per domain, a 0-100 score and plain-English issues. Paste domains, URLs or emails. Public DNS, no API keys. Export CSV, Excel or JSON.",

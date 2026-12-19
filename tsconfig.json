@@ -11,5 +11,5 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src", "tests", "scripts/check-state.ts", "scripts/release.ts", "scripts/prefilter.ts", "scripts/history-check.ts", "scripts/comps.ts", "scripts/prefilter-deadline.ts", "scripts/ops-health.ts", "scripts/ops-inventory.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "scripts/check-state.ts", "scripts/release.ts", "scripts/prefilter.ts", "scripts/history-check.ts", "scripts/comps.ts", "scripts/prefilter-deadline.ts", "scripts/ops-health.ts", "scripts/ops-inventory.ts", "scripts/live-drift-check.ts", "vitest.config.ts"]
 }

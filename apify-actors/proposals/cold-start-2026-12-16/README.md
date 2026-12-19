@@ -19,7 +19,7 @@ Request: `docs/requests/CR-apify-cold-start-pack-2026-12-16.md` (queue item 9), 
 
 A demo is the prefilled input a visitor runs on their own account; we never run demos from our account to create activity.
 
-- `ai-brand-mention-check`: **free Apify plan: 0 rows.** A free-plan run stops before any AI call with the paid-plan message (`src/config.py` `DEFAULT_FREE_PLAN_MAX_ROWS = 0`; the push baseline refuses a push while `FREE_PLAN_MAX_ROWS` is set on the live actor). Paid plan: at most 60 rows (question x engine) per run. The pack's demo inputs are 1 and 2 rows.
+- `ai-brand-mention-check`: **free Apify plan: a 1-question sample** (1 question on 1 engine, not charged; `src/config.py` `FREE_SAMPLE_QUESTIONS = 1`). Beyond the sample no paid row runs on the free plan (`DEFAULT_FREE_PLAN_MAX_ROWS = 0`; the push baseline refuses a push while `FREE_PLAN_MAX_ROWS` is set on the live actor). Paid plan: at most 60 rows (question x engine) per run. The pack's demo inputs are 1 and 2 rows.
 - `podcast-transcriber`: **free Apify plan: at most 15 audio minutes per run in total** (`src/config.py` `FREE_PLAN_MINUTES = 15`, minutes rounded up per episode); an episode that would pass it is skipped with `free_plan_cap`. A publisher transcript uses no speech-to-text minutes. Demo 1 is the current prefill (a 167-second public-domain recording, so 3 minutes) with add-ons off; demo 2 caps itself at 15 minutes.
 
 ## Keywords and categories

@@ -22,7 +22,7 @@ Every feature serves that one purpose. The call-to-action link is a link, not a 
 
 ## Data use
 
-The extension transmits no user data. Page content is read in the browser and shown in the popup. Gavriel confirms in the dashboard which boxes apply and certifies Limited Use (https://developer.chrome.com/docs/webstore/program-policies/limited-use). Also confirm whether a privacy-policy URL is needed when nothing is transmitted. The statement is `PRIVACY.md`; hosting it at the public URL of this file is fine, an AVC page would need its own request.
+The extension transmits no user data. Page content is read in the browser and shown in the popup. Gavriel confirms in the dashboard which boxes apply and certifies Limited Use (https://developer.chrome.com/docs/webstore/program-policies/limited-use). The privacy-policy URL for the dashboard is the hosted page https://check.answertrackerai.com/chrome-ext-privacy.html (`ai-visibility-check/site/chrome-ext-privacy.html`); `PRIVACY.md` is the same statement in the package.
 
 ## Listing rules to respect
 
@@ -32,7 +32,7 @@ The extension transmits no user data. Page content is read in the browser and sh
 
 ## Review and support
 
-Store reviews, review rejections and user questions go to Gavriel. A code fix is a new `@claude` issue reviewed by DOM.
+Store reviews, review rejections and user questions go to Gavriel. A code fix is a request file in `docs/requests/`; DOM builds it (the `@claude` issue path is off).
 
 ## Before the first upload
 

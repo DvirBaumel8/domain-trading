@@ -29,5 +29,5 @@
       }
     }
   ],
-  "freePlanCap": "Free Apify plan: 0 rows. A free-plan run stops before any AI call with the paid-plan message (src/config.py DEFAULT_FREE_PLAN_MAX_ROWS = 0; the push baseline refuses a push while FREE_PLAN_MAX_ROWS is set on the live actor). Paid plan: at most 60 rows (question x engine) per run (PAID_MAX_ROWS). The demo inputs here are 1 and 2 rows."
+  "freePlanCap": "Free Apify plan: a 1-question sample (1 question on 1 engine, not charged; src/config.py FREE_SAMPLE_QUESTIONS = 1). Beyond the sample no paid row runs on the free plan (DEFAULT_FREE_PLAN_MAX_ROWS = 0; the push baseline refuses a push while FREE_PLAN_MAX_ROWS is set on the live actor). Paid plan: at most 60 rows (question x engine) per run (PAID_MAX_ROWS). The demo inputs here are 1 and 2 rows."
 }

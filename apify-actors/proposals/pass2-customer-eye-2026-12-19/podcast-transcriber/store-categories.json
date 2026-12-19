@@ -1,0 +1,8 @@
+{
+  "actor": "podcast-transcriber",
+  "categories": [
+    "AI",
+    "AUTOMATION"
+  ],
+  "how": "Store categories are not an actor.json key and not sent by sync-store-meta.py: set them by hand in Apify Console (Publication > Categories) with Dvir's yes. Confirm each id in the Console picker first (cold-start-2026-12-16/README.md: AI and AUTOMATION are on Apify's list but no listing of ours uses them yet)."
+}

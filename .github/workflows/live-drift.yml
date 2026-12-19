@@ -1,0 +1,38 @@
+name: live-drift
+
+# CR-live-manifest-and-drift-check-2026-12-19: live state vs ops/live-manifest.json, once a day after apify-usage (06:00 UTC).
+# Read-only: public GETs only (the Apify Store list, the domain API /health/ping) plus the latest usage/<date>.json of the
+# apify-usage branch (isPublic, id and build of every actor, written by apify-usage.yml with its own token). No secret here.
+# A red run is the alert: any MISMATCH or KNOWN DRIFT. The table goes to the job summary. Changes nothing live, writes no branch.
+# Contract: docs/contract/ops-monitors.md
+on:
+  schedule:
+    - cron: '40 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: live-drift
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the apify-usage branch (read only; a missing branch is reported as unknown)
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          ref: apify-usage
+          path: usage-branch
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Live drift check
+        run: node scripts/live-drift-check.ts --manifest ops/live-manifest.json --usage-dir usage-branch/usage --chrome-manifest chrome-ext/manifest.json

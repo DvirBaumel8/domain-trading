@@ -27,6 +27,8 @@ describe('37: the text files', () => {
     expect(s).toMatch(/- `activeTab`: Used only when the user opens the popup/);
     expect(s).toMatch(/- `scripting`: Runs one bundled function in the open tab/);
     expect(s).toContain('No, I am not using remote code.');
+    expect(s).toContain('https://check.answertrackerai.com/chrome-ext-privacy.html'); // C1: the hosted page exists
+    expect(s).not.toMatch(/would need its own request|new `@claude` issue/); // C1: stale lines gone
     expect(s).not.toMatch(SECRETS);
   });
 

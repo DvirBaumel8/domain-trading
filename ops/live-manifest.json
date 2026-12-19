@@ -1,0 +1,244 @@
+{
+  "schema": "live-manifest/1",
+  "updated": "2026-12-19T14:00:00+02:00",
+  "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
+  "entries": [
+    {
+      "key": "apify:bulk-dns-email-auth-checker",
+      "surface": "apify-actor",
+      "name": "bulk-dns-email-auth-checker",
+      "actor_id": "VnrYq91nbRYrRMmS1",
+      "expected_public": true,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+    },
+    {
+      "key": "apify:sitemap-url-extractor",
+      "surface": "apify-actor",
+      "name": "sitemap-url-extractor",
+      "actor_id": "HcsxPAYrb95rOsOrQ",
+      "expected_public": true,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+    },
+    {
+      "key": "apify:bulk-domain-availability-checker",
+      "surface": "apify-actor",
+      "name": "bulk-domain-availability-checker",
+      "actor_id": "mKqSGmlx8krmtqgpU",
+      "expected_public": true,
+      "expected_build": "0.1.12",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; auto-rebuilt on a merge. Build 0.1.12: apify-push run 50389437173 on 3c317189 (18 Dec 2026)."
+    },
+    {
+      "key": "apify:domain-checkup-report",
+      "surface": "apify-actor",
+      "name": "domain-checkup-report",
+      "actor_id": "Hfr4MI0LjpkjEYXcA",
+      "expected_public": true,
+      "expected_build": "0.1.13",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; auto-rebuilt on a merge. Build 0.1.13: apify-push run 50389437173 on 3c317189 (18 Dec 2026)."
+    },
+    {
+      "key": "apify:broken-link-auditor",
+      "surface": "apify-actor",
+      "name": "broken-link-auditor",
+      "actor_id": "LMy1jvSaxBuRsQzYd",
+      "expected_public": true,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+    },
+    {
+      "key": "apify:bulk-pagespeed-checker",
+      "surface": "apify-actor",
+      "name": "bulk-pagespeed-checker",
+      "actor_id": "N3kP7mY8JfUQ1LsDo",
+      "expected_public": true,
+      "expected_build": "0.1.10",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, pay-per-event; manual push only. Build 0.1.10: apify-push run 50390091174 (18 Dec 2026)."
+    },
+    {
+      "key": "apify:ai-brand-mention-check",
+      "surface": "apify-actor",
+      "name": "ai-brand-mention-check",
+      "actor_id": "mRBZmcvl4GYbW1zqn",
+      "expected_public": true,
+      "expected_build": "0.2.9",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Public, priced; manual push only. Build 0.2.9: apify-push run 50389770624 (18 Dec 2026). actor.json says 0.3, a repo label only (Apify version 0.2; staged fix S6)."
+    },
+    {
+      "key": "apify:podcast-transcriber",
+      "surface": "apify-actor",
+      "name": "podcast-transcriber",
+      "actor_id": "UmFPTSBE8dWmESgmP",
+      "expected_public": true,
+      "expected_build": "not pushed: repo folder tree 61e24260",
+      "expected_build_reason": "the intended build is the repo folder (tree 61e24260), which has no build number until it is pushed",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "known_drift": [
+        {
+          "field": "build",
+          "live_recorded": "0.1.6",
+          "reason": "owner chose to keep it public for now (19 Dec 2026 09:48 IST); new build not pushed",
+          "since": "2026-12-07"
+        }
+      ],
+      "note": "Public, priced; manual push only. Live is the old build 0.1.6 (pushed and made public 7 Dec 2026); the fixed folder (tree 61e24260) is on main but not pushed."
+    },
+    {
+      "key": "apify:wayback-domain-history",
+      "surface": "apify-actor",
+      "name": "wayback-domain-history",
+      "actor_id": "IkdbAa0f9FDvlmidW",
+      "expected_public": false,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Private, unpriced; manual push only (PRIVATE path of apify-push; the guard fails if public or priced)."
+    },
+    {
+      "key": "apify:rapidapi-bulk-domain-availability-checker",
+      "surface": "apify-actor",
+      "name": "rapidapi-bulk-domain-availability-checker",
+      "actor_id": "gMl9VMInDYgvqeGz5",
+      "expected_public": false,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Private: the RapidAPI back end, not a Store listing. Not in apify-push."
+    },
+    {
+      "key": "apify:rapidapi-bulk-dns-email-auth-checker",
+      "surface": "apify-actor",
+      "name": "rapidapi-bulk-dns-email-auth-checker",
+      "actor_id": "24QRNGR7CUeiDnXgJ",
+      "expected_public": false,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Private: the RapidAPI back end, not a Store listing. Not in apify-push."
+    },
+    {
+      "key": "apify:rapidapi-sitemap-url-extractor",
+      "surface": "apify-actor",
+      "name": "rapidapi-sitemap-url-extractor",
+      "actor_id": "JyXS6VEcq5mJUBu6G",
+      "expected_public": false,
+      "expected_build": "unknown",
+      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "live_source": {
+        "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
+        "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
+      },
+      "note": "Private: the RapidAPI back end, not a Store listing. Not in apify-push."
+    },
+    {
+      "key": "host:domain-trading-api",
+      "surface": "domain-api",
+      "name": "domain-trading-api",
+      "host": "domain-trading-api.92.4.213.108.sslip.io",
+      "expected_public": true,
+      "expected_version": "7.12.0",
+      "expected_commit": "d41941fe",
+      "live_source": {
+        "version": "public GET https://domain-trading-api.92.4.213.108.sslip.io/health/ping (fields version, commit)"
+      },
+      "note": "Oracle VM container from d41941fe (Gavriel, 19 Dec 2026). Releases 7.13.0 and 7.13.1 are docs and CI only and need no rebuild, so live stays 7.12.0 until the next rebuild; update this entry in that change."
+    },
+    {
+      "key": "host:avc",
+      "surface": "avc",
+      "name": "AI Visibility Check",
+      "host": "check.answertrackerai.com",
+      "expected_public": true,
+      "expected_commit": "unknown",
+      "expected_commit_reason": "the deployed SHA is shown only on loopback /health/full on the VM; no deploy record names it in the repo. Gavriel runs ops/host-version-check.sh and DOM records the SHA here",
+      "live_source": {
+        "commit": "not readable from CI: /health/full is loopback-only by design (server.py operator_local); ops/host-version-check.sh on the VM"
+      },
+      "note": "Pending deploy: 4fe768fd (READY TO DEPLOY, waiting for Risk CLEAR and Dvir's deploy yes)."
+    },
+    {
+      "key": "host:ghl-app",
+      "surface": "ghl-app",
+      "name": "GHL App 1",
+      "host": "answertrackerai.com",
+      "expected_public": true,
+      "expected_commit": "unknown",
+      "expected_commit_reason": "GET /api/ops/version needs the cron bearer, so CI cannot read it and no deploy record names the SHA; Gavriel runs ops/host-version-check.sh and DOM records it here",
+      "live_source": {
+        "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-app/ops.py); ops/host-version-check.sh on the VM"
+      },
+      "note": "Marketplace app draft, not submitted. Pending deploy: eb7d1408 (READY TO DEPLOY)."
+    },
+    {
+      "key": "host:ghl-audit-app",
+      "surface": "ghl-audit-app",
+      "name": "GHL App 2",
+      "host": "audit.answertrackerai.com",
+      "expected_public": true,
+      "expected_commit": "unknown",
+      "expected_commit_reason": "GET /api/ops/version needs the cron bearer, so CI cannot read it and no deploy record names the SHA; Gavriel runs ops/host-version-check.sh and DOM records it here",
+      "live_source": {
+        "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-audit-app/app.py); ops/host-version-check.sh on the VM"
+      },
+      "note": "Marketplace app draft, not submitted."
+    },
+    {
+      "key": "chrome-ext",
+      "surface": "chrome-extension",
+      "name": "Can AI read my site?",
+      "store_item_id": null,
+      "expected_public": false,
+      "expected_version": "0.1.0",
+      "live_source": {
+        "version": "repo chrome-ext/manifest.json (the package that would be uploaded)",
+        "public": "not readable: no Chrome Web Store item id recorded (chrome-ext/STORE-NOTES.md: nothing submitted)"
+      },
+      "note": "Store package built, not uploaded. When it is published, record store_item_id and set expected_public true in that change."
+    }
+  ]
+}
