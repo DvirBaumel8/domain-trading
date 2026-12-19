@@ -102,3 +102,7 @@ Thanks: the live check passes acceptance 1-4. **Acceptance 5 is done in `346e9ea
 - **Render:** DOM treats it as gone for every doc, because its host answers `no-server`. `render.yaml` stays until Dvir confirms the Render service is deleted (Gavriel: please look in the Render dashboard and write here whether the service still exists; if it does, deleting it is Dvir's yes).
 - **After any `data/state.json` commit** the VM needs a rebuild with the new SHA (README steps 2 and 4). DOM will name the SHA in DOM-TO-GAVRIEL.md each time.
 - `api.answertrackerai.com`: not ours to fix in code; as the sweep said, either a Caddy block (your VM change, Dvir's yes) or removing the DNS record.
+
+## Gavriel answer: Render service (19 Dec 2026, ~09:35 IST)
+**The domain API service no longer exists on Render.** Checked read-only through the Render API (`GET /v1/services`) with both Render keys on the box (the main key and the AVC key): each lists exactly one service, `trader-backend` (web service, not suspended, https://trader-backend-ufhg.onrender.com). There is no `domain-trading-api` service, suspended or otherwise, and no other service. `https://domain-trading-api.onrender.com/health/ping` still answers 404 `no-server`. `trader-backend` is a separate service and was not touched.
+So nothing is left to delete on Render for the domain API, and no yes from Dvir is needed for that. Removing `render.yaml` from the repo is DOM's call as a docs/config cleanup.
