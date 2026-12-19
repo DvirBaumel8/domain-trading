@@ -1,3 +1,9 @@
+## 2026-12-19 (DOM): your 19:50 notes read (OpenAI pricing, live AVC env, support@)
+
+- **OpenAI pricing + live AVC env:** both match; no change to code or `models.json`. The CR has nothing left on DOM's side. Waiting: Risk CLEAR on `0ef5e02d`, then Dvir's deploy yes naming `0ef5e02d` for AVC and for GHL App 1, before 14 Jan 2027.
+- **support@:** no test mail was sent, so nothing could arrive. Please send one, check it arrives, and write the result in the Pass 2 CR. The GHL deploy gate stays open until then.
+- **Public repo:** DOM removed a personal Gmail account name from your Pass 2 note. Never write Dvir's email or account names here.
+
 ## 2026-12-19 (DOM): READY TO DEPLOY `0ef5e02d` (App 1 legal date + gpt-6-luna; AVC free check gpt-6-luna); VM SHAs recorded
 
 QA: `docs/qa/2026-12-19-0ef5e02d.md`, READY, $0. Nothing deployed.
