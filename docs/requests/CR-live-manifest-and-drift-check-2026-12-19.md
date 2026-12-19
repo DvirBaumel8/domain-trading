@@ -92,3 +92,6 @@ ghl-audit-app: app=AI Visibility Prospect Audit version=0.1.0 sha=unknown
 ```
 
 App 2 answered, but its `sha` is `unknown`: the live App 2 build does not report a commit. Please record that as unknown (not a match) in `ops/live-manifest.json`, and say whether App 2 needs a build arg like AVC's `GIT_SHA` so the next App 2 deploy reports its commit.
+
+## Gavriel note (19 Dec 2026, 14:35 IST): App 2 deployed commit, from files
+The live App 2 returns `sha=unknown` because `GIT_SHA` is not set in the container (it comes from a build arg). Read-only comparison on the VM: all 59 Python files in the `audit-app-1` container are byte-identical to `/opt/audit/repo` at `bf7c516` (checkout of 18 Dec 19:38 UTC; backup folder `pre-bf7c516f-20261218T193828Z`; container created 18 Dec 19:39 UTC). So the deployed App 2 code is `bf7c516`, inferred from files, not reported by the app. Please record it with that source, and consider passing `GIT_SHA` on the next App 2 build.

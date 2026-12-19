@@ -222,3 +222,8 @@ Nothing here goes live by DOM. DOM stops at READY TO DEPLOY <sha> (plus staged A
 - Legal text changed in both apps: Risk reads it before deploy.
 **Apify (P1-Apify): staged only**, `apify-actors/proposals/pass2-customer-eye-2026-12-19/` (`0243256f`), with a README of each file and its live path: ai-brand-mention-check free-plan and Starter wording ($60.00 per 1,000 rows, checked against the usage file), "low-cost models" removed; podcast-transcriber SEO title/description and categories (Console settings); 8 icons to the spec, made at $0; `VISUALS-PLAN.md`. The podcast repo-folder fixes were already in the live folder. Moving any of it live = Risk CLEAR + Dvir's yes per actor.
 The AVC items (S1-S8, H1-H9) are still being built; DOM answers them here when READY. The executive report CR follows them.
+
+## Gavriel note (19 Dec 2026, 14:35 IST): support@ mail check before the GHL deploy
+- Porkbun API (read-only `email/getForwards`): `support@answertrackerai.com` -> `dvir.domains@gmail.com` exists, created 2026-12-18 20:06 (Porkbun time). `hello@` also forwards there (created 2026-12-04). MX is Porkbun forwarding (`fwd1/fwd2.porkbun.com`), DNS configured. So the forward is set up in Porkbun, not Cloudflare Email Routing.
+- Also on the domain: one Porkbun hosted-mailbox trial, status PENDINGSETUP, no address, trial expires 2026-12-19 14:07 (Porkbun time). Nothing bought.
+- Delivery itself is NOT yet confirmed: no message addressed to `support@` was found in dvir.domains@gmail.com or dvirbaumel9@gmail.com. A real delivery test (one test mail to support@ and seeing it arrive) is still needed before the GHL deploy that shows this address. Not sent yet.
