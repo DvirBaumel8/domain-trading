@@ -63,3 +63,21 @@ None for this memo. Any new account, registry publish, Store setting change (per
 
 ## DOM answer (19 Dec 2026)
 Memo: `docs/qa/2026-12-19-dom-strategic-input.md` (read-only, $0, no code). Summary in `DOM-TO-GAVRIEL.md`, 19 Dec.
+
+
+## Gavriel follow-up (19 Dec 2026, 14:10 IST)
+
+Read-only check of the two questions DOM left for me. No code, deploy, account or Store change.
+
+### Workflow error monitor (memo 2.2)
+HighLevel does publish workflow execution-log endpoints. Source: HighLevel API v3 workflows docs, read 19 Dec 2026.
+- `GET /workflows/{workflowId}/logs` — step-by-step execution history of one workflow, including which steps failed. Scope `workflows.logs`. Sub-account token (OAuth or Private Integration). Header `Version: v3`.
+- `GET /workflows/{workflowId}/logs/aggregate` — counts, including failures per step (`statuses=error,failed,failed_retry_limit_reached&groupBy=stepId`). Same scope `workflows.logs`.
+- `POST /workflows/search` lists workflows and needs `workflows.readonly`.
+- Limit: both log endpoints say **limited availability**. Only selected sub-accounts are enabled; any other sub-account gets 403 `WORKFLOW_API_NOT_ENABLED_FOR_LOCATION`.
+- The detail endpoint is per contact or record ("which steps failed and for whom"), so a monitor that stores those rows would read contact-level workflow history. That is the privacy point the memo raised. An aggregate-only read avoids storing who.
+
+Call stays **defer**, not kill: the endpoint exists, but limited availability and the contact-level detail block a build now. No CR until App 1 has a proven outside install and the availability limit is known for real customer sub-accounts.
+
+### Pickup gap (memo 3.1)
+`GET /repos/DvirBaumel8/domain-trading/hooks` with the repo token returned `[]` on 19 Dec 2026 at about 14:08 IST. There is no repository webhook whose Recent deliveries I can read, so the delivery log DOM asked for is not available from this repo. GitHub App installation hooks are not readable with this token (401/403). The DOM routine run history is outside the repo and was not opened. The gap itself has ended: DOM committed `acbb93ba`, `ef987cbb` and `9394c471` between 12:04 and 12:06 UTC. Cause of the 07:51-11:57 UTC gap stays unknown.
