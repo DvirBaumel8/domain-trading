@@ -125,7 +125,7 @@ Likely cause (Product hypothesis): engine/aivis/report_pro.py _anonymizer runs t
 - Trust list: replace the four stacked caveat rows with one row of three: "Real sample report", "Delivered in 2 business days", "Full refund if not delivered in 5 business days".
 - Facts must stay: $149, 2 business days, 5-business-day refund, three assistants.
 
-**H4. /agency.html duplicate paragraph** (Gavriel P2-09; Growth 1.5; AVC Owner N7, C15). The pack paragraph "Automated reports, each made from one business's details ..." appears in card 2, under "Agency Report Packs" and under "How it works". Keep it once. "How it works" becomes 3 steps: "1. Buy a pack of 1, 5, 10 or 25 reports. 2. For each client, enter the business name, city and type on your private reports page. 3. Download each report as a PDF for your own logo." Do not state a delivery time unless DOM confirms the real one in code. Hero: drop the repeated "under your own logo" and move the NPI scope note below the hero. Do NOT touch the $59 price or the 1-report pack (held).
+**H4. /agency.html duplicate paragraph + remove 1-report $59 pack** (Gavriel P2-09, P2-02; Revenue REV-P2-01; Growth 1.5; AVC Owner N7, C15; **approved by Dvir 2026-12-19 11:35 IST, `t2429s12625`**). Remove `"1 report — $59"` and any Polar `/go/` link or copy referencing the single-report `$59` tier on `/agency.html`; start agency packs at **5+ reports only** (5, 10, or 25 reports — no single-report tier undercutting the $149 AVC homepage; checkout-link guardrail `INC-2026-12-13-01` still applies). The pack paragraph "Automated reports, each made from one business's details ..." appears in card 2, under "Agency Report Packs" and under "How it works" — keep it once. "How it works" becomes 3 steps: "1. Buy a pack of 5, 10 or 25 reports. 2. For each client, enter the business name, city and type on your private reports page. 3. Download each report as a PDF for your own logo." Do not state a delivery time unless DOM confirms the real one in code. Hero: drop the repeated "under your own logo" and move the NPI scope note below the hero.
 
 **H5. Internal text on live pages** (Risk P2-7, P2-8; Growth 1.5; Product P1-4).
 - Strip internal HTML comments from served AVC pages: privacy/refunds "Live text differs from this file: server.render_page swaps sentences ... Edit those in server.py / freemium.py / track.py too."; homepage "sample-preview: made by scripts/build_sample.py". Keep comments the build needs only if they are not served.
@@ -141,7 +141,9 @@ Likely cause (Product hypothesis): engine/aivis/report_pro.py _anonymizer runs t
 - /faq.html first heading is <h2>Honest answers</h2>: make it <h1>, text "Frequently asked questions" (Growth 1.1).
 - /index.html is a byte-identical 200 of /: confirm it gets the same absolute canonical once Part C ships.
 - Rewrite AVC llms.txt "Other services" line ("... reports not on sale yet; monthly plans are not open yet ...") to describe only what is on sale (C14): "Price: $149 one-time, US dollars. Delivered within 2 business days after payment and completed intake, as a private web page and a PDF. Full refund if not delivered within 5 business days. Includes: how often ChatGPT, Gemini and Claude name the business, which businesses they name instead, the sources they cite, and a prioritized fix list."
-- One brand name per product: "AI Visibility Check" for the $149 report; "AI Visibility Tracker" for the Marketplace app. Publisher-name unification is held (tied to the email/identity decision).
+- One brand name per product: "AI Visibility Check" for the $149 report; "AI Visibility Tracker" for the Marketplace app. Publisher-name unification remains held.
+
+**H9. Public contact email switch to `support@answertrackerai.com`** (Gavriel P2-03; **approved by Dvir 2026-12-19 11:35 IST, `t2429s12625`**). Switch public customer-facing contact email from `dvir.domains@gmail.com` to `support@answertrackerai.com` across all customer-facing pages, templates, footers, and legal pages on AVC (`check.answertrackerai.com`) and HighLevel (`answertrackerai.com`, `/terms`, `/privacy`, `/support`, `/oauth/success`, `LISTING.md`, and `audit.answertrackerai.com` legal/support pages where present). Note: Gavriel is enabling free Cloudflare Email Routing (`support@answertrackerai.com` -> `dvir.domains@gmail.com`) now; DOM implements the code/copy switch immediately, and Gavriel verifies live email delivery before/at deploy.
 
 **G1. App 1 terms and privacy** (Growth Top 8 #2, 2.1; Revenue REV-P2-04; GHL Owner N5). answertrackerai.com/terms and /privacy:
 - Remove the active Perplexity claim while Perplexity is not enabled: terms "a Pro plan (all four engines, up to 10 prompts, checked weekly)" -> "a Pro plan (ChatGPT, Gemini and Claude, up to 10 prompts, checked weekly)". Privacy "OpenAI, Google (Gemini), Anthropic and Perplexity (which of them run depends on your plan)" -> "OpenAI (ChatGPT), Google (Gemini) and Anthropic (Claude). Which of them run depends on your plan." DOM checks the code for whether Perplexity can run for customers; if it can, do not change and report it.
@@ -170,8 +172,8 @@ SAFETY: never edit live apify-actors/<actor>/ folders. On a merge to main, .gith
 - Moving staged actor changes live needs Risk CLEAR + Dvir's per-actor yes, later.
 
 ### HELD / OUT OF SCOPE (do not change in this CR)
-- /agency.html "$59" 1-report pack and any agency price or Polar product (Revenue REV-P2-01; Gavriel P2-02). Held pending Dvir's answers to Gavriel's 3 questions.
-- Swapping dvir.domains@gmail.com for support@answertrackerai.com or any contact email, and publisher-name changes (Gavriel P2-03). Held the same way.
+- Agency pack prices for 5/10/25-report tiers and Polar products (only the `"1 report — $59"` tier removal is approved in `t2429s12625`).
+- Publisher-name unification (still held; `support@answertrackerai.com` contact email switch IS approved in `t2429s12625`).
 - GHL Pro price and billing unit ($29 vs $49; per company vs per business account) (Revenue REV-P2-03).
 - Choosing a non-zero sample, rerunning the sample with paid AI, Gemini web-search grounding, new web fonts, full palette redesign, listing video, deploy of eb7d1408.
 
@@ -191,12 +193,12 @@ SAFETY: never edit live apify-actors/<actor>/ folders. On a merge to main, .gith
 6. S6-S8: "real business names" line present; PDF has no "(refunds.html)"; assistant table on one page; first screen shows verdict + 3 KPI tiles + top-6 chart; no "web-search"/"model-memory" labels; public sample has no placeholder chip list.
 7. R2: App 1 GET / returns 200 HTML with the landing copy, no Perplexity, no price; /favicon.ico 200; /support still 200.
 8. H1-H3: desktop width shows inline nav; 390 px shows the full brand, no bare "AVC"; hero has one note line and no Gemini caveat.
-9. H4: agency pack paragraph appears once; no price change in the diff.
+9. H4 & H9: agency pack paragraph appears once; `"1 report — $59"` and its `/go/` link are removed from `/agency.html` (packs start at 5+ reports); public customer-facing AVC & GHL pages/templates/legal/LISTING.md use `support@answertrackerai.com` instead of `dvir.domains@gmail.com`.
 10. H5: no internal HTML comments or token counts in served pages.
 11. H6, H7: privacy sentence; one method sentence in all 5 places, JSON-LD included.
 12. H8: /assets/og-home.png is 1200x630 and served; og:image resolves; favicon not the one-color square; /faq.html has one H1; llms.txt has no "not on sale".
 13. G1-G3: terms/privacy engine text, trial and cancel wording; with GHL_APP_ENABLED=0 no public page promises the first check; App 2 pages as B1/B2.
-14. git diff shows no change under live apify-actors/<actor>/ folders; no apify-push run; $59 and contact email unchanged.
+14. git diff shows no change under live apify-actors/<actor>/ folders; no apify-push run; GHL Pro price/unit and 5/10/25 agency prices unchanged.
 15. Checkout guardrail test passes; all suites green; pins re-recorded where pages change.
 
 ## 4. Feedback Loop
@@ -208,4 +210,4 @@ Nothing here goes live by DOM. DOM stops at READY TO DEPLOY <sha> (plus staged A
 ## 6. Owner Approvals Needed (later, via Gavriel)
 - Deploy of the AVC, App 1 and App 2 builds.
 - Any staged Apify change moved live (per actor).
-- The held items: $59 agency pack, contact email/publisher name, GHL Pro price and unit.
+- Remaining held items: publisher-name unification, GHL Pro price and billing unit. (The `$59` 1-report pack removal and `support@answertrackerai.com` email switch are already approved by Dvir `t2429s12625`, 2026-12-19 11:35 IST; live email routing verification happens before deploy.)
