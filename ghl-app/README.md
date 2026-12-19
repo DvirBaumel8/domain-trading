@@ -29,7 +29,7 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 
 `GHL_TOKEN_KEY` (token encryption; without it token writes fail) and `GHL_CRON_SECRET` (`X-Cron-Secret` header for `/cron/tick`; without it the tick returns 401) are set as server secrets, never in git.
 
-New tests go in new files under `tests/`.  Hosting is undecided: the app is portable (Docker) and does not touch the root `render.yaml`.
+New tests go in new files under `tests/`.  The app is portable (Docker).
 
 ## Run with Docker
 

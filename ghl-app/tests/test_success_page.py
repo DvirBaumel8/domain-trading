@@ -26,6 +26,7 @@ class TestSuccessHandler(OAuthCase):
         self.assertIn('name="viewport"', body)
 
     def test_2_content(self):
+        os.environ["GHL_APP_ENABLED"] = "1"
         body = oauth.handle_success(Req())[1].body.decode()
         t = text_of(body)
         self.assertIn("AI Visibility Tracker is installed in your CRM account.", t)
@@ -41,6 +42,16 @@ class TestSuccessHandler(OAuthCase):
         self.assertNotRegex(t.lower(), r"\bedit (your )?business|instantly|guarantee|rank")
         self.assertEqual(banned_in(body), [])
         self.assertNotRegex(body, r"<script|https?://|@import|<img")   # static: no external or inline script, font or image
+
+    def test_2b_switch_off_promises_no_check(self):
+        os.environ["GHL_APP_ENABLED"] = "0"
+        body = oauth.handle_success(Req())[1].body.decode()
+        t = text_of(body)
+        self.assertEqual(body.count("<li>"), 4)
+        self.assertIn("Checks are paused right now", t)
+        self.assertNotIn("runs automatically soon after install", t)
+        self.assertNotIn("Checks also run on a schedule", t)
+        self.assertIn("14-day trial", t)
 
     def test_3_callback_still_redirects(self):
         self.responses = [("/oauth/token", 200, self.token())]

@@ -189,14 +189,25 @@ INSTALLED = """
 <li>Review the business name and city shown at the top of the app page.</li>
 <li>Check the questions the app tracks. You can edit them (one per line, up to your plan's limit) and press
 <b>Save prompts</b>. If the list is empty, add at least one question and save it.</li>
-<li>The first check runs automatically soon after install; its results then appear on the app page.</li>
-<li>Press <b>Run now</b> to start another check. Run now is available once per day (UTC) while usage is within limits.
-Checks also run on a schedule: weekly on Pro and during the trial, every 2 weeks on Free.</li>
+{run_steps}
 </ol></section>
 <p class="muted">Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is
 chosen. {trial_cap}</p>
 <p>You can close this window now. Questions? See <a href="/support">Support</a>.</p>
 """
+
+
+RUN_STEPS_ON = """<li>The first check runs automatically soon after install; its results then appear on the app page.</li>
+<li>Press <b>Run now</b> to start another check. Run now is available once per day (UTC) while usage is within limits.
+Checks also run on a schedule: weekly on Pro and during the trial, every 2 weeks on Free.</li>"""
+
+RUN_STEPS_PAUSED = """<li>Checks are paused right now, so no check runs yet and Run now does nothing. Once checks resume, the
+first check runs automatically and its results appear on the app page.</li>"""
+
+
+def run_steps():
+    """Steps 4-5 follow GHL_APP_ENABLED (runs.run_now and the scheduler obey it), so the page never promises a check that cannot run."""
+    return RUN_STEPS_ON if config.get()["GHL_APP_ENABLED"] else RUN_STEPS_PAUSED
 
 
 def trial_cap():
@@ -210,9 +221,10 @@ def trial_cap():
 
 def installed():
     """The page shown after install (GET /oauth/success): static, reads no query string, no data, no login.
-    Facts mirror page.py (Save prompts, Run now, RUN_MESSAGES), runs.py and tiers.py (first run, cadence) and
+    Facts mirror page.py (Save prompts, Run now, RUN_MESSAGES), runs.py and tiers.py (first run, cadence, kill switch) and
     listing/LISTING.md (trial). It renders without the publisher settings, so an install never ends on an error."""
-    body = INSTALLED.replace("{APP_NAME}", APP_NAME).replace("{trial_cap}", html.escape(trial_cap()))
+    body = (INSTALLED.replace("{APP_NAME}", APP_NAME).replace("{trial_cap}", html.escape(trial_cap()))
+            .replace("{run_steps}", run_steps()))
     h = page.Html(f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
                   f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                   f'<title>Installed - {APP_NAME}</title>'

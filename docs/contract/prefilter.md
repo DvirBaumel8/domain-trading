@@ -8,10 +8,10 @@ A GitHub Actions job (`.github/workflows/prefilter.yml`). It tries every hour fr
 
 **Missing-day alert** (`.github/workflows/prefilter-alert.yml`, `npm run prefilter-alert -- <folder>`): dispatch-only and read-only, sent by Gavriel's box routine at **17:30 UTC (19:30 IST)**. It is red when `runs/<today UTC>.json` is missing on `shadow-log`, whatever the reason. The file normally lands at 16:30-16:45 UTC, so do not dispatch it earlier.
 
-It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the Render server.
+It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the API server.
 
 ## Where the log is
-Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so it does not depend on Render:
+Branch `shadow-log` of this repo, one file a day (UTC date), read by raw URL, so it does not depend on the API host:
 `https://raw.githubusercontent.com/DvirBaumel8/domain-trading/shadow-log/runs/YYYY-MM-DD.json`
 
 | File | Inside |

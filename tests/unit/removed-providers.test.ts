@@ -8,7 +8,7 @@ const removed = new RegExp(['dyna' + 'dot', String.raw`(?<![a-z])se` + String.ra
 
 describe('CR-113: the removed providers stay out', () => {
   it('no code, config, workflow, contract or internal doc names one', () => {
-    const files = execFileSync('git', ['ls-files', '-z', ...['src', 'tests', 'scripts', '.github', '.claude', 'data/state.json', 'docs/contract', 'docs/internal', 'docs/DEPLOYMENT.md', 'render.yaml', '.env.example', 'README.md', 'CLAUDE.md', 'package.json']], { encoding: 'utf8' }).split('\0').filter(Boolean);
+    const files = execFileSync('git', ['ls-files', '-z', ...['src', 'tests', 'scripts', '.github', '.claude', 'data/state.json', 'docs/contract', 'docs/internal', 'docs/DEPLOYMENT.md', '.env.example', 'README.md', 'CLAUDE.md', 'package.json']], { encoding: 'utf8' }).split('\0').filter(Boolean);
     expect(files.length).toBeGreaterThan(30);
     expect(files.filter((f) => removed.test(f) || removed.test(readFileSync(f, 'utf8')))).toEqual([]);
   });

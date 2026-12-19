@@ -106,11 +106,6 @@ class TestPortable(Base):
         finally:
             os.environ.pop("PORT", None)
 
-    def test_render_yaml_has_no_ghl_app(self):
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "render.yaml")
-        with open(root) as f:
-            self.assertNotIn("ghl-app", f.read())
-
     def test_env_example_matches_config_keys(self):
         import config
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env.example")

@@ -1,4 +1,4 @@
-# Endpoints (contract v7.13.0)
+# Endpoints (contract v7.13.1)
 
 All are `GET`. Amounts come as `x_cents` and a display string `x`.
 
@@ -28,7 +28,7 @@ All are `GET`. Amounts come as `x_cents` and a display string `x`.
 
 **A failing source is never an empty or good answer.** `/listings`, `/sales`, `/auctions` and `/trademarks` answer 503 `SOURCE_KEY_MISSING` without a key and 502 `SOURCE_ERROR` otherwise, with `details: {source, reason, http_status, source_code}`. `reason`: `KEY_MISSING`, `TIMEOUT`, `NETWORK`, `HTTP_ERROR`, `BAD_RESPONSE`, `NOT_IN_ACCOUNT`, `DAILY_LIMIT`.
 
-| Source | Render environment keys |
+| Source | Server environment keys (VM) |
 |---|---|
 | Porkbun | `PORKBUN_API_KEY`, `PORKBUN_SECRET_API_KEY` (a read-only key is enough) |
 | Web Risk | `GOOGLE_WEB_RISK_API_KEY` |

@@ -2,7 +2,7 @@
 
 The service runs as one container on the Oracle VM behind its Caddy, at `https://domain-trading-api.92.4.213.108.sslip.io` (`deploy/domain-api/`; apply, update and rollback steps in its README). Gavriel runs the VM steps. A push to `main` does not deploy: after `ci` passes, the VM is rebuilt with the new SHA. A code change needs QA, Risk CLEAR and Dvir's deploy yes naming the SHA; a commit that only adds a `data/state.json` row (already approved by Dvir) needs only the rebuild. There is no database, disk or migration. The one scheduled job runs in GitHub Actions (`prefilter`) and needs the repository secret `GOOGLE_WEB_RISK_API_KEY`.
 
-Render (`render.yaml`) no longer serves the API: its host answers 404 `no-server` since 19 Dec 2026. `render.yaml` stays in the repo until Dvir confirms the Render service is deleted.
+Render no longer serves the API: the service was deleted (Gavriel's read-only check, 19 Dec 2026) and its host answers 404 `no-server`. `render.yaml` was removed from the repo the same day.
 
 ## Environment (`/opt/domain-api/domain-api.env` on the VM, mode 600, never in git)
 | Key | Value |

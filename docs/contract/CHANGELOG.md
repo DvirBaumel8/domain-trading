@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.13.1 (2026-12-19): render.yaml removed (Render service deleted); docs name the VM
+Release note: `docs/releases/v7.13.1.md`.
+
 ## 7.13.0 (2026-12-19): Base URL is the Oracle VM; Render no longer serves the API
 Release note: `docs/releases/v7.13.0.md`.
 Base URL `https://domain-trading-api.92.4.213.108.sslip.io` (Oracle VM, no sleep). The Render host no longer serves the API. No route changed.

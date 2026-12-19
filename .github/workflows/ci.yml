@@ -4,10 +4,10 @@ name: ci
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', 'render.yaml', '.github/workflows/ci.yml']
+    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', '.github/workflows/ci.yml']
   pull_request:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', 'render.yaml', '.github/workflows/ci.yml']
+    paths: ['src/**', 'tests/**', 'data/**', 'scripts/**', 'package.json', 'package-lock.json', 'tsconfig*.json', 'vitest.config.ts', '.github/workflows/ci.yml']
   workflow_call:
 
 concurrency:
