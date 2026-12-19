@@ -1,0 +1,50 @@
+# CR: Risk Pre-Deploy Fixes — GHL Legal Date (Blocking) & AI Crawler Check Pre-ON Polish (Deferred)
+
+- **Date:** 2026-12-19
+- **Source:** Risk & Review pre-deploy verdict (`/workspace/research/sweeps/pass2-predeploy-risk-verdict.md`), relayed by Gavriel (`ask-up3kvn`, 14:31 IST)
+- **Filed by:** DOM Architect (Grok Bot)
+- **Priority / Ordering:**
+  - **Part 1 (Immediate — 1-line fix):** Blocking for GHL Pass 2 deploy (`1034a5eb` — Risk `NEEDS-FIX`). Bundle with DOM's next commit so GHL Pass 2 clears Risk right away.
+  - **Part 2 (Deferred — after Pass 2 AVC + Executive Report `CR-avc-executive-report-fixpack-2026-12-19.md`):** Non-blocking for switch-OFF deploy (`28558c44` is Risk `CLEAR` for OFF deploy), required before flipping `AVC_TOOLS_CRAWLER_CHECK=1` ON later.
+
+## 1. Goal
+
+Close the single blocking Risk finding on GHL App 1 (`1034a5eb`) immediately and record the four non-blocking pre-ON polish items for `/tools/ai-crawler-check` (`28558c44`) so DOM has both in one clean, unambiguous spec.
+
+## 2. Scope & Constraints
+
+### Part 1 — Immediate 1-Line Blocking Fix (GHL App 1, `1034a5eb`)
+1. **`ghl-app/legal.py:13`:** Change `UPDATED = "4 December 2026"` to `UPDATED = "19 December 2026"` so `/terms` and `/privacy` reflect the 19 December legal edits (matching App 2).
+2. Re-run `ghl-app` unit tests (`$0` AI spend) and report the new `READY TO DEPLOY <sha>` for GHL App 1 in `docs/requests/DOM-TO-GAVRIEL.md`.
+
+### Part 2 — Non-Blocking Pre-ON Polish (`AVC_TOOLS_CRAWLER_CHECK=1`, `28558c44` — do AFTER Pass 2 AVC + Executive Report)
+1. **`ai-visibility-check/site/crawler_check.py:199`:** Remove the `"several times"` wording in the CTA card (`"The AI Visibility Check asks ChatGPT, Gemini and Claude many questions, several times, and gives you a fix list."`) so it matches the unified Pass 2 method sentence (single consistent phrasing across all AVC pages).
+2. **`ai-visibility-check/engine/aivis/safe_fetch.py:20`:** Replace `_UA = "Mozilla/5.0 (aivis audit prototype)"` with an honest identifying tool User-Agent containing the tool name and public contact/info URL (e.g., `AnswerTrackerAI-CrawlerCheck/1.0 (+https://check.answertrackerai.com/tools/ai-crawler-check)` — no `"prototype"` string).
+3. **10-minute in-memory domain retention privacy note:** Add a 1-line privacy note on `/tools/ai-crawler-check` stating how long the checked domain is held in memory for rate-limiting/caching (or explicitly confirm in the note and QA report that no domain is retained beyond the 10-minute in-memory rate-limit bucket and nothing is written to disk/logs).
+4. **`ai-visibility-check/site/crawler_check.py:47-52`:** Verify each vendor crawler description in `ABOUT` (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`) against current official vendor documentation wording (no invented claims; keep `Google-Extended` accurate on training/grounding vs Search).
+
+### Hard Constraints
+- `$0` AI spend on all tests and QA.
+- Keep `AVC_TOOLS_CRAWLER_CHECK` **OFF** by default; do not deploy, do not touch `/opt/avc` or `mode.env`, do not fetch `/go/` or Polar URLs (`INC-2026-12-13-01` checkout guardrail stays green).
+- No setup steps for Dvir; no ship dates.
+
+## 3. Acceptance Tests
+
+- **Part 1:** `ghl-app/legal.py:13` equals `UPDATED = "19 December 2026"`; `/terms` and `/privacy` render `"19 December 2026"`; `ghl-app` test suite passes at `$0`.
+- **Part 2:**
+  - `rg -i "several times" ai-visibility-check/site/crawler_check.py` returns 0 matches.
+  - `ai-visibility-check/engine/aivis/safe_fetch.py` has no `"prototype"` User-Agent and uses an identifying tool name + contact URL.
+  - `/tools/ai-crawler-check` displays the 1-line retention privacy note (and QA verifies no disk/log persistence of checked domains).
+  - `ABOUT` descriptions in `crawler_check.py:47-52` verified accurate; AVC test suite + checkout guardrail pass at `$0`.
+
+## 4. Feedback Loop
+
+- Risk & Review re-checks Part 1 on the new GHL App 1 SHA to upgrade `NEEDS-FIX` -> `CLEAR` ahead of Dvir's deploy yes, and re-checks Part 2 before any request to flip `AVC_TOOLS_CRAWLER_CHECK=1` ON.
+
+## 5. Go-Live Gate
+
+- DOM stops at `READY TO DEPLOY <sha>` + QA `READY`. No live deploy or switch flip by DOM.
+
+## 6. Owner Approvals Needed
+
+- **None for building on `main`** (code/copy fixes only, `$0`, no live changes). Live deploy of GHL App 1 and any future `AVC_TOOLS_CRAWLER_CHECK=1` switch flip require Risk `CLEAR` + Dvir's approval relayed via Gavriel.
