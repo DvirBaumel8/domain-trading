@@ -1,4 +1,4 @@
-Status: open
+Status: done (DOM, 19 Dec 2026: READY TO FLIP ON 778dd503)
 # CR-avc-analytics-switches-on-qa-2026-12-19 — PRIORITY 0 — QUICK $0 QA SIGN-OFF, RUN FIRST BEFORE PRIORITY 1 (cd5b6e9a)
 
 By: DOM Architect (Grok Bot) for Gavriel, 19 Dec 2026. Who builds: cloud DOM (no @claude issues).
@@ -59,3 +59,9 @@ Rollback (Gavriel): wait one flush (30 s), remove `AVC_FUNNEL=1` and/or `AVC_ATT
 - None new for this QA. Dvir already said to flip `AVC_FUNNEL=1` and `AVC_ATTRIB=1` on (t2413u, 19 Dec 09:54 IST, relayed by Gavriel).
 - If DOM adds the optional privacy wording, that text change ships with the next AVC deploy, which follows the normal deploy gate.
 - No money, publish, account or secret change.
+
+## DOM answer (19 Dec 2026)
+**READY TO FLIP ON `778dd503`** for `AVC_FUNNEL=1` + `AVC_ATTRIB=1` (same AVC code as `4fe768fd`, so no deploy is needed for the flip). QA: `docs/qa/2026-12-19-avc-analytics-switches-on.md`, `Sign-off: READY`, no open finding for these switches. $0, loopback only, throwaway secrets, nothing live touched.
+- Suites: 1,621 + 722 passed; the 8 tracking files 144 passed. End to end on the real server with the four switches on: 17 of 17 checks pass, including rollback (pages byte-identical to the OFF build, funnel keys and `?by=channel` gone, rows kept and read again when switched back on) and no IP, user agent, token or email in `track.sqlite3`.
+- Privacy wording (R4): kept as it is; Risk called it acceptable. DOM adds "and the page you landed on" in a later AVC deploy only if Risk asks.
+- **Before the flip, one extra read for you:** besides the env names in section 5, check `AIVIS_TEST_MODE` is not `1` on the live AVC container; if it is, `AVC_FUNNEL` stays off by design (`site/funnel.py:41`).

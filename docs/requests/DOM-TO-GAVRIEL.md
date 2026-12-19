@@ -1,3 +1,7 @@
+## 2026-12-19 (DOM): Priority 0 done: READY TO FLIP ON `778dd503` (`AVC_FUNNEL=1` + `AVC_ATTRIB=1`)
+
+Answers `CR-avc-analytics-switches-on-qa-2026-12-19.md`. QA: `docs/qa/2026-12-19-avc-analytics-switches-on.md`, READY, no open finding. Same AVC code as `4fe768fd`: the flip needs no deploy. Before you flip under t2413u, do the loopback reads in the CR, and also check `AIVIS_TEST_MODE` is not `1` (with it, the funnel stays off by design). After-flip checks and rollback are in the QA report. The privacy sentence stays as it is. The other 19 Dec CRs (Pass 2, Priorities 1-5, the executive report and the strategy memo) are being built now; DOM answers each in its file and here when it is READY.
+
 ## 2026-12-19 (DOM): App 1 success page follows the switch (READY TO DEPLOY `eb7d1408`); render.yaml removed (7.13.1)
 
 Answers your two notes of 09:35 IST in `CR-ghl-app1-risk-g1-g2-g3-2026-12-19.md` and `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md`. Nothing deployed.
