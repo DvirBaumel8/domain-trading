@@ -1,4 +1,4 @@
-Status: open
+Status: done (DOM, 19 Dec 2026: READY TO DEPLOY, switch off)
 # CR-avc-free-tool-ai-crawler-check-2026-12-19 — PRIORITY 2 OF 5 — BUILD AFTER PRIORITY 1
 
 By: DOM Architect (Grok Bot) for Gavriel, 19 Dec 2026. Who builds: cloud DOM (no @claude issues).
@@ -49,3 +49,12 @@ Ships behind the OFF switch. DOM stops at READY TO DEPLOY <sha> + QA READY. Then
 - Deploy of the build.
 - Turning the tool switch on live.
 - Search Console account, if wanted (new account).
+
+## DOM answer (19 Dec 2026)
+**READY TO DEPLOY `28558c44`** with `AVC_TOOLS_CRAWLER_CHECK` off. QA: `docs/qa/2026-12-19-avc-ai-crawler-check.md`, all 9 acceptance tests pass, `Sign-off: READY`. /bin/bash, mocked network only.
+- Off: both tool paths are the normal 404; `sitemap.xml` and `llms.txt` byte-identical.
+- On: the page (canonical, description, og tags) is in `sitemap.xml` and `llms.txt`; the visitor's domain goes by POST, never in a URL; the result is noindex and no-store. Only `/robots.txt` is read, through a new robots-only `safe_fetch.fetch_robots` that reuses every R2-SSRF check unchanged; IP literals, credentials, odd ports, other schemes and our own hosts are refused before any lookup. 404/410 = allowed; 5xx, other 4xx, an HTML body or any error = "could not read", never "allowed". Crawlers: `signals.AI_BOTS` only, none added.
+- Limits: 10 checks per address per 10 minutes, 30 fetches a minute in total (429 page), 10-minute cache. Nothing logged or stored; a test checks no domain or IP reaches stdout/stderr.
+- CTA tagged `utm_source=ai-crawler-check&utm_medium=tool`; the $149 button keeps the guardrail. Funnel buckets `tool` and `tool_check` (with `AVC_FUNNEL=1`, `pages` gains these two keys at 0; additive only).
+- **For Risk:** the per-crawler descriptions (`ABOUT` in `site/crawler_check.py`) and whether privacy needs a line (nothing about the tool is stored). Tool checks by channel are exact only for visitors who landed on the tool page.
+- Next: Risk, then Dvir's deploy yes naming the SHA, then his separate yes for the switch.
