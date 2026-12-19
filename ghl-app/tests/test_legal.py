@@ -189,6 +189,29 @@ class TestFailClosed(Base):
         self.assertEqual((c["GHL_PUBLISHER_NAME"], c["GHL_SUPPORT_EMAIL"]), ("", ""))
 
 
+class TestTrialCap(Configured):
+    """CR-ghl-app1-risk-g1-g2-g3 (G2): every 14-day trial promise carries the per-company trial cap (runs._trial_allowed)."""
+    CAP = "The trial covers up to 3 business accounts per company (the first 3 installed)."
+
+    def test_terms_success_and_listing_state_the_cap(self):
+        import config
+        self.assertEqual(config.get()["GHL_TRIAL_MAX_LOCATIONS"], 3)       # LISTING.md states the default
+        self.assertIn(self.CAP, get("/terms")[1].body.decode())
+        self.assertIn(self.CAP, legal.installed()[1].body.decode())
+        t = read("LISTING.md")
+        self.assertIn(self.CAP, t)
+        for line in t.splitlines():
+            if "14-day trial" in line:
+                self.assertIn("3 business accounts per company", line)
+
+    def test_pages_follow_the_config_value(self):
+        os.environ["GHL_TRIAL_MAX_LOCATIONS"] = "5"
+        self.assertIn("up to 5 business accounts per company (the first 5 installed)", get("/terms")[1].body.decode())
+        self.assertIn("up to 5 business accounts per company", legal.installed()[1].body.decode())
+        os.environ["GHL_TRIAL_MAX_LOCATIONS"] = "1"
+        self.assertIn("up to 1 business account per company (the first one installed)", legal.installed()[1].body.decode())
+
+
 class TestRoot(Configured):
     def test_root_redirects_to_support(self):
         status, payload = get("/")

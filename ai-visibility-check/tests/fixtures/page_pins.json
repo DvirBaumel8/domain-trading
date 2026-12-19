@@ -14,7 +14,7 @@
    },
    "GET /assets/app.js": {
     "cache_control": null,
-    "sha256": "f9d5f983c2369758a6799a4c7f82bca3c468d0b90ba145f343fdef6603409c63",
+    "sha256": "c53275afaa94f286a840463a94fecaa2c009f1186ae3e683ec4be7c41edb7124",
     "status": 200
    },
    "GET /assets/config.js": {
@@ -218,7 +218,7 @@
    },
    "GET /assets/app.js": {
     "cache_control": null,
-    "sha256": "f9d5f983c2369758a6799a4c7f82bca3c468d0b90ba145f343fdef6603409c63",
+    "sha256": "c53275afaa94f286a840463a94fecaa2c009f1186ae3e683ec4be7c41edb7124",
     "status": 200
    },
    "GET /assets/config.js": {

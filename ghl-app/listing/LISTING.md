@@ -23,7 +23,7 @@ inside your CRM account, without asking each engine by hand.
 **Costs.** Two plans, billed through the platform you installed the app from. There are no other fees charged by the app.
 - **Free:** 1 business account per company, ChatGPT and Gemini, 3 prompts, checked every 2 weeks.
 - **Pro:** all four engines (ChatGPT, Gemini, Claude and Perplexity), up to 10 prompts, checked weekly.
-- Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is chosen.
+- Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is chosen. The trial covers up to 3 business accounts per company (the first 3 installed). Further business accounts in the same company do not get the trial.
 
 INTERNAL, delete before pasting: Pro price: set in the Marketplace pricing form (planned $29 per business account per month)
 
@@ -36,7 +36,7 @@ INTERNAL, delete before pasting: Pro price: set in the Marketplace pricing form 
 Run now is available once per day (UTC) while usage is within limits.
 
 ## Features
-- Free plan and Pro plan, with a 14-day trial of Pro features
+- Free plan and Pro plan, with a 14-day trial of Pro features (up to 3 business accounts per company; see Costs)
 - Mention check on up to 10 questions per business account (Free: 3) (your own, or defaults built from your category and city)
 - Results per AI engine: named or not, position, competitors, cited sources
 - Mention-rate trend over time
@@ -45,7 +45,7 @@ Run now is available once per day (UTC) while usage is within limits.
 - Read-only access to your business details
 
 ## Pricing
-Free plan and Pro plan, 14-day trial of Pro features (see Costs above; the price itself is set in the Marketplace pricing form).
+Free plan and Pro plan, 14-day trial of Pro features for up to 3 business accounts per company (see Costs above; the price itself is set in the Marketplace pricing form).
 
 ## Scopes and why
 | Scope | Why |

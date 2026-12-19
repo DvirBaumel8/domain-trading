@@ -404,7 +404,7 @@ class TestPageCopy(RunsBase):
         self.assertIn("Gemini answers without live web search", b)
         self.assertNotIn("$", b)                                           # no price and no cost on the page
         self.assertNotIn("Usage this month", b)
-        self.assertIn("Run now is available once per day (UTC) while usage is within limits.", b)
+        self.assertIn("Run now is available once per day (UTC) and while usage is within limits.", b)
 
     def test_editor_helper_matches_plan_limit(self):
         self.loc("F1", plan="free")

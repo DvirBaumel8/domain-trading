@@ -367,6 +367,8 @@ def run_now(location_id, now=None):
     loc = st.get_location(location_id)
     if not loc or not loc["active"]:
         return {"started": False, "reason": "not_installed"}
+    if not config.get()["GHL_APP_ENABLED"]:             # the kill switch stops Run now too, before any engine call or run record
+        return {"started": False, "reason": "paused"}
     with _lock:
         reason = limit_reason(loc, [l for l in st.list_locations() if l["active"]], now)
         if reason:

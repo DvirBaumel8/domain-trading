@@ -30,17 +30,15 @@
     e.preventDefault();
     const data = Object.fromEntries(new FormData(f).entries());
     out.className = "result show card"; out.innerHTML = "Checking…";
-    try {
-      const r = await fetch((C.apiBase || "") + "/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
-      const j = await r.json();
-      if (r.status === 503) { out.innerHTML = "<b>" + esc(j.error || "The free check is temporarily unavailable. Please try again later.") + "</b>"; return; }
-      if (!r.ok) throw new Error(j.error || "error");
-      out.innerHTML = render(j, data);
-      wirePay(out);
-    } catch (err) {
-      out.innerHTML = "<b>Preview mode.</b> The free check is not connected on this copy of the site. " +
-        "Nothing was sent. <span class='small'>(" + (err.message || err) + ")</span>";
-    }
+    const retry = "Could not run the check. Please try again, or contact support.";
+    let r, j = {};
+    try { r = await fetch((C.apiBase || "") + "/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)}); }
+    catch (err) { out.innerHTML = "<b>" + esc(retry) + "</b>"; return; }
+    try { j = await r.json(); } catch (err) { j = {}; }
+    if (r.status === 503) { out.innerHTML = "<b>" + esc(j.error || "The free check is temporarily unavailable. Please try again later.") + "</b>"; return; }
+    if (!r.ok) { out.innerHTML = "<b>" + esc((typeof j.error === "string" && j.error) || retry) + "</b>"; return; }
+    try { out.innerHTML = render(j, data); wirePay(out); }
+    catch (err) { out.innerHTML = "<b>" + esc(retry) + "</b>"; }
   });
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function namesHtml(n){

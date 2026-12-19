@@ -16,7 +16,7 @@ class PageBase(Base):
     def setUp(self):
         super().setUp()
         os.environ.update(GHL_SHARED_SECRET=SECRET, OPENAI_API_KEY="sk-secret-openai", GHL_TOKEN_KEY="tok-key-secret-value",
-                          GHL_CLIENT_SECRET="client-secret-xyz")
+                          GHL_CLIENT_SECRET="client-secret-xyz", GHL_APP_ENABLED="1")
         self.tmp = tempfile.TemporaryDirectory()
         self.path = os.path.join(self.tmp.name, "page.db")
         self.store = store.Store("sqlite:///" + self.path)
@@ -170,6 +170,24 @@ class TestRunNow(PageBase):
         self.assertEqual(st, 429)
         self.assertIn("cap_reached", r.body.decode())
         self.assertEqual(self.calls, [])
+
+    def test_kill_switch_off_starts_nothing(self):
+        """CR-ghl-app1-risk-g1-g2-g3 (G3): with GHL_APP_ENABLED off, Run now answers 503 paused, no engine call, no run record."""
+        self.save(["x"])
+        for off in ("0", "", "no"):
+            os.environ["GHL_APP_ENABLED"] = off
+            st, r = self.press_run()
+            body = r.body.decode()
+            self.assertEqual(st, 503)
+            self.assertIn("Checks are paused right now. Please try again later.", body)
+            self.assertNotIn("GHL_APP_ENABLED", body); self.assertNotIn("$", body)
+            self.assertEqual(self.calls, [])
+            self.assertEqual(runs.run_now("locA"), {"started": False, "reason": "paused"})
+            self.assertEqual(self.calls, [])
+        self.assertFalse(any(self.store.history("locA", 5).values()))
+        os.environ["GHL_APP_ENABLED"] = "1"
+        self.assertEqual(self.press_run()[0], 202)                     # on again: Run now works as before
+        self.assertTrue(self.calls)
 
     def test_no_engine(self):
         os.environ.pop("OPENAI_API_KEY")

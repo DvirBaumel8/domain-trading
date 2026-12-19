@@ -42,7 +42,8 @@ def _html(title, body):
         h.headers["Cache-Control"] = "no-store"
         return 503, h
     publisher, email = ident
-    body = body.replace("{APP_NAME}", APP_NAME).replace("{publisher}", publisher).replace("{email}", email)
+    body = (body.replace("{APP_NAME}", APP_NAME).replace("{publisher}", publisher).replace("{email}", email)
+            .replace("{trial_cap}", html.escape(trial_cap())))
     h = page.Html(_shell(title, body, publisher))
     h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
                                             "base-uri 'none'; form-action 'none'")
@@ -125,7 +126,7 @@ wrong.</li>
 <h2>Subscription and cancellation</h2>
 <p>The app has a Free plan (one business account per company, ChatGPT and Gemini, a few prompts, checked every 2
 weeks) and a Pro plan (all four engines, up to 10 prompts, checked weekly), with a 14-day trial of Pro features.
-The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
+{trial_cap} The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
 separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
 
 <h2>Intellectual property</h2>
@@ -193,16 +194,25 @@ INSTALLED = """
 Checks also run on a schedule: weekly on Pro and during the trial, every 2 weeks on Free.</li>
 </ol></section>
 <p class="muted">Every new install gets a 14-day trial of Pro features, then moves to the Free plan unless Pro is
-chosen.</p>
+chosen. {trial_cap}</p>
 <p>You can close this window now. Questions? See <a href="/support">Support</a>.</p>
 """
+
+
+def trial_cap():
+    """The trial's per-company limit in words, from GHL_TRIAL_MAX_LOCATIONS (runs._trial_allowed applies it). LISTING.md states the default."""
+    n = config.get()["GHL_TRIAL_MAX_LOCATIONS"]
+    accounts = "1 business account" if n == 1 else f"{n} business accounts"
+    first = "the first one installed" if n == 1 else f"the first {n} installed"
+    return (f"The trial covers up to {accounts} per company ({first}). "
+            "Further business accounts in the same company do not get the trial.")
 
 
 def installed():
     """The page shown after install (GET /oauth/success): static, reads no query string, no data, no login.
     Facts mirror page.py (Save prompts, Run now, RUN_MESSAGES), runs.py and tiers.py (first run, cadence) and
     listing/LISTING.md (trial). It renders without the publisher settings, so an install never ends on an error."""
-    body = INSTALLED.replace("{APP_NAME}", APP_NAME)
+    body = INSTALLED.replace("{APP_NAME}", APP_NAME).replace("{trial_cap}", html.escape(trial_cap()))
     h = page.Html(f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
                   f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                   f'<title>Installed - {APP_NAME}</title>'

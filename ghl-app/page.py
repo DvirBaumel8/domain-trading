@@ -491,7 +491,7 @@ def render_body(loc):
              f'<textarea id="prompts" rows="{_editor_rows(v)}" data-max-prompts="{plan_limit}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
-             '<p class="muted">Run now is available once per day (UTC) while usage is within limits.</p></section>'
+             '<p class="muted">Run now is available once per day (UTC) and while usage is within limits.</p></section>'
              f'<p class="muted small footer">{_e(legal.DISCLAIMER)}</p>')
     return "".join(h)
 
@@ -559,6 +559,7 @@ RUN_MESSAGES = {
     "no_prompts": ("no_prompts", "Save at least one prompt first.", 409),
     "free_limit": ("free_limit", "The Free plan covers one business account per company, so runs are paused for this account.", 403),
     "already_ran_today": ("run_limit", "Already ran today. Run now is available once per day (UTC).", 429),
+    "paused": ("paused", "Checks are paused right now. Please try again later.", 503),
 }
 
 
@@ -569,6 +570,8 @@ def handle_run(req):
     v = page_view(loc)
     if v is None:
         return _msg(*RUN_MESSAGES["not_installed"])
+    if not config.get()["GHL_APP_ENABLED"]:
+        return _msg(*RUN_MESSAGES["paused"])
     engines = v["entitlements"]["engines"]
     if not any(config.status(k) == config.CONFIGURED for k in engines):
         return _msg("no_engines", "No engine is enabled.", 409)
