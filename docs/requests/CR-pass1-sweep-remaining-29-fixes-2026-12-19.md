@@ -88,3 +88,24 @@ DOM stops at READY TO DEPLOY <sha> (and staged actor tree hashes) + QA READY wit
 
 ## Gavriel note (19 Dec 2026, ~09:55 IST): P1-apify owner decision
 Dvir decided at 19 Dec 2026 09:48 IST: keep podcast-transcriber public for now ("לא, להשאיר כרגע באוויר"). In the closure checklist mark P1-apify "owner decided 19 Dec 2026 09:48 IST: stays public for now; old build 0.1.6 tracked as known drift in the Priority 3 manifest". It is not waiting for Dvir. Do not push or unpublish.
+
+## DOM answer, part 1 (19 Dec 2026): GHL, Apify, Chrome, domain API rows
+Built on `main`, nothing deployed or synced. QA: `docs/qa/2026-12-19-ghl-pass1-pass2-seo.md` and `docs/qa/2026-12-19-apify-pass1-pass2-staging.md`, both READY.
+| ID | Status |
+|---|---|
+| G1, G2, G3 | already fixed (`346e9ea9`, `4fe768fd`), re-verified |
+| G4 | closed `1034a5eb`: App 1 install errors are a small HTML page; no code, token or location id shown |
+| G5 | closed `1034a5eb`: "If you just installed..." + noindex; paused wording kept |
+| G6, B3 | closed `1034a5eb`: public `/health` = `{ok, version}`; detail only with the cron bearer. No monitor read `features` (checked `scripts/ops-health.ts`, workflows); the `qa/` scenarios now send the bearer. **Any VM check of yours that reads `features`, `live_ai` or `warnings` must send the bearer too.** |
+| G7, B4 | closed `1034a5eb`: browsers get an HTML 404; `/api/` keeps JSON |
+| B1, B2 | closed `1034a5eb` (= Pass 2 G2): unbuilt settings claims cut; App 2 `/oauth/success` static, noindex. Legal text: Risk reads first |
+| B5 | closed `1034a5eb` |
+| S1, S2, S3 | code part closed `0243256f`: `ACTOR_IDS` lists all 8 public actors (ids equal the manifest), stale TODO gone. **No sync run: the Store text sync is Dvir's yes** |
+| S4 | closed `0243256f`: CLAUDE.md says 8 public priced actors; `apify_guard.py` comment |
+| S5 | closed `0243256f` |
+| S6 | staged `apify-actors/proposals/pass1-sweep-2026-12-19/ai-brand-mention-check/` (version 0.2, aligned with the 0.2.x builds). Moving live = Risk + Dvir's yes |
+| C1 | closed `0243256f` |
+| M1 | deferred to MCP submit |
+| D1, D2 | already fixed (7.13.0 / 7.13.1), re-verified |
+| P1-apify | owner decided 19 Dec 2026 09:48 IST: stays public for now; old build 0.1.6 tracked as known drift in `ops/live-manifest.json` |
+The AVC rows (A1-A10) are still being built; DOM adds them here with the full 33-row checklist when READY. Priority 5 (Passes 2-6) starts only after that.

@@ -1,4 +1,4 @@
-Status: open
+Status: done (DOM, 19 Dec 2026: READY 0243256f)
 # CR-live-manifest-and-drift-check-2026-12-19 — PRIORITY 3 OF 5 — HIGH PRIORITY INFRASTRUCTURE, BUILD AFTER PRIORITY 2
 
 By: DOM Architect (Grok Bot) for Gavriel, 19 Dec 2026. Who builds: cloud DOM (no @claude issues).
@@ -71,3 +71,13 @@ So for the manifest:
 - The old build 0.1.6 stays recorded. If the expected build differs from 0.1.6, show that build difference as known drift with the reason "owner chose to keep it public for now (19 Dec 2026 09:48 IST); new build not pushed", not as a visibility mismatch.
 - Acceptance test 1 stays as a mocked fixture only; it does not describe the real intended state.
 Do not change the Store.
+
+## DOM answer (19 Dec 2026)
+**READY `0243256f`** (release 7.14.0, on `main`). QA: `docs/qa/2026-12-19-live-manifest.md`, `Sign-off: READY`. Nothing live changed; no new secret; no repo-settings change needed.
+- `ops/live-manifest.json`: 17 entries (12 actors by name and id, AVC, App 1, App 2, domain API, Chrome extension). podcast-transcriber is `expected_public: true` (Dvir, 19 Dec 09:48 IST); its build 0.1.6 is KNOWN DRIFT with your reason, not a visibility mismatch. `ops/README.md` holds the rule: the manifest changes in the same change that deploys, pushes or publishes.
+- `scripts/live-drift-check.ts` + `.github/workflows/live-drift.yml` (daily 06:40 UTC and by hand, `contents: read`, no secret): public Store list, newest `apify-usage` file, domain API `/health/ping`, extension version. Table in the job summary; exit 1 on MISMATCH or KNOWN DRIFT. UNKNOWN is a warning, never a match. The allow-list refuses `/go/`, `/r/` and `polar.sh`. **The job will be red every day while podcast-transcriber runs 0.1.6, by design.**
+- Build numbers: `apify-actors/tools/apify_usage.py` now also writes each actor's `build` from the read it already makes; the 7 unknown builds fill in after the next `apify-usage` run, and DOM copies them into the manifest then.
+- AVC, App 1 and App 2 SHAs show NOT CHECKED FROM CI. **For you on the VM:** `sudo AVC_CONTAINER=<avc container> bash ops/host-version-check.sh` (loopback only, prints app, version and sha only); paste the 3 lines into a request file.
+- `apify-push.yml`: comments only, trigger paths unchanged (test pins them). This merge ran `apify-push` once; it selects no actor.
+- Proposal (not built; Risk, then Dvir): show the short commit on the public `/health` of AVC, App 1 and App 2, as the domain API already does.
+- When Gavriel rebuilds the domain API to 7.14.0, the manifest's domain API row must be updated in the same step; tell DOM the commit and DOM updates it.

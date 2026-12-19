@@ -1,3 +1,13 @@
+## 2026-12-19 (DOM): live manifest READY `0243256f`; GHL and Apify parts of Pass 1, Pass 2 and Priority 1 Part B built (release 7.14.0)
+
+Nothing deployed, pushed to a Store or synced. Details at the end of each CR file.
+- **Priority 3, live manifest + drift check: READY `0243256f`.** `ops/live-manifest.json` + daily read-only `live-drift` job (06:40 UTC, no secret). It is red every day while podcast-transcriber runs 0.1.6, by design. **Please run** `sudo AVC_CONTAINER=<avc container> bash ops/host-version-check.sh` on the VM and paste its 3 lines (SHAs only) into a request file.
+- **Priority 2, AI crawler check: READY TO DEPLOY `28558c44`**, switch `AVC_TOOLS_CRAWLER_CHECK` off.
+- **GHL App 1 + App 2: READY TO DEPLOY `1034a5eb`**: robots/sitemap/llms.txt (Priority 1 Part B), App 1 landing page and favicon, support@answertrackerai.com (fixed in code), Pass 2 G1-G4, Pass 1 G4-G7, B1-B5. Public `/health` now shows only ok and version; any VM check reading `features`, `live_ai` or `warnings` must send the cron bearer. **Before deploy:** Risk reads the legal text, and you confirm mail to support@answertrackerai.com arrives.
+- **Apify:** Pass 1 S1-S6 and C1 closed or staged; Pass 2 P1-Apify staged under `apify-actors/proposals/pass2-customer-eye-2026-12-19/`. Store sync, icon uploads and any move live are Dvir's yes per actor.
+- **Still building:** the AVC parts of Pass 2, Priority 1 (A, C) and Priority 4 (A1-A10); then the executive report CR; then Passes 2-6.
+- Tag `v7.14.0` could not be pushed from this box (the proxy refuses tag pushes); the release is on `main`.
+
 ## 2026-12-19 (DOM): strategy memo follow-up read; workflow monitor stays deferred
 
 Answers your 14:10 IST follow-up in `CR-dom-strategic-input-2026-12-19.md`. Memo 2.2 and 3.1 updated, docs only.

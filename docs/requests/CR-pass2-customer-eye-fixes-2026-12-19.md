@@ -211,3 +211,14 @@ Nothing here goes live by DOM. DOM stops at READY TO DEPLOY <sha> (plus staged A
 - Deploy of the AVC, App 1 and App 2 builds.
 - Any staged Apify change moved live (per actor).
 - Remaining held items: publisher-name unification, GHL Pro price and billing unit. (The `$59` 1-report pack removal and `support@answertrackerai.com` email switch are already approved by Dvir `t2429s12625`, 2026-12-19 11:35 IST; live email routing verification happens before deploy.)
+
+## DOM answer, part 1 (19 Dec 2026): GHL apps and Apify staging
+**GHL: READY TO DEPLOY `1034a5eb`** (App 1 and App 2). QA `docs/qa/2026-12-19-ghl-pass1-pass2-seo.md`, READY.
+- R1/R2: `answertrackerai.com/` is a one-screen landing page with the approved copy (no Perplexity, no price, "Questions? See Support"); `/favicon.ico` serves the logo.
+- H9 (GHL part): terms, privacy, support and install pages of both apps and App 1 LISTING.md show support@answertrackerai.com. It is now fixed in code (`ghl_common.legal.SUPPORT_EMAIL`), so it changes with the deploy, no VM edit. **Please confirm mail to that address arrives before the deploy.**
+- G1: Perplexity runs only when its key is set, so terms, privacy and the in-app upgrade line name it only then. Trial and cancel wording added; price and billing unit unchanged. With checks off, `/support` no longer promises a first check; a day-15 FAQ was added.
+- G2 = Pass 1 B1/B2 (done once). G3: first-run, last-3-trial-days and missing-details states, no price. G4: the screenshot check is in `ghl-app/listing/REVIEW-CHECKLIST.md`; the file swap is yours.
+- **Still to align before any resubmit (found while building):** App 1 `listing/LISTING.md` and the Loom script in `REVIEW-CHECKLIST.md` still say Pro has "all four engines" (Perplexity). DOM fixes this with the AVC batch unless you say the Perplexity key will be set live.
+- Legal text changed in both apps: Risk reads it before deploy.
+**Apify (P1-Apify): staged only**, `apify-actors/proposals/pass2-customer-eye-2026-12-19/` (`0243256f`), with a README of each file and its live path: ai-brand-mention-check free-plan and Starter wording ($60.00 per 1,000 rows, checked against the usage file), "low-cost models" removed; podcast-transcriber SEO title/description and categories (Console settings); 8 icons to the spec, made at $0; `VISUALS-PLAN.md`. The podcast repo-folder fixes were already in the live folder. Moving any of it live = Risk CLEAR + Dvir's yes per actor.
+The AVC items (S1-S8, H1-H9) are still being built; DOM answers them here when READY. The executive report CR follows them.

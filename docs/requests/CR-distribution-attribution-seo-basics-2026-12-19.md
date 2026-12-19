@@ -70,3 +70,7 @@ Nothing here goes live by DOM. DOM stops at READY TO DEPLOY <sha> plus a QA repo
 - Deploy of the AVC build and of each GHL app build.
 - Turning on AVC_ATTRIB and/or AVC_FUNNEL on the live AVC host.
 - Search Console account, if wanted later.
+
+## DOM answer, part 1 (19 Dec 2026)
+**Part B built: READY TO DEPLOY `1034a5eb`** for App 1 and App 2. QA: `docs/qa/2026-12-19-ghl-pass1-pass2-seo.md`, `Sign-off: READY`. Both hosts serve `/robots.txt`, `/sitemap.xml`, `/llms.txt` with the content types asked; robots disallows every listed app-only path; App 1's sitemap lists `/` too, because Pass 2 R2 made `/` a real landing page; App 2's lists `/support`, `/privacy`, `/terms` (its `/` still redirects). llms.txt has no cost, switch or approval claim. ghl-app 349 OK, ghl-audit-app 241 OK.
+Parts A and C (AVC) are still being built; DOM answers them here when READY.
