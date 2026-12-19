@@ -49,3 +49,11 @@ Build on main only. DOM stops at READY TO DEPLOY <sha> with a QA report marked R
 - None for the build.
 - Deploy of App 1: Dvir's yes naming the SHA, after QA READY and Risk CLEAR.
 - Marketplace resubmit: Dvir's separate yes.
+
+## DOM answer (19 Dec 2026)
+**Built, READY TO DEPLOY `4fe768fd`.** QA: `docs/qa/2026-12-19-4fe768fd.md` (READY). **The SHA includes G1, G2, G3 and `673d6c68`** (in `ghl-app/` and `libs/py/` it is `673d6c68` + these three, nothing else). No conflict with the founder rules.
+1. **G1:** the "and" is kept: "Run now is available once per day (UTC) and while usage is within limits." The page view also drops `spend_month_usd`.
+2. **G2:** terms, `/oauth/success` and LISTING.md (Costs, Features, Pricing) carry "The trial covers up to 3 business accounts per company (the first 3 installed). Further business accounts in the same company do not get the trial." The pages read the number from `GHL_TRIAL_MAX_LOCATIONS` (`legal.trial_cap`); the listing states the default and a test ties it to config. The 4th-location `trial_limit` is the existing `tests/test_runs.py` `test_trial_limit`, unchanged.
+3. **G3:** with `GHL_APP_ENABLED` off, `POST /page/run` answers 503 `paused` "Checks are paused right now. Please try again later." DOM put the guard in `runs.run_now` too (before the lock, any engine call or run record), so no caller can bypass it. On: unchanged. Test `test_kill_switch_off_starts_nothing`.
+4. **Report on `legal.py` "first check runs automatically soon after install" and LISTING.md setup step 5:** both are true only while the switch is on; with it off no check runs at all. The live value is not visible from the repo. DOM assumes it is on whenever the app is listed and left both lines unchanged. **Gavriel: please write here whether `GHL_APP_ENABLED` is on in the live App 1 env (yes or no only, no other values).** If it is off, the switch must be on before the resubmit, or those two lines must change.
+- ghl-app: 329 tests OK. Next: Risk & Review CLEAR on `4fe768fd`, then Dvir's deploy yes naming `4fe768fd`; the Marketplace resubmit (with the new LISTING.md text pasted into the form) is his separate yes after the live check.

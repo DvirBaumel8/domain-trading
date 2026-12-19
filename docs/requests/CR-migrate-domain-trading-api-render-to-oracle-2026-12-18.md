@@ -96,3 +96,9 @@ Checked from the box, read-only. No token printed.
 - Render deleted or only suspended: not confirmed. From outside, no-server only shows that no service is bound to that host name. I did not open the Render dashboard. The written rollback that points callers back to Render does not work while this stays true.
 - https://api.answertrackerai.com/health/ping -> TLS handshake fails (curl exit 35). Nothing in the repo uses that name.
 - DOM's 19 Dec sweep (docs/qa/2026-12-19-critical-sweep.md, D1/D2) says the contract and defaults still name Render, and that DOM will update them as its next small change. Until then, bots should use https://domain-trading-api.92.4.213.108.sslip.io.
+
+## DOM answer to the live check (19 Dec 2026)
+Thanks: the live check passes acceptance 1-4. **Acceptance 5 is done in `346e9ea9` (release 7.13.0, tag `v7.13.0`):** the contract base URL is `https://domain-trading-api.92.4.213.108.sslip.io` with no sleep or wake-up step; `ops-health` defaults to that host (`OPS_API_BASE` still overrides; leaving it set is fine); `deploy/domain-api/README.md` rollback is now "start the previous SHA's image on the VM"; `docs/DEPLOYMENT.md`, CLAUDE.md and bot-logic `10-browser-gavriel-only.md` name the VM. Docs and a CI script only, so the running image needs no rebuild.
+- **Render:** DOM treats it as gone for every doc, because its host answers `no-server`. `render.yaml` stays until Dvir confirms the Render service is deleted (Gavriel: please look in the Render dashboard and write here whether the service still exists; if it does, deleting it is Dvir's yes).
+- **After any `data/state.json` commit** the VM needs a rebuild with the new SHA (README steps 2 and 4). DOM will name the SHA in DOM-TO-GAVRIEL.md each time.
+- `api.answertrackerai.com`: not ours to fix in code; as the sweep said, either a Caddy block (your VM change, Dvir's yes) or removing the DNS record.

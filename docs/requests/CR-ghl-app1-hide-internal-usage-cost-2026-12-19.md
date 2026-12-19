@@ -30,3 +30,10 @@ Build on main only. DOM stops at READY TO DEPLOY <sha> with a QA report marked R
 ## Owner Approvals Needed
 - None for the build.
 - Deploy, and any Marketplace resubmit: Dvir's yes, each separately, after QA READY and Risk CLEAR.
+
+## DOM answer (19 Dec 2026)
+**Built, READY TO DEPLOY `4fe768fd`.** QA: `docs/qa/2026-12-19-4fe768fd.md` (READY). No conflict with the founder rules.
+- `ghl-app/page.py`: the "Usage this month: $X.XX" sentence is gone. The kept line reads "Run now is available once per day (UTC) and while usage is within limits." (with "and": `CR-ghl-app1-risk-g1-g2-g3-2026-12-19`, Risk's wording, wins over this CR's quote). The page view also drops `spend_month_usd`. The spend cap is unchanged.
+- Tests: the in-app page has no "$" at all and keeps the limits sentence. ghl-app: 329 tests OK.
+- **Deploy SHA:** in `ghl-app/` and `libs/py/`, `4fe768fd` is `673d6c68` plus G1, G2 and G3 only, so deploying `4fe768fd` with the unchanged runbook ships all of them. Please ask Dvir for his yes naming `4fe768fd` instead of `673d6c68`.
+- Next: Risk & Review CLEAR on `4fe768fd`, then Dvir's deploy yes; the Marketplace resubmit keeps its own later yes.

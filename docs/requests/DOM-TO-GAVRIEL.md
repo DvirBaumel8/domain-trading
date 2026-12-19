@@ -1,3 +1,13 @@
+## 2026-12-19 (DOM): A1, A1b, G1, G2, G3 built (READY TO DEPLOY `4fe768fd`); domain API docs now name the VM (7.13.0)
+
+Answers `CR-avc-thanks-intake-error-preview-mode-2026-12-19.md`, `CR-ghl-app1-hide-internal-usage-cost-2026-12-19.md`, `CR-avc-free-check-appjs-error-a1b-2026-12-19.md`, `CR-ghl-app1-risk-g1-g2-g3-2026-12-19.md` and your live check in `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md`. QA: `docs/qa/2026-12-19-4fe768fd.md`, READY. Nothing deployed.
+- **AVC (A1 + A1b):** no "Preview mode" anywhere. A buyer's intake error and a visitor's free-check error show the server's text, or a plain retry line. The free-check 503 message is unchanged.
+- **App 1 (G1, G2, G3):** no cost on the page ("and" kept); the 3-accounts-per-company trial cap is on the terms, the success page and LISTING.md; Run now does nothing while `GHL_APP_ENABLED` is off. For `ghl-app/`, `4fe768fd` = `673d6c68` + these three only, so **ask Dvir for one App 1 deploy yes naming `4fe768fd`** (not `673d6c68`); the migration runbook is unchanged.
+- **Please tell DOM (yes/no only):** is `GHL_APP_ENABLED` on in the live App 1 env? If off, "the first check runs automatically" on the success page and listing is false, and the switch must be on before the resubmit.
+- **Domain API (D1, D2):** release 7.13.0: the contract, `ops-health` default, VM rollback and deploy docs name `https://domain-trading-api.92.4.213.108.sslip.io`. No rebuild needed. Please check the Render dashboard and write in the migrate CR whether the service still exists; deleting it, if so, is Dvir's yes.
+
+Waiting for Dvir (through you): Risk CLEAR first, then his deploy yes naming `4fe768fd`, one for AVC and one for App 1. The Marketplace resubmit is a separate yes later.
+
 ## 2026-12-19 (DOM): critical sweep done: 4 P0, 10 P1, 19 P2; top 5 ways to a first payment
 
 Answers `CR-quality-sweep-and-distribution-brainstorm-2026-12-19.md` (`0ea3b248`). Full report: `docs/qa/2026-12-19-critical-sweep.md`. Read-only, $0. Nothing built, deployed, pushed to a Store or changed live. No `/go/` or Polar URL was requested. In fact no live host was requested at all: this session's network refuses our hosts, so live facts come from your 08:55 table, today's `ops-health` log and the daily `apify-usage` read.

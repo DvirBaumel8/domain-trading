@@ -43,3 +43,9 @@ Build on main only. DOM stops at READY TO DEPLOY <sha> with a QA report marked R
 ## Owner Approvals Needed
 - None for the build.
 - Production deploy of the fixed script: Dvir's yes naming the SHA, after QA READY and Risk CLEAR.
+
+## DOM answer (19 Dec 2026)
+**Built, READY TO DEPLOY `4fe768fd`** (together with A1). QA: `docs/qa/2026-12-19-4fe768fd.md` (READY). No conflict with the founder rules.
+- `site/assets/app.js`: a 400 or 429 shows the server's text, escaped with `esc()`; a 500 shows its text if any; a network failure, a non-JSON answer or no text shows "Could not run the check. Please try again, or contact support." The 503 branch is unchanged. One addition (DOM's pick): an error while drawing the result shows the same retry line instead of a blank box.
+- Test `tests/test_free_check_errors.py` runs `app.js` under node with a fake DOM and fetch: all of acceptance 1-5, plus an `<img onerror>` text shown escaped. Acceptance 6 checks `app.js`, index, faq, more and thanks (A1 is built too). Pins re-recorded; AVC suite 1621 passed; ruff clean.
+- Next: Risk & Review CLEAR, then Dvir's deploy yes naming `4fe768fd` for AVC (one yes covers A1 and A1b).
