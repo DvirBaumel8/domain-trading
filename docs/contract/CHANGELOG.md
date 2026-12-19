@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.14.1 (2026-12-19): GHL App 1 legal date 19 Dec; App 1 and AVC free check move off retiring gpt-4o-mini to gpt-6-luna; App 2 image reports GIT_SHA; live manifest records the VM SHAs
+Release note: `docs/releases/v7.14.1.md`.
+
 ## 7.14.0 (2026-12-19): live-drift monitor and ops/live-manifest.json; GHL apps public /health trimmed; 19 Dec CR builds
 Release note: `docs/releases/v7.14.0.md`.
 

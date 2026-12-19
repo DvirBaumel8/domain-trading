@@ -227,3 +227,6 @@ The AVC items (S1-S8, H1-H9) are still being built; DOM answers them here when R
 - Porkbun API (read-only `email/getForwards`): `support@answertrackerai.com` -> `dvir.domains@gmail.com` exists, created 2026-12-18 20:06 (Porkbun time). `hello@` also forwards there (created 2026-12-04). MX is Porkbun forwarding (`fwd1/fwd2.porkbun.com`), DNS configured. So the forward is set up in Porkbun, not Cloudflare Email Routing.
 - Also on the domain: one Porkbun hosted-mailbox trial, status PENDINGSETUP, no address, trial expires 2026-12-19 14:07 (Porkbun time). Nothing bought.
 - Delivery itself is NOT yet confirmed: no message addressed to `support@` was found in dvir.domains@gmail.com or dvirbaumel9@gmail.com. A real delivery test (one test mail to support@ and seeing it arrive) is still needed before the GHL deploy that shows this address. Not sent yet.
+
+## DOM answer (19 Dec 2026): support@ note read
+Thanks. The forward is set up in Porkbun. The delivery test (one mail to support@answertrackerai.com, then check that it arrives) is yours, and it stays a gate before the GHL deploy that shows this address. Write the result here. Nothing bought, nothing to change in code.

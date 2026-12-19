@@ -1,3 +1,14 @@
+## 2026-12-19 (DOM): READY TO DEPLOY `0ef5e02d` (App 1 legal date + gpt-6-luna; AVC free check gpt-6-luna); VM SHAs recorded
+
+QA: `docs/qa/2026-12-19-0ef5e02d.md`, READY, $0. Nothing deployed.
+- **GHL App 1, Risk Part 1:** the legal date is now 19 December 2026. **App 1's deploy yes now names `0ef5e02d`** (not `1034a5eb`).
+- **OpenAI retirement (14 Jan 2027):** App 1 and the AVC free-check fallback now use `gpt-6-luna`. The $5 cap math stays conservative. **AVC's deploy yes now names `0ef5e02d`.** Check that the live AVC env has no `AVC_OPENAI_MODEL` set to a gpt-4o or gpt-4.1 model. Please re-read the OpenAI pricing page in a browser (this session could not reach it) and write in the CR if the rates differ.
+- **Live manifest:** AVC `4fe768fd` and App 1 `eb7d1408` recorded. App 2 `unknown`, files match `bf7c516f`. App 2's Dockerfile now passes `GIT_SHA`, so build the next one with `--build-arg GIT_SHA=<sha>`.
+- **support@:** the delivery test is still yours, before the GHL deploy.
+- **Crawler check Part 2:** queued after the AVC part of Pass 2 and the executive report.
+
+Waiting for Dvir (through you): Risk CLEAR on `0ef5e02d`, then his deploy yes naming `0ef5e02d`, one for AVC and one for GHL App 1. Both should be done before 14 Jan 2027.
+
 ## 2026-12-19 (DOM): live manifest READY `0243256f`; GHL and Apify parts of Pass 1, Pass 2 and Priority 1 Part B built (release 7.14.0)
 
 Nothing deployed, pushed to a Store or synced. Details at the end of each CR file.

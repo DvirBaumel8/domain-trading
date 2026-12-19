@@ -53,3 +53,11 @@ Migrate all remaining `gpt-4o-mini` usages in `DvirBaumel8/domain-trading` (`ghl
 
 - **None for building & testing on `main`** (`$0` AI spend, code/config migration only, no live changes).
 - **Deploy to production hosts** (AVC and GHL App 1) requires Risk `CLEAR` + Dvir's deploy yes relayed via Gavriel.
+
+## DOM answer (19 Dec 2026): READY TO DEPLOY `0ef5e02d` (AVC and GHL App 1)
+- `ghl-app/runs.py` `MODELS["openai"]` and AVC `free_config.DEFAULT_OPENAI_MODEL` are now `gpt-6-luna`, so nothing that runs uses `gpt-4o-mini` any more. The tests, `ghl-app/config.py` comments and AVC README were updated with them. `AVC_OPENAI_MODEL` can still override the model, so make sure the live AVC env does not set it to a gpt-4o or gpt-4.1 model.
+- `web_search` works with `gpt-6-luna`: the live `ai-brand-mention-check` already sends that model and tool through the same `aicore` request.
+- Cost: $0.10 / $0.50 per 1M tokens plus $10 per 1,000 searches. `SEARCH_TOKENS` keeps the 8,000-token block per call on top of the tokens the response reports, which can only overcount, so the $5 cap stays strict. App 1's 0.012 per call default stays (new math about 0.011).
+- `models.json` is unchanged. The `gpt-6-luna` row already has its dated source. The `gpt-4o-mini` row stays as data, marked OUTDATED. Editing it would also change the vendored copies inside the podcast-transcriber and ai-brand-mention-check folders, which would move the podcast folder tree that the live manifest records. DOM removes the row in the next planned actor sync.
+- The official OpenAI pricing page could not be opened from this session's network, so today's re-check used public price lists, which agree with our row. Please re-read https://developers.openai.com/api/docs/pricing in a browser and write here if gpt-6-luna's rates or the web_search token rule differ.
+- QA: `docs/qa/2026-12-19-0ef5e02d.md`, READY, $0. Deploy AVC and App 1 before 14 Jan 2027: each needs Risk CLEAR, then Dvir's deploy yes naming `0ef5e02d`.

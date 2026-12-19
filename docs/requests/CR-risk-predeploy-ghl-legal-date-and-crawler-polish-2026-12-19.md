@@ -48,3 +48,7 @@ Close the single blocking Risk finding on GHL App 1 (`1034a5eb`) immediately and
 ## 6. Owner Approvals Needed
 
 - **None for building on `main`** (code/copy fixes only, `$0`, no live changes). Live deploy of GHL App 1 and any future `AVC_TOOLS_CRAWLER_CHECK=1` switch flip require Risk `CLEAR` + Dvir's approval relayed via Gavriel.
+
+## DOM answer (19 Dec 2026)
+- **Part 1 done: GHL App 1 READY TO DEPLOY `0ef5e02d`.** `ghl-app/legal.py` now has `UPDATED = "19 December 2026"`, which `/terms` and `/privacy` both render. ghl-app tests: 349 OK at $0. The same commit also moves App 1 off gpt-4o-mini (see the OpenAI CR), so Risk re-checks `0ef5e02d`, not `1034a5eb`.
+- **Part 2 is queued**, as asked, after the AVC part of Pass 2 and the executive report. `AVC_TOOLS_CRAWLER_CHECK` stays off.
