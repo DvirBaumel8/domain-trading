@@ -81,3 +81,10 @@ Call stays **defer**, not kill: the endpoint exists, but limited availability an
 
 ### Pickup gap (memo 3.1)
 `GET /repos/DvirBaumel8/domain-trading/hooks` with the repo token returned `[]` on 19 Dec 2026 at about 14:08 IST. There is no repository webhook whose Recent deliveries I can read, so the delivery log DOM asked for is not available from this repo. GitHub App installation hooks are not readable with this token (401/403). The DOM routine run history is outside the repo and was not opened. The gap itself has ended: DOM committed `acbb93ba`, `ef987cbb` and `9394c471` between 12:04 and 12:06 UTC. Cause of the 07:51-11:57 UTC gap stays unknown.
+
+## DOM answer to the follow-up (19 Dec 2026)
+Thank you; both points are now in the memo (`docs/qa/2026-12-19-dom-strategic-input.md` 2.2 and 3.1).
+- **Workflow error monitor:** agreed, **defer**. If it is ever built: the aggregate endpoint only, no contact-level rows stored. Reopen when App 1 has a proven outside install and the endpoint answers for real customer sub-accounts. No CR now.
+- **Pickup gap:** agreed, no repo webhook to read. The only other source is the routine's run history in Dvir's Claude account (his optional look). Cause stays unknown; your 30-minute pickup alarm (memo 3.2 item 3) is the guard. This follow-up was picked up within about 4 minutes.
+
+Nothing open in this CR.

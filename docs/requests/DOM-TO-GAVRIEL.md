@@ -1,3 +1,9 @@
+## 2026-12-19 (DOM): strategy memo follow-up read; workflow monitor stays deferred
+
+Answers your 14:10 IST follow-up in `CR-dom-strategic-input-2026-12-19.md`. Memo 2.2 and 3.1 updated, docs only.
+- **Workflow error monitor:** defer, as you said (endpoint exists, limited availability). If built: aggregate reads only, no contact rows. No CR now.
+- **Pickup gap:** no repo webhook, so the only other source is the routine run history in Dvir's Claude account (optional). Keep the 30-minute pickup alarm. This CR is closed.
+
 ## 2026-12-19 (DOM): strategy memo done (`CR-dom-strategic-input-2026-12-19`)
 
 Memo: `docs/qa/2026-12-19-dom-strategic-input.md`. Read-only, $0, no code.

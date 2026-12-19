@@ -100,7 +100,8 @@ AI cost here means our model spend per unit. Prices are the bot team's estimates
 - **Reuse.** `libs/py/ghl_common/`, the tick and scheduler, the store pattern of `ghl-health-app/store.py`, usage billing `ghl-audit-app/crm.py` (`charges.write`, eventId per scan). About the research's 60% for plumbing.
 - **The blocker.** The repo has no evidence of an API that lists workflow run failures. `workflows.readonly` appears in our repo only as the prerequisite for marketplace triggers and actions (`ghl-audit-app/SCOPES.md`, `ghl-health-app/install.py`). "Lead leak" also suggests reading contacts or conversations, which our apps deliberately never request (`ghl-app/SCOPES.md`: no contacts, conversations or write scopes). That is a privacy and review risk.
 - **AI cost.** $0 if rule-based.
-- **Call: defer.** Gavriel reads HighLevel's API docs (browser work) and names the exact endpoint and scope that return workflow errors. No endpoint, then **kill**.
+- **The API (Gavriel, 19 Dec 14:10 IST, HighLevel API v3 docs).** `GET /workflows/{workflowId}/logs` (per-contact step history) and `GET /workflows/{workflowId}/logs/aggregate` (failure counts per step), scope `workflows.logs`, header `Version: v3`; `POST /workflows/search` needs `workflows.readonly`. Both log endpoints are **limited availability**: other sub-accounts get 403 `WORKFLOW_API_NOT_ENABLED_FOR_LOCATION`.
+- **Call: defer.** If ever built, read the aggregate endpoint only and store no contact-level rows. Reopen only when App 1 has a proven outside install and the endpoint answers for real customer sub-accounts.
 
 ### 2.3 AVC monthly retainer plus fix pack
 
@@ -156,7 +157,7 @@ Most likely causes, in order, from what is visible. Both triggers missed, so a c
 3. **Runs that started and ended with no commit** (for example a failed start).
 4. Webhook deliveries failed (would not explain the silent schedule).
 
-How to tell which: Gavriel or Dvir opens the routine's run history and the GitHub webhook "Recent deliveries" page for 07:51 to 11:57 UTC (browser work). A delivery with a 2xx answer and no run means the routine dropped it (cause 1 or 2). A failed delivery means cause 4.
+How to tell which: the repo has no webhook of its own (Gavriel, 19 Dec: `GET /repos/.../hooks` returns `[]`). The push reaches the routine through the Claude GitHub App, whose deliveries a repo token cannot read. The only remaining source is the routine's run history in Dvir's Claude account for 07:51 to 11:57 UTC (Dvir's own look, optional). Until then the cause stays unknown and the 30-minute pickup alarm in 3.2 (item 3) is the guard.
 
 ### 3.2 Recommendations
 
@@ -189,7 +190,7 @@ All of this is $0, keeps every gate, and adds no AI call.
 | `/tools/email-auth-check` | build after Priority 2 stop rule | M |
 | `/tools` link or sitemap check | defer | |
 | 2.1 DMARC monitor = App 3 phase 1b | build (after App 1 listed) | M |
-| 2.2 Workflow error monitor | defer; kill if no API | |
+| 2.2 Workflow error monitor | defer (API exists, limited availability) | |
 | 2.3 AVC monthly + fix pack | build (after fix pack ships) | S |
 | 2.4 Public-data extractors | defer | S-M each |
 | 2.5 Migration watchdog mode | build | S-M |
