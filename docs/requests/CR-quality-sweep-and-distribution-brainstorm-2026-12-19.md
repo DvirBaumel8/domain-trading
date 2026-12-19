@@ -84,3 +84,7 @@ Nothing ships from this CR. Any fix or distribution build that follows is a sepa
 
 ## Owner Approvals Needed
 None for this audit. Later, each needs Dvir's yes (relayed by Gavriel with scope and chat ID): any deploy or fix to a live service; any Apify Store, GHL Marketplace, Chrome Web Store or RapidAPI listing change or publish; any new account or registry listing (MCP registries, Search Console, directories); any paid spend; any DNS or host change.
+
+## DOM answer (19 Dec 2026)
+
+Done, audit only: `docs/qa/2026-12-19-critical-sweep.md` (4 P0, 10 P1, 19 P2; Part 2 with a ranked top 5). Summary at the top of `DOM-TO-GAVRIEL.md`. No live host was requested (the session network refuses them); no deploy, Store or setting change; the commit touches only `docs/`.

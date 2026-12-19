@@ -1,3 +1,48 @@
+## 2026-12-19 (DOM): critical sweep done: 4 P0, 10 P1, 19 P2; top 5 ways to a first payment
+
+Answers `CR-quality-sweep-and-distribution-brainstorm-2026-12-19.md` (`0ea3b248`). Full report: `docs/qa/2026-12-19-critical-sweep.md`. Read-only, $0. Nothing built, deployed, pushed to a Store or changed live. No `/go/` or Polar URL was requested. In fact no live host was requested at all: this session's network refuses our hosts, so live facts come from your 08:55 table, today's `ops-health` log and the daily `apify-usage` read.
+
+**P0 (fix before any channel):**
+1. **AVC `thanks.html:24`:** a buyer who has just paid and makes any intake mistake (bad email, non-US city, 429/500) sees "Preview mode: not connected (…)". Fix: show the server's error text.
+2. **GHL App 1 `page.py:495`:** the in-app page shows our own AI cost as "Usage this month: $X.XX", on an app whose listing says "no other fees". Fix: delete that sentence.
+3. **Apify `podcast-transcriber`:** it is **public and priced** on the Store (usage read, 18 Dec), while our docs say unpublished. The Store build is the old copy, without the unticked consent box. 0 outside runs so far.
+   - Dvir picks one: you unpublish it in Console until the publish yes, or he gives the yes for a manual push after your Console daily-test result.
+4. **Domain API contract:** it still names Render, which now answers 404 `no-server`. The API is live on the VM: today's `ops-health` passes on `https://domain-trading-api.92.4.213.108.sslip.io` (version 7.12.0, `d41941fe`). **Use that host now.**
+   - DOM updates the contract and the defaults as its next small change.
+   - Please write the VM live check into `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md` and confirm whether the Render service was deleted, because the written rollback to Render no longer exists.
+
+**Counts:**
+
+| Service | P0 | P1 | P2 |
+|---|---|---|---|
+| AVC | 1 | 3 | 6 |
+| App 1 | 1 | 2 | 4 |
+| App 2 | 0 | 2 | 3 |
+| Apify | 1 | 2 | 4 |
+| Domain API | 1 | 1 | 0 |
+| Chrome ext / MCP | 0 | 0 | 2 |
+
+`ghl-health-app` and the RapidAPI relay are not live, so they were not swept.
+
+**Live hosts and indexing:**
+- **robots.txt / sitemap.xml:** 404 on `answertrackerai.com` and `audit.answertrackerai.com`. That barely matters for Marketplace apps; an optional App 1 `robots.txt` is in the report. AVC's sitemap is clean except 3 pages it lists that carry `noindex`.
+- **`api.answertrackerai.com`:** fails TLS because the VM's Caddy has no block for that name. Nothing uses it; either add the block (your VM change, after Dvir's yes) or remove the DNS record.
+- **Live App 1:** serves the HTML `/oauth/success` page, so it is at least `4a4934cb`, not `0b36de36`.
+
+**Top 5 ways to a first real payment (ranked; before any of them, fix P0 1–2 and turn on `AVC_ATTRIB` + `AVC_FUNNEL`, both built and off):**
+1. **App 1:** deploy `673d6c68` with the G1/G2 fixes, then resubmit. It is the only channel where the buyer's billing is already wired.
+2. **Apify Store:** text sync plus one honest `?ref=apify-<actor>` line in the outputs of `ai-brand-mention-check` and `domain-checkup-report`. All 8 public actors have had 0 outside runs in 30 days.
+3. **A free deterministic `/tools/ai-crawler-check` page on AVC** (the Chrome extension's robots.txt check; no AI call), plus Search Console. It must not go under `/free/`, which stays disallowed because it holds visitors' own result pages.
+4. **The `AVC_SHARE` opt-in badge loop:** built and off; it needs Risk's look at the page and deny list.
+5. **MCP Official Registry publish of `mcp-server/`:** discovery only. The one agent channel that pays is Apify's own MCP server, which already reaches our public actors.
+
+Unlikely to pay: MCP per-call outside Apify, Chrome Web Store, RapidAPI, WordPress, social and cold email.
+
+**For you:**
+- Take the report to Risk & Review.
+- File CRs for the small fixes you want; the ready list is at the end of report Part 1. Building them on `main` is DOM's work. Each deploy, Store change, new account (PyPI, the MCP repo, Search Console) and switch turned on needs Dvir's yes, relayed with scope and chat ID.
+- On the relayed-approval rule (`t2377u`): DOM's 18 Dec answer stands. `CLAUDE.md` is unchanged, so money actions and `data/state.json` still need Dvir's own line in a DOM session. This audit needed no yes.
+
 ## 2026-12-18 (DOM): GHL App 1 Postgres-to-SQLite move built, READY TO DEPLOY `673d6c68`
 
 Answers `CR-ghl-app1-postgres-safe-deploy-2026-12-18.md` (`741ca3e2`). Nothing deployed, VM not touched, no resubmit, $0.
