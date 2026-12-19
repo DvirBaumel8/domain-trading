@@ -86,7 +86,8 @@ class Pages(FunnelCase):
         j = self.j()
         self.assertEqual(list(j)[:len(INTERNAL_KEYS)], INTERNAL_KEYS)        # every old key first, in its old order
         self.assertEqual(list(j)[len(INTERNAL_KEYS):], NEW_KEYS + ["funnel_internal"])
-        self.assertEqual(j["pages"]["totals"], {"home": 2, "sample": 1, "for": 1, "city": 2, "thanks": 1, "other": 1})
+        self.assertEqual(j["pages"]["totals"], {"home": 2, "sample": 1, "for": 1, "city": 2, "thanks": 1, "tool": 0,
+                                                 "tool_check": 0, "other": 1})
         self.assertEqual(sum(j["pages"]["totals"].values()), j["totals"]["page_views"])
         by_src = {r["source"]: r for r in j["pages"]["rows"]}
         self.assertEqual(by_src["x-abc"]["city"], 2)
@@ -96,7 +97,7 @@ class Pages(FunnelCase):
         self.assertTrue(j["funnel_note"]["internal_excluded"])
         self.assertIn("clicks, not people", j["funnel_note"]["text"])
         self.assertEqual(self.j("group=day")["pages"]["rows"], [{"day": tb.DAY, "home": 2, "sample": 1, "for": 1, "city": 2,
-                                                                  "thanks": 1, "other": 1}])
+                                                                  "thanks": 1, "tool": 0, "tool_check": 0, "other": 1}])
         self.assertEqual(self.j("source=x-*")["pages"]["totals"]["home"], 1)
         self.assertIn("funnel_counts", self.tables())
         cols = [r[1] for r in self.sql("PRAGMA table_info(funnel_counts)")]

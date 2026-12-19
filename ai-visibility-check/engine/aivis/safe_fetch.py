@@ -317,3 +317,18 @@ def fetch_page_and_robots(url, timeout=TOTAL_SECONDS, resolver=None, connector=N
         raise
     except Exception:                                   # noqa: BLE001
         raise FetchError("error:unexpected") from None
+
+
+def fetch_robots(url, timeout=TOTAL_SECONDS, resolver=None, connector=None, tls_wrapper=None, clock=None):
+    """Robots-only entry point (the free crawler check): GET <scheme>://<host>/robots.txt and nothing else. Every check
+    of fetch_page_and_robots applies unchanged (parse_url on the given URL and on every redirect hop, resolve once and
+    vet every answer, connect to the vetted IP, MAX_REDIRECTS, one deadline); the body stops at ROBOTS_CAP.
+    -> (status, body bytes; empty unless 2xx). Raises FetchError(code)."""
+    try:
+        scheme, host, _port, _path = parse_url(url)
+        sess = _Session(resolver, connector, tls_wrapper, clock, timeout)
+        return _get(sess, f"{scheme}://{host}/robots.txt", ROBOTS_CAP)
+    except FetchError:
+        raise
+    except Exception:                                   # noqa: BLE001
+        raise FetchError("error:unexpected") from None

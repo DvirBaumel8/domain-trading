@@ -394,8 +394,14 @@ def answer_index_paths():
     return answer_index.public_paths()
 
 
+def tool_paths():
+    import crawler_check                 # lazy, like cities: [] while AVC_TOOLS_CRAWLER_CHECK is off
+    return crawler_check.public_paths()
+
+
 def sitemap_xml(origin=""):
     paths = list(PUBLIC_PAGES) + (["/agency.html"] if products.agency_on() else []) + trade_paths() + city_paths() + answer_index_paths()
+    paths += tool_paths()
     urls = "".join(f"<url><loc>{_xml(origin + p)}</loc></url>" for p in paths)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + urls + "</urlset>\n")
@@ -445,6 +451,9 @@ def llms_txt(origin=""):
     if answer_index_paths():
         import answer_index
         lines += ["", "## AI answer index"] + [f"- [{t}]({o}{p})" for p, t in answer_index.public_entries()]
+    if tool_paths():
+        lines += ["", "## Free tool", f"- [AI crawler check]({o}{tool_paths()[0]}): reads one site's robots.txt and shows "
+                  "whether it allows or blocks known AI crawlers (robots.txt only)"]
     lines += ["", "## Help",
               f"- [Honest answers (FAQ)]({o}/faq.html)",
               f"- [Refund policy]({o}/refunds.html)",

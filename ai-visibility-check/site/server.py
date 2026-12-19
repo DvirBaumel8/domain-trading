@@ -43,6 +43,7 @@ import attrib                               # noqa: E402
 import funnel                               # noqa: E402
 import cities                               # noqa: E402
 import answer_index                         # noqa: E402
+import crawler_check                        # noqa: E402
 import monthly                              # noqa: E402
 import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
@@ -464,6 +465,8 @@ def beacon_path_ok(p):
     and /ai-answers/<slug>, from the same lists the routes use. Never a private page or /agency-thanks."""
     if not isinstance(p, str) or not 1 <= len(p) <= 80:
         return False
+    if crawler_check.beacon_path(p):        # the free crawler check page and its result, only while its switch is on
+        return True
     if p in ("/", "/reserve"):
         return True
     m = re.fullmatch(r"/([a-z0-9-]+\.html)", p)
@@ -2116,6 +2119,25 @@ class H(http.server.BaseHTTPRequestHandler):
         self._send(res[0], res[1], res[2], private=True)
         return True
 
+    def _tool(self, method):
+        """/tools/ai-crawler-check (crawler_check.py); False (nothing sent) while AVC_TOOLS_CRAWLER_CHECK is off or the path is
+        not the tool's. The result page is noindex, no-store and no-referrer."""
+        path = urllib.parse.urlsplit(self.path).path
+        res = crawler_check.handle(method, path, client_ip(self.headers, self.client_address[0]), self._bounded,
+                                   self._own_hosts())
+        if res is None:
+            return False
+        code, body, view = res
+        if view == "page":
+            refs.record_page(self.path, path, run_dir(), save_line)
+            ref = self._page_ref()
+            self._send(code, "text/html; charset=utf-8", render_page(body, self._origin(), ref=ref), cache=not ref,
+                       no_store=bool(ref))
+        else:
+            self._send(code, "text/html; charset=utf-8", render_page(body, self._origin(), counted=view == "result"),
+                       private=True, robots="noindex, nofollow")
+        return True
+
     def _token_gate(self, kind, token, remember=True):
         """True (and the answer sent) when this address is over the token-route limit, or the token was found unknown
         a short while ago. Known tokens pass."""
@@ -2502,6 +2524,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._send(200, "application/pdf", data, private=True)
         if self._agency("GET"):
             return
+        if self._tool(self.command):
+            return
         if self._sub(self.command):
             return
         m = re.fullmatch(r"/(r|status)/(.*)", path)
@@ -2617,6 +2641,8 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             if self._agency("POST") or self._sub("POST"):
+                return
+            if self._tool("POST"):
                 return
             if self.path == "/api/t":
                 return self._beacon()

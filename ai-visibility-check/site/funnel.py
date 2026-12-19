@@ -14,7 +14,7 @@ import _libpath  # noqa: F401
 import opslog
 import track
 
-BUCKETS = ("home", "sample", "for", "city", "thanks", "other")
+BUCKETS = ("home", "sample", "for", "city", "thanks", "tool", "tool_check", "other")
 FILTERED = "checkout_click_filtered"
 NAMES = tuple("page_" + b for b in BUCKETS) + (FILTERED,)
 REASONS = ("self_ua", "bot", "head", "prefetch", "burst")
@@ -53,6 +53,8 @@ def bucket(p):
         return "city"
     if p == "/thanks.html":
         return "thanks"
+    if p in ("/tools/ai-crawler-check", "/tools/ai-crawler-check/check"):     # the free tool page and its result page
+        return "tool" if p == "/tools/ai-crawler-check" else "tool_check"
     return "other"
 
 
