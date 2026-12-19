@@ -1,6 +1,6 @@
 # domain-trading API contract
 
-**Version 7.12.0** (16 Dec 2026). The interface between **DOM** (the vendor) and its customers, Dvir's bots.
+**Version 7.13.0** (19 Dec 2026). The interface between **DOM** (the vendor) and its customers, Dvir's bots.
 
 Phase 1 (Dvir, 23 Nov 2026): the app is stateless, has no database and **only reads**. It knows the domains owned and the money spent (`data/state.json` in this repo), it says whether a candidate fits the budget, and it can look up a price, a name's safety, and the live state of our domains, listings and sales. Everything else of 6.x is gone; the routes answer 404.
 
@@ -15,14 +15,13 @@ Phase 1 (Dvir, 23 Nov 2026): the app is stateless, has no database and **only re
 | `CHANGELOG.md` | Contract versions |
 
 ## Base URL
-`https://domain-trading-api.onrender.com` (Render free). It sleeps when idle: call `GET /health/ping` first and wait up to 180 seconds for a 200. Do not poll it to keep it awake.
-Moving (built, not live): `https://domain-trading-api.92.4.213.108.sslip.io` on the Oracle VM, which does not sleep. This page names it as the base URL only after the live check passes (`deploy/domain-api/README.md`).
+`https://domain-trading-api.92.4.213.108.sslip.io` (one container on the Oracle VM, $0). It does not sleep, so no wake-up wait is needed. The old Render host `domain-trading-api.onrender.com` no longer serves the API (404 `no-server` since 19 Dec 2026); do not call it.
 
 ## Access
 Every route except `GET /health/ping` needs `Authorization: Bearer <token>`. A token can only read; there is nothing to write. Missing or wrong: **401** `UNAUTHORIZED`. More than 20 failures from one address in 10 minutes, or more than 60 requests by one token in a minute: **429** `RATE_LIMITED` with `Retry-After`.
 
 ## Recording a purchase, cost, renewal or sale
-Not through the API. File a request in `docs/requests/` with Dvir's approval, and for a purchase its source (`auction`, `closeout`, `fixed_price` or `registration`); DOM adds the row to `data/state.json`, CI checks the founder rules and Render deploys.
+Not through the API. File a request in `docs/requests/` with Dvir's approval, and for a purchase its source (`auction`, `closeout`, `fixed_price` or `registration`); DOM adds the row to `data/state.json`, CI checks the founder rules, and the VM is rebuilt with the new commit (`deploy/domain-api/README.md`).
 
 ## Conventions
 - Money: integer cents (`*_cents`) and a display string. Negative in the ledger = money out. USD.

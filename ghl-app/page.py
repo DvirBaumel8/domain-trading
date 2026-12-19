@@ -240,7 +240,6 @@ def page_view(location_id):
         "trial_ends": _trial_ends(loc, plan),
         "trial_limited": trial_limited,
         "free_limited": free_limited,
-        "spend_month_usd": round(st.spend_total(t.strftime("%Y-%m"), location_id), 6),
     }
 
 
@@ -492,7 +491,7 @@ def render_body(loc):
              f'<textarea id="prompts" rows="{_editor_rows(v)}" data-max-prompts="{plan_limit}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
-             f'<p class="muted">Usage this month: ${float(v.get("spend_month_usd") or 0):.2f}. Run now is available once per day (UTC) and while usage is within limits.</p></section>'
+             '<p class="muted">Run now is available once per day (UTC) while usage is within limits.</p></section>'
              f'<p class="muted small footer">{_e(legal.DISCLAIMER)}</p>')
     return "".join(h)
 

@@ -8,7 +8,7 @@ Money actions — **register, renew, bid, buy, list, and change a price** — st
 
 - No other bot drives marketplace or registrar websites (GoDaddy, Afternic, Porkbun, and the like).
 - DOM is stateless and read-only (v7.1.0). **Only free read APIs move into DOM** (CR-115 and CR-116). Those reads do not spend money and do not list, bid, buy, register, or renew.
-- Prefer a DOM read when one exists (wake `GET /health/ping` first, at https://domain-trading-api.onrender.com). If the step spends money or needs a click, hand it to Gavriel.
+- Prefer a DOM read when one exists (at https://domain-trading-api.92.4.213.108.sslip.io; it does not sleep). If the step spends money or needs a click, hand it to Gavriel.
 
 ## Why (short)
 

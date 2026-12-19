@@ -1,12 +1,12 @@
 // CR-ops-github-actions-monitors: the daily health ping (.github/workflows/ops-health.yml). Read-only, no token, no secret.
-// `node scripts/ops-health.ts api`: wakes the Render API with GET /health/ping (Render free sleeps; a cold start takes up to ~60 s)
+// `node scripts/ops-health.ts api`: GET /health/ping on the API (the Oracle VM since 19 Dec 2026; the tries still allow a slow start)
 //   and passes on a 200 with `status: "ok"`. `/health` and `/report` need a token, so they are not read (no secret in this job).
 // `node scripts/ops-health.ts avc`: GET the AI Visibility Check `/health`, passes on a 200 with `"ok": true`.
 // Exit 0 = pass, 1 = fail; the reason and the numbers go to $GITHUB_STEP_SUMMARY (or stdout). Self-contained: Node's own fetch only.
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const API_BASE = 'https://domain-trading-api.onrender.com';
+export const API_BASE = 'https://domain-trading-api.92.4.213.108.sslip.io';
 export const AVC_BASE = 'https://check.answertrackerai.com';
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;

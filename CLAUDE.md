@@ -5,7 +5,7 @@
 ## The products (one company, one repo; Dvir, 12 Dec 2026)
 | Product | Path | Status | Test | Deploy |
 |---|---|---|---|---|
-| Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Render free, after `ci` passes |
+| Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Oracle VM (`deploy/domain-api/`), rebuilt by Gavriel after `ci` passes |
 | AI Visibility Check (Py) | `ai-visibility-check/` (`site/`, `engine/`) | live; many features behind switches, off (`deploy/GO-LIVE.md`) | `avc-tests.yml`: `pytest --disable-socket` on `tests/` and `engine/tests/` | VM by Gavriel, per `deploy/GO-LIVE.md` |
 | Apify actors (Py) | `apify-actors/` | 5 public priced actors, the rest private | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
 | GHL app (Py) | `ghl-app/` | draft, not submitted | `python -m unittest discover -s tests` | Docker, not deployed |
@@ -17,9 +17,9 @@ Rules marked "domain API" below apply to the domain API only. The founder rules,
 
 ## What this is: the domain API (Dvir, 23 Nov 2026)
 "DOM app should be stateless, no need DB at all"; "we just need to persist (the simplest way) the money we spent and the domain we own"; "make things simple and clear".
-- A small read-only HTTP API on **Render free**. **The whole state is `data/state.json`** in this repo. No database, Mac server or write routes. One job: the daily pre-filter in GitHub Actions writes only to the branch `shadow-log` (`docs/contract/prefilter.md`).
+- A small read-only HTTP API on **the Oracle VM** (`deploy/domain-api/`; Render free until 18 Dec 2026). **The whole state is `data/state.json`** in this repo. No database, Mac server or write routes. One job: the daily pre-filter in GitHub Actions writes only to the branch `shadow-log` (`docs/contract/prefilter.md`).
 - **A purchase, renewal, cost or sale is a commit** by DOM that adds a row, after Dvir's chat approval (one per action). Rows are never edited or removed; a mistake gets an `adjustment` row.
-- **CI enforces the founder rules** (`npm run check-state`); Render deploys only after CI passes.
+- **CI enforces the founder rules** (`npm run check-state`); the VM is rebuilt only after CI passes.
 - **This repo is public** for now (Dvir, 23 Nov 2026; Render did not deploy while it was private). Treat everything in it as public: no key, token, address, approval text, or a name's own floor, walk-away or maximum bid. `data/access.json` holds token hashes only.
 - Buying, listing, price changes and drops are done by hand, by the rules below and in `docs/internal/pricing.md`.
 - Nine old providers were erased (CR-113; "removed-provider" in old records). Never bring one back.

@@ -228,7 +228,7 @@ class TestPage(Flow):
         v = page.page_view("locA")
         self.assertEqual(v["latest"]["openai"]["answers"][0]["mentioned"], True)
         self.assertEqual(len(v["trend"]), 1)
-        self.assertGreater(v["spend_month_usd"], 0) if runs._utc().month == 12 else None
+        self.assertNotIn("spend_month_usd", v)                            # our AI cost is never in the view
         self.assertEqual(page.save_prompts("locA", []), [])
 
     def test_never_shows_another_location(self):

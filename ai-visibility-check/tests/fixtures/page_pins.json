@@ -84,7 +84,7 @@
    },
    "GET /thanks.html": {
     "cache_control": null,
-    "sha256": "0460cedf282d1d74af81d3e70ca9da73b000ae07d92c52fbf9d5e17c62e83c8c",
+    "sha256": "93a1649cc9463500acf99927392e8c099d84c09c9ee3f785ac07fc8184d07f96",
     "status": 200
    }
   },
@@ -408,7 +408,7 @@
    },
    "GET /thanks.html": {
     "cache_control": null,
-    "sha256": "0460cedf282d1d74af81d3e70ca9da73b000ae07d92c52fbf9d5e17c62e83c8c",
+    "sha256": "93a1649cc9463500acf99927392e8c099d84c09c9ee3f785ac07fc8184d07f96",
     "status": 200
    },
    "POST /api/intake": {

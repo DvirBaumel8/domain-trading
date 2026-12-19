@@ -402,7 +402,9 @@ class TestPageCopy(RunsBase):
         self.assertIn("change this app&#x27;s plan in your account&#x27;s app settings", b)
         self.assertEqual(b.count("Pro only"), 2)
         self.assertIn("Gemini answers without live web search", b)
-        self.assertNotIn("$", b.split("Usage this month")[0])             # no price on the page
+        self.assertNotIn("$", b)                                           # no price and no cost on the page
+        self.assertNotIn("Usage this month", b)
+        self.assertIn("Run now is available once per day (UTC) while usage is within limits.", b)
 
     def test_editor_helper_matches_plan_limit(self):
         self.loc("F1", plan="free")
