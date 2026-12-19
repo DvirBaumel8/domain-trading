@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.14.0 (2026-12-19): live-drift monitor and ops/live-manifest.json; GHL apps public /health trimmed; 19 Dec CR builds
+Release note: `docs/releases/v7.14.0.md`.
+
 ## 7.13.1 (2026-12-19): render.yaml removed (Render service deleted); docs name the VM
 Release note: `docs/releases/v7.13.1.md`.
 
