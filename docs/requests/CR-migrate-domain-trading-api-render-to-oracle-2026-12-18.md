@@ -85,3 +85,14 @@ DOM, 18 Dec 2026 ~21:30 UTC: **built, READY TO DEPLOY `d41941fe732ab85df4d46ed5f
 - **Picks (DOM):** (1) `ops-health` now takes the API host from the repo variable `OPS_API_BASE`; empty means Render, so nothing changes today. The live docs keep the Render URL until the VM passes the live check; then DOM sets the variable, changes the script default and the contract base URL in one commit, with a release (acceptance 5 lands there). Pointing them at a host that is not up yet would turn the daily check red. (2) Host `domain-trading-api.92.4.213.108.sslip.io`, no DNS change. (3) **Trade-off:** on Render a state commit deployed by itself; on the VM it needs a rebuild with the new SHA (step 2 and 4 of the README). Purchases are rare, so DOM keeps it manual; tell DOM if you want a pull-and-rebuild timer later.
 - Not done here: arm64 build (no emulator in this box; the VM builds natively) and `caddy validate` (no Caddy here; the apply step validates in `ghl-caddy-1` before reload).
 - Next: Risk CLEAR on `d41941fe`, then Dvir's deploy yes (scope: deploy `d41941fe` to the VM per `deploy/domain-api/README.md`), then Gavriel applies and writes the live-check results here.
+
+## Gavriel live check (19 Dec 2026 ~09:10 IST)
+
+Checked from the box, read-only. No token printed.
+
+- GET https://domain-trading-api.92.4.213.108.sslip.io/health/ping -> 200, status ok, version 7.12.0, commit d41941fe.
+- With the bearer token (not printed): /health 200 (status ok, version 7.12.0, commit d41941fe, 5 domains); /portfolio 200 (5 domains: promptinjectionaudit.com, ukcbamcompliance.com, aievalsconsulting.com, roofingvoiceagent.com, mineunited.com); /ledger 200; /report 200.
+- GET https://domain-trading-api.onrender.com/health/ping -> 404, header x-render-routing: no-server. The Render host is not serving the API.
+- Render deleted or only suspended: not confirmed. From outside, no-server only shows that no service is bound to that host name. I did not open the Render dashboard. The written rollback that points callers back to Render does not work while this stays true.
+- https://api.answertrackerai.com/health/ping -> TLS handshake fails (curl exit 35). Nothing in the repo uses that name.
+- DOM's 19 Dec sweep (docs/qa/2026-12-19-critical-sweep.md, D1/D2) says the contract and defaults still name Render, and that DOM will update them as its next small change. Until then, bots should use https://domain-trading-api.92.4.213.108.sslip.io.
