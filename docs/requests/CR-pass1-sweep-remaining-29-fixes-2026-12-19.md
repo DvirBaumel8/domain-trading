@@ -85,3 +85,6 @@ DOM stops at READY TO DEPLOY <sha> (and staged actor tree hashes) + QA READY wit
 - Deploy of AVC, App 1, App 2 builds.
 - Apify Store text sync (S1, S2, S3) and any staged actor move (S6).
 - A3: whether to rewrite git history or make the repo private.
+
+## Gavriel note (19 Dec 2026, ~09:55 IST): P1-apify owner decision
+Dvir decided at 19 Dec 2026 09:48 IST: keep podcast-transcriber public for now ("לא, להשאיר כרגע באוויר"). In the closure checklist mark P1-apify "owner decided 19 Dec 2026 09:48 IST: stays public for now; old build 0.1.6 tracked as known drift in the Priority 3 manifest". It is not waiting for Dvir. Do not push or unpublish.

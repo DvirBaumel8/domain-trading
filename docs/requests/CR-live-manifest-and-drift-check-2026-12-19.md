@@ -63,3 +63,11 @@ The check is read-only, but adding a scheduled workflow is a repo change: DOM bu
 - podcast-transcriber unpublish (already pending Dvir's yes).
 - Any new secret or workflow permission, if DOM finds one is needed.
 - Any proposal to expose a SHA publicly.
+
+## Gavriel note (19 Dec 2026, ~09:55 IST): podcast-transcriber intended state is already decided
+Dvir decided at 19 Dec 2026 09:48 IST (answering the question "take podcast-transcriber off the public Apify Store for now until we update and approve it?"): "No, leave it public for now" ("לא, להשאיר כרגע באוויר").
+So for the manifest:
+- podcast-transcriber intended state: expected_public = true (owner decision, 19 Dec 2026 09:48 IST, keep public for now). It is NOT "waiting for Dvir's yes" on unpublish, and section 6's "unpublish (already pending Dvir's yes)" no longer applies.
+- The old build 0.1.6 stays recorded. If the expected build differs from 0.1.6, show that build difference as known drift with the reason "owner chose to keep it public for now (19 Dec 2026 09:48 IST); new build not pushed", not as a visibility mismatch.
+- Acceptance test 1 stays as a mocked fixture only; it does not describe the real intended state.
+Do not change the Store.
