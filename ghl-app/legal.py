@@ -7,6 +7,7 @@ import html
 
 import config
 import page
+import tiers
 APP_NAME = "AI Visibility Tracker"
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
 UPDATED = "4 December 2026"
@@ -27,9 +28,9 @@ def _shell(title, body, publisher):
 def _identity():
     """(publisher, email_html) HTML-escaped, or None when not configured (never a placeholder)."""
     c = config.get()
-    if not config.legal_usable(c["GHL_PUBLISHER_NAME"], c["GHL_SUPPORT_EMAIL"]):
+    if not config.legal_usable(c["GHL_PUBLISHER_NAME"], config.SUPPORT_EMAIL):
         return None
-    e = html.escape(c["GHL_SUPPORT_EMAIL"])
+    e = html.escape(config.SUPPORT_EMAIL)
     return html.escape(c["GHL_PUBLISHER_NAME"]), f'<b><a href="mailto:{e}">{e}</a></b>'
 
 
@@ -43,7 +44,9 @@ def _html(title, body):
         return 503, h
     publisher, email = ident
     body = (body.replace("{APP_NAME}", APP_NAME).replace("{publisher}", publisher).replace("{email}", email)
-            .replace("{trial_cap}", html.escape(trial_cap())))
+            .replace("{trial_cap}", html.escape(trial_cap())).replace("{trial_accounts}", html.escape(_accounts()))
+            .replace("{pro_engines}", html.escape(tiers.words(tiers.listed_engines())))
+            .replace("{providers}", html.escape(providers())).replace("{after_install}", after_install()))
     h = page.Html(_shell(title, body, publisher))
     h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
                                             "base-uri 'none'; form-action 'none'")
@@ -73,7 +76,7 @@ calendars or opportunities, and we do not request access to them.</p>
 
 <h2>Who receives data</h2>
 <p>To run a check we send each prompt (and the city of the business, to localise the search) to the AI engines
-that are switched on: OpenAI, Google (Gemini), Anthropic and Perplexity (which of them run depends on your plan). They return the answer, which we read to
+that are switched on: {providers}. Which of them run depends on your plan. They return the answer, which we read to
 find mentions. Your business name is used on our side to find mentions and is not part of the default prompts;
 do not put personal data into your own prompts. These providers handle prompts under their own terms. We also
 call the platform's API to read your business details and to keep the install valid. We do not sell data and we
@@ -125,9 +128,13 @@ wrong.</li>
 
 <h2>Subscription and cancellation</h2>
 <p>The app has a Free plan (one business account per company, ChatGPT and Gemini, a few prompts, checked every 2
-weeks) and a Pro plan (all four engines, up to 10 prompts, checked weekly), with a 14-day trial of Pro features.
-{trial_cap} The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from. You can cancel at any time by uninstalling the app; billing is cancelled
-separately where you subscribed, where applicable. See the <a href="/privacy">privacy page</a> for what happens to your data.</p>
+weeks) and a Pro plan ({pro_engines}, up to 10 prompts, checked weekly).</p>
+<p>Every new install gets a 14-day trial of Pro features, for up to {trial_accounts} per company. When the trial ends,
+the account moves to the Free plan unless Pro is chosen. You are not charged unless Pro is chosen. {trial_cap}</p>
+<p>The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from.
+To stop Pro, change this app's plan in your account's app settings. Uninstalling removes the app and deletes stored data,
+but does not by itself stop a subscription charge made by the platform. See the <a href="/privacy">privacy page</a> for
+what happens to your data.</p>
 
 <h2>Intellectual property</h2>
 <p>The app, its design and its code belong to {publisher}. Your business details and prompts remain yours, and
@@ -157,8 +164,9 @@ response comes within 24 hours.</p>
 <ul>
 <li><b>Setup:</b> install the app from the marketplace, open it from your business account menu,
 check your prompts and press Run now.</li>
-<li><b>How often does it run?</b> Pro: weekly. Free: every 2 weeks. Plus once right after install. Run now is available once per day (UTC)
+<li><b>How often does it run?</b> Pro: weekly. Free: every 2 weeks. {after_install} Run now is available once per day (UTC)
 while usage is within limits.</li>
+<li><b>What happens after the 14-day trial?</b> On day 15 the account moves to the Free plan unless Pro is chosen.</li>
 <li><b>Uninstall:</b> remove the app from your CRM account. Access is removed and your stored data is deleted; see the
 <a href="/privacy">privacy page</a>. Billing is cancelled separately where you subscribed.</li>
 </ul>
@@ -177,13 +185,9 @@ def support(req):
     return _html("Support", SUPPORT)
 
 
-def root(req):
-    return 302, {"location": "/support"}
-
-
 INSTALLED = """
-<p class="business">{APP_NAME} is installed in your CRM account.</p>
-<p>If you installed it for several business accounts at once, it is installed in each of them.</p>
+<p class="business">If you just installed {APP_NAME}, it is now in your CRM account.</p>
+<p>If you installed it for several business accounts at once, it is in each of them.</p>
 <section class="panel"><h2>Next steps</h2><ol>
 <li>Open the app from the menu of your business account. The app page opens inside your CRM account.</li>
 <li>Review the business name and city shown at the top of the app page.</li>
@@ -205,18 +209,52 @@ RUN_STEPS_PAUSED = """<li>Checks are paused right now, so no check runs yet and 
 first check runs automatically and its results appear on the app page.</li>"""
 
 
+def after_install():
+    """The /support line on the first check: it follows GHL_APP_ENABLED like run_steps(), so no public page promises a check that cannot run."""
+    if config.get()["GHL_APP_ENABLED"]:
+        return "Plus once right after install."
+    return "Checks are paused right now, so no check runs yet; once they resume, the first check runs automatically."
+
+
+def providers():
+    """The AI providers named on the privacy page: Perplexity only while it can run (tiers.listed_engines)."""
+    names = {"openai": "OpenAI (ChatGPT)", "gemini": "Google (Gemini)", "anthropic": "Anthropic (Claude)", "perplexity": "Perplexity"}
+    return tiers.join([names[e] for e in tiers.listed_engines()])
+
+
 def run_steps():
     """Steps 4-5 follow GHL_APP_ENABLED (runs.run_now and the scheduler obey it), so the page never promises a check that cannot run."""
     return RUN_STEPS_ON if config.get()["GHL_APP_ENABLED"] else RUN_STEPS_PAUSED
 
 
+def _accounts():
+    n = config.get()["GHL_TRIAL_MAX_LOCATIONS"]
+    return "1 business account" if n == 1 else f"{n} business accounts"
+
+
 def trial_cap():
     """The trial's per-company limit in words, from GHL_TRIAL_MAX_LOCATIONS (runs._trial_allowed applies it). LISTING.md states the default."""
     n = config.get()["GHL_TRIAL_MAX_LOCATIONS"]
-    accounts = "1 business account" if n == 1 else f"{n} business accounts"
+    accounts = _accounts()
     first = "the first one installed" if n == 1 else f"the first {n} installed"
     return (f"The trial covers up to {accounts} per company ({first}). "
             "Further business accounts in the same company do not get the trial.")
+
+
+def _static_page(title, h1, body):
+    """A static page in the install flow (no data, no query string, noindex, not cached)."""
+    h = page.Html(f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                  f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+                  f'<title>{title} - {APP_NAME}</title>'
+                  f'<link rel="stylesheet" href="/page/static/page.css"></head><body><main>'
+                  f'<h1>{h1}</h1>{body}'
+                  f'<hr><p class="muted small">{DISCLAIMER}</p>'
+                  f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
+                  f'<a href="/support">Support</a></p></main></body></html>')
+    h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
+                                            "base-uri 'none'; form-action 'none'")
+    h.headers["Cache-Control"] = "no-store"
+    return h
 
 
 def installed():
@@ -225,22 +263,26 @@ def installed():
     listing/LISTING.md (trial). It renders without the publisher settings, so an install never ends on an error."""
     body = (INSTALLED.replace("{APP_NAME}", APP_NAME).replace("{trial_cap}", html.escape(trial_cap()))
             .replace("{run_steps}", run_steps()))
-    h = page.Html(f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-                  f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-                  f'<title>Installed - {APP_NAME}</title>'
-                  f'<link rel="stylesheet" href="/page/static/page.css"></head><body><main>'
-                  f'<h1>You are all set</h1>{body}'
-                  f'<hr><p class="muted small">{DISCLAIMER}</p>'
-                  f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
-                  f'<a href="/support">Support</a></p></main></body></html>')
-    h.headers["Content-Security-Policy"] = ("default-src 'none'; style-src 'self'; img-src 'self' data:; "
-                                            "base-uri 'none'; form-action 'none'")
-    h.headers["Cache-Control"] = "no-store"
-    return 200, h
+    return 200, _static_page("Installed", "Getting started", body)
+
+
+# Install errors shown in the installer's browser (CR-pass1-sweep G4). Nothing from the request is echoed.
+INSTALL_ERRORS = {
+    "missing_code": "The install link was incomplete. Please start the install again.",
+    "not_configured": "Installs are not open right now. Please try again later.",
+    "bad_user_type": "This kind of install is not supported. Please install the app into a business account.",
+    "oauth_failed": "The platform did not confirm the install. Please start the install again.",
+}
+
+
+def install_error(code):
+    """The HTML page for an install error code (an unknown code gets the generic oauth_failed text)."""
+    msg = html.escape(INSTALL_ERRORS.get(code, INSTALL_ERRORS["oauth_failed"]))
+    return _static_page("Install did not finish", "The install did not finish",
+                        f'<p>{msg}</p><p>If it happens again, see <a href="/support">Support</a>.</p>')
 
 
 def register(routes):
-    routes[("GET", "/")] = root
     routes[("GET", "/privacy")] = privacy
     routes[("GET", "/terms")] = terms
     routes[("GET", "/support")] = support

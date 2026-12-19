@@ -385,9 +385,35 @@ def _chart(trend, enabled):
 
 def _upgrade_copy(ent):
     n, w = ent.get("max_prompts"), ent.get("every_weeks")
+    extra = tiers.words([e for e in tiers.listed_engines() if e not in tiers.FREE_ENGINES])
     return (f"Free plan: ChatGPT and Gemini, {n} prompts, checked every {w} week{'' if w == 1 else 's'}. "
-            f"Pro adds Claude and Perplexity, up to {tiers.MAX_PROMPTS} prompts and weekly checks. "
+            f"Pro adds {extra}, up to {tiers.MAX_PROMPTS} prompts and weekly checks. "
             "To upgrade, change this app's plan in your account's app settings.")
+
+
+TRIAL_ENDING_DAYS = 3
+MISSING_DETAILS = "Add your business name, website and city in your business account details so checks match the right business."
+
+
+def _trial_end_copy():
+    """Shown in the last TRIAL_ENDING_DAYS of the trial (CR-pass2 G3). No price: the price is shown where Pro is chosen."""
+    free = tiers.entitlements("free")
+    n, w = free["max_prompts"], free["every_weeks"]
+    return (f"After the trial this account moves to the Free plan (ChatGPT and Gemini, {n} question{'' if n == 1 else 's'}, "
+            f"every {w} week{'' if w == 1 else 's'}). To keep Pro, change this app's plan in your account's app settings.")
+
+
+def _first_run(v, limit):
+    """No run stored yet: say so, say what will appear and list the tracked questions, never a table of dashes (CR-pass2 G3)."""
+    if config.get()["GHL_APP_ENABLED"]:
+        lead = ("When it runs, you will see for each AI assistant whether your business was named, at which position, "
+                "which competitors were named instead and which sources were cited.")
+    else:
+        lead = "Checks are paused right now. Once they resume, the first check runs and its results appear here."
+    qs = "".join(f"<li>{_e(p)}</li>" for p in (v.get("prompts") or [])[:limit])     # the ones the plan checks
+    return ('<section class="panel first-run"><h2>Your first check hasn\'t run yet</h2>'
+            f'<p>{_e(lead)}</p>' + (f'<p class="muted">Questions tracked:</p><ul class="questions">{qs}</ul>' if qs else "")
+            + '</section>')
 
 
 def _cell(d, label=""):
@@ -439,7 +465,6 @@ def _business_line(b):
 
 
 def render_body(loc):
-    import legal                                    # legal imports page; import here to avoid a cycle
     v = page_view(loc)
     if v is None:
         return f'<p class="notice" id="notice">{_e(NOT_SET_UP)}</p>'
@@ -447,14 +472,19 @@ def render_body(loc):
     h = [_business_line(v.get("business"))]
     left = _days_left(v.get("trial_ends"))
     if left is not None:
-        h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left, then the Free plan.</div>')
+        ending = f" {_e(_trial_end_copy())}" if left <= TRIAL_ENDING_DAYS else ""
+        h.append(f'<div class="banner">Trial: {left} day{"" if left == 1 else "s"} left, then the Free plan.{ending}</div>')
+    b = v.get("business") or {}
+    if not all(str(b.get(k) or "").strip() for k in ("name", "website", "city")):
+        h.append(f'<p class="banner details">{_e(MISSING_DETAILS)}</p>')
     if v.get("trial_limited"):
         h.append('<div class="banner">The free-trial limit for your company is reached, so runs are paused for this account.</div>')
     if v.get("free_limited"):
         h.append(f'<div class="banner">{_e(RUN_MESSAGES["free_limit"][1])}</div>')
     h.append(f'<p class="runs">Last run: <b>{_e(v.get("last_run") or "none yet")}</b> &middot; Next run: <b>{_e(v.get("next_run") or "not scheduled")}</b></p>')
-    h.append('<div class="cards">')
     ent = v.get("entitlements") or {}
+    first = not v.get("last_run")
+    h.append('<div class="cards">')
     for k, label in ENGINES:
         if k not in (ent.get("engines") or ()):
             h.append(f'<div class="card off"><h3>{_e(label)}</h3><p class="muted">Pro only</p></div>')
@@ -462,15 +492,23 @@ def render_body(loc):
         if k not in on:
             h.append(f'<div class="card off"><h3>{_e(label)}</h3><p class="muted">not enabled</p></div>')
             continue
+        note = '<p class="muted small note">Gemini answers without live web search.</p>' if k == "gemini" else ""
+        if first:
+            h.append(f'<div class="card"><h3>{_e(label)}</h3><p class="muted">Not checked yet</p>{note}</div>')
+            continue
         s = (v.get("engines") or {}).get(k) or {}
         rate, pos = s.get("mention_rate"), s.get("avg_position")
         h.append(f'<div class="card"><h3>{_e(label)}</h3>'
                  f'<p class="big">{"-" if rate is None else f"{float(rate) * 100:.0f}%"}</p><p class="muted small">Mention rate</p>'
                  f'<p class="avg">Average position: <b>{"-" if pos is None else f"{float(pos):.1f}"}</b></p>'
-                 + ('<p class="muted small note">Gemini answers without live web search.</p>' if k == "gemini" else "") + '</div>')
+                 + note + '</div>')
     h.append('</div>')
     if v.get("upgrade"):
         h.append(f'<p class="banner upgrade">{_e(_upgrade_copy(ent))}</p>')
+    if first:
+        h.append(_first_run(v, int(ent.get("max_prompts") or MAX_PROMPTS)))
+        h.append(_editor(v, ent))
+        return "".join(h)
     shown = {k for k in on if k in (ent.get("engines") or ())}
     h.append('<section class="panel"><h2>Trend</h2>' + _chart(v.get("trend") or [], shown) + '</section>')
     cols = [(k, l) for k, l in ENGINES if k in shown]
@@ -486,14 +524,19 @@ def render_body(loc):
                  + f'<td class="comps" data-label="Top competitors"><div class="vals">{comps}</div></td>'
                  f'<td class="srcs" data-label="Sources"><div class="vals">{srcs}</div></td></tr>')
     h.append('</tbody></table></div></section>')
+    h.append(_editor(v, ent))
+    return "".join(h)
+
+
+def _editor(v, ent):
+    import legal                                    # legal imports page; import here to avoid a cycle
     plan_limit = int(ent.get("max_prompts") or MAX_PROMPTS)
-    h.append(f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {plan_limit}.</p>'
+    return (f'<section class="panel"><h2>Edit prompts</h2><p class="muted">One per line, up to {plan_limit}.</p>'
              f'<textarea id="prompts" rows="{_editor_rows(v)}" data-max-prompts="{plan_limit}" maxlength="{MAX_PROMPTS * (MAX_PROMPT_LEN + 1)}">{_e(chr(10).join(v.get("prompts") or []))}</textarea>'
              '<p class="actions"><button id="save" type="button">Save prompts</button> '
              '<button id="run" type="button" class="secondary">Run now</button> <span id="status" role="status"></span></p>'
              '<p class="muted">Run now is available once per day (UTC) and while usage is within limits.</p></section>'
              f'<p class="muted small footer">{_e(legal.DISCLAIMER)}</p>')
-    return "".join(h)
 
 
 def _shell(inner):

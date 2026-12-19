@@ -398,7 +398,9 @@ class TestPageCopy(RunsBase):
         self.loc("F1", plan="free")
         b = self.body("F1")
         self.assertIn("Free plan: ChatGPT and Gemini, 3 prompts, checked every 2 weeks.", b)
-        self.assertIn("Pro adds Claude and Perplexity, up to 10 prompts and weekly checks.", b)
+        self.assertIn("Pro adds Claude, up to 10 prompts and weekly checks.", b)       # no Perplexity while it has no key (G1)
+        os.environ["PERPLEXITY_API_KEY"] = "k"
+        self.assertIn("Pro adds Claude and Perplexity, up to 10 prompts and weekly checks.", self.body("F1"))
         self.assertIn("change this app&#x27;s plan in your account&#x27;s app settings", b)
         self.assertEqual(b.count("Pro only"), 2)
         self.assertIn("Gemini answers without live web search", b)

@@ -5,9 +5,11 @@ import _libpath  # noqa: F401
 import opslog
 opslog.configure("ghl-app")
 from ghl_common import webhook as gc_webhook
+from ghl_common.legal import SUPPORT_EMAIL                 # the public contact address (fixed, not from env)
 
 VERSION = "0.1.0"
-USER_AGENT = f"AIVisibilityTracker/{VERSION} (+https://answertrackerai.com)"   # honest UA on every outbound call (Cloudflare 1010 blocks Python-urllib)
+SITE_URL = "https://answertrackerai.com"        # the public host: robots.txt, sitemap.xml, llms.txt
+USER_AGENT = f"AIVisibilityTracker/{VERSION} (+{SITE_URL})"   # honest UA on every outbound call (Cloudflare 1010 blocks Python-urllib)
 NOT_CONFIGURED = "not_configured"
 CONFIGURED = "configured"
 
@@ -16,7 +18,7 @@ FEATURES = {
     "oauth": ("GHL_CLIENT_ID", "GHL_CLIENT_SECRET"),
     "sso": ("GHL_SHARED_SECRET",),
     "webhooks": ("GHL_WEBHOOK_PUBLIC_KEY",),     # special-cased in status(): a usable Ed25519 key also counts
-    "legal": ("GHL_PUBLISHER_NAME", "GHL_SUPPORT_EMAIL"),   # special-cased in status(): values must be usable
+    "legal": ("GHL_PUBLISHER_NAME",),            # special-cased in status(): the name must be usable
     "openai": ("OPENAI_API_KEY",),
     "anthropic": ("ANTHROPIC_API_KEY",),
     "gemini": ("GEMINI_API_KEY",),
@@ -95,7 +97,6 @@ def get():
         "GHL_WEBHOOK_PUBLIC_KEY": _str("GHL_WEBHOOK_PUBLIC_KEY"),
         "GHL_WEBHOOK_ED25519_KEYS": _ed25519_keys(),
         "GHL_PUBLISHER_NAME": _str("GHL_PUBLISHER_NAME"),
-        "GHL_SUPPORT_EMAIL": _str("GHL_SUPPORT_EMAIL"),
         "DATABASE_URL": _str("DATABASE_URL", "sqlite:///ghl-app.db"),
         "GHL_TOKEN_KEY": _str("GHL_TOKEN_KEY"),
         "GHL_CRON_SECRET": _str("GHL_CRON_SECRET"),
@@ -132,7 +133,7 @@ def status(feature):
     if feature == "webhooks":
         return CONFIGURED if cfg["GHL_WEBHOOK_ED25519_KEYS"] or cfg["GHL_WEBHOOK_PUBLIC_KEY"] else NOT_CONFIGURED
     if feature == "legal":
-        return CONFIGURED if legal_usable(cfg["GHL_PUBLISHER_NAME"], cfg["GHL_SUPPORT_EMAIL"]) else NOT_CONFIGURED
+        return CONFIGURED if legal_usable(cfg["GHL_PUBLISHER_NAME"], SUPPORT_EMAIL) else NOT_CONFIGURED
     return CONFIGURED if all(cfg[k] for k in FEATURES[feature]) else NOT_CONFIGURED
 
 

@@ -35,7 +35,7 @@ class TestPrivacy(NoNetwork, Base):
     def test_purpose_rights_and_address(self):
         t = text_of(app.route("GET", "/privacy", {}, {}, b"", None)[1])
         for want in ("Why we collect visitor details", "shared with that company in its CRM", "GDPR", "CCPA",
-                     "delete it", "opt out", "support@example.com"):
+                     "delete it", "opt out", "support@answertrackerai.com"):
             self.assertIn(want, t)
 
 

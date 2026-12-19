@@ -64,12 +64,17 @@ class NoNetwork:
         super().tearDown()
 
 
+def health_detail():
+    """/health with the operator bearer (the flags are not public, CR-pass1-sweep B3)."""
+    os.environ["AUDIT_CRON_SECRET"] = os.environ.get("AUDIT_CRON_SECRET") or "cr0n-test"
+    return app.route("GET", "/health", {}, {"Authorization": "Bearer " + os.environ["AUDIT_CRON_SECRET"]}, b"", None)[1]
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self._saved = {k: os.environ.pop(k, None) for k in ENV}
         os.environ.update({"AUDIT_LIVE_BILLING": "1", "AUDIT_APP_ID": "app1", "AUDIT_METER_ID": "meter1", "AUDIT_BASE_URL": "https://audit.example",
-                           "AUDIT_TRIGGER_SECRET": "t3cret", "AUDIT_ACTION_SECRET": "s3cret",
-                           "AUDIT_SUPPORT_EMAIL": "support@example.com"})
+                           "AUDIT_TRIGGER_SECRET": "t3cret", "AUDIT_ACTION_SECRET": "s3cret"})
         app.STATE["store"], app.STATE["crm"], app.STATE["installs"] = st.Store(":memory:"), FakeCRM(), None
         self.store, self.crm = app.STATE["store"], app.STATE["crm"]
         self.store.put_installer(id="inst1", brand="Bright Marketing", logo_url="https://cdn.example/l.png", colour="#112233", accent="#44aa77",

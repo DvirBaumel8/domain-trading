@@ -113,13 +113,15 @@ class TestStoreBacked(PageBase):
     def test_saved_prompts_listed_before_any_run(self):
         self.save(["first prompt", "second prompt", "third prompt"])
         body = self.view()
-        rows = body.split("<tbody>")[1].split("</tbody>")[0]
-        self.assertEqual(rows.count("<tr>"), 3)
+        self.assertNotIn("<tbody>", body)                  # CR-pass2 G3: no table of dashes before the first run
+        rows = body.split('<ul class="questions">')[1].split("</ul>")[0]
+        self.assertEqual(rows.count("<li>"), 3)
         order = [rows.index(t) for t in ("first prompt", "second prompt", "third prompt")]
         self.assertEqual(order, sorted(order))
-        self.assertIn("Not checked yet", rows)
-        self.assertNotIn("Rival One", rows)
-        self.assertNotIn("Not mentioned", rows)
+        self.assertIn("Your first check hasn't run yet", body)
+        self.assertIn("Not checked yet", body)
+        self.assertNotIn("Rival One", body)
+        self.assertNotIn("Not mentioned", body)
         self.assertIn("Next run:", body)
         self.assertEqual(self.calls, [])                  # nothing was run
 

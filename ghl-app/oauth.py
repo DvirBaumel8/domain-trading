@@ -156,12 +156,18 @@ def get_location_token(location_id):
 
 # ---- routes ----
 
+def _install_error(status, code):
+    """Install errors open in the installer's browser: a small HTML page (legal.install_error), never JSON, nothing echoed."""
+    import legal                                    # legal imports page; import here to keep oauth light
+    return status, legal.install_error(code)
+
+
 def handle_callback(req):
     code = (req.query.get("code") or [""])[0]
     if not code:
-        return 400, _err("missing_code", "code is required")
+        return _install_error(400, "missing_code")
     if config.status("oauth") != config.CONFIGURED:
-        return 503, _err("not_configured", "oauth is not configured")
+        return _install_error(503, "not_configured")
     try:
         data = _token_call({"grant_type": "authorization_code", "code": code})
         user_type = data.get("userType") or data.get("user_type")
@@ -177,10 +183,10 @@ def handle_callback(req):
             log.info("saved install for location %s", data["locationId"])
             count = 1
         else:
-            return 400, _err("bad_user_type", "unsupported user type")
+            return _install_error(400, "bad_user_type")
     except OAuthError as e:
         opslog.log("install_failed", "warning", logger=log.name, message=f"install failed: {e}")
-        return 502, _err("oauth_failed", "The platform rejected the install")
+        return _install_error(502, "oauth_failed")
     return 302, {"location": SUCCESS_PATH, "installed": count}
 
 

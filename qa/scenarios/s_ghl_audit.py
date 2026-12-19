@@ -29,7 +29,10 @@ def _scan(loc, business="Bright Smile Dental", email=None):
 
 
 def test_audit_01_health_ai_off():
-    j = qa.call("GET", U("/health")).json()
+    pub = qa.call("GET", U("/health")).json()
+    assert pub["ok"] and "live_ai" not in pub, "public /health shows no flags"
+    bearer = {"Authorization": "Bearer " + qa.read_env("ghl-audit-app")["AUDIT_CRON_SECRET"]}
+    j = qa.call("GET", U("/health"), headers=bearer).json()
     assert j["ok"] and j["live_ai"] is False, "live AI must be off in the sandbox"
 
 

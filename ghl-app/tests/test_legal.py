@@ -1,4 +1,4 @@
-import json, os, re, sys, unittest
+import os, re, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from tests.test_base import Base
 import app, legal
@@ -6,7 +6,7 @@ import app, legal
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTING = os.path.join(ROOT, "listing")
 DISCLAIMER = "This app is not affiliated with or endorsed by OpenAI, Google, Anthropic or Perplexity."
-NAME, EMAIL = "AI Services Dvir", "support@example.com"
+NAME, EMAIL = "AI Services Dvir", "support@answertrackerai.com"     # the address is fixed in code (CR-pass2 H9)
 PATHS = ("/privacy", "/terms", "/support")
 SECRETS = {"GHL_CLIENT_SECRET": "sek-client-1", "GHL_SHARED_SECRET": "sek-shared-2", "OPENAI_API_KEY": "sk-sek-3",
            "ANTHROPIC_API_KEY": "sk-ant-sek-4", "PERPLEXITY_API_KEY": "pplx-sek-5", "GHL_TOKEN_KEY": "sek-tokkey-6",
@@ -24,7 +24,7 @@ def get(path):
 class Configured(Base):
     def setUp(self):
         super().setUp()
-        os.environ.update(GHL_PUBLISHER_NAME=NAME, GHL_SUPPORT_EMAIL=EMAIL)
+        os.environ.update(GHL_PUBLISHER_NAME=NAME)
 
 
 def read(*p):
@@ -71,7 +71,8 @@ class TestPages(Configured):
     def test_disclaimer_and_identity(self):
         self.assertIn(DISCLAIMER, read("LISTING.md"))
         self.assertIn(NAME, read("LISTING.md"))
-        self.assertIn("<support inbox>", read("LISTING.md"))      # the public listing holds a placeholder, never the address
+        self.assertIn("Email: " + EMAIL + ".", read("LISTING.md"))   # the company address; never a personal one
+        self.assertNotIn("gmail", read("LISTING.md").lower())
         body = get("/support")[1].body.decode()
         self.assertIn(DISCLAIMER, body)
         self.assertIn(EMAIL, body)
@@ -132,11 +133,14 @@ class TestSupportAndBilling(Configured):
         self.assertIn(para, t)
         self.assertLess(t.index("Billing and refunds"), t.index("Changes and contact"))
 
-    def test_billing_email_escaped_in_raw_html(self):
-        os.environ["GHL_SUPPORT_EMAIL"] = 'a&"b@example.com'
-        raw = get("/terms")[1].body.decode()
-        self.assertIn("a&amp;&quot;b@example.com", raw)
-        self.assertNotIn('a&"b@example.com', raw)
+    def test_address_is_fixed_not_from_env(self):
+        os.environ["GHL_SUPPORT_EMAIL"] = "someone@example.com"            # an old env value is ignored
+        for p in PATHS + ("/oauth/success",):
+            raw = (legal.installed() if p == "/oauth/success" else get(p))[1].body.decode()
+            self.assertNotIn("someone@example.com", raw, p)
+            self.assertNotIn("gmail", raw.lower(), p)
+        for p in PATHS:
+            self.assertIn(f'href="mailto:{EMAIL}"', get(p)[1].body.decode(), p)
 
 
 class TestEscaping(Configured):
@@ -147,9 +151,15 @@ class TestEscaping(Configured):
         self.assertNotIn('Tom & "Jerry"', body)
 
     def test_unusable_values_are_503(self):
-        for name, email in (("<b>x", EMAIL), (NAME, "no-at.example"), (NAME, "a b@c.de"), (NAME, "a@b.c>"), ("", EMAIL), (NAME, "")):
-            os.environ.update(GHL_PUBLISHER_NAME=name, GHL_SUPPORT_EMAIL=email)
-            self.assertEqual(get("/support")[0], 503, (name, email))
+        for name in ("<b>x", "", "a\nb"):
+            os.environ.update(GHL_PUBLISHER_NAME=name)
+            self.assertEqual(get("/support")[0], 503, name)
+
+
+def detail():
+    """/health with the operator bearer (the feature list is not public, CR-pass1-sweep G6)."""
+    os.environ["GHL_CRON_SECRET"] = "cr0n"
+    return app.health(type("R", (), {"headers": {"Authorization": "Bearer cr0n"}})())[1]
 
 
 class TestFailClosed(Base):
@@ -164,7 +174,7 @@ class TestFailClosed(Base):
             self.assertEqual(status, 503, p)
             self.assertNotIn("_PLACEHOLDER", body)
             self.assertNotIn("<b>", body)
-        h = app.health(None)[1]
+        h = detail()
         self.assertEqual(h["features"]["legal"], "not_configured")
         self.assertTrue(h["ok"])
 
@@ -174,19 +184,18 @@ class TestFailClosed(Base):
     def test_name_missing(self):
         self.check({"GHL_SUPPORT_EMAIL": EMAIL})
 
-    def test_email_missing(self):
-        self.check({"GHL_PUBLISHER_NAME": NAME})
-
     def test_configured_status(self):
         import config
-        os.environ.update(GHL_PUBLISHER_NAME=NAME, GHL_SUPPORT_EMAIL=EMAIL)
+        os.environ.update(GHL_PUBLISHER_NAME=NAME)
         self.assertEqual(config.status("legal"), "configured")
-        self.assertEqual(app.health(None)[1]["features"]["legal"], "configured")
+        self.assertEqual(detail()["features"]["legal"], "configured")
 
     def test_no_code_defaults(self):
         import config
         c = config.get()
-        self.assertEqual((c["GHL_PUBLISHER_NAME"], c["GHL_SUPPORT_EMAIL"]), ("", ""))
+        self.assertEqual(c["GHL_PUBLISHER_NAME"], "")
+        self.assertNotIn("GHL_SUPPORT_EMAIL", c)
+        self.assertEqual(config.SUPPORT_EMAIL, EMAIL)
 
 
 class TestTrialCap(Configured):
@@ -212,18 +221,12 @@ class TestTrialCap(Configured):
         self.assertIn("up to 1 business account per company (the first one installed)", legal.installed()[1].body.decode())
 
 
-class TestRoot(Configured):
-    def test_root_redirects_to_support(self):
-        status, payload = get("/")
-        self.assertEqual((status, payload["location"]), (302, "/support"))
-
-
 class TestNoPlaceholderLeak(Configured):
     """Fails if `_PLACEHOLDER` can reach any public output."""
 
     def test_public_output(self):
         texts = user_facing_texts()
-        texts["/"] = json.dumps(get("/")[1])
+        texts["/"] = get("/")[1].body.decode()
         for combo in ({}, {"GHL_PUBLISHER_NAME": ""}, {"GHL_SUPPORT_EMAIL": ""}):
             os.environ.update(combo)
             for p in PATHS:

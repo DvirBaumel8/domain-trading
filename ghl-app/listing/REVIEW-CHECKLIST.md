@@ -8,7 +8,8 @@ Offline checks are enforced by `tests/test_legal.py`.
 - **2.5 Media: real screenshots.** The files in `listing/assets/` are **placeholders** drawn from the app's own page layout; replace them with real screenshots after deploy.
 - **4.1 Loom demo.** Must be recorded on the deployed app.
 - **6.2 / 6.3** HTTPS transport and the embedded page check can only be shown live.
-- **7 Support:** confirm `/support` shows the real publisher and address live (they come from env: `GHL_PUBLISHER_NAME`, `GHL_SUPPORT_EMAIL`, read by `legal.py`; `/health` `features.legal`).
+- **7 Support:** confirm `/support` shows the real publisher and `support@answertrackerai.com` live (the publisher comes from env `GHL_PUBLISHER_NAME`, the address is fixed in `ghl_common.legal.SUPPORT_EMAIL`; `features.legal` on `/health` with the operator bearer), and that mail to that address arrives.
+- **2.5 Media, before any resubmit:** screenshots come from the Perplexity-free set; no screenshot shows an internal cost line; in-app header name matches the listing name.
 
 ## 1. App Type Guidelines: Standard vs Whitelabel Apps
 White-label app. The app and its public pages carry no HighLevel-family word or logo (enforced by `tests/test_whitelabel.py`).

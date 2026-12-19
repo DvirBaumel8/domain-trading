@@ -35,3 +35,8 @@ class Legal(unittest.TestCase):
         self.assertEqual(self.serve([])[0::2], (302, {"Location": "/support", "Cache-Control": "public, max-age=300"}))
         os.environ["X_SUPPORT_EMAIL"] = "help@example.com"
         self.assertEqual(self.serve(["../etc"])[0], 404)
+
+    def test_fixed_address_wins_over_env(self):
+        os.environ["X_SUPPORT_EMAIL"] = "other@example.com"
+        status, body, _ = legal.serve(["support"], self.dir, "X_SUPPORT_EMAIL", email=legal.SUPPORT_EMAIL)
+        self.assertEqual((status, body), (200, b"<p>support support@answertrackerai.com</p>"))

@@ -55,3 +55,23 @@ def entitlements(plan):
     return {"plan": "free", "engines": FREE_ENGINES, "max_prompts": cfg["GHL_FREE_MAX_PROMPTS"],
             "every_weeks": cfg["GHL_FREE_EVERY_WEEKS"], "max_locations_per_agency": cfg["GHL_FREE_MAX_LOCATIONS"]}
 
+
+
+LABELS = {"openai": "ChatGPT", "gemini": "Gemini", "anthropic": "Claude", "perplexity": "Perplexity"}
+
+
+def listed_engines():
+    """The Pro engines that public and in-app copy may name: Perplexity only while PERPLEXITY_API_KEY is set, because
+    runs.execute_run skips an engine without a key (CR-pass2 G1: no Perplexity claim while it cannot run)."""
+    return tuple(e for e in ALL_ENGINES if e != "perplexity" or config.status("perplexity") == config.CONFIGURED)
+
+
+def join(items):
+    """["a", "b", "c"] -> "a, b and c"."""
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def words(engines):
+    """Engine keys -> user-facing names in words, e.g. "ChatGPT, Gemini and Claude"."""
+    return join([LABELS[e] for e in engines])

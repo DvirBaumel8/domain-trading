@@ -44,6 +44,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if status in (301, 302, 303, 307) and isinstance(payload, dict) and payload.get("location"):
                 extra["Location"] = str(payload["location"])
         extra = {**self.default_headers, **extra}
+        for k in [k for k in extra if k.lower() == "content-type"]:     # a page's own Content-Type header wins, sent once
+            ctype = extra.pop(k)
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         for k, v in extra.items():

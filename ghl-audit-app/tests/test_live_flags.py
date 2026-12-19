@@ -11,7 +11,8 @@ SENTINEL = "UNIQUE-MODEL-SENTENCE-12345"
 
 
 def health():
-    return app.route("GET", "/health", {}, {}, b"", None)[1]
+    from tests.base import health_detail
+    return health_detail()
 
 
 class TestLiveFlags(LiveBase):

@@ -23,8 +23,9 @@ def _install(loc=LOC, comp=COMP, plan="qa-plan-pro"):
 def test_ghlapp_01_health_features():
     r = qa.call("GET", G("/health"))
     j = r.json()
-    assert r.status == 200 and j["ok"] is True
-    f = j["features"]
+    assert r.status == 200 and j["ok"] is True and "features" not in j       # public: ok and version only
+    bearer = {"Authorization": "Bearer " + qa.read_env("ghl-app")["GHL_CRON_SECRET"]}
+    f = qa.call("GET", G("/health"), headers=bearer).json()["features"]
     assert f["oauth"] == f["webhooks"] == f["openai"] == f["perplexity"] == "configured", f
 
 
@@ -32,13 +33,15 @@ def test_ghlapp_02_legal_pages():
     for p in ("/privacy", "/terms", "/support"):
         r = qa.call("GET", G(p))
         assert r.status == 200 and b"QA Publisher" in r.body, p
-    assert qa.call("GET", G("/")).status in (301, 302, 200)
+    assert qa.call("GET", G("/")).status == 200                              # the landing page
+    for p in ("/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico"):
+        assert qa.call("GET", G(p)).status == 200, p
 
 
 def test_ghlapp_03_oauth_errors():
     assert qa.call("GET", G("/oauth/callback")).status == 400
     r = qa.call("GET", G("/oauth/callback?code=garbage"))
-    assert r.status == 502 and r.json()["error"]["code"] == "oauth_failed"
+    assert r.status == 502 and b"The install did not finish" in r.body and b"garbage" not in r.body
 
 
 def test_ghlapp_04_webhook_signature_rules():

@@ -423,7 +423,8 @@ class TestIsolation(InstallBase):
         after = self.raw_row("locA")
         self.assertEqual((after["status"], after["access_enc"], after["refresh_enc"]), ("connected", before["access_enc"], before["refresh_enc"]))
         self.assertEqual(sum("token key" in l for l in self.catcher.lines), 1)         # logged once
-        self.assertIn("token_key_missing", app.route("GET", "/health", {}, {}, b"", None)[1]["warnings"])
+        from tests.base import health_detail
+        self.assertIn("token_key_missing", health_detail()["warnings"])
         os.environ["AUDIT_TOKEN_KEY"] = key
         self.assertIsNotNone(self.installs.token("locA"))
 

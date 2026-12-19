@@ -55,7 +55,7 @@ Free plan and Pro plan, 14-day trial of Pro features for up to 3 business accoun
 No contacts, conversations, opportunities, calendars or write scopes are requested.
 
 ## Support
-Email: <support inbox>. Provided by the publisher. First response within 24 hours.
+Email: support@answertrackerai.com. Provided by the publisher. First response within 24 hours.
 Support page: `/support` on the app domain.
 
 ## Legal pages

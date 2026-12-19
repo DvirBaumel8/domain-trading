@@ -29,7 +29,8 @@ class TestSuccessHandler(OAuthCase):
         os.environ["GHL_APP_ENABLED"] = "1"
         body = oauth.handle_success(Req())[1].body.decode()
         t = text_of(body)
-        self.assertIn("AI Visibility Tracker is installed in your CRM account.", t)
+        self.assertIn("If you just installed AI Visibility Tracker, it is now in your CRM account.", t)
+        self.assertIn('<meta name="robots" content="noindex">', body)
         self.assertIn("Next steps", t)
         self.assertEqual(body.count("<li>"), 5)
         for s in ("Open the app from the menu of your business account", "Review the business name and city",
@@ -64,14 +65,25 @@ class TestSuccessHandler(OAuthCase):
         status, body = self.callback()
         self.assertEqual((status, body["location"]), (302, "/oauth/success"))
 
-    def test_5_callback_errors_unchanged(self):
-        self.assertEqual(oauth.handle_callback(Req())[1]["error"]["code"], "missing_code")
+    def test_5_callback_errors_are_html(self):           # CR-pass1-sweep G4: one small HTML page, nothing echoed
+        import legal
+        status, r = oauth.handle_callback(Req())
+        self.assertEqual(status, 400)
+        self.assertIn(legal.INSTALL_ERRORS["missing_code"], r.body.decode())
         self.responses = [("/oauth/token", 400, {"error": "bad"})]
-        status, body = self.callback()
-        self.assertEqual((status, body["error"]["code"]), (502, "oauth_failed"))
+        status, r = self.callback("the-code-xyz")
+        self.assertEqual(status, 502)
+        self.assertIn(legal.INSTALL_ERRORS["oauth_failed"], r.body.decode())
         os.environ.pop("GHL_CLIENT_ID")
-        status, body = self.callback()
-        self.assertEqual((status, body["error"]["code"]), (503, "not_configured"))
+        status, r = self.callback("the-code-xyz")
+        body = r.body.decode()
+        self.assertEqual(status, 503)
+        self.assertIn(legal.INSTALL_ERRORS["not_configured"], body)
+        self.assertTrue(r.content_type.startswith("text/html"))
+        self.assertIn('<meta name="robots" content="noindex">', body)
+        self.assertIn('href="/support"', body)
+        self.assertNotIn("the-code-xyz", body)
+        self.assertEqual(r.headers["Cache-Control"], "no-store")
 
 
 class TestSuccessLive(LiveCase):

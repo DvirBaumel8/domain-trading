@@ -2,15 +2,19 @@
 Routes: GET /health, GET /f/<installer> (form), POST /f/<installer>/scan, POST /action/run (workflow action),
 POST /trigger/subscribe (HighLevel trigger subscription: CREATED/UPDATED/DELETED),
 GET /r/<scan>?k=<token> (report), GET /usage/<installer>?k=<token> (scans used versus the cap),
-GET /privacy, /terms, /support (static legal pages), GET / (302 to /support),
+GET /privacy, /terms, /support (static legal pages), GET / (302 to /support), GET /oauth/success (static next steps),
+GET /robots.txt, /sitemap.xml, /llms.txt (site files),
 POST /cron/tick and GET /cron/status (header X-Cron-Secret; the scheduler),
 GET /api/ops/version (Authorization: Bearer <AUDIT_CRON_SECRET>; the deployed git SHA; else 404).
-Errors: {"error": {code, message, details}}."""
+GET /health: {ok, version}; the flags only with Authorization: Bearer <AUDIT_CRON_SECRET>.
+Errors: {"error": {code, message, details}}; a browser (Accept: text/html) gets an HTML 404 for an old /f/ or /r/ link and
+any unknown GET outside /api/."""
 import argparse, hmac, http.server, json, os, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _libpath                                                       # noqa: E402,F401
 from ghl_common.http import Handler                                   # noqa: E402
+from ghl_common.public import wants_html                              # noqa: E402
 import botcheck, config, install, legal, scheduler, service, store as st, texts       # noqa: E402
 from crm import CRM, trigger_target_ok                                # noqa: E402
 
@@ -105,18 +109,45 @@ def ops_version(headers):
     return 200, {"app": config.APP_NAME, "version": config.VERSION, "sha": config.git_sha()}
 
 
+def _operator(headers):
+    """True only for Authorization: Bearer <AUDIT_CRON_SECRET> (the /api/ops/version bearer); False when no secret is set."""
+    secret = config.get()["CRON_SECRET"]
+    got = (headers.get("Authorization") if headers else None) or ""
+    return bool(secret) and hmac.compare_digest(got.encode(), ("Bearer " + secret).encode())
+
+
+def health(headers):
+    """Public: {ok, version}. The flags and warnings only for the operator bearer (CR-pass1-sweep B3)."""
+    out = {"ok": True, "version": config.VERSION}
+    if _operator(headers):
+        c = config.get()
+        paused = bool(c["AI_PAUSE"] or (c["KILL_FILE"] and os.path.exists(c["KILL_FILE"])))
+        out.update({"live_ai": c["LIVE_AI"], "live_billing": c["LIVE_BILLING"],
+                    "ai_paused": paused, "ai_ready": bool(c["GEMINI_KEY"] or c["ANTHROPIC_KEY"]),        # true/false only, never the key
+                    "warnings": (["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []) + ([] if get_installs().cipher_ok else ["token_key_missing"])})
+    return 200, out
+
+
+def page(result):
+    """(status, body, headers) from legal -> (status, Html)."""
+    status, body, headers = result
+    return status, Html(body, status, location=headers.pop("Location", None), headers=headers)
+
+
+SITE_FILES = {"robots.txt": legal.robots, "sitemap.xml": legal.sitemap, "llms.txt": legal.llms}
+
+
 def route(method, path, query, headers, body, ip):
     store, crm = get_store(), get_crm()
     parts = [p for p in path.split("/") if p]
     if (method, parts) == ("GET", ["health"]):
-        c = config.get()
-        paused = bool(c["AI_PAUSE"] or (c["KILL_FILE"] and os.path.exists(c["KILL_FILE"])))
-        return 200, {"ok": True, "version": config.VERSION, "live_ai": c["LIVE_AI"], "live_billing": c["LIVE_BILLING"],
-                     "ai_paused": paused, "ai_ready": bool(c["GEMINI_KEY"] or c["ANTHROPIC_KEY"]),        # true/false only, never the key
-                     "warnings": (["billing_on_ai_off"] if c["LIVE_BILLING"] and not c["LIVE_AI"] else []) + ([] if get_installs().cipher_ok else ["token_key_missing"])}
+        return health(headers)
     if method == "GET" and (parts == [] or (len(parts) == 1 and parts[0] in legal.PAGES)):
-        status, body, headers = legal.serve(parts)
-        return status, Html(body, status, location=headers.pop("Location", None), headers=headers)
+        return page(legal.serve(parts))
+    if method == "GET" and len(parts) == 1 and parts[0] in SITE_FILES:
+        return page(SITE_FILES[parts[0]](config.get()["BASE_URL"]))
+    if (method, parts) == ("GET", ["oauth", "success"]):
+        return page(legal.installed())
     if (method, parts) == ("GET", ["oauth", "callback"]):
         return wrap(*get_installs().callback(query))
     if (method, parts) == ("POST", ["webhooks", "ghl"]):
@@ -126,7 +157,7 @@ def route(method, path, query, headers, body, ip):
     if len(parts) >= 2 and parts[0] == "f":
         inst = store.installer(parts[1])
         if not inst:
-            return 404, err("unknown_form", texts.MSG["unknown_form"])
+            return page(legal.not_found()) if wants_html(headers) else (404, err("unknown_form", texts.MSG["unknown_form"]))
         if method == "GET" and len(parts) == 2:
             if store.install_status(inst["id"]) in ("needs_reconnect", "uninstalled"):
                 return 503, Html(texts.error_page(inst, texts.MSG["not_installed"]), 503)
@@ -190,7 +221,7 @@ def route(method, path, query, headers, body, ip):
         s = store.scan(parts[1])
         k = (query.get("k") or [""])[0]
         if not s or s["status"] != "done" or not hmac.compare_digest(k.encode(), (s["report_token"] or "").encode()):
-            return 404, err("not_found", "Report not found")
+            return page(legal.not_found()) if wants_html(headers) else (404, err("not_found", "Report not found"))
         r = json.loads(s["result"])
         return 200, Html(texts.result_page(store.installer(s["installer_id"]), r["business"], s["score"], r["per"], live=bool(r.get("live"))))
     if method == "GET" and len(parts) == 2 and parts[0] == "usage":
@@ -199,6 +230,8 @@ def route(method, path, query, headers, body, ip):
         if not inst or not inst["usage_token_hash"] or not hmac.compare_digest(st.h(k, "usage"), inst["usage_token_hash"]):
             return 404, err("not_found", "Not found")
         return 200, {"installer": inst["id"], **service.usage(store, inst["id"])}
+    if method == "GET" and parts[:1] != ["api"] and wants_html(headers):
+        return page(legal.not_found())
     return 404, err("not_found", "No such route")
 
 

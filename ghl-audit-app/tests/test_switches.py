@@ -17,9 +17,8 @@ class CountingScanner:
 
 
 def health():
-    status, body = app.route("GET", "/health", {}, {}, b"", None)
-    assert status == 200
-    return body
+    from tests.base import health_detail
+    return health_detail()
 
 
 class TestSwitches(NoNetwork, Base):

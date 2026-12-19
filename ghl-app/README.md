@@ -6,7 +6,9 @@ Run: `python3 app.py` (listens on `0.0.0.0`, port from `PORT`, default 8080). Te
 
 | File | Job |
 |---|---|
-| `app.py` | Server, `GET /health`; collects routes from the modules below (`register(routes)`), so a module issue never edits it |
+| `app.py` | Server, `GET /health` (public: `{ok, version}`; the `features` list only with `Authorization: Bearer <GHL_CRON_SECRET>`); an unknown GET from a browser (`Accept: text/html`, not `/api/`) gets an HTML 404; collects routes from the modules below (`register(routes)`), so a module issue never edits it |
+| `landing.py` | Public site: `GET /` landing page (no price, no Perplexity), `/favicon.ico` (the 64 px logo), `/robots.txt`, `/sitemap.xml`, `/llms.txt` (bodies from `ghl_common.public`); `tests/test_landing.py` |
+| `legal.py` | `/privacy`, `/terms`, `/support`, the `/oauth/success` page and the install error page; engine names follow `tiers.listed_engines()` (Perplexity only while its key is set), the first-check line follows `GHL_APP_ENABLED` |
 | `ops.py` | `GET /api/ops/version` (`Authorization: Bearer <GHL_CRON_SECRET>`; `{app, version, sha}` from env `GIT_SHA`, a Docker build arg); else 404 |
 | `config.py` | Every setting from env with safe defaults; `status(feature)` gives `configured` or `not_configured` |
 | `oauth.py` | Install, token refresh and lifecycle webhooks, saved through the shared Store |
@@ -69,9 +71,10 @@ overrides the list. A bad `X-GHL-Signature` is a 401 and never falls back to RSA
 legacy RSA `X-WH-Signature` is checked, and only if `GHL_WEBHOOK_PUBLIC_KEY` is set (no default).
 
 ## Legal pages
-`/privacy`, `/terms` and `/support` print the publisher and support email from env; there are no code defaults. Set on
-the server: `GHL_PUBLISHER_NAME=AI Services Dvir` and `GHL_SUPPORT_EMAIL=<support inbox>`. Without them the
-pages return 503 and `/health` shows `features.legal: not_configured`. `GET /` redirects to `/support`.
+`/privacy`, `/terms` and `/support` print the publisher from env (no code default) and the fixed public address
+`support@answertrackerai.com` (`ghl_common.legal.SUPPORT_EMAIL`; Dvir, 19 Dec 2026). Set on the server:
+`GHL_PUBLISHER_NAME=AI Services Dvir`. Without it the pages return 503 and `/health` (with the operator bearer) shows
+`features.legal: not_configured`. `GET /` is the landing page (`landing.py`).
 
 ## Schedule
 

@@ -277,6 +277,8 @@ class TestSafety(Base):
         try:
             r = urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_address[1]}/f/inst1")
             self.assertEqual(r.status, 200); self.assertIn("default-src 'none'", r.headers["Content-Security-Policy"])
-            self.assertEqual(json.loads(urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_address[1]}/health").read())["live_ai"], False)
+            os.environ["AUDIT_CRON_SECRET"] = "cr0n-smoke"
+            req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}/health", headers={"Authorization": "Bearer cr0n-smoke"})
+            self.assertEqual(json.loads(urllib.request.urlopen(req).read())["live_ai"], False)
         finally:
             httpd.shutdown(); httpd.server_close()
