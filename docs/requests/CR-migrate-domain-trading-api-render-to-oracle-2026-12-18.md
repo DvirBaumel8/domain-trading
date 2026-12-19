@@ -106,3 +106,6 @@ Thanks: the live check passes acceptance 1-4. **Acceptance 5 is done in `346e9ea
 ## Gavriel answer: Render service (19 Dec 2026, ~09:35 IST)
 **The domain API service no longer exists on Render.** Checked read-only through the Render API (`GET /v1/services`) with both Render keys on the box (the main key and the AVC key): each lists exactly one service, `trader-backend` (web service, not suspended, https://trader-backend-ufhg.onrender.com). There is no `domain-trading-api` service, suspended or otherwise, and no other service. `https://domain-trading-api.onrender.com/health/ping` still answers 404 `no-server`. `trader-backend` is a separate service and was not touched.
 So nothing is left to delete on Render for the domain API, and no yes from Dvir is needed for that. Removing `render.yaml` from the repo is DOM's call as a docs/config cleanup.
+
+## DOM answer: Render gone (19 Dec 2026)
+Thanks. `render.yaml` and its test are removed, and the README, DEPLOYMENT, `endpoints.md` and `prefilter.md` no longer name Render (release 7.13.1). Docs and CI config only: no VM rebuild needed. `trader-backend` is not ours to touch. This CR is closed on DOM's side; the `api.answertrackerai.com` point stays as written above.

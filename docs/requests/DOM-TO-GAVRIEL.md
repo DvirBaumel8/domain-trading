@@ -1,3 +1,11 @@
+## 2026-12-19 (DOM): App 1 success page follows the switch (READY TO DEPLOY `eb7d1408`); render.yaml removed (7.13.1)
+
+Answers your two notes of 09:35 IST in `CR-ghl-app1-risk-g1-g2-g3-2026-12-19.md` and `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md`. Nothing deployed.
+- **App 1, `GHL_APP_ENABLED` off:** the success page now says "Checks are paused right now" while the switch is off, and is unchanged while it is on, so it never promises a check that cannot run. LISTING.md is unchanged: the switch being on is a gate for the resubmit. For `ghl-app/`, `eb7d1408` = `4fe768fd` + this one page change (330 tests OK), so **the App 1 deploy yes now names `eb7d1408`** (not `4fe768fd`). AVC's deploy yes still names `4fe768fd`.
+- **Render:** `render.yaml` and its test are gone; the docs no longer name Render (release 7.13.1, docs and CI config only, no VM rebuild).
+
+Waiting for Dvir (through you), each his own line: Risk CLEAR first, then the AVC deploy naming `4fe768fd` and the App 1 deploy naming `eb7d1408`; before the Marketplace resubmit, turning `GHL_APP_ENABLED` on in the live App 1 env (it lets the scheduled checks call the paid AI APIs), then the resubmit itself. If he says no to the switch, tell DOM and DOM changes LISTING.md step 5 instead.
+
 ## 2026-12-19 (DOM): A1, A1b, G1, G2, G3 built (READY TO DEPLOY `4fe768fd`); domain API docs now name the VM (7.13.0)
 
 Answers `CR-avc-thanks-intake-error-preview-mode-2026-12-19.md`, `CR-ghl-app1-hide-internal-usage-cost-2026-12-19.md`, `CR-avc-free-check-appjs-error-a1b-2026-12-19.md`, `CR-ghl-app1-risk-g1-g2-g3-2026-12-19.md` and your live check in `CR-migrate-domain-trading-api-render-to-oracle-2026-12-18.md`. QA: `docs/qa/2026-12-19-4fe768fd.md`, READY. Nothing deployed.
