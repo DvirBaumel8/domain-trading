@@ -122,8 +122,18 @@ class TestSiteFiles(Fetch):
         for p in ("/support", "/privacy", "/terms"):
             self.assertIn(f"(https://answertrackerai.com{p})", t)
         self.assertIsNone(SECRETISH.search(t), SECRETISH.search(t) and SECRETISH.search(t).group(0))
-        self.assertNotRegex(t.lower(), r"approved|certified|official|perplexity|\$")
+        self.assertNotRegex(t.lower(), r"approved|certified|official|\$")
+        self.assertIn("(ChatGPT and Gemini; Claude and Perplexity on the Pro plan)", t)   # key set: 4 engines
         self.assertEqual(banned_in(t), [])
+
+    def test_llms_txt_engines_follow_the_perplexity_key(self):
+        t = self.fetch("/llms.txt")[1].decode()
+        self.assertIn("(ChatGPT and Gemini; Claude on the Pro plan)", t)                  # no key: 3 engines
+        self.assertNotIn("Perplexity", t)
+        os.environ["PERPLEXITY_API_KEY"] = "pplx-x"
+        t = self.fetch("/llms.txt")[1].decode()
+        self.assertIn("(ChatGPT and Gemini; Claude and Perplexity on the Pro plan)", t)
+        self.assertNotIn("pplx-x", t)
 
 
 class TestHealthAndErrors(Fetch):

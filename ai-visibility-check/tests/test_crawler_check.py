@@ -469,6 +469,11 @@ class PreOnPolish(Base):
             self.assertIn("+https://check.answertrackerai.com/", ua)
         self.assertIn("CrawlerCheck", safe_fetch.UA_CRAWLER_CHECK)
 
+    def test_chatgpt_user_line_says_robots_may_not_apply(self):
+        # OpenAI's bots page (read by Gavriel, 20 Dec 2026): user-started fetches, robots.txt rules may not apply.
+        self.assertIn("robots.txt rules may not apply", cc.ABOUT["ChatGPT-User"])
+        self.assertEqual(len(cc.ABOUT), 6)
+
     def test_copy_and_retention_note(self):
         page = self.text(self.get(cc.PATH)[2])
         self.assertNotIn("several times", page)

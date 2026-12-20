@@ -46,7 +46,7 @@ LIMITS = ("This checks robots.txt only.",
           "It is not legal, security or SEO advice.")
 ABOUT = {"GPTBot": "OpenAI, collects content for model training",
          "OAI-SearchBot": "OpenAI, builds the ChatGPT search index",
-         "ChatGPT-User": "OpenAI, fetches a page when a ChatGPT user asks",
+         "ChatGPT-User": "OpenAI, fetches a page when a ChatGPT user asks; because a user starts it, robots.txt rules may not apply",
          "PerplexityBot": "Perplexity, builds its search index",
          "ClaudeBot": "Anthropic, collects content for model training",
          "Google-Extended": "Google, a robots.txt token for Gemini training and grounding, not Google Search"}

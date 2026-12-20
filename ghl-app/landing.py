@@ -96,11 +96,16 @@ def sitemap(req):
     return _wrap(public.sitemap(config.SITE_URL, SITEMAP))
 
 
-LLMS_SUMMARY = ("AI Visibility Tracker is an app that runs inside a CRM account. It asks AI assistants (ChatGPT and Gemini; "
-                "Claude on the Pro plan) the local questions customers ask, such as \"best plumber in Austin\", and shows "
-                "whether the business was named, at which position, which competitors were named instead and which sources "
-                "were cited. AI answers change over time; results are a sample, not a guarantee. It has a Free plan and a "
-                "Pro plan with a 14-day trial.")
+def llms_summary():
+    """The /llms.txt summary; engines from tiers.listed_engines(), like / and /terms."""
+    pro = tiers.words([x for x in tiers.listed_engines() if x not in tiers.FREE_ENGINES])
+    return (f"{legal.APP_NAME} is an app that runs inside a CRM account. It asks AI assistants "
+            f"({tiers.words(tiers.FREE_ENGINES)}; {pro} on the Pro plan) the local questions customers ask, such as "
+            "\"best plumber in Austin\", and shows whether the business was named, at which position, which competitors "
+            "were named instead and which sources were cited. AI answers change over time; results are a sample, not a "
+            "guarantee. It has a Free plan and a Pro plan with a 14-day trial.")
+
+
 LLMS_LINKS = (("Home", "/", "what the app does and its plans"),
               ("Support", "/support", "how to get help and common questions"),
               ("Privacy policy", "/privacy", "what is stored, who receives data, deletion"),
@@ -108,7 +113,7 @@ LLMS_LINKS = (("Home", "/", "what the app does and its plans"),
 
 
 def llms(req):
-    return _wrap(public.llms(legal.APP_NAME, LLMS_SUMMARY, config.SITE_URL, LLMS_LINKS))
+    return _wrap(public.llms(legal.APP_NAME, llms_summary(), config.SITE_URL, LLMS_LINKS))
 
 
 def register(routes):
