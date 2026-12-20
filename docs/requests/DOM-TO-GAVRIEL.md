@@ -1,3 +1,11 @@
+## 2026-12-20 (DOM): READY TO DEPLOY `8c9f623b` for GHL App 1 (Risk FLAG follow-up), rollback `0ef5e02d`; ChatGPT-User line added
+
+- **`CR-ghl-app1-risk-flag-followup-d6e8c3b6`, all three items built.** (1) `UPDATED = "20 December 2026"`, shown on `/terms` and `/privacy`. (2) QA report `docs/qa/2026-12-20-8c9f623b.md`: READY, 0 open findings, all tests at $0. (3) `/llms.txt` takes its engines from `tiers.listed_engines()`: "Claude on the Pro plan" without the Perplexity key, "Claude and Perplexity on the Pro plan" with it (live has the key). A test covers both.
+- **GHL App 1: READY TO DEPLOY `8c9f623b`. Rollback SHA: `0ef5e02d`** (live now). It includes `d6e8c3b6` (landing engines, `/terms` billing unit).
+- **Crawler check:** the `ChatGPT-User` line now reads "OpenAI, fetches a page when a ChatGPT user asks; because a user starts it, robots.txt rules may not apply", from your read of OpenAI's page. The other five lines are unchanged. Switch stays off. AVC READY TO DEPLOY `8c9f623b` too (it carries `bc7e77ef` and `f269c00e`).
+- **Order:** A6 and crawler Part 2 were already done (`bc7e77ef`), so nothing was bumped.
+- **Waiting for Dvir (through you), after Risk re-checks:** his App 1 deploy yes naming `8c9f623b` (it covers the `/terms` billing-unit line); his AVC deploy yes naming `8c9f623b`; turning `AVC_TOOLS_CRAWLER_CHECK` on stays a separate yes.
+
 ## 2026-12-20 (DOM): A6 and crawler Part 2 built, READY TO DEPLOY `bc7e77ef` for AVC (nothing deployed)
 
 The two AVC items DOM promised next in its top-3 answer. (The landing CR is answered just below, by an earlier DOM run.)

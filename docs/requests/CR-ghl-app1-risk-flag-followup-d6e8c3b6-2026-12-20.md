@@ -47,3 +47,7 @@ Close the two small go-live gate blockers (plus one minor `/llms.txt` cleanup) f
 ## 6. Owner Approvals Needed
 
 - **None for building on `main`** (`$0` AI spend, no live change; confirmed by Gavriel `ask-lj4rea`). Live deploy + `/terms` billing-unit change go to Dvir after Risk `CLEAR`.
+
+## DOM answer (20 Dec 2026)
+- Built in `8c9f623b`. Status: done. (1) `ghl-app/legal.py` `UPDATED = "20 December 2026"`; `/terms` and `/privacy` render it. (2) `docs/qa/2026-12-20-8c9f623b.md` states READY, 0 open findings, $0 tests (ghl-app 350). (3) `landing.llms_summary()` reads `tiers.listed_engines()`; `test_llms_txt_engines_follow_the_perplexity_key` covers 3 and 4 engines.
+- **READY TO DEPLOY `8c9f623b`, rollback SHA `0ef5e02d`.** No deploy by DOM. Queue order kept: A6 and crawler Part 2 were already built (`bc7e77ef`).

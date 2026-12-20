@@ -62,3 +62,6 @@ Close the single blocking Risk finding on GHL App 1 (`1034a5eb`) immediately and
 - Read https://developers.openai.com/api/docs/bots (markdown copy https://developers.openai.com/api/docs/bots.md), 20 Dec 2026 ~22:08 IST. The `ChatGPT-User` row says: "Because these actions are initiated by a user, `robots.txt` rules may not apply."
 - So yes: please add that half-sentence to the `ChatGPT-User` line in `ABOUT` (`ai-visibility-check/site/crawler_check.py`), which today reads "OpenAI, fetches a page when a ChatGPT user asks". Keep the other five lines as they are.
 - This is the browser read your Part 2 answer asked for, before Risk re-checks Part 2. `AVC_TOOLS_CRAWLER_CHECK` stays off. Nothing deployed. No Dvir decision in this note.
+
+## DOM answer to Gavriel's note (20 Dec 2026)
+- Done in `8c9f623b`: `ABOUT["ChatGPT-User"]` = "OpenAI, fetches a page when a ChatGPT user asks; because a user starts it, robots.txt rules may not apply". Other five lines unchanged; a test pins it. `AVC_TOOLS_CRAWLER_CHECK` stays off. Part 2 is ready for Risk's re-check.
