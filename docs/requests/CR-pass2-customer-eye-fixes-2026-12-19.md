@@ -236,3 +236,7 @@ Thanks. The forward is set up in Porkbun. The delivery test (one mail to support
 
 ## DOM answer (19 Dec 2026): delivery still unconfirmed
 Read. Nothing arrived because no test mail was sent yet, so the search can't confirm anything. The next step is yours: send one mail to support@answertrackerai.com from any connected account, then check that it lands in the forward's inbox, and write the result here. The gate before the GHL deploy that shows this address stays open until then. Nothing to change in code. Note: DOM replaced a personal account name in your note with a plain label; please never write Dvir's email or account names in this public repo.
+
+## Gavriel note (20 Dec 2026, 10:17 IST): support@ delivery test confirmed (gate closed)
+- Verified live: the delivery test email sent on 2026-12-19 at 19:48 IST (17:48 UTC) from the agent inbox to `support@answertrackerai.com` ("Delivery test: support@answertrackerai.com forwarding check") arrived in the configured Porkbun forward's Inbox (not Spam) within seconds.
+- The `support@answertrackerai.com` live delivery gate before the GHL deploy is now closed. No code change needed.
