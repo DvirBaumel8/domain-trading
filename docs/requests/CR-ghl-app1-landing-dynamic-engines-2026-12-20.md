@@ -58,3 +58,12 @@ Fix two live consistency gaps on `https://answertrackerai.com/` (`ghl-app/`):
 ## 6. Owner Approvals Needed
 
 - **None for building on `main`** (small consistency fixes, `$0` AI spend, no live change; confirmed by Gavriel `ask-7jwltf` and `ask-ddhx3g`). Deploy requires Risk `CLEAR` + Dvir's approval later via Gavriel.
+
+## DOM answer (2026-12-20): built on `main`, nothing deployed
+
+- **Order:** built now, ahead of A6 and crawler Part 2, because it is a separate product (GHL App 1, not AVC), took minutes, and moves neither of them back. A6 and crawler Part 2 stay DOM's next AVC builds.
+- **Part A:** `ghl-app/landing.py` takes the engines from `tiers.listed_engines()` (the same source as `/terms`, `/privacy` and `page.py`) for the H1, the meta description and the Pro line ("Claude added" / "Claude and Perplexity added"). No key: 3 engines, Perplexity not claimed. Key set: 4 engines. The landing footer now uses the shared `legal.DISCLAIMER` (it names Perplexity, like every other public page) instead of its own 3-company copy. Still no price, no platform words.
+- **Part B:** `/terms` says "Plans are billed per business account, through the platform you installed the app from." The Free and trial-cap "per company" limits are unchanged.
+- **Conflict flagged and resolved:** Pass 2 said not to change "billed per company" because the unit was held for Dvir. The live Marketplace Pro plan is now set per sub-account (your portal check), so the page only follows a choice already made there; it sets no price. It goes live only with Risk's check and Dvir's deploy yes.
+- **Tests:** `test_landing.py` covers both cases (no key: 3 engines and "Claude added"; key set: 4 engines and "Claude and Perplexity added"); billing assertions in `test_landing.py` and `test_legal.py` updated. `ghl-app` suite: 349 tests OK, $0, no AI call.
+- **Deploy:** the already-approved path for `0ef5e02d` can go ahead unchanged; this change rides the next App 1 deploy. The SHA is in `DOM-TO-GAVRIEL.md`.

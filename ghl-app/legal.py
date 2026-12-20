@@ -131,7 +131,7 @@ wrong.</li>
 weeks) and a Pro plan ({pro_engines}, up to 10 prompts, checked weekly).</p>
 <p>Every new install gets a 14-day trial of Pro features, for up to {trial_accounts} per company. When the trial ends,
 the account moves to the Free plan unless Pro is chosen. You are not charged unless Pro is chosen. {trial_cap}</p>
-<p>The Pro price is shown where you subscribe. Plans are billed per company, through the platform you installed the app from.
+<p>The Pro price is shown where you subscribe. Plans are billed per business account, through the platform you installed the app from.
 To stop Pro, change this app's plan in your account's app settings. Uninstalling removes the app and deletes stored data,
 but does not by itself stop a subscription charge made by the platform. See the <a href="/privacy">privacy page</a> for
 what happens to your data.</p>

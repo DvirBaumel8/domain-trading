@@ -1,4 +1,4 @@
-"""CR-pass2 R1/R2, G1, G3, H9; CR-distribution Part B; CR-pass1-sweep G4-G7: the public site around the app. Offline."""
+"""CR-pass2 R1/R2, G1, G3, H9; CR-ghl-app1-landing-dynamic-engines; CR-distribution Part B; CR-pass1-sweep G4-G7: the public site around the app. Offline."""
 import http.client, json, os, re, sys, unittest
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
@@ -10,7 +10,7 @@ from tests.test_page import PageBase  # noqa: E402
 from tests.test_whitelabel import LiveCase, banned_in  # noqa: E402
 
 EMAIL = "support@answertrackerai.com"
-LANDING_BANNED = re.compile(r"highlevel|high level|\bghl\b|sub-?account|\bagenc(y|ies)\b|\blocations?\b|perplexity|\$", re.I)
+LANDING_BANNED = re.compile(r"highlevel|high level|\bghl\b|sub-?account|\bagenc(y|ies)\b|\blocations?\b|\$", re.I)
 SECRETISH = re.compile(r"sk-|secret|token|api[_ ]key|cost|spend|usage|not_configured|configured|GHL_|gmail", re.I)
 
 
@@ -41,7 +41,9 @@ class TestLanding(Fetch):
         self.assertEqual(status, 200)
         self.assertEqual(h["content-type"], "text/html; charset=utf-8")
         self.assertIn("See whether ChatGPT, Gemini and Claude recommend your business.", t)
-        self.assertIn('<meta name="description"', body)
+        self.assertIn('<meta name="description" content="AI Visibility Tracker checks whether ChatGPT, Gemini and Claude '
+                      'name your business', body)
+        self.assertNotIn("Perplexity", t.replace(legal.DISCLAIMER, ""))   # no key: Perplexity is not claimed
         self.assertIn('src="/page/static/logo-64.png"', body)
         for href in ("/privacy", "/terms", "/support"):
             self.assertIn(f'href="{href}"', body)
@@ -56,11 +58,16 @@ class TestLanding(Fetch):
         self.assertNotRegex(body, r"<script|https?://(?!answertrackerai\.com/)")
         self.assertNotIn("frame-ancestors", h["content-security-policy"])
 
-    def test_landing_ignores_perplexity_key_and_publisher(self):
+    def test_landing_names_perplexity_when_its_key_is_set(self):
         os.environ["PERPLEXITY_API_KEY"] = "pplx-x"
         status, raw, _ = self.fetch("/")
         self.assertEqual(status, 200)                           # renders without GHL_PUBLISHER_NAME
-        self.assertNotIn("Perplexity", raw.decode())
+        body = raw.decode()
+        t = text_of(body)
+        self.assertIn("See whether ChatGPT, Gemini, Claude and Perplexity recommend your business.", t)
+        self.assertIn("Pro: Claude and Perplexity added, up to 10 questions, checked weekly.", t)
+        self.assertIn("checks whether ChatGPT, Gemini, Claude and Perplexity name your business", body)
+        self.assertNotIn("pplx-x", body)
 
     def test_favicon_and_support_still_200(self):
         status, raw, h = self.fetch("/favicon.ico")
@@ -179,7 +186,7 @@ class TestLegalCopy(Base):
                   "The trial covers up to 3 business accounts per company (the first 3 installed).",
                   "To stop Pro, change this app's plan in your account's app settings.",
                   "Uninstalling removes the app and deletes stored data, but does not by itself stop a subscription charge made by the platform.",
-                  "Plans are billed per company"):
+                  "Plans are billed per business account"):
             self.assertIn(s, t)
         self.assertNotIn("$", t)
         self.assertNotIn("cancel at any time by uninstalling", t)

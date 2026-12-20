@@ -84,7 +84,7 @@ class TestPages(Configured):
         body = get("/terms")[1].body.decode()
         self.assertIn("per company", body)
         self.assertNotIn("per agency", body)
-        self.assertIn("Plans are billed per company, through the platform you installed the app from.", body)
+        self.assertIn("Plans are billed per business account, through the platform you installed the app from.", body)
 
     def test_pricing_line_and_no_founding(self):
         t = read("LISTING.md")
