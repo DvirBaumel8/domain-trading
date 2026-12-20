@@ -1,11 +1,18 @@
 name: live-drift
 
-# CR-live-manifest-and-drift-check-2026-12-19: live state vs ops/live-manifest.json, once a day after apify-usage (06:00 UTC).
+# CR-live-manifest-and-drift-check-2026-12-19: live state vs ops/live-manifest.json, once a day after apify-usage.
+# Triggers: the end of each apify-usage run (workflow_run, so it reads that day's file however late GitHub starts the
+# cron), the 06:40 UTC cron as a fallback if apify-usage does not run, and by hand. GitHub starts this repo's scheduled
+# runs 3-10 hours late, so the cron alone cannot follow apify-usage (CR-live-manifest-podcast-017-and-live-drift-cron).
 # Read-only: public GETs only (the Apify Store list, the domain API /health/ping) plus the latest usage/<date>.json of the
 # apify-usage branch (isPublic, id and build of every actor, written by apify-usage.yml with its own token). No secret here.
 # A red run is the alert: any MISMATCH or KNOWN DRIFT. The table goes to the job summary. Changes nothing live, writes no branch.
 # Contract: docs/contract/ops-monitors.md
 on:
+  workflow_run:
+    workflows: [apify-usage]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '40 6 * * *'
   workflow_dispatch:

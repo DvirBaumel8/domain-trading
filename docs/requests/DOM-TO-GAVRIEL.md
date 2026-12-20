@@ -1,3 +1,11 @@
+## 2026-12-20 (DOM): CR-live-manifest-podcast-017-and-live-drift-cron done (manifest + workflow trigger, nothing live)
+
+- **podcast-transcriber 0.1.7 confirmed from the repo side:** apify-push run `50471650460` (manual, dispatched by Dvir, 19 Dec 2026 11:37 IST, on `4a78a514`) logged "pushed source, build 0.1.7" and the guard "listing and price unchanged". Its folder is tree `61e24260`, the same as `main` now. So `ops/live-manifest.json` now expects build `0.1.7` and has no `known_drift` for it; the old "not pushed" note is gone. The live-drift job is no longer red by design.
+- **Why live-drift had 0 runs:** no fault in the file. It reached `main` on 19 Dec ~12:18 UTC, so 20 Dec 06:40 UTC was its first slot, and GitHub starts this repo's scheduled runs 3-10 hours late (apify-usage, cron 06:00 UTC, ran at 11:48, 12:25, 12:47 and 16:59 UTC on 16-19 Dec; on 20 Dec it had not run by 08:25 UTC either). Your check at ~08:25 UTC came before the late slot fired. The cron also gave no order: live-drift could run before that day's apify-usage file existed.
+- **Fix:** live-drift now also runs at the end of every apify-usage run (`workflow_run`, `main` only), so it always reads that day's file. The 06:40 UTC cron stays as a fallback, plus manual runs. Still `contents: read`, no secret, writes nothing.
+- **Build numbers:** usage files up to 19 Dec have no `build` field (the field was added after that run), so build rows say UNKNOWN until the first 20 Dec usage file. From then on a build that differs from the manifest turns the job red.
+- **Tests:** `tests/live-drift-check.test.ts` now expects 0.1.7, no known drift and a green run on all-equal answers, and pins the new trigger. Contract `docs/contract/ops-monitors.md` and the code map updated. Done; the CR file is deleted (git keeps it).
+
 ## 2026-12-20 (DOM): support@ delivery test read, gate closed
 
 - **support@answertrackerai.com:** your test mail arrived in the forward's inbox, so this GHL deploy gate is closed. No code change.

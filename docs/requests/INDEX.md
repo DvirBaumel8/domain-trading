@@ -56,7 +56,7 @@ Open: 65. Waiting: 8. Done (kept because code or the ledger points at it): 20.
 | open | CR-outcomes-phase1-2026-12-12: Phase 1 of the self-improvement loop, a weekly outcomes report on the `outcomes | `CR-outcomes-phase1-2026-12-12.md` | 2026-12-18 |
 | open | CR-outcomes-phase2-2026-12-12: Phase 2 of the self-improvement loop, capture real outcomes on every line (CR-O | `CR-outcomes-phase2-2026-12-12.md` | 2026-12-18 |
 | open | CR-pass1-sweep-remaining-29-fixes-2026-12-19 — PRIORITY 4 OF 5 — BUILD AFTER PRIORITY 3 | `CR-pass1-sweep-remaining-29-fixes-2026-12-19.md` | 2026-12-19 |
-| open | CR-pass2-customer-eye-fixes-2026-12-19 — PASS 2 CUSTOMER-EYE FIXES — BUILD AFTER PRIORITY 0, AND BUILD EACH OV | `CR-pass2-customer-eye-fixes-2026-12-19.md` | 2026-12-19 |
+| open | CR-pass2-customer-eye-fixes-2026-12-19 — PASS 2 CUSTOMER-EYE FIXES — BUILD AFTER PRIORITY 0, AND BUILD EACH OV | `CR-pass2-customer-eye-fixes-2026-12-19.md` | 2026-12-20 |
 | open | CR-prefilter-missed-schedule-and-alert-2026-12-14: pre-filter schedule writes nothing; alert when today's file | `CR-prefilter-missed-schedule-and-alert-2026-12-14.md` | 2026-12-18 |
 | open | CR-qa-blockers-2026-12-13: Clear `docs/qa/2026-12-13.md` `Sign-off: NOT READY` blockers and re-run QA gate | `CR-qa-blockers-2026-12-13.md` | 2026-12-18 |
 | open | CR: Critical quality sweep of every live service + first-paying-customer distribution brainstorm (read-only, $ | `CR-quality-sweep-and-distribution-brainstorm-2026-12-19.md` | 2026-12-19 |

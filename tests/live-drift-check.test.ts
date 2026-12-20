@@ -160,11 +160,12 @@ describe('the real manifest (ops/live-manifest.json)', () => {
     expect(new Set(m.entries.map((e) => e.surface))).toEqual(new Set(['apify-actor', 'domain-api', 'avc', 'ghl-app', 'ghl-audit-app', 'chrome-extension']));
     for (const e of m.entries) expect(e.note, e.key).toBeTruthy();
   });
-  it('8 public actors, 4 private; podcast-transcriber public (Dvir, 19 Dec 2026 09:48 IST) with build 0.1.6 as known drift', () => {
+  it('8 public actors, 4 private; podcast-transcriber public with build 0.1.7 (apify-push run 50471650460, 19 Dec 2026), no known drift', () => {
     expect(actors.filter((e) => e.expected_public).map((e) => e.name).sort()).toEqual(['ai-brand-mention-check', 'broken-link-auditor', 'bulk-dns-email-auth-checker',
       'bulk-domain-availability-checker', 'bulk-pagespeed-checker', 'domain-checkup-report', 'podcast-transcriber', 'sitemap-url-extractor']);
     const p = actors.find((e) => e.name === 'podcast-transcriber')!;
-    expect(p.known_drift).toEqual([expect.objectContaining({ field: 'build', live_recorded: '0.1.6', reason: expect.stringContaining('owner chose to keep it public for now (19 Dec 2026 09:48 IST)') })]);
+    expect(p.expected_build).toBe('0.1.7');
+    expect(p.known_drift ?? []).toEqual([]);
     expect(JSON.stringify(p)).not.toMatch(/waiting for Dvir/i);
   });
   it('every unknown expected value carries its reason', () => {
@@ -176,12 +177,12 @@ describe('the real manifest (ops/live-manifest.json)', () => {
     expect(text).not.toMatch(/apify_api_|token=|\bsk-[A-Za-z0-9]|password/i);
     expect(text).not.toMatch(/Bearer [A-Za-z0-9]/);
   });
-  it('the run against the real manifest with all-equal fake answers: only known drift, unknowns and not-checked rows fail or warn', async () => {
-    const u = usage(actors.map((e) => ({ name: e.name, id: e.actor_id!, isPublic: e.expected_public, build: e.name === 'podcast-transcriber' ? '0.1.6' : e.expected_build === 'unknown' ? null : e.expected_build! })));
+  it('the run against the real manifest with all-equal fake answers: green; only unknowns and not-checked rows warn', async () => {
+    const u = usage(actors.map((e) => ({ name: e.name, id: e.actor_id!, isPublic: e.expected_public, build: e.expected_build === 'unknown' ? null : e.expected_build! })));
     const r = await run(m, u, { store: storeOf(...actors.filter((e) => e.expected_public).map((e) => e.name)) }, '0.1.0');
     expect(r.rows.filter((x) => x.status === 'MISMATCH')).toEqual([]);
-    expect(r.rows.filter((x) => x.status === 'KNOWN DRIFT').map((x) => `${x.surface} ${x.field}`)).toEqual(['apify podcast-transcriber build']);
-    expect(r.exit).toBe(1);
+    expect(r.rows.filter((x) => x.status === 'KNOWN DRIFT')).toEqual([]);
+    expect(r.exit).toBe(0);
   });
   it('latestUsage picks the newest dated file', () => {
     const dir = mkdtempSync(join(tmpdir(), 'usage-'));
@@ -197,6 +198,7 @@ describe('the workflows', () => {
   const wf = readFileSync('.github/workflows/live-drift.yml', 'utf8');
   it('live-drift: daily after apify-usage and by hand, contents read, no secret, nothing written', () => {
     expect(wf).toMatch(/^ {4}- cron: '40 6 \* \* \*'$/m);
+    expect(wf).toMatch(/^ {2}workflow_run:\n {4}workflows: \[apify-usage\]\n {4}types: \[completed\]\n {4}branches: \[main\]$/m);
     expect(wf).toMatch(/^ {2}workflow_dispatch:\s*$/m);
     expect(wf).toMatch(/^permissions:\n {2}contents: read\n/m);
     expect(wf).not.toMatch(/secrets\.|: write|git (push|commit)|curl|wget/);

@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-19T19:45:00+02:00",
+  "updated": "2026-12-20T10:45:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -103,21 +103,12 @@
       "name": "podcast-transcriber",
       "actor_id": "UmFPTSBE8dWmESgmP",
       "expected_public": true,
-      "expected_build": "not pushed: repo folder tree 61e24260",
-      "expected_build_reason": "the intended build is the repo folder (tree 61e24260), which has no build number until it is pushed",
+      "expected_build": "0.1.7",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "known_drift": [
-        {
-          "field": "build",
-          "live_recorded": "0.1.6",
-          "reason": "owner chose to keep it public for now (19 Dec 2026 09:48 IST); new build not pushed",
-          "since": "2026-12-07"
-        }
-      ],
-      "note": "Public, priced; manual push only. Live is the old build 0.1.6 (pushed and made public 7 Dec 2026); the fixed folder (tree 61e24260) is on main but not pushed."
+      "note": "Public, priced; manual push only. Build 0.1.7: apify-push run 50471650460 on 4a78a514 (repo folder tree 61e24260), dispatched by the owner 19 Dec 2026 11:37 IST; guard: listing and price unchanged."
     },
     {
       "key": "apify:wayback-domain-history",

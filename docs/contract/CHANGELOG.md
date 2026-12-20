@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.14.2 (2026-12-20): live-drift runs after each apify-usage run; podcast-transcriber build 0.1.7 recorded, its known drift cleared
+Release note: `docs/releases/v7.14.2.md`.
+
 ## 7.14.1 (2026-12-19): GHL App 1 legal date 19 Dec; App 1 and AVC free check move off retiring gpt-4o-mini to gpt-6-luna; App 2 image reports GIT_SHA; live manifest records the VM SHAs
 Release note: `docs/releases/v7.14.1.md`.
 
