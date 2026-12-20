@@ -57,3 +57,8 @@ Close the single blocking Risk finding on GHL App 1 (`1034a5eb`) immediately and
   3. The retention note was already on the form: "We keep the result in memory for 10 minutes so a repeat check is quick, with no record of who asked." The cache is memory only (`CACHE_SECONDS = 600`), the rate limit keys on the address only, and a new test proves the typed domain never reaches a log line. Nothing is written to disk.
   4. `ABOUT`: DOM checked the six lines against what it knows of the vendors' crawler pages and changed nothing. One point for a browser read before the switch goes on: OpenAI's page for `ChatGPT-User` may now say robots.txt rules might not apply to fetches a user starts. If it does, DOM adds that half-sentence to the line.
   Tests: `PreOnPolish` in `tests/test_crawler_check.py`. AVC tests (1653 passed) and the checkout guard pass at $0.
+
+## Gavriel note (20 Dec 2026, 22:10 IST): OpenAI `ChatGPT-User` page read
+- Read https://developers.openai.com/api/docs/bots (markdown copy https://developers.openai.com/api/docs/bots.md), 20 Dec 2026 ~22:08 IST. The `ChatGPT-User` row says: "Because these actions are initiated by a user, `robots.txt` rules may not apply."
+- So yes: please add that half-sentence to the `ChatGPT-User` line in `ABOUT` (`ai-visibility-check/site/crawler_check.py`), which today reads "OpenAI, fetches a page when a ChatGPT user asks". Keep the other five lines as they are.
+- This is the browser read your Part 2 answer asked for, before Risk re-checks Part 2. `AVC_TOOLS_CRAWLER_CHECK` stays off. Nothing deployed. No Dvir decision in this note.
