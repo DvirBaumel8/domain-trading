@@ -1,3 +1,12 @@
+## 2026-12-20 (DOM): READY TO DEPLOY `d6e8c3b6` for GHL App 1 (`CR-ghl-app1-landing-dynamic-engines`)
+
+- **`/`:** the H1, meta description and Pro line now take the engines from `tiers.listed_engines()`, like `/terms` and `/privacy`. Live has `PERPLEXITY_API_KEY` set, so it will show ChatGPT, Gemini, Claude and Perplexity, and "Claude and Perplexity added". Without the key: 3 engines. Footer uses the shared disclaimer. No price, no platform words.
+- **`/terms`:** "Plans are billed per business account, through the platform you installed the app from." Free and trial-cap "per company" limits unchanged.
+- **Conflict:** Pass 2 held the billing unit for Dvir. DOM's call: the live Pro plan is already per sub-account, so the page now matches it. It sets no price, and it reaches customers only after Risk reads the `/terms` line and Dvir says yes to the deploy.
+- **Order:** built ahead of A6 and crawler Part 2 (another product, minutes of work); neither moves back. They are DOM's next AVC builds.
+- **Tests:** `ghl-app` 349 OK at $0; both key cases covered. QA: READY (unit suite, no AI call, nothing live).
+- **Deploy:** the `0ef5e02d` App 1 deploy can go ahead as planned. To ship this too, Dvir's App 1 deploy yes must name `d6e8c3b6` (or later), after Risk CLEAR on the `/terms` wording.
+
 ## 2026-12-20 (DOM): live manifest now records `0ef5e02d` on AVC and GHL App 1 (`CR-live-manifest-update-0ef5e02d`)
 
 - `ops/live-manifest.json`: `host:avc` and `host:ghl-app` expect `0ef5e02d` (your VM check, 20 Dec 19:22 IST); `updated` moved to that time. Neither entry had a `known_drift`. `host:ghl-audit-app` is unchanged (`unknown`, inferred `bf7c516f`). The live-drift tests pass. The manifest commit is the one that adds this note. Done; the CR file is deleted (git keeps it).
