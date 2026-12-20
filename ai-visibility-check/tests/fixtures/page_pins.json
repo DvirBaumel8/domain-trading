@@ -54,7 +54,7 @@
    },
    "GET /privacy.html": {
     "cache_control": null,
-    "sha256": "fe9fcd1738aaa6516e4b2142ec79149ad6c97eb8b51c39f06df544b829efc1c7",
+    "sha256": "697a2c5f1a820812dfffe706ab188adaa9a5580dc79f9d0af0b22667c30e98a2",
     "status": 200
    },
    "GET /refunds.html": {
@@ -358,7 +358,7 @@
    },
    "GET /privacy.html": {
     "cache_control": null,
-    "sha256": "fe9fcd1738aaa6516e4b2142ec79149ad6c97eb8b51c39f06df544b829efc1c7",
+    "sha256": "697a2c5f1a820812dfffe706ab188adaa9a5580dc79f9d0af0b22667c30e98a2",
     "status": 200
    },
    "GET /refunds.html": {

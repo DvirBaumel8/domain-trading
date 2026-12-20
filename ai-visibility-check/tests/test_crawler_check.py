@@ -485,3 +485,15 @@ class PreOnPolish(Base):
         with mock.patch("opslog.log") as log:
             self.post("site.example")
         self.assertNotIn("site.example", repr(log.call_args_list))
+
+    def test_privacy_page_discloses_the_tool_and_the_free_check(self):
+        # CR-avc-crawler-check-on-state-qa-and-privacy: one tool sentence, Pass 1 A4, both effective dates.
+        with open(os.path.join(HERE, "..", "site", "privacy.html"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn("held only in memory for up to 10 minutes", page)
+        self.assertIn("our logs record only the type of an error, never the domain", page)
+        self.assertEqual(cc.CACHE_SECONDS, 600)
+        self.assertIn("To produce a paid report or a free quick check we send customer-style questions built from your "
+                      "type of business and city", page)
+        self.assertEqual(page.count("Effective date: 20 December 2026"), 2)
+        self.assertNotIn("26 November 2026", page)
