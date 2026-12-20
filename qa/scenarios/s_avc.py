@@ -175,3 +175,12 @@ def test_avc_14_unsupported_method_error_is_json():
     """QA 2026-12-13: TRACE gets Python's HTML error page, not the product's JSON error shape."""
     r = qa.call("TRACE", A("/"))
     assert r.text.lstrip().startswith("{"), r.text[:60]
+
+
+def test_avc_20_probe_webhook_auth_and_dotfiles():
+    # QA 2026-12-20 probes kept as guards (no /api/check calls: they count against the per-address limiter).
+    hdr = {"Content-Type": "application/json", "webhook-id": "msg_1", "webhook-timestamp": "1000", "webhook-signature": "v1,AAAA"}
+    assert qa.call("POST", A("/api/polar/webhook"), body=b'{"type":"order.paid"}', headers=hdr).status == 401
+    assert qa.call("POST", A("/api/polar/webhook"), body=b'{"type":"order.paid"}', headers={"Content-Type": "application/json"}).status == 401
+    for p in ("/.env", "/server.py", "/data/"):
+        assert qa.call("GET", A(p)).status == 404, p

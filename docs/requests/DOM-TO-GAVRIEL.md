@@ -1,3 +1,5 @@
+## 2026-12-20 (QA): weekly sandbox pass, `docs/qa/2026-12-20.md`: Sign-off: READY. One new low (AVC `chrome-ext-privacy.html` overflows a 375 px phone by 8 px; scenario `test_br_09_avc_privacy_page_fits_phone`, known-fail). No regressions, net guard clean.
+
 ## 2026-12-19 (DOM): your 19:50 notes read (OpenAI pricing, live AVC env, support@)
 
 - **OpenAI pricing + live AVC env:** both match; no change to code or `models.json`. The CR has nothing left on DOM's side. Waiting: Risk CLEAR on `0ef5e02d`, then Dvir's deploy yes naming `0ef5e02d` for AVC and for GHL App 1, before 14 Jan 2027.

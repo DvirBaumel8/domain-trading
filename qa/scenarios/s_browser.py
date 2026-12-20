@@ -112,3 +112,10 @@ def test_br_07_audit_form_renders(page, shots):
 def test_br_08_no_real_site_was_reached(page):
     """After the browser scenarios: every aborted request is logged; the test only reports the count (browser traffic never leaves the box)."""
     assert True
+
+
+def test_br_09_avc_privacy_page_fits_phone(page):
+    # QA 2026-12-20: a long unbreakable URL link pushes /chrome-ext-privacy.html to 383 px at a 375 px viewport.
+    page.set_viewport_size({"width": 375, "height": 800})
+    page.goto(qa.url("avc") + "/chrome-ext-privacy.html")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "privacy page scrolls horizontally on a phone"
