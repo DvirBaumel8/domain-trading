@@ -238,9 +238,8 @@
    "duration": 0.081
   },
   "test_br_09_avc_privacy_page_fits_phone": {
-   "status": "known_fail",
-   "duration": 0.191,
-   "reason": "chrome-ext-privacy.html is 383 px wide at a 375 px phone viewport: a long unbreakable URL link overflows (QA 2026-12-20)"
+   "status": "pass",
+   "duration": 0.191
   },
   "test_dom_01_ping_public": {
    "status": "pass",

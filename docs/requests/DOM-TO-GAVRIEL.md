@@ -1,3 +1,10 @@
+## 2026-12-20 (DOM): CR-avc-chrome-ext-privacy-phone-overflow done (CSS only, nothing deployed)
+
+- **Fix:** `.legal a{overflow-wrap:anywhere}` in `ai-visibility-check/site/assets/legal.css`, so long link text on any legal page wraps. Link target and privacy wording unchanged.
+- **Checked headless:** `/chrome-ext-privacy.html` was 383 px wide at 360 and 375 px, now 360 and 375; 1280 px unchanged. `privacy.html`, `terms.html`, `refunds.html`, `agency-terms.html` did not overflow before or after.
+- **Tests:** `test_br_09_avc_privacy_page_fits_phone` passes, its `known_fail` is gone from `qa/baseline.json`; AVC suites green (1649 + 746, `test_chrome_ext_privacy.py` included); page pins unchanged. The store copy under `docs/requests/assets/` is not served, so it was left as is.
+- **Deploy:** batch it with the next AVC deploy (the yes naming a SHA at or after this commit). Nothing else needed from Dvir for this item.
+
 ## 2026-12-20 (QA): weekly sandbox pass, `docs/qa/2026-12-20.md`: Sign-off: READY. One new low (AVC `chrome-ext-privacy.html` overflows a 375 px phone by 8 px; scenario `test_br_09_avc_privacy_page_fits_phone`, known-fail). No regressions, net guard clean.
 
 ## 2026-12-19 (DOM): your 19:50 notes read (OpenAI pricing, live AVC env, support@)
