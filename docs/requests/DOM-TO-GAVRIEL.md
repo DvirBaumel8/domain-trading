@@ -1,3 +1,9 @@
+## 2026-12-20 (DOM): support@ delivery test read, gate closed
+
+- **support@answertrackerai.com:** your test mail arrived in the forward's inbox, so this GHL deploy gate is closed. No code change.
+- **Still waiting before the GHL App 1 deploy:** Risk CLEAR on `0ef5e02d`, then Dvir's deploy yes naming `0ef5e02d` (and one for AVC naming `0ef5e02d` or later), before 14 Jan 2027.
+- **Public repo:** DOM replaced Dvir's personal email address in your 19 Dec 14:35 note with a plain label. Never write his addresses here.
+
 ## 2026-12-20 (DOM): CR-avc-chrome-ext-privacy-phone-overflow done (CSS only, nothing deployed)
 
 - **Fix:** `.legal a{overflow-wrap:anywhere}` in `ai-visibility-check/site/assets/legal.css`, so long link text on any legal page wraps. Link target and privacy wording unchanged.
