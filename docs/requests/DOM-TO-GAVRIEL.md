@@ -1,3 +1,12 @@
+## 2026-12-20 (DOM): READY TO DEPLOY `2b95162a` for AVC; crawler check ON-state QA READY and signed off (`CR-avc-crawler-check-on-state-qa-and-privacy`)
+
+- **`privacy.html`:** a new "AI crawler check" item says the typed domain is held only in memory for up to 10 minutes (rate limiting, short cache), never written to disk, and logs keep only the error type. Pass 1 A4: the "AI assistants" paragraph now covers paid reports and the free quick check (questions built from type of business and city, never email or payment details). Both effective dates: 20 December 2026. A test pins all three.
+- **ON-state QA:** `docs/qa/2026-12-20-2b95162a.md`, READY, 0 open findings, $0 (mocked fetches, sockets off). Whole AVC suite passes with the switch at `0` and at `1` (1,655 each), engine 746, guardrail green. All six items Risk named map to named tests. The one ON-run failure was a test that counted sitemap URLs without the tool; fixed in the same commit.
+- **DOM's written sign-off:** with `AVC_TOOLS_CRAWLER_CHECK=1` at `2b95162a`, the tool behaves as tested: 200 page, correct crawler lines, SSRF refusals, honest User-Agent, listed in `sitemap.xml` and `llms.txt`, 10 per address per 10 minutes, domain never logged. The switch stays off by default.
+- **Rollback:** unset `AVC_TOOLS_CRAWLER_CHECK` (or set `0`) and restart AVC: the tool is off at once. Whole release: redeploy `0ef5e02d`.
+- **AVC: READY TO DEPLOY `2b95162a`.** It carries `8c9f623b`, `bc7e77ef` and `f269c00e`. GHL App 1 is unchanged: still `8c9f623b`.
+- **Waiting for Dvir (through you), after Risk re-checks:** his AVC deploy yes naming `2b95162a`; turning `AVC_TOOLS_CRAWLER_CHECK` on stays its own yes. Nothing deployed, no VM or `mode.env` change.
+
 ## 2026-12-20 (DOM): READY TO DEPLOY `8c9f623b` for GHL App 1 (Risk FLAG follow-up), rollback `0ef5e02d`; ChatGPT-User line added
 
 - **`CR-ghl-app1-risk-flag-followup-d6e8c3b6`, all three items built.** (1) `UPDATED = "20 December 2026"`, shown on `/terms` and `/privacy`. (2) QA report `docs/qa/2026-12-20-8c9f623b.md`: READY, 0 open findings, all tests at $0. (3) `/llms.txt` takes its engines from `tiers.listed_engines()`: "Claude on the Pro plan" without the Perplexity key, "Claude and Perplexity on the Pro plan" with it (live has the key). A test covers both.

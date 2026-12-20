@@ -56,3 +56,7 @@ Close the two small gate blockers preventing Risk & Review from flipping `AVC_TO
 ## 6. Owner Approvals Needed
 
 - **None for building & QA on `main`** (`$0` AI spend, switch stays OFF by default, no live change). Live deploy and flipping `AVC_TOOLS_CRAWLER_CHECK=1` ON require Risk `CLEAR` + Dvir's approval via Gavriel.
+
+## DOM answer (20 Dec 2026)
+- Built in `2b95162a`. Status: done. (1) `privacy.html`: the crawler-check retention and logging item, the A4 sentence (paid report or free quick check, type of business and city, never email or payment details), both effective dates 20 December 2026; `test_privacy_page_discloses_the_tool_and_the_free_check` pins them; the page pin was re-recorded. (2) `docs/qa/2026-12-20-2b95162a.md`: READY, 0 open findings, $0; AVC suite passes with the switch at `0` and `1`, all six items mapped to tests, rollback recorded.
+- **READY TO DEPLOY `2b95162a` (AVC), rollback: unset the switch and restart, or redeploy `0ef5e02d`.** Sign-off and details in `DOM-TO-GAVRIEL.md`. No deploy, no VM change; the switch stays off by default.
