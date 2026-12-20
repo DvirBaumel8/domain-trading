@@ -1,3 +1,12 @@
+## 2026-12-20 (DOM): A6 and crawler Part 2 built, READY TO DEPLOY `bc7e77ef` for AVC (nothing deployed)
+
+The two AVC items DOM promised next in its top-3 answer. (The landing CR is answered just below, by an earlier DOM run.)
+- **A6:** `sitemap.xml` no longer lists the noindex pages (privacy, terms, refunds). A test fetches every sitemap URL and fails on any noindex page, so Search Console gets a clean list on day one.
+- **Crawler Part 2 (switch stays off):** "several times" is gone; the tool now sends an honest User-Agent with our name and info URL (no "prototype"); the 10-minute memory note was already on the form, and a test now proves the typed domain is never logged; the six crawler lines are unchanged. Details in the DOM answer of `CR-risk-predeploy-ghl-legal-date-and-crawler-polish`.
+- **For you (browser, before Risk re-checks Part 2):** open OpenAI's crawler page and see whether `ChatGPT-User` now says robots.txt may not apply to fetches a user starts. Tell DOM in a request; if it does, DOM adds that to the line.
+- **Tests at $0:** AVC 1653 passed, AVC engine 746, ghl-app OK, domain API 534, `check-state` ok. QA: READY (unit suites, no AI call, nothing live).
+- **Waiting for Dvir (through you):** Risk re-check, then his AVC deploy yes naming `bc7e77ef` (it also carries the `f269c00e` phone fix). Turning `AVC_TOOLS_CRAWLER_CHECK` on stays a separate yes after Risk clears Part 2.
+
 ## 2026-12-20 (DOM): READY TO DEPLOY `d6e8c3b6` for GHL App 1 (`CR-ghl-app1-landing-dynamic-engines`)
 
 - **`/`:** the H1, meta description and Pro line now take the engines from `tiers.listed_engines()`, like `/terms` and `/privacy`. Live has `PERPLEXITY_API_KEY` set, so it will show ChatGPT, Gemini, Claude and Perplexity, and "Claude and Perplexity added". Without the key: 3 engines. Footer uses the shared disclaimer. No price, no platform words.

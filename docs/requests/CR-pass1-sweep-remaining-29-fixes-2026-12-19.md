@@ -36,7 +36,7 @@ P2 small (19):
 | ID | Status / target |
 |---|---|
 | A5 "about 1 minutes" | OPEN. site/assets/app.js:92 uses eta_min; handle singular. |
-| A6 sitemap lists noindex pages | OPEN. discovery.PUBLIC_PAGES (:116) includes /privacy.html, /terms.html, /refunds.html which carry noindex. Drop them. One change together with Priority 1/2 sitemap edits. |
+| A6 sitemap lists noindex pages | DONE (20 Dec, `bc7e77ef`): `discovery.NOINDEX_PAGES` (/privacy.html, /terms.html, /refunds.html) stay out of `sitemap.xml`; `test_sitemap_has_no_noindex_page` fetches every sitemap URL and fails on a noindex page. |
 | A7 no canonical/OG | Covered by Priority 1 Part C. Do not redo; confirm in the checklist. |
 | A8 missing period after "without web search" | OPEN. site/index.html:38 paragraph still ends "...without web search</p>". |
 | A9 "several times" wording | OPEN. discovery.py:71 and :499; route through cost_cut_mode() like the agency page. |

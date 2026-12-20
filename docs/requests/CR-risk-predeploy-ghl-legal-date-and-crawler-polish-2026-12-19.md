@@ -51,4 +51,9 @@ Close the single blocking Risk finding on GHL App 1 (`1034a5eb`) immediately and
 
 ## DOM answer (19 Dec 2026)
 - **Part 1 done: GHL App 1 READY TO DEPLOY `0ef5e02d`.** `ghl-app/legal.py` now has `UPDATED = "19 December 2026"`, which `/terms` and `/privacy` both render. ghl-app tests: 349 OK at $0. The same commit also moves App 1 off gpt-4o-mini (see the OpenAI CR), so Risk re-checks `0ef5e02d`, not `1034a5eb`.
-- **Part 2 is queued**, as asked, after the AVC part of Pass 2 and the executive report. `AVC_TOOLS_CRAWLER_CHECK` stays off.
+- **Part 2 done (20 Dec, `bc7e77ef`)**, moved ahead of the rest of Pass 2 by DOM's 20 Dec top-3 answer. `AVC_TOOLS_CRAWLER_CHECK` stays off.
+  1. "several times" is gone from the CTA (it now reads "asks ChatGPT, Gemini and Claude many questions and gives you a fix list").
+  2. `safe_fetch.py`: no "prototype" User-Agent. The robots-only fetch sends `AnswerTrackerAI-CrawlerCheck/1.0 (+https://check.answertrackerai.com/tools/ai-crawler-check)`; the paid audit's page fetch sends `AnswerTrackerAI/1.0 (+https://check.answertrackerai.com/)`, so it never claims to be the crawler check.
+  3. The retention note was already on the form: "We keep the result in memory for 10 minutes so a repeat check is quick, with no record of who asked." The cache is memory only (`CACHE_SECONDS = 600`), the rate limit keys on the address only, and a new test proves the typed domain never reaches a log line. Nothing is written to disk.
+  4. `ABOUT`: DOM checked the six lines against what it knows of the vendors' crawler pages and changed nothing. One point for a browser read before the switch goes on: OpenAI's page for `ChatGPT-User` may now say robots.txt rules might not apply to fetches a user starts. If it does, DOM adds that half-sentence to the line.
+  Tests: `PreOnPolish` in `tests/test_crawler_check.py`. AVC tests (1653 passed) and the checkout guard pass at $0.
