@@ -114,6 +114,8 @@ REGISTER_SENTENCE = ("Names are checked against the US NPI register only for den
                      "for other trades names are not register-checked.")
 
 PUBLIC_PAGES = ("/", "/more.html", "/faq.html", "/reserve", "/sample-report.html", "/privacy.html", "/terms.html", "/refunds.html")
+# Public but noindex (their own <meta name="robots">), so never in the sitemap (Pass 1 sweep A6).
+NOINDEX_PAGES = ("/privacy.html", "/terms.html", "/refunds.html")
 
 # ---- origin helper -------------------------------------------------------------------------------
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -400,7 +402,7 @@ def tool_paths():
 
 
 def sitemap_xml(origin=""):
-    paths = list(PUBLIC_PAGES) + (["/agency.html"] if products.agency_on() else []) + trade_paths() + city_paths() + answer_index_paths()
+    paths = [p for p in PUBLIC_PAGES if p not in NOINDEX_PAGES] + (["/agency.html"] if products.agency_on() else []) + trade_paths() + city_paths() + answer_index_paths()
     paths += tool_paths()
     urls = "".join(f"<url><loc>{_xml(origin + p)}</loc></url>" for p in paths)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

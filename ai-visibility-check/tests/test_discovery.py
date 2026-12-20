@@ -77,12 +77,21 @@ class SitemapRobotsLlms(Base):
         paths = {l.replace("https://example.org", "") for l in locs}
         self.assertTrue(all(l.startswith("https://example.org/") for l in locs))
         for p in discovery.PUBLIC_PAGES + tuple(discovery.trade_paths()):
-            self.assertIn(p, paths)
-        self.assertEqual(len(locs), 8 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
+            (self.assertNotIn if p in discovery.NOINDEX_PAGES else self.assertIn)(p, paths)
+        self.assertEqual(len(locs), 5 + 15 + len(cities.public_paths()) + len(answer_index.public_paths()))     # + /city, the dated city pages, the AI answer index
         for p in cities.public_paths():
             self.assertIn(p, paths)
         for bad in PRIVATE:
             self.assertFalse([p for p in paths if p.startswith(bad)], bad)
+
+    def test_sitemap_has_no_noindex_page(self):
+        """Pass 1 sweep A6: no sitemap URL serves a noindex page."""
+        _, body, _ = self.get("/sitemap.xml", {"Host": "example.org", "X-Forwarded-Proto": "https"})
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        for loc in [e.text for e in ET.fromstring(body).findall("s:url/s:loc", ns)]:
+            st, page, _ = self.get(loc.replace("https://example.org", ""))
+            self.assertEqual(st, 200, loc)
+            self.assertNotRegex(page.lower(), r'<meta[^>]+name="robots"[^>]+noindex', loc)
 
     def test_sitemap_env_origin(self):
         os.environ["AIVIS_PUBLIC_BASE_URL"] = "https://www.example.net"

@@ -195,8 +195,8 @@ def _cta():
     tracking is on; never a raw checkout link then)."""
     return ('<div class="card"><h2>Want to know if AI assistants actually name your business?</h2>'
             '<p>This page cannot tell you that. The free quick check asks one AI model, once, which businesses it would '
-            'name for your trade and city. The AI Visibility Check asks ChatGPT, Gemini and Claude many questions, '
-            'several times, and gives you a fix list.</p>'
+            'name for your trade and city. The AI Visibility Check asks ChatGPT, Gemini and Claude many questions '
+            'and gives you a fix list.</p>'
             f'<p><a class="btn ghost" href="/?{e(UTM)}#check">Run the free quick check</a></p>'
             f'<p><a class="btn" data-pay="payLinkCheck" href="{discovery.PAY_URL()}">Get the full report \u2014 '
             f'${discovery.CHECK_PRICE}</a></p>'

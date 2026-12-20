@@ -17,7 +17,9 @@ MAX_REDIRECTS = 3
 TOTAL_SECONDS = 10.0
 _HEADER_CAP = 65_536
 _REDIRECT_CODES = (301, 302, 303, 307, 308)
-_UA = "Mozilla/5.0 (aivis audit prototype)"
+# Honest, identifying User-Agents with a public info URL (CR-risk-predeploy crawler polish, Part 2 item 2).
+UA_AUDIT = "AnswerTrackerAI/1.0 (+https://check.answertrackerai.com/)"
+UA_CRAWLER_CHECK = "AnswerTrackerAI-CrawlerCheck/1.0 (+https://check.answertrackerai.com/tools/ai-crawler-check)"
 
 CODES = ("blocked:scheme", "blocked:port", "blocked:userinfo", "blocked:host", "blocked:address",
          "blocked:redirect_limit", "error:dns", "error:timeout", "error:tls", "error:connect", "error:http",
@@ -114,7 +116,8 @@ def parse_url(url):
 
 
 class _Session:
-    def __init__(self, resolver, connector, tls_wrapper, clock, total):
+    def __init__(self, resolver, connector, tls_wrapper, clock, total, ua=UA_AUDIT):
+        self.ua = ua
         self.resolver = resolver or _default_resolver
         self.connector = connector or _default_connector
         self.tls_wrapper = tls_wrapper or _default_tls
@@ -257,7 +260,7 @@ def _request(sess, scheme, host, port, path, cap):
             sock = sess.connector(ip, port, sess.remaining())
             if scheme == "https":
                 sock = sess.tls_wrapper(sock, host)
-            req = (f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {_UA}\r\nAccept: */*\r\n"
+            req = (f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: {sess.ua}\r\nAccept: */*\r\n"
                    f"Accept-Encoding: identity\r\nConnection: close\r\n\r\n")
             sock.sendall(req.encode("ascii"))
             return _read_response(sock, sess, cap)
@@ -326,7 +329,7 @@ def fetch_robots(url, timeout=TOTAL_SECONDS, resolver=None, connector=None, tls_
     -> (status, body bytes; empty unless 2xx). Raises FetchError(code)."""
     try:
         scheme, host, _port, _path = parse_url(url)
-        sess = _Session(resolver, connector, tls_wrapper, clock, timeout)
+        sess = _Session(resolver, connector, tls_wrapper, clock, timeout, ua=UA_CRAWLER_CHECK)
         return _get(sess, f"{scheme}://{host}/robots.txt", ROBOTS_CAP)
     except FetchError:
         raise

@@ -74,7 +74,7 @@
    },
    "GET /sitemap.xml": {
     "cache_control": "public, max-age=3600",
-    "sha256": "d5a70e0aeeb69f2ce947331fa505004f0108fb0d74faa62e06c0f55d52f71618",
+    "sha256": "f596ffa39c9b77bc35e6e476203ed8297c185c506b961b2db13deaa302086ea2",
     "status": 200
    },
    "GET /terms.html": {
@@ -398,7 +398,7 @@
    },
    "GET /sitemap.xml": {
     "cache_control": "public, max-age=3600",
-    "sha256": "d5a70e0aeeb69f2ce947331fa505004f0108fb0d74faa62e06c0f55d52f71618",
+    "sha256": "f596ffa39c9b77bc35e6e476203ed8297c185c506b961b2db13deaa302086ea2",
     "status": 200
    },
    "GET /terms.html": {

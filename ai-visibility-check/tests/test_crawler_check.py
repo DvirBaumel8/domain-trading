@@ -31,6 +31,7 @@ class FakeNet:
     def __init__(self, hosts=None, routes=None):
         self.hosts, self.routes = dict(hosts or {}), dict(routes or {})
         self.resolved, self.connects, self.paths, self.now = [], [], [], [0.0]
+        self.uas = []
 
     def resolver(self, host, port):
         self.resolved.append(host)
@@ -52,6 +53,7 @@ class FakeNet:
                 path = head[0].split(" ")[1]
                 host = [x for x in head if x.lower().startswith("host:")][0].split(":", 1)[1].strip()
                 net.paths.append((host, path))
+                net.uas.append([x for x in head if x.lower().startswith("user-agent:")][0].split(":", 1)[1].strip())
                 self.buf = net.routes.get((host, path), resp(404))
 
             def recv(self, n):
@@ -452,3 +454,29 @@ class Channel(ta.AttribCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PreOnPolish(Base):
+    """CR-risk-predeploy-ghl-legal-date-and-crawler-polish Part 2: honest User-Agent, one method sentence, the retention
+    note, and the typed domain never reaches a log line."""
+
+    def test_honest_user_agent(self):
+        self.robots(b"User-agent: *\nAllow: /\n")
+        self.assertEqual(self.post("site.example")[0], 200)
+        self.assertEqual(set(self.net.uas), {safe_fetch.UA_CRAWLER_CHECK})
+        for ua in (safe_fetch.UA_CRAWLER_CHECK, safe_fetch.UA_AUDIT):
+            self.assertNotIn("prototype", ua.lower())
+            self.assertIn("+https://check.answertrackerai.com/", ua)
+        self.assertIn("CrawlerCheck", safe_fetch.UA_CRAWLER_CHECK)
+
+    def test_copy_and_retention_note(self):
+        page = self.text(self.get(cc.PATH)[2])
+        self.assertNotIn("several times", page)
+        self.assertIn("We keep the result in memory for 10 minutes", page)
+        self.assertEqual(cc.CACHE_SECONDS, 600)
+
+    def test_domain_never_logged(self):
+        self.robots(b"User-agent: GPTBot\nDisallow: /\n")
+        with mock.patch("opslog.log") as log:
+            self.post("site.example")
+        self.assertNotIn("site.example", repr(log.call_args_list))
