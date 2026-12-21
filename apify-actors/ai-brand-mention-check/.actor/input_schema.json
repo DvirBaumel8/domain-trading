@@ -64,9 +64,9 @@
       "default": ""
     },
     "engines": {
-      "title": "Engines (free plan: 1-question sample on one fixed engine, the first in the default list)",
+      "title": "Engines",
       "type": "array",
-      "description": "Which AI engines to ask. Choose at least one. Default: all three. Each question and engine gives one result row.",
+      "description": "Which AI engines to ask. Choose at least one. Default: all three. Each question and engine gives one result row. Free Apify plan: 1 answer only, from one fixed engine (the first in the default list), whatever you choose here.",
       "editor": "select",
       "items": {
         "type": "string",
@@ -96,5 +96,5 @@
       "prefill": true
     }
   },
-  "description": "Free Apify plan: each run is a free sample of 1 question on one fixed engine only (the first in the default Engines list, whatever you chose), not charged. This limit is set by the Actor developer, not by Apify. A paid Apify plan asks all engines, up to 60 rows per run. Enter your brand, its website and what it sells, then click Start. The Actor asks AI assistants buyer-style questions with web search on and tells you where the brand is named. It is a sample on small, low-cost models, not a view of the consumer apps."
+  "description": "Free Apify plan: each run is a free sample of 1 question on one fixed engine only (the first in the default Engines list, whatever you chose), not charged. This limit is set by the Actor developer, not by Apify. A paid Apify plan asks all engines, up to 60 rows per run. Enter your brand, its website and what it sells, then click Start. The Actor asks AI assistants buyer-style questions with web search on and tells you where the brand is named. Uses the providers' official APIs; API answers can differ from the consumer chat apps."
 }

@@ -26,6 +26,6 @@
     "memoryMbytes": 1024,
     "timeoutSecs": 7200
   },
-  "seoTitle": "Podcast Transcript Scraper: RSS to Text, SRT, Summary",
-  "seoDescription": "Transcribe podcast episodes from an RSS feed or audio URL. Get text, timestamps, SRT/VTT, speakers, summary and chapters. Public feeds only."
+  "seoTitle": "Podcast Transcriber: RSS to Text, SRT and Summary",
+  "seoDescription": "Transcribe podcast episodes from an RSS feed, Apple Podcasts link or audio URL. Timestamps, SRT/VTT subtitles, optional summary and chapters."
 }

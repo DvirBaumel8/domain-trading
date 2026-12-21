@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Sync the Store text keys of each actor.json to Apify. Run from Dvir's machine right after `apify push`.
+"""Sync the Store text keys of the NAMED actors' actor.json to Apify. Run from Dvir's machine right after `apify push`.
+
+Usage: python3 sync-store-meta.py <actor> [<actor> ...]. It never syncs all actors: with no name, or an unknown one, it
+exits 2 before any HTTP call (RG-55 condition 1, 21 Dec 2026).
 
 Sends only TEXT_KEYS plus exampleRunInput (the input schema prefill; never prices, pricing model or visibility), then reads them back and fails on any difference.
 The token comes from the APIFY_TOKEN environment variable and is never printed.
@@ -74,15 +77,32 @@ def sync(name: str, actor_id: str, token: str, http=_request) -> list[str]:
     return diff
 
 
-def main() -> int:
+def selected(names: list[str]) -> list[str]:
+    """The actors to sync: only the ones named. Raises ValueError on no name, an unknown name or a repeat."""
+    if not names:
+        raise ValueError("name the actor(s) to sync; a global sync is refused")
+    unknown = [n for n in names if n not in ACTOR_IDS]
+    if unknown:
+        raise ValueError(f"unknown actor(s): {', '.join(unknown)}")
+    if len(set(names)) != len(names):
+        raise ValueError("an actor is named twice")
+    return list(names)
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        names = selected(sys.argv[1:] if argv is None else argv)
+    except ValueError as e:
+        print(f"{e}. Usage: sync-store-meta.py <actor> [<actor> ...]", file=sys.stderr)
+        return 2
     token = os.environ.get("APIFY_TOKEN", "")
     if not token:
         print("APIFY_TOKEN is not set", file=sys.stderr)
         return 2
     bad = 0
-    for name, actor_id in ACTOR_IDS.items():
+    for name in names:
         try:
-            diff = sync(name, actor_id, token)
+            diff = sync(name, ACTOR_IDS[name], token)
         except Exception as e:  # never echo the request (it carries the token)
             print(f"{name}: failed ({type(e).__name__})", file=sys.stderr)
             bad = 1

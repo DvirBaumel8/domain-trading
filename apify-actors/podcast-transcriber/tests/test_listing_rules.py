@@ -32,7 +32,7 @@ def load(rel):
 
 def test_u28_listing_text_lengths_and_first_screen():
     a = load("actor.json")
-    assert (len(a["title"]), len(a["seoTitle"]), len(a["seoDescription"])) == (55, 53, 140)
+    assert (len(a["title"]), len(a["seoTitle"]), len(a["seoDescription"])) == (55, 49, 141)  # pass 2 SEO text
     text = (ROOT / "README.md").read_text()
     first = text.split("\n## ", 1)[0]
     assert len(first.strip().splitlines()) == 16  # 11 lines of the bot draft + the 5-line sample table
@@ -53,6 +53,9 @@ def test_u28_bot_drafts_copied_unchanged():
     for k, v in json.loads((DRAFT / "actor-text.json").read_text()).items():
         if k == "description":  # the draft is 414 characters; Apify takes at most 300, so DOM shortened it (told Gavriel)
             assert len(a[k]) <= 300
+            continue
+        if k in ("seoTitle", "seoDescription"):  # pass 2 (CR-pass2-customer-eye-fixes-2026-12-19, P1-Apify) replaces the draft's SEO text
+            assert 0 < len(a[k]) <= (60 if k == "seoTitle" else 160)
             continue
         assert a[k] == v, k
     prefill = {k: p["prefill"] for k, p in load("input_schema.json")["properties"].items() if "prefill" in p}

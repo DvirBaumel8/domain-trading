@@ -30,7 +30,7 @@ def test_a27_summary_3x3_with_an_engine_with_no_mentions():
     assert s["overall"] == {"rowsOk": 8, "rowsError": 1, "mentionRate": 0.5, "avgRank": 2.0, "mentionedCount": 4}
     assert "topCompetitors" not in s and "Trello" not in str(s)
     assert any("claude: 1 rows not answered (timeout)" in w for w in s["warnings"])
-    assert "differ from the consumer apps" in s["notes"]
+    assert "can differ from the consumer chat apps" in s["notes"] and "low-cost" not in s["notes"]
 
 
 def test_a27_summary_is_saved_by_the_run():

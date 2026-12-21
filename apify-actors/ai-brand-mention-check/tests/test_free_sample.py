@@ -117,7 +117,9 @@ def test_texts_name_no_provider_and_state_the_free_plan_limit():
     schema = json.loads((ROOT / ".actor" / "input_schema.json").read_text())
     top = schema["description"]
     assert top.startswith("Free Apify plan") and "1 question" in top and "not by Apify" in top
-    assert schema["properties"]["engines"]["title"].startswith("Engines (free plan")
+    assert schema["properties"]["engines"]["title"] == "Engines"  # pass 2: the caveat moved into the field description
+    assert "Free Apify plan: 1 answer only" in schema["properties"]["engines"]["description"]
     readme = (ROOT / "README.md").read_text()
-    assert "1-question sample" in readme and "not by Apify" in readme and "Paid Apify plan only" not in readme
+    assert "Free Apify plan: 1 answer only (1 question, 1 engine), not charged." in readme.split("\n\n")[1]
+    assert "not by Apify" in readme and "Paid Apify plan only" not in readme
 

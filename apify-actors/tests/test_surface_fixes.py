@@ -222,7 +222,10 @@ def test_staged_public_openapi_is_generated_from_the_staged_upstream():
 
 
 # ---- the staged actor suites, run in an overlay of the live folder
-OVERLAY_ACTORS = sorted({p.relative_to(STAGE).parts[0] for p in staged_files()} & set(ACTORS12))
+# Moved live and since superseded by a newer move (CR-apify-step2, 21 Dec 2026: pass 2 text): their staged copies are older
+# than the live folder, so overlaying them would test stale text. The lints above still read them.
+SUPERSEDED = {"ai-brand-mention-check", "podcast-transcriber"}
+OVERLAY_ACTORS = sorted(({p.relative_to(STAGE).parts[0] for p in staged_files()} & set(ACTORS12)) - SUPERSEDED)
 
 
 @pytest.mark.parametrize("actor", OVERLAY_ACTORS)

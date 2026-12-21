@@ -88,11 +88,18 @@ def test_readme_ends_with_permissions(name):
     assert last.startswith("Permissions") and PERMISSION_SENTENCE in last
 
 
+# The one dollar amount allowed in a README: a dated reference price copied from the live Pricing tab (Revenue REV-P2-06,
+# Risk RG-55 CLEAR, Dvir's yes 21 Dec 2026). A price change must change this line in the same commit.
+ALLOWED_PRICE_LINES = {"ai-brand-mention-check": "Reference price on the Apify Starter plan: $60.00 per 1,000 result rows (Pricing tab, 19 Dec 2026)."}
+
+
 @pytest.mark.parametrize("name", IN_SCOPE)
 def test_no_dollar_amounts_or_unsupported_claims(name):
     files = [ROOT / name / "README.md", ROOT / name / "CHANGELOG.md"] + list((ROOT / name / ".actor").glob("*.json"))
     for p in files:
         text = p.read_text()
+        if p == ROOT / name / "README.md":
+            text = text.replace(ALLOWED_PRICE_LINES.get(name, "\0"), "")
         assert not re.search(r"\$\s?\d", text), f"dollar amount in {p}"
         assert not re.search(r"(?i)n8n|zapier|fastest|#1\b|\bbest\b(?!-)|guaranteed|\busers?\b.*\b\d[\d,]* (?:users|customers)", text), p
 
@@ -228,13 +235,33 @@ def test_sync_store_meta_lists_all_8_public_store_actors_with_manifest_ids():
         assert len(json.loads((ROOT / name / ".actor" / "actor.json").read_text())["description"]) <= m.MAX_DESCRIPTION
 
 
+def test_sync_store_meta_syncs_only_named_actors_and_refuses_a_global_run(monkeypatch, capsys):
+    """RG-55 condition 1 (CR-apify-step2, 21 Dec 2026): no name, an unknown name or a repeat exits 2 before any HTTP call;
+    named actors are the only ones synced."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ssm_scope", ROOT / "tools" / "sync-store-meta.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    calls = []
+    monkeypatch.setattr(m, "sync", lambda name, actor_id, token: calls.append((name, actor_id)) or [])
+    monkeypatch.setenv("APIFY_TOKEN", "test-not-a-token")
+    monkeypatch.setattr(m.sys, "argv", ["sync-store-meta.py"])
+    assert m.main() == 2 and calls == []  # no argument: refused, nothing synced
+    for bad in ([], ["all"], ["ai-brand-mention-check", "nope"], ["podcast-transcriber", "podcast-transcriber"]):
+        assert m.main(bad) == 2 and calls == []
+    assert "global sync is refused" in capsys.readouterr().err
+    assert m.main(["ai-brand-mention-check", "podcast-transcriber"]) == 0
+    assert calls == [("ai-brand-mention-check", m.ACTOR_IDS["ai-brand-mention-check"]),
+                     ("podcast-transcriber", m.ACTOR_IDS["podcast-transcriber"])]
+
+
 LIVE_DESCRIPTIONS = {
     "sitemap-url-extractor": "Get every URL of a site for an SEO or AI audit, or to feed a crawler. Finds sitemaps from robots.txt, follows indexes and .gz files, and returns each URL with lastmod, priority, hreflang and an optional HTTP status. Filter by regex or date. Export CSV, Excel or JSON, or use the API.",
     "bulk-dns-email-auth-checker": "Pre-send check for cold-email lead lists: see which prospect domains have no DMARC or MX. Also a bulk email-auth audit: SPF, DKIM, DMARC, MX and provider per domain, a 0-100 score and plain-English issues. Paste domains, URLs or emails. Public DNS, no API keys. Export CSV, Excel or JSON.",
     "bulk-domain-availability-checker": "Check 1,000 startup-name ideas at once: names x TLDs, a fast DNS pre-check and RDAP registry confirmation. Per domain: available or registered, registrar, creation and expiry dates, parked or for-sale flag. Unknown TLDs are rejected, never reported as available. Export CSV, Excel or JSON.",
     "domain-checkup-report": "Due diligence before you buy a domain: a one-row report with registration age, registrar and expiry (RDAP), DNS and provider, for-sale signals with asking price, SPF/DMARC, a Cloudflare Security DNS check, a trademark-risk hint and a 0-100 score. No API keys. Export JSON, CSV or Excel.",
     "broken-link-auditor": "Site migration QA: check that every old URL redirects to a live page. Paste old URLs, a sitemap or a site address and get the final status, 301/302 chain, redirect loops and 404s per URL. Crawl mode also reports the page and anchor text that link to each broken URL.",
-    "ai-brand-mention-check": "Is your brand named when people ask AI? Asks AI assistants buyer-style questions with web search on, and returns per question and engine: mentioned yes/no, rank, mention type, competitor count and sentiment. Free Apify plan: 1-question sample, not charged. Export CSV, Excel or JSON.",
+    "ai-brand-mention-check": "Is your brand named when people ask AI? Asks AI assistants buyer-style questions with web search on, and returns per question and engine: mentioned yes/no, rank, mention type, competitor count and sentiment. Free Apify plan: 1 answer only (1 question, 1 engine), not charged.",
     "podcast-transcriber": "Turn podcast episodes into text. Paste an RSS feed, an Apple Podcasts link or an audio file URL and get the transcript with timestamps, SRT and VTT subtitles, and an optional summary, chapters and key quotes. The publisher's own transcript is used first. Public RSS audio only: no YouTube or Spotify.",
     "bulk-pagespeed-checker": "Bulk PageSpeed and Core Web Vitals check for a list of URLs, as CSV. Paste page URLs and get Lighthouse category scores, lab metrics and, when Google has them, real-user Core Web Vitals for mobile and desktop, from the Google PageSpeed Insights API v5. Export CSV, Excel or JSON.",
 }

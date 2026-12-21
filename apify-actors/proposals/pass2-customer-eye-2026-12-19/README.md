@@ -1,6 +1,8 @@
 # Pass 2 customer-eye fixes, staged (CR-pass2-customer-eye-fixes-2026-12-19, item P1-Apify)
 
-Staged only. Nothing here is pushed, synced, uploaded or published, and no live `apify-actors/<actor>/` folder changed. A merge of this folder rebuilds nothing (`apify_changed.py` selects only live actor folders). Moving a file live is a copy onto its live source path, after Risk CLEAR and Dvir's yes per actor. Both actors below are manual push only, so the copy alone rebuilds nothing; the push and any Store sync are separate yeses.
+**21 Dec 2026 (CR-apify-step2, Risk RG-55, Dvir's yes):** the ai-brand-mention-check files below (all but `.actor/icon.png`) and podcast-transcriber `.actor/actor.json` + `tests/test_listing_rules.py` were copied onto their live paths. The icons and `store-categories.json` stay here: Gavriel sets them in Apify Console.
+
+Before that: staged only. Nothing here was pushed, synced, uploaded or published, and no live `apify-actors/<actor>/` folder changed. A merge of this folder rebuilds nothing (`apify_changed.py` selects only live actor folders). Moving a file live is a copy onto its live source path, after Risk CLEAR and Dvir's yes per actor. Both actors below are manual push only, so the copy alone rebuilds nothing; the push and any Store sync are separate yeses.
 
 ## Staged files and their live source paths
 | Staged file | Live source path | Change |

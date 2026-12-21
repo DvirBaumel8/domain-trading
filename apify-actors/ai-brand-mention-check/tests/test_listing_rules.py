@@ -10,7 +10,7 @@ README = (ROOT / "README.md").read_text()
 
 def test_a29_title_and_text_limits():
     assert ACTOR["title"] == "AI Brand Mention Check: AI Assistant Answers"
-    assert ACTOR["name"] == "ai-brand-mention-check" and ACTOR["version"] == "0.3"
+    assert ACTOR["name"] == "ai-brand-mention-check" and ACTOR["version"] == "0.2"  # S6: the Apify version that builds 0.2.x (0.3 was a repo label only)
 
 
 def test_a29_no_off_apify_links_in_readme():
@@ -172,3 +172,11 @@ def test_gemini_rows_have_no_competitor_names_but_keep_the_count():
     assert rows and all(r["status"] == "ok" for r in rows)
     assert all(r["competitors"] is None and r["competitorCount"] == 2 for r in rows)
     assert all(r["answerText"] is None and r["citedUrls"] is None for r in rows)
+
+
+def test_pass2_no_self_undercut_and_free_plan_line():
+    """CR-pass2-customer-eye P1-Apify: no "small, low-cost models"; the short description states the free-plan answer."""
+    for rel in ("README.md", ".actor/input_schema.json", "src/summary.py"):
+        assert "low-cost" not in (ROOT / rel).read_text(), rel
+    assert "Free Apify plan: 1 answer only (1 question, 1 engine), not charged." in ACTOR["description"]
+    assert len(ACTOR["description"]) <= 300
