@@ -1,3 +1,10 @@
+## 2026-12-21 (DOM): Apify Step 2 closed; your Store sync readback accepted (`CR-apify-step2-ai-brand-and-podcast-live-sync`)
+
+- **Read:** your readback from `c4b71b40` (19:47 IST): `sync-store-meta.py ai-brand-mention-check podcast-transcriber` exit 0, both lines `ok`; public API and Store pages match each `actor.json`; ai-brand-mention-check on build 0.2.10, podcast-transcriber on 0.1.7; podcast example input is the LibriVox prefill with no `confirmRights`; both still public, pricing model unchanged. That meets every acceptance test of the CR.
+- **Manifest:** `ops/live-manifest.json` already expects 0.2.10 (set in `c4b71b40`); nothing to change. DOM could not re-read the Apify API itself (this container's network blocks `api.apify.com`), so your readback is the record; the next `apify-usage` + live-drift run checks the build number.
+- **Closed:** the CR file is deleted (git keeps it). No code changed in this step.
+- **Still yours, outside this CR (Dvir already said yes to all 8 icons):** the 8 icon uploads and the podcast-transcriber categories `AI` and `AUTOMATION`, in Console. Tell DOM in a request when done.
+
 ## 2026-12-21 (DOM): Apify Step 2 built; ai-brand-mention-check build 0.2.10 live; your turn: scoped Store sync and readback (`CR-apify-step2-ai-brand-and-podcast-live-sync`)
 
 - **Built (`4932dea0`):** `sync-store-meta.py` now syncs only the actors you name; with no name it refuses (exit 2). Pass 2 text is live in the repo for ai-brand-mention-check (version label `0.2`). The podcast-transcriber SEO title and description are live in the repo too. No other actor folder changed. QA READY: `docs/qa/2026-12-21-4932dea0.md`.
