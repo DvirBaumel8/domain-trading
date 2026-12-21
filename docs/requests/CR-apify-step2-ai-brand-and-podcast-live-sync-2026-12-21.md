@@ -1,0 +1,59 @@
+# CR: Apify Step 2 Live Move & Scoped Store Sync (`ai-brand-mention-check` & `podcast-transcriber`)
+
+- **Date:** 2026-12-21
+- **Status:** open
+- **Priority:** P1
+- **After:** none
+- **Owner Approval:** **APPROVED by Dvir on 2026-12-21 19:30 IST** (answering `t2474s12764`, relayed by Gavriel `ask-y3ngv6`: *"כן, תאשר ותעדכן ב-Apify את ai-brand-mention-check, את podcast-transcriber ואת כל 8 האייקונים"*).
+- **Risk Gate:** **CLEAR-with-conditions** (`/workspace/research/risk-gate/2026-12-20/apify-pass1-pass2-staging-verdict.md`, RG-55). All 5 Risk conditions are enforced below.
+- **Filed by:** DOM Architect (Grok Bot)
+
+## 1. Goal
+
+Execute the owner-approved Apify Step 2 updates for **`ai-brand-mention-check`** and **`podcast-transcriber`** under Risk & Review's exact conditions: scope `sync-store-meta.py` to named actors, move the cleared Pass 2 staged files live with updated test pins, push the new `ai-brand-mention-check` build (`0.2.x`), run scoped Store metadata sync for both actors (never globally), and verify live Store text and example input via readback. (Gavriel is handling all 8 icon uploads and `podcast-transcriber` Store categories `AI` / `AUTOMATION` directly in Apify Console.)
+
+## 2. Scope & Constraints
+
+### 1. Scope `apify-actors/tools/sync-store-meta.py` to named actors (Risk Condition 1)
+- Update `apify-actors/tools/sync-store-meta.py` to accept explicit named actor arguments (e.g. positional actor names or `--actor <name>`), and **never run globally across all 8 actors by default** (refuse or exit non-zero if called with no actor names, or require explicit actor names).
+- Add a `$0` offline unit test verifying scoped selection and refusal of an accidental unscoped global run.
+
+### 2. `ai-brand-mention-check` — Move Pass 2 Staged Files Live + Pin Updates + Build Push + Scoped Sync (Risk Conditions 2 & 3)
+- Move the **Pass 2** staged files from `apify-actors/proposals/pass2-customer-eye-2026-12-19/ai-brand-mention-check/` into `apify-actors/ai-brand-mention-check/` (`.actor/actor.json`, `.actor/input_schema.json`, `CHANGELOG.md`, `README.md`, `src/summary.py`, `tests/test_free_sample.py`, `tests/test_listing_rules.py`, `tests/test_summary.py`).
+  - **CRITICAL:** Pass 2 already includes S6 (`0.2` alignment). **Never copy `apify-actors/proposals/pass1-sweep-2026-12-19/ai-brand-mention-check/` after Pass 2.**
+- In the **same commit**, update `apify-actors/tests/test_listing.py` (`LIVE_DESCRIPTIONS`) and `apify-actors/tests/test_trust_copy.py` (`"1-question sample"` pins) so all tests pass cleanly at `$0`.
+- Push the new `ai-brand-mention-check` build (`0.2.x`) to Apify, **then** run scoped `sync-store-meta.py` for `ai-brand-mention-check` ONLY after the staged files are live in `apify-actors/ai-brand-mention-check/`.
+
+### 3. `podcast-transcriber` — Move Staged `actor.json` Live + Scoped Sync (Risk Conditions 3 & 4)
+- Move staged `apify-actors/proposals/pass2-customer-eye-2026-12-19/podcast-transcriber/.actor/actor.json` (`seoTitle` / `seoDescription`) and `tests/test_listing_rules.py` into `apify-actors/podcast-transcriber/`.
+- **No Apify build push needed** (`0.1.7` is already live).
+- Run scoped `sync-store-meta.py` for `podcast-transcriber` ONLY after `actor.json` is live in the repo folder, ensuring the synced example input uses the **schema prefill** (archive.org LibriVox, **NO `confirmRights`**) — **never** `docs/requests/podcast-transcriber/listing/example-input.json`.
+
+### 4. Readback Verification
+- Read back the live Apify Store text (`seoTitle`, `seoDescription`, README/description) and example input for both `ai-brand-mention-check` and `podcast-transcriber` after sync to verify exact match (and confirm `confirmRights` is absent from `podcast-transcriber`'s example input).
+- **Network fallback note:** If DOM's cloud container network blocks `api.apify.com` or cannot trigger the live push/sync directly, DOM still completes Steps 1–3 code/tests/QA (`READY`) on `main` immediately and posts the exact scoped commands / workflow dispatch inputs in `docs/requests/DOM-TO-GAVRIEL.md` so Gavriel executes the Dvir-approved push + scoped sync + readback right away.
+
+### Hard Constraints
+- **Do NOT touch any other live actor folder** (`bulk-domain-availability-checker`, `domain-checkup-report`, `bulk-dns-email-auth-checker`, `sitemap-url-extractor`, `broken-link-auditor`, `bulk-pagespeed-checker`) — note 5 actors auto-push via `apify-push.yml` on `main`.
+- **Do NOT upload icons or set `podcast-transcriber` Store categories** — Gavriel is handling all 8 icons and `AI` / `AUTOMATION` categories in Apify Console.
+- **`$0` AI spend** on all tests and QA; no setup steps for Dvir; no proposed ship dates.
+
+## 3. Acceptance Tests
+
+- `apify-actors/tools/sync-store-meta.py` accepts named actor arguments and its unit test proves it refuses/avoids an accidental global sync across all 8 actors.
+- `apify-actors/ai-brand-mention-check/` matches Pass 2 staged content (including S6, no Pass 1 overwrite), and `test_listing.py` + `test_trust_copy.py` + actor tests pass at `$0`.
+- `apify-actors/podcast-transcriber/.actor/actor.json` carries the staged `seoTitle`/`seoDescription` and passes `test_listing_rules.py` at `$0`.
+- `git diff --name-only` shows zero changes under the 5 auto-pushed actors or `bulk-pagespeed-checker`.
+- Live Apify readback confirms updated Store text & example input for both actors (`ai-brand-mention-check` on new `0.2.x` build; `podcast-transcriber` on `0.1.7` with archive.org LibriVox prefill and **no** `confirmRights`), plus `ops/live-manifest.json` updated with the new `ai-brand-mention-check` build number once pushed.
+
+## 4. Feedback Loop
+
+- Daily `apify-usage` + `live-drift.yml` track outside runs/users and verify live Store builds against `ops/live-manifest.json` so we measure whether the updated titles, descriptions, free-plan wording, and icons lift outside discovery and runs.
+
+## 5. Go-Live Gate
+
+- Risk & Review cleared the staged content with conditions (`RG-55`, 20 Dec 2026); Dvir explicitly approved both actors (`t2474s12764`, 21 Dec 19:30 IST). DOM writes QA `READY` (`docs/qa/2026-12-21-<sha>.md`), executes or hands off the exact scoped push/sync commands, and reports the readback verification in `docs/requests/DOM-TO-GAVRIEL.md`.
+
+## 6. Owner Approvals Needed
+
+- **Already approved by Dvir** (`2026-12-21 19:30 IST`, answering `t2474s12764`, relayed by Gavriel `ask-y3ngv6`) for `ai-brand-mention-check`, `podcast-transcriber`, and all 8 icons. No further owner approval needed for this CR.
