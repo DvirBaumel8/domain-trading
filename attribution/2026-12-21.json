@@ -1,0 +1,278 @@
+{
+  "changes": [],
+  "count_rule": "Outside users count only when proven (listed run with userId != owner). 'unproven' is never counted.",
+  "date": "2026-12-21",
+  "last_week_file": "2026-12-13",
+  "notes": [],
+  "rows": [
+    {
+      "active_30d_outside": "unproven",
+      "actor": "ai-brand-mention-check",
+      "change_vs_last_week": {
+        "active_30d_outside": null,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "ai brand mention": null,
+          "ai visibility": null,
+          "brand monitoring": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 1
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "ai brand mention": 78,
+        "ai visibility": null,
+        "brand monitoring": null
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 9
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "broken-link-auditor",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "broken link checker": null,
+          "redirect checker": null,
+          "site migration": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 1
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "broken link checker": null,
+        "redirect checker": null,
+        "site migration": 57
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 23
+    },
+    {
+      "active_30d_outside": "unproven",
+      "actor": "bulk-dns-email-auth-checker",
+      "change_vs_last_week": {
+        "active_30d_outside": null,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "dmarc": null,
+          "email authentication": null,
+          "spf dkim dmarc": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 2
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "dmarc": 75,
+        "email authentication": null,
+        "spf dkim dmarc": 73
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 16
+    },
+    {
+      "active_30d_outside": "unproven",
+      "actor": "bulk-domain-availability-checker",
+      "change_vs_last_week": {
+        "active_30d_outside": null,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "domain availability": null,
+          "domain name generator": null,
+          "rdap": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 2
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "domain availability": null,
+        "domain name generator": null,
+        "rdap": 90
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 23
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "bulk-pagespeed-checker",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "core web vitals": null,
+          "lighthouse": null,
+          "pagespeed": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 1
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "core web vitals": null,
+        "lighthouse": null,
+        "pagespeed": null
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 15
+    },
+    {
+      "active_30d_outside": "unproven",
+      "actor": "domain-checkup-report",
+      "change_vs_last_week": {
+        "active_30d_outside": null,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "domain age": null,
+          "domain checker": null,
+          "domain due diligence": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 1
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "domain age": null,
+        "domain checker": null,
+        "domain due diligence": 30
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 16
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "podcast-transcriber",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "podcast transcriber": null,
+          "podcast transcript": null,
+          "speech to text": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 4
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "podcast transcriber": 87,
+        "podcast transcript": null,
+        "speech to text": null
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 12
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "rapidapi-bulk-dns-email-auth-checker",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {},
+        "reviews": null,
+        "runs_by_others_all_time": 0
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {},
+      "reviews": null,
+      "runs_by_others_all_time": 7
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "rapidapi-bulk-domain-availability-checker",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {},
+        "reviews": null,
+        "runs_by_others_all_time": 0
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {},
+      "reviews": null,
+      "runs_by_others_all_time": 7
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "rapidapi-sitemap-url-extractor",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {},
+        "reviews": null,
+        "runs_by_others_all_time": 0
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {},
+      "reviews": null,
+      "runs_by_others_all_time": 5
+    },
+    {
+      "active_30d_outside": "unproven",
+      "actor": "sitemap-url-extractor",
+      "change_vs_last_week": {
+        "active_30d_outside": null,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {
+          "sitemap": null,
+          "sitemap extractor": null,
+          "url extractor": null
+        },
+        "reviews": null,
+        "runs_by_others_all_time": 2
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {
+        "sitemap": null,
+        "sitemap extractor": null,
+        "url extractor": null
+      },
+      "reviews": null,
+      "runs_by_others_all_time": 24
+    },
+    {
+      "active_30d_outside": 0,
+      "actor": "wayback-domain-history",
+      "change_vs_last_week": {
+        "active_30d_outside": 0,
+        "proven_outside_runs": 0,
+        "proven_outside_users": 0,
+        "ranks_up": {},
+        "reviews": null,
+        "runs_by_others_all_time": 3
+      },
+      "proven_outside_runs": 0,
+      "proven_outside_users": 0,
+      "ranks": {},
+      "reviews": null,
+      "runs_by_others_all_time": 6
+    }
+  ],
+  "this_week_file": "2026-12-21"
+}
