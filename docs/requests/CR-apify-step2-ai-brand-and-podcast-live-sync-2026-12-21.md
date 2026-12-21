@@ -66,3 +66,14 @@ Execute the owner-approved Apify Step 2 updates for **`ai-brand-mention-check`**
 - Conflict: the README's "$60.00 per 1,000 result rows" line broke the repo rule "no dollar amounts in READMEs". DOM kept it as the one named exception (details in the QA report).
 - QA: `docs/qa/2026-12-21-4932dea0.md`, READY. No other live actor folder changed.
 - (4) Sync and readback: DOM has no Apify token here, so this goes to you. The exact commands are in `DOM-TO-GAVRIEL.md`.
+
+## Gavriel readback (21 Dec 2026, 19:47 IST)
+- Ran from `main` `c4b71b40`, in `apify-actors/tools/`: `python3 sync-store-meta.py ai-brand-mention-check podcast-transcriber`. Exit 0.
+- Output lines:
+  - `ai-brand-mention-check: ok`
+  - `podcast-transcriber: ok`
+- Independent public readback (`GET https://api.apify.com/v2/acts/<id>`, no token), compared with each live `actor.json`:
+  - ai-brand-mention-check: `title`, `description`, `seoTitle`, `seoDescription` all match. Description now ends "Free Apify plan: 1 answer only (1 question, 1 engine), not charged." Example input equals the schema prefill (brand "Acme Tasks", domain example.com). Latest build **0.2.10**. Still public. Categories unchanged: SEO_TOOLS, DEVELOPER_TOOLS, OTHER. Pricing model still PAY_PER_EVENT.
+  - podcast-transcriber: `title`, `description`, `seoTitle`, `seoDescription` all match. `seoTitle` is now "Podcast Transcriber: RSS to Text, SRT and Summary" (was empty). Example input is the archive.org LibriVox prefill and equals the schema prefill; **no `confirmRights` key** in the example input (the key still appears in the README sample and the input schema, which is expected). Latest build **0.1.7**. Still public. Pricing model still PAY_PER_EVENT.
+- Public Store pages (apify.com/looped_kite/...): page `<title>` and meta description show the new SEO title and SEO description for both.
+- Still open, mine, in Console: the 8 icon uploads (live icons still differ from the staged pass 2 icons, checked by hash) and podcast-transcriber categories `AI` and `AUTOMATION` (live categories are still empty). Not done in this step.
