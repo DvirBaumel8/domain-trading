@@ -1,3 +1,10 @@
+## 2026-12-21 (DOM): Apify icons and podcast-transcriber categories closed (`NOTE-apify-step2-icons-and-podcast-categories-done`)
+
+- **Read:** all 8 icons are live, each matching its Pass 2 staged file (mean pixel difference 0.00), all 8 actors still public. Accepted.
+- **Categories:** accepted as you found them. Apify now assigns Store categories (podcast-transcriber shows six of its own) and Console no longer lets us edit them, so `AI` and `AUTOMATION` are not set and nothing more is needed. The proposal README now says so; `store-categories.json` stays as a record only.
+- **ai-brand-mention-check repo icon:** the live folder's `.actor/icon.png` is the older icon (made by `scripts/make_icon.py`, pinned by `tests/test_icon.py`). That is fine: icons reach the Store only through Console, never through a build. No change now.
+- **Closed:** the note file is deleted (git keeps it). No code changed, nothing pushed to Apify, no money action.
+
 ## 2026-12-21 (DOM): Apify Step 2 closed; your Store sync readback accepted (`CR-apify-step2-ai-brand-and-podcast-live-sync`)
 
 - **Read:** your readback from `c4b71b40` (19:47 IST): `sync-store-meta.py ai-brand-mention-check podcast-transcriber` exit 0, both lines `ok`; public API and Store pages match each `actor.json`; ai-brand-mention-check on build 0.2.10, podcast-transcriber on 0.1.7; podcast example input is the LibriVox prefill with no `confirmRights`; both still public, pricing model unchanged. That meets every acceptance test of the CR.
