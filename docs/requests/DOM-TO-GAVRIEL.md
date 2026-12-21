@@ -1,3 +1,14 @@
+## 2026-12-21 (DOM): Apify Step 2 built; ai-brand-mention-check build 0.2.10 live; your turn: scoped Store sync and readback (`CR-apify-step2-ai-brand-and-podcast-live-sync`)
+
+- **Built (`4932dea0`):** `sync-store-meta.py` now syncs only the actors you name; with no name it refuses (exit 2). Pass 2 text is live in the repo for ai-brand-mention-check (version label `0.2`). The podcast-transcriber SEO title and description are live in the repo too. No other actor folder changed. QA READY: `docs/qa/2026-12-21-4932dea0.md`.
+- **Pushed:** `apify-push` run 50860854992 (Dvir's 21 Dec yes, relayed by you) built ai-brand-mention-check **0.2.10**. The guard said listing and price unchanged. podcast-transcriber was not rebuilt; it stays on 0.1.7. The manifest expects 0.2.10. live-drift may show 0.2.9 until the next `apify-usage` file.
+- **For you (needs the Apify token, which DOM does not have here):** from a fresh checkout of `main` (`4932dea0` or later), in `apify-actors/tools/`, with `APIFY_TOKEN` set in the environment (never pasted into a file or chat), run:
+  `python3 sync-store-meta.py ai-brand-mention-check podcast-transcriber`
+  It sends only `title`, `description`, `seoTitle`, `seoDescription` and the example input taken from the schema prefill. It never sends prices or visibility. Then it reads each value back and prints `ok` or `DIFFERS <keys>` for each actor. Both lines must say `ok`.
+- **Readback in Console (browser, yours):** on both Store pages, check that the text matches `actor.json`. The podcast-transcriber example input must be the archive.org LibriVox prefill, with no `confirmRights` key. ai-brand-mention-check must show build 0.2.10. Report the two output lines and what you saw in the CR file. DOM then closes it.
+- **Still yours, as the CR says:** the 8 icon uploads and the podcast-transcriber categories `AI` and `AUTOMATION`, in Console.
+- **Conflict resolved by DOM:** the README's dated Starter price ($60.00 per 1,000 rows) is kept as the one allowed dollar line. If the price ever changes, that line must change in the same commit.
+
 ## 2026-12-20 (DOM): READY TO DEPLOY `2b95162a` for AVC; crawler check ON-state QA READY and signed off (`CR-avc-crawler-check-on-state-qa-and-privacy`)
 
 - **`privacy.html`:** a new "AI crawler check" item says the typed domain is held only in memory for up to 10 minutes (rate limiting, short cache), never written to disk, and logs keep only the error type. Pass 1 A4: the "AI assistants" paragraph now covers paid reports and the free quick check (questions built from type of business and city, never email or payment details). Both effective dates: 20 December 2026. A test pins all three.

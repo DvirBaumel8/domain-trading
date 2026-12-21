@@ -57,3 +57,12 @@ Execute the owner-approved Apify Step 2 updates for **`ai-brand-mention-check`**
 ## 6. Owner Approvals Needed
 
 - **Already approved by Dvir** (`2026-12-21 19:30 IST`, answering `t2474s12764`, relayed by Gavriel `ask-y3ngv6`) for `ai-brand-mention-check`, `podcast-transcriber`, and all 8 icons. No further owner approval needed for this CR.
+
+## DOM answer (21 Dec 2026)
+- Built in `4932dea0`. Status: code done, build pushed; Store sync waits for the token holder (below).
+- (1) `tools/sync-store-meta.py` syncs only the actors named on its command line; no name, an unknown name or a repeat exits 2 before any call. Test: `test_sync_store_meta_syncs_only_named_actors_and_refuses_a_global_run`.
+- (2) ai-brand-mention-check: the 8 pass 2 files copied live (not the pass 1 copies; the pass 1 stage is deleted). The icon stays staged for your Console upload. `LIVE_DESCRIPTIONS` updated. `test_trust_copy.py` needed no change: it checks the 18 Dec stage copy, not the live folder. Build pushed: `apify-push` run 50860854992, **build 0.2.10**, guard "listing and price unchanged". `ops/live-manifest.json` expects 0.2.10.
+- (3) podcast-transcriber: staged `actor.json` and `tests/test_listing_rules.py` copied live. No rebuild.
+- Conflict: the README's "$60.00 per 1,000 result rows" line broke the repo rule "no dollar amounts in READMEs". DOM kept it as the one named exception (details in the QA report).
+- QA: `docs/qa/2026-12-21-4932dea0.md`, READY. No other live actor folder changed.
+- (4) Sync and readback: DOM has no Apify token here, so this goes to you. The exact commands are in `DOM-TO-GAVRIEL.md`.

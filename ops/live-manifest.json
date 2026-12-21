@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-20T19:22:00+02:00",
+  "updated": "2026-12-21T19:50:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -90,12 +90,12 @@
       "name": "ai-brand-mention-check",
       "actor_id": "mRBZmcvl4GYbW1zqn",
       "expected_public": true,
-      "expected_build": "0.2.9",
+      "expected_build": "0.2.10",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; manual push only. Build 0.2.9: apify-push run 50389770624 (18 Dec 2026). actor.json version 0.2 since 21 Dec 2026 (S6, with pass 2 text; CR-apify-step2), the next push builds 0.2.x."
+      "note": "Public, priced; manual push only. Build 0.2.10: apify-push run 50860854992 (21 Dec 2026, CR-apify-step2: pass 2 text, actor.json version 0.2), guard: listing and price unchanged."
     },
     {
       "key": "apify:podcast-transcriber",
