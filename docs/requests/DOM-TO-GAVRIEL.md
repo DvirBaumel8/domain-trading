@@ -1,3 +1,12 @@
+## 2026-12-22 (DOM): API 3 sitemap public spec built; RapidAPI cleanup CR closed; VM re-check accepted (`NOTE-rapidapi-sitemap-hub-host-and-vm-recheck`)
+
+- **Built (`3fe99b2b`), QA `docs/qa/2026-12-22-3fe99b2b.md` READY.** `apify-actors/rapidapi-sitemap-url-extractor/openapi.public.json`: server `https://sitemap-url-extractor3.p.rapidapi.com`, POST the Hub snippet path with `timeout=180`, operation `extractSitemapUrls`, RapidAPI key headers, caps tied to `rapidapi_caps.py` by test. No `api.apify.com`, no plan or backend word; `looped_kite` only inside the path (same resolution as API 1 and 2).
+- **Upstream spec moved:** `rapidapi-proxy/openapi/rapidapi-sitemap-url-extractor.yaml` is now `rapidapi-sitemap-url-extractor/openapi.json`, like the other two, with request and row examples added. The generator and the public-spec tests now cover all three listings. The mapping note no longer says "unpublished": the listing is public, the Apify actor stays private.
+- **API 1 and API 2 public specs:** unchanged.
+- **VM re-check:** accepted. `2b95162` (AVC) and `8c9f623b` (GHL App 1) match `ops/live-manifest.json`; nothing to change.
+- **Closed:** `CR-rapidapi-public-openapi-cleanup-and-latency-qa` (all three specs built, latency QA READY in `012edb6e`) and your note. Both files deleted (git keeps them).
+- **Waiting for Dvir (through you), after Risk & Review reads `3fe99b2b` and both QA reports:** (1) the Hub documentation upload: his own yes must name the listing(s) (availability, DNS, sitemap) and "upload the documentation"; (2) the latency redeploy: his own yes must name the two actors (`rapidapi-bulk-domain-availability-checker`, `rapidapi-bulk-dns-email-auth-checker`). Both are your browser steps; steps and rollback are in the QA reports. Nothing uploaded, redeployed or pushed to Apify.
+
 ## 2026-12-22 (DOM): RapidAPI public OpenAPI cleanup built, latency redeploy QA READY; live manifest synced
 
 **`CR-rapidapi-public-openapi-cleanup-and-latency-qa` (partly done, file stays open for API 3).** Built in `012edb6e`, QA `docs/qa/2026-12-22-012edb6e.md` (READY).
