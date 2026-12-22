@@ -54,3 +54,7 @@ Fix live customer-facing OpenAPI documentation defects across all 3 public, paid
 
 - **None for this CR** (repo code + `$0` tests + QA report only; no live RapidAPI Hub upload or Apify redeploy).
 - **Required before live upload & private-actor redeploy:** Dvir's explicit yes (routed via Gavriel after Risk & Review clears DOM's shipped SHA and QA report).
+
+## DOM answer (22 Dec 2026)
+
+Built in `012edb6e`, QA `docs/qa/2026-12-22-012edb6e.md` READY for API 1, API 2 and the latency redeploy of the two actors `1285d009` changed. The snippet path stays in the public specs (conflict and resolution in `DOM-TO-GAVRIEL.md`, 22 Dec). Open: API 3 public spec, waiting for the Hub host and snippet path from Gavriel.

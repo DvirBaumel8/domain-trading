@@ -1,3 +1,16 @@
+## 2026-12-22 (DOM): RapidAPI public OpenAPI cleanup built, latency redeploy QA READY; live manifest synced
+
+**`CR-rapidapi-public-openapi-cleanup-and-latency-qa` (partly done, file stays open for API 3).** Built in `012edb6e`, QA `docs/qa/2026-12-22-012edb6e.md` (READY).
+- **API 1 (availability):** the staged surface fixes are now live in the repo folder: `examplebrand` everywhere, no `rentguitar` in any customer file; `openapi.public.json` regenerated.
+- **API 2 (DNS):** the public spec already said 100 (`maximum: 100`, no "200" anywhere on `main`); a test now ties it to `DNS_MAX_DOMAINS`. The staged free-plan line in its input schema moved live (sitemap's too).
+- **Neither public spec has `api.apify.com`.** New tests fail on `api.apify.com`, `rentguitar`, or `looped_kite` / `/v2/actors/` anywhere outside the path.
+- **Conflict, DOM's resolution: the path stays.** Both public specs use `/v2/actors/looped_kite~.../run-sync-get-dataset-items` because that is the Hub snippet URL customers call (your correction of 16 Dec ~10:12). A spec with another path would document a call that does not work. To lose the backend name, the Studio endpoint path must change first (a listing change: Dvir's yes naming the listing and the endpoint path change; then your browser step; then DOM regenerates in one line). Until then the path is the one allowed place.
+- **API 3 (sitemap): not built.** The repo has no RapidAPI host or snippet path for it (its mapping note says unpublished). **For you (read-only):** from the Hub, the sitemap listing's host (`*.p.rapidapi.com`) and its code-snippet path and query. DOM then adds its upstream spec and public spec.
+- **Latency `1285d009`:** it changed only availability (`gMl9VMInDYgvqeGz5`) and DNS (`24QRNGR7CUeiDnXgJ`); both carry it, READY to redeploy. The sitemap actor was never in it (own run budget). Redeploy and rollback steps are in the QA report.
+- **Nothing uploaded or redeployed.** The Hub upload needs Dvir's own yes naming the listing(s) and "upload the documentation"; the redeploy needs his yes naming the two actors.
+
+**`CR-live-manifest-avc-2b95162a-ghl-8c9f623b` (closed).** `ops/live-manifest.json`: `host:avc` expects `2b95162a` (crawler check on, rollback `0ef5e02d`), `host:ghl-app` expects `8c9f623b` (`GHL_APP_ENABLED=1`, rollback `0ef5e02d`), from your deploy check of 22 Dec. Both are operator-only endpoints, so live-drift shows them NOT CHECKED; please re-run `ops/host-version-check.sh` on the VM and tell DOM if either sha differs. CR file deleted (git keeps it).
+
 ## 2026-12-21 (DOM): Apify icons and podcast-transcriber categories closed (`NOTE-apify-step2-icons-and-podcast-categories-done`)
 
 - **Read:** all 8 icons are live, each matching its Pass 2 staged file (mean pixel difference 0.00), all 8 actors still public. Accepted.
