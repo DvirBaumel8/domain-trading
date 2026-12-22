@@ -18,7 +18,7 @@
 **Returns** one row per domain: `domain`, `status`, `available`, `method`, `registrar`, `createdDate`, `expiryDate`, `domainAgeYears`, `rdapStatus`, `nameservers`, `parkedOrForSale`, `keyword`, `tld`, `length`, `error`, `checkedAt`.
 
 ```json
-{ "keywords": ["rentguitar", "solarpet", "quietfalcon"], "tlds": ["com", "io", "ai"], "prefixes": ["get"], "onlyAvailable": true }
+{ "keywords": ["examplebrand", "solarpet", "quietfalcon"], "tlds": ["com", "io", "ai"], "prefixes": ["get"], "onlyAvailable": true }
 ```
 
 ## Name ideas across TLDs
@@ -43,9 +43,9 @@ Already have finished names? Paste them into **Domains** (domains, URLs or email
 
 ```json
 {
-  "domain": "getrentguitar.io",
+  "domain": "getexamplebrand.io",
   "tld": "io",
-  "keyword": "rentguitar",
+  "keyword": "examplebrand",
   "status": "available",
   "available": true,
   "method": "rdap",

@@ -250,3 +250,32 @@ def test_public_spec_is_valid_and_examples_match(name):
             conforms(doc, ex["value"], content["schema"], code)
     for k, v in doc["components"]["schemas"].items():
         check_schema(doc, v, k)
+
+
+# CR-rapidapi-public-openapi-cleanup-and-latency-qa-2026-12-22: no backend host, no old example keyword, caps from code.
+def load_caps():
+    spec_ = importlib.util.spec_from_file_location("rapidapi_caps_public", ROOT / "shared" / "rapidapi_caps.py")
+    m = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(m)
+    return m
+
+
+@pytest.mark.parametrize("name", APIS)
+def test_public_spec_has_no_backend_host_or_old_example(name):
+    text = (ROOT / name / "openapi.public.json").read_text()
+    for word in ["api.apify.com", "getrentguitar", "rentguitar"]:
+        assert word not in text.lower(), (name, word)
+    path, = public(name)["paths"]
+    # The one place the backend name stays: the Hub snippet path customers are shown (Gavriel's NOTE of 16 Dec ~10:12 IST).
+    assert "looped_kite" not in text.replace(path, "") and "/v2/actors/" not in text.replace(path, "")
+
+
+def test_public_spec_caps_match_the_code():
+    caps = load_caps()
+    dns = public("rapidapi-bulk-dns-email-auth-checker")
+    body = next(iter(dns["paths"].values()))["post"]["requestBody"]["content"]["application/json"]["schema"]
+    assert body["properties"]["maxDomains"]["maximum"] == caps.DNS_MAX_DOMAINS == 100
+    assert not re.search(r"(?<![\d.])200 (unique )?domains", json.dumps(dns))
+    avail = public("rapidapi-bulk-domain-availability-checker")
+    body = next(iter(avail["paths"].values()))["post"]["requestBody"]["content"]["application/json"]["schema"]
+    assert body["properties"]["maxDomains"]["maximum"] == caps.AVAILABILITY_MAX_NAMES

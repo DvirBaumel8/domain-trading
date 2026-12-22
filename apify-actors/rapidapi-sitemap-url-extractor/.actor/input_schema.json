@@ -2,7 +2,7 @@
   "title": "Sitemap URL extractor (private RapidAPI proxy) input",
   "type": "object",
   "schemaVersion": 1,
-  "description": "Hard caps, over-cap input is rejected, not truncated: 3 start URLs, 10 sitemap files per site, 400 page URLs per site and in total (80 when Check HTTP status is on). Request body at most 256 KiB.",
+  "description": "Free plan (Basic): 1 start URL and at most 10 page URLs per request. This limit is set by the API developer, not by RapidAPI or Apify. Paid plans: Hard caps, over-cap input is rejected, not truncated: 3 start URLs, 10 sitemap files per site, 400 page URLs per site and in total (80 when Check HTTP status is on). Request body at most 256 KiB.",
   "properties": {
     "startUrls": {
       "title": "Websites or sitemap URLs",

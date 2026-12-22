@@ -2,7 +2,7 @@
   "title": "Domain availability (private RapidAPI proxy) input",
   "type": "object",
   "schemaVersion": 1,
-  "description": "Hard caps, over-cap input is rejected, not truncated: 150 unique names in total (domains plus generated), at most 80 keywords, 15 TLDs, 8 prefixes, 8 suffixes. Request body at most 256 KiB.",
+  "description": "Free plan (Basic): at most 10 unique names per request. This limit is set by the API developer, not by RapidAPI or Apify. Paid plans: Hard caps, over-cap input is rejected, not truncated: 150 unique names in total (domains plus generated), at most 80 keywords, 15 TLDs, 8 prefixes, 8 suffixes. Request body at most 256 KiB.",
   "properties": {
     "domains": {
       "title": "Domains",
@@ -16,10 +16,10 @@
       "sectionDescription": "Use this instead of, or as well as, a finished domain list. Each keyword is combined with every TLD, and with any prefixes or suffixes you add.",
       "title": "Keywords / names",
       "type": "array",
-      "description": "Name ideas without a TLD, one per line, for example rentguitar or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
+      "description": "Name ideas without a TLD, one per line, for example examplebrand or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
       "editor": "stringList",
       "prefill": [
-        "rentguitar",
+        "examplebrand",
         "solarpet",
         "quietfalcon"
       ],
@@ -46,7 +46,7 @@
     "prefixes": {
       "title": "Prefixes (optional)",
       "type": "array",
-      "description": "Optional. Words placed before each keyword, for example get, try, my, giving getrentguitar.com. Each prefix adds one more variant per keyword and TLD.",
+      "description": "Optional. Words placed before each keyword, for example get, try, my, giving getexamplebrand.com. Each prefix adds one more variant per keyword and TLD.",
       "editor": "stringList",
       "prefill": [
         "get"
@@ -56,7 +56,7 @@
     "suffixes": {
       "title": "Suffixes (optional)",
       "type": "array",
-      "description": "Optional. Words placed after each keyword, for example hq, app, online, giving rentguitarhq.com. Each suffix adds one more variant per keyword and TLD.",
+      "description": "Optional. Words placed after each keyword, for example hq, app, online, giving examplebrandhq.com. Each suffix adds one more variant per keyword and TLD.",
       "editor": "stringList",
       "maxItems": 8
     },

@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-21T19:50:00+02:00",
+  "updated": "2026-12-22T09:15:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -185,11 +185,11 @@
       "name": "AI Visibility Check",
       "host": "check.answertrackerai.com",
       "expected_public": true,
-      "expected_commit": "0ef5e02d",
+      "expected_commit": "2b95162a",
       "live_source": {
         "commit": "not readable from CI: /health/full is loopback-only by design (server.py operator_local); ops/host-version-check.sh on the VM"
       },
-      "note": "Live 0ef5e02d (Gavriel's ops/host-version-check.sh run on the VM after the deploy, 20 Dec 2026 19:22 IST: git_sha=0ef5e02). Re-run the script after every AVC deploy and update this entry in that change."
+      "note": "Live 2b95162a with AVC_TOOLS_CRAWLER_CHECK=1 (sitemap 25 URLs incl. /tools/ai-crawler-check and /agency.html, no noindex page), per Gavriel's deploy check of 22 Dec 2026 relayed in CR-live-manifest-avc-2b95162a-ghl-8c9f623b-2026-12-22. Rollback image 0ef5e02d. Re-run ops/host-version-check.sh after every AVC deploy and update this entry in that change."
     },
     {
       "key": "host:ghl-app",
@@ -197,11 +197,11 @@
       "name": "GHL App 1",
       "host": "answertrackerai.com",
       "expected_public": true,
-      "expected_commit": "0ef5e02d",
+      "expected_commit": "8c9f623b",
       "live_source": {
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-app/ops.py); ops/host-version-check.sh on the VM"
       },
-      "note": "Marketplace app draft, not submitted. Live 0ef5e02d (Gavriel's ops/host-version-check.sh run on the VM after the deploy, 20 Dec 2026 19:22 IST: sha=0ef5e02d0c7d4d295cd241f1eedd51464d2d4e78). Next deploy: the newest READY TO DEPLOY sha in docs/requests/DOM-TO-GAVRIEL.md."
+      "note": "Marketplace app draft, not submitted. Live 8c9f623b with GHL_APP_ENABLED=1, per Gavriel's deploy check of 22 Dec 2026 relayed in CR-live-manifest-avc-2b95162a-ghl-8c9f623b-2026-12-22. Rollback image 0ef5e02d. Next deploy: the newest READY TO DEPLOY sha in docs/requests/DOM-TO-GAVRIEL.md."
     },
     {
       "key": "host:ghl-audit-app",

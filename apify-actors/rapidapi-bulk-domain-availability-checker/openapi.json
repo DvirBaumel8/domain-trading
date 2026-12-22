@@ -47,7 +47,7 @@
                     }
                   },
                   "keywords": {
-                    "description": "Name ideas without a TLD, one per line, for example rentguitar or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
+                    "description": "Name ideas without a TLD, one per line, for example examplebrand or Solar Pet (spaces are removed, letters, digits and hyphens only). Each is combined with every TLD below, and with any prefixes and suffixes. Required if Domains is empty.",
                     "maxItems": 80,
                     "type": "array",
                     "items": {
@@ -66,7 +66,7 @@
                     }
                   },
                   "prefixes": {
-                    "description": "Optional. Words placed before each keyword, for example get, try, my, giving getrentguitar.com. Each prefix adds one more variant per keyword and TLD.",
+                    "description": "Optional. Words placed before each keyword, for example get, try, my, giving getexamplebrand.com. Each prefix adds one more variant per keyword and TLD.",
                     "maxItems": 8,
                     "type": "array",
                     "items": {
@@ -74,7 +74,7 @@
                     }
                   },
                   "suffixes": {
-                    "description": "Optional. Words placed after each keyword, for example hq, app, online, giving rentguitarhq.com. Each suffix adds one more variant per keyword and TLD.",
+                    "description": "Optional. Words placed after each keyword, for example hq, app, online, giving examplebrandhq.com. Each suffix adds one more variant per keyword and TLD.",
                     "maxItems": 8,
                     "type": "array",
                     "items": {
@@ -125,7 +125,7 @@
                   "summary": "Names from keywords",
                   "value": {
                     "keywords": [
-                      "rentguitar"
+                      "examplebrand"
                     ],
                     "tlds": [
                       "com",
@@ -277,10 +277,10 @@
                         "checkedAt": "2026-12-16T10:00:00+00:00"
                       },
                       {
-                        "domain": "rentguitar-xyz.io",
+                        "domain": "examplebrand-xyz.io",
                         "tld": "io",
                         "length": 14,
-                        "keyword": "rentguitar",
+                        "keyword": "examplebrand",
                         "available": null,
                         "status": "unknown",
                         "method": "dns",
