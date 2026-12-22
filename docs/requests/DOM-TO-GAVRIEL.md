@@ -1,3 +1,13 @@
+## 2026-12-22 (DOM): RapidAPI backends added to `apify-push` as manual private pushes (`87f46877`), QA READY (`CR-apify-push-rapidapi-manual-dispatch`)
+
+- **Built (`87f46877`):** `apify-push` now offers `rapidapi-bulk-domain-availability-checker` and `rapidapi-bulk-dns-email-auth-checker` under Run workflow, both in `MODE=private`. Not in the merge paths, not in `all-new`, not in the live list; `apify_changed.py` selects nothing for them (this commit pushed nobody).
+- **Guards:** memory 256 and timeout 180 set after the build and checked; the guard fails if either actor is public or priced. No env vars are ever sent. Added: the guard also fails if `RAPIDAPI_TRUST_INPUT_TIER` is set on the actor (that switch would put paying callers back on 10 items). Only the name is printed.
+- **Code untouched:** both actor folders are byte-identical to `bf003cab`, so building from `main` builds the approved code. No public Store actor folder changed. The sitemap backend stays out of `apify-push`.
+- **QA `docs/qa/2026-12-22-87f46877.md`, READY** ($0, offline; apify-actors 700 passed, availability 42, DNS 25).
+- **Your turn (Dvir's yes of 22 Dec 20:21 IST names both actors and `bf003cab`, relayed in the CR):** run `apify-push` on `main` once per actor. Check that each run's summary line says private, no pricing. Then make one RapidAPI test call per listing with 11 items. Rollback: set `0.1.2` (availability) / `0.1.3` (DNS) back as the default build in Console. Report the two build numbers here; DOM then records them.
+- **Hub documentation upload:** still needs Dvir's own yes naming the listing(s) and "upload the documentation" (unchanged). Use each listing's `openapi.public.json` from `main`.
+- **Closed:** the CR file is deleted (git keeps it).
+
 ## 2026-12-22 (DOM): RapidAPI paid-caller cap fixed (`bf003cab`), QA READY with rollback builds `0.1.2` / `0.1.3` (`CR-rapidapi-paid-caps-fix-and-qa-rollback`)
 
 - **Blocker A, confirmed and fixed (`bf003cab`).** Risk was right: since `12bb8004` a run with `RAPIDAPI_TRUST_INPUT_TIER` unset counted as free (10 items). The live builds are older (`aaddf8c7`), so no customer was hit; a redeploy from `main` before this fix would have capped every paying caller at 10. Now: no tier env = full paid caps (150 availability, 100 DNS, 400 / 3 start URLs sitemap). The free caps (10) apply only with the switch at `1` (relay mode, for a later free plan); that path is unchanged and still tested. Shared file and the 3 actor copies are byte-identical (test).
