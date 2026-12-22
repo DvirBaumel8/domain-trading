@@ -1,0 +1,78 @@
+# Research and ideas index (kept for DOM)
+
+Written 23 Dec 2026 for handover bundle 2. Purpose: so DOM does not research dead ends again and does not lose approved specs. The source files live on the Grok Bot machine under `/workspace/company/` and are **not** copied into the public repo; this index keeps the verdict, the date and the reason. Paths are relative to `/workspace/company/` unless they start with `docs/` or `ghl-` (repo).
+
+Rule for any new idea: check the kill list below and the earlier verdicts first, and name the new evidence that changes a verdict (lesson from INC-2026-12-15-01).
+
+## 1. Approved or specced products not yet live
+
+| Item | State on 23 Dec 2026 | Where the spec is |
+|---|---|---|
+| **R1 AI Accuracy Audit, 39 dollars one time** (local business facts checked against ChatGPT, Gemini, Claude) | Built in 3 parts (PRs #332, #336, #339, merged 12 Dec) behind `AVC_ACCURACY`, which is off. `/accuracy` returns 404 on 23 Dec 00:48 IST. Parked OFF on 19 Dec when Dvir chose to keep the 149-dollar check and rebuild its report as an executive report. Turning it on needs Dvir's yes. | `r1-accuracy-audit/spec-v1.md` (11 Dec); repo `docs/requests/CR-r1-accuracy-audit-2026-12-12.md` |
+| **AVC executive report + copy-paste fix pack** | Built behind `AVC_EXEC_REPORT`, off (19 Dec). | repo `docs/requests/CR-avc-executive-report-fixpack-2026-12-19.md` |
+| **GHL App 2 "AI Audit" / Prospect Audit** | Deployed at `audit.answertrackerai.com`, not submitted to the marketplace. 19 Dec recommendation (not a decision): consider pausing it. | `ghl-app2/`; `wave2-product-2026-12-12/ghl-app2-*.md`; repo `ghl-audit-app/` |
+| **GHL App 3 "Email Domain Health"** | Phase 1a merged 13 Dec (PR #342); not live, not submitted. Price open. | `ghl-app3/CR-ghl-app3-email-domain-health-2026-12-10.md`; `wave2-product-2026-12-12/ghl-app3-*.md`; repo `ghl-health-app/` |
+| **RapidAPI "AI answer check" API** (local business + city, 3 engines, wraps the AVC engine) | Draft CR, held off `main` since 13 Dec. Answers DOM's 10 Dec objections (cost per call, resale terms, gateway timeout, abuse caps). | `CR-rapidapi-ai-answer-api-2026-12-12.md` |
+| **Chrome extension "Can AI read my site?" 0.1.0** | Built, not uploaded; blocked on trader verification (see `marketplace-listings-status.md`). | `chrome-web-store-launch-pack-2026-12-12.md`; repo `chrome-ext/` |
+| **Apify cold-start pack** (listing text, README examples, weekly attribution) | Built and staged 16 Dec (queue item 9); Store text sync done 21 Dec. | `apify-cold-start-pack-2026-12-12.md`; repo `docs/requests/CR-apify-cold-start-pack-2026-12-16.md` |
+| **Distribution drafts** dist-1 attribution (live switch on 20 Dec), dist-2 shareable result + badge, dist-3 MCP server wrappers (staged, unpublished), dist-4 cold-start seeding | dist-1 to dist-3 filed 13 Dec behind off switches; dist-4 held off `main`. | `next-cr-drafts/CR-dist-*.md` |
+| **RapidAPI free-plan caps and breaker** | Built behind an off switch; no free plan is live. Offering a free plan is Dvir's decision. | repo `docs/requests/CR-rapidapi-free-tier-caps-and-cu-breaker-2026-12-12.md` |
+
+## 2. Rejected, closed or dropped directions (do not re-research without new evidence)
+
+| Direction | Date | Why | Reopen only if |
+|---|---|---|---|
+| Bug bounty / vulnerability research | 5 Nov | Dvir does not want it | never |
+| Drops strategy (expired / dropping .com names) | 22 Nov | not profitable on evidence | not to be reopened |
+| Dropshipping (eBay US with CJ supplier) | 24–25 Nov | paused, then closed before any sale | Dvir asks |
+| Nine unused integrations and providers (incl. Dynadot, Sedo) | 23 Nov | cut to what is used | a named need |
+| Consulting / selling hours; custom web apps | Sept | revenue must not equal Dvir's time | never as the product |
+| Domain-sales dataset / API as a product | 27 Nov | free competitors; we do not own the data | we own original data |
+| RapidAPI "copy what sells" | 27 Nov | top APIs scrape or license data | use RapidAPI only as a second shop for tools that already work |
+| Paid MCP server as a product | 27 Nov | directories do not pay | MCP is free distribution only |
+| Paid MCP marketplaces, selling inside ChatGPT, Chrome Web Store self-billing | 26 Nov | terms or payout limits | platform terms change |
+| Scrapers against terms (Semrush / Ahrefs / Moz, Google Ads Transparency, eBay sold comps, sports scores, DataForSEO resale) | 26 Nov | terms ban it | an official route opens |
+| Automated trademark searches on WIPO / TMview / USPTO web search | 27 Nov | terms and undocumented endpoints | official bulk or API route with Dvir's yes |
+| Wayback domain history as a public actor | 26 Nov | Internet Archive terms | written permission (actor stays private) |
+| monday.com app "Domain & Website Check" | 12–13 Dec | dropped from the post-stabilization wave (INDEX, 13 Dec); the 12 Dec networks research also applied a filter that dropped monday.com | Dvir asks; draft kept at `CR-monday-domain-check-2026-12-12.md`, rival scan in `monday-competition-2026-12-12/` |
+| Payee Domain Trust Gate / signals (Apify) | 13 and 15 Dec | rejected twice: no buyer evidence, liability, payment-provider risk | new buyer evidence |
+| Payment-rail pre-flight + policy radar | 13 and 15 Dec | repeat of a rejection; legal-advice risk | none expected |
+| HighLevel lead-leak auditor | 15 Dec | vendor-grade evidence only | after App 1 approval and a demand probe |
+| Vendor Records from Public DNS (Apify probe) | 15–16 Dec | only small probe left; a rival already reads DNS; our actors have 0–1 users in 30 days | discovery improves |
+| Replacement screen of 8 Apify ideas (expired-domain data, email verifier, link checker, PDF/OCR, sports MCP, SEO authority, transcription, AI answer scrapers) | 15 Dec | none strong enough: commodity, incumbent, terms, or already ours | discovery, not product count, is the limit |
+| WordPress AI-readability plugin | 10 Dec | wave 3 vet; not built | Dvir asks |
+| Commission sales agent for wholesalers / surplus stock | 4 Dec | hypothesis only; needs Dvir's hours | evidence from a cheap test |
+| X as a sales channel | 12 Dec | low reach; posting cut, later stopped | Dvir asks |
+| Cold outreach blasts | 26 Nov | legal risk | small personal batches only; outreach stops 26 Dec |
+
+Full lists: `knowledge/kill-log.md` (company) and `/workspace/strategy/kill-log.md`.
+
+## 3. Research worth keeping (reference, not decisions)
+
+| File | Date | What it gives |
+|---|---|---|
+| `digital-products/money-map-2026-12-08.md`, `launch-waves-2026-12-08.md` | 8 Dec | 42 models, 6 launch waves |
+| `wallet-pain-ai-opportunities-2026-12-12.md` | 12 Dec | scored opportunity list; our cold-start numbers |
+| `ai-agent-native-niche-research-r2-2026-12-13.md` | 13 Dec | agent-native niches with two-eyes verdicts |
+| `ai-agent-networks-and-distribution-2026-12-12.md`, `social-channels-research-2026-12-12.md` | 12 Dec | distribution channels; MCP registries as free distribution |
+| compliance and legal-tools research, 12 Dec | 12 Dec | compliance-scan ideas; do not open a new line yet |
+| `hiring-signals-arbitrage-and-twists-2026-12-12.md` | 12 Dec | hiring-signal plays; demand unproven |
+| `apify-public-data-extractors-deep-dive-2026-12-12.md`, `apify-exposure-upgrade-2026-12-12.md` | 12 Dec | Apify niche pricing and exposure |
+| `automated-business-wins-and-postmortems-2026-12-12.md` | 12 Dec | wins and failures of automated businesses |
+| `sales-conversion-and-ranking-playbook-2026-12-12.md` | 12 Dec | marketplace conversion and ranking |
+| `first-sale-redteam-audit-2026-12-13.md` | 13 Dec | first-sale blockers from a customer view |
+| `staged-crs-2026-12-16/SHORTLIST.md`, `REPLACEMENT-SCREEN-2026-12-15.md` | 15–16 Dec | last product shortlist and its verdicts |
+| `knowledge/platform-terms.md` | 15 Dec | platform terms notes |
+| `/workspace/research/sold-1k-cases.csv`, `sold-1k-learning-log.md` | 22 Dec | domain sales cases and learning log for buy scoring |
+
+## 4. Open waits at handover
+
+| Wait | Since | Next step | Who |
+|---|---|---|---|
+| Chrome Web Store trader verification reset | 21 Dec 18:58 IST | Google said within a few days (around 24 Dec, not promised); then finish verification and upload | Dvir |
+| GHL App 1 review result | resubmitted 19 Dec | watch the portal and inbox; In review on 22 Dec 08:43 IST | Dvir |
+| RapidAPI Hub documentation text | 22 Dec | Dvir's own yes naming the listings; check Studio does not overwrite the live Base URL | Dvir |
+| podtutor.com missing from `data/state.json` | found 21 Dec | Dvir's own line in a DOM session naming the domain, registrar, purchase date, amount and purpose | Dvir |
+| 3 flagged domain auction candidates from the 22 Dec search, closing Wed 23 Dec evening IST: rightsnetwork.com, diallabs.com, economicrisk.com (2 others rejected as a prior owner's brand) | 22 Dec 18:58 IST | none is clear; no bid without Dvir's own yes, and the domain spend stop (R2) still applies | Dvir |
+| Domain buying after 26 Dec | 23 Dec | stays open; each bid needs Dvir's own line | Dvir + DOM |
+| Access before 26 Dec: server access, logins, two-step verification, alert inboxes | 22 Dec | see `docs/playbooks/accounts.md`, "Before 26 Dec" | Dvir |
