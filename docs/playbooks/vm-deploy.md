@@ -19,8 +19,8 @@ All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anyt
 
 ## Gate before any deploy
 1. QA report `docs/qa/<date>.md` says READY for that commit.
-2. Risk & Review verdict CLEAR where the change touches customers or money.
-3. Dvir's yes naming the product and the commit. After 26 Dec this is Dvir's own line.
+2. Risk & Review verdict CLEAR where the change touches customers or money (until 26 Dec, when the Risk bot ends).
+3. Until `deploy-vm.yml` exists: Dvir's yes naming the product and the commit (after 26 Dec his own line). Once it exists (Dvir, 23 Dec), a green test run on `main` is the gate and the workflow deploys by itself; a failed post-deploy check rolls back and goes red.
 4. New feature switches stay OFF on deploy unless Dvir said yes for that switch.
 
 ## Steps (same shape for every app)

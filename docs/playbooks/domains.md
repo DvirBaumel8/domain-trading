@@ -1,4 +1,4 @@
-# Playbook notes: the domain portfolio (public facts only)
+# Playbook: the domain portfolio (public facts only)
 
 Sources: public RDAP (Verisign) and DNS checked 23 Dec 2026 about 00:18 IST; repo `data/state.json` and `docs/internal/pricing.md` (origin/main, 23 Dec); company brief 18–22 Dec; Dvir's inbox (Sedo messages, read-only check 23 Dec); weekly nameserver checks `/workspace/company/domain-data/a16/`. Written 23 Dec 2026.
 
@@ -23,7 +23,7 @@ Private per-name floor, walk-away and maximum bid are **not** here and never go 
 - Registrar GoDaddy.com, LLC; expiry 2027-11-05 (RDAP 23 Dec).
 - On Afternic nameservers since 18 Dec 2026 (DNS check in the customer sweep, 18 Dec).
 - Listed on Afternic at 1,488 dollars on 18 Dec, according to the company brief. The price on the lander was not verified from outside, because Afternic terms ban automated reads of its public pages.
-- Missing from `data/state.json` (domains and ledger). DOM adds it with Dvir's approval path.
+- Missing from `data/state.json` (domains and ledger). It waits for Dvir's own line in a DOM session naming the domain, registrar, purchase date, amount paid with currency, and whether it is for sale or a product site (`DOM-TO-GAVRIEL.md`, 22 Dec). DOM never adds it on a relayed message.
 - Transfer lock: standard 60-day lock after arrival, so about mid-February 2027 (estimate).
 
 ## Outside-Afternic listings (checked 23 Dec 2026)
@@ -52,3 +52,10 @@ Conclusion: no evidence that any of the 6 names is listed outside Afternic today
 - Offers arrive by Afternic / GoDaddy email to Dvir. Dvir decides in Afternic; DOM answers accept / your call / decline in a session using the private thresholds Dvir holds.
 - Renewal: the four long names are do-not-renew since 23 Nov unless an inquiry comes; only mineunited.com may get its one renewal. Nothing is due before September 2027.
 - Before any owned name is dropped, remove it from every marketplace first.
+
+## Runbook (after 26 Dec)
+1. **Offer** (Afternic emails Dvir): Dvir tells DOM the name and the amount in a session. DOM answers accept, "your call" or decline from the private thresholds Dvir holds; it never writes them into git. Dvir clicks in Afternic.
+2. **Sale:** Dvir's own line naming the domain and the price. DOM adds the sale row. Dvir finishes the transfer (Porkbun names: unlock and give the auth code). DOM watches RDAP until the registrar changes.
+3. **Price drops** follow `docs/internal/pricing.md` and are pre-approved; Dvir changes the price in Afternic and tells DOM. Any other price change needs his line.
+4. **Renewal (mineunited.com only):** Dvir's line names the domain and "renew". He renews in GoDaddy (never a balance top-up). DOM adds the row.
+5. **Buying (S8, open after 26 Dec):** each bid or buy is Dvir's own line naming the domain and the venue, in a local session where DOM drives his browser with him present. A maximum bid never goes into git.

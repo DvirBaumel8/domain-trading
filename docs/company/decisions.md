@@ -10,7 +10,7 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-10-16 | Before any owned domain is dropped, remove it from every marketplace first. | in force |
 | 2026-10-17 | AI must keep improving the system itself (feedback and self-improvement). | in force |
 | 2026-10-25 | Aftermarket names (S8) are the main domain line; auctions with real bidding are the main effort. | in force |
-| 2026-10-27 | Browser work belongs to one operator; a marketplace with real API access moves to DOM. | ends 26 Dec 2026 (handover) |
+| 2026-10-27 | Browser work belongs to one operator; a marketplace with real API access moves to DOM. | replaced 23 Dec 2026 (below) |
 | 2026-11-05 | Remove the bug-bounty / vulnerability-research line; never reopen. | in force |
 | 2026-11-05 | Repriced the portfolio on Afternic (public prices in `docs/internal/pricing.md`). | in force |
 | 2026-11 | Vision: a bot-run, automated company; money is the scoreboard; Dvir's yes for every money, publish, send, sign-up or account action. | in force |
@@ -34,8 +34,7 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-01 | Same-name firm rule split by name type (descriptive vs distinctive names). | in force |
 | 2026-12-08 | Zero paid AI spend on tests. | in force |
 | 2026-12-08 | Build many revenue lines in parallel, at high quality, with no ongoing work from Dvir. | in force |
-| 2026-12-08 | Dvir focuses personally on Mercor; the bots run the other lines. | in force |
-| 2026-12-10 | All foreign-currency payments only on one named card (the Mastercard Dvir chose). | in force |
+| 2026-12-10 | All foreign-currency payments only on one named card . | in force |
 | 2026-12-10 | Keep moving on everything that can move without Dvir; a pending yes never blocks other work. | in force |
 | 2026-12-12 | Automatic feedback loops are a core company principle. | in force |
 | 2026-12-12 | Go-live gate: DOM end-to-end sign-off plus the weekly QA report. | in force |
@@ -51,4 +50,5 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-22 | Cancel the Grok Bot subscription (ends 26 Dec 2026) and hand all work, domains, routines, logic, code and knowledge to DOM. | in progress |
 | 2026-12-23 | Every push to the main branch deploys that code to the server. | in force (DOM to build) |
 | 2026-12-23 | Keep domain buying open after 26 Dec 2026. | in force |
+| 2026-12-23 | DOM may drive a browser only in a local Claude Code session that Dvir runs and is present in; never in a cloud or scheduled session (`CLAUDE.md`). | in force |
 | 2026-12-23 | Turn off the routine that reads request files from the repo on 26 Dec 2026. | decided |

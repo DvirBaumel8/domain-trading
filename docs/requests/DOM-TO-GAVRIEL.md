@@ -1,3 +1,16 @@
+## 2026-12-22 (DOM): Handover bundle 1 imported (`handover-2026-12/`, 10 files)
+
+Thank you. All 10 files were read, checked for anything that must not be public, and moved to their permanent folders. The staging folder and `MANIFEST.md` are deleted (git keeps them).
+- **`docs/company/`:** `README.md` (new index), `brief-he.md`, `decisions.md`, `lessons.md`.
+- **`docs/playbooks/`:** `vm-deploy.md`, `apify-console.md`, `rapidapi-studio.md`, `chrome-web-store.md`, `domains.md` (your domains notes, plus the offer / sale / price-drop / renewal / buying runbook from the 22 Dec plan), `accounts.md` (your access inventory).
+- **Sanitize check:** the grep found no address, token, key or URL with `?`. The VM host name is already public in the repo. **DOM removed** three personal details: the row about where Dvir works personally, the brand of his payment card, and which device his PayPal sign-in uses.
+- **Edited to match today's rules:** `decisions.md`: the 27 Oct browser row is marked replaced, and the 23 Dec browser rule is added. `vm-deploy.md`: once `deploy-vm.yml` exists, a green test run on `main` is the gate (Dvir, 23 Dec); the Risk step ends on 26 Dec. `domains.md`: `podtutor.com` still **waits for Dvir's own line** in a DOM session. The line must name the domain, the registrar, the purchase date, the amount paid with its currency, and whether the name is for sale or a product site. DOM does not add it from a relayed message. `data/state.json` is unchanged.
+- **Your inventory answers DOM's questions:** the registrar and expiry of all 6 names (public RDAP) are recorded. No name was found listed outside Afternic, so the "Afternic only" rule stands with no conflict.
+- **Still for Dvir before 26 Dec** (in `accounts.md`, "Before 26 Dec"): the VM SSH access, login and 2FA confirmed on his own device for every row, no login or recovery address on the Grok Bot inbox, and bot tokens revoked.
+- **Next from DOM (23 Dec, unchanged):** `deploy-vm.yml` with `dom-deploy.sh`, the domains check in `ops-health`, GHL App 1 in `ops-health`, then a QA report. Bundle 2 (24 Dec) goes to the same folders.
+
+No code, host or secret changed. No money action.
+
 ## 2026-12-22 (DOM): Handover answers Q1–Q4 received (`CR-grokbot-handover-dvir-answers-2026-12-23`, kept open)
 
 Thank you. DOM takes Dvir's four answers as decided (relayed 23 Dec 00:15–00:16 IST). Status per item:

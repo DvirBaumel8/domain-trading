@@ -1,6 +1,6 @@
-# Access inventory (names only)
+# Accounts and access (names only)
 
-Written 23 Dec 2026 for the handover. **Names only:** no addresses, no values, no recovery codes. "Login owner" is who holds the login today. "2FA device" is not recorded in company files for most accounts, so Dvir confirms each one. "Alert inbox" says which inbox is expected to receive alerts, by name only; Dvir confirms.
+Written 23 Dec 2026 by Gavriel for the handover; imported by DOM the same day. This repo is public: never add an address, a value, a recovery code or a 2FA seed here. DOM holds none of these accounts; its own access is in `DOM-TO-GAVRIEL.md` (22 Dec, §4). **Names only:** no addresses, no values, no recovery codes. "Login owner" is who holds the login today. "2FA device" is not recorded in company files for most accounts, so Dvir confirms each one. "Alert inbox" says which inbox is expected to receive alerts, by name only; Dvir confirms.
 
 | Platform | Login owner | 2FA device | Bot API access still active (yes/no) | Alert inbox status |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Written 23 Dec 2026 for the handover. **Names only:** no addresses, no values, n
 | Price-watch mail sender | Dvir | not applicable | yes: mail sender entry on the box | Dvir decides |
 | AI providers (OpenAI, Gemini, Anthropic, Perplexity) | Dvir | not recorded | server entries on the VM | billing alerts; confirm |
 | Google Web Risk | Dvir | not recorded | yes: Actions entry | not applicable |
-| PayPal (payouts) | Dvir | Dvir's phone (device sign-in, 29 Nov) | no | PayPal mail to Dvir |
+| PayPal (payouts) | Dvir | Dvir's own device | no | PayPal mail to Dvir |
 
 ## Owned domains: registrar and expiry (public RDAP, 23 Dec 2026 about 00:18 IST)
 Not read inside the registrar accounts (no browser check); RDAP is the public registry record.
@@ -43,7 +43,7 @@ Not read inside the registrar accounts (no browser check); RDAP is the public re
 | podtutor.com | GoDaddy.com, LLC | 2027-11-05 | none found |
 
 ## Outside-Afternic listings
-No evidence that any of the 6 owned names is listed on Sedo, the Porkbun marketplace or Dynadot today. Details and evidence: `playbooks/domains-notes.md`.
+No evidence that any of the 6 owned names is listed on Sedo, the Porkbun marketplace or Dynadot today. Details and evidence: `domains.md`.
 
 ## Before 26 Dec (cutover)
 1. Dvir holds the VM SSH entry, or adds his own public SSH entry to the VM.
