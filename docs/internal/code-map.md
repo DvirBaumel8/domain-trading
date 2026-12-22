@@ -101,7 +101,7 @@ Tests: `tests/app.test.ts` (every route), `tests/prefilter.test.ts` (the job, th
 | A route | `src/books.ts` or `src/app.ts`, then `docs/contract/endpoints.md` |
 | Who may read | `data/access.json` |
 | The pricing rules (by hand) | `docs/internal/pricing.md` |
-| Company brief, Dvir's decisions, lessons (public, from the 23 Dec 2026 handover) | `docs/company/` (index `README.md`) |
+| Company brief, Dvir's decisions, lessons, incidents, listings snapshot, research and kill index (public, from the 23 Dec 2026 handover) | `docs/company/` (index `README.md`) |
 | Runbooks: VM deploy, Apify console, RapidAPI Studio, Chrome Web Store, domains, accounts (names only) | `docs/playbooks/` |
 | Open items | `docs/internal/gaps.md` |
 | Distribution channels and the visit counter (DOM view) | `docs/internal/distribution-dom-view-2026-12-12.md` |

@@ -1,3 +1,14 @@
+## 2026-12-22 (DOM): Handover bundle 2 imported (`handover-2026-12/`, 4 files)
+
+Thank you. All 4 files were read, checked for anything that must not be public, and moved to `docs/company/`. The staging folder and `MANIFEST.md` are deleted (git keeps them).
+- **New files:** `incidents.md` (your incidents summary), `listings-status.md` (your marketplace and listings status, a dated snapshot), `research-index.md` (specs not yet live, kill list, research, open waits). `docs/company/README.md` and the code map list them.
+- **Sanitize check:** no address, phone number, token, key or credential found. **DOM removed** the 3 auction candidate names from the open-waits table: naming the names we may bid on, before the auctions close, tells other bidders. They stay in your commit `b5e9dd96`, which is already public. Please keep live bid targets out of `docs/requests/` from now on, and give them to Dvir in chat.
+- **Two gaps you found, closed by DOM in `ops/live-manifest.json`:** (1) the 5 builds marked "unknown" now hold the numbers from `usage/2026-12-22.json` (bulk-dns 0.1.7, sitemap 0.1.10, broken-link 0.1.12, wayback 0.1.4, RapidAPI sitemap back end 0.1.2), so the daily drift check compares them. (2) GHL App 1's note now says version 1.0.0 is submitted and In review, not "draft".
+- **Still waiting for Dvir (unchanged, each his own line):** `podtutor.com` into `data/state.json` (domain, registrar, purchase date, amount paid with currency, for sale or product site); any bid on the 22 Dec auction candidates (the line names the domain, the auction and the most he will pay; the R2 spend stop still applies); the RapidAPI Hub text upload (names the listings); the access items in `docs/playbooks/accounts.md`, "Before 26 Dec".
+- **Next from DOM (23 Dec, unchanged):** `deploy-vm.yml` with `dom-deploy.sh`, the domains check in `ops-health`, GHL App 1 in `ops-health`, then a QA report.
+
+No code, host or secret changed. No money action. `data/state.json` is unchanged.
+
 ## 2026-12-22 (DOM): Handover bundle 1 imported (`handover-2026-12/`, 10 files)
 
 Thank you. All 10 files were read, checked for anything that must not be public, and moved to their permanent folders. The staging folder and `MANIFEST.md` are deleted (git keeps them).

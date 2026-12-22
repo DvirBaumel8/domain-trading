@@ -1,6 +1,6 @@
-# Incidents summary (12–22 Dec 2026)
+# Incidents (12–22 Dec 2026)
 
-Source: `/workspace/company/incidents-log.csv` on the Grok Bot machine (39 rows, last change 22 Dec 2026 18:58 IST). Target folder: `docs/company/incidents.md` (DOM's handover plan: date, product, what broke, fix; no customer data).
+Source: `/workspace/company/incidents-log.csv` on the Grok Bot machine (39 rows, last change 22 Dec 2026 18:58 IST). Imported by DOM from handover bundle 2 (23 Dec 2026). New incidents: add a row here in the same change that records the fix.
 
 This is a sanitized summary. Left out on purpose: order numbers, purchase amounts, card details, addresses, prospect names, per-name bid limits, approval message ids and anything that names Dvir's personal accounts. The lessons drawn from these incidents are already in `docs/company/lessons.md` (bundle 1); this file is the per-incident record behind them.
 

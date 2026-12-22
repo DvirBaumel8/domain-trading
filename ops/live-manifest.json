@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-22T20:55:00+02:00",
+  "updated": "2026-12-23T00:55:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -9,13 +9,12 @@
       "name": "bulk-dns-email-auth-checker",
       "actor_id": "VnrYq91nbRYrRMmS1",
       "expected_public": true,
-      "expected_build": "unknown",
-      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "expected_build": "0.1.7",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder. Build 0.1.7: copied from usage/2026-12-22.json on apify-usage (handover bundle 2, 23 Dec 2026)."
     },
     {
       "key": "apify:sitemap-url-extractor",
@@ -23,13 +22,12 @@
       "name": "sitemap-url-extractor",
       "actor_id": "HcsxPAYrb95rOsOrQ",
       "expected_public": true,
-      "expected_build": "unknown",
-      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "expected_build": "0.1.10",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder. Build 0.1.10: copied from usage/2026-12-22.json on apify-usage (handover bundle 2, 23 Dec 2026)."
     },
     {
       "key": "apify:bulk-domain-availability-checker",
@@ -63,13 +61,12 @@
       "name": "broken-link-auditor",
       "actor_id": "LMy1jvSaxBuRsQzYd",
       "expected_public": true,
-      "expected_build": "unknown",
-      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "expected_build": "0.1.12",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder."
+      "note": "Public, priced; auto-rebuilt by apify-push on a merge that changes its folder. Build 0.1.12: copied from usage/2026-12-22.json on apify-usage (handover bundle 2, 23 Dec 2026)."
     },
     {
       "key": "apify:bulk-pagespeed-checker",
@@ -116,13 +113,12 @@
       "name": "wayback-domain-history",
       "actor_id": "IkdbAa0f9FDvlmidW",
       "expected_public": false,
-      "expected_build": "unknown",
-      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "expected_build": "0.1.4",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Private, unpriced; manual push only (PRIVATE path of apify-push; the guard fails if public or priced)."
+      "note": "Private, unpriced; manual push only (PRIVATE path of apify-push; the guard fails if public or priced). Build 0.1.4: copied from usage/2026-12-22.json on apify-usage (handover bundle 2, 23 Dec 2026)."
     },
     {
       "key": "apify:rapidapi-bulk-domain-availability-checker",
@@ -156,13 +152,12 @@
       "name": "rapidapi-sitemap-url-extractor",
       "actor_id": "JyXS6VEcq5mJUBu6G",
       "expected_public": false,
-      "expected_build": "unknown",
-      "expected_build_reason": "last build number not recorded in the repo; the usage file records it from the next apify-usage run (field `build`); copy the live number here in a reviewed change",
+      "expected_build": "0.1.2",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Private: the RapidAPI back end, not a Store listing. Not in apify-push."
+      "note": "Private: the RapidAPI back end, not a Store listing. Not in apify-push. Build 0.1.2: copied from usage/2026-12-22.json on apify-usage (handover bundle 2, 23 Dec 2026)."
     },
     {
       "key": "host:domain-trading-api",
@@ -199,7 +194,7 @@
       "live_source": {
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-app/ops.py); ops/host-version-check.sh on the VM"
       },
-      "note": "Marketplace app draft, not submitted. Live 8c9f623b with GHL_APP_ENABLED=1, per Gavriel's deploy check of 22 Dec 2026 relayed in CR-live-manifest-avc-2b95162a-ghl-8c9f623b-2026-12-22. Rollback image 0ef5e02d. Next deploy: the newest READY TO DEPLOY sha in docs/requests/DOM-TO-GAVRIEL.md."
+      "note": "Marketplace: version 1.0.0 submitted, In review (resubmitted 19 Dec 2026; portal seen by Gavriel 22 Dec 2026). Live 8c9f623b with GHL_APP_ENABLED=1, per Gavriel's deploy check of 22 Dec 2026 relayed in CR-live-manifest-avc-2b95162a-ghl-8c9f623b-2026-12-22. Rollback image 0ef5e02d. Next deploy: the newest READY TO DEPLOY sha in docs/requests/DOM-TO-GAVRIEL.md."
     },
     {
       "key": "host:ghl-audit-app",

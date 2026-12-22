@@ -1,6 +1,6 @@
 # Research and ideas index (kept for DOM)
 
-Written 23 Dec 2026 for handover bundle 2. Purpose: so DOM does not research dead ends again and does not lose approved specs. The source files live on the Grok Bot machine under `/workspace/company/` and are **not** copied into the public repo; this index keeps the verdict, the date and the reason. Paths are relative to `/workspace/company/` unless they start with `docs/` or `ghl-` (repo).
+Written 23 Dec 2026 by Gavriel for handover bundle 2; imported by DOM the same night. Purpose: so DOM does not research dead ends again and does not lose approved specs. The source files live on the Grok Bot machine under `/workspace/company/` and are **not** copied into the public repo; this index keeps the verdict, the date and the reason. Paths are relative to `/workspace/company/` unless they start with `docs/` or `ghl-` (repo).
 
 Rule for any new idea: check the kill list below and the earlier verdicts first, and name the new evidence that changes a verdict (lesson from INC-2026-12-15-01).
 
@@ -13,7 +13,7 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 | **GHL App 2 "AI Audit" / Prospect Audit** | Deployed at `audit.answertrackerai.com`, not submitted to the marketplace. 19 Dec recommendation (not a decision): consider pausing it. | `ghl-app2/`; `wave2-product-2026-12-12/ghl-app2-*.md`; repo `ghl-audit-app/` |
 | **GHL App 3 "Email Domain Health"** | Phase 1a merged 13 Dec (PR #342); not live, not submitted. Price open. | `ghl-app3/CR-ghl-app3-email-domain-health-2026-12-10.md`; `wave2-product-2026-12-12/ghl-app3-*.md`; repo `ghl-health-app/` |
 | **RapidAPI "AI answer check" API** (local business + city, 3 engines, wraps the AVC engine) | Draft CR, held off `main` since 13 Dec. Answers DOM's 10 Dec objections (cost per call, resale terms, gateway timeout, abuse caps). | `CR-rapidapi-ai-answer-api-2026-12-12.md` |
-| **Chrome extension "Can AI read my site?" 0.1.0** | Built, not uploaded; blocked on trader verification (see `marketplace-listings-status.md`). | `chrome-web-store-launch-pack-2026-12-12.md`; repo `chrome-ext/` |
+| **Chrome extension "Can AI read my site?" 0.1.0** | Built, not uploaded; blocked on trader verification (see `listings-status.md`). | `chrome-web-store-launch-pack-2026-12-12.md`; repo `chrome-ext/` |
 | **Apify cold-start pack** (listing text, README examples, weekly attribution) | Built and staged 16 Dec (queue item 9); Store text sync done 21 Dec. | `apify-cold-start-pack-2026-12-12.md`; repo `docs/requests/CR-apify-cold-start-pack-2026-12-16.md` |
 | **Distribution drafts** dist-1 attribution (live switch on 20 Dec), dist-2 shareable result + badge, dist-3 MCP server wrappers (staged, unpublished), dist-4 cold-start seeding | dist-1 to dist-3 filed 13 Dec behind off switches; dist-4 held off `main`. | `next-cr-drafts/CR-dist-*.md` |
 | **RapidAPI free-plan caps and breaker** | Built behind an off switch; no free plan is live. Offering a free plan is Dvir's decision. | repo `docs/requests/CR-rapidapi-free-tier-caps-and-cu-breaker-2026-12-12.md` |
@@ -73,6 +73,6 @@ Full lists: `knowledge/kill-log.md` (company) and `/workspace/strategy/kill-log.
 | GHL App 1 review result | resubmitted 19 Dec | watch the portal and inbox; In review on 22 Dec 08:43 IST | Dvir |
 | RapidAPI Hub documentation text | 22 Dec | Dvir's own yes naming the listings; check Studio does not overwrite the live Base URL | Dvir |
 | podtutor.com missing from `data/state.json` | found 21 Dec | Dvir's own line in a DOM session naming the domain, registrar, purchase date, amount and purpose | Dvir |
-| 3 flagged domain auction candidates from the 22 Dec search, closing Wed 23 Dec evening IST: rightsnetwork.com, diallabs.com, economicrisk.com (2 others rejected as a prior owner's brand) | 22 Dec 18:58 IST | none is clear; no bid without Dvir's own yes, and the domain spend stop (R2) still applies | Dvir |
+| 3 flagged domain auction candidates from the 22 Dec search, closing 23 Dec evening IST (names kept off the public repo; 2 others rejected as a prior owner's brand) | 22 Dec 18:58 IST | none is clear; no bid without Dvir's own yes, and the domain spend stop (R2) still applies | Dvir |
 | Domain buying after 26 Dec | 23 Dec | stays open; each bid needs Dvir's own line | Dvir + DOM |
 | Access before 26 Dec: server access, logins, two-step verification, alert inboxes | 22 Dec | see `docs/playbooks/accounts.md`, "Before 26 Dec" | Dvir |

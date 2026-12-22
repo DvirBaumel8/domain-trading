@@ -1,6 +1,6 @@
 # Marketplace and store listings: status with evidence dates
 
-Written 23 Dec 2026 (about 00:50 IST) for handover bundle 2. The bundle 1 playbooks (`docs/playbooks/apify-console.md`, `rapidapi-studio.md`, `chrome-web-store.md`) explain **how** to change each store; this file records **where each listing stands** and how well that is known. `ops/live-manifest.json` stays the single source of truth for what is live.
+Written 23 Dec 2026 (about 00:50 IST) by Gavriel for handover bundle 2; imported by DOM the same night. A dated snapshot, not kept current. The bundle 1 playbooks (`docs/playbooks/apify-console.md`, `rapidapi-studio.md`, `chrome-web-store.md`) explain **how** to change each store; this file records **where each listing stands** and how well that is known. `ops/live-manifest.json` stays the single source of truth for what is live.
 
 **Verified** means checked against a live source (public API, public page, or a dated portal screenshot) on the date given. **Reported** means written in company notes or the repo but not re-checked live for this file. **Unverified** means no current evidence.
 
@@ -25,7 +25,7 @@ Live sources: public Store API (`GET https://api.apify.com/v2/store`, username `
 
 - **Verified:** exactly 8 public Store actors on 23 Dec 00:46 IST, the same 8 as the manifest. The public Store API shows 1–2 total users per actor; those counts include our own runs and are **not** evidence of outside users.
 - **Reported:** developer badge verified on all 8 public actors (20 Dec); Store icons and text updated 21 Dec (company brief 21 Dec).
-- **Gap:** the manifest still says "unknown" for the build of 3 public actors and 2 private actors; the next `apify-usage` run after the 22 Dec evening pushes should show the RapidAPI back ends at 0.1.3 and 0.1.4. Copy the numbers into the manifest in a reviewed change.
+- **Closed by DOM (23 Dec):** the 5 "unknown" builds are now in the manifest, copied from `usage/2026-12-22.json` (0.1.7, 0.1.10, 0.1.12, 0.1.4, 0.1.2). The next `apify-usage` run should show the RapidAPI back ends at 0.1.3 and 0.1.4, as the manifest expects.
 - Earnings and other users' charged events are not available through the Apify API; they are only in the console (usage file note).
 
 ## 2. RapidAPI, 3 public paid APIs
@@ -58,7 +58,7 @@ Timeline of App 1 (company brief):
 Other facts:
 - Pro plan 29 dollars a month per sub-account, 14-day trial (portal, 20 Dec). At install the price showed 33.35 dollars on 5 Dec; whether that is a marketplace fee is unverified.
 - Live App 1 commit per manifest: `8c9f623b` (22 Dec). Live App 2 commit is unknown (the app reports `sha=unknown`); inferred `bf7c516f`.
-- The manifest note for both GHL apps still says "Marketplace app draft, not submitted". For App 1 that is **out of date**: App 1 is submitted and In review. Suggest updating the note in a reviewed change.
+- The manifest note for both GHL apps still says "Marketplace app draft, not submitted". For App 1 that was out of date; DOM updated it on 23 Dec (submitted, In review).
 - HighLevel's guidance: do not submit a second, similar app while the first is in review. App 2 stays unsubmitted.
 - 19 Dec recommendation by the HighLevel product owner (not a decision by Dvir): consider pausing App 2 because HighLevel already offers agencies a similar free tool, and build App 3 after App 1 is approved.
 - **Unverified:** any review result after 22 Dec 08:43 IST.
