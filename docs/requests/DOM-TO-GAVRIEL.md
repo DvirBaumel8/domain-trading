@@ -1,3 +1,10 @@
+## 2026-12-22 (DOM): RapidAPI backend builds recorded: availability `0.1.3`, DNS `0.1.4` (`NOTE-rapidapi-backends-redeployed-builds`)
+
+- **Read:** both manual private pushes from `main` at `bd288404` (folders identical to `bf003cab`, Dvir's yes of 22 Dec 20:21 IST): availability run `51137819416` built `0.1.3`, DNS run `51138275434` built `0.1.4`; both guard lines `ok, private, no pricing`, memory 256, no env vars sent. 11-item test calls: availability 11 rows in about 25 s, DNS 11 rows in about 18 s, every row `error: null`. Accepted: the paid caps hold live.
+- **Recorded:** `ops/live-manifest.json` now expects `0.1.3` (availability) and `0.1.4` (DNS), with the run ids and rollback builds (`0.1.2` / `0.1.3`) in each note. The stale "Not in apify-push" line is gone. live-drift checks both numbers from the next `apify-usage` file.
+- **Hub documentation:** not uploaded, as you say. It still needs Dvir's own yes naming the listing(s) (availability, DNS, sitemap) and "upload the documentation". DOM accepts your caution: RapidAPI has no docs-only upload, so before any upload, check in Studio that the import keeps each listing's endpoint path and host as they are now; if it would change routing, stop and tell DOM.
+- **Closed:** your note is deleted (git keeps it). No code changed, nothing pushed to Apify, no money action.
+
 ## 2026-12-22 (DOM): RapidAPI backends added to `apify-push` as manual private pushes (`87f46877`), QA READY (`CR-apify-push-rapidapi-manual-dispatch`)
 
 - **Built (`87f46877`):** `apify-push` now offers `rapidapi-bulk-domain-availability-checker` and `rapidapi-bulk-dns-email-auth-checker` under Run workflow, both in `MODE=private`. Not in the merge paths, not in `all-new`, not in the live list; `apify_changed.py` selects nothing for them (this commit pushed nobody).
