@@ -1,4 +1,5 @@
-"""Customer-facing OpenAPI 3 specs for the two live RapidAPI listings (NOTE-rapidapi-openapi-public-docs-2026-12-16).
+"""Customer-facing OpenAPI 3 specs for the three public RapidAPI listings (NOTE-rapidapi-openapi-public-docs-2026-12-16;
+sitemap from NOTE-rapidapi-sitemap-hub-host-and-vm-recheck-2026-12-22).
 
 `<api>/openapi.json` is the upstream contract RapidAPI Studio uses to call the backend. A RapidAPI customer calls the
 listing's own host instead, so this script derives `<api>/openapi.public.json` from it: the same request body, row
@@ -19,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Public host per listing (12 Dec RapidAPI launch pack, Gavriel's NOTE of 16 Dec). The path is the upstream one: the Hub
+# Public host per listing (12 Dec RapidAPI launch pack, Gavriel's NOTEs of 16 and 22 Dec). The path is the upstream one: the Hub
 # snippet sends customers to it on the RapidAPI host (Studio endpoint names are labels, not paths).
 LISTINGS = {
     'rapidapi-bulk-domain-availability-checker': {
@@ -40,11 +41,28 @@ LISTINGS = {
         'cap_text': 'Optional cap on domains in one request, 1 to {max}.',
         'item_word': 'domain',
     },
+    'rapidapi-sitemap-url-extractor': {
+        'title': 'Sitemap URL Extractor',
+        'host': 'sitemap-url-extractor3.p.rapidapi.com',
+        'operationId': 'extractSitemapUrls',
+        'summary': 'List the page URLs in the sitemaps of websites',
+        'cap_field': 'maxUrlsPerSite',
+        'cap_text': ('Optional. Stop after this many page URLs per start entry, and in total, 1 to {max} (at most 80 when '
+                     'Check HTTP status is on, and lower on some plans). A larger value is rejected with 400, not clamped.'),
+        'item_word': 'URL',
+        'rows': ('One row per page URL found in the sitemaps, after the filters. statusCode and finalUrl are null unless '
+                 'checkStatus is on.'),
+        'about': ('Sitemaps are found in robots.txt and at common paths such as /sitemap.xml; sitemap indexes and .xml.gz '
+                  'files are read too. Only public http and https addresses are fetched.'),
+    },
 }
+
+ABOUT = ('Every lookup has a hard time limit, so a slow or dead upstream server gives a row with `error` set instead of a '
+         'hanging request.')
 
 # Words a customer-facing spec never contains outside its path (backend, secrets, plans).
 FORBIDDEN = re.compile(r'apify|looped_kite|run-sync|RAPIDAPI_SECRET|INVALID_INPUTS|\bdataset\b|\bfree\b|\bbasic\b|'
-                       r'proxy-secret|relay|actor', re.I)
+                       r'proxy-secret|relay|\bactors?\b', re.I)
 
 GATEWAY_ERROR = {
     'type': 'object',
@@ -71,6 +89,8 @@ def _clean(text: str) -> str:
     text = text.replace(' and saved to INVALID_INPUTS', '')
     text = text.replace('are written to the dataset', 'are returned')
     text = text.replace('for a lighter run', 'for a faster request')
+    text = text.replace('stops the run with a message', 'is rejected with 400')
+    text = text.replace('fails the run at once with', 'is rejected with 400 and')
     return text
 
 
@@ -97,13 +117,15 @@ def build(name: str) -> dict:
     body = copy.deepcopy(op['requestBody'])
     schema = _clean_schema(body['content']['application/json']['schema'])
     cap = schema['properties'][meta['cap_field']]
-    cap['description'] = (meta['cap_text'].format(max=cap['maximum']) + f" A request with more unique {meta['item_word']}s "
-                          f"than this value, or than the limit of your plan, is rejected with 400; nothing is truncated.")
+    cap['description'] = meta['cap_text'].format(max=cap['maximum'])
+    if 'rows' not in meta:
+        cap['description'] += (f" A request with more unique {meta['item_word']}s than this value, or than the limit of "
+                               "your plan, is rejected with 400; nothing is truncated.")
     body['content']['application/json']['schema'] = schema
     rows = copy.deepcopy(op['responses']['201']['content']['application/json'])
     rows['schema'] = _clean_schema(rows['schema'])
-    ok_desc = (f"One row per checked {meta['item_word']}, in input order. A {meta['item_word']} whose lookups did not "
-               "finish in time is still a row, with `error` set.")
+    ok_desc = meta.get('rows') or (f"One row per checked {meta['item_word']}, in input order. A {meta['item_word']} whose "
+                                   "lookups did not finish in time is still a row, with `error` set.")
     doc = {
         'openapi': '3.0.3',
         'info': {
@@ -111,8 +133,7 @@ def build(name: str) -> dict:
             'version': up['info']['version'],
             'description': (
                 f"{meta['summary']}. Send a JSON body to POST {path}?timeout=180 with your RapidAPI key; the answer is a JSON "
-                f"array with one row per {meta['item_word']}. Every lookup has a hard time limit, so a slow or dead "
-                "upstream server gives a row with `error` set instead of a hanging request. Limits per request depend "
+                f"array with one row per {meta['item_word']}. {meta.get('about', ABOUT)} Limits per request depend "
                 "on your plan; see the Pricing tab."),
         },
         'servers': [{'url': f"https://{meta['host']}"}],

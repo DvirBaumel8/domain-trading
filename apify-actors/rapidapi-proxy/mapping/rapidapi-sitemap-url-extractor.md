@@ -1,12 +1,12 @@
 # Mapping note: rapidapi-sitemap-url-extractor
 
-Private, unpublished, unpriced. For RapidAPI Studio, set up later; nothing here creates a listing.
+The Apify actor is private and unpriced. The RapidAPI listing is public (Hub host `sitemap-url-extractor3.p.rapidapi.com`, Gavriel's NOTE of 22 Dec 2026). Nothing here changes the listing.
 
 | Field | Value |
 | --- | --- |
 | Target URL | `https://api.apify.com/v2/actors/looped_kite~rapidapi-sitemap-url-extractor/run-sync-get-dataset-items?timeout=180` |
 | Method | POST |
-| Body | the lowered input of this actor (see `openapi/rapidapi-sitemap-url-extractor.yaml`), JSON, at most 256 KiB |
+| Body | the lowered input of this actor (see `../rapidapi-sitemap-url-extractor/openapi.json`), JSON, at most 256 KiB |
 | Secret header name | `Authorization` |
 | Secret header value | `Bearer RAPIDAPI_SECRET_APIFY_TOKEN`, entered only in RapidAPI Studio, never in this repo |
 | Gateway timeout | 180 s (RapidAPI default and maximum; 504 on exceed) |

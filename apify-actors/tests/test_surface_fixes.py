@@ -50,6 +50,7 @@ ALLOWED_REAL = {
     "docs.rapidapi.com": "RapidAPI's own docs in the customer OpenAPI file",
     "bulk-domain-availability-checker4.p.rapidapi.com": "the RapidAPI listing's own public host",
     "bulk-dns-email-auth-checker.p.rapidapi.com": "the RapidAPI listing's own public host",
+    "sitemap-url-extractor3.p.rapidapi.com": "the RapidAPI listing's own public host",
 }
 PLACEHOLDER = "examplebrand"  # the one made-up keyword the availability examples use (getexamplebrand.io, examplebrandhq.com)
 BARE_KEYWORDS = re.compile(r"(?i)rentguitar")
@@ -159,7 +160,8 @@ def test_prefix_fixtures_are_the_pre_fix_copies_of_the_staged_files():
 
 
 def test_allow_list_is_small_and_explained():
-    assert len(ALLOWED_REAL) <= 12 and all(len(why) > 10 for why in ALLOWED_REAL.values())
+    # 13: the third RapidAPI listing host (sitemap, 22 Dec 2026).
+    assert len(ALLOWED_REAL) <= 13 and all(len(why) > 10 for why in ALLOWED_REAL.values())
 
 
 def test_free_plan_lint_fails_on_prefix_files():

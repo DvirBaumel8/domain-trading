@@ -13,6 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 APIS = ["rapidapi-bulk-domain-availability-checker", "rapidapi-bulk-dns-email-auth-checker"]
+PUBLIC_APIS = APIS + ["rapidapi-sitemap-url-extractor"]  # sitemap: NOTE-rapidapi-sitemap-hub-host-and-vm-recheck-2026-12-22
 METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 TYPES = {"string", "number", "integer", "boolean", "array", "object"}
 SCHEMA_KEYS = {"type", "properties", "items", "required", "description", "default", "enum", "nullable", "minimum", "maximum",
@@ -205,12 +206,12 @@ def public(name):
 
 def test_public_specs_are_up_to_date():
     tool = load_public_tool()
-    assert set(tool.LISTINGS) == set(APIS)
-    for name in APIS:
+    assert set(tool.LISTINGS) == set(PUBLIC_APIS)
+    for name in PUBLIC_APIS:
         assert (ROOT / name / "openapi.public.json").read_text() == tool.render(name), f"rerun the tool for {name}"
 
 
-@pytest.mark.parametrize("name", APIS)
+@pytest.mark.parametrize("name", PUBLIC_APIS)
 def test_public_spec_names_only_the_rapidapi_host_and_no_backend(name):
     tool = load_public_tool()
     doc = public(name)
@@ -224,13 +225,14 @@ def test_public_spec_names_only_the_rapidapi_host_and_no_backend(name):
     assert timeout["schema"]["enum"] == [180]
     text = json.dumps(doc).replace(path, "<path>")
     for word in ["apify", "looped_kite", "RAPIDAPI_SECRET", "run-sync", "INVALID_INPUTS", "free plan", "Basic", "relay",
-                 "Proxy-Secret", "actor"]:
+                 "Proxy-Secret"]:
         assert word.lower() not in text.lower(), word
+    assert not re.search(r"\bactors?\b", text, re.I), "actor"
     names = {s["name"] for s in doc["components"]["securitySchemes"].values()}
     assert names == {"X-RapidAPI-Key", "X-RapidAPI-Host"}
 
 
-@pytest.mark.parametrize("name", APIS)
+@pytest.mark.parametrize("name", PUBLIC_APIS)
 def test_public_spec_is_valid_and_examples_match(name):
     doc = public(name)
     assert re.fullmatch(r"3\.0\.\d+", doc["openapi"])
@@ -260,7 +262,7 @@ def load_caps():
     return m
 
 
-@pytest.mark.parametrize("name", APIS)
+@pytest.mark.parametrize("name", PUBLIC_APIS)
 def test_public_spec_has_no_backend_host_or_old_example(name):
     text = (ROOT / name / "openapi.public.json").read_text()
     for word in ["api.apify.com", "getrentguitar", "rentguitar"]:
@@ -279,3 +281,9 @@ def test_public_spec_caps_match_the_code():
     avail = public("rapidapi-bulk-domain-availability-checker")
     body = next(iter(avail["paths"].values()))["post"]["requestBody"]["content"]["application/json"]["schema"]
     assert body["properties"]["maxDomains"]["maximum"] == caps.AVAILABILITY_MAX_NAMES
+    sm = public("rapidapi-sitemap-url-extractor")
+    body = next(iter(sm["paths"].values()))["post"]["requestBody"]["content"]["application/json"]["schema"]
+    assert body["properties"]["maxUrlsPerSite"]["maximum"] == caps.SITEMAP_MAX_URLS
+    assert body["properties"]["startUrls"]["maxItems"] == caps.SITEMAP_MAX_START_URLS
+    assert body["properties"]["maxSitemaps"]["maximum"] == caps.SITEMAP_MAX_SITEMAPS
+    assert f"at most {caps.SITEMAP_MAX_URLS_CHECKED} when" in body["properties"]["maxUrlsPerSite"]["description"]

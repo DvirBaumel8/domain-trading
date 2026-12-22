@@ -77,10 +77,8 @@ def test_allow_lists_and_public_actors_untouched_by_name():
 # ---- OpenAPI -------------------------------------------------------------------------------------------------------
 
 def spec_path(name):
-    """The availability and DNS specs live in the actor folder as openapi.json (CR-rapidapi-latency-and-docs);
-    the sitemap one stays in rapidapi-proxy/openapi/."""
-    own = ROOT / name / "openapi.json"
-    return own if own.exists() else PROXY / "openapi" / f"{name}.yaml"
+    """Every upstream spec lives in its actor folder as openapi.json (sitemap moved there 22 Dec 2026)."""
+    return ROOT / name / "openapi.json"
 
 
 @pytest.mark.parametrize("name", PRIVATE)

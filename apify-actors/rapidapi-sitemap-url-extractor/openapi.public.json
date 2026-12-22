@@ -1,0 +1,410 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sitemap URL Extractor",
+    "version": "0.1",
+    "description": "List the page URLs in the sitemaps of websites. Send a JSON body to POST /v2/actors/looped_kite~rapidapi-sitemap-url-extractor/run-sync-get-dataset-items?timeout=180 with your RapidAPI key; the answer is a JSON array with one row per URL. Sitemaps are found in robots.txt and at common paths such as /sitemap.xml; sitemap indexes and .xml.gz files are read too. Only public http and https addresses are fetched. Limits per request depend on your plan; see the Pricing tab."
+  },
+  "servers": [
+    {
+      "url": "https://sitemap-url-extractor3.p.rapidapi.com"
+    }
+  ],
+  "security": [
+    {
+      "RapidAPIKey": [],
+      "RapidAPIHost": []
+    }
+  ],
+  "paths": {
+    "/v2/actors/looped_kite~rapidapi-sitemap-url-extractor/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "extractSitemapUrls",
+        "summary": "List the page URLs in the sitemaps of websites",
+        "description": "Request body at most 256 KiB.",
+        "parameters": [
+          {
+            "name": "timeout",
+            "in": "query",
+            "required": true,
+            "description": "Required, always 180 (seconds), as in the code snippet.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                180
+              ],
+              "default": 180
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "startUrls": {
+                    "description": "Required. One per line: a website (https://example.com, or just example.com) to find its sitemaps in robots.txt and at common paths such as /sitemap.xml, or a direct sitemap, sitemap index or .xml.gz URL. Only http and https addresses are accepted. Anything else (for example mailto:, ftp: or text that is not an address) is skipped. At most 3 start URLs.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "maxUrlsPerSite": {
+                    "description": "Optional. Stop after this many page URLs per start entry, and in total, 1 to 400 (at most 80 when Check HTTP status is on, and lower on some plans). A larger value is rejected with 400, not clamped.",
+                    "minimum": 1,
+                    "maximum": 400,
+                    "type": "integer"
+                  },
+                  "includeRegex": {
+                    "description": "Optional regular expression. Only URLs that match are kept, for example /blog/ or /products/. An invalid expression is rejected with 400.",
+                    "type": "string"
+                  },
+                  "excludeRegex": {
+                    "description": "Optional regular expression. URLs that match are dropped, for example /tag/|/author/. An invalid expression is rejected with 400.",
+                    "type": "string"
+                  },
+                  "modifiedSince": {
+                    "description": "Optional date: keep only URLs whose lastmod is on or after it. Use YYYY-MM-DD (2026-01-31) or a full ISO date-time (2026-01-31T10:00:00Z); only the date part is compared. URLs with no lastmod are dropped when this is set. Any other format is rejected with 400 and 'modifiedSince must look like 2026-01-31'.",
+                    "type": "string"
+                  },
+                  "checkStatus": {
+                    "description": "When on, sends a HEAD request (GET if HEAD is refused) to every kept URL and adds statusCode and finalUrl to its row. Slower. Default: off. With it on, at most 80 URLs per site and in total.",
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "maxSitemaps": {
+                    "description": "Cap on how many sitemap files are read for one start entry. Default 10, allowed 1 to 10. A larger value is rejected.",
+                    "default": 10,
+                    "minimum": 1,
+                    "maximum": 10,
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "startUrls"
+                ]
+              },
+              "examples": {
+                "single": {
+                  "summary": "One website",
+                  "value": {
+                    "startUrls": [
+                      "https://example.com"
+                    ],
+                    "maxUrlsPerSite": 10
+                  }
+                },
+                "batch": {
+                  "summary": "Blog pages changed this year, with HTTP status",
+                  "value": {
+                    "startUrls": [
+                      "https://example.com",
+                      "https://www.example.org/sitemap.xml"
+                    ],
+                    "includeRegex": "/blog/",
+                    "modifiedSince": "2026-01-01",
+                    "checkStatus": true,
+                    "maxUrlsPerSite": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "One row per page URL found in the sitemaps, after the filters. statusCode and finalUrl are null unless checkStatus is on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "description": "Page URL listed in the sitemap",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "lastmod": {
+                        "description": "Last modification date from the sitemap",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "changefreq": {
+                        "description": "Change frequency hint",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "priority": {
+                        "description": "Priority hint 0.0-1.0",
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "imageCount": {
+                        "description": "Number of image entries published for this URL (0 if none)",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "hreflang": {
+                        "description": "Alternate-language versions published with the URL, each {lang, url}; empty list if none",
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "lang": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "sitemapUrl": {
+                        "description": "Sitemap file the URL came from",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "site": {
+                        "description": "The start entry this URL was found for (as you gave it; a missing https:// is added)",
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "statusCode": {
+                        "description": "HTTP status of the page; null unless Check HTTP status is on (or the request failed)",
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "finalUrl": {
+                        "description": "URL after redirects; null unless Check HTTP status is on (or the request failed)",
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "lastmod",
+                      "changefreq",
+                      "priority",
+                      "imageCount",
+                      "hreflang",
+                      "sitemapUrl",
+                      "site",
+                      "statusCode",
+                      "finalUrl"
+                    ]
+                  }
+                },
+                "examples": {
+                  "rows": {
+                    "value": [
+                      {
+                        "url": "https://example.com/blog/first-post",
+                        "lastmod": "2026-11-30",
+                        "changefreq": "weekly",
+                        "priority": 0.8,
+                        "imageCount": 1,
+                        "hreflang": [],
+                        "sitemapUrl": "https://example.com/sitemap.xml",
+                        "site": "https://example.com",
+                        "statusCode": null,
+                        "finalUrl": null
+                      },
+                      {
+                        "url": "https://example.com/about",
+                        "lastmod": null,
+                        "changefreq": null,
+                        "priority": null,
+                        "imageCount": 0,
+                        "hreflang": [],
+                        "sitemapUrl": "https://example.com/sitemap.xml",
+                        "site": "https://example.com",
+                        "statusCode": null,
+                        "finalUrl": null
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or over-limit input (for example more items than your plan allows, or no valid item). Nothing is checked and nothing is truncated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "type": "invalid-input",
+                        "message": "The request could not be processed. Check the input and the limits of your plan."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid RapidAPI key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "Invalid API key. Go to https://docs.rapidapi.com/docs/keys for more info."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not subscribed to this API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "You are not subscribed to this API."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "The request ran out of time upstream. Send fewer items and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "error": {
+                        "type": "timeout",
+                        "message": "The request took too long. Send fewer items."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your plan's request quota or rate limit is used up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "You have exceeded the rate limit per second for your plan."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway timeout (180 s). Send fewer items and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "message": "The request to the API has timed out. Please try again later."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "RapidAPIKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Key",
+        "description": "Your RapidAPI application key"
+      },
+      "RapidAPIHost": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Host",
+        "description": "Always sitemap-url-extractor3.p.rapidapi.com"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "description": "Machine-readable error type"
+              },
+              "code": {
+                "type": "string",
+                "description": "Machine-readable error code"
+              },
+              "details": {
+                "type": "object",
+                "description": "Extra facts, may be empty"
+              }
+            }
+          }
+        }
+      },
+      "GatewayError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Text from the RapidAPI gateway"
+          }
+        }
+      }
+    }
+  }
+}
