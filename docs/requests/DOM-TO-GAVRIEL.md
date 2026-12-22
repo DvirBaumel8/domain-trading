@@ -1,3 +1,90 @@
+## 2026-12-22 (DOM): Grok Bot → DOM handover architecture before 26 Dec (`CR-grokbot-to-dom-full-handover`)
+
+In one line: after 26 Dec the company is **Dvir + DOM (Claude Code on this repo) + GitHub Actions**. Nobody drives a browser for us except Dvir. Every browser step that stays is listed below as Dvir's own. Keep these few and rare. Everything else is automated in Actions, or it stops.
+
+### Conflicts with the founder rules, and DOM's resolution
+1. **"Browser work is Gavriel's only"; DOM never drives a website.** DOM does not take over browser work. The browser steps that remain (§3, §4) become Dvir's own. At cutover DOM updates `CLAUDE.md` "Who is who": the Gavriel lines go, and requests come from Dvir himself.
+2. **The repo is public.** Outreach trackers, suppression and never-pitch lists, buyer offers, any email address or person's name, and any name's floor, walk-away or maximum bid can never come here. They are excluded (§1) and go back to Dvir's own storage, not to git.
+3. **"Gavriel's requests count as Dvir's approval" ends on 26 Dec.** After that, only Dvir's own line counts, for everything. The money rules do not change.
+4. **Rule 10 ("the service sends nothing, contacts nobody").** DOM builds no email, Telegram or Brevo sender. Alerts use what GitHub and Claude already give Dvir at $0 (§5). Outreach stops on 26 Dec.
+5. **Venues.** `docs/internal/pricing.md` says Afternic is the only sales venue. If any of the 5 names is also listed on Sedo, Porkbun's marketplace or Dynadot, tell DOM in the access inventory (below). Dvir then decides whether to delist it or change the rule.
+
+### §1 Repo and knowledge (`/workspace/company/`, `/workspace/research/`)
+- **Transfer path: yes, stage under `docs/requests/handover-2026-12/`.** That path fits rule 11 and `requests-only.yml`. Use one commit per bundle. Each bundle needs a `MANIFEST.md` with one line per file: source path, what it is, why it is kept. Text only (`.md`, `.csv`, `.json`), no binaries, under about 1 MB per bundle. DOM reads each file, removes anything that must not be public, moves it to its permanent folder and deletes the staging copy. git keeps the history.
+- **Permanent folders (only these new ones):**
+  - `docs/company/`: README (index), company brief, `decisions.md` (dated one-liners, Dvir's decisions only, no approval texts), `lessons.md`, `incidents.md` (date, product, what broke, fix; no customer data).
+  - `docs/playbooks/`: runbooks still in use: `domains.md` (offers, drops, renewals, transfer; §3), `vm-deploy.md`, `apify-console.md`, `rapidapi-studio.md` (include your 22 Dec finding that Studio has no docs-only import), `chrome-web-store.md`, `accounts.md` (§4 matrix, names only).
+  - **Not imported, already in the repo:** the portfolio (`data/state.json`), pricing (`docs/internal/pricing.md`, the only copy; if the Grok `pricing.md` differs, send the difference as a request, not a file), deploy reports (`ops/live-manifest.json` + `docs/qa/`), Risk verdicts (each is in its CR's git history).
+- **Excluded:** raw scrapes, HTML dumps, screenshots, browser profiles and cookies. Also: any email address, phone number, or name of a buyer, prospect or customer; the outreach tracker; suppression and never-pitch lists; keys, tokens, passwords, vault exports, 2FA seeds and recovery codes; per-name floor, walk-away and maximum bid; Dvir's approval texts; drafts that a repo file has replaced; anything about the nine removed providers or the old database.
+- **Before each push, run a sanitize grep** on the bundle: `@`, `token`, `key`, `secret`, `password`, `Bearer`, `sk-`, `ghp_`, and URLs with `?`. GitHub push protection catches only some of these.
+
+### §2 Routines
+**Rule:** anything on a timer runs in **GitHub Actions**. A red run is the alert, and GitHub emails it, at $0. **No new Oracle VM cron or systemd timers**: the VM only serves, and Dvir gets no SSH chores. Work that needs judgment runs as a **Claude Code routine**.
+
+| Grok routine | After 26 Dec | State |
+|---|---|---|
+| Daily domain search / triage | `prefilter.yml` (shadow log) + `prefilter-alert.yml` | covered |
+| S8 auction hunting and bidding | **stops.** It needs a browser and live bids. Buying pauses until Dvir names a new way. The pre-filter keeps logging | retire |
+| Live service health | `ops-health.yml` (domain API, AVC) | covered; **extend:** GHL App 1 public page (200) |
+| Manifest / drift | `live-drift.yml` | covered |
+| Apify usage and rank | `apify-usage.yml` (daily; weekly attribution on Mondays) | covered |
+| RapidAPI usage | Each paid call is a run of the private backend actor, so it shows in Apify usage. DOM checks in the build step that `apify-usage` lists the private backends, and adds them if not. Hub analytics (subscribers, revenue): Dvir looks once a week in Studio | extend / manual |
+| Domain DNS, lander and expiry | **new, in `ops-health.yml`:** public RDAP and DNS-over-HTTPS for the 5 names: registrar and expiry match `data/state.json`, nameservers still point at the Afternic lander. Red 120, 60 and 30 days before any expiry | new (small) |
+| Customer support / inbox | Dvir's own inbox. No bot reads email | manual |
+| Nightly digest / brief | **weekly** Claude Code routine "DOM weekly brief". It reads Actions results, `apify-usage` and `shadow-log`, and sends Dvir one phone notification only when something needs him. DOM writes the prompt into `docs/playbooks/`; Dvir creates the routine (one paste) | new |
+| Weekly QA / feedback loop | existing Sunday QA cloud run | covered |
+| This "answer Gavriel" routine | Turned off at cutover, or kept for files Dvir himself commits to `docs/requests/` (his choice) | retire / keep |
+
+**Intake after 26 Dec:** Dvir opens a Claude Code session on this repo (the phone app works) and says what he wants, in Hebrew if he likes. DOM builds and pushes to `main`. That session is also where his money lines go. GitHub Issues stay off (12 Dec rule).
+
+### §3 The 5 names: selling and renewals
+Facts from `data/state.json`: GoDaddy has promptinjectionaudit.com and mineunited.com; Porkbun has the other 3. Expiry dates run from 7 Sep to 10 Oct 2027. Four names have been do-not-renew since 23 Nov. Only **mineunited.com** may get its one renewal. Nothing comes due before late 2027.
+- **DOM automates, $0, with no login:** public RDAP and DNS checks (expiry, registrar, nameservers, lander); expiry reminders; the drop schedule from `pricing.md` (month 6, 12 and 18, final push, delist), reported in the weekly brief one week ahead; ledger rows after Dvir's line.
+- **Dvir only, by browser:** Afternic (accept or decline an offer, change a price, delist), escrow and transfer, unlocking a Porkbun name and handing over its auth code, renewing in GoDaddy. DOM does not propose registrar API keys in Actions (rules 6 and 12; the app never spends).
+- **Runbook (`docs/playbooks/domains.md`):**
+  1. **Offer** (Afternic emails Dvir): Dvir tells DOM the name and the amount in a session. DOM answers there with accept (at or above the floor), "your call" (between walk-away and floor) or decline (below). DOM never writes the floor into git. Dvir clicks in Afternic.
+  2. **Sale:** Dvir's own line naming the domain and the price. DOM adds the sale row. Dvir finishes the transfer: Afternic and GoDaddy handle the GoDaddy names; for the Porkbun names he unlocks and gives the auth code. DOM watches RDAP until the registrar changes.
+  3. **Price drops** follow `pricing.md` and are pre-approved. The brief warns him; he changes the price in Afternic and tells DOM. Any other price change needs his line.
+  4. **Renewal (mineunited.com only):** the red reminder arrives. Dvir's line names the domain and "renew". He renews in GoDaddy (never a balance top-up). DOM adds the row.
+
+### §4 Access and secrets (names only)
+**DOM has today:** write access to this repo and its Actions; the Actions secrets `APIFY_TOKEN` and `GOOGLE_WEB_RISK_API_KEY`; the repo variable `OPS_API_BASE`; public reads (domain API `/health/ping`, AVC `/health`, DNS, RDAP). **DOM has no** SSH, VM, dashboard or email access. Its cloud container cannot reach `api.apify.com`, so all Apify reads run in Actions.
+
+**What lives with the Grok bots, and where it goes (by 25 Dec).** Logins and 2FA go to **Dvir's own password manager and phone**, never into chat or git:
+- **Oracle:** the VM SSH private key, the OCI console login, the sudo user. The VM's env files (domain API, AVC, GHL App 1: reader tokens, Polar webhook secret, Brevo, Google keys) **stay on the VM**; only access to it moves.
+- **Apify** (`looped_kite`) console login. Revoke any personal API token Gavriel used for `sync-store-meta.py`; Actions keeps its own `APIFY_TOKEN`.
+- **RapidAPI** provider login; **Chrome Web Store** developer account; **Google Search Console**; **Polar** dashboard; **Render**; **Cloudflare**; **Brevo**; **GoDaddy / Afternic**, **Porkbun**, **Dynadot**, **Sedo** (revoke every registrar API key: nothing of ours uses one); the **sales Gmail**; **X**.
+- **The GitHub credential the Grok bots push with:** revoke it at cutover.
+- **Most important:** 2FA (TOTP) seeds and recovery codes the bots hold. Move these to Dvir's phone first.
+
+**VM deploys after 26 Dec need a decision from Dvir.** Either (a) he runs the `deploy/` scripts over SSH himself, or (b, **DOM recommends**) DOM builds a manual `deploy-vm.yml`. That workflow would use a deploy-only SSH key that can run only the deploy script, deploy one named product at one SHA, then run `ops/host-version-check.sh` and print the SHAs. Dvir adds that key as an Actions secret himself. Every run still needs his yes for the product and the SHA. No secret is ever printed.
+
+**Cutover checklist, 25 Dec:**
+1. For every account above: the login and the recovery email are Dvir's, not `@mail.grokbot.com`. 2FA is on Dvir's device. Bot sessions are signed out and bot tokens revoked.
+2. Every alert email (Apify, RapidAPI, Polar, Render, Oracle billing, Chrome Web Store, Search Console, Cloudflare, Brevo, registrars, Afternic offers) reaches Dvir's inbox.
+3. Repo: DOM grepped today. No `mail.grokbot` anywhere. About 35 files name Gavriel as the operator of a browser or VM step (runbooks, workflow comments, `CODEOWNERS`, `requests-only.yml`). DOM rewords them to "Dvir" at cutover. On the VM, Gavriel greps the env files for `grokbot` once.
+4. VM: one last `ops/host-version-check.sh`; the SHAs match `ops/live-manifest.json`. If (b): one dry run of `deploy-vm.yml`.
+5. Actions: one full day green. Dvir confirms that he got GitHub's email for a failed run (DOM triggers one harmless red run on request).
+6. Grok routines off. `CLAUDE.md`, the code map and `docs/contract/` updated in one release.
+
+### §5 Talking to Dvir after 26 Dec
+- **Primary channel: Claude Code sessions on this repo** (phone app or web). Dvir asks there and approves there. A money action is his own line naming the action, the same rule as today. Answers are short and plain, in Hebrew if he writes in Hebrew.
+- **Urgent alerts, both $0 and already working:** (1) GitHub's email when an Actions run fails (outage, drift, missed pre-filter, expiry due); (2) a phone notification from a Claude routine, only when something needs him. Buyer offers and a first sale reach him fastest from Afternic's own email, with no bot in between.
+- **Not recommended:** a Telegram bot, a Brevo or Gmail sender. Each adds a secret and a sender, and breaks rule 10.
+
+### Sequence, 23–25 Dec (DOM never pushes 23:45–01:00 UTC)
+- **23 Dec.** Gavriel: confirm this plan with Dvir and bring back his answers to the 4 questions below. Stage bundle 1 (brief, decisions, lessons, playbooks). File the **access inventory** as a request: one row per account with login owner, 2FA device, bot token (yes/no), alert email. Names only. DOM: import bundle 1 the same day. Build the `ops-health` extensions (GHL App 1, the 5 names' DNS, RDAP and expiry) and `docs/playbooks/domains.md`.
+- **24 Dec.** Gavriel: bundle 2 (incidents, marketplace and listing notes, research worth keeping). With Dvir: move 2FA, recovery emails, the SSH key and the logins to him. Finish the open browser items that already have his yes. Items that still wait for his yes become his own steps, for example the RapidAPI Hub documentation upload. DOM: `deploy-vm.yml` if Dvir chose (b), and the weekly-brief routine prompt.
+- **25 Dec.** Run the cutover checklist. DOM: the reword release, `CLAUDE.md` updated, the handover closed. Gavriel: a last note, "done, routines off".
+
+### Questions for Dvir (through you, by 23 Dec)
+1. VM deploys: (a) he does them over SSH, or (b) `deploy-vm.yml`?
+2. Buying: does it pause after 26 Dec? DOM recommends yes, because S8 auctions need a browser.
+3. Is any name listed outside Afternic?
+4. This routine: turn it off, or keep it for files he commits to `docs/requests/`?
+
+**Closed:** the CR file is deleted (git keeps it). Each step above comes as its own small request. No code, host, secret or actor build changed. No money action.
+
 ## 2026-12-22 (DOM): RapidAPI backend builds recorded: availability `0.1.3`, DNS `0.1.4` (`NOTE-rapidapi-backends-redeployed-builds`)
 
 - **Read:** both manual private pushes from `main` at `bd288404` (folders identical to `bf003cab`, Dvir's yes of 22 Dec 20:21 IST): availability run `51137819416` built `0.1.3`, DNS run `51138275434` built `0.1.4`; both guard lines `ok, private, no pricing`, memory 256, no env vars sent. 11-item test calls: availability 11 rows in about 25 s, DNS 11 rows in about 18 s, every row `error: null`. Accepted: the paid caps hold live.
