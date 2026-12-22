@@ -57,10 +57,25 @@ def test_tier_of(raw, want):
 
 
 def test_tier_from_input_needs_the_trust_switch():
-    assert caps.tier_from_input({"rapidapiTier": "MEGA"}, {}) == "free"
-    assert caps.tier_from_input({"rapidapiTier": "MEGA"}, {"RAPIDAPI_TRUST_INPUT_TIER": "true"}) == "free"
+    # Enforcement off (CR-rapidapi-paid-caps-fix 22 Dec 2026): every caller gets the full paid caps, whatever it sends.
+    for env in ({}, None, {"RAPIDAPI_TRUST_INPUT_TIER": "true"}, {"RAPIDAPI_TRUST_INPUT_TIER": "0"}):
+        for inp in ({}, None, {"rapidapiTier": "free"}, {"rapidapiTier": "BASIC"}, {"rapidapiTier": "MEGA"}):
+            assert caps.tier_from_input(inp, env) == caps.UNTIERED == "pro"
+    # Enforcement on: the relay's field decides; missing or unknown is free.
     assert caps.tier_from_input({"rapidapiTier": "MEGA"}, {"RAPIDAPI_TRUST_INPUT_TIER": "1"}) == "mega"
     assert caps.tier_from_input({}, {"RAPIDAPI_TRUST_INPUT_TIER": "1"}) == "free"
+    assert caps.tier_from_input({"rapidapiTier": "BASIC"}, {"RAPIDAPI_TRUST_INPUT_TIER": "1"}) == "free"
+
+
+def test_no_tier_env_keeps_full_paid_caps():
+    tier = caps.tier_from_input({}, {})
+    caps.enforce_availability({}, 150, tier)
+    caps.enforce_dns({}, 100, tier)
+    caps.enforce_sitemap({"maxUrlsPerSite": 400}, 3, tier)
+    assert caps.enforce_availability_input({}, tier) == 150 and caps.sitemap_url_cap({}, tier) == 400
+    for call in (lambda: caps.enforce_availability({}, 151, tier), lambda: caps.enforce_dns({}, 101, tier)):
+        with pytest.raises(caps.CapError):
+            call()
 
 
 @pytest.mark.parametrize("tier", ["free", "unknown"])

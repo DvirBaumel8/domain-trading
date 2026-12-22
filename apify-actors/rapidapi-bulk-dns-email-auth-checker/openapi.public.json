@@ -254,7 +254,7 @@
                         "nullable": true
                       },
                       "emailScore": {
-                        "description": "Email-authentication score 0-100 (see the README, How to read the score). 0 for domains that do not exist",
+                        "description": "Email-authentication score 0-100, higher is better: points for SPF, DMARC, a DKIM key, MTA-STS and BIMI. 0 for domains that do not exist",
                         "type": "integer",
                         "nullable": true
                       },

@@ -1,4 +1,5 @@
-"""Free tier (CR-rapidapi-free-tier-caps): 10 names, a client tier is never trusted. Offline."""
+"""Free tier (CR-rapidapi-free-tier-caps): 10 names when enforcement is on. With no tier env (live today) every
+caller keeps the paid caps (CR-rapidapi-paid-caps-fix 22 Dec 2026). Offline."""
 import pathlib
 import sys
 
@@ -12,6 +13,12 @@ from test_checker import run_main  # noqa: E402
 pytestmark = pytest.mark.free_tier
 
 
+@pytest.fixture(autouse=True)
+def _enforcement_on(monkeypatch):
+    """These tests run with tier enforcement switched on (the relay mode); a test that deletes the switch runs without it."""
+    monkeypatch.setenv('RAPIDAPI_TRUST_INPUT_TIER', '1')
+
+
 def test_ten_ok_eleven_rejected_before_network(monkeypatch):
     f = run_main(monkeypatch, {'domains': names(10)})
     assert f.failed is None and len(f.pushed) == 10
@@ -23,9 +30,22 @@ def test_generated_names_over_ten_rejected(monkeypatch):
     assert msg == '11 unique names; the limit is 10.'
 
 
-def test_client_tier_field_is_ignored_without_the_relay(monkeypatch):
+def test_no_tier_env_eleven_names_succeed(monkeypatch):
     monkeypatch.delenv('RAPIDAPI_TRUST_INPUT_TIER', raising=False)
-    assert '11 unique names' in run_rejected(monkeypatch, {'domains': names(11), 'rapidapiTier': 'mega'})
+    for extra in ({}, {'rapidapiTier': 'free'}):
+        f = run_main(monkeypatch, {'domains': names(11), **extra})
+        assert f.failed is None and len(f.pushed) == 11
+
+
+def test_no_tier_env_paid_cap_150_still_enforced(monkeypatch):
+    monkeypatch.delenv('RAPIDAPI_TRUST_INPUT_TIER', raising=False)
+    f = run_main(monkeypatch, {'domains': names(150)})
+    assert f.failed is None and len(f.pushed) == 150
+    assert run_rejected(monkeypatch, {'domains': names(151)}) == '151 unique names; the limit is 150.'
+
+
+def test_enforcement_on_unknown_tier_is_free(monkeypatch):
+    assert '11 unique names' in run_rejected(monkeypatch, {'domains': names(11), 'rapidapiTier': 'enterprise'})
 
 
 def test_relay_tier_unlocks_paid_caps(monkeypatch):

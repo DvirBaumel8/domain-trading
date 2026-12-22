@@ -9,7 +9,7 @@
 - discovery of the next start URL does not begin once the total is reached
 - Request body: at most 256 KiB of JSON.
 
-**Plans** (CR-rapidapi-free-tier-caps, 13 Dec 2026): the caps below are the paid-plan caps (Pro, Ultra, Mega). The free Basic plan (50 requests a month, hard limit) gets 1 start URL and at most 10 page URLs (an omitted `maxUrlsPerSite` means 10). The plan is read from the `rapidapiTier` field only when the actor's environment has `RAPIDAPI_TRUST_INPUT_TIER=1`, which is set only once the verifying relay (`../shared/rapidapi_relay.py`) is the one path in; otherwise every call gets the free caps. A per-plan daily compute breaker (`RAPIDAPI_CU_BREAKER_ENABLED=1`, off by default) fails a run with "Daily capacity reached for this plan" before any work.
+**Plans** (CR-rapidapi-free-tier-caps, 13 Dec 2026): the caps below are the paid-plan caps (Pro, Ultra, Mega). The free Basic plan (50 requests a month, hard limit) gets 1 start URL and at most 10 page URLs (an omitted `maxUrlsPerSite` means 10). The plan is read from the `rapidapiTier` field only when the actor's environment has `RAPIDAPI_TRUST_INPUT_TIER=1`, which is set only once a free plan exists and the verifying relay (`../shared/rapidapi_relay.py`) is the one path in. Without that switch (live today; every listing is paid-only) every call gets the paid caps. A per-plan daily compute breaker (`RAPIDAPI_CU_BREAKER_ENABLED=1`, off by default) fails a run with "Daily capacity reached for this plan" before any work.
 
 **Run options:** 256 MB memory. `.actor/actor.json` sets `defaultRunOptions.timeoutSecs` to 180, but `apify push` ignores it, so a post-push PUT of the default run options is needed later. Always pass `timeout=180` on the run-sync URL as well.
 

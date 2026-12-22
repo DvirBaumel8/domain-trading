@@ -1,4 +1,5 @@
-"""Free tier (CR-rapidapi-free-tier-caps): 10 domains, a client tier is never trusted, per-plan breaker. Offline."""
+"""Free tier (CR-rapidapi-free-tier-caps): 10 domains when enforcement is on, per-plan breaker. With no tier env
+(live today) every caller keeps the paid caps (CR-rapidapi-paid-caps-fix 22 Dec 2026). Offline."""
 import pathlib
 import sys
 from datetime import datetime, timezone
@@ -11,6 +12,12 @@ from src import rapidapi_cu_breaker as breaker  # noqa: E402
 from test_caps import FakeActor, doms, run_ok, run_rejected  # noqa: E402
 
 pytestmark = pytest.mark.free_tier
+
+
+@pytest.fixture(autouse=True)
+def _enforcement_on(monkeypatch):
+    """These tests run with tier enforcement switched on (the relay mode); a test that deletes the switch runs without it."""
+    monkeypatch.setenv('RAPIDAPI_TRUST_INPUT_TIER', '1')
 
 
 class Store:
@@ -34,9 +41,18 @@ def test_omitted_max_domains_defaults_to_the_free_cap(monkeypatch):
     assert 'maxDomains' in run_rejected(monkeypatch, {'domains': doms(1), 'maxDomains': 100})
 
 
-def test_client_tier_field_is_ignored_without_the_relay(monkeypatch):
+def test_no_tier_env_eleven_domains_succeed(monkeypatch):
     monkeypatch.delenv('RAPIDAPI_TRUST_INPUT_TIER', raising=False)
-    assert '11 unique domains' in run_rejected(monkeypatch, {'domains': doms(11), 'rapidapiTier': 'MEGA'})
+    for extra in ({}, {'rapidapiTier': 'free'}):
+        f = run_ok(monkeypatch, {'domains': doms(11), **extra})
+        assert f.failed is None and len(f.pushed) == 11
+
+
+def test_no_tier_env_paid_cap_100_still_enforced(monkeypatch):
+    monkeypatch.delenv('RAPIDAPI_TRUST_INPUT_TIER', raising=False)
+    f = run_ok(monkeypatch, {'domains': doms(100)})
+    assert f.failed is None and len(f.pushed) == 100
+    assert run_rejected(monkeypatch, {'domains': doms(101)}) == '101 unique domains; the limit is 100.'
 
 
 def test_relay_tier_unlocks_paid_caps(monkeypatch):

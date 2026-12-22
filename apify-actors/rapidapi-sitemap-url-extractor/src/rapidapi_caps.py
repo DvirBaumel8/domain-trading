@@ -9,9 +9,11 @@ raises CapError, and the actor then calls Actor.fail with that message before an
 Pure functions, no I/O.
 
 Tiers (CR-rapidapi-free-tier-caps 12 Dec 2026): 'free' (RapidAPI BASIC, 50 requests a month, no
-overage) and the paid 'pro' / 'ultra' / 'mega'. Anything else, or no tier, is 'free' (fail-safe).
-The free caps are 10 domains or names, and 1 start URL with at most 10 URLs for the sitemap tool.
-A paid tier is honoured only when the verified relay set it (see tier_from_input).
+overage) and the paid 'pro' / 'ultra' / 'mega'. The free caps are 10 domains or names, and 1 start URL
+with at most 10 URLs for the sitemap tool. Tier enforcement is a switch (see tier_from_input,
+CR-rapidapi-paid-caps-fix 22 Dec 2026): off (TRUST_ENV unset, as live today, every listing paid-only)
+every caller gets the full paid caps; on (TRUST_ENV '1', once a free plan and the verifying relay exist)
+the relay's tier field decides, and anything else, or no tier, is 'free' (fail-safe).
 """
 from __future__ import annotations
 
@@ -45,6 +47,7 @@ FREE = 'free'
 PAID_TIERS = ('pro', 'ultra', 'mega')
 TIER_FIELD = 'rapidapiTier'  # set by the verified relay only; a client value is never trusted on its own
 TRUST_ENV = 'RAPIDAPI_TRUST_INPUT_TIER'  # '1' only once the relay is the one path to the actor
+UNTIERED = 'pro'  # the tier of every caller while enforcement is off: full paid caps
 
 
 class CapError(ValueError):
@@ -62,9 +65,10 @@ def is_paid(tier: str) -> bool:
 
 
 def tier_from_input(inp: dict | None, environ) -> str:
-    """The tier for this run: the relay's field when TRUST_ENV is '1', else 'free'."""
+    """The tier for this run. TRUST_ENV '1': the relay's field (missing or unknown = 'free').
+    Otherwise tier enforcement is off and every caller gets the full paid caps (UNTIERED)."""
     if (environ or {}).get(TRUST_ENV) != '1':
-        return FREE
+        return UNTIERED
     return tier_of((inp or {}).get(TIER_FIELD))
 
 
