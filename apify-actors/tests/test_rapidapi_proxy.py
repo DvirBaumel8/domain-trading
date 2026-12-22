@@ -69,8 +69,9 @@ def test_no_prices_and_no_charging(name):
 
 
 def test_allow_lists_and_public_actors_untouched_by_name():
+    """Only apify-push.yml may name a RapidAPI backend (manual private push, CR-apify-push-rapidapi-manual-dispatch)."""
     for f in (ROOT.parent / ".github" / "workflows").rglob("*"):
-        if f.is_file():
+        if f.is_file() and f.name != "apify-push.yml":
             assert "rapidapi-" not in f.read_text(errors="ignore"), f
 
 
@@ -262,7 +263,8 @@ def test_live_script_never_targets_apify_by_default_in_tests():
     assert "APIFY_TOKEN" in src and "print(" in src and "print(token" not in src
 
 
-def test_rapidapi_copies_not_in_push_allow_lists():
+def test_rapidapi_copies_never_auto_pushed():
+    """Availability and DNS: manual private push only (CR-apify-push-rapidapi-manual-dispatch); sitemap: not in apify-push at all."""
     import sys
 
     sys.path.insert(0, str(ROOT / "tools"))
@@ -270,13 +272,13 @@ def test_rapidapi_copies_not_in_push_allow_lists():
         import apify_guard as guard
     finally:
         sys.path.remove(str(ROOT / "tools"))
-    for n in PRIVATE:
-        assert n not in guard.PRIVATE and n not in guard.LIVE, n
+    manual = {"rapidapi-bulk-domain-availability-checker", "rapidapi-bulk-dns-email-auth-checker"}
     for f in (ROOT.parent / ".github" / "workflows" / "apify-push.yml",):
         wf = yaml.safe_load(f.read_text())
         on = wf.get("on", wf.get(True))
         options = on["workflow_dispatch"]["inputs"]["actor"]["options"]
         paths = on["push"]["paths"]
         for n in PRIVATE:
-            assert n not in options, (f, n)
+            assert n not in guard.LIVE, n
+            assert (n in guard.PRIVATE) == (n in manual) == (n in options), (f, n)
             assert not any(fnmatch.fnmatch(f"apify-actors/{n}/x", pat) for pat in paths), (f, n)

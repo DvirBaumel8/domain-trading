@@ -20,7 +20,8 @@ import apify_push_source as push_source  # noqa: E402
 
 NOW = datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc)
 MEM = {"defaultRunOptions": {"memoryMbytes": 256}}
-PRIVATE = {"wayback-domain-history"}
+RAPIDAPI = {"rapidapi-bulk-domain-availability-checker", "rapidapi-bulk-dns-email-auth-checker"}  # manual private push only
+PRIVATE = {"wayback-domain-history"} | RAPIDAPI
 LIVE = {"bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report", "podcast-transcriber",
         "bulk-dns-email-auth-checker", "ai-brand-mention-check", "bulk-pagespeed-checker"}
 MANUAL_ONLY = {"podcast-transcriber", "ai-brand-mention-check", "bulk-pagespeed-checker"}  # live, never rebuilt by a merge
@@ -677,7 +678,7 @@ def test_podcast_transcriber_manual_only_in_workflow_and_selector():
 # ---- wayback-domain-history: timeoutSecs 300 on the private path, memory stays 256
 def test_private_timeouts_require_wayback_300():
     assert guard.PRIVATE_TIMEOUTS["wayback-domain-history"] >= 300
-    assert set(guard.PRIVATE_TIMEOUTS) == {"wayback-domain-history"}
+    assert guard.PRIVATE_TIMEOUTS == {"wayback-domain-history": 300, **{n: 180 for n in RAPIDAPI}}
 
 
 def test_wayback_private_push_sets_300_keeps_256(monkeypatch):
@@ -949,3 +950,70 @@ def test_pagespeed_live_guard_and_baseline(monkeypatch, tmp_path):
     assert guard.main([PAGESPEED], fetch_fn=lambda n, t: {}) == 2  # no longer on the private path
     out = tmp_path / "b.json"
     assert baseline.main([str(out), PAGESPEED], fetch_fn=lambda n, t: live_actor(PAGESPEED)) == 0
+
+
+# ---- CR-apify-push-rapidapi-manual-dispatch (22 Dec 2026): the two RapidAPI backends, manual private push only
+def test_rapidapi_manual_private_only_in_workflow():
+    lines = WF.splitlines()
+    private_case = next(ln for ln in lines if ln.strip().startswith("wayback-domain-history") and "MODE=private" in ln)
+    live_case = [ln for ln in lines if 'echo "MODE=live"' in ln and ")" in ln]
+    all_new = next(ln for ln in lines if ln.strip().startswith("all-new)"))
+    on_block = WF.split("\non:")[1].split("\npermissions:")[0]
+    for n in RAPIDAPI:
+        assert f"|{n}|" in private_case or f"|{n})" in private_case
+        assert not any(n in ln for ln in live_case) and n not in all_new
+        assert f"'apify-actors/{n}/**'" not in on_block
+        assert n in guard.PRIVATE and n not in guard.LIVE
+    assert "rapidapi-sitemap-url-extractor" not in WF
+
+
+def test_rapidapi_never_selected_by_a_merge():
+    files = [f"apify-actors/{n}/src/main.py" for n in RAPIDAPI] + [".github/workflows/apify-push.yml"]
+    assert changed.select(files) == []
+
+
+@pytest.mark.parametrize("name", sorted(RAPIDAPI))
+def test_rapidapi_memory_256_timeout_180(monkeypatch, name):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    fetch_fn, put_fn, calls = _mock({"build": "latest", "timeoutSecs": 3600, "memoryMbytes": 4096})
+    assert memory.main([name], fetch_fn=fetch_fn, put_fn=put_fn) == 0
+    assert calls[-1][1] == {"defaultRunOptions": {"build": "latest", "timeoutSecs": 180, "memoryMbytes": 256}}
+    assert memory.main(["--live", name], fetch_fn=fetch_fn, put_fn=put_fn) == 2  # never on the live path
+
+
+@pytest.mark.parametrize("name", sorted(RAPIDAPI))
+def test_rapidapi_guard_private_unpriced_256_180_no_trust_env(name):
+    ok = {"isPublic": False, "pricingInfos": [], "defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 180},
+          "versions": [{"envVars": []}]}
+    assert guard.problems(ok, name) == []
+    bad = [
+        {**ok, "isPublic": True},
+        {**ok, "pricingInfos": [{"pricingModel": "PAY_PER_EVENT"}]},
+        {**ok, "defaultRunOptions": {"memoryMbytes": 1024, "timeoutSecs": 180}},
+        {**ok, "defaultRunOptions": {"memoryMbytes": 256, "timeoutSecs": 300}},
+        {**ok, "defaultRunOptions": {"memoryMbytes": 256}},
+        {**ok, "versions": [{"envVars": [{"name": "RAPIDAPI_TRUST_INPUT_TIER", "value": "1"}]}]},
+    ]
+    for actor in bad:
+        assert guard.problems(actor, name), actor
+    found = guard.problems(bad[-1], name)
+    assert found == ["env var RAPIDAPI_TRUST_INPUT_TIER is set"]  # name only, never the value
+
+
+@pytest.mark.parametrize("name", sorted(RAPIDAPI))
+def test_rapidapi_push_sends_no_env_vars(monkeypatch, name):
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    calls = []
+
+    def request_fn(method, path, token, body=None, timeout=30, query=None):
+        calls.append((method, path, body))
+        if path.endswith("/versions") and method == "GET":
+            return {"items": [{"versionNumber": "0.1"}]}
+        if path.endswith("/builds"):
+            return {"id": "b", "status": "SUCCEEDED", "buildNumber": "0.1.9"}
+        return {}
+
+    assert push_source.main([name], fetch_fn=lambda n, t: {"id": "x", "name": n}, request_fn=request_fn, sleep_fn=lambda s: None) == 0
+    puts = [b for m, p, b in calls if m == "PUT"]
+    assert len(puts) == 1 and "envVars" not in puts[0]
+    assert all(f["name"].split("/")[0] != "storage" for f in puts[0]["sourceFiles"])

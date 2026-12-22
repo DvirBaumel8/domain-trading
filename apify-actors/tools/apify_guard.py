@@ -3,7 +3,8 @@
 
 Usage: apify_guard.py [--live --baseline FILE] <actor-folder-name> ...   (token from APIFY_TOKEN, never printed)
 Private path (default, PRIVATE allow-list): fails (exit 1) if isPublic is true, any pricing info exists, or
-defaultRunOptions.memoryMbytes != 256, or if wayback-domain-history timeoutSecs != 300.
+defaultRunOptions.memoryMbytes != 256, or if wayback-domain-history timeoutSecs != 300, or (the two RapidAPI backends)
+timeoutSecs != 180 or env var RAPIDAPI_TRUST_INPUT_TIER is set (names only, never values).
 Live path (--live, LIVE allow-list, already public and priced): fails if isPublic is not true, if any listing field
 (title, description, SEO text, categories, pricing) differs from the baseline taken before the push, if memory != 256
 (podcast-transcriber: 1024), if broken-link-auditor or podcast-transcriber timeoutSecs != 7200, or if an env var name went
@@ -25,7 +26,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE = "https://api.apify.com"
-PRIVATE = ("wayback-domain-history",)  # stays private, unpriced
+RAPIDAPI_PRIVATE = ("rapidapi-bulk-domain-availability-checker", "rapidapi-bulk-dns-email-auth-checker")  # RapidAPI backends: manual push only (CR-apify-push-rapidapi-manual-dispatch, 22 Dec 2026)
+PRIVATE = ("wayback-domain-history",) + RAPIDAPI_PRIVATE  # stay private, unpriced; never rebuilt by a merge (apify_changed.py reads LIVE only)
 LIVE = ("bulk-domain-availability-checker", "sitemap-url-extractor", "broken-link-auditor", "domain-checkup-report",
         "podcast-transcriber", "bulk-dns-email-auth-checker", "ai-brand-mention-check",
         "bulk-pagespeed-checker")  # the 8 public, priced Store actors (state of record: ops/live-manifest.json; bulk-pagespeed-checker pay-per-event since 26 Nov 2026)
@@ -39,7 +41,8 @@ LIMITED = "LIMITED_PERMISSIONS"  # every actor here reads its input and writes i
 PERMISSION_KEYS = ("actorPermissionLevel", "permissionLevel")
 TARGET_MEMORY_MB = 256
 MEMORY_MB = {"podcast-transcriber": 1024}  # ffmpeg and audio files; every other actor stays at TARGET_MEMORY_MB
-PRIVATE_TIMEOUTS = {"wayback-domain-history": 300}  # timeoutSecs the private path sets and checks
+PRIVATE_TIMEOUTS = {"wayback-domain-history": 300, **{n: 180 for n in RAPIDAPI_PRIVATE}}  # timeoutSecs the private path sets and checks
+PRIVATE_FORBIDDEN_ENV = {n: ("RAPIDAPI_TRUST_INPUT_TIER",) for n in RAPIDAPI_PRIVATE}  # set, it would put paying callers on the free caps (10)
 
 
 def target_memory(name: str) -> int:
@@ -68,6 +71,8 @@ def problems(actor: dict, name: str = "") -> list[str]:
     want = PRIVATE_TIMEOUTS.get(name)
     if want is not None and options.get("timeoutSecs") != want:
         out.append(f"defaultRunOptions.timeoutSecs is {options.get('timeoutSecs')}, expected {want}")
+    env = env_view(actor)
+    out += [f"env var {n} is set" for n in PRIVATE_FORBIDDEN_ENV.get(name, ()) if n in env]
     return out
 
 

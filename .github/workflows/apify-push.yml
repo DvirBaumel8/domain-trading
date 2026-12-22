@@ -2,7 +2,8 @@ name: apify-push
 
 # Two paths, one allow-list each (allow-lists live in apify-actors/tools). Never publishes or unpublishes, never sets prices or Store listing.
 # Which actor is public and which build is live: ops/live-manifest.json (the source of truth, checked daily by live-drift.yml); these comments never override it.
-# PRIVATE (manual): wayback-domain-history. Pushed private and unpriced; the guard fails if public or priced.
+# PRIVATE (manual only): wayback-domain-history, rapidapi-bulk-domain-availability-checker, rapidapi-bulk-dns-email-auth-checker. Pushed private and unpriced;
+#   the guard fails if public or priced, memory != 256, timeout != 300 (wayback) / 180 (RapidAPI), or RAPIDAPI_TRUST_INPUT_TIER is set. Never on a merge, never in all-new.
 # LIVE (manual, or on merge to main): bulk-domain-availability-checker, sitemap-url-extractor, broken-link-auditor, domain-checkup-report, bulk-dns-email-auth-checker, podcast-transcriber, ai-brand-mention-check, bulk-pagespeed-checker. Public and priced (manifest: expected_public true;
 #   podcast-transcriber: build 0.1.7 from the repo folder, manual push 19 Dec 2026);
 #   the guard fails if visibility, listing fields, price or an env var name changed. A merge rebuilds only the live actors whose folder changed (podcast-transcriber, ai-brand-mention-check and bulk-pagespeed-checker: manual only).
@@ -31,6 +32,8 @@ on:
           - domain-checkup-report
           - bulk-dns-email-auth-checker
           - wayback-domain-history
+          - rapidapi-bulk-domain-availability-checker
+          - rapidapi-bulk-dns-email-auth-checker
           - bulk-pagespeed-checker
           - ai-brand-mention-check
           - podcast-transcriber
@@ -67,7 +70,7 @@ jobs:
           else
             case "$ACTOR" in
               bulk-domain-availability-checker|sitemap-url-extractor|broken-link-auditor|domain-checkup-report|bulk-dns-email-auth-checker|podcast-transcriber|ai-brand-mention-check|bulk-pagespeed-checker) echo "MODE=live" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
-              wayback-domain-history) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
+              wayback-domain-history|rapidapi-bulk-domain-availability-checker|rapidapi-bulk-dns-email-auth-checker) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=$ACTOR" >> "$GITHUB_ENV" ;;
               all-new) echo "MODE=private" >> "$GITHUB_ENV"; echo "ACTORS=wayback-domain-history" >> "$GITHUB_ENV" ;;
               *) echo "actor not allowed"; exit 1 ;;
             esac
@@ -96,7 +99,7 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: python apify-actors/tools/apify_push_source.py $ACTORS
-      - name: Set run memory to 256 MB (source push leaves defaultRunOptions unchanged; live broken-link-auditor 7200 s; live podcast-transcriber 1024 MB, 7200 s)
+      - name: Set run memory to 256 MB (source push leaves defaultRunOptions unchanged; private wayback 300 s, RapidAPI 180 s; live broken-link-auditor 7200 s; live podcast-transcriber 1024 MB, 7200 s)
         if: env.ACTORS != ''
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
