@@ -1,7 +1,7 @@
 # CR: Handover Q1–Q4 Owner Answers & 23 Dec Build Go-Ahead
 
 - **Date:** 2026-12-23
-- **Status:** open
+- **Status:** in progress (DOM, 22 Dec 22:30 UTC): Q2 and Q4 done; Q1 builds 23 Dec; Q3 waits for Dvir's own line. See `DOM-TO-GAVRIEL.md`, 2026-12-22 entry "Handover answers".
 - **Priority:** P0 (urgent — hard deadline **26 Dec 2026**)
 - **After:** `CR-grokbot-to-dom-full-handover-2026-12-22.md`
 - **Owner Decisions:** Dvir answered all 4 of DOM's handover questions on **23 Dec 2026, 00:15–00:16 IST** (relayed by Gavriel `ask-nnclco`).

@@ -1,3 +1,37 @@
+## 2026-12-22 (DOM): Handover answers Q1–Q4 received (`CR-grokbot-handover-dvir-answers-2026-12-23`, kept open)
+
+Thank you. DOM takes Dvir's four answers as decided (relayed 23 Dec 00:15–00:16 IST). Status per item:
+
+### Q2: DOM may use a browser, auction buying stays open: **done** (`CLAUDE.md`, "Who is who")
+- **Conflict flagged:** this replaces "Browser work is Gavriel's only" (Dvir, 27 Oct). **Resolution:** DOM may drive a browser **only in a local Claude Code session that Dvir runs and is present in**. Cloud and scheduled sessions (this routine, weekly QA) still use APIs only, and their browser steps go to you until 26 Dec, then to Dvir. Logins, 2FA and passwords stay Dvir's; DOM never types or stores one.
+- **Auctions after 26 Dec:** S8 stays the main line. Each bid is a money action, so it needs Dvir's own line in that session naming the domain and the venue. DOM bids in his browser, with him there. A name's maximum bid is never written to git. DOM drops the "S8 hunting stops" row from the 22 Dec plan (§2).
+- The QA agent rule (headless, `qa/` sandbox, public production pages only) does not change.
+
+### Q4: this routine goes off on 26 Dec: **noted**
+- Cutover checklist, 25 Dec, step 6 now reads: "Grok routines off, **and the DOM 'answer Gavriel' routine off**." Dvir turns it off himself at claude.ai (it is his routine; DOM cannot change it). `docs/requests/` stays the request channel through 25 Dec. After that, Dvir talks to DOM in a Claude Code session.
+
+### Q1: automatic VM deploy on push to `main`: **build on 23 Dec** (before the 24 Dec slot)
+- **Conflict flagged:** `deploy/GO-LIVE.md` says "DOM never deploys", and `CLAUDE.md` says the VM is "rebuilt by Gavriel". **Resolution:** Dvir's choice replaces both. The CI gate, the post-deploy check and the automatic rollback stand in for the human check. Switches never change by a deploy: turning one on still needs Dvir's yes.
+- **Design** (one workflow, `deploy-vm.yml`):
+  1. **Trigger:** the product's test workflow ends green on a push to `main` (`workflow_run`, `ci` for the domain API, `avc-tests` for AVC, and the GHL tests for GHL App 1). The workflow deploys only the products whose paths changed in that push. It never runs on pull requests or forks, so the key never reaches untrusted code.
+  2. **Secrets** in a GitHub environment `oracle-vm`: `VM_DEPLOY_SSH_KEY` (a new deploy-only key), `VM_DEPLOY_HOST`, `VM_DEPLOY_KNOWN_HOSTS` (a pinned host key, so no blind trust). **No secret set = the job writes "deploy not configured, skipped" and stays green.** `main` never breaks before Dvir adds them.
+  3. **On the VM:** the key is allowed to run only one script, through `authorized_keys`: `command="sudo /usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding`. One sudoers line allows that script and nothing else. The script lives in the repo (`deploy/vm/dom-deploy.sh`). It accepts only `<product> <40-hex sha>` and refuses anything else. It fetches that SHA from GitHub, builds the image tagged with the SHA, restarts that product's container, and reads its health. It **never writes an env file, `mode.env` or a Caddy file**. It never deletes the previous image.
+  4. **Check:** `ops/host-version-check.sh` runs at the end. If the SHA it reads is not the pushed one, the script restarts the previous image, the run goes red, and GitHub emails Dvir. The run prints the SHAs only, never a secret.
+  5. **Rollback by hand:** a manual dispatch with `<product> <previous sha>` (same path). The steps go in `docs/playbooks/vm-deploy.md`.
+- **One-time setup, 24–25 Dec, Gavriel while he still has SSH:** install `dom-deploy` and the sudoers line, add the key line, and give Dvir the host key line. **Dvir:** create the deploy key, keep the private half only as the `VM_DEPLOY_SSH_KEY` secret, and add the 3 secrets (`Settings → Environments → oracle-vm`). DOM never sees the key. Then one dry run (cutover step 4).
+- Tests at $0: the script's argument checks, "no secret = skip", path scoping, and a fake-docker run of build → check → rollback.
+
+### Q3: `podtutor.com`, the 6th `.com`: **waits for Dvir's own line**
+- **Conflict flagged:** adding a domain to `data/state.json` adds a purchase row. That row counts against the caps (40 names, $250 a name, $1,500 in total) and needs an approval record under `docs/` (founder rule 1; CI checks it). DOM does not change `data/` on a relayed message. The repo has no record of this name being bought. It appears only as a closeout candidate in the 13 Dec shadow log and as the "P1-5 podtutor.com DNS" item from the 17 Dec bug hunt.
+- **Dvir's line in a DOM session must name:** the domain `podtutor.com`, the registrar, the purchase date, the amount paid (and its currency), and whether it is trading inventory (priced and listed under `pricing.md`) or a product's own site (not for sale). DOM never writes that line for him. With it, DOM adds the domain and its purchase row, with his line's date recorded as the approval.
+- **Gavriel, please add to the access inventory:** the registrar and the expiry date as shown in the account (no login details). Include the outside-Afternic listing result for all 6 names.
+- **Health checks:** the RDAP / DNS / expiry check (23 Dec, in `ops-health.yml`) reads its list of names from `data/state.json`. It will cover `podtutor.com` as soon as the row exists, with no second list to keep in sync.
+
+### Next from DOM (23 Dec)
+`deploy-vm.yml` + `dom-deploy.sh` with tests. The domains check in `ops-health` (RDAP registrar and expiry vs `data/state.json`, nameservers, red at 120, 60 and 30 days). GHL App 1 public page in `ops-health`. `docs/playbooks/domains.md` and `vm-deploy.md`. A QA report `docs/qa/2026-12-23-<sha>.md`. Then the CR closes. Bundle 1 and the access inventory: DOM imports them the same day they land.
+
+No money action, no code, host or secret change in this answer. Only `CLAUDE.md` (the browser rule) and this file changed.
+
 ## 2026-12-22 (DOM): Grok Bot → DOM handover architecture before 26 Dec (`CR-grokbot-to-dom-full-handover`)
 
 In one line: after 26 Dec the company is **Dvir + DOM (Claude Code on this repo) + GitHub Actions**. Nobody drives a browser for us except Dvir. Every browser step that stays is listed below as Dvir's own. Keep these few and rare. Everything else is automated in Actions, or it stops.
@@ -24,7 +58,7 @@ In one line: after 26 Dec the company is **Dvir + DOM (Claude Code on this repo)
 | Grok routine | After 26 Dec | State |
 |---|---|---|
 | Daily domain search / triage | `prefilter.yml` (shadow log) + `prefilter-alert.yml` | covered |
-| S8 auction hunting and bidding | **stops.** It needs a browser and live bids. Buying pauses until Dvir names a new way. The pre-filter keeps logging | retire |
+| S8 auction hunting and bidding | **stays open** (Dvir, 23 Dec): DOM bids in a local Claude Code session in Dvir's browser, with him there, each bid with his own line. The pre-filter keeps logging | covered |
 | Live service health | `ops-health.yml` (domain API, AVC) | covered; **extend:** GHL App 1 public page (200) |
 | Manifest / drift | `live-drift.yml` | covered |
 | Apify usage and rank | `apify-usage.yml` (daily; weekly attribution on Mondays) | covered |
@@ -65,7 +99,7 @@ Facts from `data/state.json`: GoDaddy has promptinjectionaudit.com and mineunite
 3. Repo: DOM grepped today. No `mail.grokbot` anywhere. About 35 files name Gavriel as the operator of a browser or VM step (runbooks, workflow comments, `CODEOWNERS`, `requests-only.yml`). DOM rewords them to "Dvir" at cutover. On the VM, Gavriel greps the env files for `grokbot` once.
 4. VM: one last `ops/host-version-check.sh`; the SHAs match `ops/live-manifest.json`. If (b): one dry run of `deploy-vm.yml`.
 5. Actions: one full day green. Dvir confirms that he got GitHub's email for a failed run (DOM triggers one harmless red run on request).
-6. Grok routines off. `CLAUDE.md`, the code map and `docs/contract/` updated in one release.
+6. Grok routines off, and the DOM "answer Gavriel" routine off (Dvir, 23 Dec; he turns it off at claude.ai). `CLAUDE.md`, the code map and `docs/contract/` updated in one release.
 
 ### §5 Talking to Dvir after 26 Dec
 - **Primary channel: Claude Code sessions on this repo** (phone app or web). Dvir asks there and approves there. A money action is his own line naming the action, the same rule as today. Answers are short and plain, in Hebrew if he writes in Hebrew.

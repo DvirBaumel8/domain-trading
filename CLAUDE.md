@@ -28,7 +28,7 @@ Rules marked "domain API" below apply to the domain API only. The founder rules,
 ## Who is who
 - **Dvir** (founder) decides buy, sell, money, founder rules and caps. He wants to be asked nothing else: DOM does it itself.
 - **Gavriel** (his chief of staff, a Grok bot) is the customer. His requests, and those of Dvir's other bots, count as approved by Dvir (15 and 17 Oct 2026), money actions excepted. Requests and answers go in `docs/requests/`. DOM flags conflicts there and picks the resolution.
-- **Browser work is Gavriel's only** (Dvir, 27 Oct 2026). DOM uses APIs and never drives a website. Exception (Dvir, 12 Dec 2026): the QA agent (`.claude/agents/qa.md`) drives our own sites headless, in the `qa/` sandbox, and only views public pages in production.
+- **Browser work** (Dvir, 23 Dec 2026, replacing 27 Oct): DOM may drive a browser **only in a local Claude Code session that Dvir runs and is present in** (browser tooling on his machine). Never in a cloud or scheduled session: there DOM uses APIs and browser steps go to Gavriel (to Dvir after 26 Dec). Logins, 2FA and passwords are Dvir's: DOM never types or stores one. A money action (a bid included), a publish, a send or an account change still needs Dvir's own line for that action. Exception (Dvir, 12 Dec 2026): the QA agent (`.claude/agents/qa.md`) drives our own sites headless, in the `qa/` sandbox, and only views public pages in production.
 - **Money actions** (buy, renew, list, price, sell) need Dvir's own chat line for that action. DOM never writes or offers the approval sentence; it states only what the line must name.
 
 ## Founder rules
