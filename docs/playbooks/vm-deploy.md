@@ -15,6 +15,14 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 
+## Made by hand on the VM (Gavriel, 25 Dec 2026)
+Not all in the repo yet (gap V-1 in `docs/internal/gaps.md`).
+- **systemd:** `mem-floor.service` (`/usr/local/bin/mem-floor.py`, holds `FLOOR_GIB` GiB against Oracle's idle reclaim; nice 19, MemoryMax 6G; not in the repo). `ghl-tick.timer` and `audit-tick.timer` (every 5 minutes, POST `/cron/tick` to GHL App 1 and 2): same as `ghl-app/deploy/scheduler/` and `ghl-audit-app/deploy/scheduler/` (the GHL service file differs only in its user line). No cron jobs.
+- **Files not in the repo:** `/opt/ghl/compose.oracle.yml` (app on loopback 8080, Caddy `ghl-caddy-1` on 80/443), `/opt/ghl/Caddyfile` (one block per public host), `/etc/iptables/rules.v4` (in: 22, 80, 443, ICMP only). Docker network `web`. Many `.bak-*` copies next to live files.
+- **Deploy setup:** user `dom-deploy`, `/usr/local/sbin/dom-deploy`, sudoers line, `/etc/dom-deploy.conf`, clone `/opt/dom-deploy/src` are in place; `/home/dom-deploy/.ssh/authorized_keys` is **not** (waits for Dvir's public key, setup steps 5-8).
+- **Extra containers:** `avc-test-app-1` (`/opt/avc-test`, test.check.answertrackerai.com, Polar sandbox, $0): keep. `ghl-db-1` (old Postgres of GHL App 1, before SQLite on 19 Dec): keep as the fallback until an off-VM backup of `ghl-app.db` exists and a restore was tried; retiring it is Dvir's yes. `avc-preview-app-1` (`/opt/avc-preview`, the 4 Dec preview): not needed; DOM stops it (files kept) in a session with SSH.
+- **Backups: none automatic and none off the VM** (no timer, no boot-volume backup policy, no bucket). Manual copies before deploys sit on the same disk: `/opt/ghl/backups/`, `/opt/audit/backups/`. AVC orders live in the private orders repo on GitHub. No data restore was ever tried. Gap B-1.
+
 ## How deploys work (Dvir, 23 Dec 2026: every push to `main` deploys)
 - **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
 - The job reads three secrets of the GitHub environment **`oracle-vm`**: `VM_DEPLOY_SSH_KEY` (deploy-only private key), `VM_DEPLOY_HOST` (`user@host`), `VM_DEPLOY_KNOWN_HOSTS` (the VM's host key line, pinned). **Any one missing: the run says "deploy not configured, skipped" and stays green.** Nothing deploys until Dvir adds them.

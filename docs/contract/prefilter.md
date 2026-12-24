@@ -6,7 +6,7 @@ A GitHub Actions job (`.github/workflows/prefilter.yml`). It tries every hour fr
 
 **Deadline check** (`npm run prefilter-deadline -- <folder>`, the last step, after the push): the run turns red when the day's three files are ready, it is 16:00 UTC (18:00 IST) or later, and `runs/DATE.json` is still missing. The day already logged, a time before 16:00 UTC, or files not ready: green. It runs only inside a run, so it cannot fire on a day GitHub starts no run at all; that day shows as a missing `runs/DATE.json` (and no `shadow log DATE` commit), which the weekly QA report counts. 
 
-**Missing-day alert** (`.github/workflows/prefilter-alert.yml`, `npm run prefilter-alert -- <folder>`): dispatch-only and read-only, sent by Gavriel's box routine at **17:30 UTC (19:30 IST)**. It is red when `runs/<today UTC>.json` is missing on `shadow-log`, whatever the reason. The file normally lands at 16:30-16:45 UTC, so do not dispatch it earlier.
+**Missing-day alert** (`.github/workflows/prefilter-alert.yml`, `npm run prefilter-alert -- <folder>`): read-only, on a GitHub schedule at **17:30 UTC (19:30 IST)** since 7.15.2 (Gavriel's box routine that dispatched it ends 26 Dec 2026), and by hand. It is red when `runs/<today UTC>.json` is missing on `shadow-log` at or after 17:00 UTC, whatever the reason. Before 17:00 UTC it judges nothing and stays green (the file normally lands at 16:30-16:45 UTC, and a late tick after UTC midnight must not check the new day). GitHub may drop a tick: that day has no alert, and the weekly QA report still counts missing days.
 
 It reads GoDaddy's public inventory files, drops what fails fixed rules, and logs the rest. It judges nothing and buys nothing. It is not a route: the files are too big for the API server.
 

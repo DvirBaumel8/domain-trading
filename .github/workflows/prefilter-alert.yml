@@ -1,11 +1,14 @@
 name: prefilter-alert
 
 # CR-prefilter-missed-schedule-and-alert: red when today's (UTC date) pre-filter file runs/<day>.json is missing on shadow-log.
-# Trigger: workflow_dispatch only, sent at 17:30 UTC (19:30 IST) by Gavriel's box routine. The day's file normally lands on
-# shadow-log at 16:30-16:45 UTC (8-15 Dec 2026), so an earlier check would be red on a normal day. A GitHub schedule is not used: this repo's
-# scheduled ticks arrive 3-10 hours late or not at all, and a late tick after UTC midnight would check the wrong day.
+# Trigger: a GitHub schedule at 17:30 UTC (19:30 IST) since 7.15.2 (Gavriel's box routine that dispatched it ends 26 Dec 2026), and by hand.
+# The day's file normally lands on shadow-log at 16:30-16:45 UTC (8-15 Dec 2026). This repo's scheduled ticks arrive hours late or not at
+# all: a tick before 17:00 UTC (a late one after UTC midnight included) judges nothing and stays green, so it never checks the wrong day.
+# A dropped tick means no alert that day; the weekly QA report still counts missing days.
 # Read-only: it writes nothing (the result is the run's colour and its job summary).
 on:
+  schedule:
+    - cron: '30 17 * * *'
   workflow_dispatch:
 
 permissions:

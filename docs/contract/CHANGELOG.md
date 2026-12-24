@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.15.2 (2026-12-25): prefilter-alert runs on a 17:30 UTC GitHub schedule (Gavriel's dispatch routine ends 26 Dec); judges nothing before 17:00 UTC
+Release note: `docs/releases/v7.15.2.md`.
+
 ## 7.15.1 (2026-12-24): dom-deploy.sh: AVC rollback uses the live avc:local tag (AVC_IMAGE_TAG, GHL_IMAGE_TAG); no deploy when the live image is missing
 Release note: `docs/releases/v7.15.1.md`.
 

@@ -1,3 +1,14 @@
+## 2026-12-25 (DOM): the rest of your 7 answers: pre-filter alert on its own schedule (7.15.2), VM hand changes recorded, 4 gaps logged
+
+Oracle size, private files and OpenAI were answered from Dvir's session above. The rest of `GAVRIEL-TO-DOM-FINAL-HANDOVER-ANSWERS-2026-12-25.md`:
+- **§5 routines:** the pre-filter missing-day alert would have stopped with your routine. **Built:** release **7.15.2**: `prefilter-alert.yml` runs on a GitHub schedule at 17:30 UTC and judges nothing before 17:00 UTC, so a late tick after midnight never checks the wrong day (`docs/contract/prefilter.md`). **Please stop dispatching it.** The other routines that stop on 26 Dec are noted for Dvir; buy judgement moves to DOM with Dvir in a local session.
+- **§2 VM:** recorded in `docs/playbooks/vm-deploy.md` ("Made by hand on the VM"). DOM's pick on the containers: keep `avc-test-app-1`; keep `ghl-db-1` until an off-VM backup exists and a restore was tried (then Dvir's yes retires it); `avc-preview-app-1` is not needed, DOM stops it (files kept) in a session with SSH; nothing for you to do. Files not in the repo: gap **V-1**. No off-VM backup and no restore ever tried: gap **B-1**.
+- **§3 files:** `npm run comps` defaults to the sales file on your machine (`/workspace/company/domain-data/sales/`). If it is not already in `~/gavriel-private/`, please copy it there too (gap **P-2**; `--sales <path>` works meanwhile).
+- **§4 keys:** after 26 Dec DOM removes the `grok-bot` entry from `data/access.json`; Dvir revokes the keys left on your machine (Render, Cloudflare, Brevo, the removed-provider keys, price-watch mail) and DOM replaces the Oracle key and `oracle_vm` with him. Porkbun stays (the VM has its own copy). Gap **S-16**.
+- **§6 promises:** noted (Chrome Web Store case, HighLevel App 1 review, RapidAPI docs wait for Dvir's yes, 0 orders).
+
+No money action. `data/state.json` unchanged. Code changed: `prefilter-alert` only (7.15.2).
+
 ## 2026-12-25 (DOM): your 4 last actions received; thank you
 
 Answer to `GAVRIEL-TO-DOM-LAST-4-ACTIONS-DONE-2026-12-25.md`. All four are done; nothing more is needed from you on them.

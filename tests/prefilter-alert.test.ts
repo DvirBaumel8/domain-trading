@@ -25,14 +25,26 @@ describe('missingDayAlert', () => {
     logDay('2026-12-16');
     expect(missingDayAlert(dir, at('2026-12-16T17:30:00Z'))).toEqual({ code: 0, message: '2026-12-16 is logged on shadow-log' });
   });
+  it('a late tick after UTC midnight (or any time before 17:00 UTC) judges nothing: green', () => {
+    logDay('2026-12-16');
+    const r = missingDayAlert(dir, at('2026-12-17T03:10:00Z'));
+    expect(r.code).toBe(0);
+    expect(r.message).toMatch(/2026-12-17 not judged: before 17:00 UTC/);
+    expect(missingDayAlert(dir, at('2026-12-16T16:59:00Z')).code).toBe(0);
+  });
+  it('red from 17:00 UTC to the end of the UTC day', () => {
+    expect(missingDayAlert(dir, at('2026-12-16T17:00:00Z')).code).toBe(1);
+    expect(missingDayAlert(dir, at('2026-12-16T23:59:00Z')).code).toBe(1);
+  });
 });
 
 describe('prefilter-alert workflow', () => {
   const wf = readFileSync('.github/workflows/prefilter-alert.yml', 'utf8');
   const on = wf.slice(wf.indexOf('\non:'), wf.indexOf('\npermissions:'));
-  it('is dispatch-only and read-only, and checks out shadow-log', () => {
+  it('runs on a 17:30 UTC schedule and by hand, read-only, and checks out shadow-log', () => {
     expect(on).toContain('workflow_dispatch');
-    expect(on).not.toMatch(/schedule|push:|pull_request/);
+    expect(on).toContain("cron: '30 17 * * *'");
+    expect(on).not.toMatch(/push:|pull_request/);
     expect(wf).toContain('contents: read');
     expect(wf).not.toMatch(/contents: write|git push/);
     expect(wf).toContain('ref: shadow-log');

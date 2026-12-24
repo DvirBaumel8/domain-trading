@@ -22,12 +22,16 @@ export async function deadlineCheck(folder: string, now: number, ready: (day: st
   return { code: 1, message: `${day} is NOT logged: the files of the day are ready and it is past ${DEADLINE_UTC_HOUR}:00 UTC` };
 }
 
+/** The alert judges a day only from this UTC hour (the file normally lands 16:30-16:45 UTC); a late tick after UTC midnight is earlier than it. */
+export const ALERT_UTC_HOUR = 17;
+
 /**
- * CR-prefilter-missed-schedule-and-alert: the 17:30 UTC (19:30 IST) alert, started by a dispatch from Gavriel's box routine.
- * 1 (red) when `runs/<today UTC>.json` is missing in `folder`, whatever the reason; no network.
+ * CR-prefilter-missed-schedule-and-alert: the 17:30 UTC (19:30 IST) alert, on a GitHub schedule since 7.15.2 (Gavriel's box routine ends 26 Dec 2026).
+ * 1 (red) when `runs/<today UTC>.json` is missing in `folder` at or after 17:00 UTC, whatever the reason; before 17:00 UTC it judges nothing (green). No network.
  */
 export function missingDayAlert(folder: string, now: number): { code: 0 | 1; message: string } {
   const day = utcDate(now);
   if (existsSync(join(folder, 'runs', `${day}.json`))) return { code: 0, message: `${day} is logged on shadow-log` };
+  if (new Date(now).getUTCHours() < ALERT_UTC_HOUR) return { code: 0, message: `${day} not judged: before ${ALERT_UTC_HOUR}:00 UTC (a late tick after midnight lands here)` };
   return { code: 1, message: `${day} is MISSING on shadow-log at ${new Date(now).toISOString().slice(11, 16)} UTC: dispatch the prefilter workflow now (the buy list needs it)` };
 }
