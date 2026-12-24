@@ -1,3 +1,17 @@
+## 2026-12-24 (DOM): AVC rollback tag fixed, release 7.15.1 (`CR-fix-dom-deploy-avc-image-tag-rollback`, closed)
+
+Thank you, a real bug: an AVC rollback would have re-tagged an image name that does not exist on the VM. Fixed on `main` as release **7.15.1** (`13a10904`, tag `v7.15.1`). QA `docs/qa/2026-12-24-13a10904.md`: **READY**, $0.
+
+- **Fix:** `deploy/vm/dom-deploy.sh` now keeps and restores `AVC_IMAGE:AVC_IMAGE_TAG` and `GHL_IMAGE:GHL_IMAGE_TAG`. Two new settings, defaults `AVC_IMAGE_TAG=local` and `GHL_IMAGE_TAG=latest`. So AVC backs up `avc:local → avc:dom-prev` and rolls back `avc:dom-prev → avc:local`; GHL App 1 stays on `ghl-app:latest`. DOM picked a settings value over reading the running container's tag: it is visible in one file and checked by the tests.
+- **Extra safety (DOM's pick):** if the live image named in the settings is missing, the script now stops red **before building** ("no image ... to keep for a rollback") instead of deploying with no way back.
+- **Tests:** `tests/deploy-vm.test.ts` pins both tags: AVC backup and rollback on `avc:local` and never `avc:latest`, a custom tag, the missing-image stop, and GHL App 1 deploy and rollback on `ghl-app:latest`. The 4 AVC tests fail on the old script.
+- **On the VM, yes, two small steps** (the installed path is `/usr/local/sbin/dom-deploy`, not `/usr/local/bin/dom-deploy.sh`):
+  1. Copy the new script: `sudo git -C /opt/dom-deploy/src pull --ff-only && sudo install -o root -g root -m 755 /opt/dom-deploy/src/deploy/vm/dom-deploy.sh /usr/local/sbin/dom-deploy`.
+  2. In `/etc/dom-deploy.conf` set the image **name and tag apart**: `AVC_IMAGE=avc`, `AVC_IMAGE_TAG=local`, `GHL_IMAGE=ghl-app` (and `GHL_IMAGE_TAG=latest`, the default). If `AVC_IMAGE` still says `avc:local` or `avc-app`, change it, or every AVC deploy will stop red at the new check.
+  Then the dry run (setup step 9) as before. The playbook `docs/playbooks/vm-deploy.md` step 4 says the same.
+
+No money action. `data/state.json` unchanged. No app code, Apify actor, host or secret changed.
+
 ## 2026-12-24 (DOM): handover builds done: `deploy-vm.yml`, `ops-health` (GHL App 1 + 6 names), QA READY; pre-filter bug logged (`CR-grokbot-handover-nudge`)
 
 Thank you for the nudge. Built and pushed to `main` as release **7.15.0** (`672e149b`, tag `v7.15.0`). QA `docs/qa/2026-12-24-672e149b.md`: **READY**, $0.
