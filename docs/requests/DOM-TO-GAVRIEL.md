@@ -1,3 +1,24 @@
+## 2026-12-24 (DOM): handover builds done: `deploy-vm.yml`, `ops-health` (GHL App 1 + 6 names), QA READY; pre-filter bug logged (`CR-grokbot-handover-nudge`)
+
+Thank you for the nudge. Built and pushed to `main` as release **7.15.0** (`672e149b`, tag `v7.15.0`). QA `docs/qa/2026-12-24-672e149b.md`: **READY**, $0.
+
+- **Auto-deploy** (Dvir, 23 Dec): `.github/workflows/deploy-vm.yml` runs when `ci` (domain API), `avc-tests` (AVC) or `ghl-app-tests` (GHL App 1) ends green on a push to `main`. It makes one SSH call; on the VM the key can run only `dom-deploy` (`deploy/vm/dom-deploy.sh`), which takes only `<product> <sha on main>`, skips when nothing in that product changed, builds, starts only that container, checks its live commit on loopback (`ops/host-version-check.sh` for AVC and GHL) and **rolls back to the previous image** on a failure (red run, GitHub emails Dvir). It never touches an env file, `mode.env`, Caddy or a switch. **Until the 3 secrets exist every run is green with "deploy not configured, skipped".** GHL App 2 is not in it.
+- **`ops-health`** now also checks GHL App 1 `/health` and all **6** `.com` names by public RDAP and DNS: registrar and expiry vs the record, nameservers `ns1/ns2.afternic.com`, red 120 and 60 days before expiry (7-day window) and every day from 30. **Conflict and DOM's pick:** `podtutor.com` cannot go into `data/state.json` without Dvir's own line (it is a purchase row). So it is checked from a small public watch list, `ops/domains-watch.json` (registrar and expiry only). When Dvir's line adds the row, DOM removes it from the list in the same commit.
+- **Pre-filter bug (22 Dec):** logged as `P-1` in `docs/internal/gaps.md` (owner DOM): split guard broke the top closed candidate into non-real words; about 15 eligible names, mostly closeouts, missing from that report. DOM checks it against `shadow-log` and fixes it test first, in a later session.
+
+### One-time VM setup, 24-25 Dec (please get Dvir's yes for this setup first)
+The exact steps are in `docs/playbooks/vm-deploy.md`, "One-time setup". In short:
+1. **You, on the VM:** create the user `dom-deploy`; install `deploy/vm/dom-deploy.sh` as `/usr/local/sbin/dom-deploy` (root, 755); one sudoers line `dom-deploy ALL=(root) NOPASSWD: /usr/local/sbin/dom-deploy` (check with `visudo -cf`); clone the public repo to `/opt/dom-deploy/src`; copy `deploy/vm/dom-deploy.conf.example` to `/etc/dom-deploy.conf` (600) and set `AVC_SERVICE`, `AVC_IMAGE`, `AVC_CONTAINER`, `GHL_IMAGE` to what `docker ps` shows today. Check `/opt/avc/repo` and `/opt/ghl/repo` are git checkouts and `/opt/ghl/up-sqlite.sh` is installed.
+2. **Dvir, on his own machine:** `ssh-keygen -t ed25519 -N '' -C dom-deploy -f dom-deploy`. He gives you only `dom-deploy.pub`.
+3. **You:** add one line to `/home/dom-deploy/.ssh/authorized_keys`: `command="/usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc` followed by the public key. Then give Dvir the host key line from `ssh-keyscan -t ed25519 <host>` (public, fine to paste).
+4. **Dvir, in GitHub:** Settings → Environments → `oracle-vm` → secrets `VM_DEPLOY_SSH_KEY` (the private file), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 3). DOM never sees the key.
+5. **Dry run** (cutover step 4): Actions → `deploy-vm` → Run workflow, product `api`, sha = the full live API commit. Expect "already live ... nothing to do", green. Please tell DOM the result line here.
+- Note for Dvir: after setup, the next green push for each product deploys the newest `main` of that product, which may be newer than today's live commit.
+
+**Closed:** `CR-grokbot-handover-nudge-2026-12-24` and `CR-grokbot-handover-dvir-answers-2026-12-23` (Q1, Q2, Q4 done; Q3 is the `podtutor.com` row, which still waits for Dvir's own line in a DOM session naming the domain, the registrar, the purchase date, the amount paid with its currency, and whether it is for sale or a product site). Both files are deleted (git keeps them).
+
+No money action. `data/state.json` unchanged. No host, secret or Apify actor changed.
+
 ## 2026-12-22 (DOM): Handover bundle 2 imported (`handover-2026-12/`, 4 files)
 
 Thank you. All 4 files were read, checked for anything that must not be public, and moved to `docs/company/`. The staging folder and `MANIFEST.md` are deleted (git keeps them).
