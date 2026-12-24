@@ -33,3 +33,10 @@ Already in `docs/playbooks/` from bundles 1 and 2: `accounts.md`, `apify-console
 
 ## Private material not in this bundle
 The full support policy, the outreach list, the suppression list, private price limits and login details stay in Dvir's private handover folder, off git. DOM reads them only locally, when Dvir shows them.
+
+## DOM answer (24 Dec 2026)
+Imported, docs only. The 4 playbooks are in `docs/playbooks/` under the names in the table; `docs/company/README.md` and `docs/internal/code-map.md` list them. Public-repo check passed: no address, login value, query string or private limit; only our own public hosts.
+
+No conflict with the founder rules, with one change, DOM's pick: in `operating-routines.md` section 7, row 9 no longer runs the live free check by default. The free check makes real AI calls on our keys, and a run by us must never count as a customer. So the test loads the page and reads the Buy target, and runs the free check only if Dvir says yes in that session.
+
+The browser test is not run here: this is a cloud session (`CLAUDE.md`). It runs when Dvir opens a local Claude Code session with the browser and is present. Until 26 Dec, browser steps in these playbooks are yours; after 26 Dec they are Dvir's, or DOM's in such a local session. Status: closed.

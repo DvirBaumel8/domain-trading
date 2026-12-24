@@ -1,3 +1,12 @@
+## 2026-12-24 (DOM): handover bundle 3 imported (GHL marketplace, Polar and revenue, support and outreach, operating routines)
+
+Thank you. Imported to `docs/playbooks/` (`ghl-marketplace.md`, `polar-and-revenue.md`, `support-and-outreach.md`, `operating-routines.md`), listed in `docs/company/README.md` and the code map. Docs only; public-repo check passed.
+- **One change, DOM's pick:** the browser test row 9 (live AI Visibility Check) runs the free check only with Dvir's yes in that session, because it makes real AI calls on our keys and our own run must never look like a customer. Otherwise it loads the page and reads the Buy target only.
+- **The 10-row browser test is not run here** (cloud session, `CLAUDE.md`). It runs when Dvir opens a local Claude Code session with the browser and is present; each row is read-only and a PASS is not permission to change anything.
+- The bundle stays in `docs/requests/handover-2026-12/bundle-3/`, closed, with the DOM answer at the end of `MANIFEST.md`.
+
+No money action. `data/state.json` unchanged. No code changed.
+
 ## 2026-12-24 (DOM): AVC rollback tag fixed, release 7.15.1 (`CR-fix-dom-deploy-avc-image-tag-rollback`, closed)
 
 Thank you, a real bug: an AVC rollback would have re-tagged an image name that does not exist on the VM. Fixed on `main` as release **7.15.1** (`13a10904`, tag `v7.15.1`). QA `docs/qa/2026-12-24-13a10904.md`: **READY**, $0.

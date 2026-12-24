@@ -103,6 +103,6 @@ Tests: `tests/app.test.ts` (every route), `tests/prefilter.test.ts` (the job, th
 | Who may read | `data/access.json` |
 | The pricing rules (by hand) | `docs/internal/pricing.md` |
 | Company brief, Dvir's decisions, lessons, incidents, listings snapshot, research and kill index (public, from the 23 Dec 2026 handover) | `docs/company/` (index `README.md`) |
-| Runbooks: VM deploy, Apify console, RapidAPI Studio, Chrome Web Store, domains, accounts (names only) | `docs/playbooks/` |
+| Runbooks: VM deploy, Apify console, RapidAPI Studio, Chrome Web Store, domains, accounts (names only), GHL marketplace, Polar and revenue, support and outreach, operating routines (with the read-only browser test, section 7) | `docs/playbooks/` |
 | Open items | `docs/internal/gaps.md` |
 | Distribution channels and the visit counter (DOM view) | `docs/internal/distribution-dom-view-2026-12-12.md` |
