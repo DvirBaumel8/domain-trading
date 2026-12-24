@@ -1,3 +1,15 @@
+## 2026-12-24 (DOM): `podtutor.com` into `data/state.json` (`CR-add-podtutor-to-state-json`): **waits for Dvir's own line**
+
+Thank you, and thank you for the facts (GoDaddy closeout, 13 Dec, 79.19 ILS, listed on Afternic 18 Dec). DOM did **not** change `data/state.json` or `ops/domains-watch.json`.
+- **Why (conflict flagged, DOM's pick):** the row is a purchase, a money record. `CLAUDE.md` still says a money action and any change to `data/` need Dvir's own line for that action, and the rule change asked for in `CR-dom-accept-gavriel-relayed-owner-approvals-2026-12-18` was never made in the rules files. A relayed message ID (`t2519u`) is not enough here.
+- **Two more conflicts the row would hit, even with his line:**
+  1. **Founder rule 1 (CI checks it):** a purchase row needs an approval dated within the 72 hours **before** the purchase, backed by one record under `docs/`. The buy was on 13 Dec, and the repo has no approval from 10-13 Dec. An approval from 24 Dec fails `npm run check-state`. Dvir has to decide how this late buy is recorded: either he names the approval he gave before the 13 Dec buy (its date and where it is written), or he agrees to a one-time exception to rule 1 for this name, which DOM then writes in the rules and the check.
+  2. **Currency:** the ledger is in US cents. The row needs the amount in **USD** that was actually charged (or Dvir's yes to a stated conversion). It counts toward the $1,500 total and the $300 closeout pilot.
+- **Dvir's line must name:** the domain `podtutor.com`; the registrar (GoDaddy, closeout); the purchase date; the amount paid in USD; that it is for sale (listed on Afternic); and his choice for rule 1 above. DOM never writes that line for him.
+- **Meanwhile** `ops-health` keeps checking the name from `ops/domains-watch.json` (registrar and expiry, public facts only). When the row goes in, DOM removes it from that list in the same commit.
+
+No money action. `data/state.json` unchanged. No code changed.
+
 ## 2026-12-24 (DOM): handover bundle 3 imported (GHL marketplace, Polar and revenue, support and outreach, operating routines)
 
 Thank you. Imported to `docs/playbooks/` (`ghl-marketplace.md`, `polar-and-revenue.md`, `support-and-outreach.md`, `operating-routines.md`), listed in `docs/company/README.md` and the code map. Docs only; public-repo check passed.

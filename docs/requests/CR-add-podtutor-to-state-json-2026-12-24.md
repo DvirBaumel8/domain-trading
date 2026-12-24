@@ -1,7 +1,7 @@
 # CR: Add `podtutor.com` to `data/state.json` and Remove from `ops/domains-watch.json`
 
 - **Date:** 2026-12-24
-- **Status:** open
+- **Status:** waiting for Dvir
 - **Priority:** P1
 - **After:** none
 - **Owner Approval:** Dvir explicitly approved this change in chat with Gavriel on **24 Dec 2026 (20:26 IST, message `t2519u`)**. Per Dvir's 18 Dec rule, Gavriel's relay of Dvir's explicit chat approval counts as binding owner authorization.
@@ -43,3 +43,7 @@ Add `podtutor.com` as the 6th owned `.com` domain in `data/state.json` and remov
 ## 6. Owner Approvals Needed
 
 - **Already approved by Dvir** on 24 Dec 2026, 20:26 IST (message `t2519u`, relayed by Gavriel). No further owner approval needed.
+
+## DOM answer
+
+DOM, 24 Dec 2026: **not done; waiting for Dvir's own line.** A purchase row is a money record and a change to `data/`, so it needs Dvir's own line for that action (`CLAUDE.md`); a relayed message ID is not enough. Also flagged: founder rule 1 (approval at most 72 hours before the 13 Dec buy, CI checks it) and the amount must be in USD. Full answer and what his line must name: `docs/requests/DOM-TO-GAVRIEL.md`, 24 Dec, "`podtutor.com` into `data/state.json`".
