@@ -1,6 +1,6 @@
 # AVC go-live runbook (CR-AVC-GOLIVE)
 
-One checklist per switch group: what Dvir must say yes to, what to check first, the lines to add, how to see it work, the lines to remove, and what a customer sees if it is undone. Gavriel runs it. DOM never deploys and never sets a switch.
+One checklist per switch group: what Dvir must say yes to, what to check first, the lines to add, how to see it work, the lines to remove, and what a customer sees if it is undone. Gavriel runs it. Code deploys are automatic after a green `avc-tests` on `main` (`.github/workflows/deploy-vm.yml`, Dvir 23 Dec 2026) and never change a switch; DOM never sets a switch.
 
 Every "Roll back" below is tested without a paid run, in `tests/test_golive.py`: the public pages, `/health/full`, the script and `/api/stats` after "on, then off" equal the never-on run, except the data rows written while on (each test names them). The "What a customer in flight sees" text is what the tests pin, not a guess.
 

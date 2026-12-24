@@ -1,0 +1,62 @@
+name: deploy-vm
+
+# Dvir, 23 Dec 2026: every push to main deploys to the Oracle VM once that product's tests pass. Design: docs/playbooks/vm-deploy.md.
+# Trigger: ci (domain API), avc-tests (AVC) or ghl-app-tests (GHL App 1) ends green on a push to main. Each of those is already
+# path-scoped, and dom-deploy on the VM skips again when the product's paths did not change since the live sha.
+# Never on a pull request or a fork. Secrets only in the environment oracle-vm; none set = "deploy not configured, skipped", green.
+# By hand (rollback): Run workflow with a product and a sha on main.
+on:
+  workflow_run:
+    workflows: [ci, avc-tests, ghl-app-tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      product:
+        description: api, avc or ghl
+        required: true
+        type: choice
+        options: [api, avc, ghl]
+      sha:
+        description: full 40-character commit on main
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment: oracle-vm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Product and sha
+        id: pick
+        env:
+          WF: ${{ github.event.workflow_run.name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          IN_PRODUCT: ${{ inputs.product }}
+          IN_SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then p=$IN_PRODUCT; s=$IN_SHA; else
+            case "$WF" in ci) p=api ;; avc-tests) p=avc ;; ghl-app-tests) p=ghl ;; *) echo "unknown workflow"; exit 1 ;; esac; s=$RUN_SHA; fi
+          [[ "$p" =~ ^(api|avc|ghl)$ ]] && [[ "$s" =~ ^[0-9a-f]{40}$ ]] || { echo "bad product or sha"; exit 1; }
+          echo "product=$p" >> "$GITHUB_OUTPUT"; echo "sha=$s" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        env:
+          VM_DEPLOY_SSH_KEY: ${{ secrets.VM_DEPLOY_SSH_KEY }}
+          VM_DEPLOY_HOST: ${{ secrets.VM_DEPLOY_HOST }}
+          VM_DEPLOY_KNOWN_HOSTS: ${{ secrets.VM_DEPLOY_KNOWN_HOSTS }}
+        run: bash deploy/vm/deploy-client.sh "${{ steps.pick.outputs.product }}" "${{ steps.pick.outputs.sha }}"

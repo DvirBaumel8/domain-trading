@@ -5,10 +5,10 @@
 ## The products (one company, one repo; Dvir, 12 Dec 2026)
 | Product | Path | Status | Test | Deploy |
 |---|---|---|---|---|
-| Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Oracle VM (`deploy/domain-api/`), rebuilt by Gavriel after `ci` passes |
-| AI Visibility Check (Py) | `ai-visibility-check/` (`site/`, `engine/`) | live; many features behind switches, off (`deploy/GO-LIVE.md`) | `avc-tests.yml`: `pytest --disable-socket` on `tests/` and `engine/tests/` | VM by Gavriel, per `deploy/GO-LIVE.md` |
+| Domain API (TS) | `src/`, `tests/`, `data/` | live, read-only | `npm test && npx tsc --noEmit && npm run build && npm run check-state` | Oracle VM (`deploy/domain-api/`), by `deploy-vm.yml` after `ci` passes on `main` (Dvir, 23 Dec 2026; skipped until its 3 secrets exist) |
+| AI Visibility Check (Py) | `ai-visibility-check/` (`site/`, `engine/`) | live; many features behind switches, off (`deploy/GO-LIVE.md`) | `avc-tests.yml`: `pytest --disable-socket` on `tests/` and `engine/tests/` | VM by `deploy-vm.yml` after `avc-tests` passes on `main`; switches only per `deploy/GO-LIVE.md` |
 | Apify actors (Py) | `apify-actors/` | 8 public priced actors, the rest private (`ops/live-manifest.json`) | `apify-actors.yml` (each actor's `tests/` and the repo-level `tests/`) | `apify-push.yml`: live actors rebuild on a merge to `main` |
-| GHL app (Py) | `ghl-app/` | draft, not submitted | `python -m unittest discover -s tests` | Docker, not deployed |
+| GHL app (Py) | `ghl-app/` | live at answertrackerai.com; 1.0.0 in Marketplace review | `python -m unittest discover -s tests` | VM by `deploy-vm.yml` after `ghl-app-tests` passes on `main` |
 | GHL audit app (Py) | `ghl-audit-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
 | GHL health app (Py) | `ghl-health-app/` | draft, not submitted | `python3 -m unittest discover -s tests -t .` | Docker, not deployed |
 | Chrome extension (JS) | `chrome-ext/` | store package built | `npm test` in `chrome-ext/` | Chrome Web Store, by hand |

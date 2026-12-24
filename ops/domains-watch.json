@@ -1,0 +1,11 @@
+{
+  "about": "Names we hold that data/state.json does not record yet. scripts/ops-health.ts domains checks them like owned names (public RDAP and DNS only). Remove a name here in the same commit that adds its row to data/state.json. Public facts only: no price, floor or approval.",
+  "names": [
+    {
+      "domain": "podtutor.com",
+      "registrar": "godaddy",
+      "expiry_date": "2027-11-05",
+      "note": "6th .com (INC-2026-12-21-02). Its purchase row waits for Dvir's own line in a DOM session (docs/playbooks/domains.md)."
+    }
+  ]
+}

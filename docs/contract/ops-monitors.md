@@ -1,12 +1,14 @@
 # Ops monitors in GitHub Actions (CR-ops-github-actions-monitors)
 
-Three free scheduled jobs. A green run writes nothing to `main` and sends nothing; **a red run is the alert** (GitHub's own failure notice, and the bots' event-driven watch on this repo). No secret, no AI call, no third-party monitor.
+Three free scheduled jobs, and the deploy job at the end. A green run writes nothing to `main` and sends nothing; **a red run is the alert** (GitHub's own failure notice, and the bots' event-driven watch on this repo). No secret, no AI call, no third-party monitor.
 
 ## `ops-health` (`.github/workflows/ops-health.yml`, `scripts/ops-health.ts`)
 - **When:** once a day, cron `17 5 * * *` (UTC; GitHub may start it hours late), and by hand (`workflow_dispatch`).
 - **API step:** `GET <host>/health/ping`, host = the repo variable `OPS_API_BASE` if set, else `https://domain-trading-api.92.4.213.108.sslip.io` (the Oracle VM); the variable can point the check at another host without a code change, until it answers, for up to about 4 minutes (70 s a try, waits 5, 10, 20, 40 s). Passes on HTTP 200 with `"status": "ok"`. `/health` and `/report` need a token, so the job does not read them.
 - **AVC step:** `GET https://check.answertrackerai.com/health`, 3 tries. Passes on HTTP 200 with `"ok": true`; nothing else in the body is read.
-- **Red means:** the API did not answer in time, answered non-200, or `status` was not `ok`; or the AVC check failed. The failing step names which, and the job summary has the reason.
+- **GHL App 1 step:** `GET https://answertrackerai.com/health`, 3 tries, the same pass rule as AVC.
+- **Domains step:** every `owned` name of `data/state.json`, plus the names in `ops/domains-watch.json` that the state does not hold yet (today `podtutor.com`, until Dvir's line adds its row). Per name: public RDAP `https://rdap.verisign.com/com/v1/domain/<name>` (registrar must match the record's `registrar`, expiry day must equal `expiry_date`) and DNS-over-HTTPS `https://dns.google/resolve?name=<name>&type=NS` (exactly `ns1.afternic.com` and `ns2.afternic.com`, the Afternic lander). Expiry alert: red in the 7 days up to 120 and up to 60 days before expiry, and every day from 30 days. One `PASS`/`FAIL` line per name; a watch-list name is labelled.
+- **Red means:** the API did not answer in time, answered non-200, or `status` was not `ok`; or the AVC or GHL App 1 check failed; or a name's registrar, expiry or nameservers differ from the record, RDAP or DNS could not be read, or an expiry alert is due. The failing step names which, and the job summary has the reason.
 - **Green summary:** version, commit, response time in ms and tries.
 
 ## `ops-inventory` (`.github/workflows/ops-inventory.yml`, `scripts/ops-inventory.ts`)
@@ -28,3 +30,8 @@ Three free scheduled jobs. A green run writes nothing to `main` and sends nothin
 - **Not read from CI:** the AVC, App 1 and App 2 SHAs (`/health/full` is loopback-only, `/api/ops/version` needs the cron bearer). Their rows say NOT CHECKED; Gavriel runs `bash ops/host-version-check.sh` on the VM (loopback GETs, the secret read inside the script and never printed; prints `app`, `version`, `sha` only) and DOM records the SHAs in the manifest.
 - **Output:** a table in the job summary: surface | field | expected | live | status | note. Status `MATCH`, `MISMATCH`, `KNOWN DRIFT` (labelled in the manifest, with its reason), `UNKNOWN` (could not be read: a warning, never a match), `NOT CHECKED`.
 - **Red means:** any `MISMATCH` or `KNOWN DRIFT` (exit 1): a public actor that should not be, an actor missing live or missing from the manifest, a build, version or commit that differs. A bad manifest exits 2.
+
+## `deploy-vm` (`.github/workflows/deploy-vm.yml`, `deploy/vm/`)
+- **What:** deploys the domain API, AVC or GHL App 1 to the Oracle VM when `ci`, `avc-tests` or `ghl-app-tests` ends green on a push to `main` (Dvir, 23 Dec 2026); by hand with a product and a sha on `main` (rollback). Steps and one-time setup: `docs/playbooks/vm-deploy.md`.
+- **Skipped (green):** the `oracle-vm` environment lacks `VM_DEPLOY_SSH_KEY`, `VM_DEPLOY_HOST` or `VM_DEPLOY_KNOWN_HOSTS`; the product's paths did not change since the live sha; the sha is already live.
+- **Red means:** the build, the start or the loopback commit check failed; the VM then runs the previous image again. The summary line names the product and the SHAs, never a secret.

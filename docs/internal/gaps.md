@@ -14,4 +14,5 @@
 | T-2 | AVC storage: SqliteStore, migrate, backup and reconcile scripts built and switched off (826c3d62). Left: Gavriel's M1 dry run, then the cutover window (CR-avc-sqlite-store-2026-12-13) | Gavriel (VM), DOM (review) |
 | T-3 | Apify: shared LLM helpers (podcast-transcriber, ai-brand-mention-check) and shared sitemap parsing (sitemap-url-extractor, broken-link-auditor) | DOM |
 | T-4 | ghl-app token sealing onto `ghl_common.tokens` (owner-bound); needs a one-time data migration | DOM |
+| P-1 | Pre-filter, 22 Dec 2026 run (reported by the bots 24 Dec, not yet checked by DOM against `shadow-log`): the split guard broke the top closed candidate into non-real words, and about 15 eligible names, mostly closeouts, were missing from that day's report. Next: compare `runs/2026-12-22.json` with the day's closeout file, find where those rows dropped out, fix test first | DOM |
 | T-5 | shadow-log retention, once `runs/` totals live in their own file | DOM |

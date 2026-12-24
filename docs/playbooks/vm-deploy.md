@@ -12,32 +12,43 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 
-## How deploys worked until 22 Dec
-- A push to `main` did **not** deploy. After CI passed, an operator connected to the VM over SSH from the Grok Bot machine and rebuilt the app at the signed-off commit.
-- The SSH private part for that access exists only on the Grok Bot machine. It must reach Dvir before 26 Dec (see the private handover checklist; it is never put in git).
-- **Dvir's decision, 23 Dec:** every push to the main branch deploys that code to the server. DOM builds this (for example a manual or automatic `deploy-vm.yml` with a deploy-only SSH entry that Dvir adds himself). Until it exists, a deploy is a manual SSH step.
+## How deploys work (Dvir, 23 Dec 2026: every push to `main` deploys)
+- **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
+- The job reads three secrets of the GitHub environment **`oracle-vm`**: `VM_DEPLOY_SSH_KEY` (deploy-only private key), `VM_DEPLOY_HOST` (`user@host`), `VM_DEPLOY_KNOWN_HOSTS` (the VM's host key line, pinned). **Any one missing: the run says "deploy not configured, skipped" and stays green.** Nothing deploys until Dvir adds them.
+- It runs `deploy/vm/deploy-client.sh`, which makes one SSH call carrying only `<product> <sha>`. On the VM the key can run one program only, `/usr/local/sbin/dom-deploy` (a copy of `deploy/vm/dom-deploy.sh`). It:
+  1. accepts only `api|avc|ghl` and a 40-hex sha that is on `origin/main`;
+  2. skips when the product's paths did not change since the live sha, or the sha is already live;
+  3. builds that sha (`domain-api:<sha>`; AVC with `GIT_SHA`; GHL through `/opt/ghl/up-sqlite.sh`) and starts **only** that product's container. AVC and GHL keep the running image as `<image>:dom-prev` first;
+  4. checks the live commit on loopback (`/health/ping` for the API, `ops/host-version-check.sh` for AVC and GHL);
+  5. on a failed build, start or check, starts the previous image again and exits 1, so the run is red and GitHub emails Dvir.
+- It never writes or prints an env file, `mode.env` or a Caddy file, never deletes an image or volume, never runs `down` or `--remove-orphans`. **A switch never changes by a deploy**: turning one on still needs Dvir's yes (`deploy/GO-LIVE.md`). Build output stays on the VM in `/var/log/dom-deploy.log`; the run log shows product, step and SHAs only.
+- Note: the first deploy of each product after setup brings it to the newest green `main`, which can be newer than the commit in the table above.
+
+## One-time setup (24-25 Dec 2026, Gavriel on the VM while he has SSH, then Dvir in GitHub)
+Gavriel, on the VM (as the sudo user). Ask Dvir's yes for this setup first. Print no env file and no key.
+1. User and program: `sudo useradd --system --create-home --shell /bin/bash dom-deploy`; `sudo install -o root -g root -m 755 <repo>/deploy/vm/dom-deploy.sh /usr/local/sbin/dom-deploy`.
+2. Sudo, one line only: `echo 'dom-deploy ALL=(root) NOPASSWD: /usr/local/sbin/dom-deploy' | sudo tee /etc/sudoers.d/dom-deploy && sudo chmod 440 /etc/sudoers.d/dom-deploy && sudo visudo -cf /etc/sudoers.d/dom-deploy`.
+3. Source clone (public repo, root-owned): `sudo mkdir -p /opt/dom-deploy && sudo git clone https://github.com/DvirBaumel8/domain-trading.git /opt/dom-deploy/src`.
+4. Settings: `sudo install -m 600 <repo>/deploy/vm/dom-deploy.conf.example /etc/dom-deploy.conf`, then set `AVC_SERVICE`, `AVC_IMAGE`, `AVC_CONTAINER` and `GHL_IMAGE` to what runs today (`docker ps --format '{{.Names}} {{.Image}}'`; `docker compose -f /opt/avc/compose.yml config --services`). Check that `/opt/avc/repo` and `/opt/ghl/repo` are git checkouts (`git -C <dir> rev-parse HEAD`) and that `/opt/ghl/up-sqlite.sh` is installed.
+5. Dvir makes the key on **his own machine**: `ssh-keygen -t ed25519 -N '' -C dom-deploy -f dom-deploy`. He sends Gavriel only the public half (`dom-deploy.pub`).
+6. Gavriel adds one line to `/home/dom-deploy/.ssh/authorized_keys` (dir 700, file 600, owner `dom-deploy`):
+   `command="/usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAA... dom-deploy`
+7. Gavriel gives Dvir the host key line: `ssh-keyscan -t ed25519 <public host name or IP>` (public data, safe to paste).
+8. Dvir, in GitHub: Settings → Environments → `oracle-vm` (created by the first run) → add the secrets `VM_DEPLOY_SSH_KEY` (the whole private file `dom-deploy`), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 7). Then he deletes the private file from his machine or keeps it only in his password manager. Optional: under the environment, "Deployment branches" = `main` only.
+9. Dry run: Actions → `deploy-vm` → Run workflow, product `api`, sha = the full live API commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
 
 ## Gate before any deploy
-1. QA report `docs/qa/<date>.md` says READY for that commit.
+1. The product's test workflow is green on `main` (the automatic gate, Dvir 23 Dec). The weekly QA report checks what shipped.
 2. Risk & Review verdict CLEAR where the change touches customers or money (until 26 Dec, when the Risk bot ends).
-3. Until `deploy-vm.yml` exists: Dvir's yes naming the product and the commit (after 26 Dec his own line). Once it exists (Dvir, 23 Dec), a green test run on `main` is the gate and the workflow deploys by itself; a failed post-deploy check rolls back and goes red.
-4. New feature switches stay OFF on deploy unless Dvir said yes for that switch.
-
-## Steps (same shape for every app)
-1. Note the current live commit and keep its image as rollback.
-2. Put the signed-off commit on the VM (`git archive <SHA>` into the app's `repo` folder).
-3. Build the image with the commit baked in (`RENDER_GIT_COMMIT` for the domain API, `GIT_SHA` for AVC and GHL), otherwise the health output shows no commit.
-4. Start the new container with the app's compose file. Never run `docker compose down`, `--remove-orphans` or `docker volume rm`; never touch other apps' folders or Caddy blocks.
-5. Settings files on the VM (`/opt/avc/mode.env`, `/opt/ghl/.env`, `/opt/domain-api/domain-api.env`, mode 600) stay on the VM. Never print, log or commit them.
-6. Loopback check on the VM, then the public check.
+3. New feature switches stay OFF on deploy unless Dvir said yes for that switch.
 
 ## Verify after deploy
-- `sudo bash ops/host-version-check.sh` on the VM prints app, version and commit for AVC, GHL App 1 and GHL App 2 (loopback only).
+- `deploy-vm.yml` does the loopback check itself. By hand: `sudo bash ops/host-version-check.sh` on the VM prints app, version and commit for AVC, GHL App 1 and GHL App 2 (loopback only).
 - Public: domain API `/health/ping` shows version and commit; `check.answertrackerai.com/health` and `answertrackerai.com` answer 200.
 - Update `ops/live-manifest.json` in the same change, and confirm `live-drift.yml` is green.
 
 ## Rollback
-Start the previous image again (old images stay until pruned), then repeat the checks. For GHL App 1 storage moves, follow the Rollback section of `MIGRATE-PG-TO-SQLITE.md`.
+Automatic on a failed check (above). By hand: Actions → `deploy-vm` → Run workflow with the product and the full previous sha (it must be on `main`); `dom-deploy` rebuilds it if its image is gone. Or on the VM: `sudo dom-deploy <product> <sha>`. For GHL App 1 storage moves, follow the Rollback section of `MIGRATE-PG-TO-SQLITE.md`.
 
 ## Never
 - Never a paid smoke run (real engine call, real order, real Polar payment) without Dvir's yes for that run.

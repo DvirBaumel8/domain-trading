@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, passthrough } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkApi, checkAvc, report, type Tries } from '../scripts/ops-health.js';
+import { checkApi, checkAvc, checkDomains, checkGhl, expiryAlert, namesToWatch, report, type Tries } from '../scripts/ops-health.js';
 import { mswServer } from './setup/network.js';
 
 const FAST: Tries = { budgetMs: 2_000, tryMs: 150, backoffMs: [1] };
@@ -95,5 +95,74 @@ describe('AVC health (/health)', () => {
       replies = [reply];
       expect((await checkAvc(base, fetch, { ...FAST, budgetMs: 200 }, noSleep)).ok).toBe(false);
     }
+  });
+});
+
+describe('GHL App 1 health (/health)', () => {
+  it('200 with "ok": true passes; "ok": false fails', async () => {
+    replies = [{ status: 200, body: { ok: true, version: '1.0.0' } }];
+    expect((await checkGhl(base, fetch, FAST, noSleep)).ok).toBe(true);
+    expect(seen).toEqual(['/health']);
+    replies = [{ status: 200, body: { ok: false } }];
+    expect((await checkGhl(base, fetch, { ...FAST, budgetMs: 200 }, noSleep)).ok).toBe(false);
+  });
+});
+
+describe('domains (RDAP, DNS, expiry)', () => {
+  const rdap = (registrar: string, expiry: string) => ({
+    entities: [{ roles: ['registrar'], vcardArray: ['vcard', [['version', {}, 'text', '4.0'], ['fn', {}, 'text', registrar]]] }],
+    events: [{ eventAction: 'registration', eventDate: '2025-10-04T00:00:00Z' }, { eventAction: 'expiration', eventDate: `${expiry}T12:00:00Z` }],
+  });
+  const ns = (...hosts: string[]) => ({ Status: 0, Answer: hosts.map((h) => ({ name: 'x.com.', type: 2, data: `${h}.` })) });
+  const NOW = new Date('2026-12-24T06:00:00Z');
+  const one = (over: Partial<{ registrar: string; expiry_date: string; source: 'state' | 'watch' }> = {}) =>
+    [{ domain: 'example.com', registrar: 'godaddy', expiry_date: '2027-10-04', source: 'state' as const, ...over }];
+  const run = (names = one(), now = NOW) => checkDomains(names, now, fetch, { ...FAST, budgetMs: 300 }, noSleep, `${base}/rdap/`, `${base}/dns`);
+
+  it('names: owned rows of the state, then watch-list names the state does not hold', () => {
+    const state = { domains: [{ domain: 'a.com', registrar: 'godaddy', expiry_date: '2027-01-01', status: 'owned' }, { domain: 'b.com', registrar: 'porkbun', expiry_date: '2027-01-01', status: 'sold' }] };
+    const watch = { names: [{ domain: 'a.com', registrar: 'x', expiry_date: '2030-01-01' }, { domain: 'c.com', registrar: 'godaddy', expiry_date: '2027-11-05' }] };
+    expect(namesToWatch(state, watch).map((n) => `${n.domain}:${n.source}`)).toEqual(['a.com:state', 'c.com:watch']);
+  });
+  it('the repo: 5 owned names plus podtutor.com from the watch list', () => {
+    const names = namesToWatch(JSON.parse(readFileSync('data/state.json', 'utf8')), JSON.parse(readFileSync('ops/domains-watch.json', 'utf8')));
+    expect(names.length).toBeGreaterThanOrEqual(6);
+    expect(names.find((n) => n.domain === 'podtutor.com')).toBeTruthy();
+  });
+  it('matching registrar, expiry and lander nameservers pass', async () => {
+    replies = [{ status: 200, body: rdap('GoDaddy.com, LLC', '2027-10-04') }, { status: 200, body: ns('ns2.afternic.com', 'ns1.afternic.com') }];
+    const r = await run();
+    expect(seen).toEqual(['/rdap/example.com', '/dns?name=example.com&type=NS']);
+    expect(r.ok).toBe(true);
+    expect(r.lines[0]).toMatch(/^PASS example\.com: registrar GoDaddy\.com, LLC, expiry 2027-10-04 \(\d+ days\), nameservers on the Afternic lander$/);
+  });
+  it('another registrar, another expiry, or other nameservers fail and are each named', async () => {
+    replies = [{ status: 200, body: rdap('Porkbun LLC', '2028-10-04') }, { status: 200, body: ns('ns1.parking.example') }];
+    const r = await run();
+    expect(r.ok).toBe(false);
+    expect(r.lines[0]).toMatch(/registrar is "Porkbun LLC", record says godaddy; expiry is 2028-10-04, record says 2027-10-04; nameservers are ns1\.parking\.example, not the Afternic lander/);
+  });
+  it('expiry alert: red in the 120 and 60 day windows and from 30 days, green between', () => {
+    expect([121, 120, 114, 113, 90, 60, 54, 53, 31, 30, 1, -5].map(expiryAlert)).toEqual([false, true, true, false, false, true, true, false, false, true, true, true]);
+  });
+  it('a name 50 days from expiry is green; 25 days is red', async () => {
+    const at = (d: number) => new Date(Date.parse('2027-10-04T00:00:00Z') - d * 86_400_000);
+    replies = [{ status: 200, body: rdap('GoDaddy.com, LLC', '2027-10-04') }, { status: 200, body: ns('ns1.afternic.com', 'ns2.afternic.com') }];
+    expect((await run(one(), at(50))).ok).toBe(true);
+    seen = [];
+    replies = [{ status: 200, body: rdap('GoDaddy.com, LLC', '2027-10-04') }, { status: 200, body: ns('ns1.afternic.com', 'ns2.afternic.com') }];
+    const r = await run(one(), at(25));
+    expect(r.ok).toBe(false);
+    expect(r.lines[0]).toMatch(/expires in 25 days/);
+  });
+  it('RDAP down fails; a watch-list name is labelled', async () => {
+    replies = [{ status: 503, body: {} }];
+    const r = await run(one({ source: 'watch' }));
+    expect(r.ok).toBe(false);
+    expect(r.lines[0]).toMatch(/RDAP unreadable \(HTTP 503/);
+    expect(r.lines[0]).toMatch(/\[watch list: not in data\/state\.json yet\]$/);
+  });
+  it('no names at all is red', async () => {
+    expect((await run([])).ok).toBe(false);
   });
 });

@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.15.0 (2026-12-24): deploy-vm.yml: auto-deploy to the Oracle VM after green tests on main (skipped until the oracle-vm secrets exist); ops-health checks GHL App 1 and the 6 .com names (RDAP, DNS, expiry)
+Release note: `docs/releases/v7.15.0.md`.
+
 ## 7.14.2 (2026-12-20): live-drift runs after each apify-usage run; podcast-transcriber build 0.1.7 recorded, its known drift cleared
 Release note: `docs/releases/v7.14.2.md`.
 

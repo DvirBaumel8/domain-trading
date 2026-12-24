@@ -1,0 +1,16 @@
+# /etc/dom-deploy.conf (root, 600): settings of /usr/local/sbin/dom-deploy. KEY=VALUE, no spaces, no quotes; read, never sourced.
+# Unknown keys stop the deploy. Check each value against the VM (docker ps --format '{{.Names}} {{.Image}}') before the first run.
+SRC=/opt/dom-deploy/src
+LOG=/var/log/dom-deploy.log
+API_DIR=/opt/domain-api
+API_CONTAINER=domain-api-api-1
+API_URL=http://127.0.0.1:8094
+AVC_DIR=/opt/avc
+# The AVC compose service, its built image (no tag) and its container, as they run today (QA notes name the container avc-app-1).
+AVC_SERVICE=app
+AVC_IMAGE=avc-app
+AVC_CONTAINER=avc-app-1
+GHL_UP=/opt/ghl/up-sqlite.sh
+GHL_REPO=/opt/ghl/repo
+# GHL App 1's built image (no tag), compose project ghl, service app.
+GHL_IMAGE=ghl-app
