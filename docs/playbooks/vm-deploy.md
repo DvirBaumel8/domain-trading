@@ -9,6 +9,9 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 | AI Visibility Check (AVC) | `/opt/avc` | check.answertrackerai.com | `2b95162a` | `0ef5e02d` |
 | GHL App 1 | `/opt/ghl` | answertrackerai.com | `8c9f623b` | `0ef5e02d` |
 | GHL App 2 | `/opt/audit` | audit.answertrackerai.com | unknown (inferred `bf7c516f`) | previous image |
+| Trader API (own repo `DvirBaumel8/trader`) | `/opt/trader` | trader.92.4.213.108.sslip.io | since 24 Dec 2026; deployed by hand with its own `deploy/oracle/deploy.sh` | previous image, automatic |
+
+**Size (Dvir wants the free plan):** Oracle's free allowance is 2 OCPUs and 12 GB of A1 in total ([docs](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm)); the VM has 4 and 24 (read 24 Dec 2026). A free account over the limit when its trial ends has its A1 VMs disabled, then deleted after 30 days. The VM was created on 4 Dec 2026, so resize it to 2 and 12 in the Oracle console before the trial ends. The apps use under 1 GB. `mem-floor.service` holds 5.5 GB on purpose, against Oracle's idle rule.
 
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 

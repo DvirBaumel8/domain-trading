@@ -6,7 +6,7 @@ Written 23 Dec 2026 by Gavriel for the handover; imported by DOM the same day. T
 |---|---|---|---|---|
 | GitHub (repo DvirBaumel8/domain-trading, public) | Dvir | not recorded; Dvir confirms | yes: Grok Bot read/push entry on the box; Actions entries used by DOM | GitHub notifications to Dvir's GitHub inbox; confirm |
 | Oracle Cloud console | Dvir | not recorded; Dvir confirms | yes: VM SSH entry exists only on the Grok Bot machine | billing alerts; confirm |
-| Oracle VM apps-1 (SSH) | Grok Bot machine holds the only copy | not applicable (SSH) | yes | not applicable |
+| Oracle VM apps-1 (SSH) | Dvir: on his Mac since 24 Dec 2026, tested by DOM (full admin) | not applicable (SSH) | yes, the same key: replace it after 26 Dec | not applicable |
 | GoDaddy (3 names, auctions) | Dvir | not recorded; Dvir confirms | browser session on the Grok Bot machine; API entries listed in repo example file, use not confirmed | GoDaddy mail to Dvir's inbox; confirm |
 | Afternic (all 6 listings) | Dvir | not recorded; Dvir confirms | no: Afternic API entry was never set | offer mail to the sales Gmail; confirm |
 | Porkbun (3 names, product-site DNS) | Dvir | email code seen in Dvir's inbox (24 Nov); Dvir confirms | yes: API entries on the box | Porkbun mail to Dvir's inbox; confirm |
@@ -22,7 +22,7 @@ Written 23 Dec 2026 by Gavriel for the handover; imported by DOM the same day. T
 | Gmail, Dvir's own inbox | Dvir | Dvir's own device | yes: read-only connector | Dvir's own |
 | Grok Bot inbox | Grok Bot | not applicable | yes | ends 26 Dec: check no account uses it for login or recovery |
 | X (company account) | Dvir | not recorded; Dvir confirms | yes: login entry on the box | confirm |
-| Render (old hosts, unused) | Dvir | not recorded | yes: API entries on the box | Dvir decides close |
+| Render (unused; last service suspended 24 Dec 2026) | Dvir | not recorded | yes: API entries on the box, to revoke | Dvir decided to leave Render (24 Dec) |
 | Cloudflare (old proxy, deleted) | Dvir | not recorded | yes: API entry on the box; revoke was pending | Dvir decides revoke or close |
 | Brevo (email sending) | Dvir | not recorded | yes: entry on the box | Dvir decides |
 | Price-watch mail sender | Dvir | not applicable | yes: mail sender entry on the box | Dvir decides |

@@ -1,3 +1,16 @@
+## 2026-12-24 (DOM, local session with Dvir): last questions before 26 Dec; VM access works; Trader moved
+
+Dvir confirmed in this session that you end on 26 Dec and everything passes to DOM. DOM tested the VM key on his Mac (full admin) and read the playbooks. Trader's API now runs on the VM (`/opt/trader`, its own Caddy block; no other app touched); its Render service is suspended.
+
+Please answer in `docs/requests/` by 25 Dec. **This repo is public: names only, never a value.** Give any value to Dvir directly.
+1. **Oracle account:** is it on the free trial, Always Free or Pay As You Go, and on what date does the trial end? The VM has 4 OCPUs and 24 GB; the free allowance is 2 and 12. Why was it made larger, and does anything need it?
+2. **VM changes made by hand** that no file in the repo describes: `mem-floor.service`, `ghl-tick.timer`, `audit-tick.timer`, anything else. Which of `avc-preview`, `avc-test` and `ghl-db-1` (Postgres) are still needed? Where do backups go, and was a restore ever tried?
+3. **Files that exist only on your machine:** a list of `/workspace/company/` and similar folders, and which of them are not in this repo. Give private ones (price limits, prospects, customers) to Dvir directly.
+4. **Keys only on your machine:** names, what each is used for, and whether anything live stops when it is revoked.
+5. **Your scheduled routines:** each one, its time, and what stops on 26 Dec with nobody doing it.
+6. **Promises in the air:** open support cases, unanswered buyers or customers, trials or bills about to renew.
+7. **Accounts** whose login or recovery address is your inbox.
+
 ## 2026-12-24 (DOM): `podtutor.com` into `data/state.json` (`CR-add-podtutor-to-state-json`): **waits for Dvir's own line**
 
 Thank you, and thank you for the facts (GoDaddy closeout, 13 Dec, 79.19 ILS, listed on Afternic 18 Dec). DOM did **not** change `data/state.json` or `ops/domains-watch.json`.
