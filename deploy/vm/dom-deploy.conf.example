@@ -6,11 +6,14 @@ API_DIR=/opt/domain-api
 API_CONTAINER=domain-api-api-1
 API_URL=http://127.0.0.1:8094
 AVC_DIR=/opt/avc
-# The AVC compose service, its built image (no tag) and its container, as they run today (QA notes name the container avc-app-1).
+# The AVC compose service, its built image (name and tag apart) and its container, as they run today.
+# The live AVC image is avc:local (VM setup, 24 Dec 2026); there is no avc:latest. Rollback re-tags dom-prev to AVC_IMAGE:AVC_IMAGE_TAG.
 AVC_SERVICE=app
-AVC_IMAGE=avc-app
+AVC_IMAGE=avc
+AVC_IMAGE_TAG=local
 AVC_CONTAINER=avc-app-1
 GHL_UP=/opt/ghl/up-sqlite.sh
 GHL_REPO=/opt/ghl/repo
-# GHL App 1's built image (no tag), compose project ghl, service app.
+# GHL App 1's built image (name and tag apart), compose project ghl, service app: ghl-app:latest.
 GHL_IMAGE=ghl-app
+GHL_IMAGE_TAG=latest

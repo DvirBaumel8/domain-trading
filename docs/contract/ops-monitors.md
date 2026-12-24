@@ -34,4 +34,4 @@ Three free scheduled jobs, and the deploy job at the end. A green run writes not
 ## `deploy-vm` (`.github/workflows/deploy-vm.yml`, `deploy/vm/`)
 - **What:** deploys the domain API, AVC or GHL App 1 to the Oracle VM when `ci`, `avc-tests` or `ghl-app-tests` ends green on a push to `main` (Dvir, 23 Dec 2026); by hand with a product and a sha on `main` (rollback). Steps and one-time setup: `docs/playbooks/vm-deploy.md`.
 - **Skipped (green):** the `oracle-vm` environment lacks `VM_DEPLOY_SSH_KEY`, `VM_DEPLOY_HOST` or `VM_DEPLOY_KNOWN_HOSTS`; the product's paths did not change since the live sha; the sha is already live.
-- **Red means:** the build, the start or the loopback commit check failed; the VM then runs the previous image again. The summary line names the product and the SHAs, never a secret.
+- **Red means:** the build, the start or the loopback commit check failed; the VM then runs the previous image again. Also red, with nothing built: the live image named in `/etc/dom-deploy.conf` (`avc:local`, `ghl-app:latest`) is missing, so there would be no way back. The summary line names the product and the SHAs, never a secret.

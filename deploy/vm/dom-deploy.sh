@@ -31,12 +31,12 @@ PRODUCT=$1 SHA=$2
 # Settings: only known keys, values without spaces or quotes.
 SRC=/opt/dom-deploy/src LOG=/var/log/dom-deploy.log LOCK=/run/dom-deploy.lock VERIFY_TRIES=24 VERIFY_WAIT=5
 API_DIR=/opt/domain-api API_CONTAINER=domain-api-api-1 API_URL=http://127.0.0.1:8094
-AVC_DIR=/opt/avc AVC_SERVICE= AVC_IMAGE= AVC_CONTAINER=
-GHL_UP=/opt/ghl/up-sqlite.sh GHL_REPO=/opt/ghl/repo GHL_IMAGE=
+AVC_DIR=/opt/avc AVC_SERVICE= AVC_IMAGE= AVC_IMAGE_TAG=local AVC_CONTAINER=
+GHL_UP=/opt/ghl/up-sqlite.sh GHL_REPO=/opt/ghl/repo GHL_IMAGE= GHL_IMAGE_TAG=latest
 if [ -r "$CONF" ]; then
   while IFS='=' read -r k v; do
     case "$k" in
-      SRC|LOG|LOCK|VERIFY_TRIES|VERIFY_WAIT|API_DIR|API_CONTAINER|API_URL|AVC_DIR|AVC_SERVICE|AVC_IMAGE|AVC_CONTAINER|GHL_UP|GHL_REPO|GHL_IMAGE)
+      SRC|LOG|LOCK|VERIFY_TRIES|VERIFY_WAIT|API_DIR|API_CONTAINER|API_URL|AVC_DIR|AVC_SERVICE|AVC_IMAGE|AVC_IMAGE_TAG|AVC_CONTAINER|GHL_UP|GHL_REPO|GHL_IMAGE|GHL_IMAGE_TAG)
         [[ "$v" =~ ^[A-Za-z0-9_./:@-]*$ ]] || { echo "dom-deploy: bad value for $k in $CONF" >&2; exit 2; }
         printf -v "$k" '%s' "$v" ;;
       ''|'#'*) ;;
@@ -132,18 +132,25 @@ rollback() {
   case "$PRODUCT" in
     api) has_image "domain-api:$PREV" || { say "image domain-api:$PREV is gone"; return 1; }
          (cd "$API_DIR" && DOMAIN_API_SHA=$PREV run docker compose -p domain-api -f "$API_DIR/repo/deploy/domain-api/compose.yml" up -d) ;;
-    avc) run docker tag "$AVC_IMAGE:dom-prev" "$AVC_IMAGE:latest" && run git -C "$AVC_DIR/repo" checkout --quiet --detach "$PREV" \
+    avc) run docker tag "$AVC_IMAGE:dom-prev" "$LIVE_IMAGE" && run git -C "$AVC_DIR/repo" checkout --quiet --detach "$PREV" \
            && (cd "$AVC_DIR" && run docker compose up -d --no-deps --no-build "$AVC_SERVICE") ;;
-    ghl) run docker tag "$GHL_IMAGE:dom-prev" "$GHL_IMAGE:latest" && run "$GHL_UP" "$PREV" start ;;
+    ghl) run docker tag "$GHL_IMAGE:dom-prev" "$LIVE_IMAGE" && run "$GHL_UP" "$PREV" start ;;
   esac
   verify "$PREV" && say "rolled back to $PREV"
 }
 
 # Keep the running image under a fixed tag, so a rollback never needs a rebuild (api images are already tagged by sha).
+# The live tag is the one the VM's compose file names (24 Dec 2026: AVC runs as avc:local, GHL App 1 as ghl-app:latest).
+# No live image under that name = no way back, so nothing is built.
 case "$PRODUCT" in
-  avc) has_image "$AVC_IMAGE:latest" && run docker tag "$AVC_IMAGE:latest" "$AVC_IMAGE:dom-prev" || true ;;
-  ghl) has_image "$GHL_IMAGE:latest" && run docker tag "$GHL_IMAGE:latest" "$GHL_IMAGE:dom-prev" || true ;;
+  avc) LIVE_IMAGE=$AVC_IMAGE:$AVC_IMAGE_TAG ;;
+  ghl) LIVE_IMAGE=$GHL_IMAGE:$GHL_IMAGE_TAG ;;
+  *)   LIVE_IMAGE= ;;
 esac
+if [ -n "$LIVE_IMAGE" ]; then
+  has_image "$LIVE_IMAGE" || fail "no image $LIVE_IMAGE to keep for a rollback; check the image settings in $CONF against docker ps"
+  run docker tag "$LIVE_IMAGE" "${LIVE_IMAGE%:*}:dom-prev" || fail "could not keep $LIVE_IMAGE as dom-prev"
+fi
 
 if ! deploy "$SHA"; then
   say "build or start failed (see $LOG on the VM)"

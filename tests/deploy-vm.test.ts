@@ -44,10 +44,11 @@ beforeEach(() => {
   commit('ops/host-version-check.sh', 'echo "avc: git_sha=$(cat $FAKE/avc_live 2>/dev/null)"\necho "ghl-app: app=ghl-app version=1 sha=$(cat $FAKE/ghl_live 2>/dev/null)"\n');
   commit('src/a.ts', 'one');
   commit('ai-visibility-check/x.py', 'one');
-  sh(`git clone -q ${origin} ${root}/src && git clone -q ${origin} ${root}/avc/repo`, root);
+  sh(`git clone -q ${origin} ${root}/src && git clone -q ${origin} ${root}/avc/repo && git clone -q ${origin} ${root}/ghl/repo`, root);
   writeFileSync(join(fake, 'conf'), [
     `SRC=${root}/src`, `LOG=${root}/log`, `LOCK=${root}/lock`, 'VERIFY_TRIES=2', 'VERIFY_WAIT=0',
-    `API_DIR=${root}/api`, `AVC_DIR=${root}/avc`, 'AVC_SERVICE=avc', 'AVC_IMAGE=avc-avc', 'AVC_CONTAINER=avc-avc-1', 'GHL_IMAGE=ghl-app', '',
+    `API_DIR=${root}/api`, `AVC_DIR=${root}/avc`, `GHL_REPO=${root}/ghl/repo`, `GHL_UP=${fake}/bin/up-sqlite`,
+    'AVC_SERVICE=avc', 'AVC_IMAGE=avc', 'AVC_CONTAINER=avc-avc-1', 'GHL_IMAGE=ghl-app', '',
   ].join('\n'));
   mkdirSync(join(root, 'api'));
   // docker: records each call; images in $FAKE/images; api container image in $FAKE/api_image; "bad" = the new container reports a wrong commit.
@@ -60,9 +61,12 @@ case "$1 $2" in
   "compose -p") echo "domain-api:$DOMAIN_API_SHA" > $FAKE/api_image
      if [ -e $FAKE/bad ] && [ "$DOMAIN_API_SHA" != "$(cat $FAKE/good_sha 2>/dev/null)" ]; then echo 0000000 > $FAKE/api_live; else echo "$DOMAIN_API_SHA" > $FAKE/api_live; fi ;;
   "compose up") h=$(git -C ${root}/avc/repo rev-parse HEAD); [ -e $FAKE/bad ] && [ "$h" != "$(cat $FAKE/good_sha)" ] && h=0000000; echo "\${h:0:8}" > $FAKE/avc_live ;;
-  "compose build") [ -e $FAKE/fail_build ] && exit 1; echo avc-avc:latest >> $FAKE/images ;;
+  "compose build") [ -e $FAKE/fail_build ] && exit 1; echo avc:local >> $FAKE/images ;;
 esac
 exit 0`);
+  // up-sqlite.sh as installed on the VM: checks out the sha in the GHL repo; "start" makes the container report it.
+  bin('up-sqlite', `echo "up-sqlite $*" >> $FAKE/calls; git -C ${root}/ghl/repo fetch -q origin main && git -C ${root}/ghl/repo checkout -q --detach "$1" || exit 1
+[ "$2" = start ] || exit 0; h=$1; [ -e $FAKE/bad ] && [ "$h" != "$(cat $FAKE/good_sha)" ] && h=0000000; echo "$h" > $FAKE/ghl_live`);
   bin('curl', 'echo "{\\"status\\":\\"ok\\",\\"commit\\":\\"$(cat $FAKE/api_live 2>/dev/null)\\"}"');
 });
 
@@ -136,29 +140,87 @@ describe('dom-deploy.sh: avc', () => {
     writeFileSync(join(fake, 'conf'), readFileSync(join(fake, 'conf'), 'utf8').replace('AVC_SERVICE=avc\n', ''));
     expect(deploy(['avc', sh('git rev-parse HEAD')]).out).toContain('AVC_SERVICE, AVC_IMAGE and AVC_CONTAINER must be set');
     writeFileSync(join(fake, 'conf'), `${readFileSync(join(fake, 'conf'), 'utf8')}AVC_SERVICE=avc\n`);
-    put('images', 'avc-avc:latest\n');
+    put('images', 'avc:local\n');
     mkdirSync(join(origin, 'ai-visibility-check/deploy/vm'), { recursive: true });
     const sha = commit('ai-visibility-check/deploy/vm/Dockerfile', 'FROM x');
     const r = deploy(['avc', sha]);
     expect(r.out).toContain(`dom-deploy avc: deployed ${sha}`);
     expect(r.code).toBe(0);
-    expect(calls()).toContain('docker tag avc-avc:latest avc-avc:dom-prev');
+    expect(calls()).toContain('docker tag avc:local avc:dom-prev');
+    expect(calls()).not.toContain('avc:latest');
     expect(calls()).toContain(`docker compose build --build-arg GIT_SHA=${sha.slice(0, 8)} avc`);
     expect(calls()).toContain('docker compose up -d --no-deps --no-build avc');
     expect(readFileSync(join(root, 'avc/Dockerfile'), 'utf8')).toBe('FROM x');
   });
-  it('a wrong git_sha rolls back: dom-prev is tagged latest again and the previous checkout restarts', () => {
+  it('a wrong git_sha rolls back: dom-prev is tagged avc:local again (never avc:latest) and the previous checkout restarts', () => {
     const live = sh('git rev-parse HEAD');
-    put('images', 'avc-avc:latest\n');
+    put('images', 'avc:local\n');
     put('bad', '');
     put('good_sha', live);
     mkdirSync(join(origin, 'ai-visibility-check/deploy/vm'), { recursive: true });
     const sha = commit('ai-visibility-check/deploy/vm/Dockerfile', 'FROM y');
     const r = deploy(['avc', sha]);
     expect(r.code).toBe(1);
-    expect(calls()).toContain('docker tag avc-avc:dom-prev avc-avc:latest');
+    expect(calls()).toContain('docker tag avc:dom-prev avc:local');
+    expect(calls()).not.toContain('avc:latest');
     expect(r.out).toContain(`rolled back to ${live}`);
     expect(sh(`git -C ${root}/avc/repo rev-parse HEAD`)).toBe(live);
+  });
+});
+
+describe('dom-deploy.sh: live image tags (CR 24 Dec 2026: AVC runs as avc:local, GHL App 1 as ghl-app:latest)', () => {
+  const dockerfile = () => {
+    mkdirSync(join(origin, 'ai-visibility-check/deploy/vm'), { recursive: true });
+    return commit('ai-visibility-check/deploy/vm/Dockerfile', `FROM ${Math.random()}`);
+  };
+  it('the example settings pin avc + local and ghl-app + latest', () => {
+    const ex = readFileSync('deploy/vm/dom-deploy.conf.example', 'utf8');
+    expect(ex).toMatch(/^AVC_IMAGE=avc$/m);
+    expect(ex).toMatch(/^AVC_IMAGE_TAG=local$/m);
+    expect(ex).toMatch(/^GHL_IMAGE=ghl-app$/m);
+    expect(ex).toMatch(/^GHL_IMAGE_TAG=latest$/m);
+  });
+  it('avc: no live image under the set tag (only avc:latest) = nothing built, red, a clear message', () => {
+    put('images', 'avc:latest\n');
+    const r = deploy(['avc', dockerfile()]);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('no image avc:local to keep for a rollback');
+    expect(calls()).not.toContain('compose build');
+  });
+  it('avc: AVC_IMAGE_TAG in the settings file is used for backup and rollback', () => {
+    writeFileSync(join(fake, 'conf'), `${readFileSync(join(fake, 'conf'), 'utf8')}AVC_IMAGE_TAG=v2\n`);
+    const live = sh('git rev-parse HEAD');
+    put('images', 'avc:v2\n');
+    put('bad', '');
+    put('good_sha', live);
+    const r = deploy(['avc', dockerfile()]);
+    expect(r.code).toBe(1);
+    expect(calls()).toContain('docker tag avc:v2 avc:dom-prev');
+    expect(calls()).toContain('docker tag avc:dom-prev avc:v2');
+    expect(r.out).toContain(`rolled back to ${live}`);
+  });
+  it('ghl: keeps ghl-app:latest as dom-prev, builds and starts through up-sqlite', () => {
+    put('images', 'ghl-app:latest\n');
+    put('ghl_live', sh('git rev-parse HEAD'));
+    const sha = commit('ghl-app/app.py', 'two');
+    const r = deploy(['ghl', sha]);
+    expect(r.out).toContain(`dom-deploy ghl: deployed ${sha}`);
+    expect(r.code).toBe(0);
+    expect(calls()).toContain('docker tag ghl-app:latest ghl-app:dom-prev');
+    expect(calls()).toContain(`up-sqlite ${sha} build`);
+    expect(calls()).toContain(`up-sqlite ${sha} start`);
+  });
+  it('ghl: a wrong live sha rolls back: dom-prev is tagged ghl-app:latest again and the previous sha restarts', () => {
+    const live = sh('git rev-parse HEAD');
+    put('images', 'ghl-app:latest\n');
+    put('bad', '');
+    put('good_sha', live);
+    const sha = commit('ghl-app/app.py', 'three');
+    const r = deploy(['ghl', sha]);
+    expect(r.code).toBe(1);
+    expect(calls()).toContain('docker tag ghl-app:dom-prev ghl-app:latest');
+    expect(calls()).toContain(`up-sqlite ${live} start`);
+    expect(r.out).toContain(`rolled back to ${live}`);
   });
 });
 

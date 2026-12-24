@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.15.1 (2026-12-24): dom-deploy.sh: AVC rollback uses the live avc:local tag (AVC_IMAGE_TAG, GHL_IMAGE_TAG); no deploy when the live image is missing
+Release note: `docs/releases/v7.15.1.md`.
+
 ## 7.15.0 (2026-12-24): deploy-vm.yml: auto-deploy to the Oracle VM after green tests on main (skipped until the oracle-vm secrets exist); ops-health checks GHL App 1 and the 6 .com names (RDAP, DNS, expiry)
 Release note: `docs/releases/v7.15.0.md`.
 
