@@ -20,8 +20,9 @@ DOWNLOADS_PER_HOST = 2
 HOST_INTERVAL = 1.0
 APPLE_LOOKUPS_PER_MINUTE = 20
 FREE_PLAN_MINUTES = 15
-FREE_PLAN_MESSAGE = "Free-plan runs transcribe up to 15 minutes. Upgrade your Apify plan to transcribe full episodes."
-ALL_FAILED_MESSAGE = "No episode could be processed. See the dataset for the reason per source."
+FREE_PLAN_MESSAGE = "Free-plan runs transcribe up to 15 minutes. Upgrade your Apify plan to transcribe longer files."
+ADDONS_MISSING_MESSAGE = "Summary, chapters or key quotes could not be made for at least one file; they were not charged there."
+ALL_FAILED_MESSAGE = "No file or episode could be processed. See the dataset for the reason per source."
 
 KEY_ENV = {"groq": "GROQ_API_KEY", "assemblyai": "ASSEMBLYAI_API_KEY", "gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY"}
 DEFAULT_ENGINE_ORDER = ("groq", "assemblyai", "gemini")

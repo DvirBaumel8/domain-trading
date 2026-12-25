@@ -1,11 +1,11 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "Podcast Transcriber output",
+  "title": "Transcription output",
   "properties": {
     "results": {
       "type": "string",
       "title": "Results",
-      "description": "One row per episode in the default dataset",
+      "description": "One row per file or episode in the default dataset",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "files": {

@@ -65,7 +65,7 @@ def parse(raw: dict) -> Options:
         lines = lines.splitlines()
     lines = [str(x) for x in lines if str(x).strip()]
     if not lines:
-        raise InputError("no_sources", "Add at least one source: a podcast RSS feed, an Apple Podcasts link or an audio file URL.")
+        raise InputError("no_sources", "Add at least one source: a link to an audio or video file, a Google Drive or Dropbox share link, or a podcast feed.")
     if raw.get("confirmRights") is not True:
         raise InputError("rights_not_confirmed", "Tick 'confirmRights' to confirm you may transcribe these recordings.")
     seen, sources, invalid = set(), [], []

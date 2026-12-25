@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "podcast-transcriber",
-  "title": "Podcast Transcriber: RSS Feeds to Text, SRT and Summary",
-  "description": "Turn podcast episodes into text. Paste an RSS feed, an Apple Podcasts link or an audio file URL and get the transcript with timestamps, SRT and VTT subtitles, and an optional summary, chapters and key quotes. The publisher's own transcript is used first. Public RSS audio only: no YouTube or Spotify.",
+  "title": "Audio & Video to Text: Transcribe MP3, MP4 & Podcasts",
+  "description": "Transcribe audio and video files to text. Paste links to MP3, MP4, WAV or M4A files, Google Drive or Dropbox share links, or a podcast RSS feed. Get text with timestamps, SRT and VTT subtitles and optional speaker labels. Pay per minute; failed files are free. No YouTube or Spotify links.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -26,6 +26,6 @@
     "memoryMbytes": 1024,
     "timeoutSecs": 7200
   },
-  "seoTitle": "Podcast Transcriber: RSS to Text, SRT and Summary",
-  "seoDescription": "Transcribe podcast episodes from an RSS feed, Apple Podcasts link or audio URL. Timestamps, SRT/VTT subtitles, optional summary and chapters."
+  "seoTitle": "Audio & Video to Text: MP3, MP4 and Podcast Transcription",
+  "seoDescription": "Transcribe MP3, MP4 and podcast links to text with timestamps, SRT and VTT subtitles and speaker labels. Google Drive and Dropbox links work."
 }

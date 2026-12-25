@@ -250,3 +250,32 @@ def test_u10_invalid_publisher_transcript_falls_back_to_audio(tmp_path, bad):
     assert out.rows[0]["transcriptSource"] == "stt"
     assert PODNEWS_AUDIO in [str(r.url) for r in web.requests]
     assert ("publisher-transcript", 1) not in out.charges.events()
+
+
+# ---- shared cloud files (25 Dec 2026)
+DRIVE_ID = "1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ"
+
+
+@pytest.mark.parametrize("url, want", [
+    (f"https://drive.google.com/file/d/{DRIVE_ID}/view?usp=sharing", f"https://drive.google.com/uc?export=download&id={DRIVE_ID}"),
+    (f"https://drive.google.com/open?id={DRIVE_ID}", f"https://drive.google.com/uc?export=download&id={DRIVE_ID}"),
+    (f"https://drive.google.com/file/d/{DRIVE_ID}/view?resourcekey=0-abc", f"https://drive.google.com/uc?export=download&id={DRIVE_ID}&resourcekey=0-abc"),
+    ("https://www.dropbox.com/scl/fi/abc/talk.mp3?rlkey=k1&dl=0", "https://www.dropbox.com/scl/fi/abc/talk.mp3?rlkey=k1&dl=1"),
+    ("https://www.dropbox.com/s/abc/talk.mp3", "https://www.dropbox.com/s/abc/talk.mp3?dl=1"),
+    ("https://example.com/talk.mp3", None),
+    ("https://drive.google.com.evil.example/file/d/" + DRIVE_ID, None),
+])
+def test_share_links_become_download_links(url, want):
+    assert feeds.share_link(url) == want
+
+
+@pytest.mark.parametrize("url", ["https://drive.google.com/drive/folders/1l_5RK28JRL19wp", "https://docs.google.com/document/d/abc/edit",
+                                 "https://www.dropbox.com/scl/fo/abc/xyz?dl=0", "https://www.dropbox.com/home"])
+def test_folders_and_documents_are_refused(url):
+    with pytest.raises(SourceError) as e:
+        feeds.share_link(url)
+    assert e.value.code == "unsupported_share_link"
+
+
+def test_file_title_is_the_decoded_file_name():
+    assert feeds.file_title("https://e.com/a/My%20talk.mp3?x=1") == "My talk.mp3" and feeds.file_title("https://e.com/feed") is None

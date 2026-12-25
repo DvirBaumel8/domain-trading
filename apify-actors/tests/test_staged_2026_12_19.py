@@ -81,7 +81,7 @@ def run_suite(work, targets):
     assert res.returncode == 0, res.stdout[-3000:] + res.stderr[-2000:]
 
 
-OVERLAYS = [(s, "ai-brand-mention-check") for s in STAGES] + ([(PASS2, "podcast-transcriber")] if PASS2.exists() else [])
+OVERLAYS = [(s, "ai-brand-mention-check") for s in STAGES]  # podcast-transcriber: its stage was replaced by the 25 Dec 2026 listing
 
 
 @pytest.mark.parametrize("stage,actor", OVERLAYS, ids=lambda v: v if isinstance(v, str) else v.name)

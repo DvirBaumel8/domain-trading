@@ -1,4 +1,4 @@
-"""Podcast Transcriber: the Apify adapter. Charging happens only in billing.py."""
+"""Audio and video transcription: the Apify adapter. Charging happens only in billing.py."""
 from __future__ import annotations
 
 import httpx

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8 (25 Dec 2026)
+
+- General audio and video transcription: new title and text, file links first, podcasts still work the same.
+- Google Drive and Dropbox share links to one file. A private link or a file Drive will not hand over fails with share_link_not_readable and is not charged.
+- When a summary, chapters or key quotes were asked for but could not be made, the run says so. They are off in the example input.
+- Direct files now have a title (the file name) in the results.
+
 ## 0.1.5 (6 Dec 2026)
 
 - The run log now says why speech-to-text failed (CR-140); passed 4 real feeds.

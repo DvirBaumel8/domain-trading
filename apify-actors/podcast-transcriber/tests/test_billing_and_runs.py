@@ -213,7 +213,7 @@ def test_u23_mixed_run_succeeds_all_failed_run_fails(tmp_path):
     web.add(A, httpx.Response(404))
     web.add(B, httpx.Response(403))
     ok, msg, out, _w = go({"sources": [A, B, "https://example.com/"]}, web=web, tmp=tmp_path)
-    assert not ok and msg == "No episode could be processed. See the dataset for the reason per source."
+    assert not ok and msg == "No file or episode could be processed. See the dataset for the reason per source."
     assert out.charges.calls == [] and len(out.rows) == 3
 
 
@@ -250,3 +250,31 @@ def test_u24_no_secret_anywhere(tmp_path, monkeypatch, caplog):
     said = json.dumps([[r["errorMessage"] for r in out.rows], out.status, msg, logs]) + caplog.text + stream.getvalue()
     assert "SIGNEDSECRET123" not in said
     assert all("?" not in (r["errorMessage"] or "") for r in out.rows)
+
+
+DRIVE = "https://drive.google.com/file/d/1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ/view?usp=sharing"
+DRIVE_GET = "https://drive.google.com/uc?export=download&id=1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ"
+
+
+def test_drive_share_link_is_downloaded_transcribed_and_charged(tmp_path):
+    web = Web()
+    web.add(DRIVE_GET, httpx.Response(303, headers={"location": "https://drive.usercontent.google.com/download?id=1"}))
+    web.add("https://drive.usercontent.google.com/download?id=1", audio())
+    ok, _m, out, _w = go({"sources": [DRIVE]}, web=web, tmp=tmp_path)
+    assert ok and out.rows[0]["status"] == "ok" and out.rows[0]["source"] == DRIVE
+    assert ("audio-minute", 2) in out.charges.events()
+
+
+def test_private_or_too_large_drive_file_says_what_to_do_and_is_free(tmp_path):
+    web = Web()
+    web.add(DRIVE_GET, httpx.Response(200, text="<html>sign in</html>", headers={"content-type": "text/html"}))
+    ok, _m, out, _w = go({"sources": [DRIVE]}, web=web, tmp=tmp_path)
+    assert not ok and out.rows[0]["errorCode"] == "share_link_not_readable" and "Anyone with the link" in out.rows[0]["errorMessage"]
+    assert out.charges.calls == []
+
+
+def test_missing_addons_are_said_and_not_charged(tmp_path):
+    web = Web()
+    web.add(A, audio())
+    ok, msg, out, _w = go({"sources": [A], "addOns": ["summary"]}, web=web, tmp=tmp_path)
+    assert ok and "were not charged there" in msg and "summary" not in [e for e, _n in out.charges.events()]

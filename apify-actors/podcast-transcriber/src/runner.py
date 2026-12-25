@@ -8,6 +8,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import billing as bill
 from . import config, feeds, formats, inputs, media
@@ -67,6 +68,7 @@ class Run:
         self.rows: list[dict] = []
         self.apple = feeds.AppleResolver(deps.net)
         self.free_capped = False
+        self.addons_missing = False
         self._chains: dict[bool, list] = {}
 
     # ---------- sources ----------
@@ -81,9 +83,13 @@ class Run:
             if not eps:
                 raise SourceError("no_episodes", "The feed has no episode with an audio file that matches.")
             return eps
+        shared = feeds.share_link(url)
+        if shared:
+            await net.check(shared)
+            return [Episode(source=url, audio_url=shared, title=feeds.file_title(url), shared_host=urlsplit(url).hostname)]
         if feeds.is_media_url(url):
             await net.check(url)
-            return [Episode(source=url, audio_url=url)]
+            return [Episode(source=url, audio_url=url, title=feeds.file_title(url))]
         async with net.stream(url) as r:
             if r.status_code >= 400:
                 raise SourceError(f"feed_http_{r.status_code}", f"The URL answered HTTP {r.status_code}.")
@@ -166,7 +172,12 @@ class Run:
         work = Path(tempfile.mkdtemp(prefix=f"ep{n}-", dir=d.workdir))
         minutes, reserved = 0, False
         try:
-            src = await download(d.net, ep.audio_url, work / "original", stall_seconds=o.stall_seconds)
+            try:
+                src = await download(d.net, ep.audio_url, work / "original", stall_seconds=o.stall_seconds)
+            except SourceError as e:
+                if ep.shared_host and e.code in ("not_audio", "audio_access_denied", "audio_not_found"):
+                    raise SourceError("share_link_not_readable", feeds.SHARE_HELP.format(host=ep.shared_host)) from None
+                raise
             duration = await m.probe(src)
             row["durationSeconds"] = int(round(duration))
             minutes = max(1, math.ceil(duration / 60))
@@ -239,6 +250,8 @@ class Run:
                     extra = await d.summariser.run(row["segments"], row["durationSeconds"] or 0, want)
                 except Exception as e:  # noqa: BLE001
                     d.log(f"add-ons failed ({type(e).__name__}); transcript kept")
+            if want and not delivered(extra):
+                self.addons_missing = True
             row.update(extra)
             row["wordCount"] = len(row["text"].split())
             await self.save_files(row, n)
@@ -283,9 +296,11 @@ class Run:
         ok = sum(r["status"] == "ok" for r in self.rows)
         if not self.rows or all(r["status"] == "error" for r in self.rows):
             return False, config.ALL_FAILED_MESSAGE
-        msg = f"{ok} of {len(self.rows)} episodes transcribed."
+        msg = f"{ok} of {len(self.rows)} files or episodes transcribed."
         if self.free_capped:
             msg += " " + config.FREE_PLAN_MESSAGE
+        if self.addons_missing:
+            msg += " " + config.ADDONS_MISSING_MESSAGE
         if d.billing.stopped:
             msg += " Stopped: your maximum charge for this run was reached."
         return True, msg

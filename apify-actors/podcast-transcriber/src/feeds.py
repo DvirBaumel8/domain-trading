@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import parse_qs, urljoin, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import DefusedXMLParser
@@ -33,6 +33,7 @@ class Episode:
     feed_url: str | None = None
     feed_title: str | None = None
     position: int = 0
+    shared_host: str | None = None  # set for a Drive or Dropbox share link
 
 
 @dataclass
@@ -69,6 +70,36 @@ def parse_date(text: str | None) -> datetime | None:
 
 def is_media_url(url: str) -> bool:
     return urlsplit(url).path.lower().endswith(MEDIA_EXT)
+
+
+DRIVE_FILE = re.compile(r"^/file/(?:u/\d+/)?d/([A-Za-z0-9_-]{10,})")
+SHARE_HELP = ("{host} did not return the file itself. Share it as 'Anyone with the link', and check that it opens without signing in. "
+              "Google Drive also shows a warning page instead of the file above 100 MB: use Dropbox or a direct link for those.")
+
+
+def share_link(url: str) -> str | None:
+    """The download address of one shared Google Drive or Dropbox file; None for every other host. Folders are refused."""
+    p = urlsplit(url)
+    host = (p.hostname or "").lower().rstrip(".")
+    query = parse_qs(p.query)
+    if host in ("drive.google.com", "docs.google.com"):
+        m = DRIVE_FILE.match(p.path)
+        file_id = m.group(1) if m else (query.get("id") or [None])[0] if p.path in ("/open", "/uc") else None
+        if not file_id:
+            raise SourceError("unsupported_share_link", "Paste the share link of one Google Drive audio or video file, not a folder or a document.")
+        extra = {"resourcekey": query["resourcekey"][0]} if query.get("resourcekey") else {}
+        return "https://drive.google.com/uc?" + urlencode({"export": "download", "id": file_id, **extra})
+    if host in ("dropbox.com", "www.dropbox.com"):
+        if not p.path.startswith(("/s/", "/scl/fi/")):
+            raise SourceError("unsupported_share_link", "Paste the share link of one Dropbox audio or video file, not a folder.")
+        kept = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k not in ("dl", "raw")]
+        return urlunsplit((p.scheme, p.netloc, p.path, urlencode(kept + [("dl", "1")]), ""))
+    return None
+
+
+def file_title(url: str) -> str | None:
+    """The file name in a direct link, so several files in one run can be told apart."""
+    return unquote(urlsplit(url).path.rsplit("/", 1)[-1]).strip()[:200] or None if is_media_url(url) else None
 
 
 class FeedParser:

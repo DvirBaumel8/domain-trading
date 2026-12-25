@@ -1,14 +1,14 @@
 {
-  "title": "Podcast Transcriber input",
+  "title": "Audio and video transcription input",
   "type": "object",
   "schemaVersion": 1,
-  "description": "Free Apify plan: each run transcribes at most 15 audio minutes in total. This limit is set by the Actor developer, not by Apify, because speech-to-text has a real cost. Paste a podcast RSS feed, an Apple Podcasts link or a direct audio URL, tick the rights box, then click Start.",
+  "description": "Free Apify plan: each run transcribes at most 15 audio minutes in total. This limit is set by the Actor developer, not by Apify, because speech-to-text has a real cost. Paste links to audio or video files, Google Drive or Dropbox share links, or a podcast feed, and tick the box that you may transcribe them.",
   "properties": {
     "sources": {
-      "title": "Sources",
+      "title": "Audio, video or podcast links",
       "type": "array",
       "editor": "stringList",
-      "description": "One per line: a podcast RSS or Atom feed URL, an Apple Podcasts show or episode link (used only to find the public feed), or a direct audio or video file URL. YouTube, Spotify and other platforms are refused.",
+      "description": "One per line: a direct link to an audio or video file (MP3, MP4, WAV, M4A and more), a Google Drive or Dropbox share link to one file ('Anyone with the link'), a podcast RSS feed, or an Apple Podcasts link. YouTube, Spotify and other platforms are not supported.",
       "prefill": [
         "https://www.archive.org/download/meditations_0708_librivox/meditations_00_marcusaurelius_64kb.mp3"
       ]
@@ -61,11 +61,8 @@
         ]
       },
       "default": [],
-      "prefill": [
-        "summary",
-        "chapters"
-      ],
-      "description": "Optional summary, chapters and key quotes per episode. Key quotes are kept only when they appear word for word in the transcript."
+      "prefill": [],
+      "description": "Optional summary, chapters and key quotes per file or episode. Key quotes are kept only when they appear word for word in the transcript."
     },
     "speakerLabels": {
       "title": "Speaker labels",
@@ -109,12 +106,12 @@
       "description": "Transcript files saved in the run's key-value store; their links are in the files field of each row."
     },
     "maxAudioMinutesPerEpisode": {
-      "title": "Longest episode (minutes)",
+      "title": "Longest file or episode (minutes)",
       "type": "integer",
       "minimum": 1,
       "maximum": 600,
       "default": 240,
-      "description": "Episodes longer than this are skipped with episode_too_long and are not charged."
+      "description": "Files and episodes longer than this are skipped with episode_too_long and are not charged."
     },
     "maxTotalAudioMinutes": {
       "title": "Max audio minutes per run",
@@ -122,7 +119,7 @@
       "minimum": 1,
       "maximum": 6000,
       "default": 600,
-      "description": "A run-wide guard: once this many audio minutes are used, further episodes are skipped with run_minute_cap."
+      "description": "A run-wide guard: once this many audio minutes are used, further files and episodes are skipped with run_minute_cap."
     },
     "downloadStallSeconds": {
       "title": "Download stall time (seconds)",
@@ -133,12 +130,12 @@
       "description": "If the audio host sends no data for this many seconds, the episode fails with download_stall_timeout."
     },
     "episodeTimeoutMinutes": {
-      "title": "Episode time limit (minutes)",
+      "title": "Time limit per file or episode (minutes)",
       "type": "integer",
       "minimum": 5,
       "maximum": 180,
       "default": 45,
-      "description": "Wall-clock limit per episode, from download to result. A slower episode fails with episode_timeout; the rest continue."
+      "description": "Wall-clock limit per file or episode, from download to result. A slower one fails with episode_timeout; the rest continue."
     },
     "confirmRights": {
       "title": "I may transcribe these recordings",
