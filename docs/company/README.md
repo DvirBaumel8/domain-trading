@@ -5,7 +5,7 @@ Imported from the Grok Bot handover, bundles 1 and 2 (23 Dec 2026). This repo is
 | File | What it is |
 |---|---|
 | `brief-he.md` | Short Hebrew company brief, state on 22 Dec 2026 |
-| `strategy-2026-12-25.md` | Proposal, not approved: the evidence on demand and two 30-day bets for first paying customers |
+| `strategy-2026-12-25.md` | Started 25 Dec 2026: the evidence on demand and two 30-day bets for first paying customers |
 | `decisions.md` | Dvir's strategic decisions, dated one-liners |
 | `lessons.md` | Operational lessons, each with the incident behind it |
 | `incidents.md` | Every incident of 12–22 Dec 2026: what failed and the preventive check, by theme, plus 5 patterns |

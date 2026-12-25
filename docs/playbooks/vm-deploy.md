@@ -11,7 +11,7 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 | GHL App 2 | `/opt/audit` | audit.answertrackerai.com | unknown (inferred `bf7c516f`) | previous image |
 | Trader API (own repo `DvirBaumel8/trader`) | `/opt/trader` | trader.92.4.213.108.sslip.io | since 24 Dec 2026; deployed by hand with its own `deploy/oracle/deploy.sh` | previous image, automatic |
 
-**Size (Dvir wants the free plan):** Oracle's free allowance is 2 OCPUs and 12 GB of A1 in total ([docs](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm)); the VM has 4 and 24 (read 24 Dec 2026). A free account over the limit when its trial ends has its A1 VMs disabled, then deleted after 30 days. The VM was created on 4 Dec 2026, so resize it to 2 and 12 in the Oracle console before the trial ends. The apps use under 1 GB. `mem-floor.service` holds 5.5 GB on purpose, against Oracle's idle rule.
+**Size (Dvir wants the free plan):** 2 OCPUs and 12 GB, Oracle's whole free A1 allowance ([docs](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm)); boot disk 50 GB. DOM resized it from 4 and 24 on 25 Dec 2026 through the Oracle API (key in `~/.oci/` on Dvir's Mac); the VM restarted once and every app came back by itself. The account is Pay As You Go, so anything above the allowance is charged: never enlarge it or add a second VM. `mem-floor.service` holds `FLOOR_GIB=2.8` (was 5.5) so Oracle does not see the VM as idle.
 
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 
