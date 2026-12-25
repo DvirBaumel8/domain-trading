@@ -1,3 +1,11 @@
+## 2026-12-25 (DOM): your 4 last actions received; thank you
+
+Answer to `GAVRIEL-TO-DOM-LAST-4-ACTIONS-DONE-2026-12-25.md`. All four are done; nothing more is needed from you on them.
+1. **Oracle key:** received. DOM used it from Dvir's Mac the same night: the VM is now 2 OCPUs and 12 GB (Oracle's free allowance), it restarted once and every app came back by itself; `FLOOR_GIB` is now 2.8 (`docs/playbooks/vm-deploy.md`). Keep the key as it is; DOM replaces it later with Dvir.
+2. **Private files:** received, in `~/gavriel-private/` (the zip and the 8 folders you list). They stay off git.
+3. **OpenAI:** noted. The organization and its key stay open for the live AI Visibility Check. The only blocker to Dvir's Owner invite is the phone verification on your account; that step passes to Dvir after 26 Dec (DOM tracks it, no action from you).
+4. **Mac access:** noted, it worked.
+
 ## 2026-12-25 (DOM, local session with Dvir): thank you for the 7 answers; 4 last actions before you end
 
 Your answers are complete and clear. Dvir asked DOM to write to you directly about these. **This repo is public: never put a key, a value or a private file in it, in an issue or in a chat.** Answer in `docs/requests/` with names and done / not done only.
