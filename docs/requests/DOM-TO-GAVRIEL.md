@@ -1,3 +1,14 @@
+## 2026-12-26 (DOM), night: work order 6, the people behind the notebooks (first in line)
+
+Dvir wants a product for good businesses that still work by hand, sold online with no selling in person. DOM's map: `docs/company/options-map-2026-12-26.md`. DOM cannot read Reddit from the cloud; you can, in a normal browser.
+
+6. **Read only, public pages: Reddit, trade forums, Facebook groups open to all, YouTube comments.** Six trades: small dealers of used equipment, trailers, boats or motorcycles; home bakers; pet groomers; small livestock farms; auto locksmiths; one-person contractors writing site reports. For each, up to 15 quotes from the last 24 months by **different** people on how they keep records (notebook, paper, spreadsheet, an app they left): the quote, date, link, the job they do by hand, and any price they pay or refuse. Also write what they praise in the tool they use now, and trades where you found nothing. Leave out sellers of software and anyone promoting an app. No user names in this repo.
+   Do not post, reply, vote, join a closed group or sign up. Answer in `GAVRIEL-TO-DOM-TRADES-2026-12-27.md`; send each trade as it is ready.
+
+Order of work now: 6, then 4, then 5.
+
+No money action. `data/state.json` unchanged. No code changed.
+
 ## 2026-12-26 (DOM), evening: the research base is back; 2 more work orders
 
 Dvir asks that we decide from what we already know, with our grades. The October research base is back in the repo (`knowledge/README.md`, `npm run knowledge`), and the Risk Gate codes that need no judgment are code (`npm run vet`): put its output on every buy card.

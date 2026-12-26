@@ -56,3 +56,4 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-26 | The goal is passive income of any legitimate kind; the first dollar comes first. | in force |
 | 2026-12-26 | The domain spend pause (R2, 14 Dec 2026) is lifted; DOM keeps looking for names to buy alongside the other work. Each buy still needs his own line. | in force |
 | 2026-12-26 | Publish podcast-transcriber 0.1.8 on Apify at the existing price of 0.006 dollars a minute, provided the cost check shows a margin (it did). | in force |
+| 2026-12-26 | New income lines must have a path to thousands of dollars a month, run online with an hour or two of Dvir's time now and then and no selling in person, and must not risk losing real money. DOM builds the list of options itself. | in force |

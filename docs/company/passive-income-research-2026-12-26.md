@@ -2,6 +2,8 @@
 
 Asked for by Dvir. The Hebrew page he reads is private; this is the short record DOM works from.
 
+**Next:** the wider map and the chosen direction are in `options-map-2026-12-26.md`.
+
 **Finding:** our products sit in markets where others earn, but mostly in places with few buyers. We lack distribution, not products.
 
 | Who | What | A month | Proof | How customers came |

@@ -6,6 +6,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Graded evidence is in the repo:** `npm run knowledge` (`knowledge/README.md`), since 26 Dec 2026.
 
+**Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
+
 ## 1. Approved or specced products not yet live
 
 | Item | State on 23 Dec 2026 | Where the spec is |

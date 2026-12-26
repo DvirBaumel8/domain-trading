@@ -16,6 +16,7 @@
    "income_channels",
    "app_stores",
    "ai_visibility",
+   "income_models",
    "other"
   ],
   "half_life_days": {
@@ -33,7 +34,8 @@
    "other": 730,
    "income_channels": 365,
    "app_stores": 180,
-   "ai_visibility": 180
+   "ai_visibility": 180,
+   "income_models": 365
   },
   "grade_weight": {
    "A": 1.0,
