@@ -18,7 +18,7 @@ Mechanical checks already run in GitHub Actions (health, GoDaddy inventory save,
    ```
    If nothing passes, say so plainly.
 6. **Never bid, buy or register without Dvir's own yes naming the domain and the venue**, and the maximum amount.
-7. **Spend pause:** the domain spend stop (rule R2, from 14 Dec 2026: long period with spend and no sale) still applies to all names unless Dvir lifts it in his own words. Dvir decided on 23 Dec that domain buying stays open after 26 Dec; each bid still needs his own yes. Drop and expired lists are not sourced.
+7. **Spend pause lifted (Dvir, 26 Dec 2026):** the domain spend stop (rule R2, from 14 Dec 2026) no longer applies. DOM looks for names every day from the pre-filter; each bid or buy still needs his own line, and the caps and S8 rules stand. Drop and expired lists are not sources.
 8. After any approved bid, record the result (won or lost, amount paid) and report it to Dvir.
 
 ## 2. Customer-view gap audit (twice a week)

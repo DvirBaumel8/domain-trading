@@ -18,6 +18,6 @@ Asked for by Dvir. The Hebrew page he reads is private; this is the short record
 
 **What this changes:** nothing in the two bets of `strategy-2026-12-25.md`; it supports them. **Next bet, only if the transcriber passes (20 outside users or $20 by 31 Jan 2027):** our own transcription site that people reach from search.
 
-**Transcriber cost:** the first engine lists $0.04 an hour, about $0.0007 a minute, against a price of $0.006 a minute. Apify's share and run cost are not measured yet; the fallback engines cost more and are not checked.
+**Transcriber cost (26 Dec 2026, list prices from search, not from our invoices):** price $0.006 a minute; after Apify's 20% we get $0.0048. The live actor has a key only for AssemblyAI Universal-2, $0.15 an hour = $0.0025 a minute, so about $0.0023 a minute is left before Apify's run cost (not measured; estimated under $0.001). Speaker labels: $0.0024 more in, $0.0003 more cost. Groq would cost $0.0007 a minute; no key is set. Gemini would lose money at about $0.005-0.006 a minute: do not add it as a fallback at this price. **Open cost:** a free-plan run pays us nothing and can cost up to 15 minutes, about $0.04.
 
 **Limits:** X posts could not be read from the cloud session. Books, surveys and domain sell-through were seen only as search summaries, so no number for them is recorded here.

@@ -21,5 +21,5 @@ Dvir, 26 Dec 2026: he works with DOM directly; DOM leads and decides operations;
 
 ## Order of work now
 1. First dollar: the two bets in `strategy-2026-12-25.md`, checked again against the passive income research of 26 Dec 2026.
-2. Domains: the pre-filter back on time (done), its site-history check working again (gap P-3), and a measured answer to "do our picks sell for more than we would pay" before more money goes in. The spend pause (R2) stands until Dvir lifts it.
+2. Domains: the pre-filter back on time (done), its site-history check working again (gap P-3), and a measured answer to "do our picks sell for more than we would pay" alongside. Dvir lifted the spend pause (R2) on 26 Dec 2026: DOM looks for names every day, and each buy still needs his own line.
 3. Safety: an off-VM backup and one tried restore (gap B-1).

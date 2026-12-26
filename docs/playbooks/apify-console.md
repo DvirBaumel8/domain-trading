@@ -9,7 +9,7 @@ Sources: repo `ops/live-manifest.json`, `.github/workflows/apify-push.yml`, `api
 
 ## Who does what
 - **Code builds and pushes:** GitHub Actions `apify-push` (uses the Actions entry the Actions Apify credential). Some actors rebuild on merge; others are manual runs of the workflow. The RapidAPI backends are manual private pushes only.
-- **Store text** (title, description, SEO title and description, example run input): `apify-actors/tools/sync-store-meta.py <actor> ...`, run by name only, never for all actors. It never changes prices, pricing model or visibility, and reads the values back.
+- **Store text** (title, description, SEO title and description, example run input): `apify-actors/tools/sync-store-meta.py <actor> ...`, run by name only, never for all actors; since 26 Dec 2026 also as the manual workflow `apify-store-text.yml` (one actor a run). It never changes prices, pricing model or visibility, and reads the values back.
 - **Icons, categories and anything the script does not cover:** Apify console in a browser. After 26 Dec this is Dvir's step, unless DOM adds it to automation.
 
 ## Checks after any Store change

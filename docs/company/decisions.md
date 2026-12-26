@@ -54,3 +54,5 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-23 | Turn off the routine that reads request files from the repo on 26 Dec 2026. | decided |
 | 2026-12-26 | Dvir works with DOM directly; DOM leads the company and decides operations; Gavriel is DOM's operator while his subscription runs. | in force |
 | 2026-12-26 | The goal is passive income of any legitimate kind; the first dollar comes first. | in force |
+| 2026-12-26 | The domain spend pause (R2, 14 Dec 2026) is lifted; DOM keeps looking for names to buy alongside the other work. Each buy still needs his own line. | in force |
+| 2026-12-26 | Publish podcast-transcriber 0.1.8 on Apify at the existing price of 0.006 dollars a minute, provided the cost check shows a margin (it did). | in force |

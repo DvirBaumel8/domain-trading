@@ -1,0 +1,43 @@
+name: apify-store-text
+
+# Manual only. Sends one named live actor's Store text (title, description, SEO title and description, example input) from its actor.json
+# and reads it back (apify-actors/tools/sync-store-meta.py). Never price, pricing model or visibility.
+# Run it only after Dvir's yes naming the actor, after the matching apify-push run is green.
+on:
+  workflow_dispatch:
+    inputs:
+      actor:
+        description: The live actor whose Store text to send
+        required: true
+        type: choice
+        options:
+          - bulk-domain-availability-checker
+          - sitemap-url-extractor
+          - broken-link-auditor
+          - domain-checkup-report
+          - bulk-dns-email-auth-checker
+          - bulk-pagespeed-checker
+          - ai-brand-mention-check
+          - podcast-transcriber
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apify-push
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Send the Store text and read it back
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          ACTOR: ${{ inputs.actor }}
+        run: python apify-actors/tools/sync-store-meta.py "$ACTOR"
