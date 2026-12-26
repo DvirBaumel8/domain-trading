@@ -4,7 +4,7 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "4cfcbe767bc086c231820c7141edc468f2c5453ca2be3c0afdb4caa196fec598",
+    "sha256": "af2f39a3800ee0d85faeab25ed1a98016a26805eddfb01ead08b04c630cb12af",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
@@ -34,7 +34,7 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "42d7d3c15bb399939f4fd7106d210292ce39f6af224e5bc8d01349fd7cdb7841",
+    "sha256": "dde35c58bd93b8c387bf19b837fbbc6abd253ee8e558d9949c93cf81042b09e0",
     "status": 200
    },
    "GET /for/plumbers": {
@@ -49,7 +49,7 @@
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "3cb8828f2c8e182502e6ec1f7c1025350d3cf95061bac24812a53f64757ce767",
+    "sha256": "48dbe60ec970c6050a85e2e76d9569476acae519a30ea77727ff47c03050ac90",
     "status": 200
    },
    "GET /privacy.html": {
@@ -64,7 +64,7 @@
    },
    "GET /reserve.html": {
     "cache_control": null,
-    "sha256": "ce5e0cd2a12a3d1b46ad90b00f2e66638d125c1befed64e30675ff113b030823",
+    "sha256": "966fbb2b141cd061f09672a4d6e088cd73f0351d968bddffbd7d62e7e3df16c1",
     "status": 200
    },
    "GET /robots.txt": {
@@ -173,7 +173,7 @@
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "7d4da65c4d37cae4e516e67934080a125d749c988519e249799266569b4bb700",
+    "sha256": "bbc80f231cfe5e1c9263592576a33ec50ca3ce29f9845e9878ee9ce2a86f215b",
     "status": 200
    },
    "GET /accuracy": {
@@ -283,7 +283,7 @@
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "ba2a8732c37f432cd74af209549a9cebc145b2a90263162183c44d91dc87668e",
+    "sha256": "3c3f3125a0d16f490100bd5f5021995cdf810984747b73947d33cab50fba89b2",
     "status": 200
    },
    "GET /favicon.ico": {
@@ -338,7 +338,7 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "7d4da65c4d37cae4e516e67934080a125d749c988519e249799266569b4bb700",
+    "sha256": "bbc80f231cfe5e1c9263592576a33ec50ca3ce29f9845e9878ee9ce2a86f215b",
     "status": 200
    },
    "GET /llms.txt": {
@@ -348,7 +348,7 @@
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "3cb8828f2c8e182502e6ec1f7c1025350d3cf95061bac24812a53f64757ce767",
+    "sha256": "48dbe60ec970c6050a85e2e76d9569476acae519a30ea77727ff47c03050ac90",
     "status": 200
    },
    "GET /no-such-page": {
@@ -368,7 +368,7 @@
    },
    "GET /reserve.html": {
     "cache_control": null,
-    "sha256": "ce5e0cd2a12a3d1b46ad90b00f2e66638d125c1befed64e30675ff113b030823",
+    "sha256": "966fbb2b141cd061f09672a4d6e088cd73f0351d968bddffbd7d62e7e3df16c1",
     "status": 200
    },
    "GET /robots.txt": {

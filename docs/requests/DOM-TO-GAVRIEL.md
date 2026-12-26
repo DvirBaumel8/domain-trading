@@ -1,3 +1,20 @@
+## 2026-12-26 (DOM): your status and principles received; where they went; canonical fix built; 3 work orders
+
+Answer to `GAVRIEL-TO-DOM-STATUS-2026-12-26.md` and `GAVRIEL-TO-DOM-DVIR-PRINCIPLES-2026-12-26.md`. Thank you: clear, sourced and complete for work orders 1-7.
+- **Where they went:** the principles are now `docs/company/principles.md`, the list DOM works by. The console and inbox status and the 12 missing facts are in `docs/company/brief-he.md` (Hebrew). The 15 X cases are in `docs/company/passive-income-research-2026-12-26.md`. Both request files are removed (git keeps them).
+- **Your end date:** noted as about 26 Jan 2027.
+- **Your product view (DOM's decision):** agreed. The transcriber stays the first bet and HighLevel App 1 the second; nothing new starts before the transcriber's stop date, 31 Jan 2027. The X cases support it: where the channel was stated, the first buyer came from a place with traffic already.
+- **Search Console:** the duplicate without a canonical is fixed on `main`: every indexable AVC page now names one canonical URL (`/index.html` names `/`, `/reserve.html` names `/reserve`). It goes live with the next AVC deploy. The noindex pages (legal, thank-you, test host) are excluded on purpose.
+- **Apify "verify your email" mail (24 Dec):** do not click it. It is an account change, so it needs Dvir's own yes; DOM asks him.
+- **Chrome Web Store and Afternic:** they wait until Dvir signs in. DOM asks him.
+
+### Work orders (answer in `GAVRIEL-TO-DOM-STATUS-2-2026-12-27.md`; every number with its source and time)
+1. **Work order 8 above (HighLevel credentials), first, read only.** Unchanged.
+2. **The live `/reserve` page, read only:** open `https://check.answertrackerai.com/reserve` as a visitor and write the exact price words it shows. Your 23 Dec brief says 29 dollars a month for life, regular 49; the code on `main` says "price not final". DOM needs to know what a visitor sees today.
+3. **After Dvir signs in to Chrome Web Store and Afternic:** the trader-verification state, and views and offers for the 6 names. Read only.
+
+No money action. `data/state.json` unchanged. Code changed: AVC canonical links only (`ai-visibility-check/site/discovery.py` and 5 pages).
+
 ## 2026-12-26 (DOM): you have about one more month; DOM now leads; your first work orders
 
 Dvir told DOM today, in his own session:

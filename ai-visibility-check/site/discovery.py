@@ -377,12 +377,20 @@ TOKENS = {
 }
 
 
+_CANONICAL = re.compile(rb"\{\{CANONICAL:(/[A-Za-z0-9._/-]*)\}\}")
+
+
+def canonical_link(origin, path):
+    """<link rel="canonical"> for one page on this origin; empty with no origin (Search Console: duplicate without a canonical, 24 Dec 2026)."""
+    return f'<link rel="canonical" href="{_html.escape(origin + path)}">' if origin else ""
+
+
 def fill_tokens(raw, origin=""):
     """Replace the discovery tokens of a static page (no-op for pages without them)."""
     for tok, fn in TOKENS.items():
         if tok in raw:
             raw = raw.replace(tok, fn(origin).encode())
-    return raw
+    return _CANONICAL.sub(lambda m: canonical_link(origin, m.group(1).decode()).encode(), raw)
 
 
 # ---- sitemap / llms.txt ---------------------------------------------------------------------------

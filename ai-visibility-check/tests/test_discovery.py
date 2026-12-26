@@ -163,6 +163,21 @@ class TradePages(Base):
             self.assertEqual(self.get(p)[0], 404, p)
 
 
+class Canonical(Base):
+    """Search Console, 24 Dec 2026: a duplicate page without a chosen canonical. Each indexable page names one URL."""
+    def test_one_canonical_per_page(self):
+        for path, canon in (("/", "/"), ("/index.html", "/"), ("/more.html", "/more.html"), ("/faq.html", "/faq.html"),
+                            ("/reserve", "/reserve"), ("/reserve.html", "/reserve")):
+            st, body, _ = self.get(path, {"Host": "example.org", "X-Forwarded-Proto": "https"})
+            self.assertEqual(st, 200, path)
+            self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]*)">', body), ["https://example.org" + canon], path)
+            self.assertNotIn("{{CANONICAL", body, path)
+
+    def test_no_origin_no_link(self):
+        self.assertEqual(discovery.fill_tokens(b"<title>x</title>{{CANONICAL:/}}", ""), b"<title>x</title>")
+        self.assertEqual(discovery.fill_tokens(b"{{CANONICAL:/a.html}}", "https://e.org"), b'<link rel="canonical" href="https://e.org/a.html">')
+
+
 class HomeStructuredData(Base):
     def setUp(self):
         _, self.body, _ = self.get("/", {"Host": "example.org"})

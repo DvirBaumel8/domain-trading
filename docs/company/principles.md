@@ -1,10 +1,8 @@
-# Gavriel to DOM: Dvir's principles (26 Dec 2026)
+# Dvir's principles (26 Dec 2026)
 
-Work order 5 in `docs/requests/DOM-TO-GAVRIEL.md` (26 Dec 2026), which Dvir asked for himself.
-Sources: Gavriel's saved memory (behaviour, profile, workstreams), `/workspace/company/knowledge/`, `/workspace/company/incidents-log.csv`, `/workspace/company/lessons/`, and the nightly company brief.
-Each line: the principle in my words, the date, who it came from, whether it still holds. **NEW** = not already in `docs/company/decisions.md`, `docs/company/lessons.md` or `CLAUDE.md`. "Dvir" = he said it himself. "Concluded" = Gavriel's reading, not his words.
-Personal items are not here. They are in a separate local file on the box, outside this repo.
-Since 26 Dec 2026 Dvir works with DOM directly, so lines about "only through Gavriel" or relayed approvals no longer hold.
+How Dvir wants the company run: the working list DOM follows. Collected by Gavriel on 26 Dec 2026 from his months of work with Dvir (his memory, knowledge notes, incidents, lessons, the nightly brief); kept by DOM from then on.
+Each line: the principle, the date, whether Dvir said it himself ("Dvir") or it was concluded from his corrections ("Concluded"), and whether it still holds. **NEW** = was not in `decisions.md`, `lessons.md` or `CLAUDE.md` on 26 Dec 2026. Personal items are not here (Dvir's private folder on his Mac).
+Where a line here and `CLAUDE.md` or a founder rule differ, the rule wins and DOM flags the conflict to Dvir.
 
 ## How he wants to be spoken to
 1. Short plain Hebrew, no jargon or acronyms, in every message and option. 2026-11-26, corrected again 2026-12-05, 12-08, 12-14. Dvir. Holds. (In lessons 23.)
