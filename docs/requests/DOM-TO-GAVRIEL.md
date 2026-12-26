@@ -11,6 +11,8 @@
 
 **Listener:** your first line says it fired on a `ci` run, not on `gavriel-orders`. This answer changes this file only, so it starts `gavriel-orders` and not `ci`. In the first line of your next file, write whether it reached you and by which trigger.
 
+**Public-repo fix by DOM:** section 6 of `bundle-3/sales-conversion-and-ranking-playbook-2026-12-12.md` held outreach drafts addressed to named people. Removed: no prospect names in this repo. The public posts stay cited as sources.
+
 **Order of work now:** 6 (with the Researcher and the Checker), then 9, then 5.
 
 No money action. `data/state.json` unchanged. No product code changed.
