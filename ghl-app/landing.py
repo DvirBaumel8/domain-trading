@@ -2,12 +2,10 @@
 
 CR-pass2-customer-eye-fixes R1/R2 (landing at /, favicon) and CR-distribution-attribution-seo-basics Part B (robots, sitemap,
 llms.txt). Static, no data, no login, no query string read; renders without the publisher settings. Wording rule as in
-legal.py (no platform words). Price, picture and install button only with offer(). Engines come from tiers.listed_engines(), so Perplexity is named only while it
+legal.py (no platform words); no price. Engines come from tiers.listed_engines(), so Perplexity is named only while it
 can run (CR-pass2 G1; CR-ghl-app1-landing-dynamic-engines). Bodies of the text files come from
 ghl_common.public."""
 import html
-import os
-from urllib.parse import urlsplit
 
 import config
 import legal
@@ -21,7 +19,6 @@ DISALLOW = ("/oauth/", "/page", "/api/", "/webhooks/", "/cron/", "/store/", "/he
 SITEMAP = ("/", "/support", "/privacy", "/terms")
 CSP = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 LOGO = "/page/static/logo-64.png"
-SHOT_HEIGHT = 1872      # static/sample.png, 1608 wide: tools/render_sample.py, the Pro sample above "Edit prompts"
 
 
 def engines():
@@ -44,19 +41,6 @@ def plans():
             f"{tiers.TRIAL_DAYS}-day Pro trial for up to {legal._accounts()} per company.")
 
 
-def offer():
-    """(install link, price text) once the app is public: both GHL_LISTING_URL (https) and GHL_PRO_PRICE_USD (above 0) are set.
-    Otherwise None, and the page is the one without a price, picture or button (the state during the Marketplace review)."""
-    url, raw = (os.environ.get("GHL_LISTING_URL") or "").strip(), (os.environ.get("GHL_PRO_PRICE_USD") or "").strip()
-    try:
-        parts, price = urlsplit(url), float(raw)
-    except ValueError:
-        return None
-    if parts.scheme != "https" or not parts.hostname or not 0 < price < 10000:
-        return None
-    return url, f"${price:.0f}" if price == int(price) else f"${price:.2f}"
-
-
 BULLETS = ("Results for each AI assistant: named or not, position, competitors, cited sources",
            "Mention-rate trend over time",
            "Edit the questions you track",
@@ -66,12 +50,6 @@ BULLETS = ("Results for each AI assistant: named or not, position, competitors, 
 def home(req):
     e = html.escape
     items = "".join(f"<li>{e(b)}</li>" for b in BULLETS)
-    o = offer()
-    button = f'<p><a class="btn" href="{e(o[0])}" rel="noopener">Install the app</a></p>' if o else ""
-    price = f'<p class="big">{o[1]}</p><p>Pro, per business account per month.</p>' if o else ""
-    picture = ('<section class="panel"><h2>What you see</h2><img class="shot" src="/page/static/sample.png" width="1608" '
-               f'height="{SHOT_HEIGHT}" alt="Mention rate for each AI assistant, the trend, and the result of each question">'
-               '<p class="muted small">Sample with a made-up business and made-up numbers.</p></section>') if o else ""
     body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{legal.APP_NAME}: is your business named by AI assistants?</title>'
@@ -84,8 +62,8 @@ def home(req):
             f'<h1>See whether {e(engines())} recommend your business.</h1></div></header>'
             f'<section class="panel"><p>{legal.APP_NAME} asks the AI assistants your customers use the questions they '
             f'actually ask, like &quot;best plumber in Austin&quot;, and shows if you were named, where you ranked, and '
-            f'which competitors were named instead.</p><ul>{items}</ul>{button}</section>{picture}'
-            f'<section class="panel"><h2>Plans</h2>{price}<p>{e(plans())}</p>{button}</section>'
+            f'which competitors were named instead.</p><ul>{items}</ul></section>'
+            f'<section class="panel"><h2>Plans</h2><p>{e(plans())}</p></section>'
             f'<p>Questions? See <a href="/support">Support</a>.</p>'
             f'<hr><p class="muted small">{legal.DISCLAIMER}</p>'
             f'<p class="small"><a href="/privacy">Privacy</a> | <a href="/terms">Terms</a> | '
