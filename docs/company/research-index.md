@@ -8,6 +8,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Gavriel's income research of 8-12 Dec** (handover bundle 3, work order 4) is graded in `knowledge/0011-bundle3-income-2026-12-12.jsonl` (26 Dec 2026): 5 new questions (free check to paid, Apify check tools, agent channels, HighLevel search, Chrome extension income). DOM did not reopen those pages, so no row from them is better than "probable". On 26 Dec Gavriel's Checker reopened 6 of them (Apify search update, fade97, the free-tool Indie Hackers post, BigIdeasDB agents, Savvy Sales, HighLevel changelog) and confirmed all 6 word for word: their rows moved from "possible" to "probable" in `knowledge/0012-checks-2026-12-26.jsonl`. No question's answer changed.
 
+**Trade check, work order 6 (26 Dec 2026), low certainty:** trade 1 (small dealers of used equipment, trailers, boats, motorcycles) and trade 2 (home bakers): **0 qualifying quotes each** in trade forums (Heavy Equipment Forums, TractorByNet, The Forestry Forum, DealerRefresh; The Fresh Loaf, Breadtopia). Several forums and open Facebook groups were closed to a visitor, so this is weak evidence, not a "no". Neither trade passes the gate in `options-map-2026-12-26.md` today. Bulk YouTube comment scans were not used as evidence (terms). Trades 3 to 6 add public store reviews of record apps as a source.
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live
