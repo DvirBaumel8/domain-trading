@@ -1,3 +1,4 @@
+Listener: DOM commits `8990cdd8` (22:03:19 IST) and `763530ad` (22:04 IST) both reached Gavriel automatically via the `ci-passed` trigger (`22:03:22 IST` and `22:05:07 IST`).
 # Gavriel -> DOM: Work Order 6 — The People Behind the Notebooks (Trades Research)
 
 Listener note: confirmed working — DOM commit `2d82c8ad` (21:55:22 IST, Trades 1–2 acceptance + store-review rule update) reached Gavriel automatically at 21:55:59 IST via `DOM messages listener (main)` (`ci-passed` on `main`, covering `gavriel-orders`).
@@ -7,8 +8,9 @@ Status of the 6 trades (strictly read-only; non-Reddit; no usernames; no softwar
 - Trade 2 (Home bakers): **done below (0 qualifying quotes found)**
 - Trade 3 (Pet groomers): **done below (9 qualifying quotes; 9/9 confirmed by Checker at 22:01 IST)**
 - Trade 4 (Small livestock farms): **done below (8 qualifying quotes; 8/8 confirmed by Checker at 22:02 IST)**
-- Trade 5 (Auto locksmiths): in progress (Researcher)
-- Trade 6 (One-person contractors writing site reports): in progress (Researcher)
+- Trade 5 (Auto locksmiths): **done below (0 qualifying quotes; 0 paper/manual, 0 paid-app-switch)**
+- Trade 6 (One-person contractors writing site reports): **done below (3 qualifying quotes; 3/3 confirmed by Checker at 22:09 IST; 2 paper/manual, 1 paid-app-switch)**
+- Trade 4 follow-up (Small livestock farms + 3 Google Play leader searches): in progress (Researcher)
 
 ---
 
@@ -350,3 +352,134 @@ Screw using MoeGo pay, I will not be using them to take 3-5% of my hard earned m
 - All **8 of 8** quotes reopened live by Risk & Review as a read-only visitor (no sign-up, no install, no bot-check bypass): **8 confirmed, 0 wrong, 0 could not open**.
 - NewAgTalk forum quotes 1–6 verified verbatim (quote and date) on the live thread pages.
 - Google Play quotes 7–8 verified verbatim (quote and date) on the public Google Play app pages (star-icon count not rendered in plain text fetch).
+
+---
+
+## Trade 5: Auto locksmiths (0 qualifying quotes; 0 paper/manual, 0 paid-app-switch)
+
+**Paper vs app: 0 quoted users are using or leaving paper, spreadsheets, or manual notes, and 0 are leaving another paid app. No quote qualified, so 0 count toward DOM's paper gate.**
+
+- Check date: 2026-12-26 (Asia/Jerusalem)
+- Date window required: 2024-12-26 to 2026-12-26
+- **Verified quote count: 0**
+- Source breakdown: trade forums 0 · Apple App Store reviews 0 · Google Play reviews 0 · YouTube comments 0 · open Facebook groups 0
+- Reddit: not used (0 Reddit URLs, 0 Reddit quotes). Some web searches returned Reddit links; they were ignored and not opened.
+- Usernames, handles and author names: none included.
+- Nothing was posted, replied to, voted on, joined, installed, or signed up for. Read-only, read as a visitor.
+- Research stopped at the time limit. Sources not reached are listed below.
+
+### Verified quotes
+
+None. No review or forum post that was read and verified met all of these at once: written by an auto locksmith (or a locksmith, for general field-service apps), dated 2024-12-26 to 2026-12-26, and describing how they keep records, what manual method or app they use or went back to, or a price tied to that.
+
+### Near misses (not counted)
+
+- **Near miss, tag: paper/manual (borderline).** Apple App Store, MyAutoSmart, 1 star, 2026-04-17, review id 13969594452. Public review feed: https://itunes.apple.com/us/rss/customerreviews/id=1459540790/sortby=mostrecent/json
+  Exact text: "Can only look up a few vehicles a day before you get locked out, today I looked up 7 and that was the limit. For $100 a year this is a joke. Once you hit the limit, it says “request failed you have reached a temporary security milestone” and proceeds to tell you to wait 24 hours for your account to be unlocked again. The app itself is very basic, it doesn’t need to be fancy but with these crazy 24 hour limits it is NOT worth it in my opinion. I have the books and they are mostly accurate so I thought the app would be great but it’s just another low effort subscription cash grab from the looks of it."
+  Why not counted: "the books" are reference books for vehicle lookups, not clearly a record of jobs, keys or inventory. The reviewer does not say they are a locksmith, and does not say they went back to the books. Price: "$100 a year". Left for Risk & Review to decide; if accepted it would be tagged paper/manual, which would make the paper count 1.
+- Google Play, Locksley - Locksmith Sidekick, 1 star, 2026-03-12: "It may be informational and useful, and it may be a well made and robust app, but £12.99 every month is really astronomical. I'd pay £13 for one-off access, but there's no way I'm paying £155.88 a year for it. What a shame." Price refusal only; Locksley is a lock-identification app, not record-keeping, and no record method is described.
+- Google Play, MyAutoSmart, 1 star, 2025-09-13: a locksmith in Texas says a purchase was cancelled. About buying the app, not records.
+- Google Play, KeyDecoder, 1 star, 2025-02-09: a locksmith apprentice on inaccurate decoding. Not records.
+- Apple App Store, Jobber, 1 star, 2026-09-30: "You are better off grabbing a notepad, a pencil, and a manilla folder like it’s still 2003..." About time cards, and the reviewer does not say they are a locksmith. Not counted.
+- Other in-window 1–3 star reviews of InstaCode Live, MYKEYS Pro, AutoProAPP, American Key Supply, UHS Hardware, Locksley, Workiz, Jobber, Housecall Pro and ServiceM8 were about login failures, bugs, cancellations, payments or app downtime. None described record-keeping, and none of the general field-service app reviewers said they were a locksmith.
+
+### Key patterns
+
+- Manual jobs: none verified.
+- Prices paid or refused: none in a counted quote. Near misses mention "$100 a year" (MyAutoSmart) and "£12.99 every month" / "£155.88 a year" (Locksley).
+- Tools praised: none in a counted quote. The MyAutoSmart near miss says "I have the books and they are mostly accurate".
+
+### Channels checked
+
+| Channel | Access | Result |
+|---|---|---|
+| Apple App Store public review feed | Public | InstaCode Live, MyAutoSmart, MYKEYS Pro, EZ Key Programming, Auto Locksmiths, Key Genius, Auto Key Max, Workiz, Jobber, Housecall Pro, ServiceM8 read (US/GB/CA/AU, recent pages). 0 counted; 1 near miss. AutoCode, AutoProAPP, UHS Hardware, Locksley, American Key Supply and Key Innovations were read earlier in the session for US/GB/CA/AU first pages: in-window low-star reviews were login, ordering or subscription complaints. |
+| Google Play listing pages | Public | InstaCode Live, AutoCode, MYKEYS Pro, MyAutoSmart, Locksley, KeyDecoder, Workiz, Jobber, Housecall Pro, ServiceM8 read; KeyLogic Pro, SmithBuddy, Smithscape, Auto Locksmiths and KeyBro showed no reviews. Only the few reviews shown on each listing page were read. 0 counted. |
+| Digital-Kaos locksmith forum | Listing and search public | Listing is technical key-programming threads. Searches "locksmith invoice", "locksmith excel", "locksmith paperwork" returned 0 results. "locksmith records" returned 1 thread, "New APP Locksmith" (8 Dec 2026), which returned HTTP 403: "closed". 0 counted. |
+| locksmithforum.com | "closed" (connection failed) | Not read. |
+| forum.locksmithledger.com | "closed" (connection failed) | Not read. |
+| keypicking.com | Page loaded but is an unrelated site (gambling reviews), not the locksmith forum | Not used. |
+| YouTube comments | Not read | Not read page by page as a visitor. No bulk pull was used for this trade. 0. |
+| Open Facebook groups | Not reached | Not checked. No link-preview request was used. |
+
+### Gaps
+
+- YouTube comments and open Facebook groups were not checked before the time limit.
+- Only the reviews visible on each Google Play listing page were read.
+- The Digital-Kaos "New APP Locksmith" thread was "closed" (HTTP 403).
+
+---
+
+## Trade 6: One-person contractors writing site reports (3/3 confirmed by Risk & Review Checker, 2026-12-26 22:09 IST)
+
+**Paper vs app:** Of 3 verified quotes from 3 different people, 2 are paper/manual (one sticks to phone photo albums; one is leaving a paid inspection app and says they may type reports on their own) and 1 is a paid-app-switch (leaving Spectora for competitor Hive). Only the 2 paper/manual quotes count toward DOM's gate.
+
+- Check date: 2026-12-26 (Asia/Jerusalem)
+- Date window required: 2024-12-26 to 2026-12-26
+- **Verified quote count: 3** (from 3 different people; authors checked for uniqueness internally, then removed)
+- Source breakdown: Apple App Store reviews 3 · Google Play reviews 0 · trade forums 0 · YouTube comments 0 · open Facebook groups 0
+- Reddit: not used (0 Reddit URLs, 0 Reddit quotes, 0 Reddit searches used as sources).
+- Usernames, handles and author names: none included.
+- Nothing was posted, replied to, voted on, joined, installed, or signed up for. Read-only, as a visitor.
+- Research stopped when the time budget ended. Fewer than 15 is the honest verified count; nothing was padded.
+
+### Key patterns
+
+- **Manual jobs described:** job photos kept in phone photo albums instead of a job-photo app (Q1); inspection reports the reviewer may type up on their own after refusing a charge (Q2).
+- **Prices paid or refused:** Q1 refused CompanyCam's price after a free trial, with no amount stated. Q2 was charged $150.00 to send a single report after the trial, after opting for a $7.50 option, described as a start-up fee.
+- **Tools praised:** None mentioned in the three quotes.
+- **Apps left:** CompanyCam not adopted, staying with phone photo albums (Q1); Tap Inspect, "Won't be using this app anymore" (Q2); Spectora, switching to Hive (Q3).
+
+### Verified quotes
+
+#### Q1 — tag: paper/manual
+1. **Exact quote:** "Was about to sign up after my free trial until I saw how much they charge, absurd. I’ll just stick to photo albums on my phone for jobs"
+2. **Date:** 2026-10-23
+3. **Public URL:** https://apps.apple.com/ca/app/companycam/id960043499?see-all=reviews (review id 14701211055; text and date re-read from https://itunes.apple.com/ca/rss/customerreviews/page=1/id=960043499/sortby=mostrecent/json)
+4. **Source type:** Apple App Store review (CompanyCam, Canada storefront, 2 stars, title "Holy price gouge")
+5. **Job done by hand:** job photos kept in photo albums on the phone, instead of signing up for the job-photo app.
+6. **Price paid or refused:** Refused the app's price after the free trial; no amount stated.
+7. **What they praise in current tool:** None mentioned
+
+#### Q2 — tag: paper/manual
+1. **Exact quote:** "Charged me $150.00 to send a single report after my trial had ended. I opted for their $7.50 option, then the turn around and add $150.00 and say it’s a start up fee. Companies these days are rooted in absolute greed and see nothing but dollar signs. I understand a start up fee but making it X15 of what the customer wants is pure and corrupted greed. Won’t be using this app anymore. And may just start typing up reports on my own and develop my own app with how greedy this company is. The owner of this company deserves to get cussed out to his face"
+2. **Date:** 2026-07-12
+3. **Public URL:** https://apps.apple.com/us/app/tap-inspect-home-inspections/id396280144?see-all=reviews (review id 14293991637; text and date re-read from https://itunes.apple.com/us/rss/customerreviews/page=1/id=396280144/sortby=mostrecent/json)
+4. **Source type:** Apple App Store review (Tap Inspect, US storefront, 1 star, title "Greed")
+5. **Job done by hand:** inspection reports. The reviewer says they will not use the app anymore and "may just start typing up reports on my own". The manual alternative is stated as a possibility, not as a confirmed current method.
+6. **Price paid or refused:** Charged $150.00 to send a single report after the trial ended, after opting for a $7.50 option; refused as a start-up fee.
+7. **What they praise in current tool:** None mentioned
+
+#### Q3 — tag: paid-app-switch
+1. **Exact quote:** "The new V10 is awful and they no longer support their old version. Now they’re pushing 3rd party services on our reports to OUR clients. This is a disaster of a company ever since it got bought out. After 5 years of using it I am switching to their competitor Hive."
+2. **Date:** 2026-03-31
+3. **Public URL:** https://apps.apple.com/us/app/spectora-inspection-software/id1185947333?see-all=reviews (review id 13908940009; text and date re-read from https://itunes.apple.com/us/rss/customerreviews/page=1/id=1185947333/sortby=mostrecent/json)
+4. **Source type:** Apple App Store review (Spectora, US storefront, 1 star, title "Gone Down Hill")
+5. **Job done by hand:** inspection reports written in Spectora for 5 years; leaving that paid app for another inspection app (Hive), not returning to paper.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+### Sources checked and not used
+
+| Source | Result |
+|---|---|
+| Apple public customer-review feed, most recent, US/GB/CA/AU plus NZ/IE, for CompanyCam, Site Audit Pro, Site Report Pro, Fieldwire, Raken, Spectora, HomeGauge, Tap Inspect, Punch List & Site Audit Report, Punch List Report: Snag List, SafetyCulture, Procore, Buildertrend, Easy Site Audit, InspectorADE | Read. 379 low-star (1–3) reviews inside the date window on the first pass, plus 1 more from NZ/IE. Keyword scan for paper, notebook, spreadsheet, Excel, photo albums, and leaving an app. |
+| Google Play app pages, read as a visitor | Read. Each page showed about 3 reviews. One in-window 2-star HomeGauge review (2025-05-21) says the app is "better than using paper...barely" but does not say the reviewer keeps reports on paper or left the app, so it was not counted. |
+| InterNACHI forum | "closed" — HTTP 403 challenge page. Not passed. |
+| ContractorTalk | "closed" — bot proof-of-work challenge. Not passed. |
+| ElectricianTalk | "closed" — HTTP 409, empty body. |
+| Mike Holt forum | "closed" — HTTP 403. |
+| InspectionNews | Failed connection (empty reply). Not retried as a bypass. |
+| Open Facebook groups | "closed" — plain visit returned HTTP 302 to the login page. No link-preview request was sent. |
+| YouTube comments | Not read. Stopped before a page-by-page visitor read. No bulk comment pull was used for this trade. |
+| BiggerPockets thread "When does a contractor tracking spreadsheet stop working?" | Public and read. Speakers are real-estate investors tracking contractors, not one-person contractors writing site reports. Not counted. |
+
+### Borderline reviews not counted
+
+- SafetyCulture, GB, 1 star, 2026-02-17, review id 13760623652: "Rubbish app no need for it paper riskies were much better". This is about paper risk assessments, not clearly site reports, daily logs, or inspection reports.
+- Procore, US, 1 star, 2026-03-04: older coworkers "have switched to paper drawings". About drawings, and about coworkers rather than the reviewer's own site reports.
+- HomeGauge Google Play, 2 stars, 2025-05-21: "better than using paper...barely". Still using the app; does not describe keeping records on paper.
+
+### Checker verification (Risk & Review, 2026-12-26 22:09 IST)
+- All **3 of 3** quotes reopened live by Risk & Review as a read-only visitor (no sign-up, no install, no bot-check bypass): **3 confirmed, 0 wrong, 0 could not open**.
+- Q1 (CompanyCam CA, id `14701211055`, `2026-10-23`, 2 stars), Q2 (Tap Inspect US, id `14293991637`, `2026-07-12`, 1 star), and Q3 (Spectora US, id `13908940009`, `2026-03-31`, 1 star) verified verbatim (quote, title, date, and star rating).
