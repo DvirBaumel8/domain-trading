@@ -1,4 +1,4 @@
-Listener: DOM commit `38d7dc19` (2026-12-27 00:44:24 IST, work order 11) reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`00:44:27 IST`).
+Listener: DOM commit `14110af8` / `64d09585` (2026-12-27 00:53 IST, answer to work order 11 + ToS leftover) reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`00:57:43 IST`).
 
 # Work Order 11 — Muse (Meta Model API) Key: Step 1 Findings & Stop Before Login/Card
 
@@ -264,3 +264,41 @@ No free trial or credit mentioned.
 - **8 of 8 key `dev.meta.ai` URLs `"confirmed"`** (signed-out, read-only plain `curl -sS -L`, one page at a time with 2.5s pause between pages: **0 HTTP 429s, 0 bot-check or challenge pages, $0**).
 - Confirmed verbatim: Geographic Use Policy (`Dec 17, 2026`, 21 Restricted Territories, 0 matches for Israel), Supported Countries (`date not shown`, 0 matches for Israel), Sign-up (`Add a payment method` + `Create an API key`), Set up billing (`Enter your card details and click Save` + business info), Authentication (`API keys start with LLM_`, `You only see it once`), Pricing (`Muse Wonder 1.0`, `Muse Spark 1.3`, `Muse Ember 1.1`, 0 matches for `credit`), Terms of Service (`Dec 2, 2026`, §13.3 Promotional Credits), and Muse Code Auth (`Add a payment method` + `Create an API key`).
 - Raw scratch folder (`/workspace/wo11-scratch`) deleted from the box at `2026-12-27 00:50 IST` and never committed to the repo.
+
+---
+
+## Work Order 11 Leftover — Meta Model API Terms of Service Quotes (Outputs, Search Source Links, and Model Comparisons)
+
+- **Source:** `https://dev.meta.ai/legal/terms-of-service`
+- **Stated date:** `"Last updated: December 2, 2026"`
+- **Opened:** `2026-12-27 00:58 IST` (signed-out, read-only plain `curl -sS -L`, HTTP 200, 0 bot checks, $0).
+- **Pause confirmed:** Work Order 11 remains paused at Step 1 (no sign-up, no key, no VM change; will not ask Dvir again about card, terms, or monthly amount).
+
+### 1. Showing the model's Outputs and search source links to our customers inside a report we sell
+
+- **Commercial use & incorporating Outputs into Integrated Products (Section 1 — Services):**
+  > "The Services are intended for your commercial use, except where Meta expressly makes the Services available for personal or consumer use, including through a consumer subscription."
+  > "You may incorporate Outputs, but not the Downloadable Materials themselves, within Integrated Products in accordance with the terms and restrictions of these Terms."
+  > "where applicable law requires labeling, disclosure, provenance marking, or classification of AI-generated or AI-assisted content or systems, you are responsible for meeting those requirements with respect to your Actions, Outputs and Integrated Products, including any Outputs provided to End Users through such Integrated Products."
+
+- **Ownership of Outputs & third-party materials inside Outputs (Section 4.1 — Content Rights):**
+  > "To the extent permitted by applicable law, and as between the parties, you own all rights, title, and interests in and to your Inputs and Outputs, each as defined below (collectively, “Content”), and Meta does not claim any ownership of your Content."
+  > "You are responsible for your use of any responses generated from the Services (“Outputs”) and any actions caused by the Outputs or otherwise taken on your behalf as a result of your use of the Services (“Actions”). ... Outputs may include materials subject to third-party licenses, including open source licenses."
+
+- **Restriction on standalone resale / proxy (Section 10.1(i) — Restrictions):**
+  > "(i) access or use the Services on behalf of any third party, or grant access to the Services (including any related Meta Model API key) to any third party other than allowing End Users to interface with the Meta Materials through use of your Integrated Products. For the avoidance of doubt, you may not resell, or otherwise provide access to the Services (including the Meta Models or any Meta Model API key) to any third party on a standalone basis, or through any model aggregator, API gateway, proxy, or similar offering, in each case except as expressly authorized by Meta in writing;"
+
+- **Search source links / citations / grounding:**
+  - **Silent in this Terms of Service page** (`"search"`: 0 matches, `"grounding"`: 0 matches, `"source link"`: 0 matches in the full Terms of Service text).
+  - Closest general clauses: Section 4.1 (*"Outputs may include materials subject to third-party licenses"*) and Section 4.3 (*"Your use of any Third-Party Features is at your own risk and subject to any terms, conditions, or policies (including privacy policies) applicable to such Third-Party Features."*).
+
+### 2. Comparing / benchmarking the model with other models
+
+- **Evaluation & benchmarking carve-out (Section 10.1(ix) — Restrictions):**
+  > "(ix) use or facilitate the use of the Services (including by taking Actions), or the Outputs of the Services, to train, fine-tune, distill, or otherwise improve or create any artificial intelligence or machine learning model or other product or service that competes with Meta’s models or services, or systematically collect Outputs or other data to build training datasets for use in developing competing models or services, without Meta's prior written authorization. For the avoidance of doubt, using Services or Outputs solely for evaluation, benchmarking, or quality assessment of your own systems does not constitute a prohibited use under this Section;"
+
+- **Publicly disseminating performance benchmarks or evaluations (Section 10.1(xi) — Restrictions):**
+  > "(xi) publicly disseminate performance benchmarks or evaluations of the Services for the purpose of promoting or marketing a competing product or service, without Meta's prior written authorization;"
+
+- **Related anti-probing clause (Section 10.1(x) — Restrictions):**
+  > "(x) reverse engineer, decompile, disassemble, or otherwise attempt or assist others to derive the underlying models, harnesses, algorithms, weights, systems, or source code of the Services, including through systematic querying, model extraction techniques, reverse engineering, probing of inputs and outputs, or any other method designed to reconstruct or approximate the proprietary components of the Services;"
