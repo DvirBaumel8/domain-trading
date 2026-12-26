@@ -20,6 +20,7 @@ Checked by DOM on 26 Dec 2026 against each vendor's own documentation (links bel
 | RapidAPI | no: browser | **No:** the management API is "for Enterprise Hub customers only" ([docs](https://docs.rapidapi.com/docs/graphql-platform-api-overview)) | n/a | Stays a browser. Lowest priority; new APIs go to Apify first |
 | Apify | **yes** (GitHub secret) | Builds, runs, usage. No earnings or payout route in the [official spec](https://docs.apify.com/api/openapi.json) | not checked | In use. Earnings: the console |
 | Polar | **yes** (server) | Yes, scoped ([docs](https://polar.sh/docs/integrate/oat)) | **yes**, read and write are separate | In use |
+| Meta Model API (Muse) | no: a card and business details come first, Dvir decides (27 Dec 2026) | Yes, a plain key ([docs](https://dev.meta.ai/docs/quickstart)) | not checked | Only `META_MODEL_API_KEY` on the VM, for the AI report; off until one measured run |
 | Google Search Console | connector on Grok only | Yes, by OAuth, not a plain key ([docs](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing)) | not checked | Needs our own access before Grok ends (about 26 Jan) |
 | GitHub, Oracle VM | **yes** | in use | n/a | In use |
 

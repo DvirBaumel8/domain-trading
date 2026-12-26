@@ -76,6 +76,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_GEMINI_MODE` | unset (= `grounded`) | `grounded` or `memory`: Gemini with or without Google Search; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_MUSE` | unset | exactly `1`: a full report also asks Muse (Meta) and the pages name it; needs `META_MODEL_API_KEY` on the host. The monthly re-check and the accuracy audit stay with 3 assistants. Its cost per answer is an assumed ceiling until one run is measured | off-planned (no group) | `config.py` | no date; after one measured run and a deploy, with Dvir's yes |
 | `AIVIS_GEMINI_THINKING` | unset (= `medium`) | `low`, `medium` or `high`; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_CLAUDE_MAX_TOKENS` | unset (= 2048) | whole number 1024 to 4096; else 2048 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_ORDER_CAP_USD` | unset (= the default cap) | dollars one paid order may spend; the checker never changes it, it only checks it is a positive number | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
@@ -135,7 +136,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AVC_GEMINI_MODEL` | unset | model of the free lane (Gemini) | config | `free_config.py` | config |
 | `AVC_OPENAI_MODEL` | unset | model of the free lane (OpenAI) | config | `free_config.py` | config |
 
-The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
+The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `META_MODEL_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
 
 ### What changes with everything off
 

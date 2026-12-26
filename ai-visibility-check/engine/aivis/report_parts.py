@@ -7,7 +7,8 @@ import re
 from .score import other_businesses, question_rows, QUESTION_LABEL
 
 FREE_MODEL = "a free AI model"
-ENGINE_NAMES = {"openai": "ChatGPT (OpenAI)", "gemini": "Gemini (Google)", "claude": "Claude (Anthropic)"}
+ENGINE_NAMES = {"openai": "ChatGPT (OpenAI)", "gemini": "Gemini (Google)", "claude": "Claude (Anthropic)",
+                "muse": "Muse (Meta)"}
 
 
 def support_email() -> str:

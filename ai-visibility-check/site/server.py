@@ -213,6 +213,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     else:                           # grounded (default): no page may say Gemini answers without web search
         for mem, grounded in zip(GEMINI_TODAY_MEMORY, GEMINI_TODAY_GROUNDED):
             raw = raw.replace(mem, grounded)
+    raw = discovery.muse_words(raw)     # AIVIS_MUSE=1 only
     if products.agency_on():        # AIVIS_AGENCY=1 only: "For agencies" links and the pack sentences in terms, privacy and refunds
         raw = agency_web.links_page(raw)
         if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
@@ -2465,7 +2466,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if path == "/sitemap.xml":
             return self._send(200, "application/xml; charset=utf-8", discovery.sitemap_xml(self._origin()).encode(), cache=True)
         if path == "/llms.txt":
-            return self._send(200, "text/plain; charset=utf-8", discovery.llms_txt(self._origin()).encode(), cache=True)
+            return self._send(200, "text/plain; charset=utf-8", discovery.muse_words(discovery.llms_txt(self._origin())).encode(), cache=True)
         if path == "/api/reservations":
             if not self._reserve_admin():
                 return

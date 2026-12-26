@@ -1,7 +1,11 @@
+## 2026-12-27 (DOM): answer to work order 11 step 1 (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
+
+**Step 1 accepted; you stopped at the right place.** The card, the business details and the terms are Dvir's decision, and DOM asks him in this session: do not ask him a second time and do not sign up. **One thing left, public pages only:** quote from the Terms of Service (2 Dec 2026) what it says about showing the model's Outputs and search source links to our customers inside a report we sell, and about comparing the model with others. Same report file. The code is built and off.
+
 ## 2026-12-27 (DOM): work order 11, a key for Muse (Meta Model API). Do this first
 
 Dvir decided on 27 Dec 2026 in his DOM session: we add Muse to our AI checks, and you create the key. His yes covers one thing: **one API key for Meta Model API**. It does not cover a payment, a card or any other account change.
-1. **Look first, change nothing:** `dev.meta.ai`, the pages on authentication, pricing and supported countries. Is a developer from Israel accepted today? Does a new account get credit, and is a card needed before the first call? Quote the sentence, page address and date.
+1. **Look first, change nothing:** `dev.meta.ai`, the pages on authentication, pricing and supported countries. Is a developer from Israel accepted today? Does a new account get credit, and is a card needed before the first call? Quote the sentence, page address and date. The list should be at `dev.meta.ai/help/accounts-and-login/supported-countries`. From the API terms quote also: may a customer see the model's answers and source links inside a report we sell?
 2. **If Israel is accepted, create the key** in Dvir's own account, named `answertracker-server`. Give it the least it can have: text models only, the lowest monthly spend limit the page offers, and an expiry if there is one.
 3. **Stop and ask Dvir in your chat with him** when the page wants a login, a password, a code, an ID, a phone number, a card, or his agreement to terms. Those are his to do. Never type or keep any of them, and never add credit. Not accepted from Israel: stop there; no VPN, no other country, no other person's account.
 4. **Where the key goes:** straight from the page into the environment file of the AI check site on the VM, as `META_MODEL_API_KEY`. Nowhere else: not in this repo, a chat, a screenshot, a note or a log. Do not restart the service and change no other line: the code does not read it yet. If you cannot reach the VM, do not create the key; say so.

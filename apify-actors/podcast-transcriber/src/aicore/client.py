@@ -7,7 +7,7 @@ Three layers, each usable alone (the async actors use the first two over their o
   ask(provider, model, prompt, key=..., opener=...)    -> Reply   (sends, retries 429/5xx, raises typed errors)
 
 Providers: "openai" (Responses API), "openai_chat" (Chat Completions, JSON mode; only podcast-transcriber add-ons),
-"anthropic" (Messages API, web search tool), "gemini" (generateContent, optional Google Search grounding), "perplexity"
+"meta" (Meta Model API, the same Responses wire as "openai"), "anthropic" (Messages API, web search tool), "gemini" (generateContent, optional Google Search grounding), "perplexity"
 (Agent API). Prices come from models.json only (see `cost`); a model with no row is refused BEFORE the call.
 
 Safety: the key goes only into a request header. An error carries a provider name, a short code and an HTTP status, never a
@@ -31,6 +31,7 @@ MAX_RETRIES = 3                           # whatever the caller asks for
 URLS = {
     "openai": "https://api.openai.com/v1/responses",
     "openai_chat": "https://api.openai.com/v1/chat/completions",
+    "meta": "https://api.meta.ai/v1/responses",
     "anthropic": "https://api.anthropic.com/v1/messages",
     "gemini": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
     "perplexity": "https://api.perplexity.ai/v1/agent",
@@ -132,7 +133,7 @@ def build_request(provider: str, model: str, prompt: str, *, key: str, max_token
     if provider not in URLS:
         raise PermanentError(str(provider), "unknown_provider")
     opts = search if isinstance(search, dict) else {}
-    if provider in ("openai", "openai_chat", "perplexity"):
+    if provider in ("openai", "openai_chat", "meta", "perplexity"):
         headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
     elif provider == "anthropic":
         headers = {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION, "content-type": "application/json"}
@@ -140,7 +141,7 @@ def build_request(provider: str, model: str, prompt: str, *, key: str, max_token
         headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
     url = URLS[provider]
 
-    if provider == "openai":
+    if provider in ("openai", "meta"):
         body: dict = {"model": model, "input": prompt}
         if system:
             body["instructions"] = system
@@ -254,7 +255,7 @@ def parse_response(provider: str, model: str, data: dict, *, search_ordered: boo
         raise PermanentError(provider, "unparseable", maybe_billed=True)
     r = Reply(provider, model, "")
     reported = None
-    if provider == "openai":
+    if provider in ("openai", "meta"):
         searches = 0
         for item in _dicts(data.get("output")):
             if item.get("type") == "web_search_call":

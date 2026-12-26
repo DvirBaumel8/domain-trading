@@ -70,13 +70,20 @@ class _PaidBase(Provider):
 
 class OpenAIWebSearchProvider(_PaidBase):
     name, env_key = "openai", "OPENAI_API_KEY"
+    wire, search = "openai", {}          # aicore provider; extra search options
 
     def ask(self, prompt, city="", run=0):
-        req = ai.build_request("openai", self.model, prompt, key=os.environ[self.env_key],
-                               search={"location": {"country": "US", "city": city}})
-        r = ai.parse_response("openai", self.model, self._post("openai", req), search_ordered=True)
+        req = ai.build_request(self.wire, self.model, prompt, key=os.environ[self.env_key],
+                               search={"location": {"country": "US", "city": city}, **self.search})
+        r = ai.parse_response(self.wire, self.model, self._post(self.wire, req), search_ordered=True)
         return self._answer(prompt, r.text, r.cited, run, r.usage.input_tokens, r.usage.output_tokens, r.usage.searches,
                             {"finish_reason": _word(r.stop_reason)})
+
+
+class MuseWebSearchProvider(OpenAIWebSearchProvider):
+    """Meta Model API: the same Responses request at Meta's host, with a limit on searches per answer."""
+    name, env_key = "muse", "META_MODEL_API_KEY"
+    wire, search = "meta", {"max_uses": config.MUSE_WEB_SEARCH_MAX_USES}
 
 
 class GeminiGroundedProvider(_PaidBase):

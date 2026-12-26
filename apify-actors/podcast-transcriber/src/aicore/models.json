@@ -16,6 +16,12 @@
                         "source": "ghl-app/config.py PRICE_DEFAULTS comment, https://platform.openai.com/docs/pricing, 4 Dec 2026 (web_search low context: $10 per 1,000 calls)."}
       }
     },
+    "meta": {
+      "models": {
+        "muse-spark-1.3": {"in": 1.25, "out": 4.25, "search": 2.50,
+                           "source": "https://dev.meta.ai/docs/pricing-rate-limits, 27 Dec 2026 (Standard mode; web search $2.50 per 1,000 queries). Used by AVC behind AIVIS_MUSE (off)."}
+      }
+    },
     "anthropic": {
       "models": {
         "claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "search": 10.00,
