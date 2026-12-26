@@ -1,0 +1,159 @@
+{
+  "actor": "career-site-jobs-monitor",
+  "charge_events": [
+    "result"
+  ],
+  "input": {
+    "properties": {
+      "companies": {
+        "type": "array"
+      },
+      "locationKeywords": {
+        "type": "array"
+      },
+      "monitorName": {
+        "default": "default",
+        "type": "string"
+      },
+      "output": {
+        "default": "changes",
+        "enum": [
+          "changes",
+          "all_open_jobs"
+        ],
+        "type": "string"
+      },
+      "titleKeywords": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "companies"
+    ]
+  },
+  "output": {
+    "dataset_fields": {
+      "change": {
+        "type": "string"
+      },
+      "checkedAt": {
+        "type": "string"
+      },
+      "company": {
+        "type": "string"
+      },
+      "companyName": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "department": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "employmentType": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "errorCode": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "errorMessage": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "firstSeenAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "jobId": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "location": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "publishedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "salaryCurrency": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "salaryInterval": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "salaryMax": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "salaryMin": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "source": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "title": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "updatedAt": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "url": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "workplaceType": {
+        "type": [
+          "null",
+          "string"
+        ]
+      }
+    },
+    "output_keys": [
+      "results"
+    ]
+  },
+  "version": "0.1"
+}

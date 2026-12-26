@@ -39,6 +39,12 @@ lane = "live"
 "polite.py" = "polite.py"
 
 [[actor]]
+name = "career-site-jobs-monitor"
+lane = "private"
+[actor.vendored]
+"polite.py" = "polite.py"
+
+[[actor]]
 name = "domain-checkup-report"
 lane = "live"
 [actor.vendored]

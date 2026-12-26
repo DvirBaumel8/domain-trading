@@ -1,0 +1,25 @@
+{
+  "actorSpecification": 1,
+  "name": "career-site-jobs-monitor",
+  "title": "Career Site Jobs Monitor: New and Closed Jobs",
+  "description": "Watch the career sites of a list of companies on Greenhouse and Lever. Each run returns only what changed since the last one: new jobs and closed jobs, with title, location, department, salary when published and a link to the original. Export CSV, Excel or JSON.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "defaultRunOptions": {
+    "memoryMbytes": 256
+  },
+  "seoTitle": "Career Site Jobs Monitor: New and Closed Job Alerts",
+  "seoDescription": "New and closed jobs on company career sites (Greenhouse, Lever) since your last run. One list of companies, one row per change, with links."
+}

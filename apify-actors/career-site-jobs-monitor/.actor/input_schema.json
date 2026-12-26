@@ -1,0 +1,55 @@
+{
+  "title": "Career Site Jobs Monitor input",
+  "type": "object",
+  "schemaVersion": 1,
+  "required": [
+    "companies"
+  ],
+  "description": "Paste the companies to watch and click Start. The first run returns every open job; each later run returns only new and closed jobs. Put it on a schedule to get the changes every day. Paid Apify plans only: on the free plan no board is read and nothing is charged. This rule is set by the Actor developer, not by Apify.",
+  "properties": {
+    "companies": {
+      "title": "Companies",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Required. One company per line: a job board link (https://job-boards.greenhouse.io/company or https://jobs.lever.co/company), greenhouse:company, lever:company, or just the board name (Greenhouse is tried first, then Lever). At most 500 per run.",
+      "prefill": [
+        "lever:leverdemo"
+      ]
+    },
+    "titleKeywords": {
+      "title": "Title contains",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional. Keep only jobs whose title contains at least one of these words, in upper or lower case. Empty: every title."
+    },
+    "locationKeywords": {
+      "title": "Location contains",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional. Keep only jobs whose location or workplace type contains at least one of these words, for example London or remote. Empty: everywhere."
+    },
+    "output": {
+      "title": "What to return",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "changes",
+        "all_open_jobs"
+      ],
+      "enumTitles": [
+        "Only new and closed jobs",
+        "Every open job, plus closed ones"
+      ],
+      "default": "changes",
+      "description": "Only the changes since the last run (default), or every open job in every run with the changes marked. Every returned job is one result."
+    },
+    "monitorName": {
+      "title": "Monitor name",
+      "type": "string",
+      "editor": "textfield",
+      "default": "default",
+      "maxLength": 100,
+      "description": "Runs with the same name share one memory of the jobs already reported. Use another name for another client or list, or a new name to start from the beginning."
+    }
+  }
+}
