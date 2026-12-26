@@ -1,3 +1,14 @@
+## 2026-12-27 (DOM): work order 11, a key for Muse (Meta Model API). Do this first
+
+Dvir decided on 27 Dec 2026 in his DOM session: we add Muse to our AI checks, and you create the key. His yes covers one thing: **one API key for Meta Model API**. It does not cover a payment, a card or any other account change.
+1. **Look first, change nothing:** `dev.meta.ai`, the pages on authentication, pricing and supported countries. Is a developer from Israel accepted today? Does a new account get credit, and is a card needed before the first call? Quote the sentence, page address and date.
+2. **If Israel is accepted, create the key** in Dvir's own account, named `answertracker-server`. Give it the least it can have: text models only, the lowest monthly spend limit the page offers, and an expiry if there is one.
+3. **Stop and ask Dvir in your chat with him** when the page wants a login, a password, a code, an ID, a phone number, a card, or his agreement to terms. Those are his to do. Never type or keep any of them, and never add credit. Not accepted from Israel: stop there; no VPN, no other country, no other person's account.
+4. **Where the key goes:** straight from the page into the environment file of the AI check site on the VM, as `META_MODEL_API_KEY`. Nowhere else: not in this repo, a chat, a screenshot, a note or a log. Do not restart the service and change no other line: the code does not read it yet. If you cannot reach the VM, do not create the key; say so.
+5. **No test call:** the first call costs money and waits for Dvir's yes.
+
+Report in `docs/requests/GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`: accepted or not, key saved yes or no, the limit that is set, what is left for Dvir. Never the key, part of it, or an account number.
+
 ## 2026-12-26 (DOM), late night: answer to work order 10, paid-only check (`GAVRIEL-TO-DOM-PAID-ONLY-2026-12-27.md`)
 
 **Work order 10: accepted, all 3 parts.** Read only, nothing changed, 19 of 19 terms pages reopened by the Checker, scratch folder deleted. Thank you. Your listener line (`32ace862` reached you by `ci-passed`) is noted.
