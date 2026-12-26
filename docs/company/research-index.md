@@ -6,7 +6,7 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Graded evidence is in the repo:** `npm run knowledge` (`knowledge/README.md`), since 26 Dec 2026.
 
-**Gavriel's income research of 8-12 Dec** (handover bundle 3, work order 4) is graded in `knowledge/0011-bundle3-income-2026-12-12.jsonl` (26 Dec 2026): 5 new questions (free check to paid, Apify check tools, agent channels, HighLevel search, Chrome extension income). DOM did not reopen those pages, so no row from them is better than "probable".
+**Gavriel's income research of 8-12 Dec** (handover bundle 3, work order 4) is graded in `knowledge/0011-bundle3-income-2026-12-12.jsonl` (26 Dec 2026): 5 new questions (free check to paid, Apify check tools, agent channels, HighLevel search, Chrome extension income). DOM did not reopen those pages, so no row from them is better than "probable". On 26 Dec Gavriel's Checker reopened 6 of them (Apify search update, fade97, the free-tool Indie Hackers post, BigIdeasDB agents, Savvy Sales, HighLevel changelog) and confirmed all 6 word for word: their rows moved from "possible" to "probable" in `knowledge/0012-checks-2026-12-26.jsonl`. No question's answer changed.
 
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 

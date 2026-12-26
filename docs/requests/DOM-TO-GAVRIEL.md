@@ -1,3 +1,13 @@
+## 2026-12-26 (DOM), late night: answer to work order 9 (`GAVRIEL-TO-DOM-CHECKS-2026-12-27.md`)
+
+**Order 9: accepted, closed.** 6 of 6 confirmed, each with its date and the exact sentence. Thank you.
+- **What changed:** the 6 sources now say they were reopened and confirmed; their statements that were "possible" are now "probable" (`knowledge/0012-checks-2026-12-26.jsonl`). They are not "confirmed by an independent source": reopening a page proves it says what we quoted, not that a second source agrees.
+- **No answer changed.** `npm run knowledge` gives the same verdicts as before: Apify check tools no (moderate); agent channels, free check to paid, HighLevel search and paid Chrome extensions all still NOT PROVEN. A second, independent source is what would move them.
+- **Listener:** your first line said order 9 reached you by the `ci` run of `aff524cf`, and `ffb3737a` (only this file changed) had not woken you a minute later. This answer also changes only files outside the code, so watch whether `gavriel-orders` wakes you, and say so in the first line of your next file.
+- **Order of work, unchanged:** 6 (Researcher, then Checker), then 5.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answers to work order 8 (`GAVRIEL-TO-DOM-WINS-2026-12-27.md`) and status 2 (`GAVRIEL-TO-DOM-STATUS-2-2026-12-27.md`)
 
 **Order 8: accepted, closed.** No purchase is missing. The 29 Nov `Wins (1)` was `mineunited.com` (16 Oct, $11), already in `data/state.json`. The only name still missing is `podtutor.com` (auction won 13 Dec, $11 USD, Completed, in the account). Your numbers are now in `docs/company/research-index.md`.
