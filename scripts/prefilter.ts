@@ -28,7 +28,7 @@ const maxNames = historyMaxNames(process.env.HISTORY_MAX_NAMES); // CR-139: a ba
 const today = new Date().toISOString().slice(0, 10);
 if (existsSync(join(out, 'runs', `${today}.json`))) { console.log(`${today} is already logged`); report('already logged'); process.exit(0); }
 // CR-136: the day starts when all three files have today's UTC lastBuildDate (an 8 KiB Range read each), never by the clock.
-// A scheduled start between 10:30 and 15:00 UTC waits for them (GitHub's next tick may come only after the auctions end).
+// A scheduled start between 10:45 and 15:45 UTC waits for them (GitHub's next tick may come only after the auctions end).
 const ready = await waitForDay(() => dayReady(fetch, BASE, FILES, today), process.env.GITHUB_EVENT_NAME === 'schedule', Date.now, (ms) => new Promise((r) => setTimeout(r, ms)));
 if (!ready.ready) { console.log(`the files of the day are not ready (${ready.reason}); nothing written`); report('not ready'); process.exit(0); }
 

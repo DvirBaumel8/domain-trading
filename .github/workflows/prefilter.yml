@@ -5,7 +5,7 @@ name: prefilter
 # GitHub starts this repo's scheduled runs 3-10 hours late and drops most ticks, so it tries every hour 05:25-21:25 UTC: the first run that finds
 # the day's files built does the day's work, the rest stop at once. No tick after 21:25 UTC: the day is the UTC date, so a run after midnight
 # only finds yesterday's files and writes nothing, and a later tick could push in the 23:45-01:00 UTC quiet window.
-# A tick that starts 10:30-15:00 UTC waits for the files (src/prefilter/deadline.ts), so the day is logged about 14:20 UTC with no outside dispatch.
+# A tick that starts 10:45-15:45 UTC waits for the files (src/prefilter/deadline.ts), so the day is logged about 15:00 UTC with no outside dispatch.
 # The deadline step turns the run red when the files are ready, it is past 16:00 UTC and the day is still not logged.
 on:
   schedule:
@@ -27,7 +27,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 350 # up to 270 waiting for the day's files (WAIT_FROM_UTC to WAIT_UNTIL_UTC) and 80 of work
+    timeout-minutes: 355 # up to 300 waiting for the day's files (WAIT_FROM_UTC to WAIT_UNTIL_UTC) and 55 of work (it takes 10-20; the history check stops at 40)
     steps:
       - uses: actions/checkout@v7
         with:

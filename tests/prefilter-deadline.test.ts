@@ -63,17 +63,17 @@ describe('waitForDay', () => {
   it('the noon tick waits until the files are built (the 24 and 25 Dec 2026 misses)', async () => {
     expect(await run('2026-12-25T12:26:00Z', '2026-12-25T14:05:00Z')).toMatchObject({ ready: true, end: '14:06' });
   });
-  it('gives up at 15:00 UTC, so the job ends inside its 350 minutes', async () => {
-    expect(await run('2026-12-25T10:30:00Z', '2026-12-25T18:00:00Z')).toMatchObject({ ready: false, end: '15:00' });
+  it('gives up at 15:45 UTC, so the job ends inside its 355 minutes', async () => {
+    expect(await run('2026-12-25T10:45:00Z', '2026-12-25T18:00:00Z')).toMatchObject({ ready: false, end: '15:45' });
   });
   it('asks once before the window, after it, and on a dispatch', async () => {
-    for (const [start, scheduled] of [['2026-12-25T10:29:00Z', true], ['2026-12-25T15:00:00Z', true], ['2026-12-25T00:24:00Z', true], ['2026-12-25T12:26:00Z', false]] as const) {
+    for (const [start, scheduled] of [['2026-12-25T10:44:00Z', true], ['2026-12-25T15:45:00Z', true], ['2026-12-25T00:24:00Z', true], ['2026-12-25T12:26:00Z', false]] as const) {
       expect(await run(start, '2026-12-25T23:00:00Z', scheduled)).toMatchObject({ ready: false, asked: 1 });
     }
   });
-  it('the workflow leaves room for the wait and 80 minutes of work, under the 360 of GitHub', () => {
+  it('the workflow leaves room for the wait and 55 minutes of work, under the 360 of GitHub', () => {
     const minutes = Number(/timeout-minutes: (\d+)/.exec(readFileSync('.github/workflows/prefilter.yml', 'utf8'))![1]);
-    expect(minutes).toBeGreaterThanOrEqual(270 + 80);
+    expect(minutes).toBeGreaterThanOrEqual(300 + 55);
     expect(minutes).toBeLessThan(360);
   });
 });

@@ -36,9 +36,9 @@ export function missingDayAlert(folder: string, now: number): { code: 0 | 1; mes
   return { code: 1, message: `${day} is MISSING on shadow-log at ${new Date(now).toISOString().slice(11, 16)} UTC: dispatch the prefilter workflow now (the buy list needs it)` };
 }
 
-/** A scheduled start in this UTC window waits for the day's files (built about 14:05 UTC) instead of stopping, so the day no longer needs an outside dispatch. */
-export const WAIT_FROM_UTC = '10:30';
-export const WAIT_UNTIL_UTC = '15:00';
+/** A scheduled start in this UTC window waits for the day's files (build date about 14:05 UTC, on the site about 14:45 or later) instead of stopping, so the day no longer needs an outside dispatch. */
+export const WAIT_FROM_UTC = '10:45';
+export const WAIT_UNTIL_UTC = '15:45';
 export const WAIT_STEP_MS = 2 * 60_000;
 
 /** Asks `check` until it is ready or the window is closed; outside the window, or not started by the schedule, it asks once. */

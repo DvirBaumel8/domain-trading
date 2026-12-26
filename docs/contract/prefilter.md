@@ -2,7 +2,7 @@
 
 A GitHub Actions job (`.github/workflows/prefilter.yml`). It tries every hour from 05:25 to 21:25 UTC (`25 5-21 * * *`), and by hand (`workflow_dispatch`, the backup). It does the day's work on the first run whose three GoDaddy files all have today's UTC `lastBuildDate` (read from the first 8 KiB of each file, never by downloading it); otherwise it exits 0 and writes nothing. GitHub starts this repo's ticks hours late and drops most of them, so the window runs into the evening: a late start still lands after the files are built (about 14:00-14:45 UTC). There is no tick after 21:25 UTC: the day is the UTC date, so a run after midnight sees yesterday's files, exits 0 and writes nothing, and a late tick must not push in 23:45-01:00 UTC. Wait for `runs/DATE.json`.
 
-**Waiting (7.15.4):** a scheduled run that starts between 10:30 and 15:00 UTC does not stop when the files are not ready: it asks every 2 minutes until they are, at the latest 15:00 UTC, and then does the day's work (usually about 14:10 UTC). Outside that window, and on a dispatch, it asks once. A line added to `kills.txt` while a run waits counts from the next day.
+**Waiting (7.15.4):** a scheduled run that starts between 10:45 and 15:45 UTC does not stop when the files are not ready: it asks every 2 minutes until they are, at the latest 15:45 UTC, and then does the day's work (usually about 15:00 UTC). Outside that window, and on a dispatch, it asks once. A line added to `kills.txt` while a run waits counts from the next day.
 
 **Job summary:** each run writes its trigger (`schedule` or `workflow_dispatch`) and outcome (`wrote`, `already logged`, `not ready`, `stale`) to the run's summary. A run that fails writes no outcome; it is red.
 
