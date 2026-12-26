@@ -6,9 +6,9 @@ Status of the 6 trades (strictly read-only; non-Reddit; no usernames; no softwar
 - Trade 1 (Small dealers of used equipment, trailers, boats, or motorcycles): **done below (0 qualifying quotes found)**
 - Trade 2 (Home bakers): **done below (0 qualifying quotes found)**
 - Trade 3 (Pet groomers): **done below (9 qualifying quotes; 9/9 confirmed by Checker at 22:01 IST)**
-- Trade 4 (Small livestock farms): in Checker verification (8 quotes)
+- Trade 4 (Small livestock farms): **done below (8 qualifying quotes; 8/8 confirmed by Checker at 22:02 IST)**
 - Trade 5 (Auto locksmiths): in progress (Researcher)
-- Trade 6 (One-person contractors writing site reports): queued (Researcher)
+- Trade 6 (One-person contractors writing site reports): in progress (Researcher)
 
 ---
 
@@ -223,3 +223,130 @@ Screw using MoeGo pay, I will not be using them to take 3-5% of my hard earned m
 - All **9 of 9** quotes reopened live by Risk & Review as a read-only visitor (no sign-up, no install, no bot-check bypass): **9 confirmed, 0 wrong, 0 could not open**.
 - Apple App Store quotes 1–6 verified verbatim (quote, date, star rating, review ID) via the public iTunes RSS customer-review feed.
 - Google Play quotes 7–9 verified verbatim (quote and date) on the public Google Play app pages (note: star-icon count is not rendered in plain text fetch).
+
+---
+
+## Trade 4: Small livestock farms (8/8 confirmed by Risk & Review Checker, 2026-12-26 22:02 IST)
+
+- Check date: 2026-12-26 (Asia/Jerusalem)
+- Date window required: 2024-12-26 to 2026-12-26
+- **Verified quote count: 8** (from 8 different people)
+- Source breakdown: trade forums 6 · Google Play reviews 2 · Apple App Store reviews 0 · YouTube comments 0 · open Facebook groups 0
+- Reddit: not used (0 Reddit URLs, 0 Reddit searches).
+- Usernames, handles and author names: none included. Authors were checked for uniqueness before being removed.
+- Nothing was posted, replied to, voted on, joined, installed, or signed up for. Read-only, read as a visitor.
+- Mid-flight rule update (DOM, 26 Dec 21:55 IST) applied: all bulk-pulled YouTube comment data and the YouTube helper scripts for this trade were deleted and none of it is used. Bot-check pages are recorded as "closed".
+
+### Key patterns
+
+- **Manual jobs described:** cow and bull performance records kept on paper, phone notes and Excel (Q1); herd spreadsheet kept in the house (Q3); calf tagging and newborn calf numbers in Google Sheets on the phone (Q2); pocket calving book carried in the field (Q4); calving records for groups of cattle in Google Sheets (Q5); cow records in a notepad (Q6); goat breed records, with a spreadsheet on the computer as the fallback (Q7); hobby-farm animal records in an app (Q8).
+- **Prices paid or refused:** Google Sheets described as free (Q2). A goat keeper refused "an additional $10 on an app every month" and deleted the app (Q7). A hobby farmer objected to an "$80 a year subscription" and said they would switch to a cheaper option (Q8). One rancher mentioned "a very expensive herd program years ago" with yearly update fees, with no amount (Q4).
+- **Tools praised:** Google Sheets, for working offline, being backed up, and opening on the computer (Q2). The house spreadsheet, because a family member can look things up by phone (Q3). CattleMax, for cloud storage, phone entry by any family member, and support (Q4). Google Sheets, for recording from any device (Q5).
+- **Apps left:** CattleMax, after its free trial, back to Google Sheets (Q5); CattleMax, tried years earlier, with a notepad still used for the cows (Q6); FarmKeep, deleted over a paid breed-customization charge (Q7).
+
+### Verified quotes
+
+#### Q1
+1. **Exact quote:** "For background, I do not have registered cattle, just a commercial outfit, but would like to have better tracking on my cow and bull performance. I currently manage all of it through paper, notes on phone, and excel in the computer."
+2. **Date:** 2025-01-20
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1187821&mid=11064882
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "Mobile/Online Cattle Records")
+5. **Job done by hand:** cow and bull performance records kept on paper, in phone notes, and in Excel on the computer; wants to avoid re-entering calving records by hand every few days.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### Q2
+1. **Exact quote:** "I expect you are wanting something fancier but we use Google sheets on our phone. It is free. Like excell but don't have quite all the features. Set it up to work off line. Works good for us with one exception. If there is no internet, if you don't open the program when you have service then my son enters something in that cell, mine gets covered up. My son does all the tagging so he enters all the other data. I have a column that only I use that I write cow numbers in when I see a newborn calf."
+2. **Date:** 2025-01-21
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1187821&mid=11066464
+4. **Source type:** trade forum (NewAgTalk, Stock Talk)
+5. **Job done by hand:** calf tagging data and newborn calf cow numbers entered in a Google Sheets spreadsheet on the phone.
+6. **Price paid or refused:** "It is free." (Google Sheets)
+7. **What they praise in current tool:** Free; works offline; "almost everything is recorded" if the phone is lost or damaged; can be opened on the computer at home.
+
+#### Q3
+1. **Exact quote:** "Mines on my phone, but in a different way. If I see something I have a question about, I call my secretary girlfriend. It's all on a spreadsheet in the house and she gets right back to me, works great."
+2. **Date:** 2025-01-20
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1187821&mid=11065325
+4. **Source type:** trade forum (NewAgTalk, Stock Talk)
+5. **Job done by hand:** herd records kept on a spreadsheet in the house; looks things up by phone call from the field.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** "she gets right back to me, works great."
+
+#### Q4
+1. **Exact quote:** "One other thing I did not mention in the first post is that I have lost my calving book in the straw before because I used to carry them in my pocket, and it is a sick feeling when all your calving data is lost. That is something that will never happen with a cloud based program as my phone is now my calving book, and anyone in the family can enter calves as soon as that calf is born, it is not just the person who has the book."
+2. **Date:** 2026-01-27 (post edited 2026-01-27 06:35)
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1227248&mid=11527941
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "CattleMax")
+5. **Job done by hand:** calving data in a pocket calving book (past method); now entered on the phone.
+6. **Price paid or refused:** No amount. Says "I had a very expensive herd program years ago which was not cloud based and you had to pay every year for updates". In an earlier post the same day: "I purchase my subscription during black Friday when it is on sale and it is very reasonable."
+7. **What they praise in current tool:** CattleMax: cloud-based, so calving data can't be lost like a pocket book; any family member can enter calves at birth; support.
+
+#### Q5
+1. **Exact quote:** "I tried it for their free trial period and it was just too much for a commercial cattleman and a little too complicated for what i needed to do. I couldnt record calves unless you had a mating recorded. Well running multiple bulls in larger cowherds i dont know. I discontinued it and just keep google sheets for all groups and and just record from whatever device im on."
+2. **Date:** 2026-01-27
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1227248&mid=11529110
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "CattleMax")
+5. **Job done by hand:** calf and group records for a commercial herd kept in Google Sheets (app left after free trial).
+6. **Price paid or refused:** None mentioned (free trial only)
+7. **What they praise in current tool:** Google Sheets: "just record from whatever device im on."
+
+#### Q6
+1. **Exact quote:** "I tried it 6 or so years ago. The App was very bulky and slow running on my phone and dad got frustrated waiting for screens to load on his Iphone too. Might run better now. Wife uses herdboss for her goats now, considerably cheaper, but less "features", We still use a notepad for the cows."
+2. **Date:** 2026-01-30 (post edited 2026-01-30 11:58)
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1227248&mid=11533074
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "CattleMax")
+5. **Job done by hand:** cow records kept in a notepad.
+6. **Price paid or refused:** No amount. Says HerdBoss is "considerably cheaper".
+7. **What they praise in current tool:** None mentioned for the notepad.
+
+#### Q7
+1. **Exact quote:** "I think this is a cool app and if you just need basics and nothing special or specific then it will work for you. I deleted the app when I had to pay to "Customize" a breed for a goat they didn't have in the breed list. I have enough things to pay for and I don't need to be spending an additional $10 on an app every month when I am just there for the BASICS. Now, hunting for something different, but if I can't find it, my computer works better for keeping track on a spread sheet."
+2. **Date:** 2026-02-05
+3. **Public URL:** https://play.google.com/store/apps/details?id=com.farmkeep.farmkeep&hl=en_US&gl=US
+4. **Source type:** Google Play review, 3 stars (FarmKeep: Farm Management App)
+5. **Job done by hand:** goat breed records; spreadsheet on the computer as the fallback.
+6. **Price paid or refused:** Refused: "I don't need to be spending an additional $10 on an app every month"
+7. **What they praise in current tool:** "my computer works better for keeping track on a spread sheet."
+
+#### Q8
+1. **Exact quote:** "Unfortunately I am changing my review from 3 years ago. At some point you will run out of "free quota" space and then are expected to pay an $80 a year subscription. I am a hobby farmer and do not make profit from my animals, but have loved how intuitive and informative this app was. I have had this app for several years now, and am sad to say I will be switching to a more affordable option starting today. Still leaving as 3 stars however as the app is still quite nice."
+2. **Date:** 2026-04-17
+3. **Public URL:** https://play.google.com/store/apps/details?id=com.gdb5.livestocked&hl=en_US&gl=US
+4. **Source type:** Google Play review, 3 stars (Livestocked)
+5. **Job done by hand:** hobby-farm animal records kept in the app for several years; says they will switch to a cheaper option, without naming paper or a spreadsheet.
+6. **Price paid or refused:** Refused: "$80 a year subscription"
+7. **What they praise in current tool:** "have loved how intuitive and informative this app was"; "the app is still quite nice."
+
+### Near misses (not counted)
+
+- Apple App Store, Ranchr, 2 stars, 2026-09-06: "I wanted basic record keeping. Not just a basic app. I still feel like an excel spreadsheet would be easier and quicker." Says a spreadsheet would be easier, but not that they keep records in one or went back to one. Not counted.
+- NewAgTalk, 2025-01-20: "I've used Cattlemax for years. Works well on desktop and phone." Current app user; no manual method, price, or app left. Not counted.
+- NewAgTalk, 2025-01-20: "CALF BOOK works on phone and transfers to desk top..." Recommends an app; does not say they use it. Not counted.
+- NewAgTalk, 2026-07-14, thread "Farm management app I built for my dad": posted by the app's builder, so excluded as a software seller. Its one reply is about crop field records, not livestock.
+- Other in-window 1–3 star Apple reviews of Ranchr, Herdwatch, FarmKeep, HerdBoss and Livestocked were read; they are about sign-up errors, support, bugs or lost data, and do not describe how the reviewer keeps records, what they went back to, or a price paid or refused.
+
+### Channels checked
+
+| Channel | Access | Result |
+|---|---|---|
+| NewAgTalk (talk.newagtalk.com) | Public, read as visitor | 6 qualifying quotes from 2 threads. |
+| BackyardHerds | "closed" (bot-check page) | Not read. |
+| CattleToday | "closed" (bot-check page by curl; the fetch tool opened one thread, "Cattle Tracking Spreadsheets", started Aug 2015, outside the window) | Nothing in window. |
+| The Goat Spot | "closed" (HTTP 202 bot-check page) | Not read. |
+| HomesteadingToday | "closed" (HTTP 202 bot-check page) | Not read. |
+| The Farming Forum | "closed" (browser-validation page) | Not read. |
+| Apple App Store reviews (public review feed) | Public | Ranchr, Herdwatch, HerdBoss, Livestocked, AgriWebb, Farmbrite, Breedr, Redbook Cattle, TagMax by CattleMax, FarmKeep, Herd Advisor, Cattle Check checked. 0 counted; 1 near miss. |
+| Google Play reviews (reviews shown on the public listing page) | Public | Ranchr, Livestocked, FarmKeep, iLivestock, Cattlytics, Cattle360, Cattle Logic checked. Only the few reviews shown on each listing page were read; the full "See all reviews" list was not opened. 2 counted. |
+| YouTube comments | Not used | Bulk-pulled comment data was deleted after the rule update; comments were not re-read page by page before wrap-up. |
+| Open Facebook groups | Not reached before wrap-up | Not checked. |
+
+### Gaps
+
+- YouTube comments (page by page, as a visitor) and open Facebook groups were not checked.
+- Only the reviews visible on each Google Play listing page were read.
+
+### Checker verification (Risk & Review, 2026-12-26 22:02 IST)
+- All **8 of 8** quotes reopened live by Risk & Review as a read-only visitor (no sign-up, no install, no bot-check bypass): **8 confirmed, 0 wrong, 0 could not open**.
+- NewAgTalk forum quotes 1–6 verified verbatim (quote and date) on the live thread pages.
+- Google Play quotes 7–8 verified verbatim (quote and date) on the public Google Play app pages (star-icon count not rendered in plain text fetch).
