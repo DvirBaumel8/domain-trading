@@ -69,6 +69,24 @@ class TestLanding(Fetch):
         self.assertIn("checks whether ChatGPT, Gemini, Claude and Perplexity name your business", body)
         self.assertNotIn("pplx-x", body)
 
+    def test_offer_needs_both_settings(self):
+        plain = self.fetch("/")[1]
+        for url, price in (("", "29"), ("https://listing.example/app", ""), ("http://listing.example/app", "29"), ("javascript:alert(1)", "29"),
+                           ("https://listing.example/app", "0"), ("https://listing.example/app", "nan"), ("https://listing.example/app", "x")):
+            os.environ.update(GHL_LISTING_URL=url, GHL_PRO_PRICE_USD=price)
+            self.assertEqual(self.fetch("/")[1], plain, (url, price))
+
+    def test_offer_shows_price_picture_and_button(self):
+        os.environ.update(GHL_LISTING_URL='https://listing.example/app?a=1&b="2', GHL_PRO_PRICE_USD="29")
+        body = self.fetch("/")[1].decode()
+        self.assertEqual(body.count('href="https://listing.example/app?a=1&amp;b=&quot;2"'), 2)
+        t = text_of(body)
+        self.assertIn("$29 Pro, per business account per month.", t)
+        self.assertIn("Sample with a made-up business and made-up numbers.", t)
+        self.assertEqual(self.fetch("/page/static/sample.png")[1][:4], b"\x89PNG")
+        size = open(os.path.join(page.STATIC, "sample.png"), "rb").read()[16:24]
+        self.assertEqual((int.from_bytes(size[:4], "big"), int.from_bytes(size[4:], "big")), (1608, landing.SHOT_HEIGHT))
+
     def test_favicon_and_support_still_200(self):
         status, raw, h = self.fetch("/favicon.ico")
         self.assertEqual((status, h["content-type"]), (200, "image/png"))
