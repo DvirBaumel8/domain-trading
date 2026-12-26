@@ -133,8 +133,8 @@ describe('the job keeps its shape (CR-136)', () => {
   it('no clock gate; the order is already-logged, peek, ledger, full reads, then the after-read check', () => {
     expect(script).not.toMatch(/getUTCHours|before 15:00/);
     const at = (s: string) => { const i = script.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
-    expect(at('is already logged')).toBeLessThan(at('await dayReady('));
-    expect(at('await dayReady(')).toBeLessThan(at('loadState();'));
+    expect(at('is already logged')).toBeLessThan(at('dayReady(fetch'));
+    expect(at('dayReady(fetch')).toBeLessThan(at('loadState();'));
     expect(at('loadState();')).toBeLessThan(at('await feed('));
     expect(at("await feed('closeout_listings')")).toBeLessThan(at('checkFull('));
     expect(at('checkFull(')).toBeLessThan(at("write('shadow'"));

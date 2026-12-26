@@ -42,13 +42,15 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-12 | X posting cut and later stopped. | in force |
 | 2026-12-12 | Weekly independent Risk & Review audit and stabilization by priority queue. | in force |
 | 2026-12-14 | Stabilization freeze: fixes only until zero critical faults. | in force |
-| 2026-12-18 | An approval Dvir gives to Gavriel in chat counts when relayed; Dvir does not paste approvals into DOM sessions. | ends 26 Dec 2026 (after that only Dvir's own line counts) |
+| 2026-12-18 | An approval Dvir gives to Gavriel in chat counts when relayed; Dvir does not paste approvals into DOM sessions. | ended 26 Dec 2026 (only Dvir's own line counts) |
 | 2026-12-19 | Separate internal traffic from real outside visitors in all analytics. | in force |
 | 2026-12-19 | One live-state manifest checked by automation is the source of truth for what is live, not prose notes. | in force |
 | 2026-12-19 | Keep the 149-dollar price and rebuild the AVC report as an executive report. | in force |
 | 2026-12-19 | Three product-owner bots (AVC, HighLevel, Apify & Tools) under Gavriel. | ends 26 Dec 2026 (handover) |
-| 2026-12-22 | Cancel the Grok Bot subscription (ends 26 Dec 2026) and hand all work, domains, routines, logic, code and knowledge to DOM. | in progress |
+| 2026-12-22 | Cancel the Grok Bot subscription (ends 26 Dec 2026) and hand all work, domains, routines, logic, code and knowledge to DOM. | handover done; the end of the subscription moved about one month (26 Dec) |
 | 2026-12-23 | Every push to the main branch deploys that code to the server. | in force (DOM to build) |
 | 2026-12-23 | Keep domain buying open after 26 Dec 2026. | in force |
 | 2026-12-23 | DOM may drive a browser only in a local Claude Code session that Dvir runs and is present in; never in a cloud or scheduled session (`CLAUDE.md`). | in force |
 | 2026-12-23 | Turn off the routine that reads request files from the repo on 26 Dec 2026. | decided |
+| 2026-12-26 | Dvir works with DOM directly; DOM leads the company and decides operations; Gavriel is DOM's operator while his subscription runs. | in force |
+| 2026-12-26 | The goal is passive income of any legitimate kind; the first dollar comes first. | in force |

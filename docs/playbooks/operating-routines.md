@@ -1,5 +1,7 @@
 # Operating manual: the recurring work Grok Bot used to do
 
+> 26 Dec 2026: Gavriel stays about one more month, as DOM's operator. Read "after 26 Dec" below as "after Gavriel ends"; approvals still come only from Dvir himself. Roles: `docs/company/operating-model.md`.
+
 Written 24 Dec 2026 by Gavriel for handover bundle 3. This repo is public: no address, customer or prospect name, approval text, live auction candidate, or a name's floor, walk-away or maximum bid goes here.
 
 Mechanical checks already run in GitHub Actions (health, GoDaddy inventory save, pre-filter, live drift, Apify usage). This file covers the judgement, browser and communication work that no workflow does. Browser steps happen only in a local Claude Code session that Dvir runs and is present in (`CLAUDE.md`). After 26 Dec only Dvir's own line in the session counts as approval.

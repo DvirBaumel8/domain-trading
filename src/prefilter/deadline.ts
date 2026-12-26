@@ -35,3 +35,18 @@ export function missingDayAlert(folder: string, now: number): { code: 0 | 1; mes
   if (new Date(now).getUTCHours() < ALERT_UTC_HOUR) return { code: 0, message: `${day} not judged: before ${ALERT_UTC_HOUR}:00 UTC (a late tick after midnight lands here)` };
   return { code: 1, message: `${day} is MISSING on shadow-log at ${new Date(now).toISOString().slice(11, 16)} UTC: dispatch the prefilter workflow now (the buy list needs it)` };
 }
+
+/** A scheduled start in this UTC window waits for the day's files (built about 14:05 UTC) instead of stopping, so the day no longer needs an outside dispatch. */
+export const WAIT_FROM_UTC = '10:30';
+export const WAIT_UNTIL_UTC = '15:00';
+export const WAIT_STEP_MS = 2 * 60_000;
+
+/** Asks `check` until it is ready or the window is closed; outside the window, or not started by the schedule, it asks once. */
+export async function waitForDay<T extends { ready: boolean }>(check: () => Promise<T>, scheduled: boolean, now: () => number, sleep: (ms: number) => Promise<void>): Promise<T> {
+  for (;;) {
+    const answer = await check();
+    const clock = new Date(now()).toISOString().slice(11, 16);
+    if (answer.ready || !scheduled || clock < WAIT_FROM_UTC || clock >= WAIT_UNTIL_UTC) return answer;
+    await sleep(WAIT_STEP_MS);
+  }
+}

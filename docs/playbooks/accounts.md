@@ -1,5 +1,7 @@
 # Accounts and access (names only)
 
+> 26 Dec 2026: Gavriel stays about one more month, as DOM's operator. Read "after 26 Dec" below as "after Gavriel ends"; approvals still come only from Dvir himself. Roles: `docs/company/operating-model.md`.
+
 Written 23 Dec 2026 by Gavriel for the handover; imported by DOM the same day. This repo is public: never add an address, a value, a recovery code or a 2FA seed here. DOM holds none of these accounts; its own access is in `DOM-TO-GAVRIEL.md` (22 Dec, §4). **Names only:** no addresses, no values, no recovery codes. "Login owner" is who holds the login today. "2FA device" is not recorded in company files for most accounts, so Dvir confirms each one. "Alert inbox" says which inbox is expected to receive alerts, by name only; Dvir confirms.
 
 | Platform | Login owner | 2FA device | Bot API access still active (yes/no) | Alert inbox status |
