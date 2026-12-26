@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { budget, type Cost } from '../src/budget.js';
 import { auctionLookup } from '../src/sources/auctions.js';
-import type { Fetch } from '../src/sources/client.js';
+import { SourceError, type Fetch } from '../src/sources/client.js';
 import { APPROVAL_MAX_AGE_DAYS, SOURCES, type State } from '../src/state.js';
 
 const BASE = 'https://api.godaddy.com/v1/customers/MY';
@@ -104,6 +104,12 @@ export async function buy(s: State, o: BuyOrder, keys: Keys, now = new Date(), f
   return `bought ${o.domain}, order ${r.orderDetails?.orderId ?? 'not said'}: add the ledger row now`;
 }
 
+/** The message, with GoDaddy's own status and code when a read failed (never a key). */
+export function explain(e: unknown): string {
+  const extra = e instanceof SourceError ? [e.httpStatus, e.sourceCode, e.detail].filter((x) => x !== null).join(' ') : '';
+  return (e as Error).message + (extra && ` (${extra})`);
+}
+
 export async function main(argv: string[], maySpend: boolean): Promise<string> {
   const [cmd, ...rest] = argv;
   const at = rest.findIndex((x) => x.startsWith('--'));
@@ -127,5 +133,5 @@ export async function main(argv: string[], maySpend: boolean): Promise<string> {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const maySpend = args[0] === '--spend';
-  main(maySpend ? args.slice(1) : args, maySpend).then(console.log, (e: unknown) => { console.error((e as Error).message); process.exitCode = 1; });
+  main(maySpend ? args.slice(1) : args, maySpend).then(console.log, (e: unknown) => { console.error(explain(e)); process.exitCode = 1; });
 }

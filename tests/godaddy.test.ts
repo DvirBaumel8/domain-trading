@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bid, buy, dollars, main, openBids } from '../scripts/godaddy.js';
+import { bid, buy, dollars, explain, main, openBids } from '../scripts/godaddy.js';
+import { SourceError } from '../src/sources/client.js';
 import type { State } from '../src/state.js';
 
 const s = JSON.parse(readFileSync('data/state.json', 'utf8')) as State;
@@ -72,6 +73,11 @@ describe('buy', () => {
     await expect(buy(s, { ...closeout, domain: s.domains[0]!.domain }, keys, now, f)).rejects.toThrow('already');
     expect(sent).toEqual([]);
   });
+});
+
+it('says why GoDaddy refused a read', () => {
+  expect(explain(new SourceError('godaddy_auctions', 'HTTP_ERROR', 403, 'NOT_ELIGIBLE'))).toBe('godaddy_auctions: HTTP_ERROR (403 NOT_ELIGIBLE)');
+  expect(explain(new Error('x'))).toBe('x');
 });
 
 describe('the locks', () => {
