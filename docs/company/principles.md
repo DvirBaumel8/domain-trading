@@ -114,3 +114,4 @@ Where a line here and `CLAUDE.md` or a founder rule differ, the rule wins and DO
 ## Roles since 26 Dec 2026
 94. He works with DOM directly; DOM leads and decides operations; Gavriel is DOM's operator for about one more month. 2026-12-26. Dvir. Holds. (Decisions 2026-12-26.)
 95. Browser work by DOM only in a local session he runs and is present in. 2026-12-23. Dvir. Holds. (Decisions 2026-12-23.)
+96. Code, automation and machine to machine: work with every system by API key and not by browser wherever one exists; for the same purpose prefer the system that has one; recheck every month, because sites keep adding it. 2026-12-26. Dvir. Holds. **NEW** (`machine-access.md`.)
