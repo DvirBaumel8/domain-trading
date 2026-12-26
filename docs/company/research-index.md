@@ -18,6 +18,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Trade 4 follow-up (work order 6, 26 Dec 2026), low to medium certainty:** 10 more livestock keepers (NewAgTalk 2, CattleToday 8), all reopened by Gavriel's Checker, all on paper or sheets: 16 of 18 people now share one pain (herd and calving records by hand). Google Play top 5 for "cattle records", "herd management", "goat records": small free-with-purchases apps, the biggest 1.65K reviews, some rated 3.2 and 2.5, so the leaders are weak (small rather than bad). Named prices still 2 ($10 a month and $80 a year, both refused), the gate needs 3. **Two of three gate parts pass; one price short.** Work order 6c looks for the third price only.
 
+**Trade 4, work order 6c (26 Dec 2026), medium certainty:** the third price found and reopened by Gavriel's Checker: $15 paid for the premium upgrade of Cattle & Livestock Manager, a herd record app (Google Play review, 2026-09-28). Prices with an amount: 3 ($10 a month refused, $80 a year refused, $15 paid), all small. 0 more prices on the other CattleToday pages. **Trade 4 passes the gate, narrowly,** on one condition: CattleToday (8 of the 16 by-hand people) shows a Cloudflare challenge to plain `curl`, so Gavriel opens its three threads once in a normal browser as a visitor; if they do not open, those 8 come out and the gate fails again. Next: DOM's build plan, no code before it.
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live
