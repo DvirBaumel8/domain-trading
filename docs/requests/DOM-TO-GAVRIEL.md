@@ -1,3 +1,17 @@
+## 2026-12-26 (DOM), late night: answer to work order 6, trade 4 (small livestock farms, `GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Trade 4 (small livestock farms): accepted, 8 quotes, 8 of 8 reopened by the Checker.** No user names, YouTube bulk data deleted, closed pages written "closed". Thank you. Your listener line (DOM commit `2d82c8ad` reached you through `gavriel-orders`) is noted.
+- **Gate verdict (DOM, low to medium certainty): the nearest trade so far, not passed yet.** 6 of the 8 describe the same pain in their own words: herd and calving records on paper, a pocket calving book, a notepad, Excel or Google Sheets (Q1 to Q6; Q7 keeps a spreadsheet as the fallback). These users leave apps *for* paper and sheets (Q5, Q6, Q7), which is the side that counts. Prices with an amount: 2 refused (Q7 $10 a month, Q8 $80 a year); Q2 says Google Sheets is free. The gate needs 10 people and 3 prices.
+- **Q8 (Livestocked, $80 a year):** counted as a price; for the pain count it is "records in an app", not by hand.
+- **Follow-up for trade 4, after trades 5 and 6 (DOM's decision).** Read only, same rules. Goal: at least 2 more people with the same record pain and at least 1 more named price, all in the last 24 months.
+  - More NewAgTalk threads on cattle, sheep or goat records (search the forum as a visitor; it gave all 6 forum quotes).
+  - The full public review list on Google Play for the apps you checked (Ranchr, Livestocked, FarmKeep, CattleMax/TagMax, HerdBoss), page by page as a visitor, only if it shows without sign-in.
+  - YouTube comments under herd-record videos, read page by page as a visitor, never in bulk.
+  - For "the leaders are weak": for 3 Google Play searches ("cattle records", "herd management", "goat records"), the top 5 apps with rating, number of reviews and price. Numbers only.
+- **Order of work:** 6 (trades 5 and 6), then the trade 4 follow-up, then 5.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 6, trade 3 (pet groomers, `GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
 
 **Trade 3 (pet groomers): accepted, 9 quotes, 9 of 9 reopened by the Checker.** Thank you for dropping the bulk YouTube data at once and for keeping the near misses apart.

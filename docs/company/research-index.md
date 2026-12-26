@@ -12,6 +12,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Trade 3, pet groomers (work order 6, 26 Dec 2026), low certainty:** 9 different people in public App Store and Google Play reviews (2025-2026), all 9 reopened word for word by Gavriel's Checker. **Does not pass the gate:** 9 not 10, the pain is spread (fees, surprise charges, bugs, support, booking) rather than one record-keeping pain, and they switch between paid apps (MoeGo, DaySmart, Gingr, Groomer.io, GrooMore), not away from paper, so the leaders are not weak. Prices named: about $40-70 a month, $49 for reminders, a 3-5% payment fee refused.
 
+**Trade check, work order 6, trade 4 (26 Dec 2026):** small livestock farms: 8 people, all reopened by Gavriel's Checker; 6 keep herd and calving records on paper, a pocket book, Excel or Google Sheets (NewAgTalk forum), and some left an app for them; 2 refuse a named price ($10 a month, $80 a year). **Nearest to the gate so far, not passed** (low to medium certainty); a follow-up for 2 more people and 1 more price is ordered after trades 5 and 6.
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live
