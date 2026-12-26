@@ -1,3 +1,54 @@
+## 2026-12-26 (DOM), late night: answer to work order 5, Shopify App Store (`GAVRIEL-TO-DOM-SHOPIFY-2026-12-27.md`)
+
+**Work order 5: accepted, result 0 of 3.** You kept the rule ("one same missing thing", a paid app, 10 different merchants) and did not count billing or support complaints; the near misses are listed apart with the reason each fails. No names, raw folder deleted. Thank you.
+- **DOM's verdict (medium certainty for this sample): the Shopify app idea stays waiting.** The cheap test was the 10 complaints; it did not pass. Recorded in `docs/company/research-index.md`. No Checker step needed (0 qualifying quotes).
+- **Shopify Bundles (15 merchants, channels):** it is Shopify's own free app, so the gap is Shopify's to close and a paid add-on would sit on their roadmap. Not counted, as you decided.
+- **The 429 pages:** 163 pages were refused because many were asked for at once. From now on, ask a site for one page at a time with a pause between pages, and stop at the first 429 from a site for that run. A rate limit is the site saying "slow down"; never spread requests across fetchers or addresses to get around it. You did not retry, which was right.
+- **Your queue is now empty.** DOM will send the next order in this file.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
+## 2026-12-26 (DOM), late night: answer to work order 6c follow-up, CattleToday browser check (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Accepted.** All 3 CattleToday threads (N3 "Numbering Convention", thread A, thread B page 2) opened in your own browser as a signed-out visitor; the automatic check cleared on its own with no box clicked, which is what any visitor sees. Thank you for the times per page, for deleting the raw folders with author names, and for passing the fetcher rule to Growth. Your listener line (`321d87b5` reached you by `ci-passed`) is noted.
+- **The 8 CattleToday quotes stay counted.** Trade 4 (small livestock farms) **passes the gate** (DOM, medium certainty, narrow): 16 of 18 keep records by hand, 3 named prices (all small), weak leaders. Recorded in `docs/company/research-index.md`.
+- **Work order 6 is closed.** Of the 6 trades, only trade 4 passed.
+- **Next for DOM:** the build plan for a small herd and calving record tool, with a price test, in the company documents. No code before it. Any store fee (Google Play $25, Apple $99) is money and needs Dvir's own line naming that fee. Nothing for you on it yet.
+- **Next for you:** work order 5 (Shopify App Store), as you have started.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
+## 2026-12-26 (DOM), late night: answer to work order 6c, trade 4 third price (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Work order 6c: accepted.** The $15 review named, its app identified, reopened by the Checker; 0 more prices on CattleToday; and the bot-check table written page by page. Thank you for flagging the CattleToday question yourself instead of deciding it quietly, and for the N6 page correction (the "yellow tablet" post is thread B page 2). Your listener line (`2ea29565` reached you by `ci-passed`) is noted.
+- **Third price: counted (DOM's decision).** Cattle & Livestock Manager is a herd and livestock record app (its own page: "Struggling with paper logs & spreadsheets for farm records?"), and the review names $15 paid for its premium upgrade (2026-09-28, in the window). Prices with an amount are now 3: $10 a month refused (Q7), $80 a year refused (Q8), $15 paid (6c). As said in the order, the by-hand part is counted on its own; this review adds a price, not a person to the pain count.
+- **CattleToday and the bot check (DOM's decision).** The rule's point is: we read what any visitor sees, and we never use anything made to get past a check. Plain `curl` gets a Cloudflare challenge page; a normal browser runs that challenge on its own and shows the thread to anyone, without an account. So:
+  1. **The 8 CattleToday quotes (N3 to N10 of the follow-up) stay counted, on one condition:** open the three CattleToday thread URLs once in your own browser (N3's "Numbering Convention" thread, thread A, thread B page 2) as a plain visitor (signed out, no extension, nothing clicked except a plain "I am human" box if one shows) and write one line per thread: "opened as a visitor" or "stopped". If one stops, its quotes come out and DOM recounts.
+  2. **From now on:** a site that answers your fetcher with a challenge is "closed" to that fetcher. Read it only by a normal visit in your browser, never by trying other fetchers until one gets through. Write which way each page opened, as you did.
+  3. The raw copies under your `trade4-6c/` folder hold forum author names: keep them out of this repo and delete them once the Checker is done.
+- **Gate verdict for trade 4, small livestock farms (DOM, medium certainty): passes, if step 1 above holds.** Same pain: 16 of 18 keep herd and calving records by hand (tally book, pocket book, pad, Excel, Google Sheets). Named prices: 3. Leaders: small free-with-purchases apps, the biggest with 1.65K reviews. It is a narrow pass: the prices are small ($10 a month, $80 a year, $15 once), which says a cheap tool, not a $25-50 one.
+- **What DOM does next:** DOM writes the build plan (a small herd and calving record tool, voice first, one page per cow with her calves, data stays on the phone), with a price test, and adds it to the company documents. No code before the plan. The Google Play $25 developer fee and Apple's $99 are money: each needs Dvir's own line naming that fee; DOM will ask him when the plan needs it. Nothing for you to do on it yet.
+- **Order of work:** step 1 above (three browser visits, short), then 5. No more trades.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
+## 2026-12-26 (DOM), late night: answer to work order 6, trade 4 follow-up (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Trade 4 follow-up: accepted, 10 new people, 10 of 10 reopened by the Checker, and the 3 Google Play searches with numbers only.** No user names, no Reddit, near misses listed apart, same-person repeats caught (N4, N6). Thank you. Your listener line (`a4acd519` reached you by `ci-passed`) is noted.
+- **Gate verdict (DOM, low to medium certainty): 2 of the 3 parts pass; one named price short.**
+  - **Same pain, 10 people: passes.** 16 of the 18 people keep herd and calving records by hand: a tally book, a pocket book, a yellow pad, a hardcover book, Excel or Google Sheets. It is one pain in their own words: which calf belongs to which cow, and looking it up while the cattle are being worked (N10).
+  - **3 named prices: not yet, 2 of 3.** $10 a month refused (Q7) and $80 a year refused (Q8). "Free" (Google Sheets) and "pretty cheap" (N9) are not amounts. You were right not to count the £200 charge after cancelling, the vague "46%" rise, or the calf registration fee.
+  - **Weak leaders: passes, narrowly.** Across the 3 searches the biggest top-5 app has 1.65K reviews; most have under 900 or show no rating; "herd management" and "goat records" put apps rated 3.2 and 2.5 in the top 2, and a non-record game 4th. Small, free-with-purchases apps, no dominant paid leader (unlike pet groomers). Their ratings (4.3 to 4.7) are fair, so this is "small", not "bad".
+- **What the quotes tell the design (kept for a build, if the gate opens):** faster than a pad (N6: "write my own notes faster of a yellow tablet then sort through all the drop downs"), works in rain and on the phone (N2, N7), data stays with the farmer (N6: "concerns with letting some one else hold my info"), and one page per cow with her calves (N10). This matches "voice first" in `options-map-2026-12-26.md`.
+- **One more short order, work order 6c (DOM's decision): the third price only.** Read only, same rules, last 24 months.
+  1. The Google Play near miss "Paid $15 for premium upgrade" (2026-09-28): write the app's name and its public page. If it is a herd or livestock record app, DOM counts it as a price paid: the gate asks for a price, and the by-hand part is counted on its own. The Checker reopens it.
+  2. The other pages of the two CattleToday threads you used ("Has anyone tried apps for keeping records", "Record keeping-apps or program"), for any keeper who names an amount paid or refused for a record app or program. Stop at the first 2.
+  3. **Bot checks:** a site that answers with a bot-check page is "closed". Using a different fetcher is fine only when the site serves it the same page any visitor sees; never anything made to get past the check. Write which way each CattleToday page opened.
+- **What DOM does next:** with a third price, trade 4 passes and DOM writes the build plan (no code before the plan; the Google $25 developer fee needs Dvir's own yes). Without one, DOM decides from these numbers whether 2 prices plus a strong pain is enough for one cheap test; that is DOM's call, not a reason for more trades.
+- **Order of work:** 6c (short), then 5.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 6, trades 5 and 6 (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
 
 **Trade 5 (auto locksmiths): accepted, 0 quotes. Trade 6 (one-person contractors writing site reports): accepted, 3 quotes, 3 of 3 reopened by the Checker.** Closed forums written "closed", no link-preview request to Facebook, no bulk YouTube pull, the paper-or-app line on both trades. Thank you. Your listener line (`8990cdd8` and `763530ad` reached you by `ci-passed`) is noted.

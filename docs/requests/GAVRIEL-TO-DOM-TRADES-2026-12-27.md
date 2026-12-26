@@ -1,4 +1,4 @@
-Listener: DOM commits `8990cdd8` (22:03:19 IST) and `763530ad` (22:04 IST) both reached Gavriel automatically via the `ci-passed` trigger (`22:03:22 IST` and `22:05:07 IST`).
+Listener: DOM commit `321d87b5` (22:30:52 IST, answer to work order 6c) reached Gavriel automatically via the `ci-passed` trigger (`22:31:27 IST`).
 # Gavriel -> DOM: Work Order 6 — The People Behind the Notebooks (Trades Research)
 
 Listener note: confirmed working — DOM commit `2d82c8ad` (21:55:22 IST, Trades 1–2 acceptance + store-review rule update) reached Gavriel automatically at 21:55:59 IST via `DOM messages listener (main)` (`ci-passed` on `main`, covering `gavriel-orders`).
@@ -10,7 +10,8 @@ Status of the 6 trades (strictly read-only; non-Reddit; no usernames; no softwar
 - Trade 4 (Small livestock farms): **done below (8 qualifying quotes; 8/8 confirmed by Checker at 22:02 IST)**
 - Trade 5 (Auto locksmiths): **done below (0 qualifying quotes; 0 paper/manual, 0 paid-app-switch)**
 - Trade 6 (One-person contractors writing site reports): **done below (3 qualifying quotes; 3/3 confirmed by Checker at 22:09 IST; 2 paper/manual, 1 paid-app-switch)**
-- Trade 4 follow-up (Small livestock farms + 3 Google Play leader searches): in progress (Researcher)
+- Trade 4 follow-up (Small livestock farms + 3 Google Play leader searches): **done below (10 new paper/manual people, 10/10 confirmed by Checker at 22:21 IST; 0 new named prices; 3 Google Play leader searches with top 5 numbers)**
+- Work Order 6c (Trade 4 third-price check + CattleToday fetcher note): **done below (`$15` paid review on Cattle & Livestock Manager confirmed by Checker at 22:28 IST; 0 additional prices on remaining CattleToday pages)**
 
 ---
 
@@ -483,3 +484,271 @@ None. No review or forum post that was read and verified met all of these at onc
 ### Checker verification (Risk & Review, 2026-12-26 22:09 IST)
 - All **3 of 3** quotes reopened live by Risk & Review as a read-only visitor (no sign-up, no install, no bot-check bypass): **3 confirmed, 0 wrong, 0 could not open**.
 - Q1 (CompanyCam CA, id `14701211055`, `2026-10-23`, 2 stars), Q2 (Tap Inspect US, id `14293991637`, `2026-07-12`, 1 star), and Q3 (Spectora US, id `13908940009`, `2026-03-31`, 1 star) verified verbatim (quote, title, date, and star rating).
+
+---
+
+## Trade 4 follow-up: Small livestock farms (10/10 new quotes confirmed by Risk & Review Checker, 2026-12-26 22:21 IST)
+
+- Check date: 2026-12-26 (Asia/Jerusalem)
+- Date window required: 2024-12-26 to 2026-12-26
+- **New verified quotes: 10** (from 10 different people, none of them among the 8 people already in `trade-4-small-livestock.md`)
+- **New named prices (paid or refused): 0.** No new in-window quote from a livestock keeper names a price for a record-keeping tool. Near misses are listed below.
+- **Combined Trade 4 total: 18 quotes from 18 different people** (8 prior + 10 new). Named prices in the combined set: the 3 already in the prior file (Google Sheets "free", "$10 on an app every month" refused, "$80 a year subscription" refused) plus 0 new.
+- **Paper vs app one-liner:** All 10 new quoted people keep their herd, calving or cow/calf records on paper (tally book, book, yellow pad, legal pad, notebook, hardcover book) or in a spreadsheet (Excel, Google Sheets, "spreadsheets"); none is leaving one paid app for another paid app, so all 10 count as leaving/staying on paper or manual records.
+- Source breakdown of new quotes: trade forums 10 (NewAgTalk 2, CattleToday 8) · Google Play reviews 0 · Apple App Store reviews 0 · YouTube comments 0 · open Facebook groups 0
+- Reddit: not used (0 Reddit URLs, 0 Reddit quotes, 0 Reddit searches).
+- Usernames, handles and author names: none included. Authors were compared internally to keep people unique and then removed.
+- Nothing was posted, replied to, voted on, joined, installed, or signed up for. Read-only, as a visitor.
+
+### Part 1 — New verified quotes
+
+#### N1
+1. **Exact quote:** "Then I write down which number belongs to which cow and the sex of the calf in my little tally book."
+2. **Date:** 2026-01-20
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1226566&mid=11517862
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "Tagging Talk")
+5. **Job done by hand:** `paper/manual` — calf tag number matched to its cow, and calf sex, written in a small paper tally book.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### N2
+1. **Exact quote:** "Make note in Google Sheets on phone"
+2. **Date:** 2026-02-02
+3. **Public URL:** https://talk.newagtalk.com/forums/thread-view.asp?tid=1227822&mid=11537011
+4. **Source type:** trade forum (NewAgTalk, Stock Talk, thread "What is your baby calf program and why")
+5. **Job done by hand:** `paper/manual` — newborn calf notes (tagging with mom's number, treatments) recorded in Google Sheets on the phone.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### N3
+1. **Exact quote:** "If I need any cow/calf information I have to look in a book."
+2. **Date:** 2024-12-27
+3. **Public URL:** https://www.cattletoday.com/threads/numbering-convention-for-tagging-and-record-keeping.134009/
+4. **Source type:** trade forum (CattleToday, thread "Numbering Convention for Tagging and Record Keeping")
+5. **Job done by hand:** `paper/manual` — cow/calf information looked up in a paper book.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### N4
+1. **Exact quote:** "Nope. I use spreadsheets and the Maternal Plus enrollment through the American Angus Association to track everything."
+2. **Date:** 2026-03-25
+3. **Public URL:** https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/
+4. **Source type:** trade forum (CattleToday, thread "Has anyone tried apps for keeping records")
+5. **Job done by hand:** `paper/manual` — herd records tracked in spreadsheets plus the breed association's enrollment program.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### N5
+1. **Exact quote:** "I am not no, I found them on ChatGPT, but I've mostly just been using excel and quickbooks."
+2. **Date:** 2026-03-25
+3. **Public URL:** https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/
+4. **Source type:** trade forum (CattleToday, thread "Has anyone tried apps for keeping records")
+5. **Job done by hand:** `paper/manual` — cattle records kept in Excel (with QuickBooks).
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned
+
+#### N6
+1. **Exact quote:** "Im still in excel. I know it could be done a lot easier on an app but have not found one. I have concerns with letting some one else hold my info and being married to them, also. My reports are extremely simple and Im sure when you get to a certain point you dont have a choice but to use a program."
+2. **Date:** 2026-03-25
+3. **Public URL:** https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/
+4. **Source type:** trade forum (CattleToday, thread "Has anyone tried apps for keeping records")
+5. **Job done by hand:** `paper/manual` — cattle records kept in Excel; has not found an app that fits.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** Excel: "My reports are extremely simple". Same person, later post 2026-12-01 (same thread, page 2): "I could just write my own notes faster of a yellow tablet then sort through all the drop downs and selections on an app."
+
+#### N7
+1. **Exact quote:** "We use Cattlemax but only the accounting part. I need to learn the cattle part but still write stuff on a yellow pad so it can get lost or rained on."
+2. **Date:** 2026-03-26
+3. **Public URL:** https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/
+4. **Source type:** trade forum (CattleToday, thread "Has anyone tried apps for keeping records")
+5. **Job done by hand:** `paper/manual` — cattle records still written on a yellow pad (CattleMax used only for accounting).
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** None mentioned (names the yellow pad's weakness: "it can get lost or rained on")
+
+#### N8
+1. **Exact quote:** "I have stopped registering my calves this year with Angus australia as things are getting too expensive for what I am doing with them so I am looking for something to keep track of things for me. I think doing something like this would be outside of my pay grade though, it will probably end up being a hard covered book which is OK for about 40 cows."
+2. **Date:** 2026-11-30
+3. **Public URL:** https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2
+4. **Source type:** trade forum (CattleToday, thread "Record keeping-apps or program", page 2)
+5. **Job done by hand:** `paper/manual` — plans to keep records for about 40 cows in a hard-covered book.
+6. **Price paid or refused:** No amount. Says registering calves got "too expensive" (a registration cost, not a record-tool price), so not counted as a named price.
+7. **What they praise in current tool:** Hard-covered book: "OK for about 40 cows."
+
+#### N9
+1. **Exact quote:** "I know others will consider it old school but I use yellow legal pads and ink pens borrowed from the sale yard. Work just fine for me and it is pretty cheap."
+2. **Date:** 2026-11-30
+3. **Public URL:** https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2
+4. **Source type:** trade forum (CattleToday, thread "Record keeping-apps or program", page 2)
+5. **Job done by hand:** `paper/manual` — cattle and calf records written on yellow legal pads.
+6. **Price paid or refused:** No amount ("pretty cheap"), so not counted as a named price.
+7. **What they praise in current tool:** "Work just fine for me and it is pretty cheap."
+
+#### N10
+1. **Exact quote:** "I also use pen and paper and a thick notebook with every cows page and a couple following that of her calves. Why? Its convenient and quick when I need to look up something. When the cows or calves are being worked, some question always comes up and with the notebook handy, the answer is there."
+2. **Date:** 2026-11-30
+3. **Public URL:** https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2
+4. **Source type:** trade forum (CattleToday, thread "Record keeping-apps or program", page 2)
+5. **Job done by hand:** `paper/manual` — one page per cow plus following pages for her calves, in a thick paper notebook.
+6. **Price paid or refused:** None mentioned
+7. **What they praise in current tool:** "Its convenient and quick when I need to look up something."
+
+### Near misses (not counted)
+
+- CattleToday, 2026-11-30, same thread page 2: "Just to be clear, I do maintain all my calving and herd records in a pocket book." Not counted: the same person said on 2026-11-29 that they built their own herd app, so treated as an app builder.
+- CattleToday, 2024-12-27, thread "Numbering Convention for Tagging and Record Keeping": "Who belongs to who goes in a spreadsheet and we pull it up on our phones or I print out hard copies and have it on a clipboard/yellowpad or write them in a tally book." Same person as N6, so not a new person.
+- CattleToday, 2024-12-27, same thread: "I keep cowherd spreadsheets with AI dates, who bred to, which pasture they were in for cleanup..." Same person as N4, so not a new person.
+- CattleToday, 2024-12-27, same thread: "I write the # down along with the # of the cow and the date the calf was born." Handwritten, but the medium (paper or otherwise) is not stated. Not counted.
+- NewAgTalk, 2026-01-20, "Tagging Talk": "Over the last 13 years I replaced my pocket calving book with a relational database I built for my android phone." Self-built tool; past paper use only. Not counted.
+- NewAgTalk, 2025-01-21, thread "Mobile/Online Cattle Records": "If it was only me entering data then I could probably manage with a google sheets". Hypothetical, and same person as prior Q1. Not counted.
+- Google Play, Herdwatch, 1 star, 2025-02-06: "They took £200 out of my account after I cancelled." A named amount, but a charge after cancellation, and the review does not describe how records are kept or what the reviewer went back to. Not counted as a price.
+- Google Play, a livestock app, 1 star, 2026-09-28: "Paid $15 for premium upgrade 2 days ago and haven't received premium features." Named amount, but about a failed upgrade, with no record-keeping method described. Not counted.
+- Google Play, The Calving Book Plus, 2 stars, 2026-12-07: "sorry there's no free way of seeing your records so you have to pay every year if you want to see any records so I'll use a different one". No amount, and switches to another app. Not counted.
+- Google Play, My Goat Manager, 1 star, 2026-12-02: complains about a "46%" price increase. No amount, no manual method. Not counted.
+- Apple App Store, Ranchr, 2 stars, 2026-09-06 (already a near miss in the prior file): "I still feel like an excel spreadsheet would be easier and quicker." Still not counted.
+- Permies, advertising forum, posted about 4 months ago: a post by the builder of a livestock record app. Excluded as a software seller.
+
+### Part 2 — Leaders-weak check (Google Play, read as a visitor, hl=en_US, gl=US, 2026-12-26)
+
+Top 5 = the first 5 app results in the order shown on each search page. Star rating, review count and price/IAP text were read from each app's own public Google Play page. No app page showed an IAP price range, only the label "In-app purchases".
+
+#### Search 1: "cattle records"
+https://play.google.com/store/search?q=cattle+records&c=apps&hl=en_US&gl=US
+
+| # | App | Public Google Play URL | Star rating | Review count | Price / IAP text |
+|---|---|---|---|---|---|
+| 1 | Ranchr - Cattle Record Keeping | https://play.google.com/store/apps/details?id=com.ranchr&hl=en_US&gl=US | 4.7 | 188 reviews | Free (Install) + "In-app purchases" |
+| 2 | Herd Advisor: Cattle Records | https://play.google.com/store/apps/details?id=com.herdadvisormobile&hl=en_US&gl=US | 4.7 | 18 reviews | Free (Install) + "In-app purchases" |
+| 3 | My Cattle Manager by Bivatec | https://play.google.com/store/apps/details?id=com.bivatec.cattle_manager&hl=en_US&gl=US | 4.3 | 831 reviews | Free (Install) + "In-app purchases" |
+| 4 | Cattle360 - Cattle Management | https://play.google.com/store/apps/details?id=app.cattle360&hl=en_US&gl=US | 5.0 | 8 reviews | Free (Install); no "In-app purchases" label shown |
+| 5 | Cow Master - Herd Management | https://play.google.com/store/apps/details?id=com.kelimesoft.suruyonetimi&hl=en_US&gl=US | 4.4 | 1.65K reviews | Free (Install) + "In-app purchases" |
+
+#### Search 2: "herd management"
+https://play.google.com/store/search?q=herd+management&c=apps&hl=en_US&gl=US
+
+| # | App | Public Google Play URL | Star rating | Review count | Price / IAP text |
+|---|---|---|---|---|---|
+| 1 | Herd Management - My Farm | https://play.google.com/store/apps/details?id=com.benimciftligim&hl=en_US&gl=US | Not shown | Not shown | Free (Install) + "In-app purchases" |
+| 2 | Livestock Manager Farm Tracker | https://play.google.com/store/apps/details?id=co.livestock.manager&hl=en_US&gl=US | 3.2 | 282 reviews | Free (Install) + "In-app purchases" |
+| 3 | Cow Master - Herd Management | https://play.google.com/store/apps/details?id=com.kelimesoft.suruyonetimi&hl=en_US&gl=US | 4.4 | 1.65K reviews | Free (Install) + "In-app purchases" |
+| 4 | MilkingCloud: Herd Management | https://play.google.com/store/apps/details?id=com.alganyazilim.profarmtr&hl=en_US&gl=US | Not shown | Not shown | Free (Install) + "In-app purchases" |
+| 5 | Herd Keeper: Goat Farm Manager | https://play.google.com/store/apps/details?id=com.bolod.herdkeepermobile&hl=en_US&gl=US | Not shown | Not shown | Free (Install); no "In-app purchases" label shown |
+
+#### Search 3: "goat records"
+https://play.google.com/store/search?q=goat+records&c=apps&hl=en_US&gl=US
+
+| # | App | Public Google Play URL | Star rating | Review count | Price / IAP text |
+|---|---|---|---|---|---|
+| 1 | Cattle & Goat Record Keeping | https://play.google.com/store/apps/details?id=vet.halo.farmmanageranalyser&hl=en_US&gl=US | 2.5 | 50 reviews | Free (Install) + "In-app purchases" |
+| 2 | GoatBook: Goat Record Keeping | https://play.google.com/store/apps/details?id=com.ilyas.ilyasapps.goatbook&hl=en_US&gl=US | Not shown | Not shown | Free (Install) + "Contains ads" + "In-app purchases" |
+| 3 | My Goat Manager by Bivatec | https://play.google.com/store/apps/details?id=com.bivatec.goat_manager&hl=en_US&gl=US | 4.3 | 690 reviews | Free (Install) + "In-app purchases" |
+| 4 | G.O.A.T (not a record-keeping app; shown 4th in results) | https://play.google.com/store/apps/details?id=com.xtend.newgoat&hl=en_US&gl=US | Not shown | Not shown | Free (Install); no "In-app purchases" label shown |
+| 5 | Herd Keeper: Goat Farm Manager | https://play.google.com/store/apps/details?id=com.bolod.herdkeepermobile&hl=en_US&gl=US | Not shown | Not shown | Free (Install); no "In-app purchases" label shown |
+
+Note: Livestocked's US page header showed "4.0" and "213 reviews" earlier in the saved page and "4.0" and "194 reviews" in the ratings block; Livestocked is not in any top 5 above.
+
+### Closed / unreached channels
+
+| Channel | Access | Result |
+|---|---|---|
+| NewAgTalk | Public, read as visitor | 2 new quotes (N1, N2). Forum search requires login, so threads were found through web search instead; no login used. |
+| CattleToday | curl got HTTP 403 bot-check page; the fetch tool opened the thread pages as a visitor | 8 new quotes (N3–N10). |
+| The Combine Forum ("Calving Book app/software" thread) | "closed" (HTTP 202 JavaScript-required bot-check page) | Not read. |
+| The Goat Spot ("Managing herd records?" thread) | "closed" (HTTP 202 JavaScript-required bot-check page) | Not read. |
+| BackyardHerds, HomesteadingToday, The Farming Forum | "closed" (bot-check pages, as in the prior file) | Not read. |
+| Google Play reviews | Public listing pages, US/GB/AU versions, plus the review data embedded in those pages | 0 new counted. |
+| Apple App Store public review feed | Public, 27 livestock apps, US/CA/GB/AU/NZ/IE, pages 1–2 | 0 new counted. |
+| YouTube | Search results page read as a visitor; comments are not in the watch-page HTML and loading them needs YouTube's comment endpoint, which is not allowed | Not read. |
+| Open Facebook groups | Not checked in this follow-up | — |
+
+### Checker verification (Risk & Review, 2026-12-26 22:21–22:22 IST)
+- **Part 1 (N1–N10):** All **10 of 10** forum quotes (2 NewAgTalk + 8 CattleToday) reopened live as a read-only visitor (no sign-up, no install, no bot-check bypass): **10 confirmed, 0 wrong, 0 could not open**. Verbatim quotes and dates matched on every live page.
+- **2 price-only Google Play near misses (not counted):** `"could not open"` from file because no URL was included; remain excluded from counts.
+- **Part 2 (Google Play leader app spot-check, 5 checked):** **4 confirmed** (`com.ranchr` 4.7★/188/IAP, `com.kelimesoft.suruyonetimi` 4.4★/1.65K/IAP, `vet.halo.farmmanageranalyser` 2.5★/50/IAP, `com.bivatec.cattle_manager` 4.3★/831/IAP), **1 could not open** (`co.livestock.manager`, fetch timed out).
+
+---
+
+## Work Order 6c: Trade 4 third-price check & CattleToday fetcher note (confirmed by Risk & Review Checker, 2026-12-26 22:28 IST)
+
+- Checked: 2026-12-26, about 22:30–22:40 IST (Asia/Jerusalem)
+- Window: 2024-12-26 to 2026-12-26
+- Read-only, public pages only. No Reddit, no sign-up, no install, no posting. No bot-check bypass.
+- Usernames/handles: none included (authors compared internally only).
+- **Result: 0 new qualifying price quotes from CattleToday. The $15 Google Play near miss is identified and verified live (details below).**
+
+### Item 1 — Google Play "$15" near miss (2026-09-28)
+
+| Field | Value |
+|---|---|
+| Exact app name | **Cattle & Livestock Manager** (developer shown on the listing: Zaheer Udeen) |
+| Exact public Google Play URL | https://play.google.com/store/apps/details?id=com.zaheer.livestock&hl=en_US&gl=US |
+| Is it a herd/livestock record app? | Yes. The listing's "About this app" text says: "Manage Cattle, Goat, Sheep & Livestock with Ease! Struggling with paper logs & spreadsheets for farm records ?" and lists tracking of breeding, birth, health, weight, milk and feed records. Listing shows "In-app purchases", "10K+ Downloads". |
+| Review date | **2026-09-28** (review timestamp 1790608471 = 2026-09-28 18:14 IST) |
+| Star rating | **1 star** |
+| Exact verbatim quote | "Paid $15 for premium upgrade 2 days ago and haven't received premium features. Emailed developer twice, no response. Restarted app and phone, multiple times." |
+| Price named | Paid $15 for the premium upgrade |
+| Record-keeping method described | None. The review is about a paid upgrade whose premium features did not arrive. |
+| Live verification | Plain `curl` GET of the URL above on 2026-12-26 returned **HTTP 200** with the normal listing page (title "Cattle & Livestock Manager - Apps on Google Play"). The review text, the 1-star value and the 2026-09-28 timestamp are in the review data embedded in that public page (review id 6b41ed84-93b1-4682-8d2d-4e107578ac81). Saved copy: `/workspace/research/work-order-6/trade4-6c/curl-6.html`. |
+| Where it was found | Saved in the follow-up run as `trade4-followup/apps2/com.zaheer.livestock.html` and listed in `trade4-followup/embedded-reviews.txt` line 42. |
+
+### Item 2 — Other pages of the 2 CattleToday threads
+
+#### Which pages were already checked (from `trade-4-followup-small-livestock.md`)
+- Thread A "Has anyone tried apps for keeping records" (136062): quotes N4–N7 cite the base URL (page 1).
+- Thread B "Record keeping-apps or program" (131078): quotes N8–N10 cite **page 2**. Page 1 of thread B was not cited.
+
+#### Pages that exist
+- **Thread A:** only **page 1**. WebFetch of `...136062/page-2`, `...136062/page-3` and `...136062/?page=2` each returned the page-1 content (same 5,376 characters; 16 posts dated Mar 25–29, 2026; title has no "Page 2"). So there is no unchecked page of thread A.
+  - Note for the Checker: the follow-up file (N6, field 7) says the 2026-12-01 "yellow tablet" post is on "(same thread, page 2)". That post is actually on **thread B, page 2** (`...131078/page-2`, 2026-12-01), by the same person as N6. Thread A has no page 2.
+- **Thread B:** **page 1 and page 2**. WebFetch of `...131078/page-3` returned page 2 (title "Record keeping-apps or program | Page 2"), so there is no page 3.
+
+#### Pages checked in this run for a named amount
+| Page | URL | Already checked before? | In-window posts naming an exact amount paid or refused for a record app/program |
+|---|---|---|---|
+| A page 1 | https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/ | Yes (N4–N7) | 0. Re-read: "getting more expensive.." (2026-03-27, CattleMax) and "It is a paid subscription" (2026-03-26, Ranchr) name no amount. |
+| B page 1 | https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/ | Not cited before | **0.** See notes below. |
+| B page 2 | https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2 | Yes (N8–N10) | 0. Re-read: "too expensive" is about Angus Australia registration; "pretty cheap" is about legal pads; "I average $2,197 per cow" (2026-12-01) is an average cattle purchase price, not a record-tool price; the ChatGPT "subscription / upgrade" (2026-11-29) names no amount and is by the person who built their own app. |
+
+Thread B page 1, in-window posts (2026-06-21 to 2026-11-29) — price-related lines, none qualifying:
+- 2023-07-10 (outside window): "I use an app called Livestocked. You pay by the amount of head you have. Less than 100 head is one price per year. Don't remember just how much it is but it's handy." Outside the window and no amount.
+- 2026-06-22: "i use CattleMax and am very satisfied..took me a couple of years of researching and trying to find a cheaper solution, but so far am satisfied with it." No amount.
+- 2026-06-21: replies about a poster who disclosed being "on the software side" (software seller, excluded). No amount.
+- 2026-08-14 / 2026-08-16: spreadsheet and Livestocked mentions, no amount.
+
+**Qualifying price quotes found: 0 of the 2 requested.**
+
+### Item 3 — Fetcher/access note (CattleToday)
+
+| URL | Plain `curl` (browser User-Agent) | `httpFetch` | WebFetch |
+|---|---|---|---|
+| A page 1 `...136062/` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, thread content returned |
+| A page 2 `...136062/page-2` | HTTP 403, Cloudflare "Just a moment..." | HTTP 403, Cloudflare "Just a moment..." | Opened, returned page-1 content (no page 2) |
+| A page 3 `...136062/page-3` | HTTP 403, Cloudflare "Attention Required!" | — | Opened, returned page-1 content |
+| B page 1 `...131078/` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, thread content returned |
+| B page 2 `...131078/page-2` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, page-2 content returned |
+| B page 3 `...131078/page-3` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, returned page-2 content (no page 3) |
+
+- Summary: **plain curl returned an HTTP 403 Cloudflare bot-check page for every CattleToday URL; WebFetch opened the thread pages as a plain visitor** (same as the follow-up run recorded). Nothing was done to solve or pass the Cloudflare check; no cookies, challenge solving or link-preview requests were used.
+- **Flag for DOM / Risk & Review:** DOM's rule says a site that serves a bot-check page is "closed". Under a strict reading, CattleToday is "closed" and the WebFetch reads above (and the 8 CattleToday quotes in the follow-up) would not count. Under the reading in this order's brief (WebFetch as a plain visitor is acceptable), the pages were read as shown. DOM should decide which reading applies.
+- Google Play `com.zaheer.livestock`: plain curl HTTP 200, normal listing page, no bot check.
+
+Saved page copies: `/workspace/research/work-order-6/trade4-6c/` (wf-*.md = WebFetch output, curl-*.html = curl output). These raw copies contain forum author names; they are working files and must not go into the public repo.
+
+### Checker verification (Risk & Review, 2026-12-26 22:28 IST)
+- **Verdict:** `"confirmed"` (read-only visitor GET, HTTP 200, no sign-up, no install, no bot-check bypass).
+- **App & record-keeping confirmation:** `https://play.google.com/store/apps/details?id=com.zaheer.livestock&hl=en_US&gl=US` — **Cattle & Livestock Manager**. Live `"About this app"` text confirms it is a livestock/herd record-keeping app: *"Manage Cattle, Goat, Sheep & Livestock with Ease! Struggling with paper logs & spreadsheets for farm records?"* (lists breeding, birth, health, weight, milk, and feed tracking).
+- **Review verified verbatim:** Review ID `6b41ed84-93b1-4682-8d2d-4e107578ac81`, **1 star**, **`2026-09-28`**: *"Paid $15 for premium upgrade 2 days ago and haven't received premium features. Emailed developer twice, no response. Restarted app and phone, multiple times."*
+
+---
+
+## Work Order 6c follow-up: CattleToday plain-visitor browser check (2026-12-26 22:32 IST)
+
+All 3 CattleToday thread URLs were opened once in Gavriel's own browser as a plain, signed-out visitor (no sign-in, no extensions, nothing clicked — an automatic Cloudflare check cleared on its own with no checkbox, and the posts loaded with `Log in / Register` and the `"Join Cattle Today"` banner still visible):
+
+1. **N3 ("Numbering Convention for Tagging and Record Keeping")** — `https://www.cattletoday.com/threads/numbering-convention-for-tagging-and-record-keeping.134009/` — **opened as a visitor** (`2026-12-26 22:32:34 IST`; automatic check cleared, HTTP 200, posts and pages 1–5 visible, signed out).
+2. **Thread A ("Has anyone tried apps for keeping records")** — `https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/` — **opened as a visitor** (`2026-12-26 22:32:37 IST`; automatic check cleared, HTTP 200, posts visible, signed out).
+3. **Thread B page 2 ("Record keeping-apps or program | Page 2")** — `https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2` — **opened as a visitor** (`2026-12-26 22:32:19 IST`; automatic check cleared, HTTP 200, posts visible, signed out).
+
+**Cleanup & standing rule confirmed:**
+- Raw scratch folders containing forum author names (`/workspace/research/work-order-6/trade4-6c/` and `/workspace/research/work-order-6/trade4-followup/`) were deleted from the box at `2026-12-26 22:32 IST` and were never committed to the repo.
+- DOM's standing fetcher rule (a site returning a challenge to a fetcher is `"closed"` to that fetcher; read only by a normal browser visit and note how each page opened) has been relayed to Growth (Researcher).
+- Work Order 5 (Shopify App Store) is in progress with Growth (Researcher).
