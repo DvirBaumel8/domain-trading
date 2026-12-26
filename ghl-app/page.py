@@ -646,4 +646,5 @@ def register(routes):
     routes[("GET", "/page/static/page.css")] = _static("page.css", "text/css; charset=utf-8")
     routes[("GET", "/page/static/page.js")] = _static("page.js", "application/javascript; charset=utf-8")
     routes[("GET", "/page/static/logo-64.png")] = _static("logo-64.png", "image/png")
+    routes[("GET", "/page/static/sample.png")] = _static("sample.png", "image/png")
     routes[("GET", "/page/static/logo-512.png")] = _static("logo-512.png", "image/png")
