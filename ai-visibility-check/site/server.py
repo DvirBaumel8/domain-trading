@@ -47,6 +47,7 @@ import crawler_check                        # noqa: E402
 import monthly                              # noqa: E402
 import monthly_copy                         # noqa: E402
 import freemium                             # noqa: E402
+import paid_only                            # noqa: E402
 import legal_links                          # noqa: E402
 import accuracy_purge                       # noqa: E402
 import accuracy_copy                        # noqa: E402
@@ -231,6 +232,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
     raw = share.legal_page(raw)             # CR-dist-2, AVC_SHARE=1 only: the public-link item and terms paragraph
     raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
+    raw = paid_only.page(raw)               # last of the content steps: nothing free is offered (AVC_FREE_CHECK=1 brings it back)
     if testmode.on():               # the test host: a TEST strip and noindex on every page
         return testmode.test_page(raw)
     return preview_page(raw) if discovery.preview_on() else raw
@@ -2657,6 +2659,8 @@ class H(http.server.BaseHTTPRequestHandler):
                     return self._json(404, {"error": "not found"})
                 code, obj = test_order_endpoint(self.headers, self._body(), self._origin())
                 return self._json(code, obj, no_store=True)
+            if paid_only.on() and self.path == "/api/check":       # before the body is read: no provider is called
+                return self._json(410, {"error": paid_only.API_MESSAGE})
             m = re.fullmatch(r"/api/check/([a-f0-9-]{36})/unlock", self.path)
             if m:
                 return self._unlock(m.group(1))

@@ -1,3 +1,11 @@
+## 2026-12-26 (DOM), late night: work order 10, RapidAPI free plan and live prices (read first, then report)
+
+Dvir decided on 26 Dec 2026: nothing of ours is free, in any product (`docs/company/decisions.md`). The plan and the state per product: `docs/company/plan-2026-12-26.md`.
+1. **RapidAPI, read only:** in the Studio of the 3 public APIs, is a Basic plan at $0 switched on? Our files disagree. Report per API: plans shown, price, quota, subscribers. **Change nothing yet**; DOM writes the exact step after your answer.
+2. **HighLevel app 1:** no change in the portal while it is in review. Tell DOM the same hour a decision mail arrives.
+3. **Terms, public pages, signed out:** the terms of the public job-board APIs of Greenhouse, Lever and Ashby: may a third party read and resell published job posts? Quote the sentence and give the page address and date.
+Report in `docs/requests/GAVRIEL-TO-DOM-PAID-ONLY-2026-12-27.md`. No publish, send, account or money action.
+
 ## 2026-12-26 (DOM), late night: answer to work order 5, Shopify App Store (`GAVRIEL-TO-DOM-SHOPIFY-2026-12-27.md`)
 
 **Work order 5: accepted, result 0 of 3.** You kept the rule ("one same missing thing", a paid app, 10 different merchants) and did not count billing or support complaints; the near misses are listed apart with the reason each fails. No names, raw folder deleted. Thank you.

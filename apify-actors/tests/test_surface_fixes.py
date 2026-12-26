@@ -56,12 +56,18 @@ PLACEHOLDER = "examplebrand"  # the one made-up keyword the availability example
 BARE_KEYWORDS = re.compile(r"(?i)rentguitar")
 
 
-def overlay_root(view):
+# Paid Apify plans only since 26 Dec 2026: their staged copies (free sample, 15 free minutes) are history; the live files are read.
+PAID_ONLY = {"ai-brand-mention-check", "podcast-transcriber"}
+
+
+def overlay_root(view, actor=None):
+    if view == "staged" and actor in PAID_ONLY:
+        return None
     return {"prefix": PREFIX, "staged": STAGE, "live": None}[view]
 
 
 def resolve(actor, rel, view):
-    top = overlay_root(view)
+    top = overlay_root(view, actor)
     s = top / actor / rel if top else None
     return s if s is not None and s.exists() else ROOT / actor / rel
 
@@ -92,7 +98,7 @@ FREE_SIGNAL = re.compile(r"APIFY_USER_IS_PAYING|is_paying|rapidapi_caps|fallback
 
 def src_text(actor, view):
     files = {p.name: p for p in (ROOT / actor / "src").glob("*.py")}
-    top = overlay_root(view)
+    top = overlay_root(view, actor)
     if top:
         files.update({p.name: p for p in (top / actor / "src").glob("*.py")})
     return "\n".join(p.read_text() for p in files.values())
@@ -118,6 +124,11 @@ def disclosure_problems(view, actors=ACTORS12):
     import json
     out = []
     for actor in actors:
+        if actor in PAID_ONLY and view != "prefix":
+            for rel in (".actor/input_schema.json", "README.md"):
+                if "Paid Apify plans only" not in resolve(actor, rel, view).read_text():
+                    out.append((actor, rel, 0))
+            continue
         cap = free_cap(actor, view)
         if cap is None:
             continue
@@ -175,7 +186,6 @@ def test_free_plan_lint_passes_on_staged_files():
 
 
 def test_free_plan_lint_takes_the_number_from_the_code():
-    assert free_cap("podcast-transcriber", "staged") == (15, "free")
     assert free_cap("bulk-pagespeed-checker", "staged") == (50, "without")
     assert free_cap("rapidapi-sitemap-url-extractor", "staged") == (10, "free")
     assert free_cap("ai-brand-mention-check", "prefix") == (0, "free") and free_cap("ai-brand-mention-check", "staged") == (1, "free")
@@ -205,10 +215,10 @@ def test_staged_files_mirror_live_paths_and_never_select_a_live_actor():
 def test_podcast_staged_schema_and_readme():
     import json
     s = json.loads(resolve("podcast-transcriber", ".actor/input_schema.json", "staged").read_text())
-    assert "15" in s["description"] and "minutes" in s["description"] and "not by Apify" in s["description"]
+    assert "Paid Apify plans only" in s["description"] and "not by Apify" in s["description"]
     assert "prefill" not in s["properties"]["confirmRights"] and "confirmRights" in s["required"]
     readme = resolve("podcast-transcriber", "README.md", "staged").read_text()
-    assert "15 audio minutes" in readme and "@assemblyaiApiKey" not in readme and "Deploying from the repo" not in readme
+    assert "Paid Apify plans only" in readme and "@assemblyaiApiKey" not in readme and "Deploying from the repo" not in readme
     assert readme.split("\n## ")[-1].startswith("Permissions")  # the README still ends with Permissions
     assert '"confirmRights": true' in readme  # an API caller must send it: the example is a call, not a pre-ticked box
 

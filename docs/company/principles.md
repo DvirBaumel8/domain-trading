@@ -115,3 +115,6 @@ Where a line here and `CLAUDE.md` or a founder rule differ, the rule wins and DO
 94. He works with DOM directly; DOM leads and decides operations; Gavriel is DOM's operator for about one more month. 2026-12-26. Dvir. Holds. (Decisions 2026-12-26.)
 95. Browser work by DOM only in a local session he runs and is present in. 2026-12-23. Dvir. Holds. (Decisions 2026-12-23.)
 96. Code, automation and machine to machine: work with every system by API key and not by browser wherever one exists; for the same purpose prefer the system that has one; recheck every month, because sites keep adding it. 2026-12-26. Dvir. Holds. **NEW** (`machine-access.md`.)
+97. Paid only: what is free has no value to people. No free plan, trial or free tool. 2026-12-26. Dvir. Holds. **NEW** (Replaces the "free tool first" idea in older plans.)
+98. Build where the demand is, and work in several directions at once in order of priority. 2026-12-26. Dvir. Holds. **NEW**
+99. Build a real brand and an audience, not a profile that only collects followers. 2026-12-26. Dvir. Holds. **NEW**

@@ -113,7 +113,8 @@ def test_rows_validate_against_the_dataset_schema(monkeypatch):
     ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
     assert {r["status"] for r in res.rows} == {"ok", "error"}
     monkeypatch.delenv("APIFY_USER_IS_PAYING")
-    note = drive(inp(promptCount=1)).rows  # the free-plan sample row fits the schema too
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", "1")
+    note = drive(inp(promptCount=1)).rows  # the owner-switched sample row fits the schema too
     assert [r["status"] for r in note] == ["ok"]
     monkeypatch.setenv("FREE_SAMPLE_ENABLED", "0")
     note += drive(inp(promptCount=1)).rows  # and so does the note row when the sample is switched off
@@ -175,8 +176,8 @@ def test_gemini_rows_have_no_competitor_names_but_keep_the_count():
 
 
 def test_pass2_no_self_undercut_and_free_plan_line():
-    """CR-pass2-customer-eye P1-Apify: no "small, low-cost models"; the short description states the free-plan answer."""
+    """CR-pass2-customer-eye P1-Apify: no "small, low-cost models"; the short description states paid plans only."""
     for rel in ("README.md", ".actor/input_schema.json", "src/summary.py"):
         assert "low-cost" not in (ROOT / rel).read_text(), rel
-    assert "Free Apify plan: 1 answer only (1 question, 1 engine), not charged." in ACTOR["description"]
+    assert "Paid Apify plans only." in ACTOR["description"]
     assert len(ACTOR["description"]) <= 300

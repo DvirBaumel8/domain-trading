@@ -81,7 +81,7 @@ def run_suite(work, targets):
     assert res.returncode == 0, res.stdout[-3000:] + res.stderr[-2000:]
 
 
-OVERLAYS = [(s, "ai-brand-mention-check") for s in STAGES]  # podcast-transcriber: its stage was replaced by the 25 Dec 2026 listing
+OVERLAYS = []  # both staged actors went live and were superseded (podcast-transcriber 25 Dec, ai-brand-mention-check 26 Dec 2026: paid plans only)
 
 
 @pytest.mark.parametrize("stage,actor", OVERLAYS, ids=lambda v: v if isinstance(v, str) else v.name)

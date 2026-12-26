@@ -2,7 +2,7 @@
   "title": "Audio and video transcription input",
   "type": "object",
   "schemaVersion": 1,
-  "description": "Free Apify plan: each run transcribes at most 15 audio minutes in total. This limit is set by the Actor developer, not by Apify, because speech-to-text has a real cost. Paste links to audio or video files, Google Drive or Dropbox share links, or a podcast feed, and tick the box that you may transcribe them.",
+  "description": "Paid Apify plans only: on the free plan nothing is transcribed or charged. This rule is set by the Actor developer, not by Apify, because speech-to-text has a real cost. Paste links to audio or video files, Google Drive or Dropbox share links, or a podcast feed, and tick the box that you may transcribe them.",
   "properties": {
     "sources": {
       "title": "Audio, video or podcast links",

@@ -35,7 +35,7 @@ PAID_RUN_RETURNS = ("On a paid plan you get one row per question and engine: whe
                     "answer, its cited URLs and the competitor names.")
 PAID_MAX_ROWS = 60
 # Free-plan sample (CR-apify-free-sample-and-surface-fixes-2026-12-17, Dvir 17 Dec 2026): a free-plan run asks 1 question of
-# the cheapest engine that returns answer text and citations, uncharged. FREE_SAMPLE_ENABLED=0 turns it off (the note row again).
+# the cheapest engine that returns answer text and citations, uncharged. Off since 26 Dec 2026 (paid only): FREE_SAMPLE_ENABLED=1 brings it back.
 FREE_SAMPLE_ENGINE = "chatgpt"
 FREE_SAMPLE_QUESTIONS = 1
 # Its own provider spend cap: one answer call plus one extractor call (estimates 0.015 + 0.001) and no more.
@@ -103,12 +103,12 @@ def free_plan_max_rows() -> int:
     return n if n >= 0 else default
 
 
-FREE_SAMPLE_OFF_WORDS = ("0", "false", "off")
+FREE_SAMPLE_ON_WORDS = ("1", "true", "on")
 
 
 def free_sample_enabled() -> bool:
-    """The free-plan sample is on unless the owner sets FREE_SAMPLE_ENABLED to 0, false or off (any case, spaces trimmed)."""
-    return os.environ.get("FREE_SAMPLE_ENABLED", "").strip().lower() not in FREE_SAMPLE_OFF_WORDS
+    """Off (paid only, Dvir, 26 Dec 2026) unless the owner sets FREE_SAMPLE_ENABLED to 1, true or on (any case, spaces trimmed)."""
+    return os.environ.get("FREE_SAMPLE_ENABLED", "").strip().lower() in FREE_SAMPLE_ON_WORDS
 
 
 def free_sample_max_provider_cost() -> Decimal:

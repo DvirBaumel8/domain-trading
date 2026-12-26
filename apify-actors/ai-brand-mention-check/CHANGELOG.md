@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Paid Apify plans only (26 Dec 2026): the free 1-question sample ended. A free-plan run asks nothing and returns one uncharged note row.
 - Text only (26 Dec 2026): title, description and SEO title use the words people search for. No behaviour change.
 
 ## 0.1.0 (actor.json version `0.1`; Apify needs MAJOR.MINOR)

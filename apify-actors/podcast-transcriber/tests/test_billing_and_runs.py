@@ -132,24 +132,21 @@ def test_u20_no_pricing_means_no_limit(tmp_path):
     assert "maximum charge" not in msg and "3 of 3" in msg
 
 
-def test_u21_free_plan_cap(tmp_path, monkeypatch):
-    ok, msg, out, _w = go({"sources": [A, B]}, paying=False, fake_media=FakeMedia(1200), tmp=tmp_path)
-    codes = sorted((r["status"], r["errorCode"]) for r in out.rows)
-    assert codes == [("skipped", "free_plan_cap"), ("skipped", "free_plan_cap")]
-    assert "Free-plan runs transcribe up to 15 minutes" in msg
-    ok, msg, out, _w = go({"sources": [A, B]}, paying=False, fake_media=FakeMedia(480), tmp=tmp_path)
-    assert sorted(r["status"] for r in out.rows) == ["ok", "skipped"]
-    assert sum(r["billedMinutes"] for r in out.rows) <= 15
+def test_u21_free_plan_gets_nothing(tmp_path):
+    ok, msg, out, web = go({"sources": [A, B]}, paying=False, fake_media=FakeMedia(120), tmp=tmp_path)
+    assert ok and "needs a paid Apify plan" in msg
+    assert [(r["status"], r["errorCode"], r["text"], r["billedMinutes"]) for r in out.rows] == [("skipped", "paid_plan_required", "", 0)]
+    assert out.charges.calls == []
 
 
-def test_u21_publisher_transcripts_not_capped_and_paying_flag(tmp_path, monkeypatch):
+def test_u21_publisher_transcripts_and_paying_flag(tmp_path, monkeypatch):
     from src import config
     vtt = b"WEBVTT\n\n" + b"".join(f"00:00:{i:02d}.000 --> 00:00:{i:02d}.900\nword word word word word\n\n".encode() for i in range(10))
     web = Web()
     web.add("https://podnews.net/rss", xml("feed-podnews-with-transcript-tag.xml"))
     for d_ in ("261126", "261125", "261124"):
         web.add(f"https://podnews.net/audio/podnews{d_}.mp3.vtt", httpx.Response(200, content=vtt, headers={"content-type": "text/vtt"}))
-    ok, _m, out, _w = go({"sources": ["https://podnews.net/rss"]}, web=web, paying=False, tmp=tmp_path)
+    ok, _m, out, _w = go({"sources": ["https://podnews.net/rss"]}, web=web, tmp=tmp_path)
     assert [r["transcriptSource"] for r in out.rows] == ["publisher"] * 3
     assert not config.is_paying()
     monkeypatch.setenv("APIFY_USER_IS_PAYING", "0")

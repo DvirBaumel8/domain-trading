@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "ai-brand-mention-check",
   "title": "AI Search Visibility Checker: Brand Mentions in AI Answers",
-  "description": "AI search visibility checker: is your brand named when people ask AI? It asks buyer-style questions with web search on, and returns per question and engine: mentioned yes/no, rank, mention type, competitor count and sentiment. Free Apify plan: 1 answer only (1 question, 1 engine), not charged.",
+  "description": "AI search visibility checker: is your brand named when people ask AI? It asks buyer-style questions with web search on, and returns per question and engine: mentioned yes/no, rank, mention type, competitor count and sentiment. Paid Apify plans only.",
   "version": "0.2",
   "buildTag": "latest",
   "meta": {

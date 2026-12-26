@@ -19,7 +19,7 @@ from .feeds import Episode
 from .net import Net, SourceError
 from .transcribe import Transcriber
 
-SKIP_CODES = {"episode_too_long", "run_minute_cap", "free_plan_cap", "budget_too_low"}
+SKIP_CODES = {"episode_too_long", "run_minute_cap", "paid_plan_required", "budget_too_low"}
 
 
 @dataclass
@@ -63,11 +63,9 @@ class Run:
         self.o, self.d = opts, deps
         self.lock = asyncio.Lock()
         self.used_minutes = 0
-        self.free_minutes = 0
         self.n = 0
         self.rows: list[dict] = []
         self.apple = feeds.AppleResolver(deps.net)
-        self.free_capped = False
         self.addons_missing = False
         self._chains: dict[bool, list] = {}
 
@@ -143,20 +141,13 @@ class Run:
                 raise SourceError("episode_too_long", f"The episode is {minutes} minutes; the limit is {self.o.max_episode_minutes}.")
             if self.used_minutes + minutes > self.o.max_total_minutes:
                 raise SourceError("run_minute_cap", f"This episode would pass maxTotalAudioMinutes ({self.o.max_total_minutes}).")
-            if not self.d.paying and self.free_minutes + minutes > config.FREE_PLAN_MINUTES:
-                self.free_capped = True
-                raise SourceError("free_plan_cap", config.FREE_PLAN_MESSAGE)
             if not self.d.billing.reserve(self.needs(minutes, speakers)):
                 raise SourceError("budget_too_low", "Your run's maximum charge is too low for this episode. Raise it and run again.")
             self.used_minutes += minutes
-            if not self.d.paying:
-                self.free_minutes += minutes
 
     async def unreserve(self, minutes: int, speakers: bool) -> None:
         async with self.lock:
             self.used_minutes -= minutes
-            if not self.d.paying:
-                self.free_minutes -= minutes
             self.d.billing.release(self.needs(minutes, speakers))
 
     async def audio(self, ep: Episode, row: dict, n: int, deadline: float) -> tuple[int, bool]:
@@ -273,6 +264,12 @@ class Run:
 
     async def go(self) -> tuple[bool, str]:
         d = self.d
+        if not d.paying:  # one uncharged note row; no request is made
+            row = fail_row(base_row(self.o.sources[0] if self.o.sources else ""),
+                           SourceError("paid_plan_required", config.PAID_PLAN_MESSAGE))
+            self.rows.append(row)
+            await d.push(row)
+            return True, config.PAID_PLAN_MESSAGE
         if self.o.invalid:
             await d.set_value("INVALID_INPUTS", self.o.invalid, "application/json")
         jobs: list[tuple[Episode, int]] = []
@@ -297,8 +294,6 @@ class Run:
         if not self.rows or all(r["status"] == "error" for r in self.rows):
             return False, config.ALL_FAILED_MESSAGE
         msg = f"{ok} of {len(self.rows)} files or episodes transcribed."
-        if self.free_capped:
-            msg += " " + config.FREE_PLAN_MESSAGE
         if self.addons_missing:
             msg += " " + config.ADDONS_MISSING_MESSAGE
         if d.billing.stopped:

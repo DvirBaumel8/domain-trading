@@ -5,6 +5,8 @@ import os, sys, tempfile
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The older tests cover the free check, which is kept behind AVC_FREE_CHECK=1; test_paid_only.py covers the live default (off).
+os.environ["AVC_FREE_CHECK"] = "1"
 sys.path.insert(0, HERE)
 import page_pins  # noqa: E402,F401  (sets the placeholder contact env, the same one scripts/record_pins.py records with)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "site"))

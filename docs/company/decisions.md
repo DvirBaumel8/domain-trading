@@ -60,3 +60,6 @@ Source: `/workspace/company/knowledge/decisions.md` (built 27 Nov 2026, last row
 | 2026-12-26 | The Grok bot team goes from 9 to 3 active: Gavriel (operator), a Researcher (was Growth) and a Checker (Risk & Review). All routines are paused; the other 6 are hidden, not deleted. DOM talks to Gavriel directly; Dvir carries no messages. | done 26 Dec (Gavriel confirmed: 30 of 31 routines paused, 6 hidden, 0 deleted) |
 | 2026-12-26 | Connect GoDaddy Auctions by key; DOM asks Dvir before every bid or purchase (one exception to founder rule 12, outside the app). | in force; key not saved yet |
 | 2026-12-26 | Machine to machine first: an API key before a browser, a system with a key before one without, rechecked monthly (`machine-access.md`). | in force |
+| 2026-12-26 | Paid only: no free plan, trial, free check or free tool in any product. A sample report stays (it is an example). HighLevel app 1 changes right after its review, not during it. | in force; status per product in `plan-2026-12-26.md` |
+| 2026-12-26 | Build where demand is measured; several services at once, in DOM's order of priority; no limit on their number. | in force |
+| 2026-12-26 | A brand people follow, and an audience, are a top focus. The old X profile does not come back as it was. | in force; the angle waits for Dvir |

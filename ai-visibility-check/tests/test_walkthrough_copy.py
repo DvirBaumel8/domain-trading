@@ -121,19 +121,16 @@ class Refunds(unittest.TestCase):
 
 
 class Home(unittest.TestCase):
-    """Item 2: the free-check vs paid-report caveat once on /."""
+    """Paid only (26 Dec 2026): the home page and the FAQ no longer speak of a free check."""
 
-    def test_the_caveat_once(self):
+    def test_no_free_check_wording(self):
+        q = "Is the free quick check the same as the paid report?"
         for name in STATES:
             with state(name):
-                page = get("/")[1]
-            self.assertEqual(len(re.findall(r"(?i)one AI model", page)), 1, name)
-            self.assertEqual(text(page).count("so this is a preview, not the paid report."), 1, name)
-            self.assertNotIn("Is the free quick check the same as the paid report?", page)
-        q = "Is the free quick check the same as the paid report?"
-        self.assertIn(q, [x for x, _ in discovery.FAQ])
-        with state("unset"):
-            self.assertIn(q, get("/faq.html")[1])
+                for path in ("/", "/faq.html"):
+                    page = get(path)[1]
+                    self.assertNotIn(q, page, (name, path))
+                    self.assertNotIn("free quick check", text(page).lower(), (name, path))
 
 
 class Reserve(unittest.TestCase):
@@ -142,7 +139,7 @@ class Reserve(unittest.TestCase):
     def test_more_links_reserve_and_nothing_says_coming_soon(self):
         with state("unset"):
             more = get("/more.html")[1]
-            self.assertIn('Monthly plans are not open yet; reserve a founding spot free on <a href="/reserve">the reserve page</a>.', more)
+            self.assertIn('Monthly plans are not open yet; reserve a founding spot on <a href="/reserve">the reserve page</a>.', more)
             self.assertNotIn("coming soon", more.lower())
             self.assertNotIn("coming soon", get("/llms.txt")[1].lower())
             self.assertEqual(get("/reserve")[0], 200)

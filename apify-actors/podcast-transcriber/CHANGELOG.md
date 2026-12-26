@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Paid Apify plans only (26 Dec 2026): the 15 free minutes per run ended. A free-plan run returns one note row, transcribes nothing and is not charged.
 - Text only (26 Dec 2026): title, description and SEO title use the words people search for. No behaviour change.
 
 ## 0.1.8 (25 Dec 2026)

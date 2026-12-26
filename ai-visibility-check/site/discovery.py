@@ -16,6 +16,7 @@ from aivis import config                # noqa: E402
 from aivis.niches import NICHES         # noqa: E402
 from aivis.prompts import generate_prompts  # noqa: E402
 sys.path.insert(0, HERE)
+import paid_only                        # noqa: E402
 import products                         # noqa: E402
 
 # Names and prices come ONLY from products.py (the Polar map). This table holds wording, keyed by order type.
@@ -233,6 +234,8 @@ def cost_cut_mode():
 def faq_view(items=None):
     """FAQ (or the given items) as the pages show it now: the memory wording only when AIVIS_GEMINI_MODE=memory."""
     items = FAQ if items is None else items
+    if paid_only.on():
+        items = tuple(x for x in items if not x[0].startswith("Is the free quick check"))
     if not memory_mode():
         return items
     return tuple((q, a.replace(_ASSISTANTS_GROUNDED, _ASSISTANTS_MEMORY, 1)) for q, a in items)
@@ -437,7 +440,7 @@ def _monthly_line():
     import monthly                       # lazy: monthly imports delivery
     if monthly.public_on():
         return f"a ${products.MONTHLY_PRICE_USD} a month light re-check is on the home page"
-    return "monthly plans are not open yet; reserve a founding spot free at /reserve"
+    return "monthly plans are not open yet; reserve a founding spot " + ("" if paid_only.on() else "free ") + "at /reserve"
 
 
 def llms_txt(origin=""):
@@ -447,7 +450,7 @@ def llms_txt(origin=""):
              "> Checks whether ChatGPT, Gemini and Claude name a US local business when customers ask for a "
              "recommendation, who they name instead, and what to fix.", "",
              "## Product",
-             f"- [{cfg['brand']}]({o}/): what the check does and the free quick check",
+             f"- [{cfg['brand']}]({o}/): what the check does" + ("" if paid_only.on() else " and the free quick check"),
              f"- [Other services]({o}/more.html): the check and the reports not on sale yet; " + _monthly_line(),
              f"- [Sample report]({o}/sample-report.html): an example report with business names hidden",
              *([f"- [For agencies]({o}/agency.html): Agency Report Packs, reports under your own logo"]

@@ -4,9 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FREE_LINE = ("- Runs on the Apify free plan are capped to **15 audio minutes** per run in total. This limit is set by the Actor "
-             "developer, not by Apify, because the speech-to-text step has a real cost to the author. The cap and the reason are "
-             "shown in the run status message.")
+FREE_LINE = "**Paid Apify plans only.**"
 
 
 def load(rel):
@@ -33,7 +31,7 @@ def test_u28_schemas():
     assert set(i["required"]) == {"sources", "confirmRights"}
     rights = i["properties"]["confirmRights"]
     assert "prefill" not in rights and rights.get("default") is not True  # never pre-ticked
-    assert "15 audio minutes" in i["description"]
+    assert "Paid Apify plans only" in i["description"]
     assert i["properties"]["sources"]["editor"] == "stringList"
     d = load("dataset_schema.json")["fields"]
     assert set(d["required"]) == {"source", "status"}

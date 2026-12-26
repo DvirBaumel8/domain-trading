@@ -19,8 +19,9 @@ EPISODE_CONCURRENCY = 3
 DOWNLOADS_PER_HOST = 2
 HOST_INTERVAL = 1.0
 APPLE_LOOKUPS_PER_MINUTE = 20
-FREE_PLAN_MINUTES = 15
-FREE_PLAN_MESSAGE = "Free-plan runs transcribe up to 15 minutes. Upgrade your Apify plan to transcribe longer files."
+# Paid only (Dvir, 26 Dec 2026): a free-plan run downloads and transcribes nothing.
+PAID_PLAN_MESSAGE = ("This Actor needs a paid Apify plan: every minute of speech-to-text costs money to produce. "
+                     "Nothing was transcribed and nothing was charged.")
 ADDONS_MISSING_MESSAGE = "Summary, chapters or key quotes could not be made for at least one file; they were not charged there."
 ALL_FAILED_MESSAGE = "No file or episode could be processed. See the dataset for the reason per source."
 

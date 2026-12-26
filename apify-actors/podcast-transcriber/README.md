@@ -59,7 +59,7 @@ A podcast transcriber that also turns any audio or video recording into searchab
 
 ## Limits and honest notes
 
-- Runs on the Apify free plan are capped to **15 audio minutes** per run in total. This limit is set by the Actor developer, not by Apify, because the speech-to-text step has a real cost to the author. The cap and the reason are shown in the run status message.
+- **Paid Apify plans only.** On the free Apify plan nothing is transcribed and nothing is charged; the run says so. This rule is set by the Actor developer, not by Apify, because speech-to-text has a real cost.
 - Long recordings are split at pauses and merged again. Timestamps are for the whole recording.
 - Speech-to-text can make mistakes with names, accents, music and cross-talk. Check anything you publish.
 - The audio is sent to a third-party speech-to-text service to be processed. Do not use this Actor for recordings that must not leave your control.

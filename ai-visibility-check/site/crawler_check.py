@@ -20,6 +20,7 @@ import _libpath                         # noqa: E402,F401
 import opslog                           # noqa: E402
 import cities                           # noqa: E402  (shared head and footer of the generated pages)
 import discovery                        # noqa: E402  (nav, the $149 link, the price)
+import paid_only                        # noqa: E402
 import ratelimit                        # noqa: E402
 import share                            # noqa: E402  (ORIGIN: the public site)
 from aivis import robots_rules, safe_fetch      # noqa: E402
@@ -61,7 +62,7 @@ _INPUT_MSG = {"blocked:scheme": "Only http and https addresses can be checked.",
 
 
 def on():
-    return os.environ.get("AVC_TOOLS_CRAWLER_CHECK") == "1"
+    return os.environ.get("AVC_TOOLS_CRAWLER_CHECK") == "1" and not paid_only.on()
 
 
 def public_paths():

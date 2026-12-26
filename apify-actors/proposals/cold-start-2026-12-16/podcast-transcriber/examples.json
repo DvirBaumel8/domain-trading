@@ -54,5 +54,5 @@
       }
     }
   ],
-  "freePlanCap": "Free Apify plan: at most 15 audio minutes per run in total (src/config.py FREE_PLAN_MINUTES = 15; minutes round up per episode); an episode that would pass it is skipped with errorCode free_plan_cap. A publisher transcript uses no speech-to-text minutes. Demo 1 is the prefilled public-domain recording (167 s in the current README's sample, so 3 minutes) with add-ons off; demo 2 caps itself at 15 minutes."
+  "freePlanCap": "Paid Apify plans only. On the free Apify plan nothing is transcribed and nothing is charged (errorCode paid_plan_required). Demo 1 is the prefilled public-domain recording (167 s, so 3 minutes) with add-ons off; demo 2 caps itself at 15 minutes."
 }

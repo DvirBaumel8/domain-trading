@@ -4,12 +4,12 @@
   "monthly_settings": {
    "GET /": {
     "cache_control": null,
-    "sha256": "af2f39a3800ee0d85faeab25ed1a98016a26805eddfb01ead08b04c630cb12af",
+    "sha256": "971ad5351ef2d31853ab215e7ea2fb3707086f37b8ef160a6f09acf148722c62",
     "status": 200
    },
    "GET /ai-answers/phoenix-az": {
     "cache_control": null,
-    "sha256": "8f05c048392c04c1765046ff0c658c50724c52858a5835f516833b3dee841e13",
+    "sha256": "b4a8df653df0f9d14c6f270ef9c04fac6d3224d4d5f7d0acc95517617311a11c",
     "status": 200
    },
    "GET /assets/app.js": {
@@ -29,32 +29,32 @@
    },
    "GET /city": {
     "cache_control": null,
-    "sha256": "1c9d380061f5de313357494342b362b46748735f12b20f1d7861e6901460796e",
+    "sha256": "d4e0e9b8d3f1135bfca49fcfea6c620837c0686b6563cabf081e78b27b693507",
     "status": 200
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "dde35c58bd93b8c387bf19b837fbbc6abd253ee8e558d9949c93cf81042b09e0",
+    "sha256": "5074a588045e87a1933d4c9661dde4c5d956755e028618e4aa934fce6a791503",
     "status": 200
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "8e13c86ee68e705d8819e5e47e981f9136c8b2a75dae14301e54080c295975d3",
+    "sha256": "72e2993f626cfb42b360741652a108ed1eafdf5c13db2e124cb54f9ab5b302d3",
     "status": 200
    },
    "GET /llms.txt": {
     "cache_control": "public, max-age=3600",
-    "sha256": "384db158132bc641790130b0ed70cac555991af911243d4a6ee24416accc7db6",
+    "sha256": "440924e2ba81e65a5b6177b1312e8e45b48222c8fc7668cbabdd901390749114",
     "status": 200
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "48dbe60ec970c6050a85e2e76d9569476acae519a30ea77727ff47c03050ac90",
+    "sha256": "064a66b1c6e06aa1484f78571de3dcd177585e5173c88454bde760d35a84a927",
     "status": 200
    },
    "GET /privacy.html": {
     "cache_control": null,
-    "sha256": "697a2c5f1a820812dfffe706ab188adaa9a5580dc79f9d0af0b22667c30e98a2",
+    "sha256": "db0b51ff255e58ad9cdff07fc34ab1482ea91df7811a934e50599b1faf747132",
     "status": 200
    },
    "GET /refunds.html": {
@@ -79,7 +79,7 @@
    },
    "GET /terms.html": {
     "cache_control": null,
-    "sha256": "6734e8675e03baa903a0ff6f34e5dd51458696556e04769504848257179cb2a3",
+    "sha256": "9b4d82f46e6ff0ac62dfafce14225641fbd0e7160514d1a481a3fcf47f1e36d6",
     "status": 200
    },
    "GET /thanks.html": {
@@ -91,89 +91,89 @@
   "track_on": {
    "GET /ai-answers/phoenix-az": {
     "cache_control": null,
-    "sha256": "6bc9ee21b8f3c357ff3f7268d7f7abf0dd7e6c273ba564447eb49b06f145ef7c",
+    "sha256": "bb7d406d40817c1964649932ac233bc0a0023bff591ebfc8fad4a196e398b07d",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "6bc9ee21b8f3c357ff3f7268d7f7abf0dd7e6c273ba564447eb49b06f145ef7c",
+    "sha256": "bb7d406d40817c1964649932ac233bc0a0023bff591ebfc8fad4a196e398b07d",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "6bc9ee21b8f3c357ff3f7268d7f7abf0dd7e6c273ba564447eb49b06f145ef7c",
+    "sha256": "bb7d406d40817c1964649932ac233bc0a0023bff591ebfc8fad4a196e398b07d",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "6bc9ee21b8f3c357ff3f7268d7f7abf0dd7e6c273ba564447eb49b06f145ef7c",
+    "sha256": "bb7d406d40817c1964649932ac233bc0a0023bff591ebfc8fad4a196e398b07d",
     "status": 200
    },
    "GET /city": {
     "cache_control": null,
-    "sha256": "b006209d6cfd0aea0fc4c645812a8d510e9e2fa8a126651119d479af50d61e44",
+    "sha256": "e9963babe9ee1aa6d34c247620e8119c0c8205d266dcd6a8c19a01d314fe8740",
     "status": 200
    },
    "GET /city/dentists-austin-tx": {
     "cache_control": null,
-    "sha256": "162c96f6434cd61565e96036cf0daa1ef96b8fdcda62f0becdcbe22a8d770a05",
+    "sha256": "8832ee62fac28ebde69e645ab2a817a9828e16ee2e6a56c6f7abd51cef23012b",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "162c96f6434cd61565e96036cf0daa1ef96b8fdcda62f0becdcbe22a8d770a05",
+    "sha256": "8832ee62fac28ebde69e645ab2a817a9828e16ee2e6a56c6f7abd51cef23012b",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "162c96f6434cd61565e96036cf0daa1ef96b8fdcda62f0becdcbe22a8d770a05",
+    "sha256": "8832ee62fac28ebde69e645ab2a817a9828e16ee2e6a56c6f7abd51cef23012b",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "03f1e5eb7ec5bb3f67cde24fbc3efeae1f615f396a3d71abe3624319bee9c8a8",
+    "sha256": "f8ad83c8fd6557771ed9f3fa58671b768db0226c23494f6493abcdf04c22fe16",
     "status": 200
    },
    "GET /city?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "b006209d6cfd0aea0fc4c645812a8d510e9e2fa8a126651119d479af50d61e44",
+    "sha256": "e9963babe9ee1aa6d34c247620e8119c0c8205d266dcd6a8c19a01d314fe8740",
     "status": 200
    },
    "GET /city?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "b006209d6cfd0aea0fc4c645812a8d510e9e2fa8a126651119d479af50d61e44",
+    "sha256": "e9963babe9ee1aa6d34c247620e8119c0c8205d266dcd6a8c19a01d314fe8740",
     "status": 200
    },
    "GET /city?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "b006209d6cfd0aea0fc4c645812a8d510e9e2fa8a126651119d479af50d61e44",
+    "sha256": "e9963babe9ee1aa6d34c247620e8119c0c8205d266dcd6a8c19a01d314fe8740",
     "status": 200
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
+    "sha256": "322b8a2b75f2080e754740649fd895f3c1743a324835cebd6ca2d0be1e9baf3b",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
+    "sha256": "322b8a2b75f2080e754740649fd895f3c1743a324835cebd6ca2d0be1e9baf3b",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "23330aa6a69a5fc1928a65022c244147286b4a443d32eb50956a7f8c01d69c1a",
+    "sha256": "322b8a2b75f2080e754740649fd895f3c1743a324835cebd6ca2d0be1e9baf3b",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "no-store",
-    "sha256": "b31c1c5b5bc815cafeee1f40e83f69c21dc5aa8d0c48f29d9dd1ff3057d51561",
+    "sha256": "7b51d509c9462ec2c9257ab57506ff813a7cdceb913b3845fa489af9ebf81ab7",
     "status": 200
    }
   },
   "unset": {
    "GET /": {
     "cache_control": null,
-    "sha256": "bbc80f231cfe5e1c9263592576a33ec50ca3ce29f9845e9878ee9ce2a86f215b",
+    "sha256": "0c67be746872044e83d0e5b876779b57cbad3a0bd83da1e77549a8113870bc81",
     "status": 200
    },
    "GET /accuracy": {
@@ -188,22 +188,22 @@
    },
    "GET /ai-answers/phoenix-az": {
     "cache_control": null,
-    "sha256": "8f05c048392c04c1765046ff0c658c50724c52858a5835f516833b3dee841e13",
+    "sha256": "b4a8df653df0f9d14c6f270ef9c04fac6d3224d4d5f7d0acc95517617311a11c",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "8f05c048392c04c1765046ff0c658c50724c52858a5835f516833b3dee841e13",
+    "sha256": "b4a8df653df0f9d14c6f270ef9c04fac6d3224d4d5f7d0acc95517617311a11c",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "8f05c048392c04c1765046ff0c658c50724c52858a5835f516833b3dee841e13",
+    "sha256": "b4a8df653df0f9d14c6f270ef9c04fac6d3224d4d5f7d0acc95517617311a11c",
     "status": 200
    },
    "GET /ai-answers/phoenix-az?ref=abc": {
     "cache_control": null,
-    "sha256": "8f05c048392c04c1765046ff0c658c50724c52858a5835f516833b3dee841e13",
+    "sha256": "b4a8df653df0f9d14c6f270ef9c04fac6d3224d4d5f7d0acc95517617311a11c",
     "status": 200
    },
    "GET /api/intake-accuracy": {
@@ -243,47 +243,47 @@
    },
    "GET /city": {
     "cache_control": null,
-    "sha256": "1c9d380061f5de313357494342b362b46748735f12b20f1d7861e6901460796e",
+    "sha256": "d4e0e9b8d3f1135bfca49fcfea6c620837c0686b6563cabf081e78b27b693507",
     "status": 200
    },
    "GET /city/dentists-austin-tx": {
     "cache_control": null,
-    "sha256": "c1ae0cb311469d4d9516f09b30fa0d65c5ca05cf60417209eee97c18fbcf9174",
+    "sha256": "4febcba36a5b9895adcdd0a423232519dac4075e6df438fdea1fae7adadf5684",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "c1ae0cb311469d4d9516f09b30fa0d65c5ca05cf60417209eee97c18fbcf9174",
+    "sha256": "4febcba36a5b9895adcdd0a423232519dac4075e6df438fdea1fae7adadf5684",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "c1ae0cb311469d4d9516f09b30fa0d65c5ca05cf60417209eee97c18fbcf9174",
+    "sha256": "4febcba36a5b9895adcdd0a423232519dac4075e6df438fdea1fae7adadf5684",
     "status": 200
    },
    "GET /city/dentists-austin-tx?ref=abc": {
     "cache_control": null,
-    "sha256": "c1ae0cb311469d4d9516f09b30fa0d65c5ca05cf60417209eee97c18fbcf9174",
+    "sha256": "4febcba36a5b9895adcdd0a423232519dac4075e6df438fdea1fae7adadf5684",
     "status": 200
    },
    "GET /city?ref=a%22%3E": {
     "cache_control": null,
-    "sha256": "1c9d380061f5de313357494342b362b46748735f12b20f1d7861e6901460796e",
+    "sha256": "d4e0e9b8d3f1135bfca49fcfea6c620837c0686b6563cabf081e78b27b693507",
     "status": 200
    },
    "GET /city?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": null,
-    "sha256": "1c9d380061f5de313357494342b362b46748735f12b20f1d7861e6901460796e",
+    "sha256": "d4e0e9b8d3f1135bfca49fcfea6c620837c0686b6563cabf081e78b27b693507",
     "status": 200
    },
    "GET /city?ref=abc": {
     "cache_control": null,
-    "sha256": "1c9d380061f5de313357494342b362b46748735f12b20f1d7861e6901460796e",
+    "sha256": "d4e0e9b8d3f1135bfca49fcfea6c620837c0686b6563cabf081e78b27b693507",
     "status": 200
    },
    "GET /faq.html": {
     "cache_control": null,
-    "sha256": "3c3f3125a0d16f490100bd5f5021995cdf810984747b73947d33cab50fba89b2",
+    "sha256": "f97b3f32af3aed3f297f53db2304d749d0d34c5277f7f90141c59329cb893788",
     "status": 200
    },
    "GET /favicon.ico": {
@@ -298,22 +298,22 @@
    },
    "GET /for/plumbers": {
     "cache_control": "public, max-age=3600",
-    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
+    "sha256": "3fbf92a4b52e6650ba6c3d5d2592fcd2091f3291e28033da03e35eef71d298b5",
     "status": 200
    },
    "GET /for/plumbers?ref=a%22%3E": {
     "cache_control": "public, max-age=3600",
-    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
+    "sha256": "3fbf92a4b52e6650ba6c3d5d2592fcd2091f3291e28033da03e35eef71d298b5",
     "status": 200
    },
    "GET /for/plumbers?ref=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
     "cache_control": "public, max-age=3600",
-    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
+    "sha256": "3fbf92a4b52e6650ba6c3d5d2592fcd2091f3291e28033da03e35eef71d298b5",
     "status": 200
    },
    "GET /for/plumbers?ref=abc": {
     "cache_control": "public, max-age=3600",
-    "sha256": "3aa27c78aba300d038cc81d341fdea09380913a266c9336572c3fa31d77824f3",
+    "sha256": "3fbf92a4b52e6650ba6c3d5d2592fcd2091f3291e28033da03e35eef71d298b5",
     "status": 200
    },
    "GET /go/payLinkAccuracy": {
@@ -338,17 +338,17 @@
    },
    "GET /index.html": {
     "cache_control": null,
-    "sha256": "bbc80f231cfe5e1c9263592576a33ec50ca3ce29f9845e9878ee9ce2a86f215b",
+    "sha256": "0c67be746872044e83d0e5b876779b57cbad3a0bd83da1e77549a8113870bc81",
     "status": 200
    },
    "GET /llms.txt": {
     "cache_control": "public, max-age=3600",
-    "sha256": "384db158132bc641790130b0ed70cac555991af911243d4a6ee24416accc7db6",
+    "sha256": "440924e2ba81e65a5b6177b1312e8e45b48222c8fc7668cbabdd901390749114",
     "status": 200
    },
    "GET /more.html": {
     "cache_control": null,
-    "sha256": "48dbe60ec970c6050a85e2e76d9569476acae519a30ea77727ff47c03050ac90",
+    "sha256": "064a66b1c6e06aa1484f78571de3dcd177585e5173c88454bde760d35a84a927",
     "status": 200
    },
    "GET /no-such-page": {
@@ -358,7 +358,7 @@
    },
    "GET /privacy.html": {
     "cache_control": null,
-    "sha256": "697a2c5f1a820812dfffe706ab188adaa9a5580dc79f9d0af0b22667c30e98a2",
+    "sha256": "db0b51ff255e58ad9cdff07fc34ab1482ea91df7811a934e50599b1faf747132",
     "status": 200
    },
    "GET /refunds.html": {
@@ -403,7 +403,7 @@
    },
    "GET /terms.html": {
     "cache_control": null,
-    "sha256": "6734e8675e03baa903a0ff6f34e5dd51458696556e04769504848257179cb2a3",
+    "sha256": "9b4d82f46e6ff0ac62dfafce14225641fbd0e7160514d1a481a3fcf47f1e36d6",
     "status": 200
    },
    "GET /thanks.html": {

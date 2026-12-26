@@ -1,4 +1,4 @@
-"""CR-apify-free-sample-and-surface-fixes-2026-12-17: a free-plan run is a 1-question sample on 1 engine, uncharged."""
+"""Paid only (26 Dec 2026): a free-plan run asks nothing. The old 1-question sample is kept behind FREE_SAMPLE_ENABLED=1."""
 import json
 import os
 import pathlib
@@ -12,6 +12,7 @@ from src import config
 
 @pytest.fixture
 def free(monkeypatch):
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", "1")
     monkeypatch.delenv("APIFY_USER_IS_PAYING", raising=False)
 
 
@@ -43,9 +44,12 @@ def test_free_plan_sample_skips_the_max_charge_check():
 
 
 @pytest.mark.usefixtures("free")
-@pytest.mark.parametrize("value", ["0", "false", "FALSE", "off", "Off", " Off ", " 0 "])
-def test_kill_switch_returns_the_note_row_and_zero_calls(monkeypatch, value):
-    monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
+@pytest.mark.parametrize("value", [None, "", "0", "false", "off", "yes"])
+def test_paid_only_by_default_returns_the_note_row_and_zero_calls(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("FREE_SAMPLE_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
     res = drive(inp(promptCount=3))
     assert res.ok is True and res.fake.calls == [] and res.charged == []
     (row,) = res.uncharged
@@ -53,12 +57,9 @@ def test_kill_switch_returns_the_note_row_and_zero_calls(monkeypatch, value):
 
 
 @pytest.mark.usefixtures("free")
-@pytest.mark.parametrize("value", [None, "", "1", "true", "on", "yes"])
-def test_kill_switch_unset_or_on_gives_the_sample(monkeypatch, value):
-    if value is None:
-        monkeypatch.delenv("FREE_SAMPLE_ENABLED", raising=False)
-    else:
-        monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
+@pytest.mark.parametrize("value", ["1", "true", "ON", " on "])
+def test_owner_switch_gives_the_sample(monkeypatch, value):
+    monkeypatch.setenv("FREE_SAMPLE_ENABLED", value)
     res = drive(inp(promptCount=1))
     assert res.summary["reason"] == "free_plan_sample" and res.fake.count("chatgpt") == 1
 
@@ -113,13 +114,12 @@ def test_qa_env_file_still_sets_six_rows():
     repo = pathlib.Path(os.environ.get("REPO_ROOT") or ROOT.parents[1])  # the staged copy runs from a temporary overlay
     assert "FREE_PLAN_MAX_ROWS=6" in (repo / "qa" / "env" / "actors.env").read_text()
 
-def test_texts_name_no_provider_and_state_the_free_plan_limit():
+def test_texts_name_no_provider_and_state_paid_plans_only():
     schema = json.loads((ROOT / ".actor" / "input_schema.json").read_text())
     top = schema["description"]
-    assert top.startswith("Free Apify plan") and "1 question" in top and "not by Apify" in top
+    assert top.startswith("Paid Apify plans only") and "not by Apify" in top
     assert schema["properties"]["engines"]["title"] == "Engines"  # pass 2: the caveat moved into the field description
-    assert "Free Apify plan: 1 answer only" in schema["properties"]["engines"]["description"]
     readme = (ROOT / "README.md").read_text()
-    assert "Free Apify plan: 1 answer only (1 question, 1 engine), not charged." in readme.split("\n\n")[1]
-    assert "not by Apify" in readme and "Paid Apify plan only" not in readme
+    assert "Paid Apify plans only." in readme.split("\n\n")[1]
+    assert "not by Apify" in readme
 

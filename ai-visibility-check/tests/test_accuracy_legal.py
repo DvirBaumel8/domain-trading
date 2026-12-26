@@ -109,6 +109,10 @@ class FlagOnTerms(AccBase):
 class FlagOnPrivacy(AccBase):
     ITEMS = ("<li><b>Free check:</b>",)
 
+    def setUp(self):        # the whole file's items are served only with the free check on (paid_only.py changes two of them)
+        super().setUp()
+        p = mock.patch.dict(os.environ, {"AVC_FREE_CHECK": "1"}); p.start(); self.addCleanup(p.stop)
+
     def test_the_item_is_last_in_what_we_collect_and_the_old_items_keep_their_order(self):
         base = raw("privacy.html").decode()
         old = re.findall(r"<li>.*?</li>", base)

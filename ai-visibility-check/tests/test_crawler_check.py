@@ -76,6 +76,7 @@ class Base(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("AVC_", "AIVIS_"))}
         if self.switch is not None:
             env[SWITCH] = self.switch
+        env["AVC_FREE_CHECK"] = "1"     # the free tool is closed by default since 26 Dec 2026 (test_paid_only.py)
         p = mock.patch.dict(os.environ, env, clear=True); p.start(); self.addCleanup(p.stop)
         for target in GUARDED + ("server.http_call",):
             p = mock.patch(target, side_effect=AssertionError("network")); p.start(); self.addCleanup(p.stop)
