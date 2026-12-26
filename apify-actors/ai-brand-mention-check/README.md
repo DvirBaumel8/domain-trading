@@ -1,6 +1,6 @@
-# AI Brand Mention Check: AI Assistant Answers
+# AI Search Visibility Checker: Brand Mentions in AI Answers
 
-Is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON. **Free Apify plan: 1 answer only (1 question, 1 engine), not charged.** On the free plan each run asks 1 question of one engine only (the first in the default Engines list, whatever you chose). Example rows (illustrative, made up to show the shape; the first is the example further down):
+AI search visibility checker: is your brand named when people ask AI? The Actor asks AI assistants buyer-style questions through their official APIs, with web search on, and tells you per question and engine whether your brand appears, at which rank and how many other brands are named. Export the dataset as CSV, Excel or JSON. **Free Apify plan: 1 answer only (1 question, 1 engine), not charged.** On the free plan each run asks 1 question of one engine only (the first in the default Engines list, whatever you chose). Example rows (illustrative, made up to show the shape; the first is the example further down):
 
 | brand | prompt | mentioned | mentionType | rank | competitorCount | competitors | sentiment |
 |---|---|---|---|---|---|---|---|

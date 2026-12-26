@@ -9,7 +9,7 @@ README = (ROOT / "README.md").read_text()
 
 
 def test_a29_title_and_text_limits():
-    assert ACTOR["title"] == "AI Brand Mention Check: AI Assistant Answers"
+    assert ACTOR["title"] == "AI Search Visibility Checker: Brand Mentions in AI Answers"
     assert ACTOR["name"] == "ai-brand-mention-check" and ACTOR["version"] == "0.2"  # S6: the Apify version that builds 0.2.x (0.3 was a repo label only)
 
 

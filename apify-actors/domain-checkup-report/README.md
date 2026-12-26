@@ -1,6 +1,6 @@
-# Domain Due Diligence Report: Check a Domain Before You Buy
+# Domain Checker: Age, WHOIS (RDAP), DNS & Due Diligence
 
-Due diligence before you buy a domain: paste domains, URLs or emails and get one report row per domain with its age, registrar, expiry, DNS, for-sale signals, email auth and safety check. Example row (illustrative, a made-up parked domain; the example further down):
+Domain checker for due diligence before you buy: paste domains, URLs or emails and get one report row per domain with its age, registrar, expiry, DNS, for-sale signals, email auth and safety check. Example row (illustrative, a made-up parked domain; the example further down):
 
 | domain | status | domainAgeYears | registrar | isParkedOrForSale | nameserverProvider | hasSpf | hasDmarc | safetyStatus | score |
 |---|---|---|---|---|---|---|---|---|---|

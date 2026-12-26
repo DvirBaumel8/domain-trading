@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "podcast-transcriber",
-  "title": "Audio & Video to Text: Transcribe MP3, MP4 & Podcasts",
-  "description": "Transcribe audio and video files to text. Paste links to MP3, MP4, WAV or M4A files, Google Drive or Dropbox share links, or a podcast RSS feed. Get text with timestamps, SRT and VTT subtitles and optional speaker labels. Pay per minute; failed files are free. No YouTube or Spotify links.",
+  "title": "Podcast Transcriber: Audio & Video to Text, MP3, SRT",
+  "description": "Podcast transcriber for audio and video files. Paste links to MP3, MP4, WAV or M4A files, Google Drive or Dropbox share links, or a podcast RSS feed. Get text with timestamps, SRT and VTT subtitles and optional speaker labels. Pay per minute; failed files are free. No YouTube or Spotify links.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -26,6 +26,6 @@
     "memoryMbytes": 1024,
     "timeoutSecs": 7200
   },
-  "seoTitle": "Audio & Video to Text: MP3, MP4 and Podcast Transcription",
+  "seoTitle": "Podcast Transcriber: Audio and Video to Text, SRT",
   "seoDescription": "Transcribe MP3, MP4 and podcast links to text with timestamps, SRT and VTT subtitles and speaker labels. Google Drive and Dropbox links work."
 }

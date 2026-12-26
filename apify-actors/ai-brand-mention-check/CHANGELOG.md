@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Text only (26 Dec 2026): title, description and SEO title use the words people search for. No behaviour change.
+
 ## 0.1.0 (actor.json version `0.1`; Apify needs MAJOR.MINOR)
 - First version (CR-134). Private and unpublished. No price is set in the repo (pay-per-event `result`, set on Apify).
 - Asks ChatGPT, Gemini and Claude with web search on; mention yes/no by plain text matching; competitors and rank by a small extractor model with a simple list parser as fallback; `SUMMARY` record in the key-value store.

@@ -1,6 +1,6 @@
-# Site Migration QA: Check Old URLs Redirect to Live Pages
+# Redirect Checker & Broken Link Checker: Bulk 301 and 404
 
-Site migration QA: check that every old URL redirects to a live page. Give a list of old URLs (or a sitemap) and get, for each one, the final status, the redirect chain and any 404.
+Bulk redirect checker and broken link checker. After a site migration, check that every old URL redirects to a live page. Give a list of old URLs (or a sitemap) and get, for each one, the final status, the redirect chain and any 404.
 
 **Returns** one row per URL: `url`, `category`, `statusCode`, `finalUrl`, `redirectChain`, `redirectLoop`, `error`, `responseTimeMs`, `contentType`, `sources` (crawl mode: the pages that link to it), `checkedAt`.
 

@@ -1,6 +1,6 @@
-# Audio & Video to Text: Transcribe MP3, MP4 & Podcasts
+# Podcast Transcriber: Audio & Video to Text, MP3, SRT
 
-Turn recordings into searchable text and subtitles. Paste links to audio or video files, a Google Drive or Dropbox share link, or a podcast feed. Interviews, meetings, lectures, webinars and podcast episodes all work. If a podcast already ships a transcript in its feed, the Actor uses it. Example rows (the first from a real run on a public-domain recording, the second illustrative):
+A podcast transcriber that also turns any audio or video recording into searchable text and subtitles. Paste links to audio or video files, a Google Drive or Dropbox share link, or a podcast feed. Interviews, meetings, lectures, webinars and podcast episodes all work. If a podcast already ships a transcript in its feed, the Actor uses it. Example rows (the first from a real run on a public-domain recording, the second illustrative):
 
 | episodeTitle | durationSeconds | language | transcriptSource | text | status |
 |---|---|---|---|---|---|

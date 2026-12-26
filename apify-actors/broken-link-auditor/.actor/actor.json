@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "broken-link-auditor",
-  "title": "Site Migration QA: Check Old URLs Redirect to Live Pages",
-  "description": "Site migration QA: check that every old URL redirects to a live page. Paste old URLs, a sitemap or a site address and get the final status, 301/302 chain, redirect loops and 404s per URL. Crawl mode also reports the page and anchor text that link to each broken URL.",
+  "title": "Redirect Checker & Broken Link Checker: Bulk 301 and 404",
+  "description": "Bulk redirect checker and broken link checker, for site migrations too. Paste URLs, a sitemap or a site address and get the final status, 301/302 chain, redirect loops and 404s per URL. Crawl mode also reports the page and anchor text that link to each broken URL.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -21,6 +21,6 @@
     "memoryMbytes": 256,
     "timeoutSecs": 7200
   },
-  "seoTitle": "Site Migration Link Checker: 301 Redirects and 404s",
+  "seoTitle": "Bulk Redirect Checker and Broken Link Checker: 301, 404",
   "seoDescription": "Site migration QA: check that every old URL redirects to a live page. See 301 chains, loops and 404s from a URL list, sitemap or crawl."
 }

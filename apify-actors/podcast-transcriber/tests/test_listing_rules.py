@@ -15,7 +15,7 @@ def load(rel):
 
 def test_u28_listing_text_lengths_and_first_screen():
     a = load("actor.json")
-    assert (len(a["title"]), len(a["seoTitle"]), len(a["seoDescription"])) == (53, 57, 141)
+    assert (len(a["title"]), len(a["seoTitle"]), len(a["seoDescription"])) == (52, 49, 141)
     text = (ROOT / "README.md").read_text()
     first = text.split("\n## ", 1)[0]
     assert len(first.strip().splitlines()) == 16

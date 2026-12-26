@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Text only (26 Dec 2026): title, description and SEO title use the words people search for. No behaviour change.
+
 ## 0.1.8 (25 Dec 2026)
 
 - General audio and video transcription: new title and text, file links first, podcasts still work the same.

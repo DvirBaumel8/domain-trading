@@ -1,6 +1,6 @@
-# Bulk PageSpeed & Core Web Vitals Checker for a List of URLs
+# PageSpeed Insights & Core Web Vitals: Bulk Lighthouse
 
-PageSpeed and Core Web Vitals for a list of page URLs, as CSV: paste the URLs and get Google PageSpeed Insights results for each one, for mobile and desktop. Export the dataset as CSV, Excel or JSON. Example row (illustrative, the example further down):
+PageSpeed Insights and Core Web Vitals for a list of page URLs, as CSV: paste the URLs and get Google PageSpeed Insights results for each one, for mobile and desktop. Export the dataset as CSV, Excel or JSON. Example row (illustrative, the example further down):
 
 | url | strategy | status | scores.performance | labMetrics.lcpMs | labMetrics.cls | fieldDataPresent | fieldData.overallCategory |
 |---|---|---|---|---|---|---|---|

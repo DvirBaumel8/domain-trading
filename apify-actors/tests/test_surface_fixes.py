@@ -224,9 +224,9 @@ def test_staged_public_openapi_is_generated_from_the_staged_upstream():
 
 
 # ---- the staged actor suites, run in an overlay of the live folder
-# Moved live and since superseded by a newer move (CR-apify-step2, 21 Dec 2026: pass 2 text): their staged copies are older
+# Moved live and since superseded by a newer move (CR-apify-step2, 21 Dec 2026: pass 2 text; domain-checkup-report: Store titles, 26 Dec 2026): their staged copies are older
 # than the live folder, so overlaying them would test stale text. The lints above still read them.
-SUPERSEDED = {"ai-brand-mention-check", "podcast-transcriber"}
+SUPERSEDED = {"ai-brand-mention-check", "podcast-transcriber", "domain-checkup-report"}
 OVERLAY_ACTORS = sorted(({p.relative_to(STAGE).parts[0] for p in staged_files()} & set(ACTORS12)) - SUPERSEDED)
 
 

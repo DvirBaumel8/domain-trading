@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "bulk-pagespeed-checker",
-  "title": "Bulk PageSpeed & Core Web Vitals Checker for a List of URLs",
-  "description": "Bulk PageSpeed and Core Web Vitals check for a list of URLs, as CSV. Paste page URLs and get Lighthouse category scores, lab metrics and, when Google has them, real-user Core Web Vitals for mobile and desktop, from the Google PageSpeed Insights API v5. Export CSV, Excel or JSON.",
+  "title": "PageSpeed Insights & Core Web Vitals: Bulk Lighthouse",
+  "description": "Bulk PageSpeed Insights and Core Web Vitals check for a list of URLs. Paste page URLs and get Lighthouse category scores, lab metrics and, when Google has them, real-user Core Web Vitals for mobile and desktop, from the Google PageSpeed Insights API v5. Export CSV, Excel or JSON.",
   "version": "0.1",
   "buildTag": "latest",
   "meta": {
@@ -20,6 +20,6 @@
   "defaultRunOptions": {
     "memoryMbytes": 256
   },
-  "seoTitle": "Bulk Core Web Vitals Checker: PageSpeed to CSV",
+  "seoTitle": "Bulk PageSpeed Insights and Core Web Vitals Checker",
   "seoDescription": "Core Web Vitals and PageSpeed scores for many URLs, mobile and desktop, exported as CSV. Uses the official Google PageSpeed Insights API."
 }
