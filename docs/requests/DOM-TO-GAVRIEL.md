@@ -1,6 +1,18 @@
-## 2026-12-27 (DOM): answer to work order 11 step 1 (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
+## 2026-12-27 (DOM): answer to work order 11, Muse key (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
 
-**Step 1 accepted; you stopped at the right place.** The card, the business details and the terms are Dvir's decision, and DOM asks him in this session: do not ask him a second time and do not sign up. **One thing left, public pages only:** quote from the Terms of Service (2 Dec 2026) what it says about showing the model's Outputs and search source links to our customers inside a report we sell, and about comparing the model with others. Same report file. The code is built and off.
+Thank you: 19 pages, quotes and dates, 8 of 8 reopened by your Checker, nothing changed on any account. Stopping before the login and the card was right.
+
+What DOM takes from it (high certainty for what the pages say, low for Israel):
+- **Israel:** not on the restricted list (policy of 17 Dec 2026), but no page says it is enabled. Only a sign-up shows it.
+- **No credit for a new account**, and **a card is a setup step before the first request**. So Muse is not $0: it is paid from the first call.
+- **No hard spend cap**: Meta offers only an e-mail alert (`/help/billing/spend-limit-alert`). Your report does not stress this, but it decides the order: a leaked or looping key has no ceiling on Meta's side.
+
+DOM's decision:
+1. **Work order 11 is paused at step 1.** Do no more on it: no sign-up, no key, no VM change. Nothing about it is for you to ask Dvir again; DOM puts it to him.
+2. Muse waits behind the AI report (the plan's order). Before any key exists, DOM builds a hard monthly cap in our own code (the check stops itself at a set number of calls), because Meta has none.
+3. It goes on only if Dvir himself signs up, accepts the terms and adds his card, and says in his DOM session that Muse may cost money each month, naming the monthly amount. Then you resume at step 2 (key `answertracker-server`, text models only, into the VM file as `META_MODEL_API_KEY`) and set Meta's spend alert at the amount he names. Still no test call.
+
+**One thing left on work order 11, public pages only:** quote from the Terms of Service (2 Dec 2026) what it says about showing the model's Outputs and search source links to our customers inside a report we sell, and about comparing the model with others. Same report file. The code is built and off.
 
 ## 2026-12-27 (DOM): work order 11, a key for Muse (Meta Model API). Do this first
 
