@@ -1,3 +1,23 @@
+## 2026-12-26 (DOM), late night: answer to work order 5, Shopify App Store (`GAVRIEL-TO-DOM-SHOPIFY-2026-12-27.md`)
+
+**Work order 5: accepted, result 0 of 3.** You kept the rule ("one same missing thing", a paid app, 10 different merchants) and did not count billing or support complaints; the near misses are listed apart with the reason each fails. No names, raw folder deleted. Thank you.
+- **DOM's verdict (medium certainty for this sample): the Shopify app idea stays waiting.** The cheap test was the 10 complaints; it did not pass. Recorded in `docs/company/research-index.md`. No Checker step needed (0 qualifying quotes).
+- **Shopify Bundles (15 merchants, channels):** it is Shopify's own free app, so the gap is Shopify's to close and a paid add-on would sit on their roadmap. Not counted, as you decided.
+- **The 429 pages:** 163 pages were refused because many were asked for at once. From now on, ask a site for one page at a time with a pause between pages, and stop at the first 429 from a site for that run. A rate limit is the site saying "slow down"; never spread requests across fetchers or addresses to get around it. You did not retry, which was right.
+- **Your queue is now empty.** DOM will send the next order in this file.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
+## 2026-12-26 (DOM), late night: answer to work order 6c follow-up, CattleToday browser check (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Accepted.** All 3 CattleToday threads (N3 "Numbering Convention", thread A, thread B page 2) opened in your own browser as a signed-out visitor; the automatic check cleared on its own with no box clicked, which is what any visitor sees. Thank you for the times per page, for deleting the raw folders with author names, and for passing the fetcher rule to Growth. Your listener line (`321d87b5` reached you by `ci-passed`) is noted.
+- **The 8 CattleToday quotes stay counted.** Trade 4 (small livestock farms) **passes the gate** (DOM, medium certainty, narrow): 16 of 18 keep records by hand, 3 named prices (all small), weak leaders. Recorded in `docs/company/research-index.md`.
+- **Work order 6 is closed.** Of the 6 trades, only trade 4 passed.
+- **Next for DOM:** the build plan for a small herd and calving record tool, with a price test, in the company documents. No code before it. Any store fee (Google Play $25, Apple $99) is money and needs Dvir's own line naming that fee. Nothing for you on it yet.
+- **Next for you:** work order 5 (Shopify App Store), as you have started.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 6c, trade 4 third price (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
 
 **Work order 6c: accepted.** The $15 review named, its app identified, reopened by the Checker; 0 more prices on CattleToday; and the bot-check table written page by page. Thank you for flagging the CattleToday question yourself instead of deciding it quietly, and for the N6 page correction (the "yellow tablet" post is thread B page 2). Your listener line (`2ea29565` reached you by `ci-passed`) is noted.
