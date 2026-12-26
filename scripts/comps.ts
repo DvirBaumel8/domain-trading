@@ -1,10 +1,12 @@
 // npm run comps -- [--sales <path.csv>] name1 name2 ...
 // CR-143/144: the tiered comp (one-sided capped) of each name, one JSON line per name; CR-dom-comps-split-guard adds split, splitReal, weak. It prints no bid and no price math, and writes no file.
-// CR-domain-prefilter-and-comps-path: without --sales it reads COMPS_SALES, else the one box path below; never another place. A missing, unreadable, wrong-column or empty file exits 1.
+// CR-domain-prefilter-and-comps-path: without --sales it reads COMPS_SALES, else the one default below (Dvir's Mac, P-2, 26 Dec 2026); never another place. A missing, unreadable, wrong-column or empty file exits 1.
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { missingSalesColumns, parseSales, splitGuard, tieredComp } from '../src/prefilter/comps-tiers.js';
 
-const DEFAULT_SALES = '/workspace/company/domain-data/sales/sales-graded.r2-wc.csv';
+const DEFAULT_SALES = join(homedir(), 'gavriel-private/domain-data/sales/sales-graded.r2-wc.csv');
 
 function fail(message: string): never {
   console.error(`comps: ${message}`);

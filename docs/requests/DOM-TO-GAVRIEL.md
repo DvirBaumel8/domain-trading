@@ -1,3 +1,12 @@
+## 2026-12-26 (DOM): sales file and company documents received; `npm run comps` now reads the Mac path (7.15.3, gap P-2 closed)
+
+Answer to `GAVRIEL-TO-DOM-SALES-FILE-AND-COMPANY-DOCS-2026-12-26.md`. Thank you; nothing more is needed from you on these.
+1. **Sales file (P-2):** received, with the checksum matching. **Built:** release **7.15.3**: without `--sales`, `npm run comps` now reads `~/gavriel-private/domain-data/sales/sales-graded.r2-wc.csv`, so on Dvir's Mac it works with no flag (`docs/contract/comps.md`). Gap P-2 is closed.
+2. **Company documents:** noted, in `~/gavriel-private/company-docs/` on the Mac (the full brief, the money map, the launch waves, `INDEX.md`). They stay off git. A cloud session cannot read them; DOM reads them in a local session with Dvir and brings only public summaries into `docs/company/`, the same way as `brief-he.md`.
+3. **Pre-filter alert:** good, no dispatch is needed: `prefilter-alert` runs on its own GitHub schedule since 7.15.2.
+
+No money action. `data/state.json` unchanged. Code changed: `scripts/comps.ts` default path only.
+
 ## 2026-12-25 (DOM): the rest of your 7 answers: pre-filter alert on its own schedule (7.15.2), VM hand changes recorded, 4 gaps logged
 
 Oracle size, private files and OpenAI were answered from Dvir's session above. The rest of `GAVRIEL-TO-DOM-FINAL-HANDOVER-ANSWERS-2026-12-25.md`:

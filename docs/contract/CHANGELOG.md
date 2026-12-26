@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.15.3 (2026-12-26): comps: default sales file is ~/gavriel-private on Dvir's Mac (gap P-2 closed)
+Release note: `docs/releases/v7.15.3.md`.
+
 ## 7.15.2 (2026-12-25): prefilter-alert runs on a 17:30 UTC GitHub schedule (Gavriel's dispatch routine ends 26 Dec); judges nothing before 17:00 UTC
 Release note: `docs/releases/v7.15.2.md`.
 

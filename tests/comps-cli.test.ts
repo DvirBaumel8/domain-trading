@@ -1,7 +1,7 @@
 // CR-143/144: npm run comps prints one JSON line per name, exit 0, and no line says "bid".
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -34,7 +34,8 @@ describe('npm run comps (CR-143)', () => {
 
 // CR-domain-prefilter-and-comps-path: one default sales path, COMPS_SALES for tests, --sales overrides; a bad file fails loudly.
 describe('npm run comps sales file (CR-domain-prefilter-and-comps-path)', () => {
-  const DEFAULT = '/workspace/company/domain-data/sales/sales-graded.r2-wc.csv';
+  const REL = 'gavriel-private/domain-data/sales/sales-graded.r2-wc.csv';
+  const DEFAULT = join(homedir(), REL);
   const FIXTURE = 'docs/requests/CR-143/comps-fixture-sales.csv';
   const tmp = mkdtempSync(join(tmpdir(), 'comps-'));
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -45,10 +46,10 @@ describe('npm run comps sales file (CR-domain-prefilter-and-comps-path)', () => 
   };
   const file = (name: string, text: string) => { const p = join(tmp, name); writeFileSync(p, text); return p; };
 
-  it('the script names the box path once and no other default', () => {
+  it('the script names the Mac path (~/gavriel-private) once and no other default', () => {
     const script = readFileSync('scripts/comps.ts', 'utf8');
-    expect(script).toContain(`'${DEFAULT}'`);
-    expect(script).not.toMatch(/workspace\/domain-trading/);
+    expect(script).toContain(`join(homedir(), '${REL}')`);
+    expect(script).not.toMatch(/workspace\//);
   });
   it('without --sales it reads COMPS_SALES, with the same output as --sales', () => {
     const viaEnv = run(['labcloud', 'fangig'], { COMPS_SALES: FIXTURE });
