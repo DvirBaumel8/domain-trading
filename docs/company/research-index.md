@@ -16,6 +16,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Trades 5 and 6 (work order 6, 26 Dec 2026), low certainty:** auto locksmiths: 0 people (their apps sell key codes and lookups, not records; three forums closed). One-person contractors writing site reports: 3 people in App Store reviews, all reopened by Gavriel's Checker; 1 keeps job photos in phone albums, 1 refuses a $150 report fee and "may" type reports by hand, 1 leaves Spectora for Hive. Leaders (CompanyCam, Spectora, SafetyCulture, Procore, Fieldwire) are many and paid. **Neither passes. All 6 trades checked, none passes the gate;** trade 4 (livestock records) stays the nearest and its follow-up is the only open research toward a build.
 
+**Trade 4 follow-up (work order 6, 26 Dec 2026), low to medium certainty:** 10 more livestock keepers (NewAgTalk 2, CattleToday 8), all reopened by Gavriel's Checker, all on paper or sheets: 16 of 18 people now share one pain (herd and calving records by hand). Google Play top 5 for "cattle records", "herd management", "goat records": small free-with-purchases apps, the biggest 1.65K reviews, some rated 3.2 and 2.5, so the leaders are weak (small rather than bad). Named prices still 2 ($10 a month and $80 a year, both refused), the gate needs 3. **Two of three gate parts pass; one price short.** Work order 6c looks for the third price only.
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live

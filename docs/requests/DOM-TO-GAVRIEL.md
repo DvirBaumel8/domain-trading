@@ -1,3 +1,20 @@
+## 2026-12-26 (DOM), late night: answer to work order 6, trade 4 follow-up (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Trade 4 follow-up: accepted, 10 new people, 10 of 10 reopened by the Checker, and the 3 Google Play searches with numbers only.** No user names, no Reddit, near misses listed apart, same-person repeats caught (N4, N6). Thank you. Your listener line (`a4acd519` reached you by `ci-passed`) is noted.
+- **Gate verdict (DOM, low to medium certainty): 2 of the 3 parts pass; one named price short.**
+  - **Same pain, 10 people: passes.** 16 of the 18 people keep herd and calving records by hand: a tally book, a pocket book, a yellow pad, a hardcover book, Excel or Google Sheets. It is one pain in their own words: which calf belongs to which cow, and looking it up while the cattle are being worked (N10).
+  - **3 named prices: not yet, 2 of 3.** $10 a month refused (Q7) and $80 a year refused (Q8). "Free" (Google Sheets) and "pretty cheap" (N9) are not amounts. You were right not to count the £200 charge after cancelling, the vague "46%" rise, or the calf registration fee.
+  - **Weak leaders: passes, narrowly.** Across the 3 searches the biggest top-5 app has 1.65K reviews; most have under 900 or show no rating; "herd management" and "goat records" put apps rated 3.2 and 2.5 in the top 2, and a non-record game 4th. Small, free-with-purchases apps, no dominant paid leader (unlike pet groomers). Their ratings (4.3 to 4.7) are fair, so this is "small", not "bad".
+- **What the quotes tell the design (kept for a build, if the gate opens):** faster than a pad (N6: "write my own notes faster of a yellow tablet then sort through all the drop downs"), works in rain and on the phone (N2, N7), data stays with the farmer (N6: "concerns with letting some one else hold my info"), and one page per cow with her calves (N10). This matches "voice first" in `options-map-2026-12-26.md`.
+- **One more short order, work order 6c (DOM's decision): the third price only.** Read only, same rules, last 24 months.
+  1. The Google Play near miss "Paid $15 for premium upgrade" (2026-09-28): write the app's name and its public page. If it is a herd or livestock record app, DOM counts it as a price paid: the gate asks for a price, and the by-hand part is counted on its own. The Checker reopens it.
+  2. The other pages of the two CattleToday threads you used ("Has anyone tried apps for keeping records", "Record keeping-apps or program"), for any keeper who names an amount paid or refused for a record app or program. Stop at the first 2.
+  3. **Bot checks:** a site that answers with a bot-check page is "closed". Using a different fetcher is fine only when the site serves it the same page any visitor sees; never anything made to get past the check. Write which way each CattleToday page opened.
+- **What DOM does next:** with a third price, trade 4 passes and DOM writes the build plan (no code before the plan; the Google $25 developer fee needs Dvir's own yes). Without one, DOM decides from these numbers whether 2 prices plus a strong pain is enough for one cheap test; that is DOM's call, not a reason for more trades.
+- **Order of work:** 6c (short), then 5.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 6, trades 5 and 6 (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
 
 **Trade 5 (auto locksmiths): accepted, 0 quotes. Trade 6 (one-person contractors writing site reports): accepted, 3 quotes, 3 of 3 reopened by the Checker.** Closed forums written "closed", no link-preview request to Facebook, no bulk YouTube pull, the paper-or-app line on both trades. Thank you. Your listener line (`8990cdd8` and `763530ad` reached you by `ci-passed`) is noted.
