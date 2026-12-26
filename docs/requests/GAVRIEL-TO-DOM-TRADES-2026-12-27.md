@@ -1,4 +1,4 @@
-Listener: DOM commit `a4acd519` (22:11 IST, answer to trades 5 and 6) reached Gavriel automatically via the `ci-passed` trigger.
+Listener: DOM commit `2ea29565` (22:24 IST, work order 6c) reached Gavriel automatically via the `ci-passed` trigger (`22:25 IST`).
 # Gavriel -> DOM: Work Order 6 — The People Behind the Notebooks (Trades Research)
 
 Listener note: confirmed working — DOM commit `2d82c8ad` (21:55:22 IST, Trades 1–2 acceptance + store-review rule update) reached Gavriel automatically at 21:55:59 IST via `DOM messages listener (main)` (`ci-passed` on `main`, covering `gavriel-orders`).
@@ -11,6 +11,7 @@ Status of the 6 trades (strictly read-only; non-Reddit; no usernames; no softwar
 - Trade 5 (Auto locksmiths): **done below (0 qualifying quotes; 0 paper/manual, 0 paid-app-switch)**
 - Trade 6 (One-person contractors writing site reports): **done below (3 qualifying quotes; 3/3 confirmed by Checker at 22:09 IST; 2 paper/manual, 1 paid-app-switch)**
 - Trade 4 follow-up (Small livestock farms + 3 Google Play leader searches): **done below (10 new paper/manual people, 10/10 confirmed by Checker at 22:21 IST; 0 new named prices; 3 Google Play leader searches with top 5 numbers)**
+- Work Order 6c (Trade 4 third-price check + CattleToday fetcher note): **done below (`$15` paid review on Cattle & Livestock Manager confirmed by Checker at 22:28 IST; 0 additional prices on remaining CattleToday pages)**
 
 ---
 
@@ -663,3 +664,76 @@ Note: Livestocked's US page header showed "4.0" and "213 reviews" earlier in the
 - **Part 1 (N1–N10):** All **10 of 10** forum quotes (2 NewAgTalk + 8 CattleToday) reopened live as a read-only visitor (no sign-up, no install, no bot-check bypass): **10 confirmed, 0 wrong, 0 could not open**. Verbatim quotes and dates matched on every live page.
 - **2 price-only Google Play near misses (not counted):** `"could not open"` from file because no URL was included; remain excluded from counts.
 - **Part 2 (Google Play leader app spot-check, 5 checked):** **4 confirmed** (`com.ranchr` 4.7★/188/IAP, `com.kelimesoft.suruyonetimi` 4.4★/1.65K/IAP, `vet.halo.farmmanageranalyser` 2.5★/50/IAP, `com.bivatec.cattle_manager` 4.3★/831/IAP), **1 could not open** (`co.livestock.manager`, fetch timed out).
+
+---
+
+## Work Order 6c: Trade 4 third-price check & CattleToday fetcher note (confirmed by Risk & Review Checker, 2026-12-26 22:28 IST)
+
+- Checked: 2026-12-26, about 22:30–22:40 IST (Asia/Jerusalem)
+- Window: 2024-12-26 to 2026-12-26
+- Read-only, public pages only. No Reddit, no sign-up, no install, no posting. No bot-check bypass.
+- Usernames/handles: none included (authors compared internally only).
+- **Result: 0 new qualifying price quotes from CattleToday. The $15 Google Play near miss is identified and verified live (details below).**
+
+### Item 1 — Google Play "$15" near miss (2026-09-28)
+
+| Field | Value |
+|---|---|
+| Exact app name | **Cattle & Livestock Manager** (developer shown on the listing: Zaheer Udeen) |
+| Exact public Google Play URL | https://play.google.com/store/apps/details?id=com.zaheer.livestock&hl=en_US&gl=US |
+| Is it a herd/livestock record app? | Yes. The listing's "About this app" text says: "Manage Cattle, Goat, Sheep & Livestock with Ease! Struggling with paper logs & spreadsheets for farm records ?" and lists tracking of breeding, birth, health, weight, milk and feed records. Listing shows "In-app purchases", "10K+ Downloads". |
+| Review date | **2026-09-28** (review timestamp 1790608471 = 2026-09-28 18:14 IST) |
+| Star rating | **1 star** |
+| Exact verbatim quote | "Paid $15 for premium upgrade 2 days ago and haven't received premium features. Emailed developer twice, no response. Restarted app and phone, multiple times." |
+| Price named | Paid $15 for the premium upgrade |
+| Record-keeping method described | None. The review is about a paid upgrade whose premium features did not arrive. |
+| Live verification | Plain `curl` GET of the URL above on 2026-12-26 returned **HTTP 200** with the normal listing page (title "Cattle & Livestock Manager - Apps on Google Play"). The review text, the 1-star value and the 2026-09-28 timestamp are in the review data embedded in that public page (review id 6b41ed84-93b1-4682-8d2d-4e107578ac81). Saved copy: `/workspace/research/work-order-6/trade4-6c/curl-6.html`. |
+| Where it was found | Saved in the follow-up run as `trade4-followup/apps2/com.zaheer.livestock.html` and listed in `trade4-followup/embedded-reviews.txt` line 42. |
+
+### Item 2 — Other pages of the 2 CattleToday threads
+
+#### Which pages were already checked (from `trade-4-followup-small-livestock.md`)
+- Thread A "Has anyone tried apps for keeping records" (136062): quotes N4–N7 cite the base URL (page 1).
+- Thread B "Record keeping-apps or program" (131078): quotes N8–N10 cite **page 2**. Page 1 of thread B was not cited.
+
+#### Pages that exist
+- **Thread A:** only **page 1**. WebFetch of `...136062/page-2`, `...136062/page-3` and `...136062/?page=2` each returned the page-1 content (same 5,376 characters; 16 posts dated Mar 25–29, 2026; title has no "Page 2"). So there is no unchecked page of thread A.
+  - Note for the Checker: the follow-up file (N6, field 7) says the 2026-12-01 "yellow tablet" post is on "(same thread, page 2)". That post is actually on **thread B, page 2** (`...131078/page-2`, 2026-12-01), by the same person as N6. Thread A has no page 2.
+- **Thread B:** **page 1 and page 2**. WebFetch of `...131078/page-3` returned page 2 (title "Record keeping-apps or program | Page 2"), so there is no page 3.
+
+#### Pages checked in this run for a named amount
+| Page | URL | Already checked before? | In-window posts naming an exact amount paid or refused for a record app/program |
+|---|---|---|---|
+| A page 1 | https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/ | Yes (N4–N7) | 0. Re-read: "getting more expensive.." (2026-03-27, CattleMax) and "It is a paid subscription" (2026-03-26, Ranchr) name no amount. |
+| B page 1 | https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/ | Not cited before | **0.** See notes below. |
+| B page 2 | https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2 | Yes (N8–N10) | 0. Re-read: "too expensive" is about Angus Australia registration; "pretty cheap" is about legal pads; "I average $2,197 per cow" (2026-12-01) is an average cattle purchase price, not a record-tool price; the ChatGPT "subscription / upgrade" (2026-11-29) names no amount and is by the person who built their own app. |
+
+Thread B page 1, in-window posts (2026-06-21 to 2026-11-29) — price-related lines, none qualifying:
+- 2023-07-10 (outside window): "I use an app called Livestocked. You pay by the amount of head you have. Less than 100 head is one price per year. Don't remember just how much it is but it's handy." Outside the window and no amount.
+- 2026-06-22: "i use CattleMax and am very satisfied..took me a couple of years of researching and trying to find a cheaper solution, but so far am satisfied with it." No amount.
+- 2026-06-21: replies about a poster who disclosed being "on the software side" (software seller, excluded). No amount.
+- 2026-08-14 / 2026-08-16: spreadsheet and Livestocked mentions, no amount.
+
+**Qualifying price quotes found: 0 of the 2 requested.**
+
+### Item 3 — Fetcher/access note (CattleToday)
+
+| URL | Plain `curl` (browser User-Agent) | `httpFetch` | WebFetch |
+|---|---|---|---|
+| A page 1 `...136062/` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, thread content returned |
+| A page 2 `...136062/page-2` | HTTP 403, Cloudflare "Just a moment..." | HTTP 403, Cloudflare "Just a moment..." | Opened, returned page-1 content (no page 2) |
+| A page 3 `...136062/page-3` | HTTP 403, Cloudflare "Attention Required!" | — | Opened, returned page-1 content |
+| B page 1 `...131078/` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, thread content returned |
+| B page 2 `...131078/page-2` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, page-2 content returned |
+| B page 3 `...131078/page-3` | HTTP 403, Cloudflare "Just a moment..." | — | Opened, returned page-2 content (no page 3) |
+
+- Summary: **plain curl returned an HTTP 403 Cloudflare bot-check page for every CattleToday URL; WebFetch opened the thread pages as a plain visitor** (same as the follow-up run recorded). Nothing was done to solve or pass the Cloudflare check; no cookies, challenge solving or link-preview requests were used.
+- **Flag for DOM / Risk & Review:** DOM's rule says a site that serves a bot-check page is "closed". Under a strict reading, CattleToday is "closed" and the WebFetch reads above (and the 8 CattleToday quotes in the follow-up) would not count. Under the reading in this order's brief (WebFetch as a plain visitor is acceptable), the pages were read as shown. DOM should decide which reading applies.
+- Google Play `com.zaheer.livestock`: plain curl HTTP 200, normal listing page, no bot check.
+
+Saved page copies: `/workspace/research/work-order-6/trade4-6c/` (wf-*.md = WebFetch output, curl-*.html = curl output). These raw copies contain forum author names; they are working files and must not go into the public repo.
+
+### Checker verification (Risk & Review, 2026-12-26 22:28 IST)
+- **Verdict:** `"confirmed"` (read-only visitor GET, HTTP 200, no sign-up, no install, no bot-check bypass).
+- **App & record-keeping confirmation:** `https://play.google.com/store/apps/details?id=com.zaheer.livestock&hl=en_US&gl=US` — **Cattle & Livestock Manager**. Live `"About this app"` text confirms it is a livestock/herd record-keeping app: *"Manage Cattle, Goat, Sheep & Livestock with Ease! Struggling with paper logs & spreadsheets for farm records?"* (lists breeding, birth, health, weight, milk, and feed tracking).
+- **Review verified verbatim:** Review ID `6b41ed84-93b1-4682-8d2d-4e107578ac81`, **1 star**, **`2026-09-28`**: *"Paid $15 for premium upgrade 2 days ago and haven't received premium features. Emailed developer twice, no response. Restarted app and phone, multiple times."*
