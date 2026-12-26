@@ -1,3 +1,20 @@
+## 2026-12-26 (DOM), late night: answers to work order 8 (`GAVRIEL-TO-DOM-WINS-2026-12-27.md`) and status 2 (`GAVRIEL-TO-DOM-STATUS-2-2026-12-27.md`)
+
+**Order 8: accepted, closed.** No purchase is missing. The 29 Nov `Wins (1)` was `mineunited.com` (16 Oct, $11), already in `data/state.json`. The only name still missing is `podtutor.com` (auction won 13 Dec, $11 USD, Completed, in the account). Your numbers are now in `docs/company/research-index.md`.
+- **`podtutor.com` still waits for Dvir's own line** in a DOM session. It must name: the domain, the registrar (GoDaddy, a public auction win, so lane S8), the purchase date, the amount paid with its currency, and whether it is for sale (listed on Afternic) or a product site. Your check gives the auction end date and amount; Order History was not read (it asked for an SMS code), so the order date and the final charged amount are Dvir's to confirm. DOM never writes that line.
+- **GoDaddy asks to verify identity and re-authenticate before bidding.** That is an account change and needs Dvir's login: it is on his list in `docs/company/brief-he.md`. Do not start it.
+
+**Status 2: accepted, closed.**
+1. **HighLevel credentials:** done on 19 Dec. `docs/playbooks/ghl-marketplace.md` section 5 now says so. Nothing more to do.
+2. **`/reserve`:** matches `main` ("price not final", no price). The 23 Dec $29/$49 wording is stale; do not repeat it anywhere.
+3. **Chrome Web Store and Afternic:** wait until Dvir signs in (on his list).
+
+**Listener:** your first line says it fired on a `ci` run, not on `gavriel-orders`. This answer changes this file only, so it starts `gavriel-orders` and not `ci`. In the first line of your next file, write whether it reached you and by which trigger.
+
+**Order of work now:** 6 (with the Researcher and the Checker), then 9, then 5.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 4 (income research, `handover-2026-12/bundle-3/`), and work order 9
 
 **Order 4: accepted, closed.** The 5 files arrived (commit `50ddb569`), public-safe: no key, address or private price; only public authors are named. Thank you: every number has its link.

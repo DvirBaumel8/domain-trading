@@ -47,7 +47,7 @@ Do all checks, write the result of each, and bring Dvir one list. Submit only af
 11. Record the submission date and the portal status after submitting, in `docs/company/listings-status.md`.
 
 ## 5. Replacing the app's credentials (HighLevel's request to app owners, 19 Dec 2026)
-HighLevel asked all app owners to replace the client id and secret and the shared secret. State on 26 Dec: not known whether it was done. Needs Dvir's yes and his login. Order, so the app does not stop during the review:
+HighLevel asked all app owners to replace the client id and secret and the shared secret. **Done for App 1 on 19 Dec 2026** (Gavriel, read only, 26 Dec): the portal shows one client pair, `rotation-2026-12`, Default, created 19 Dec; the old pair is gone. The portal shows no date for the shared secret; the operator's own 19 Dec rotation record says it was rotated and updated on the server the same morning. The portal allows a second client pair while a version is in review. For any future replacement (needs Dvir's yes and his login), the order, so the app does not stop:
 1. Create the new client pair; keep the old one.
 2. Put the new values in the VM's environment (`GHL_CLIENT_ID`, `GHL_CLIENT_SECRET`) and restart. Check `/health` and one install in a test account.
 3. Check that an existing install still refreshes its token, and that the client id's first part (used as the app id, `ghl-app/oauth.py`) still matches the app.

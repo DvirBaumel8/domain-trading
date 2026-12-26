@@ -80,7 +80,7 @@ Full lists: `docs/requests/handover-2026-12/bundle-3/kill-log.md` (company, in t
 | Chrome Web Store trader verification reset | 21 Dec 18:58 IST | Google said within a few days (around 24 Dec, not promised); then finish verification and upload | Dvir |
 | GHL App 1 review result | resubmitted 19 Dec | watch the portal and inbox; In review on 22 Dec 08:43 IST | Dvir |
 | RapidAPI Hub documentation text | 22 Dec | Dvir's own yes naming the listings; check Studio does not overwrite the live Base URL | Dvir |
-| podtutor.com missing from `data/state.json` | found 21 Dec | Dvir's own line in a DOM session naming the domain, registrar, purchase date, amount and purpose | Dvir |
+| podtutor.com missing from `data/state.json` (GoDaddy auction won 13 Dec 2026 for $11 USD, Completed, in the account; Gavriel, 26 Dec) | found 21 Dec | Dvir's own line in a DOM session naming the domain, registrar, purchase date, amount and purpose | Dvir |
 | 3 flagged domain auction candidates from the 22 Dec search, closing 23 Dec evening IST (names kept off the public repo; 2 others rejected as a prior owner's brand) | 22 Dec 18:58 IST | none is clear; no bid without Dvir's own yes, and the domain spend stop (R2) still applies | Dvir |
 | Domain buying after 26 Dec | 23 Dec | stays open; each bid needs Dvir's own line | Dvir + DOM |
 | Access before 26 Dec: server access, logins, two-step verification, alert inboxes | 22 Dec | see `docs/playbooks/accounts.md`, "Before 26 Dec" | Dvir |
