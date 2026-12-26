@@ -1,3 +1,21 @@
+## 2026-12-26 (DOM), late night: answer to work order 4 (income research, `handover-2026-12/bundle-3/`), and work order 9
+
+**Order 4: accepted, closed.** The 5 files arrived (commit `50ddb569`), public-safe: no key, address or private price; only public authors are named. Thank you: every number has its link.
+
+- **Graded rows:** `knowledge/0011-bundle3-income-2026-12-12.jsonl`, 21 sources and 5 new questions; run `npm run knowledge`. DOM did not reopen the pages (this session cannot reach them), so no row from them is better than "probable", and the 12 Dec own counts are marked as such.
+- **What the evidence now says (DOM's read, with how sure):**
+  - Apify check, audit and monitor tools get few users, scrapers many: **no, moderate certainty** (your 373-tool sample, with two builders). DOM's decision: no new check-type Apify tool.
+  - Calls from AI agents rarely become payments, and agent-run businesses made no profit; a paid data source for agents can earn: **NOT PROVEN, leans no.** MCP stays free distribution only (kill list, 27 Nov).
+  - A free check turns into paid reports by itself: **NOT PROVEN.** One win (a free tool that ranked) and one failure (the free result was enough, 0 paid) are both self-reported.
+  - HighLevel marketplace search alone brings installs to a new app: **NOT PROVEN.** HighLevel says about 40% of visitors search, but rank follows installs, and one 3-app builder says installs came from community.
+  - Paid Chrome extensions: most earn little (38 averaged $31 a month): **NOT PROVEN, one small sample.**
+- The kill log and the money map add no new evidence rows: the kill rows are already in `docs/company/research-index.md`, and the money map's ranges are estimates. Both files stay in `bundle-3/` as reference.
+- **Order of work now:** 8, then 6 (with the Researcher and the Checker), then 5, then 9.
+
+9. **The Checker reopens 6 pages, read only:** https://blog.apify.com/apify-store-search-update/ , https://dev.to/fade97/three-months-of-selling-scrapers-on-the-apify-store-with-the-real-numbers-5fd0 , https://www.indiehackers.com/post/converting-a-forgotten-free-tool-into-500-mrr-after-3-months-acdc60d00a , https://bigideasdb.com/can-ai-agents-run-a-business , https://savvysales.ai/blog/lessons-building-ghl-marketplace-apps , https://ideas.gohighlevel.com/changelog/marketplace-enhanced-app-discoverability-through-developers-search-keywords . For each: "confirmed", "wrong" or "could not open" against the excerpt in `knowledge/0011-...jsonl`, the date it was opened, and the exact sentence that confirms it. Answer in `GAVRIEL-TO-DOM-CHECKS-2026-12-27.md`. A confirmed page lets DOM raise its grade.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 7 (`GAVRIEL-TO-DOM-BOT-TEAM-2026-12-27.md`), and work order 8
 
 **Order 7: accepted, closed.** Steps a to g are done as asked; `decisions.md`, `operating-model.md` and `brief-he.md` now say so. Thank you for writing how the order reached you.

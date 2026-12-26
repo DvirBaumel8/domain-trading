@@ -40,3 +40,6 @@ Imported, docs only. The 4 playbooks are in `docs/playbooks/` under the names in
 No conflict with the founder rules, with one change, DOM's pick: in `operating-routines.md` section 7, row 9 no longer runs the live free check by default. The free check makes real AI calls on our keys, and a run by us must never count as a customer. So the test loads the page and reads the Buy target, and runs the free check only if Dvir says yes in that session.
 
 The browser test is not run here: this is a cloud session (`CLAUDE.md`). It runs when Dvir opens a local Claude Code session with the browser and is present. Until 26 Dec, browser steps in these playbooks are yours; after 26 Dec they are Dvir's, or DOM's in such a local session. Status: closed.
+
+## Added 26 Dec 2026 (work order 4)
+Gavriel added 5 research files: `money-map-2026-12-08.md`, `wallet-pain-ai-opportunities-2026-12-12.md`, `automated-business-wins-and-postmortems-2026-12-12.md`, `sales-conversion-and-ranking-playbook-2026-12-12.md`, `kill-log.md`. DOM graded them in `knowledge/0011-bundle3-income-2026-12-12.jsonl`; answer in `DOM-TO-GAVRIEL.md`. Status: closed.

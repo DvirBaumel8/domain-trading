@@ -6,6 +6,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Graded evidence is in the repo:** `npm run knowledge` (`knowledge/README.md`), since 26 Dec 2026.
 
+**Gavriel's income research of 8-12 Dec** (handover bundle 3, work order 4) is graded in `knowledge/0011-bundle3-income-2026-12-12.jsonl` (26 Dec 2026): 5 new questions (free check to paid, Apify check tools, agent channels, HighLevel search, Chrome extension income). DOM did not reopen those pages, so no row from them is better than "probable".
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live
@@ -51,21 +53,21 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 | Shopify app | 26 Dec | not rejected, **waits**: `npm run knowledge -- income-shopify-app-now` says NOT PROVEN, leans to wait. Most new apps get no users, and our open problem is being found | the cheap test: 10 real merchant complaints about one paid app in one narrow job, read from public reviews |
 
-Full lists: `knowledge/kill-log.md` (company) and `/workspace/strategy/kill-log.md`.
+Full lists: `docs/requests/handover-2026-12/bundle-3/kill-log.md` (company, in the repo since 26 Dec) and `/workspace/strategy/kill-log.md`.
 
 ## 3. Research worth keeping (reference, not decisions)
 
 | File | Date | What it gives |
 |---|---|---|
-| `digital-products/money-map-2026-12-08.md`, `launch-waves-2026-12-08.md` | 8 Dec | 42 models, 6 launch waves |
-| `wallet-pain-ai-opportunities-2026-12-12.md` | 12 Dec | scored opportunity list; our cold-start numbers |
+| `docs/requests/handover-2026-12/bundle-3/money-map-2026-12-08.md` (in the repo since 26 Dec), `launch-waves-2026-12-08.md` | 8 Dec | 42 models, 6 launch waves; its 90-day ranges are estimates, not evidence |
+| `docs/requests/handover-2026-12/bundle-3/wallet-pain-ai-opportunities-2026-12-12.md` | 12 Dec | scored opportunity list; the 373-tool Apify sample (graded in `knowledge/0011`) |
 | `ai-agent-native-niche-research-r2-2026-12-13.md` | 13 Dec | agent-native niches with two-eyes verdicts |
 | `ai-agent-networks-and-distribution-2026-12-12.md`, `social-channels-research-2026-12-12.md` | 12 Dec | distribution channels; MCP registries as free distribution |
 | compliance and legal-tools research, 12 Dec | 12 Dec | compliance-scan ideas; do not open a new line yet |
 | `hiring-signals-arbitrage-and-twists-2026-12-12.md` | 12 Dec | hiring-signal plays; demand unproven |
 | `apify-public-data-extractors-deep-dive-2026-12-12.md`, `apify-exposure-upgrade-2026-12-12.md` | 12 Dec | Apify niche pricing and exposure |
-| `automated-business-wins-and-postmortems-2026-12-12.md` | 12 Dec | wins and failures of automated businesses |
-| `sales-conversion-and-ranking-playbook-2026-12-12.md` | 12 Dec | marketplace conversion and ranking |
+| `docs/requests/handover-2026-12/bundle-3/automated-business-wins-and-postmortems-2026-12-12.md` | 12 Dec | wins and failures of automated businesses (graded in `knowledge/0011`) |
+| `docs/requests/handover-2026-12/bundle-3/sales-conversion-and-ranking-playbook-2026-12-12.md` | 12 Dec | marketplace conversion and ranking; official ranking rules of Apify, Chrome, HighLevel, RapidAPI |
 | `first-sale-redteam-audit-2026-12-13.md` | 13 Dec | first-sale blockers from a customer view |
 | `staged-crs-2026-12-16/SHORTLIST.md`, `REPLACEMENT-SCREEN-2026-12-15.md` | 15–16 Dec | last product shortlist and its verdicts |
 | `knowledge/platform-terms.md` | 15 Dec | platform terms notes |
