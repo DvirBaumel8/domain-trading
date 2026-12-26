@@ -388,12 +388,12 @@
    },
    "GET /sample-report.html": {
     "cache_control": null,
-    "sha256": "6a710df5219b712c9663d04f0f34bdad95c3af98e2718ea06ee5f4d11322cede",
+    "sha256": "c5757e7c55dee26dcc5c09fd99ad018074898be8f7771b04b7fd50071a8b92d8",
     "status": 200
    },
    "GET /sample-report.pdf": {
     "cache_control": null,
-    "sha256": "7f3c7f8210db6d28bc492447850d8ed02a8eaeb604567bdb0d238c8917192fbe",
+    "sha256": "0b64e2092f48f0cbf61d0b129ba171b8d9e16fe14398ad4e02e6636e96d6930e",
     "status": 200
    },
    "GET /sitemap.xml": {

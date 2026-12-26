@@ -148,7 +148,7 @@ def run_audit(niche, city, target, roster_names, providers, n_prompts=30, repeat
     evidence = build_evidence(records, target, citation_opener)
     findings = build_findings(sc, niche, signals, target_reviews, competitor_reviews,
                               others=other_businesses(records, target), evidence=evidence,
-                              records=records, target=target)
+                              records=records, target=target, city=city)
     return AuditResult(niche, city, target, prompts, records, sc, findings, errors, usd(cost_m), has_register, outcomes,
                        stopped_info, reused, calls, evidence, register_unavailable)
 

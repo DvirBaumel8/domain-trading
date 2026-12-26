@@ -109,6 +109,35 @@ def _own_site(host: str, target: str) -> bool:
     return bool(base) and any(t.replace("'", "") in base for t in toks)
 
 
+# --- pages ------------------------------------------------------------------------------------------------------
+_TRACKING = re.compile(r"^(?:utm_|gclid|fbclid|srsltid)", re.I)
+MAX_URL = 160
+
+
+def page_of(url) -> str:
+    """A cited address as it can be printed: https, without tracking words and fragment. "" when it is not a page a reader can
+    open (a redirect link, no host, or longer than MAX_URL)."""
+    try:
+        u = urllib.parse.urlsplit(str(url))
+        host = u.hostname or ""
+    except ValueError:
+        return ""
+    if u.scheme not in ("http", "https") or not re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", host) or host in REDIRECT_HOSTS:
+        return ""
+    query = "&".join(x for x in u.query.split("&") if x and not _TRACKING.match(x))
+    page = f"https://{host}{u.path or '/'}" + (f"?{query}" if query else "")
+    return page if len(page) <= MAX_URL and page.isascii() and not re.search(r"[\s<>\"']", page) else ""
+
+
+def pages_in(records, want=lambda ans, mentions: True) -> list:
+    """[(page, answers that cited it)], most cited first, over the answers `want` accepts; one answer counts a page once."""
+    cnt = Counter()
+    for ans, mentions, _ in records or []:
+        if not is_blank(ans) and want(ans, mentions):
+            cnt.update({p for p in map(page_of, ans.citations or []) if p})
+    return sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
 # --- quotes -----------------------------------------------------------------------------------------------------
 # One documented light clean, applied to a whole stored answer (clean_text) and to the line a quote comes from:
 # `**`, `*`, `__` and backticks removed; list and heading markers removed from the start of a line; markdown links

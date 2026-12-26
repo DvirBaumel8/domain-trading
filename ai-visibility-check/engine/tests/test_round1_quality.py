@@ -203,11 +203,11 @@ class C3Questions(unittest.TestCase):
         self.assertNotIn("tw-hint", page)
         self.assertEqual(page.count("<table>"), page.count("<div class='tw'><table>"))
 
-    def test_pdf_of_the_fixture_is_three_pages_or_fewer(self):
+    def test_pdf_of_the_fixture_is_five_pages_or_fewer(self):
         from pypdf import PdfReader
         pdf = report_pdf.build(result(), DATE, "AI Visibility Check")
         self.assertTrue(pdf.startswith(b"%PDF"))
-        self.assertLessEqual(len(PdfReader(io.BytesIO(pdf)).pages), 4)       # round 2: 11 pt body text, every number of the HTML
+        self.assertLessEqual(len(PdfReader(io.BytesIO(pdf)).pages), 5)       # 11 pt body text, every number of the HTML, and the steps of each fix (27 Dec 2026)
 
 
 class C4Sources(unittest.TestCase):

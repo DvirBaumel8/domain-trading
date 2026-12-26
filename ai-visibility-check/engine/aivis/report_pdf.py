@@ -12,7 +12,7 @@ import re
 from .niches import niche_label
 from .report import GRADE_LABEL
 from . import report_parts as rp
-from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer, rp_quotes, sample_notice
+from .report_pro import ACCENT_RE, _anonymizer, _evidence_text, _guard, method_footer, rp_quotes, sample_notice, step_text
 from .score import other_businesses
 from .sources import TYPE_LABEL, unresolved_line
 
@@ -283,6 +283,8 @@ def build(result, date, brand, logo_png=None, accent=None, prepared_for=None, co
         def rec(i=i, f=f):
             body(T(f"{i}. {v(f.reason)}"), bold=True)
             body(T(v(f.fix)))
+            for s in f.steps:
+                body(T("- " + v(step_text(s, anonymize))))
             body(T(v(_evidence_text(f.evidence, anonymize))), grey=True)
             body(T(f"Evidence: {GRADE_LABEL[f.grade]} | Effort: {f.effort}"), bold=True)
         card(rec, pad=2)

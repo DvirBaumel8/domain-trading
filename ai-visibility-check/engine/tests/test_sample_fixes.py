@@ -100,7 +100,8 @@ class Anonymize(unittest.TestCase):
 
     def test_evidence_line_uses_aliases(self):
         page = self.html()
-        self.assertRegex(page, r"Observed: \d+ of \d+ cited pages")
+        self.assertRegex(page, r"Observed: across the answers counted, AI named Practice [A-Z]+ \(\d+%\)")
+        self.assertRegex(page, r"AI named Practice [A-Z]+ and Practice [A-Z]+ here")
 
     def test_a_finding_that_still_carries_a_name_makes_render_raise(self):
         res = result()

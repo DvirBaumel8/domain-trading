@@ -17,7 +17,7 @@ from .report import GRADE_LABEL
 from . import names as names_mod
 from .score import other_businesses
 from . import report_parts as rp
-from .sources import TYPE_LABEL, unresolved_line
+from .sources import TYPE_LABEL, host_of, host_type, unresolved_line
 
 E = html.escape
 
@@ -60,6 +60,7 @@ details.cc{margin-top:8px}details.cc summary{cursor:pointer;font-weight:600;colo
 .print-list{display:none}
 ol.recs{list-style:none;padding:0;margin:0;counter-reset:rec}
 .rec{border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px 12px 52px;margin:0 0 10px;position:relative;font-size:13.5px}
+.steps{margin:6px 0;overflow-wrap:break-word}.steps div{margin:0 0 4px;padding-left:12px;border-left:2px solid #e5e7eb}
 .rec:before{counter-increment:rec;content:counter(rec);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;
 background:#eef2ff;color:#3730a3;font-weight:700;display:grid;place-items:center;font-size:13px}
 .tag{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 9px;margin:6px 6px 0 0;background:#eef2ff;color:#3730a3}
@@ -105,6 +106,17 @@ def _evidence_text(e, anonymize=False):
     if anonymize:
         e = _EXAMPLE_HOSTS.sub("", e)
     return e if e.startswith("Observed:") else "Evidence: " + e
+
+
+_PAGE = re.compile(r"https://\S+[^\s.,;:)]")
+
+
+def step_text(step, anonymize=False):
+    """An anonymized report never prints a cited address (it can name a business): only the site of a public listing."""
+    def hide(m):
+        host = host_of(m.group(0))
+        return "a practice page (address hidden here)" if host_type(host) == "practice" else f"a page on {host}"
+    return _PAGE.sub(hide, step) if anonymize else step
 
 
 def sample_notice(run_note, anonymize, paid_settings=False):
@@ -478,8 +490,10 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
         h.append("<h2>Likely reasons and what to fix</h2>")
         h.append(f"<p class='sub'>{E(v(rp.NO_PROOF))}</p><ol class='recs'>")
     for f in result.findings:
+        steps = "".join(f"<div>{ftext(v(step_text(s, anonymize)))}</div>" for s in f.steps)
+        steps = f"<div class='steps'>{steps}</div>" if steps else ""
         cls = "tag e" if f.grade == "strong-correlation" else "tag"
-        h.append(f"<li class='rec'><b>{ftext(v(f.reason))}</b><br>{ftext(v(f.fix))}<br><span class='sub'>{ftext(v(_evidence_text(f.evidence, anonymize)))}</span><br>"
+        h.append(f"<li class='rec'><b>{ftext(v(f.reason))}</b><br>{ftext(v(f.fix))}{steps}<br><span class='sub'>{ftext(v(_evidence_text(f.evidence, anonymize)))}</span><br>"
                  f"<span class='{cls}'>{E(GRADE_LABEL[f.grade])}</span><span class='tag'>effort: {E(f.effort)}</span></li>")
     if result.findings:
         h.append("</ol>")

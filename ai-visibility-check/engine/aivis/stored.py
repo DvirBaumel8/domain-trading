@@ -37,7 +37,8 @@ def to_dict(res, date):
         "records": [[{"provider": a.provider, "model": a.model, "prompt": a.prompt, "mode": a.mode, "run": a.run,
                       "blank": is_blank(a)},
                      [[m.raw, m.position, m.roster_name] for m in ms], intent] for a, ms, intent in res.records],
-        "findings": [{"reason": f.reason, "fix": f.fix, "evidence": f.evidence, "grade": f.grade, "effort": f.effort}
+        "findings": [{"reason": f.reason, "fix": f.fix, "evidence": f.evidence, "grade": f.grade, "effort": f.effort,
+                      "steps": list(f.steps)}
                      for f in res.findings],
     }
 

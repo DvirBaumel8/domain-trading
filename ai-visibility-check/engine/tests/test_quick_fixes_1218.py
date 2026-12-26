@@ -15,37 +15,37 @@ from aivis.parse import Found, Mention, drop_question_phrases, question_phrases 
 
 DATE = "2026-12-18"
 AGENCY = dict(brand="Northwind Digital", accent="#1D4ED8", prepared_for="Client Co")
-# sha256 of each golden case's paid and agency report (HTML, and PDF with golden's fixed date) as rendered at a2f46efd,
-# the commit before this CR: the CR changes the public sample only.
+# sha256 of each golden case's paid and agency report (HTML, and PDF with golden's fixed date): a change of the paid
+# report is always deliberate. Recorded again on 27 Dec 2026, when each fix got its steps.
 PAID_AGENCY_PINS = {
     "phoenix-hvac-often": {
-        "agency_html": "4688ed79bd8cee44beba8a471a4db0231317365b22e7aa244a75960d4f74599b",
-        "agency_pdf": "717208f4248198c8dcbac2ebf393f3bec9f08e39870f9504c06970720a9eb757",
-        "paid_html": "2469d1998b43a32e759663cbb95f9145cd38d851b22c01dfa18b0e6375d57e3e",
-        "paid_pdf": "bf6bed4fb47999e2111d828882b72c8b223d59cf83c3c914a33c43cb6b2ec2fa",
+        "agency_html": "bfc70ba06f93d24e9d9bbfcbb5597abc27e8fe915dc3a55c0296a2f0644a7eda",
+        "agency_pdf": "c4d7ebeea23a0ad202677c38faffe36f910dde0a2f9faee17153ba279e894592",
+        "paid_html": "38dd5b373ccef3f07a32207121263bcf784dcf88b63ac0eabb9c131e830f38ed",
+        "paid_pdf": "a26d51fb54c34caa34e63552b063737db6e916171eecf5bc5c06866615e7511a",
     },
     "raleigh-blank-engine": {
-        "agency_html": "20e84c8239cd951755a7575d457bb62ddee57b52f8b118b2d2cd06b613f2811c",
-        "agency_pdf": "b447973c1097cf976a7836e348559832c355cbe909f9a8ff1579d9da168b44e6",
-        "paid_html": "c35e7c91de6de166252ced665b28f8e407b5f6e0488516da970d83863743ca34",
-        "paid_pdf": "21a4dbfe9418e46fe7e364f96ad55f7205dccfb15efc147bd06d3ee2f6e1d8d8",
+        "agency_html": "3eb27e3319cdb7d1d7004895b178a47202ebe4159f41f6e1681c2d2270bb93ae",
+        "agency_pdf": "fe8c62e1ae48d82f1a00a2b845798a3e28060b67290367e1a195a57f34d657e4",
+        "paid_html": "feaa4f7bcff19be63f58f8555d592fc88994a8319ebf13780d19a763bb3553e6",
+        "paid_pdf": "50d87f4a5a152d5350e229082eea31948f6bccf940c3ca310d854a1973972cac",
     },
     "raleigh-dental": {
-        "agency_html": "833c4f497ab47d145636f7973b9a7c9b8e3c7d30c04c8ed9ae2857a5512b04c4",
-        "agency_pdf": "8932e236a3328ededbae6368efcc681f6644ba71a223a8b252945f38a06d4753",
-        "paid_html": "9e9a616b36a66137ff2b3f448fb3b84def8cadef1501287fc99dbe37370cbc43",
-        "paid_pdf": "79e878c084925ba91949ed1ae7aacc1bd0247676e04e2b108543bae3945f5d2b",
+        "agency_html": "010425beb8c20c865fa24e710e5366940aa799106224375db5e780d787c3c863",
+        "agency_pdf": "30f1c54aa0765c07ac83f92f0987a38dec6390319c59e0b1220c58ce1727ccd5",
+        "paid_html": "165a418856c7a86be12bc0587696088e685492f07f8ee2df65c3cbba103cba5f",
+        "paid_pdf": "939959a1e020bfba9448c9ae84bffbd7859da88f7adf9faf3437216e57f0b7c2",
     },
     "raleigh-zero-mentions": {
-        "agency_html": "14ee58fbb9e325a86c87b7db11ebe31a9a47c0f2b1372ccaae26f626324ebabb",
-        "agency_pdf": "0bdbbb152d872e64e7f82bb934652f0ece714263d5a293712dac3473d42e5c66",
-        "paid_html": "04565e46c62305f9ccc17bef4c48a5650c446084ce5434196624bd6274f6f745",
-        "paid_pdf": "82f93786e590be5684b119a5d0a088d518fa39dc8ced86d31fcf6eee1fa34d89",
+        "agency_html": "10d97e9985857e7f523235f5c0b48653084860fc38ff69febe434563d3da39e8",
+        "agency_pdf": "e302295e588d61baa60b562f3112bb55fbde8a1f0dbe706e5d48a8eca9abdd7a",
+        "paid_html": "6e18c8e5c6b28d92fae9f0ba6800c1f2ad23a73aaca155f113bb315c9c854d53",
+        "paid_pdf": "313cc9f1e1c7da9c90d5e5150a6e763fe74c79aac7d208f10b41bf1c796350f6",
     },
     "synthetic-dental-often": {
-        "agency_html": "ea4ed9599baa75ef9caefda809c7726ca8998055fb0af4d48972ac773cd5890c",
+        "agency_html": "3928bf4457cf5c7f3cb1ac09084d4109ffabe50b8241446f24864d8b6fa70951",
         "agency_pdf": "45af72b3bc62b715faa5cde9943f122f642ddeff7dc20d5fbcd32b0368062865",
-        "paid_html": "af7129dc9b934ff3bd7d7f03fa7e4c81acf78fdd5497a1bcddb32079ea2becfb",
+        "paid_html": "d0154db09046ac11499cde1ceed97c8ca32b172f3913dc5a2fec13b8a368882a",
         "paid_pdf": "5194f068fc99bf16c150b226d39bcea9db7db5b21528720dba10bec37d5f480b",
     },
 }
