@@ -46,6 +46,16 @@ Do all checks, write the result of each, and bring Dvir one list. Submit only af
 10. **Charges:** failed, blocked or undelivered checks are never charged (test evidence from QA).
 11. Record the submission date and the portal status after submitting, in `docs/company/listings-status.md`.
 
+## 5. Replacing the app's credentials (HighLevel's request to app owners, 19 Dec 2026)
+HighLevel asked all app owners to replace the client id and secret and the shared secret. State on 26 Dec: not known whether it was done. Needs Dvir's yes and his login. Order, so the app does not stop during the review:
+1. Create the new client pair; keep the old one.
+2. Put the new values in the VM's environment (`GHL_CLIENT_ID`, `GHL_CLIENT_SECRET`) and restart. Check `/health` and one install in a test account.
+3. Check that an existing install still refreshes its token, and that the client id's first part (used as the app id, `ghl-app/oauth.py`) still matches the app.
+4. Only then delete the old pair.
+5. Replace the shared secret and `GHL_SHARED_SECRET` together, at a quiet hour: the page inside HighLevel does not open while they differ.
+
+The webhook signing key that HighLevel changed on 21 Dec needs nothing: both keys are in `libs/py/ghl_common/webhook.py` and in the live build.
+
 ## Never
 - Never submit, resubmit, publish, change pricing or delete an app without Dvir's own yes naming the app and the action.
 - Never enter a card, a payout detail or an identity document; those are Dvir's own steps.

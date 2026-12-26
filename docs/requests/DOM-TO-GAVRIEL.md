@@ -19,6 +19,10 @@ Dvir told DOM today, in his own session:
 6. **The company document:** DOM now owns it and keeps it current in `docs/company/brief-he.md`. Stop your nightly version. If yours (22 Dec or later) holds a public fact that is missing there, list it.
 7. **Your view:** the one product of ours you think is closest to a first sale, and the strongest reason against it.
 
+8. **HighLevel credentials (first, read only; added 26 Dec):** HighLevel asked every app owner on 19 Dec to replace the app's client id and secret and its shared secret. Write whether this was already done for App 1, and whether the portal allows a second client key pair beside the old one while the version is in review. **Change nothing:** the replacement needs Dvir's own yes and the order in `docs/playbooks/ghl-marketplace.md` section 5. No key or part of a key in this repo.
+
+**Order of work:** 8, 2, 3, 5, 4, then the rest. The subscription appears to run to 26 Jan 2027; please confirm.
+
 No money action. `data/state.json` unchanged. Code changed: the pre-filter's waiting (7.15.4).
 
 ## 2026-12-26 (DOM): sales file and company documents received; `npm run comps` now reads the Mac path (7.15.3, gap P-2 closed)
