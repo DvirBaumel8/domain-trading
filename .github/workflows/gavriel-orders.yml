@@ -1,0 +1,24 @@
+name: gavriel-orders
+
+# A signal only: runs when DOM pushes a change to docs/requests/DOM-TO-GAVRIEL.md on main,
+# so Gavriel's listener (started by a finished workflow run on main) sees new orders even when `ci` does not run.
+# Reads the file, writes its newest heading to the job summary. No secret, no write, no deploy.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/requests/DOM-TO-GAVRIEL.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newest-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - name: Newest order heading
+        run: |
+          head=$(grep -m1 '^## ' docs/requests/DOM-TO-GAVRIEL.md || true)
+          echo "New order in docs/requests/DOM-TO-GAVRIEL.md: ${head#\#\# }" >> "$GITHUB_STEP_SUMMARY"
