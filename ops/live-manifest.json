@@ -87,12 +87,12 @@
       "name": "ai-brand-mention-check",
       "actor_id": "mRBZmcvl4GYbW1zqn",
       "expected_public": true,
-      "expected_build": "0.2.11",
+      "expected_build": "0.2.12",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; manual push only. Build 0.2.10: apify-push run 50860854992 (21 Dec 2026, CR-apify-step2: pass 2 text, actor.json version 0.2), guard: listing and price unchanged."
+      "note": "Public, priced; manual push only. Build 0.2.12: apify-push run 52010326273 (26 Dec 2026, paid Apify plans only, by Dvir's decision of that day)."
     },
     {
       "key": "apify:podcast-transcriber",
@@ -100,12 +100,12 @@
       "name": "podcast-transcriber",
       "actor_id": "UmFPTSBE8dWmESgmP",
       "expected_public": true,
-      "expected_build": "0.1.9",
+      "expected_build": "0.1.10",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; manual push only. Build 0.1.9: apify-push run 51970222855 (26 Dec 2026, Dvir's yes in chat); Store text synced the same day by apify-store-text run 51970817715."
+      "note": "Public, priced; manual push only. Build 0.1.10: apify-push run 52010118356 (26 Dec 2026, paid Apify plans only, by Dvir's decision of that day)."
     },
     {
       "key": "apify:wayback-domain-history",
