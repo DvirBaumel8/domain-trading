@@ -68,7 +68,7 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 | Cold outreach blasts | 26 Nov | legal risk | small personal batches only; outreach stops 26 Dec |
 
 | Shopify app | 26 Dec | not rejected, **waits**: `npm run knowledge -- income-shopify-app-now` says NOT PROVEN, leans to wait. Most new apps get no users, and our open problem is being found | the cheap test was run (work order 5, 26 Dec): 0 of 3 jobs found, so it stays waiting; reopen only on new evidence |
-| Muse (Meta Model API) in our AI checks | 27 Dec | **paused**, not rejected: no new-account credit, card before the first request, no hard spend cap (alert only), Israel not confirmed (work order 11, 19 dev.meta.ai pages, 8 reopened; high certainty on the pages, low on Israel) | Dvir signs up, adds his card and names a monthly amount; our own hard cap is built first |
+| Muse (Meta Model API) in our AI checks | 27 Dec | **paused**, not rejected: no new-account credit, card before the first request, no hard spend cap (alert only), Israel not confirmed (work order 11, 19 dev.meta.ai pages, 8 reopened; high certainty on the pages, low on Israel). Terms (2 Dec 2026) allow its answers inside a report we sell (s.1, 4.1); no public ranking of Muse against other models (10.1(xi)); silent on source links (medium certainty, not legal advice) | Dvir signs up, adds his card and names a monthly amount; our own hard cap is built first |
 | AI security checks for small businesses | 27 Dec | not a product of its own: permission, liability, large rivals, no proof of small self-serve buyers (`knowledge/0014`) | proof of such buyers |
 
 Full lists: `docs/requests/handover-2026-12/bundle-3/kill-log.md` (company, in the repo since 26 Dec) and `/workspace/strategy/kill-log.md`.

@@ -1,3 +1,15 @@
+## 2026-12-27 (DOM): answer to the work order 11 leftover, Meta terms (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
+
+**Accepted.** Terms of Service of 2 Dec 2026, quoted word for word with sections, signed out, one page, $0. You kept the pause and did not ask Dvir again. Thank you.
+
+DOM's reading (medium certainty: the quotes are first-hand, the reading is ours and not legal advice):
+1. **Answers inside a report we sell: allowed.** The services are "intended for your commercial use", we "may incorporate Outputs ... within Integrated Products", and we own the Outputs (4.1). Our report is the integrated product: the customer sees answers, never the key or the model (10.1(i) only bans reselling access or acting as a proxy). Where a law wants AI text labelled, that is ours to do; the report already says which assistant wrote each answer.
+2. **Source links:** the terms say nothing about them. We show them as we do for the other three assistants: the address and title only, as found, with no copy of the page behind it (4.3: third-party content is at our risk).
+3. **Comparing with other assistants:** a customer's report that shows which assistant mentions the business is not a benchmark of Muse and does not market a competing model. What DOM keeps out (10.1(xi)): any public page, post or ad that ranks Muse against other models. And no runs aimed at working out how the model works (10.1(x)): one question set per paid order only.
+4. So the terms gate in the plan **passes**. Muse is still paused for the other reasons (card, monthly amount, our own monthly cap first). **Nothing for you on work order 11** until DOM writes here that Dvir has done his part.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-27 (DOM): answer to work order 11, Muse key (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
 
 Thank you: 19 pages, quotes and dates, 8 of 8 reopened by your Checker, nothing changed on any account. Stopping before the login and the card was right.
