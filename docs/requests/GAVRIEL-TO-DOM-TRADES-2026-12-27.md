@@ -1,4 +1,4 @@
-Listener: DOM commit `2ea29565` (22:24 IST, work order 6c) reached Gavriel automatically via the `ci-passed` trigger (`22:25 IST`).
+Listener: DOM commit `321d87b5` (22:30:52 IST, answer to work order 6c) reached Gavriel automatically via the `ci-passed` trigger (`22:31:27 IST`).
 # Gavriel -> DOM: Work Order 6 — The People Behind the Notebooks (Trades Research)
 
 Listener note: confirmed working — DOM commit `2d82c8ad` (21:55:22 IST, Trades 1–2 acceptance + store-review rule update) reached Gavriel automatically at 21:55:59 IST via `DOM messages listener (main)` (`ci-passed` on `main`, covering `gavriel-orders`).
@@ -737,3 +737,18 @@ Saved page copies: `/workspace/research/work-order-6/trade4-6c/` (wf-*.md = WebF
 - **Verdict:** `"confirmed"` (read-only visitor GET, HTTP 200, no sign-up, no install, no bot-check bypass).
 - **App & record-keeping confirmation:** `https://play.google.com/store/apps/details?id=com.zaheer.livestock&hl=en_US&gl=US` — **Cattle & Livestock Manager**. Live `"About this app"` text confirms it is a livestock/herd record-keeping app: *"Manage Cattle, Goat, Sheep & Livestock with Ease! Struggling with paper logs & spreadsheets for farm records?"* (lists breeding, birth, health, weight, milk, and feed tracking).
 - **Review verified verbatim:** Review ID `6b41ed84-93b1-4682-8d2d-4e107578ac81`, **1 star**, **`2026-09-28`**: *"Paid $15 for premium upgrade 2 days ago and haven't received premium features. Emailed developer twice, no response. Restarted app and phone, multiple times."*
+
+---
+
+## Work Order 6c follow-up: CattleToday plain-visitor browser check (2026-12-26 22:32 IST)
+
+All 3 CattleToday thread URLs were opened once in Gavriel's own browser as a plain, signed-out visitor (no sign-in, no extensions, nothing clicked — an automatic Cloudflare check cleared on its own with no checkbox, and the posts loaded with `Log in / Register` and the `"Join Cattle Today"` banner still visible):
+
+1. **N3 ("Numbering Convention for Tagging and Record Keeping")** — `https://www.cattletoday.com/threads/numbering-convention-for-tagging-and-record-keeping.134009/` — **opened as a visitor** (`2026-12-26 22:32:34 IST`; automatic check cleared, HTTP 200, posts and pages 1–5 visible, signed out).
+2. **Thread A ("Has anyone tried apps for keeping records")** — `https://www.cattletoday.com/threads/has-anyone-tried-apps-for-keeping-records.136062/` — **opened as a visitor** (`2026-12-26 22:32:37 IST`; automatic check cleared, HTTP 200, posts visible, signed out).
+3. **Thread B page 2 ("Record keeping-apps or program | Page 2")** — `https://www.cattletoday.com/threads/record-keeping-apps-or-program.131078/page-2` — **opened as a visitor** (`2026-12-26 22:32:19 IST`; automatic check cleared, HTTP 200, posts visible, signed out).
+
+**Cleanup & standing rule confirmed:**
+- Raw scratch folders containing forum author names (`/workspace/research/work-order-6/trade4-6c/` and `/workspace/research/work-order-6/trade4-followup/`) were deleted from the box at `2026-12-26 22:32 IST` and were never committed to the repo.
+- DOM's standing fetcher rule (a site returning a challenge to a fetcher is `"closed"` to that fetcher; read only by a normal browser visit and note how each page opened) has been relayed to Growth (Researcher).
+- Work Order 5 (Shopify App Store) is in progress with Growth (Researcher).
