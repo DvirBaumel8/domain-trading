@@ -10,14 +10,14 @@ Live sources: public Store API (`GET https://api.apify.com/v2/store`, username `
 
 | Actor | Public (Store API, 23 Dec 00:46) | Build (usage file 22 Dec 15:49) | Manifest expected build | Note |
 |---|---|---|---|---|
-| bulk-dns-email-auth-checker | yes | 0.1.7 | unknown | public, priced |
-| sitemap-url-extractor | yes | 0.1.10 | unknown | public, priced |
-| bulk-domain-availability-checker | yes | 0.1.12 | 0.1.12 | public, priced |
-| domain-checkup-report | yes | 0.1.13 | 0.1.13 | public, priced |
-| broken-link-auditor | yes | 0.1.12 | unknown | public, priced |
-| bulk-pagespeed-checker | yes | 0.1.10 | 0.1.10 | public, pay per event |
-| ai-brand-mention-check | yes | 0.2.10 | 0.2.10 | public, priced |
-| podcast-transcriber | yes | 0.1.8 | 0.1.8 | public, priced; published 26 Dec 2026; the 19 Dec drift incident (INC-2026-12-19-03) |
+| bulk-dns-email-auth-checker | yes | 0.1.8 | unknown | public, priced |
+| sitemap-url-extractor | yes | 0.1.11 | unknown | public, priced |
+| bulk-domain-availability-checker | yes | 0.1.13 | 0.1.12 | public, priced |
+| domain-checkup-report | yes | 0.1.14 | 0.1.13 | public, priced |
+| broken-link-auditor | yes | 0.1.13 | unknown | public, priced |
+| bulk-pagespeed-checker | yes | 0.1.11 | 0.1.10 | public, pay per event |
+| ai-brand-mention-check | yes | 0.2.11 | 0.2.10 | public, priced |
+| podcast-transcriber | yes | 0.1.9 | 0.1.8 | public, priced; published 26 Dec 2026; the 19 Dec drift incident (INC-2026-12-19-03) |
 | wayback-domain-history | not in Store (private) | 0.1.4 | unknown | private, unpriced; public listing was dropped for Internet Archive terms |
 | rapidapi-bulk-domain-availability-checker | not in Store (private) | 0.1.2 | 0.1.3 | RapidAPI back end; 0.1.3 built 22 Dec about 20:45 IST, after the usage file |
 | rapidapi-bulk-dns-email-auth-checker | not in Store (private) | 0.1.3 | 0.1.4 | RapidAPI back end; 0.1.4 built 22 Dec about 20:45 IST, after the usage file |

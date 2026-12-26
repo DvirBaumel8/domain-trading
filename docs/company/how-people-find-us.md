@@ -1,6 +1,6 @@
 # How people find us (measured 26 Dec 2026)
 
-Dvir's question: how do we reach people, and how do we show up? Status: findings are measured; the new Store titles below are **not live** and wait for his yes.
+Dvir's question: how do we reach people, and how do we show up? Status: findings are measured; the new Store titles below are **live since 26 Dec 2026** (his yes), checked on all 8 tools.
 
 ## Why the Apify Store does not show us
 1. **Search follows lifetime users.** In 12 searches (public Store API, 100 results each) rank correlated with lifetime users at 0.19 to 0.78 (median about 0.62). [Another creator's test](https://dev.to/dododata/i-measured-what-ranks-an-apify-actor-it-is-not-your-title-1dla) found 0.87 to 0.93. Our 8 tools have 1 or 2 users each, ourselves included.
@@ -9,10 +9,12 @@ Dvir's question: how do we reach people, and how do we show up? Status: findings
 4. **We are not blocked.** All 8 are listed under our account without the "unrunnable" flag. Nobody can be shown past place 100: the API returns one page.
 5. This is correlation, not proof. Apify says [its quality score](https://docs.apify.com/actors/publishing/quality-score) (reliability, popularity, feedback, ease of use, pricing, trust, history, matching texts) drives placement. We have not read our own scores: that is a Console page.
 
-**A mistake of ours:** the title published on 26 Dec ("Audio & Video to Text") aims at searches such as "audio transcription", "transcribe audio" and "mp3 to text", where no tool with 5 users or fewer appears in the first 100. "Podcast transcriber" is the one where small tools do appear (from place 19), and we were at 87 there on 21 Dec.
+6. **Expect little from titles alone.** The same creator renamed tools, saw no change in rank, and says a rename drops the tool from search for a short while. The knowledge base says the same: `npm run knowledge -- apify-title-words` leans to no. So no more title changes; the first outside users must come from elsewhere.
 
-## Proposed titles
-| Tool | Title now | New title | Search it aims at |
+**A mistake of ours:** the first title published on 26 Dec ("Audio & Video to Text") aims at searches such as "audio transcription", "transcribe audio" and "mp3 to text", where no tool with 5 users or fewer appears in the first 100. "Podcast transcriber" is the one where small tools do appear (from place 19), and we were at 87 there on 21 Dec.
+
+## The new titles
+| Tool | Title before | New title | Search it aims at |
 |---|---|---|---|
 | `podcast-transcriber` | Audio & Video to Text: Transcribe MP3, MP4 & Podcasts | **Podcast Transcriber: Audio & Video to Text, MP3, SRT** | podcast transcriber |
 | `sitemap-url-extractor` | Sitemap URL Extractor: Every URL of a Site for Audits | **Sitemap Extractor: Get All URLs of a Website** | sitemap extractor |

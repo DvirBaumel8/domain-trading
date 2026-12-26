@@ -9,7 +9,7 @@
       "name": "bulk-dns-email-auth-checker",
       "actor_id": "VnrYq91nbRYrRMmS1",
       "expected_public": true,
-      "expected_build": "0.1.7",
+      "expected_build": "0.1.8",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -22,7 +22,7 @@
       "name": "sitemap-url-extractor",
       "actor_id": "HcsxPAYrb95rOsOrQ",
       "expected_public": true,
-      "expected_build": "0.1.10",
+      "expected_build": "0.1.11",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -35,7 +35,7 @@
       "name": "bulk-domain-availability-checker",
       "actor_id": "mKqSGmlx8krmtqgpU",
       "expected_public": true,
-      "expected_build": "0.1.12",
+      "expected_build": "0.1.13",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -48,7 +48,7 @@
       "name": "domain-checkup-report",
       "actor_id": "Hfr4MI0LjpkjEYXcA",
       "expected_public": true,
-      "expected_build": "0.1.13",
+      "expected_build": "0.1.14",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -61,7 +61,7 @@
       "name": "broken-link-auditor",
       "actor_id": "LMy1jvSaxBuRsQzYd",
       "expected_public": true,
-      "expected_build": "0.1.12",
+      "expected_build": "0.1.13",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -74,7 +74,7 @@
       "name": "bulk-pagespeed-checker",
       "actor_id": "N3kP7mY8JfUQ1LsDo",
       "expected_public": true,
-      "expected_build": "0.1.10",
+      "expected_build": "0.1.11",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -87,7 +87,7 @@
       "name": "ai-brand-mention-check",
       "actor_id": "mRBZmcvl4GYbW1zqn",
       "expected_public": true,
-      "expected_build": "0.2.10",
+      "expected_build": "0.2.11",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
@@ -100,12 +100,12 @@
       "name": "podcast-transcriber",
       "actor_id": "UmFPTSBE8dWmESgmP",
       "expected_public": true,
-      "expected_build": "0.1.8",
+      "expected_build": "0.1.9",
       "live_source": {
         "public": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there); cross-checked with the public Store API (GET https://api.apify.com/v2/store?username=looped_kite, no token)",
         "build": "the latest usage/<date>.json on the apify-usage branch (apify-usage.yml, token used only there)"
       },
-      "note": "Public, priced; manual push only. Build 0.1.8: apify-push run 51967255654 (26 Dec 2026, Dvir's yes in chat), guard: listing and price unchanged; Store text synced the same day by apify-store-text run 51967705669."
+      "note": "Public, priced; manual push only. Build 0.1.9: apify-push run 51970222855 (26 Dec 2026, Dvir's yes in chat); Store text synced the same day by apify-store-text run 51970817715."
     },
     {
       "key": "apify:wayback-domain-history",

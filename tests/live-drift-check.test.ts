@@ -160,11 +160,11 @@ describe('the real manifest (ops/live-manifest.json)', () => {
     expect(new Set(m.entries.map((e) => e.surface))).toEqual(new Set(['apify-actor', 'domain-api', 'avc', 'ghl-app', 'ghl-audit-app', 'chrome-extension']));
     for (const e of m.entries) expect(e.note, e.key).toBeTruthy();
   });
-  it('8 public actors, 4 private; podcast-transcriber public with build 0.1.8 (apify-push run 51967255654, 26 Dec 2026), no known drift', () => {
+  it('8 public actors, 4 private; podcast-transcriber public with build 0.1.9 (apify-push run 51970222855, 26 Dec 2026), no known drift', () => {
     expect(actors.filter((e) => e.expected_public).map((e) => e.name).sort()).toEqual(['ai-brand-mention-check', 'broken-link-auditor', 'bulk-dns-email-auth-checker',
       'bulk-domain-availability-checker', 'bulk-pagespeed-checker', 'domain-checkup-report', 'podcast-transcriber', 'sitemap-url-extractor']);
     const p = actors.find((e) => e.name === 'podcast-transcriber')!;
-    expect(p.expected_build).toBe('0.1.8');
+    expect(p.expected_build).toBe('0.1.9');
     expect(p.known_drift ?? []).toEqual([]);
     expect(JSON.stringify(p)).not.toMatch(/waiting for Dvir/i);
   });
