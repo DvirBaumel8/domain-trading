@@ -7,6 +7,7 @@ Imported from the Grok Bot handover, bundles 1 and 2 (23 Dec 2026). This repo is
 | `brief-he.md` | **The company document** (Hebrew): every line, its state, infrastructure, what is open. Living: DOM updates it with every change (Dvir, 26 Dec 2026) |
 | `operating-model.md` | Since 26 Dec 2026: who does what (Dvir, DOM, Gavriel), the product loop, the order of work |
 | `strategy-2026-12-25.md` | Started 25 Dec 2026: the evidence on demand and two 30-day bets for first paying customers |
+| `how-people-find-us.md` | Why the Apify Store does not show us, measured; proposed titles; the channels in order; the stop rule |
 | `passive-income-research-2026-12-26.md` | Real people with small online products: what they earn, the proof, how customers came, and what it changes for us |
 | `decisions.md` | Dvir's strategic decisions, dated one-liners |
 | `lessons.md` | Operational lessons, each with the incident behind it |
