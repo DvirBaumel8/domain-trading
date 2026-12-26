@@ -15,7 +15,7 @@ Sources: repo `chrome-ext/STORE-NOTES.md`, `chrome-ext/README.md`, `ops/live-man
 - Tests: `chrome-ext-tests.yml`.
 
 ## Steps to publish (browser, Dvir's own step after 26 Dec)
-1. Wait for Google to reset the verification attempts, then finish trader verification in the developer dashboard.
+1. Finish trader verification in the developer dashboard before about 16 Jan 2027 (28 days from the failure mail of 19 Dec; after that Google suspends the account). Google wrote on 21 Dec that attempts are reset "after a few days" and advised a mobile number of a different carrier. No mail says the reset is done; the dashboard shows it. One careful try, not several.
 2. Upload the built package from the signed-off commit.
 3. Fill the listing from `STORE-NOTES.md`: single purpose, permission reasons, "no remote code", data use and Limited Use certification, privacy page address.
 4. Check listing rules: no third-party trademark in the name; ChatGPT, Gemini and Claude named only to say what the free check covers, with "Not affiliated with OpenAI, Google or Anthropic"; no ranking promises.

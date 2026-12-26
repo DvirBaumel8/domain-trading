@@ -1,0 +1,8 @@
+{
+  "permissions": { "ask": ["Bash(npm run godaddy:spend:*)"] },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/godaddy-gate.mjs\"" }] }
+    ]
+  }
+}

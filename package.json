@@ -20,6 +20,8 @@
     "comps": "tsx scripts/comps.ts",
     "knowledge": "tsx scripts/knowledge.ts",
     "vet": "tsx scripts/vet.ts",
+    "godaddy": "NODE_USE_ENV_PROXY=1 tsx scripts/godaddy.ts",
+    "godaddy:spend": "NODE_USE_ENV_PROXY=1 tsx scripts/godaddy.ts --spend",
     "release": "tsx scripts/release.ts",
     "requests-index": "node tools/requests_index.mjs"
   },

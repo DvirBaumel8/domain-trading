@@ -17,7 +17,7 @@ export type Source = (typeof SOURCES)[number];
 const SOURCE_SINCE = '2026-11-24';
 const EARLIER_CLOSEOUTS: readonly string[] = ['mineunited.com'];
 /** Founder rule 1: Dvir's approval is at most 72 hours old at the purchase. */
-const APPROVAL_MAX_AGE_DAYS = 3;
+export const APPROVAL_MAX_AGE_DAYS = 3;
 /** Founder rule 1 (Dvir, 12 Dec 2026): since then one approval record backs one purchase, and it is a file under docs/ (CI checks it exists). */
 const ONE_APPROVAL_SINCE = '2026-12-12';
 /** Founder rule 5: never Cloudflare, never a backorder or catch service. */
