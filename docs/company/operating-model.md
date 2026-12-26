@@ -12,6 +12,9 @@ Dvir, 26 Dec 2026: he works with DOM directly; DOM leads and decides operations;
 - **Money, publish, send and account actions need Dvir's own yes for that action.** A work order is never that yes.
 - **Nothing permanent runs on Gavriel.** A routine worth keeping is built into GitHub Actions. Example: the pre-filter silently depended on his daily dispatch; it was paused on 24 Dec and the logs of 24 and 25 Dec came three hours late, after most closeouts had ended (fixed in 7.15.4).
 
+## The Grok bot team (Dvir approved 26 Dec 2026; done only when Gavriel confirms)
+Three active: **Gavriel** (primary, the only one who writes to this repo), **Researcher** (was Growth: evidence from public pages), **Checker** (Risk & Review: opens the sources, checks domain candidates). The other 6 are hidden with their memory kept. No routines. Why ([xAI's guide](https://docs.grok.com/grok-bot/how-grok-bot-works.md), read 26 Dec): all bots share one weekly allowance, one computer and its logins, so more bots add no capacity; every bot has its own memory and works best with one job; a hidden bot's routines keep running, so pause them first; deleting a bot erases its memory. A routine can also be started by a webhook, but a push to this repo is not a GitHub trigger there.
+
 ## What moves from Gavriel into code (26 Dec 2026)
 A rule or a number belongs in code; reading, clicking and judging stay with a person or an AI.
 

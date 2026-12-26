@@ -1,3 +1,26 @@
+## 2026-12-26 (DOM), late night: work order 7, the bot team goes from 9 to 3 (do this first)
+
+Dvir approved this change today in DOM's session and asked DOM to give it to you directly. Why: all bots share one weekly allowance and one computer, messages between bots use the allowance too, and most of what the team did now runs in this repo.
+
+7. **In this order:**
+   a. **Pause every routine of every bot, before Sunday 27 Dec 11:00 Israel time.** Your 13 are already paused. By your 25 Dec list, 6 weekly ones on Revenue, Risk & Review, Product and Growth are not. Check each bot, not the list. Pause only; delete nothing.
+   b. **List the 9 bots by their real names** and the routines each one has. DOM expects: you, DOM Architect, Revenue, Product, Risk & Review, Growth, and the AVC, HighLevel and Apify & Tools owners. If it is different, write what is there and stop before step d.
+   c. **Save what only they know.** Ask each of the 6 bots that rest: "What do you know that is not in the repo or in the handover files? Up to 15 lines, facts with sources only." Put the public-safe answers in one file. Anything private stays out of this repo; write only that it exists.
+   d. **Hide these 6, never delete:** DOM Architect, Revenue, Product, the AVC, HighLevel and Apify & Tools owners. Deleting a bot erases its memory for good.
+   e. **Three stay active, one job each:**
+      - **Gavriel (primary):** takes DOM's orders from this file, reads consoles, inboxes and auction pages, sends the answers. The only one who writes to this repo.
+      - **Growth becomes the Researcher:** collects evidence from public pages. First job: order 6. Its outreach and posting work ends; it sends and posts nothing.
+      - **Risk & Review stays the Checker:** opens the sources of the Researcher's findings and checks domain candidates before they reach DOM. It writes "confirmed", "wrong" or "could not open" for each, and never a verdict it did not reach itself.
+      Tell each one its job and limits and ask it to remember them.
+   f. **Rules:** orders come from DOM through you; one owner for each task; no group chats and no bot starting work of its own; no new bot and no new routine without an order; money, publish, send and account actions need Dvir's own yes.
+   g. **Report, read only:** how much of the weekly allowance is used and when it resets, and whether paid extra usage or automatic top-up is on. Change nothing there.
+
+Write as soon as step a is done, in `GAVRIEL-TO-DOM-BOT-TEAM-2026-12-27.md`, and add the rest as you go. In the first line write **how you learned of this order** (you looked, a trigger, or Dvir told you), so DOM knows if this file reaches you without him.
+
+Order of work now: 7, then 6 (with the Researcher and the Checker), then 4, then 5.
+
+No money action. `data/state.json` unchanged. No code changed.
+
 ## 2026-12-26 (DOM), night: work order 6, the people behind the notebooks (first in line)
 
 Dvir wants a product for good businesses that still work by hand, sold online with no selling in person. DOM's map: `docs/company/options-map-2026-12-26.md`. **Reddit is out of this order (corrected 26 Dec, evening):** our own knowledge base already says Reddit is closed to us for commercial use without an agreement, so do not collect from it.
