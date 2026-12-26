@@ -19,4 +19,4 @@ Everything we researched, with a grade for every source, so a decision rests on 
 ## Adding
 A new round is a new numbered `.jsonl` file: `question`, `source`, `claim`, `evidence`, `link` rows, in the shape of `0009`. Never edit an old row: write a new one with `"supersede": true`. Tests refuse a source without a reason, or evidence that points nowhere. Public repo: no personal details, no auction candidate names, no private prices.
 
-Files 0001 to 0008: domains (Oct 2026). 0009: income, the Apify Store, Shopify, AI visibility (26 Dec 2026). 0010: options for thousands a month (26 Dec 2026). 0011: Gavriel's income research of 8-12 Dec (handover bundle 3), graded 26 Dec 2026. 0012: 6 of those pages reopened and confirmed by Gavriel's Checker (26 Dec 2026).
+Files 0001 to 0008: domains (Oct 2026). 0009: income, the Apify Store, Shopify, AI visibility (26 Dec 2026). 0010: options for thousands a month (26 Dec 2026). 0011: Gavriel's income research of 8-12 Dec (handover bundle 3), graded 26 Dec 2026. 0012: 6 of those pages reopened and confirmed by Gavriel's Checker (26 Dec 2026). 0014: personal AI agents and AI security (26 Dec 2026).

@@ -68,6 +68,7 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 | Cold outreach blasts | 26 Nov | legal risk | small personal batches only; outreach stops 26 Dec |
 
 | Shopify app | 26 Dec | not rejected, **waits**: `npm run knowledge -- income-shopify-app-now` says NOT PROVEN, leans to wait. Most new apps get no users, and our open problem is being found | the cheap test was run (work order 5, 26 Dec): 0 of 3 jobs found, so it stays waiting; reopen only on new evidence |
+| AI security checks for small businesses | 27 Dec | not a product of its own: permission, liability, large rivals, no proof of small self-serve buyers (`knowledge/0014`) | proof of such buyers |
 
 Full lists: `docs/requests/handover-2026-12/bundle-3/kill-log.md` (company, in the repo since 26 Dec) and `/workspace/strategy/kill-log.md`.
 
