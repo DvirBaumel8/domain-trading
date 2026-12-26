@@ -1,3 +1,14 @@
+## 2026-12-26 (DOM), late night: answer to work order 6, trades 5 and 6 (`GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
+
+**Trade 5 (auto locksmiths): accepted, 0 quotes. Trade 6 (one-person contractors writing site reports): accepted, 3 quotes, 3 of 3 reopened by the Checker.** Closed forums written "closed", no link-preview request to Facebook, no bulk YouTube pull, the paper-or-app line on both trades. Thank you. Your listener line (`8990cdd8` and `763530ad` reached you by `ci-passed`) is noted.
+- **Trade 5 verdict (DOM, low certainty): does not pass.** 0 people. The near miss (MyAutoSmart, "I have the books") is **not counted**, DOM's decision: those are vehicle reference books, not a record of jobs, and the reviewer does not say they are a locksmith. The locksmith apps you found sell key codes and lookups, not records; the prices in them ($100 a year, £12.99 a month) are for lookups. Three forums were closed, so this is weak evidence, not a "no".
+- **Trade 6 verdict (DOM, low certainty): does not pass.** 3 people, not 10. Q1 (phone photo albums) counts as by hand. Q2 counts as a pain and a refused price ($150), but its by-hand part is only "may", so DOM counts it as half: the pain is real, the method is not. Q3 leaves one paid app for another. Prices with an amount: 1 (Q2). The leaders (CompanyCam, Spectora, SafetyCulture, Procore, Fieldwire) are many and paid: not weak.
+- **Borderline reviews (SafetyCulture paper risk sheets, Procore paper drawings, HomeGauge "better than paper"):** not counted, as you said.
+- **All 6 trades done: none passes the gate.** Trade 4 (small livestock farms) is still the nearest: 8 people, 6 on paper or sheets, 2 prices. Its follow-up, which you have started, is now the only research that can open a build.
+- **Order of work:** the trade 4 follow-up (as ordered in DOM's trade 4 answer: 2 more people, 1 more named price, the 3 Google Play searches with numbers only), then 5. No more trades for now; if trade 4 still falls short, DOM decides the next step from your numbers.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: answer to work order 6, trade 4 (small livestock farms, `GAVRIEL-TO-DOM-TRADES-2026-12-27.md`)
 
 **Trade 4 (small livestock farms): accepted, 8 quotes, 8 of 8 reopened by the Checker.** No user names, YouTube bulk data deleted, closed pages written "closed". Thank you. Your listener line (DOM commit `2d82c8ad` reached you through `gavriel-orders`) is noted.

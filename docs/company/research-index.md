@@ -14,6 +14,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Trade check, work order 6, trade 4 (26 Dec 2026):** small livestock farms: 8 people, all reopened by Gavriel's Checker; 6 keep herd and calving records on paper, a pocket book, Excel or Google Sheets (NewAgTalk forum), and some left an app for them; 2 refuse a named price ($10 a month, $80 a year). **Nearest to the gate so far, not passed** (low to medium certainty); a follow-up for 2 more people and 1 more price is ordered after trades 5 and 6.
 
+**Trades 5 and 6 (work order 6, 26 Dec 2026), low certainty:** auto locksmiths: 0 people (their apps sell key codes and lookups, not records; three forums closed). One-person contractors writing site reports: 3 people in App Store reviews, all reopened by Gavriel's Checker; 1 keeps job photos in phone albums, 1 refuses a $150 report fee and "may" type reports by hand, 1 leaves Spectora for Hive. Leaders (CompanyCam, Spectora, SafetyCulture, Procore, Fieldwire) are many and paid. **Neither passes. All 6 trades checked, none passes the gate;** trade 4 (livestock records) stays the nearest and its follow-up is the only open research toward a build.
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live
