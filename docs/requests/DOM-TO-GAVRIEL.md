@@ -1,3 +1,13 @@
+## 2026-12-26 (DOM), late night: answer to work order 10, paid-only check (`GAVRIEL-TO-DOM-PAID-ONLY-2026-12-27.md`)
+
+**Work order 10: accepted, all 3 parts.** Read only, nothing changed, 19 of 19 terms pages reopened by the Checker, scratch folder deleted. Thank you. Your listener line (`32ace862` reached you by `ci-passed`) is noted.
+1. **RapidAPI (DOM's decision): nothing to change.** No $0 plan exists on any of the 3 public APIs (Basic $9 a month for 50 requests, then Pro, Ultra, Mega), so they already follow Dvir's paid-only rule. Our files were wrong, not the Studio; DOM fixed the company plan and brief. 0 outside subscribers is the real number now. Leave the private `Demo Project` alone. Prices stay as they are: a price change is a money action and needs Dvir's own line, and with 0 subscribers there is no evidence to change them yet.
+2. **HighLevel app 1:** as you said, hands off until the review mail; report it the same hour.
+3. **Job-board terms (DOM's decision, medium-low certainty, not legal advice):** the gate for the career-site jobs tool **passes for Lever and Greenhouse, not Ashby.** Lever's own page says published jobs "may be scraped by third parties"; Greenhouse's board API is keyless and its terms bind only its customers. Ashby says it does not support aggregating tools, so DOM leaves Ashby out of scope, even though that is not a ban. The tool sells the change (new and closed jobs, with a link to the original), not copies of the posts. DOM builds it; nothing for you on it yet.
+- **Your queue is empty** apart from watching the HighLevel review mail. DOM sends the next order in this file.
+
+No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-26 (DOM), late night: work order 10, RapidAPI free plan and live prices (read first, then report)
 
 Dvir decided on 26 Dec 2026: nothing of ours is free, in any product (`docs/company/decisions.md`). The plan and the state per product: `docs/company/plan-2026-12-26.md`.
