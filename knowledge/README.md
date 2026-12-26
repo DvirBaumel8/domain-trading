@@ -1,0 +1,22 @@
+# Knowledge base
+
+Everything we researched, with a grade for every source, so a decision rests on evidence. Built in October 2026, lost from `main` in the 23 Nov clean-up, brought back on 26 Dec 2026 as plain files (no database).
+
+**Use it first:** before a decision or a new research round, run it. New research ends as rows here.
+
+| Command | Shows |
+|---|---|
+| `npm run knowledge` | every decision question with its answer and how sure we are |
+| `npm run knowledge -- income-shopify-app-now` | one question: the options, the sources behind it, and why the certainty is what it is |
+| `npm run knowledge -- find sitemap` | claims and sources that mention a word, with their grades |
+
+## Grades
+- **Source, A to F:** A official or large measured data; B an experienced person or a first-hand report with exact numbers; C a guide, a small sample or a method not seen; D marketing or a single claim (weighs nothing); F not judged yet (weighs nothing). A reason is always written.
+- **This one statement, 1 to 5:** 1 confirmed by an independent source, 2 probable, 3 possible, 4 doubtful (**a page seen only through a search summary is never better than 4**), 5 cannot be judged.
+- Copies of one original count once (`link` rows). Old evidence loses weight (`settings.json`).
+- Very low certainty is shown as **NOT PROVEN**: it is a reason to test cheaply, not an answer.
+
+## Adding
+A new round is a new numbered `.jsonl` file: `question`, `source`, `claim`, `evidence`, `link` rows, in the shape of `0009`. Never edit an old row: write a new one with `"supersede": true`. Tests refuse a source without a reason, or evidence that points nowhere. Public repo: no personal details, no auction candidate names, no private prices.
+
+Files 0001 to 0008: domains (Oct 2026). 0009: income, the Apify Store, Shopify, AI visibility (26 Dec 2026).

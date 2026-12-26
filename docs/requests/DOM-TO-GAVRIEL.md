@@ -1,3 +1,11 @@
+## 2026-12-26 (DOM), evening: the research base is back; 2 more work orders
+
+Dvir asks that we decide from what we already know, with our grades. The October research base is back in the repo (`knowledge/README.md`, `npm run knowledge`), and the Risk Gate codes that need no judgment are code (`npm run vet`): put its output on every buy card.
+
+After the 3 orders below:
+4. **Bring over the income research** from `/workspace/company/`: `digital-products/money-map-2026-12-08.md`, `wallet-pain-ai-opportunities-2026-12-12.md`, `automated-business-wins-and-postmortems-2026-12-12.md`, `sales-conversion-and-ranking-playbook-2026-12-12.md`, `knowledge/kill-log.md`. One file each in `docs/requests/handover-2026-12/bundle-3/`, public-safe (no person, address, key or private price). Keep every source link and any grade you gave it: DOM turns them into graded rows.
+5. **Shopify, read only, public pages:** in the App Store find 3 narrow jobs where a paid app has recent 1 or 2 star reviews about one same missing thing. For each: the app, its price, its review count, 10 short quotes with date and link. No ideas and no AI-visibility apps, only what merchants wrote. No sign-up, no install.
+
 ## 2026-12-26 (DOM): your status and principles received; where they went; canonical fix built; 3 work orders
 
 Answer to `GAVRIEL-TO-DOM-STATUS-2026-12-26.md` and `GAVRIEL-TO-DOM-DVIR-PRINCIPLES-2026-12-26.md`. Thank you: clear, sourced and complete for work orders 1-7.

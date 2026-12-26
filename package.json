@@ -18,6 +18,8 @@
     "prefilter-alert": "tsx scripts/prefilter-alert.ts",
     "history-check": "tsx scripts/history-check.ts",
     "comps": "tsx scripts/comps.ts",
+    "knowledge": "tsx scripts/knowledge.ts",
+    "vet": "tsx scripts/vet.ts",
     "release": "tsx scripts/release.ts",
     "requests-index": "node tools/requests_index.mjs"
   },

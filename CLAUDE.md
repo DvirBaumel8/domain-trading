@@ -50,6 +50,7 @@ A rule may change when Dvir agrees (7 Oct 2026); flag a conflict, never break a 
 **Free services only** ($0); anything paid needs Dvir first. Never ask for or store Dvir's email or other personal details.
 
 ## How to work
+- **Known evidence first** (Dvir, 26 Dec 2026): before a decision or a research round, run `npm run knowledge` (graded sources, `knowledge/README.md`) and read `docs/company/research-index.md`; say how sure the evidence is. New research ends as graded rows there. Dvir should never have to remind DOM of what the company already knows.
 - Simple and fast: code map first, the smallest change. Domain API: no scope beyond buy, sell and the money; no frontend, no write route, no marketplace scraping (public files are fine), no undocumented website endpoints.
 - Conventions: integer cents in USD with a display string; times ISO 8601 Asia/Jerusalem; errors `{"error":{code,message,details}}` with stable codes; the domain API has two runtime dependencies (`fastify`, `zod`). Every service: controller → service → repository layers, shared code once (never copied), the same conventions across products.
 - Before every push: the test command of every product you changed (table above); `npm run check-state` always. Check the last `ci` run first; fix a red one before pushing.

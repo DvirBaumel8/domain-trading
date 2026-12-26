@@ -4,6 +4,8 @@ Written 23 Dec 2026 by Gavriel for handover bundle 2; imported by DOM the same n
 
 Rule for any new idea: check the kill list below and the earlier verdicts first, and name the new evidence that changes a verdict (lesson from INC-2026-12-15-01).
 
+**Graded evidence is in the repo:** `npm run knowledge` (`knowledge/README.md`), since 26 Dec 2026.
+
 ## 1. Approved or specced products not yet live
 
 | Item | State on 23 Dec 2026 | Where the spec is |
@@ -44,6 +46,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 | Commission sales agent for wholesalers / surplus stock | 4 Dec | hypothesis only; needs Dvir's hours | evidence from a cheap test |
 | X as a sales channel | 12 Dec | low reach; posting cut, later stopped | Dvir asks |
 | Cold outreach blasts | 26 Nov | legal risk | small personal batches only; outreach stops 26 Dec |
+
+| Shopify app | 26 Dec | not rejected, **waits**: `npm run knowledge -- income-shopify-app-now` says NOT PROVEN, leans to wait. Most new apps get no users, and our open problem is being found | the cheap test: 10 real merchant complaints about one paid app in one narrow job, read from public reviews |
 
 Full lists: `knowledge/kill-log.md` (company) and `/workspace/strategy/kill-log.md`.
 

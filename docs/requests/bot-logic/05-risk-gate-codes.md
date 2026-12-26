@@ -6,6 +6,8 @@
 
 DOM is stateless and read-only. Re-run Web Risk, trademarks, and other checks on the live APIs. Do not rely on a stored result.
 
+**In code since 26 Dec 2026:** `npm run vet` applies every code below that needs no judgment, and lists what still has to be read. A card without its output is not complete.
+
 ---
 
 ## Verdict line (what Risk Gate returns)

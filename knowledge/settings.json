@@ -1,0 +1,79 @@
+{
+ "version": 2,
+ "values": {
+  "topics": [
+   "sell_through",
+   "price_bands",
+   "auction_tactics",
+   "buyer_types",
+   "name_shape",
+   "extensions",
+   "renewal_economics",
+   "safety_trademark",
+   "safety_history",
+   "marketplaces",
+   "platform_rules",
+   "income_channels",
+   "app_stores",
+   "ai_visibility",
+   "other"
+  ],
+  "half_life_days": {
+   "sell_through": 1095,
+   "buyer_types": 1095,
+   "price_bands": 730,
+   "auction_tactics": 730,
+   "name_shape": 1095,
+   "extensions": 730,
+   "renewal_economics": 730,
+   "safety_trademark": 730,
+   "safety_history": 730,
+   "marketplaces": 365,
+   "platform_rules": 180,
+   "other": 730,
+   "income_channels": 365,
+   "app_stores": 180,
+   "ai_visibility": 180
+  },
+  "grade_weight": {
+   "A": 1.0,
+   "B": 0.6,
+   "C": 0.25,
+   "D": 0,
+   "F": 0
+  },
+  "credibility_weight": {
+   "1": 1.0,
+   "2": 0.8,
+   "3": 0.5,
+   "4": 0.2,
+   "5": 0.3
+  },
+  "sample": {
+   "log_divisor": 3,
+   "fixed_unmeasured": 0.3,
+   "single_reported_sale": 0.1
+  },
+  "kind_weight": {
+   "measured": 1.0,
+   "reported_sale": 0.8,
+   "experience": 0.6,
+   "opinion": 0.4
+  },
+  "thresholds": {
+   "inconsistency_agreement": 0.75,
+   "min_clusters": 3,
+   "min_ab_clusters": 2,
+   "imprecision_total_n": 1.0,
+   "bias_share": 0.5,
+   "indirect_share": 0.5,
+   "stale_mean_r": 0.5,
+   "step_up_agreement": 0.9,
+   "step_up_min_a_clusters": 2,
+   "high_agreement": 0.9,
+   "high_min_a_clusters": 2,
+   "recheck_r": 0.5,
+   "echo_jaccard": 0.5
+  }
+ }
+}

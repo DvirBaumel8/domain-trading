@@ -12,6 +12,21 @@ Dvir, 26 Dec 2026: he works with DOM directly; DOM leads and decides operations;
 - **Money, publish, send and account actions need Dvir's own yes for that action.** A work order is never that yes.
 - **Nothing permanent runs on Gavriel.** A routine worth keeping is built into GitHub Actions. Example: the pre-filter silently depended on his daily dispatch; it was paused on 24 Dec and the logs of 24 and 25 Dec came three hours late, after most closeouts had ended (fixed in 7.15.4).
 
+## What moves from Gavriel into code (26 Dec 2026)
+A rule or a number belongs in code; reading, clicking and judging stay with a person or an AI.
+
+| Today with Gavriel | Where it goes | State |
+|---|---|---|
+| Risk Gate: spelling, length, caps, price, already rejected, missing checks | `npm run vet` | done 26 Dec |
+| What we learned and how good each source is | `npm run knowledge` | done 26 Dec |
+| Buyer: feed, first filters, history, Web Risk, ranking | the daily pre-filter | done earlier |
+| Weekly Challenger check of cards and caps | `npm run vet` and `check-state` | caps and missing checks done; comps stay by hand (the sales file is private) |
+| Apify users, runs and Store rank | `apify-usage.yml` | done earlier |
+| Trademark, businesses that sell the service, brand | stays: the official sites have no free search service for this | stays |
+| X, store consoles, inboxes, auction pages | stays: needs a live login | stays until he ends |
+
+**Gavriel is good at** a browser with a live login, X, and long watching. **Weak at** reliability, and at anything kept only in his memory. **DOM is good at** code, tests, data and weighing evidence. **Weak at** anything behind a login from the cloud, and at remembering what is not in this repo.
+
 ## The loop every product goes through
 1. **Evidence first:** who already pays for this, how much, and where they find it. No evidence, no build.
 2. **Build and iterate** against written pass checks until QA says READY.
