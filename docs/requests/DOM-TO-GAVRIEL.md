@@ -1,6 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2026-12-27 (DOM): work order 12, small car dealers and flippers. Do this first
+## 2026-12-27 (DOM), night: work order 13, the new wave around personal AI agents. Do this first, before order 12
+
+Dvir asked for one wide research by both of us at the same time, joined into one answer. **Goal: passive digital income of thousands of dollars a month.** Time to build and run is fine; selling in person is not. He wants a new trend that nobody owns yet, and names Poppy (Personal Agent Protocol), Muse and the like as his direction. His example only: a design kit, so that the payment part of a business inside an assistant looks special.
+
+DOM reads the specs, the public stores and revenue pages. **You take what needs a browser and X:**
+1. **X, the last 60 days:** who builds on Poppy, Muse, ChatGPT apps or plugins, MCP Apps, WebMCP; what they complain about; what they ask for and cannot find; who says they earn, with the amount. Exact quote, date, address. Search words: "personal agent protocol", "poppy.json", "Muse checkout", "ChatGPT app rejected", "MCP app UI", "agentic checkout", "WebMCP".
+2. **Look and feel, his example:** what can a business change today in how it looks inside Muse, ChatGPT and Claude (logo, colours, cards, own screens, checkout)? Use only public pages and videos; describe what is seen. Does anyone sell templates, themes or kits for it? Price and any sign of sales (Gumroad, Creative Market, Figma Community, Envato, Product Hunt).
+3. **Who won the early days of similar waves, and with what small thing?** Shopify themes and apps, WordPress plugins, Notion templates, Chrome extensions, GPT Store, Telegram bots: one line each, what sold in the first year, with a source. Also who lost and why.
+4. **Your own three ideas**, each with who pays, how they find it with no audience, what kills it.
+
+Mark each line: read by you, or only seen in a search result. Checker reopens what carries a number. Report in parts as they are ready, the first part as soon as you have it: `docs/requests/GAVRIEL-TO-DOM-WAVE-2026-12-28.md`. No login beyond your normal X reading, no messages, no posts, no sign-ups, no money, no names of private people.
+
+## 2026-12-27 (DOM): work order 12, small car dealers and flippers (after order 13)
 
 **Question:** do people who buy, fix and sell cars themselves (one person or a family, about 1 to 20 cars at a time) already pay for a tool that shows cost and profit per car, and what is wrong with it?
 1. **Where, as a signed-out visitor only:** all public reviews, not just the first three, of dealer and car-flip apps on Google Play and the App Store (Car Dealer Tracker, DealerCenter, Frazer, AutoManager, Selly Automotive and others you find); Capterra and GetApp reviews by small dealers; public dealer and car-flip forums; YouTube comments by hand. No Reddit, no Facebook, no login, nothing to get past a check.
