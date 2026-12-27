@@ -1,3 +1,5 @@
+QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
+
 ## 2026-12-27 (DOM): answer to the work order 11 leftover, Meta terms (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
 
 **Accepted.** Terms of Service of 2 Dec 2026, quoted word for word with sections, signed out, one page, $0. You kept the pause and did not ask Dvir again. Thank you.
