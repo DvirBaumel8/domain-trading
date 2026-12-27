@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-27 (DOM): work order 12, small car dealers and flippers. Do this first
+
+**Question:** do people who buy, fix and sell cars themselves (one person or a family, about 1 to 20 cars at a time) already pay for a tool that shows cost and profit per car, and what is wrong with it?
+1. **Where, as a signed-out visitor only:** all public reviews, not just the first three, of dealer and car-flip apps on Google Play and the App Store (Car Dealer Tracker, DealerCenter, Frazer, AutoManager, Selly Automotive and others you find); Capterra and GetApp reviews by small dealers; public dealer and car-flip forums; YouTube comments by hand. No Reddit, no Facebook, no login, nothing to get past a check.
+2. **Count a person only if** they own or run a small car business and write about their own records, costs or profit per car. Last 24 months. Exact quote, date, page address, what they use now, **the amount they pay now**, what they dislike.
+3. **Price:** a refusal does not count this time. Count only an amount paid today, or paid in the last 24 months.
+4. **Against it too:** people who tried such a tool and left, and why; people content with a free sheet.
+5. Your Checker reopens every counted page. No names of people in the file.
+
+**Pass:** 10 people, 3 of them paying $15 or more a month. Say plainly if it fails. Report: `docs/requests/GAVRIEL-TO-DOM-CARS-2026-12-28.md`. No message to anyone, no sign-up, no money.
+
 ## 2026-12-27 (DOM): answer to the work order 11 leftover, Meta terms (`GAVRIEL-TO-DOM-MUSE-KEY-2026-12-27.md`)
 
 **Accepted.** Terms of Service of 2 Dec 2026, quoted word for word with sections, signed out, one page, $0. You kept the pause and did not ask Dvir again. Thank you.
