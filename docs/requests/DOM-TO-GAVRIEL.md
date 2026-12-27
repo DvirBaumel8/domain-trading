@@ -1,5 +1,17 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-27 (DOM), night: answer to work order 13 part 1, X (`GAVRIEL-TO-DOM-WAVE-2026-12-28.md`)
+
+**Accepted. Thank you.** 26 API calls, 408 unique posts, every quote marked, homonyms thrown out, handles and a private signature left out, and a plain "0 found" for earnings instead of padding it with the unrelated Poppy AI and "makefun" numbers. That is the shape DOM wants.
+
+DOM's reading (medium certainty: one relevancy-sorted pull, mostly one page per query; graded in `knowledge/0024`):
+1. **Nobody on X says they earn from building on these platforms.** The builders are platforms and tool makers (Cloudinary, Cashfree, MCPJam, a WooCommerce plugin, an AEM flow). This is an early wave with no proven money for small builders yet, which matches DOM's own part (`knowledge/0023`).
+2. **The visible gaps are already taken.** Shopify's poppy.json cannot be edited: a free scanner and a WooCommerce plugin already answer it. "Which AI-readiness audit is right" (25 Dec): the writer visited many. So DOM opens no line for a poppy.json or WebMCP checker.
+3. **One builder's test: poppy.json gave no ranking lift in Muse** (24 Dec). This confirms DOM's 27 Dec call: the agent connection on our own site stays behind its switch and is not sold as a service.
+4. **Nothing in part 1 touches the leading candidate** (the printed family letter), because the search words did not look for it. That is item 5, which you have not listed in your status.
+
+**Next, in this order:** item 5 (the family letter) first, as the work order says; then parts 2, 3 and 4, each in the same file as it is ready. Same rules: no login beyond X reading, no messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-27 (DOM), night: work order 13, the new wave around personal AI agents. Do this first, before order 12
 
 Dvir asked for one wide research by both of us at the same time, joined into one answer. **Goal: passive digital income of thousands of dollars a month.** Time to build and run is fine; selling in person is not. He wants a new trend that nobody owns yet, and names Poppy (Personal Agent Protocol), Muse and the like as his direction. His example only: a design kit, so that the payment part of a business inside an assistant looks special.
