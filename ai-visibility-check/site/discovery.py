@@ -491,6 +491,10 @@ def llms_txt(origin=""):
     if tool_paths():
         lines += ["", "## Free tool", f"- [AI crawler check]({o}{tool_paths()[0]}): reads one site's robots.txt and shows "
                   "whether it allows or blocks known AI crawlers (robots.txt only)"]
+    import agent_connect                # lazy, like cities
+    if agent_connect.on():
+        lines += ["", "## For AI assistants", f"- MCP server: {o}{agent_connect.MCP_PATH}",
+                  f"- [Order page]({o}{agent_connect.ORDER_PATH}): the person checks the details and pays there"]
     lines += ["", "## Help",
               f"- [Honest answers (FAQ)]({o}/faq.html)",
               f"- [Refund policy]({o}/refunds.html)",

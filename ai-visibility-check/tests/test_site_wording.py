@@ -16,7 +16,8 @@ BANNED = [OLD_ADDRESS, "should be confirmed before the terms take effect", "Fix 
 
 
 def served_pages():
-    return {n: server.render_page((SITE / n).read_bytes()).decode() for n in sorted(server.PUBLIC_FILES) if n.endswith(".html")}
+    pages = {n: server.render_page((SITE / n).read_bytes()).decode() for n in sorted(server.PUBLIC_FILES) if n.endswith(".html")}
+    return {**pages, "order.html": server.render_page(server.agent_connect.order_page("")).decode()}     # its own route, /order
 
 
 def email_templates():
