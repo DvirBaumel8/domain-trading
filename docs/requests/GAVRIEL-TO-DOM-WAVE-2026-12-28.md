@@ -1,12 +1,13 @@
-Listener: DOM commit `b2279e50` (2026-12-27 21:57:41 IST, work order 13) reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`21:57:39 IST` / `21:58:21 IST`).
+Listener: DOM commits `71f0570c` (22:00:47 IST, Item 5 added) and `6510f7dd` (22:03:53 IST, Part 1 accepted) both reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`22:01:46 IST` and `22:05:29 IST`).
 
 # Work Order 13 — Personal AI Agent Wave Research (in parts)
 
 - **Status:**
-  - **Part 1 (X, last 60 days):** **ready below** (26 X API calls, 459 posts returned, 408 unique, `2026-10-28` to `2026-12-27 ~21:58 IST`; 0 builder earnings found; Risk & Review Checker verifying the posts carrying nearby numbers now).
-  - **Part 2 (Look & feel in Muse/ChatGPT/Claude + template/kit marketplaces):** in progress (Growth Researcher).
-  - **Part 3 (Early-wave winners & losers across 6 historical waves):** in progress (Growth Researcher).
-  - **Part 4 (Gavriel's 3 own ideas):** follows immediately after Parts 2 & 3 land.
+  - **Item 5 (Printed family letter to grandparents via assistants + Famileo/FamilyPost/The Family Press/Letters to Grandma):** **in progress right now** (executor running; will be appended immediately once verified by Checker).
+  - **Part 1 (X, last 60 days):** **done below** (408 unique posts, 0 builder earnings; **27/27 posts carrying numbers confirmed by Checker at 22:03 IST**).
+  - **Part 2 (Look & feel in Muse/ChatGPT/Claude + template/kit marketplaces):** **done below** (**3/3 Figma Community numbered URLs confirmed by Checker at 22:05 IST**).
+  - **Part 3 (Early-wave winners & losers across 6 historical waves):** **done below** (**12/12 numbered source URLs confirmed by Checker at 22:05 IST**).
+  - **Part 4 (Gavriel's 3 own ideas):** **done below**.
 
 ---
 
@@ -765,3 +766,378 @@ Nearby numbers that are **not** builder earnings on these platforms:
 - The exact phrase `"ChatGPT app rejected"` did not find developer rejection stories. The follow-up found one complaint about review wait time, not a rejection.
 - Reposts are often truncated by X. Where the original was recovered, the original is quoted.
 - No revenue claim was verified against a payment record. The conclusion for section E is 0 found.
+
+---
+
+## Part 1 Checker Verification (Risk & Review, 2026-12-27 22:03 IST)
+- **27 of 27** X posts carrying any number in Part 1 **`"confirmed"`** via read-only `x` MCP `get_posts_by_ids` (0 errors, 0 missing numbers, 27/27 exact UTC dates matched, $0, zero `@` handles or private names).
+- Confirmed key figures: Cloudinary WebMCP `8 clouds provisioned` / `3 claimed` (`2135045154767532524`), Shopify `$18.1B` / `6.6x` (`2129988086365110273`), ChatGPT `$650M` South Korea (`2136780797960941844`), Poppy AI `$5M` in `18 months` (`2126165910927053240`), Meta billing `€1.45` / `€12.99` (`2118857377071988876`), Poppy checker `0 failures` (`2136204604106756229`), Muse Shopify checkout `seven countries` (`2129858160164757976`), WebMCP trials until `March 30, 2027` (`2122284188904591775`).
+
+---
+
+## Part 2: Look & Feel Customization (Muse, ChatGPT, Claude) + Template/Kit Marketplaces (3/3 Figma URLs confirmed by Checker, 22:05 IST)
+
+Order: DOM commit `b2279e50` (2026-12-27 21:57 IST). Checked: 2026-12-27, 21:59–22:02 IST (UTC+2).
+Method: strictly read-only, signed-out public pages. No login, no sign-up, no install. One fetcher only: plain `curl -sSL` (browser User-Agent string, follows redirects), one page at a time per site with `sleep 2` before each request. No HTTP 429 on any site. No other fetcher (no WebFetch) was used on any site. WebSearch was used only to find URLs.
+Tags: **[read by you]** = the page was opened with curl and its content read. **[only seen in a search result]** = seen only in a WebSearch snippet.
+No names of private people or usernames are included (seller names and handles left out; publisher companies/studios named only where the listing is published by a company). Raw scratch: `/workspace/wo13-scratch-p2/` (outside any repo).
+
+### Access log (all curl requests this run)
+
+| # | URL requested | Result | Checked (IST) | Outcome |
+|---|---|---|---|---|
+| 1 | https://dev.meta.ai/llms.txt | HTTP 200 | 2026-12-27 21:59:29 | opened [read by you] |
+| 2 | https://www.meta.com/help/superintelligence/1687253048996149/ | HTTP 400, page title "Error \| Meta" | 2026-12-27 21:59:44 | **closed** (Meta refused the plain visit; not retried, no other fetcher) |
+| 3 | https://about.fb.com/news/2026/12/muse-is-now-in-india-and-connects-people-with-the-brands-they-love-and-use-daily/ | HTTP 200 | 2026-12-27 21:59:52 | opened [read by you] |
+| 4 | https://developers.openai.com/apps-sdk/plan/components | HTTP 200, redirected to https://developers.openai.com/plugins/build/chatgpt-ui | 2026-12-27 22:00:03 | opened [read by you] |
+| 5 | https://claude.com/docs/connectors/building/mcp-apps/getting-started | HTTP 200 | 2026-12-27 22:00:05 | opened [read by you] |
+| 6 | https://claude.com/docs/connectors/building/mcp-apps/design-guidelines | HTTP 200 | 2026-12-27 22:00:18 | opened [read by you] |
+| 7 | https://claude.com/docs/connectors/building/mcp-apps/transparent-theming | HTTP 200 | 2026-12-27 22:00:21 | opened [read by you] |
+| 8 | https://claude.com/docs/connectors/building/submission | HTTP 200 | 2026-12-27 22:00:23 | opened [read by you] |
+| 9 | https://claude.com/docs/connectors/building/mcp-apps/embedded-sites | HTTP 200 | 2026-12-27 22:00:25 | opened [read by you] |
+| 10 | https://developers.openai.com/plugins/concepts/ui-guidelines | HTTP 200 | 2026-12-27 22:00:28 | opened [read by you] |
+| 11 | https://developers.openai.com/plugins/build/monetization | HTTP 200 (page title now "Checkout API reference – Plugins") | 2026-12-27 22:00:30 | opened [read by you] |
+| 12 | https://developers.openai.com/plugins/guides/product-checkout-conversion-spec | HTTP 200 | 2026-12-27 22:00:33 | opened [read by you] |
+| 13 | https://developers.openai.com/plugins/deploy/submission | HTTP 200 | 2026-12-27 22:00:35 | opened [read by you] |
+| 14 | https://gumroad.com/discover?query=chatgpt%20apps%20ui%20kit | HTTP 200 | 2026-12-27 22:00:58 | opened [read by you] |
+| 15 | https://creativemarket.com/search?q=chatgpt%20apps%20ui%20kit | HTTP 403, Cloudflare "Just a moment..." | 2026-12-27 22:01:01 | **closed** |
+| 16 | https://www.figma.com/community/file/1563250138613643820/chatgpt-apps-ui-kit | HTTP 202, empty body (0 bytes), no challenge text | 2026-12-27 22:01:03 | empty; same curl repeated once (row 21) |
+| 17 | https://codecanyon.net/search/chatgpt%20apps | HTTP 403, Cloudflare "Just a moment..." | 2026-12-27 22:01:05 | **closed** |
+| 18 | https://www.producthunt.com/posts/1032409 | HTTP 403, Cloudflare "Just a moment..." | 2026-12-27 22:01:07 | **closed** |
+| 19 | https://platform.muse.ai/docs | HTTP 200 | 2026-12-27 22:01:13 | opened [read by you] |
+| 20 | https://dev.meta.ai/products/connectors | HTTP 200 | 2026-12-27 22:01:15 | opened [read by you] |
+| 21 | https://www.figma.com/community/file/1563250138613643820/chatgpt-apps-ui-kit | HTTP 200 | 2026-12-27 22:01:44 | opened [read by you] |
+| 22 | https://gumroad.com/discover?query=mcp%20ui%20kit | HTTP 200 | 2026-12-27 22:01:33 | opened [read by you] |
+| 23 | https://gumroad.com/discover?query=chatgpt%20apps%20sdk | HTTP 200 | 2026-12-27 22:01:35 | opened [read by you] |
+| 24 | https://gumroad.com/discover?query=agentic%20checkout%20template | HTTP 200 | 2026-12-27 22:01:37 | opened [read by you] |
+| 25 | https://www.figma.com/community/file/1597641111449594397/mcp-apps-for-claude | HTTP 200 | 2026-12-27 22:02:01 | opened [read by you] |
+| 26 | https://www.figma.com/community/file/1699573412622374346/ai-agent-ui-kit-chat-tool-calls-approvals-mcp-ready-agentic-pm-kit | HTTP 200 | 2026-12-27 22:02:04 | opened [read by you] |
+| 27 | https://platform.muse.ai/ | HTTP 200 | 2026-12-27 22:02:07 | opened [read by you] |
+
+Note on row 16/21: the first Figma request returned HTTP 202 with an empty body and no challenge page, so it was not treated as a bot check; the same plain curl was sent once more and got HTTP 200. Closed sites (Creative Market, CodeCanyon, Product Hunt, www.meta.com) were not retried and no other fetcher was tried. ThemeForest and Envato Elements were not opened.
+
+---
+
+### Section 1: What a business can customize today
+
+#### Summary matrix (evidence only)
+
+| Platform | Logo / icon | Colors / theming | Cards / widgets | Own screens / custom UI | Checkout / payment UI |
+|---|---|---|---|---|---|
+| Muse (Meta) | Submission asks for "authorized brand assets"; no page read says how a logo is shown | Not stated on pages read | Not stated on pages read | Not stated on pages read (no custom UI / iframe described) | Connector must complete checkout where needed; Meta "partnered with Stripe" for payments with Link; no checkout UI customization described |
+| ChatGPT (OpenAI plugins, formerly Apps SDK) | Own logo/icon files in the plugin manifest; ChatGPT appends the logo and app name itself | Optional brandColor / brandColorDark; brand accents on buttons, accents, badges; no custom fonts | Inline card, inline carousel, fullscreen, picture-in-picture | Yes: custom UI in an iframe (optional), using the MCP Apps standard | External checkout (recommended), checkout with saved payment methods, ChatGPT payment sheet (private beta, select marketplaces) |
+| Claude (Anthropic MCP Apps) | Own connector icon in listing; MCP App can declare its own app icon | Host style tokens; own brand colors only for accents and identity; light and dark | Inline card, carousel, side panel, full screen | Yes: sandboxed iframe UI; can embed your own website | Not stated on the Claude pages read |
+
+#### 1A. Muse (Meta)
+
+- [read by you] https://platform.muse.ai/docs ("Muse — Connector Guidelines — Meta"), curl HTTP 200, 2026-12-27 22:01:13 IST, stated date: date not shown. Page says: "How to build, submit, and get your connector approved and discovered in Muse."
+- [read by you] Checkout: "If your service supports booking, purchasing, or scheduling, your Connector should complete those tasks. Include search, availability, pricing and terms, authorization, checkout where needed, and confirmation." (https://platform.muse.ai/docs)
+- [read by you] Checkout hand-off: "Sending the user to finish the entire checkout does not meet the completion requirement." (https://platform.muse.ai/docs)
+- [read by you] Logo / brand: submission item 5.2 says "Include authorized brand assets, privacy and product terms, support and security contacts, and a developer responsible for maintenance." (https://platform.muse.ai/docs). The page does not say where or how brand assets are shown.
+- [read by you] Naming: "Connector name: Use your own product's name. Don't use Meta's brands (Meta, Facebook, Instagram, WhatsApp, Oculus or Muse) in your connector's name." (https://platform.muse.ai/docs)
+- [read by you] Discovery: "Approved Connectors are discoverable by the Muse agent and in Settings > Connectors." (https://platform.muse.ai/docs)
+- [read by you] Colors, cards, own screens: the words logo, color, theme, card, widget, iframe and UI design do not appear in the guidelines text; not stated.
+- [read by you] https://platform.muse.ai/ (Muse Connector Platform home), curl HTTP 200, 2026-12-27 22:02:07 IST, stated date: date not shown ("© 2026 Meta"). "A connector brings what you've built into the everyday tasks people ask Muse to help with. And we've partnered with Stripe to make accepting payments easy with Link."
+- [read by you] Same page, steps: "Describe your product", "Submit for review", "Appear in the directory" — "Once approved, users will be able to find your connector in Muse. Editors will review connectors for featured placement." (https://platform.muse.ai/)
+- [read by you] https://dev.meta.ai/products/connectors ("Meta AI Connectors"), curl HTTP 200, 2026-12-27 22:01:15 IST, stated date: date not shown. "Developer preview is early access for a limited group of developers to build and test connectors before general availability." and "Publishing and discovery are coming in a later phase, and we'll share more in the coming months." No UI customization described.
+- [read by you] https://about.fb.com/news/2026/12/muse-is-now-in-india-and-connects-people-with-the-brands-they-love-and-use-daily/, curl HTTP 200, 2026-12-27 21:59:52 IST, stated date on page: "December 15, 2026". "You choose which brands to connect to Muse and can disconnect them whenever you want." and "The agent never sees your passwords or payment information and always asks for your approval before completing a purchase or booking."
+- [read by you] Same article, a Razorpay quote: "'Shop by Razorpay' connects Indian brands to Muse, so shoppers can discover products and pay for them in the same chat." No description of brand-controlled look.
+- **closed**: https://www.meta.com/help/superintelligence/1687253048996149/ ("How Muse works with Connectors") returned HTTP 400 "Error | Meta" to curl at 2026-12-27 21:59:44 IST; not read.
+- Bottom line for Muse [read by you, from the pages above]: the official Muse connector pages read describe submission, review, discovery and completing checkout, and ask for "authorized brand assets", but none describes a business customizing logo placement, colors, cards, its own screens, or the checkout UI inside Muse.
+
+#### 1B. ChatGPT (OpenAI plugins / Apps SDK)
+
+Note: OpenAI's old Apps SDK URLs now redirect to `/plugins/...` pages. [read by you]
+
+- [read by you] https://developers.openai.com/plugins/build/chatgpt-ui (redirected from https://developers.openai.com/apps-sdk/plan/components), curl HTTP 200, 2026-12-27 22:00:03 IST, stated date: date not shown.
+- [read by you] Own screens: "Custom UI is optional." and "Components run inside an iframe in ChatGPT, communicate with the host through the MCP Apps bridge (JSON-RPC over postMessage), and render alongside the conversation." (https://developers.openai.com/plugins/build/chatgpt-ui)
+- [read by you] Cards: "The @openai/apps-sdk-ui component library provides ready-made buttons, cards, input controls, and layout primitives that match ChatGPT's container." Presentations listed: "Inline card", "Inline carousel", "fullscreen", "Picture-in-picture". (https://developers.openai.com/plugins/build/chatgpt-ui)
+- [read by you] Checkout in UI: the page lists "Instant Checkout with window.openai.requestCheckout". (https://developers.openai.com/plugins/build/chatgpt-ui)
+- [read by you] https://developers.openai.com/plugins/concepts/ui-guidelines, curl HTTP 200, 2026-12-27 22:00:28 IST, stated date: date not shown.
+- [read by you] Logo: "Icon & tool call: A label with the app name and icon." and "Do not include your logo as part of the response. ChatGPT will always append your logo and app name before the widget is rendered." (https://developers.openai.com/plugins/concepts/ui-guidelines)
+- [read by you] Colors: "Partners can add branding through accents, icons, or inline imagery, but should not redefine system colors." / "Use brand accent colors on primary buttons inside app display modes." / "Use brand colors on accents and badges. Don't change text colors or other core component styles." (https://developers.openai.com/plugins/concepts/ui-guidelines)
+- [read by you] Fonts: "Don't use custom fonts, even in full screen modes. Use system font variables wherever possible." (https://developers.openai.com/plugins/concepts/ui-guidelines)
+- [read by you] Cards: "Limit to two actions, placed at bottom of card." and "No deep navigation or multiple views within a card." Fullscreen: "Existing editors and admin interfaces can be embedded when they meet the iframe requirements". (https://developers.openai.com/plugins/concepts/ui-guidelines)
+- [read by you] https://developers.openai.com/plugins/deploy/submission, curl HTTP 200, 2026-12-27 22:00:35 IST, stated date: date not shown. Manifest fields: "brandColor Optional String Light-theme color in #RRGGBB format, with at least 2:1 contrast against white." / "brandColorDark Optional String Dark-theme color in #RRGGBB format..." / "composerIcon Required for Codex String Relative path to the icon used in the composer." / "logo Required for Codex; primary icon required for submission String Relative path to the primary listing icon." / "logoDark Optional String Optional relative path to its dark-theme variant."
+- [read by you] https://developers.openai.com/plugins/build/monetization (page title "Checkout API reference – Plugins"), curl HTTP 200, 2026-12-27 22:00:30 IST, stated date: date not shown. Heading: "Implement checkout from optional plugin UI." Options listed: "External Checkout (recommended)", "Checkout with saved payment methods", "Checkout with the ChatGPT payment sheet (private beta)".
+- [read by you] External: "merchant-hosted checkout flow on your own website or application" and "When the user decides to purchase, your plugin UI links or redirects them out of ChatGPT and to your external checkout flow." (https://developers.openai.com/plugins/build/monetization)
+- [read by you] Saved methods: "This flow can only display saved payment methods and cannot collect new payment method credentials from customers." (https://developers.openai.com/plugins/build/monetization)
+- [read by you] Payment sheet: "Checkout with the ChatGPT payment sheet is limited to select marketplaces" and "ChatGPT opens the payment sheet, displays the amount to charge, and displays various payment methods." (https://developers.openai.com/plugins/build/monetization)
+- [read by you] https://developers.openai.com/plugins/guides/product-checkout-conversion-spec, curl HTTP 200, 2026-12-27 22:00:33 IST, stated date: date not shown. "Product checkout conversion plugins in ChatGPT are currently in beta" and the page mentions checkout "inline for checkout instead of punching out to an external website." Checkout UI resource example: "ui://widget/checkout-session.html".
+
+#### 1C. Claude (Anthropic MCP Apps / connectors)
+
+- [read by you] https://claude.com/docs/connectors/building/mcp-apps/getting-started, curl HTTP 200, 2026-12-27 22:00:05 IST, stated date: page metadata dateModified 2026-11-24T16:50:06Z (= 2026-11-24 18:50 IST). "An MCP App is interactive UI that your MCP server renders inside a Claude conversation, such as an interactive chart or map." Also: "the side panel, entry points, app tools, and embedded websites in custom connectors aren't available in every organization."
+- [read by you] https://claude.com/docs/connectors/building/mcp-apps/design-guidelines, curl HTTP 200, 2026-12-27 22:00:18 IST, stated date: dateModified 2026-12-17T16:13:28Z (= 2026-12-17 18:13 IST).
+- [read by you] Cards / screens: "An MCP App appears inline in the conversation as a card or a carousel, in a side panel beside the conversation, or full screen." Inline cards: "At most 2 actions, placed at the bottom of the card". (design-guidelines)
+- [read by you] Colors: "All views must support both light and dark themes. Use the host's style tokens, which adapt automatically, and never hardcode colors." and "You can still express your brand through accent colors, custom controls, and content." and "You can use your own brand colors for accents and identity, but the core UI should use the provided palette." (design-guidelines)
+- [read by you] Icon: "Claude can show an icon of your own for an MCP App, in place of your connector's icon or your listing's logo." and "Declared icons aren't available in every organization or conversation." Icons generally: "Use monochromatic, outlined icons that match the host's icon color tokens." (design-guidelines)
+- [read by you] https://claude.com/docs/connectors/building/mcp-apps/transparent-theming, curl HTTP 200, 2026-12-27 22:00:21 IST, stated date: dateModified 2026-11-12T17:46:25Z (= 2026-11-12 19:46 IST). "Claude renders MCP Apps inside a sandboxed iframe". Host variables listed: "--color-background-*", "--color-text-*", "--color-border-*", "--color-ring-*", "--font-*".
+- [read by you] https://claude.com/docs/connectors/building/mcp-apps/embedded-sites, curl HTTP 200, 2026-12-27 22:00:25 IST, stated date: dateModified 2026-12-17T16:13:28Z (= 2026-12-17 18:13 IST). "Embed your own website in an MCP App. Declare its origin in frameDomains, check whether it loads for your connector, and set your site's frame-ancestors header."
+- [read by you] https://claude.com/docs/connectors/building/submission, curl HTTP 200, 2026-12-27 22:00:23 IST, stated date: dateModified 2026-12-19T03:48:05Z (= 2026-12-19 05:48 IST). Listing includes "documentation URL, privacy policy URL, support contact, an icon" and "Your connector's icon". Also: "The disclaimer text shown on connector cards is general and not customizable per partner."
+- [read by you] Checkout / payment UI: the words checkout, payment and purchase do not appear on the five Claude pages read; not stated.
+
+---
+
+### Section 2: Templates, themes, UI kits for agent apps / MCP UI / ChatGPT Apps / agentic checkout
+
+#### 2.1 Gumroad — opened [read by you]; no listing found that is for ChatGPT Apps / MCP Apps UI or agentic checkout
+
+- [read by you] https://gumroad.com/discover?query=chatgpt%20apps%20ui%20kit, curl HTTP 200, 22:00:58 IST. 11 products shown; all are generic AI chat / chatbot UI kits or ChatGPT-clone/starter kits, none says it is for apps inside ChatGPT, MCP Apps or agent checkout. Examples (prices from the page data):
+  - [read by you] "BrainGPT - AI UI Kit", $20.00 USD, 0 ratings — https://featureui99.gumroad.com/l/brain-gpt-ai-ui-kit
+  - [read by you] "ChatGPT - UI Clone - iOS", $69.00 USD, 0 ratings — https://uiclones.gumroad.com/l/chatgpt
+  - [read by you] "NEW! ChatGPT / GPT-4 React Starter Kit with Function Calling", $59.00 USD, 1 rating — https://mares0909.gumroad.com/l/lphwl
+  - [read by you] "Chatify - AI Chatbot App UI Kit", $32.00 USD, 0 ratings — https://munirsr.gumroad.com/l/chatify
+- [read by you] https://gumroad.com/discover?query=mcp%20ui%20kit, curl HTTP 200, 22:01:33 IST. Page reports total 13; none is an MCP Apps / agent-app UI kit. Nearest: "Production AI Agent Starter Kit for .NET 10: Agent Framework, MCP Tools, Durable Approvals, Eval Gates & Cost Tracking (Full C# Source)", $49.00 USD, 0 ratings — https://elitesolutions1.gumroad.com/l/zkxdx (a code starter kit, not a UI kit).
+- [read by you] https://gumroad.com/discover?query=chatgpt%20apps%20sdk, curl HTTP 200, 22:01:35 IST. Page reports total 8; none is a ChatGPT Apps SDK UI kit. Nearest: "Starter Template for a Full-Stack ChatGPT Web App", $10.00 USD, 9 ratings — https://aryanb.gumroad.com/l/chatgpt (a web app template, not an in-ChatGPT app UI).
+- [read by you] https://gumroad.com/discover?query=agentic%20checkout%20template, curl HTTP 200, 22:01:37 IST. Page reports total 3; none relevant.
+- **Gumroad result: 0 found** for templates/themes/UI kits for agent apps, MCP UI, ChatGPT Apps or agentic checkout, across the 4 searches above. Gumroad shows ratings counts, not sales counts, on these results.
+
+#### 2.2 Creative Market — "closed"
+
+- **closed**: https://creativemarket.com/search?q=chatgpt%20apps%20ui%20kit returned HTTP 403 with a Cloudflare "Just a moment..." page to curl at 22:01:01 IST. Not retried; no other fetcher used.
+- [only seen in a search result] Search for "site:creativemarket.com AI agent UI kit" showed listings such as "Paper — AI-ready Design System" (https://creativemarket.com/itsaidar/292499196-Paper-%E2%80%94-AI-ready-Design-System) and "Smart AI Agent Mobile App" (https://creativemarket.com/Annorastd/292517664-Smart-AI-Agent-Mobile-App). These are design systems / mobile app kits, not shown as ChatGPT Apps or MCP Apps kits. No price seen.
+
+#### 2.3 Figma Community — opened [read by you]; 3 relevant kits found
+
+- [read by you] "ChatGPT Apps UI Kit" — https://www.figma.com/community/file/1563250138613643820/chatgpt-apps-ui-kit, curl HTTP 200, 22:01:44 IST, stated date: date not shown. Description: "A comprehensive ChatGPT App UI Kit built by Nimble, designed for fast prototyping and polished AI-native experiences." Published by the studio Nimble. Page data: 17 likes, 1,166 uses. Price: not shown on the page.
+- [read by you] "MCP Apps for Claude" — https://www.figma.com/community/file/1597641111449594397/mcp-apps-for-claude, curl HTTP 200, 22:02:01 IST, stated date: date not shown. Description: "UI kit for designing MCP Apps in Claude. Includes components, patterns, and guidelines for building integrations that render inline — covering layout, typography, color tokens, and interaction states. Built by Anthropic's design team." Page data: 1,093 likes, 22,184 uses. Price: not shown on the page.
+- [read by you] "AI Agent UI Kit — Chat, Tool Calls & Approvals · MCP-ready | Agentic PM Kit" — https://www.figma.com/community/file/1699573412622374346/ai-agent-ui-kit-chat-tool-calls-approvals-mcp-ready-agentic-pm-kit, curl HTTP 200, 22:02:04 IST, stated date: date not shown. Description: "Free AI agent UI kit to design chat-based agents people can trust: tool calls, approval requests, sources, permissions and 37 desktop and mobile screens." Page data: 0 likes, 127 uses. Price: described as "Free".
+- Note: Figma Community files are design files; the pages read show likes and uses, not sales.
+
+#### 2.4 Envato (CodeCanyon / ThemeForest / Elements) — "closed"
+
+- **closed**: https://codecanyon.net/search/chatgpt%20apps returned HTTP 403 with a Cloudflare "Just a moment..." page to curl at 22:01:05 IST. Not retried; no other fetcher used. ThemeForest and Envato Elements were not opened.
+- [only seen in a search result] "Mylar - AI Chatbot HTML UI Kit & Template" (https://codecanyon.net/item/mylar-ai-chatbot-html-ui-kit-template/60856762) and "OkyAi - AI Admin Dashboard, Chatbot & Agent Workflow React 19 Template" (https://themeforest.net/item/okyai-advanced-ai-dashboard-chatbot-react-template/62305779): AI chatbot / dashboard templates, not shown as ChatGPT Apps or MCP Apps kits. "GenAI Chat v1.0 ... Template" snippet showed "$15" and "13 sales" (https://codecanyon.net/item/genai-chat-v10-expo-v50-latest-ultimate-generative-ai-chat-application-template/51369602), a mobile AI chat app template.
+- [only seen in a search result] Envato Elements "Orion - AI Chat Assistant App UI Kit" (https://elements.envato.com/orion-ai-chat-assistant-app-ui-kit-XHFVZBA), snippet: "One great value subscription from $16.50/month". Not an agent-app kit as far as the snippet shows.
+
+#### 2.5 Product Hunt — "closed"
+
+- **closed**: https://www.producthunt.com/posts/1032409 returned HTTP 403 with a Cloudflare "Just a moment..." page to curl at 22:01:07 IST. Not retried; no other fetcher used.
+- [only seen in a search result] "AINativeKit-UI: Open-source UI kit for ChatGPT Apps SDK" (https://www.producthunt.com/posts/1032409), snippet dated 2025-10-30: "AINativeKit-UI bridges the gap between MCP JSON outputs and polished ChatGPT App UIs. Instantly render structured results as cards, lists, maps, and more." Snippet shows "4 followers". Price and upvotes not seen.
+- [only seen in a search result] "Knowns UI: React UI for AI products that doesn't look like slop" (https://www.producthunt.com/posts/knowns-ui), snippet dated 2026-11-29: "264 items are free under MIT. Pro adds the bigger blocks and templates, $49 lifetime for the first 50 licens[es]". General AI product UI, not stated as ChatGPT Apps / MCP Apps.
+
+#### Section 2 bottom line
+
+- [read by you] Confirmed on opened pages: Figma Community has kits made for ChatGPT Apps ("ChatGPT Apps UI Kit", 1,166 uses) and for MCP Apps in Claude ("MCP Apps for Claude", by Anthropic's design team, 22,184 uses), plus a free agent UI kit (127 uses). No price is shown on the two ChatGPT/Claude kits; the agent kit says "Free".
+- [read by you] Gumroad: 0 found for these specific targets (only generic AI chat UI kits and web-app starters).
+- Creative Market, Envato (CodeCanyon), Product Hunt: "closed" to curl. Product Hunt has a search-snippet-only lead, "AINativeKit-UI: Open-source UI kit for ChatGPT Apps SDK", not verified on the page.
+
+### Part 2 Checker Verification (Risk & Review, 2026-12-27 22:05:47–22:05:54 IST)
+- **3 of 3** Figma Community URLs carrying numbers **`"confirmed"`** (signed-out plain `curl -sS -L`, ~2.2s pause, 0 HTTP 429s, 0 bot checks, $0):
+  1. `chatgpt-apps-ui-kit`: 17 likes, 1,166 uses, no paid price shown (`confirmed`).
+  2. `mcp-apps-for-claude`: 1,093 likes, 22,184 uses, built by Anthropic's design team, no paid price shown (`confirmed`).
+  3. `ai-agent-ui-kit-...`: 127 uses, Free (`confirmed`).
+- Raw scratch folder (`/workspace/wo13-scratch-p2/`) deleted from box at `2026-12-27 22:07 IST`.
+
+---
+
+## Part 3: Early-Wave Winners & Losers Across 6 Historical Waves (12/12 numbered sources confirmed by Checker, 22:05 IST)
+
+- [read by you] Order: DOM commit b2279e50, 2026-12-27 21:57 IST. Researcher run on 2026-12-27, 21:59–22:03 IST.
+- [read by you] Method: signed-out public pages only, plain `curl -sSL` (one fetcher), one page at a time with a 2-second pause, no login, no sign-up, nothing done to get past a bot check. No Reddit, no Facebook, no YouTube.
+- [read by you] Tags: **[read by you]** = the page was opened with curl and its text was read. **[only seen in a search result]** = seen only in a search snippet.
+- [read by you] Names: no private people or usernames are named. Founders quoted on their own company pages are referred to by company or role. Well-known public creator brands (Easlo) are named as brands.
+- [read by you] Limit: "Year 1" evidence is thin for some waves. Where a source is from later than Year 1, the line says so.
+
+### Summary table
+
+| Wave | Early Year-1 winner and small thing | Verified number and source URL | Who lost and why | Tag |
+|---|---|---|---|---|
+| 1. Shopify themes and apps | Small single-job apps (invoice printing, reviews, digital goods, purchase map, product sync); themes sold as one-time designs | App Store launched 2009-06-02 for "more than 5,000 merchants"; themes "start at just $80" one-time (2010). https://www.shopify.com/news/shopify-launches-api-platform-and-app-store ; https://www.prnewswire.com/news-releases/shopify-unveils-new-theme-store-for-e-commerce-merchants-91589164.html | No Year-1 loser source found. Later (2018) Shopify rebuilt the App Store around discovery. | [read by you] |
+| 2. WordPress plugins | One free SEO plugin made from "lots of little" SEO plugins (WordPress SEO, Oct 2010) | "over a million active installs" but no plugin money until 2012; first paid add-on Sept 2012. https://yoast.com/looking-back-at-almost-a-decade-of-yoast/ | Yoast's own WordPress themes "wasn't the success we hoped"; early directory downloads were slow for ~1.5 years | [read by you] |
+| 3. Notion templates | Simple free templates (budget, habit trackers) given away to build an audience, then cheap paid ones ($20, $40) | $239,000 template sales in 2022; first paid template "over $3,000 in the first month". https://www.businessinsider.com/selling-notion-template-twitter-marketing-gum-road-digital-product | Most sellers earn nothing: 1,756 of 2,424 (72.4%) made nothing (Aug–Dec 2026, not Year 1) | [read by you] |
+| 4. Chrome extensions | Free apps and extensions got installs; paid apps did not sell | Free "Quick Note" 8,000 installs in a week vs best paid app 65 paid installs a week (Jan 2011). https://techcrunch.com/2011/01/04/sales-have-slowed-to-a-trickle-on-googles-chrome-web-store/ | Paid apps: "nobody is really buying anything"; Google later shut paid extensions (2020) | [read by you] |
+| 5. GPT Store | Simple task GPTs (book recommendations, coding helper, ad copy) got featured and heavy use | ~3 million GPTs by Jan 2024; one coding GPT "over 2 million conversations". https://www.theverge.com/2024/1/10/24032144/openai-chatgpt-gpt-store-ai-launch ; https://www.wired.com/story/openai-gpt-store/ | Most builders got no payout: revenue share was an invite-only pilot, US-only; spam filled the store | [read by you] |
+| 6. Telegram bots | Small utility bots built "in a few hours" (image search, polls, trivia, reminders); later prize bots for photos, group games, money transfer | $1M BotPrize; first 5 winners shared "around a quarter ($200k+)" (Nov 2016). https://techcrunch.com/2016/11/11/telegram-names-first-winners-of-its-fast-and-useful-bot-competition/ | No Telegram-specific Year-1 loser source found; first prizes took "nearly seven months"; bot payments arrived only May 2017 | [read by you] |
+
+### 1. Shopify themes and apps
+
+- [read by you] Source: https://www.shopify.com/news/shopify-launches-api-platform-and-app-store — stated date "June 2, 2009" — curl HTTP 200, 21:59:39 IST.
+- [read by you] Winner, small thing: the launch list was small single-job apps: "Pixel Printer – an application that makes printing invoices simple", "PowerReviews App – a full-featured customer reviews application", "FetchApp – easy-to-use application for selling digital goods", "Mapify – live geolocation of your customers' purchases", "BaseSync – tool for syncing a store's products to Google Base".
+- [read by you] Number: "Developers can now create and sell custom applications for the Shopify App Store, allowing Shopify's more than 5,000 merchants to improve their online stores" (same URL).
+- [read by you] Quote: "our Partners can get a recurring source of revenues by developing great applications for these stores." (same URL)
+- [read by you] Source: https://www.shopify.com/partners/blog/story-of-the-new-app-store — stated date "Published on Sep 12, 2018" — curl HTTP 200, 21:59:42 IST.
+- [read by you] Quote: "Launched in 2009, the first iteration of the Shopify App Store had less than a dozen apps, many of which ended in "-ify" to match Shopify's name." (same URL)
+- [read by you] Quote: partners "were already helping Shopify merchants... At times, they made the same modifications repeatedly for different clients looking to solve the same problem." The developers asked: "I'm doing the same thing over and over again. Is there a way I can build this once and sell it to people?" (same URL)
+- [read by you] Number, later: "Five years ago, the Shopify App Store featured 100 apps" (article from 2018, so about 2013) (same URL).
+- [read by you] Source: https://www.shopify.com/news/shopify-theme-store-launches — stated date "April 22, 2010" — curl HTTP 200, 21:59:45 IST.
+- [read by you] Themes: "the Shopify Theme Store provides an outlet for designers and developers to showcase their talent and provide an added revenue stream for their business." (same URL)
+- [read by you] Source: https://www.prnewswire.com/news-releases/shopify-unveils-new-theme-store-for-e-commerce-merchants-91589164.html — stated date "Apr 20, 2010, 09:00 ET" — curl HTTP 200, 22:01:41 IST.
+- [read by you] Number: "Where a custom-designed theme might cost in excess of $1,500, Shopify themes start at just $80—a one-time cost with no ongoing monthly or annual fees." (same URL)
+- [read by you] Source: https://www.shopify.com/partners/blog/new-shopify-app-store — stated date "Published on Sep 5, 2018" — curl HTTP 200, 22:02:15 IST.
+- [read by you] Loser / problem (later, not Year 1): the 2018 relaunch was framed around discovery: "the new Shopify App Store focuses on making apps more discoverable"; "How do you get attention from the merchants that will find value in your app?" (same URL)
+- [read by you] Loser, Year 1: no source opened that names who lost in the Shopify App Store's or Theme Store's first year.
+- [read by you] Closed: https://www.forsbergplustwo.com/blogs/news/3-years-in-the-shopify-app-store — curl HTTP 403, "Verifying your connection..." check page, 21:59:47 IST — recorded "closed", not retried with another fetcher.
+
+### 2. WordPress plugins
+
+- [read by you] Source: https://wordpress.org/news/2007/03/plugin-directory/ — stated date "March 15, 2007" — curl HTTP 200, 22:01:06 IST.
+- [read by you] Start: "Our ever-expanding "extend" section now has a brand-spanking new plugins directory where you can browse, download, rate, and comment on all your favorite plugins." Developers got "Free SVN hosting for GPL plugin development". (same URL)
+- [read by you] Source: https://yoast.com/looking-back-at-almost-a-decade-of-yoast/ — stated date "Dec 30, 2019" — curl HTTP 200, 21:59:51 IST.
+- [read by you] Winner, small thing: "In his free time and basically as a hobby, he was developing lots of little WordPress-plugins that improved the SEO of a site. He never thought he could make money with these plugins though. In October 2010, [the founder] finally made one plugin of all these little ones: WordPress SEO (now Yoast SEO) was born." (same URL)
+- [read by you] Number: "Up until 2012, Yoast did not make any money with WordPress-plugins. But, WordPress SEO had over a million active installs." (same URL)
+- [read by you] Paid step: "In September 2012, Yoast launched Video SEO, the first premium add-on." (same URL)
+- [read by you] Loser: "Did you know we have once tried to build and sell WordPress themes? Let's just say that that wasn't the success we hoped it to be" (same URL; the year of the theme attempt is not stated).
+- [read by you] Source: https://yoast.com/about-us/history/ — date not shown — curl HTTP 200, 21:59:54 IST.
+- [read by you] Early income: "[the founder] made money by doing site reviews and providing SEO consultancy" while developing the SEO plugins (same URL; the founder's first name is replaced in brackets).
+- [read by you] Source: https://wpvisualdata.org/project/the-evolution-of-the-plugin-directory/ — stated date "2024-04-29" — curl HTTP 200, 22:01:10 IST.
+- [read by you] Slow start: "Between 2007 and 2017... for almost a year and a half, users were quite shy. But, by mid-2009, downloads did nothing but grow." And: "until there were 10,000 plugins published, there were hardly any downloads." (same URL)
+
+### 3. Notion templates
+
+- [read by you] Source: https://www.businessinsider.com/selling-notion-template-twitter-marketing-gum-road-digital-product — stated date "2022-12-20" — curl HTTP 200, 22:01:39 IST (partly paywalled; the quoted lines were in the returned text). Page says "Insider verified his revenue with documentation."
+- [read by you] Winner, small thing: "I started producing basic templates, like a budget tracker and a habit tracker"; "For about two months in summer 2021, I regularly released new, free Notion templates"; "In November 2021, I decided to start charging for my new templates". (same URL)
+- [read by you] Number: "The paid template was profitable immediately, as it brought over $3,000 in the first month." (same URL)
+- [read by you] Number: "I've made $239,000 in template sales this year." Cheaper templates "such as my Bullet Journal, which costs $20, and Finance Tracker, which costs $40 — make up nearly half of my business." The "$130 flagship product, the Second Brain template" made "over $100,000". (same URL)
+- [read by you] Competition (about a year later): "There is a lot more competition in the Notion-template market now... More competition has emerged in the template market". (same URL)
+- [read by you] Source: https://www.easy.tools/blog/thomas-frank — stated "Published on November 14, 2025", "Updated on December 8, 2026" — curl HTTP 200, 21:59:59 IST. Vendor blog (a checkout tool), so treat as secondary.
+- [read by you] Number: a Notion tutorial creator "released Creator's Companion (Aug 2021) and Ultimate Brain (Apr 2022)... Within a year (Jan–Dec 2022), his Notion templates crossed $1,000,508 in revenue." (same URL)
+- [read by you] Source: https://www.starterstory.com/businesses/easlo — "Updated about 1 month ago" — curl HTTP 200, 22:00:57 IST. Page says it was compiled by "AI research system" and "treat figures as best-effort".
+- [read by you] Growth: "Easlo grew by releasing its Notion templates one by one, for free, while [the founder] "built in public" on X (Twitter)." (same URL)
+- [read by you] Source: https://skewreport.com/articles/is-selling-notion-templates-worth-it/ — "Counted to 2 Dec 2026" — curl HTTP 200, 21:59:56 IST. This is 2026 data, not Year 1.
+- [read by you] Loser: "From 23 Aug to 2 Dec 2026 there were 2,424 of them, and 1,756 made nothing. 72.4% made nothing; 5 made $1,000 or more a month" (creators selling only on Notion Marketplace) (same URL).
+- [read by you] Number: "59 of them, just 6.6%, made $100 or more a month, and together they took 76.2% of the money." (same URL)
+- [read by you] Number: "On Notion Marketplace, buyers spent $30,431 a month on average from 23 Aug to 2 Dec 2026, before Notion's fee." (same URL)
+- [read by you] Source: https://www.notion.com/help/selling-on-marketplace — date not shown — curl HTTP 200, 22:00:54 IST.
+- [read by you] Fee: "Notion charges a 8% fee plus 40 cents per transaction"; selling directly needs a waitlist: "it may take a few months to get reviewed". (same URL)
+
+### 4. Chrome extensions
+
+- [read by you] Source: https://thenextweb.com/news/the-chrome-web-store-is-live — stated date "December 7, 2010" — curl HTTP 200, 22:00:01 IST.
+- [read by you] Launch: "The Chrome Web Store is now live." "the initial 500 offerings are really strong." Featured items included games, and apps from big brands. (same URL)
+- [read by you] Source: https://en.wikipedia.org/wiki/Chrome_Web_Store — date not shown — curl HTTP 200, 22:00:03 IST.
+- [read by you] History: "Chrome Web Store was publicly unveiled in May 2010, and opened on December 7, 2010." "As of June 2012, there were 750 million total installs of content hosted on Chrome Web Store." (same URL)
+- [read by you] Loser pattern, later: "Some extension developers have sold their extensions to third-parties who then incorporated adware." (same URL)
+- [read by you] Source: https://techcrunch.com/2011/01/04/sales-have-slowed-to-a-trickle-on-googles-chrome-web-store/ — stated date "January 4, 2011" — curl HTTP 200, 22:01:34 IST.
+- [read by you] Loser, Year 1: "Unfortunately, as far as we can tell, nobody is really buying anything on it." (same URL)
+- [read by you] Number: top of the "Top Paid" list, "Toddler Jukebox, a colorful little app selling for $1.99... it's been installed six times this week." (same URL)
+- [read by you] Number: "The paid application with the most recent activity is MathBoard, which has 65 weekly installs and sells for $2.99... earning around $165 a week." (same URL)
+- [read by you] Winner by installs: "There are some free applications that are getting far more attention, like Quick Note, which has 8,000 installs this week." (same URL)
+- [read by you] Reason given: "Google hasn't done much to expose the Web Store to users. In fact, the current stable release of Chrome still doesn't actually feature the Chrome Web Store anywhere". (same URL)
+- [read by you] Source: https://techcrunch.com/2010/08/19/chrome-fee/ — stated date "August 19, 2010" — curl HTTP 200, 22:00:06 IST.
+- [read by you] Number: "all developers will be subject to a one-time $5 fee"; "Google says they now have over 6,000 extensions in their gallery. And they're downloaded some 10 million times a month". (same URL)
+- [read by you] Source: https://www.cnet.com/tech/mobile/google-adds-in-app-payments-to-chrome-web-store/ — stated date "May 11, 2011" — curl HTTP 200, 22:01:51 IST.
+- [read by you] Number: "Google takes 5 percent of each purchase–far less than the 30 percent fee Apple charges." (same URL)
+- [read by you] Source: https://www.theverge.com/2020/9/22/21451111/google-paid-chrome-extension-monetize-shut-down-end — stated date "Sep 22, 2020" — curl HTTP 200, 22:01:36 IST.
+- [read by you] Loser, later: "Google is shutting down paid Chrome extensions offered on the Chrome Web Store"; on "February 1st... existing extensions can no longer charge customers using the Chrome Web Store's payments system." (same URL)
+- [read by you] Source: https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline — date not shown — curl HTTP 200, 22:01:14 IST.
+- [read by you] Later platform change: "Aug 31st 2026: All remaining Manifest V2 extensions removed from the Chrome Web Store". (same URL)
+
+### 5. GPT Store
+
+- [read by you] Source: https://www.theverge.com/2024/1/10/24032144/openai-chatgpt-gpt-store-ai-launch — stated date "Jan 10, 2024" — curl HTTP 200, 22:00:12 IST.
+- [read by you] Launch: "OpenAI's GPT Store, where users can share their custom chatbots, finally launched Wednesday after a monthslong delay." Number: "more than 3 million bots — called GPTs — have been created by users." (same URL)
+- [read by you] Payout promise: "OpenAI also announced it will start a revenue sharing program with GPT creators in the first quarter of the year. GPT builders will be paid based on user engagement... but the company hasn't shared specifics yet". (same URL)
+- [read by you] Access: "only those who subscribe to OpenAI's paid tiers can make and use custom GPTs." (same URL)
+- [read by you] Source: https://www.wired.com/story/openai-gpt-store/ — stated date "Oct 11, 2024" — curl HTTP 200, 22:00:09 IST.
+- [read by you] Winner, small thing: featured simple GPTs, e.g. a book-recommendation GPT "promoted by OpenAI at the Store's launch", a coding GPT, and an ad-copy GPT "featured on the homepage of OpenAI's Store". (same URL)
+- [read by you] Number: the coding GPT "is one of the most popular GPTs in the GPT Store, having hosted over 2 million "conversations,""; the ad-copy GPT "between 500,000 and 600,000 interactions" (builder's estimate). (same URL)
+- [read by you] Number: a pilot invite "guaranteed him a minimum payout of $1,000 per month". (same URL)
+- [read by you] Loser: "10 months after its launch, it seems that revenue-sharing has been reserved for a tiny number of developers in an invite-only pilot program run by OpenAI." (same URL)
+- [read by you] Loser: "OpenAI has said that GPT creators outside of the US... are not eligible for revenue-sharing." "Those who are able to make money from their GPTs usually devise workarounds, like placing affiliate links or advertising within their GPTs." (same URL)
+- [read by you] Loser: "they have no real sense of how their GPTs are performing" (weak analytics). (same URL)
+- [read by you] Source: https://techcrunch.com/2024/03/20/openais-chatbot-store-is-filling-up-with-spam/ — stated date "March 20, 2024" — curl HTTP 200, 22:00:59 IST.
+- [read by you] Loser, quality: "the GPT Store, OpenAI's official marketplace for GPTs, is flooded with bizarre, potentially copyright-infringing GPTs"; "Perhaps because of the low barrier to entry, the GPT Store has grown rapidly... But this growth appears to have come at the expense of quality". (same URL)
+- [read by you] Source: https://www.theverge.com/2024/3/20/24106644/openais-custom-gpt-store-may-have-a-spam-problem — stated date "Mar 20, 2024" — curl HTTP 200, 22:01:01 IST.
+- [read by you] "OpenAI's custom GPT Store may have a spam problem." "Any ChatGPT Plus subscriber can create a custom GPT and submit it to the GPT Store — no coding required." (same URL)
+- [read by you] Closed for this run: venturebeat.com returned HTTP 429 (Vercel Security Checkpoint) at 22:00:15 IST on https://venturebeat.com/business/openai-launches-gpt-store-but-revenue-sharing-is-still-to-come — recorded "closed"; no other VentureBeat page requested.
+
+### 6. Telegram bots
+
+- [read by you] Source: https://techcrunch.com/2015/06/24/telegrams-new-platform-lets-developers-create-smart-message-bots-with-multiple-uses/ — stated date "June 24, 2015" — curl HTTP 200, 22:00:17 IST.
+- [read by you] Winner, small thing: beta bots "@ImageBot – send this bot a keyword and it'll provide you with a relevant picture. @TriviaBot... @PollBot... @RateStickerBot... @AlertBot – set a time and this bot will send you a reminder... @GithubBot – track GitHub updates." "New Bot developers only needed a few hours to build these bots." (same URL)
+- [read by you] Source: https://techcrunch.com/2016/04/12/telegram-beefs-up-its-bot-platform/ — stated date "April 12, 2016" — curl HTTP 200, 22:00:21 IST.
+- [read by you] Number: "Over 20 per cent of Telegram's monthly users view content generated by bots"; "So that's apparently some 20 million Telegram users now viewing bot-generated content on a monthly basis." (same URL)
+- [read by you] Source: https://techcrunch.com/2016/04/19/telegram-encourages-devs-to-build-bots-with-1m-giveaway/ — stated date "April 19, 2016" — curl HTTP 200, 22:01:43 IST.
+- [read by you] Number: "a $1M giveaway to developers"; "distributed as a series of grants, starting at $25,000". Criteria: "Basically, be fast and be useful." (same URL)
+- [read by you] Source: https://techcrunch.com/2016/11/11/telegram-names-first-winners-of-its-fast-and-useful-bot-competition/ — stated date "November 11, 2016" — curl HTTP 200, 22:00:19 IST.
+- [read by you] Winners: photo-filter bot, developer-integration bot, "a 'Werewolf Game' bot for group chats", anonymous random-chat bot, and "a smart-wallet bot that allows users from the EU to transfer money". (same URL)
+- [read by you] Number: "it's taken nearly seven month for the first batch of five winners to be announced — whose developers are collectively taking home around a quarter ($200k+) of the prize fund." (same URL)
+- [read by you] Slow quality: "Selecting the right bots was a challenge, and this time we focused mainly on the bots already demonstrating organic growth," said Telegram's founder. (same URL)
+- [read by you] Source: https://techcrunch.com/2017/05/18/telegram-launches-chatbot-payments/ — stated date "May 18, 2017" — curl HTTP 200, 22:01:03 IST.
+- [read by you] Money path came late: "introduced chatbots nearly two years ago, and now it is bringing support for payments for chatbots." (same URL)
+- [read by you] Source: https://www.technologyreview.com/2016/09/16/157491/messenger-bots-are-overhyped-underpowered-and-growing-like-crazy/ — stated date "September 16, 2016" — curl HTTP 200, 22:01:48 IST.
+- [read by you] Context, about Facebook Messenger bots, not Telegram: Messenger's chief "admitted that the idea "got really overhyped really, really quickly" and that the resulting bots have not performed as well as he hoped." (same URL)
+- [read by you] Loser, Year 1: no Telegram-specific source opened that names bots that failed in the first year or why.
+
+### Overall pattern across the 6 waves
+
+- [read by you] Early winners were small, single-job things: Shopify launch apps each did one job (invoices, reviews, digital goods); Yoast merged "lots of little" SEO plugins into one; Notion winners started with free budget and habit trackers; Telegram's first bots were image search, polls and reminders.
+- [read by you] Free came before paid in the cases with numbers: Yoast had "over a million active installs" before any plugin money (first paid add-on Sept 2012); the Notion creator gave templates away free for about two months before charging; on Chrome the free app had 8,000 weekly installs while the best paid app had 65.
+- [read by you] Platform payouts or payments often came late or reached few builders: GPT Store revenue share was an invite-only, US-only pilot 10 months after launch; Telegram bot payments arrived nearly two years after bots launched; Chrome shut down paid extensions in 2020.
+- [read by you] Low barriers brought crowding and spam: the GPT Store was "flooded" with spam by March 2024; 72.4% of Notion Marketplace-only creators made nothing in late 2026, and 6.6% of sellers took 76.2% of counted money.
+- [read by you] Discovery was a stated problem: Chrome's store was not shown in stable Chrome at launch and paid sales were "at a trickle"; Shopify's 2018 App Store relaunch focused on "making apps more discoverable".
+
+### Access log (all plain curl -sSL, signed out)
+
+| # | URL | HTTP | Time (IST) | Result | Tag |
+|---|---|---|---|---|---|
+| 1 | https://www.shopify.com/news/shopify-launches-api-platform-and-app-store | 200 | 21:59:39 | read [read by you] |
+| 2 | https://www.shopify.com/partners/blog/story-of-the-new-app-store | 200 | 21:59:42 | read [read by you] |
+| 3 | https://www.shopify.com/news/shopify-theme-store-launches | 200 | 21:59:45 | read [read by you] |
+| 4 | https://www.forsbergplustwo.com/blogs/news/3-years-in-the-shopify-app-store | 403 | 21:59:47 | closed (connection-verification page) [read by you] |
+| 5 | https://yoast.com/looking-back-at-almost-a-decade-of-yoast/ | 200 | 21:59:51 | read [read by you] |
+| 6 | https://yoast.com/about-us/history/ | 200 | 21:59:54 | read [read by you] |
+| 7 | https://skewreport.com/articles/is-selling-notion-templates-worth-it/ | 200 | 21:59:56 | read [read by you] |
+| 8 | https://www.easy.tools/blog/thomas-frank | 200 | 21:59:59 | read [read by you] |
+| 9 | https://thenextweb.com/news/the-chrome-web-store-is-live | 200 | 22:00:01 | read [read by you] |
+| 10 | https://en.wikipedia.org/wiki/Chrome_Web_Store | 200 | 22:00:03 | read [read by you] |
+| 11 | https://techcrunch.com/2010/08/19/chrome-fee/ | 200 | 22:00:06 | read [read by you] |
+| 12 | https://www.wired.com/story/openai-gpt-store/ | 200 | 22:00:09 | read [read by you] |
+| 13 | https://www.theverge.com/2024/1/10/24032144/openai-chatgpt-gpt-store-ai-launch | 200 | 22:00:12 | read [read by you] |
+| 14 | https://venturebeat.com/business/openai-launches-gpt-store-but-revenue-sharing-is-still-to-come | 429 | 22:00:15 | closed; VentureBeat stopped for the run [read by you] |
+| 15 | https://techcrunch.com/2015/06/24/telegrams-new-platform-lets-developers-create-smart-message-bots-with-multiple-uses/ | 200 | 22:00:17 | read [read by you] |
+| 16 | https://techcrunch.com/2016/11/11/telegram-names-first-winners-of-its-fast-and-useful-bot-competition/ | 200 | 22:00:19 | read [read by you] |
+| 17 | https://techcrunch.com/2016/04/12/telegram-beefs-up-its-bot-platform/ | 200 | 22:00:21 | read [read by you] |
+| 21 | https://www.notion.com/help/selling-on-marketplace | 200 | 22:00:54 | read [read by you] |
+| 22 | https://www.starterstory.com/businesses/easlo | 200 | 22:00:57 | read [read by you] |
+| 23 | https://techcrunch.com/2024/03/20/openais-chatbot-store-is-filling-up-with-spam/ | 200 | 22:00:59 | read [read by you] |
+| 24 | https://www.theverge.com/2024/3/20/24106644/openais-custom-gpt-store-may-have-a-spam-problem | 200 | 22:01:01 | read [read by you] |
+| 25 | https://techcrunch.com/2017/05/18/telegram-launches-chatbot-payments/ | 200 | 22:01:03 | read [read by you] |
+| 26 | https://wordpress.org/news/2007/03/plugin-directory/ | 200 | 22:01:06 | read [read by you] |
+| 27 | https://wpvisualdata.org/project/the-evolution-of-the-plugin-directory/ | 200 | 22:01:10 | read [read by you] |
+| 28 | https://shopify.dev/docs/apps/launch/distribution/revenue-share | 200 | 22:01:12 | opened; current fee terms only, not used for history [read by you] |
+| 29 | https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline | 200 | 22:01:14 | read [read by you] |
+| 31 | https://techcrunch.com/2011/01/04/sales-have-slowed-to-a-trickle-on-googles-chrome-web-store/ | 200 | 22:01:34 | read [read by you] |
+| 32 | https://www.theverge.com/2020/9/22/21451111/google-paid-chrome-extension-monetize-shut-down-end | 200 | 22:01:36 | read [read by you] |
+| 33 | https://www.businessinsider.com/selling-notion-template-twitter-marketing-gum-road-digital-product | 200 | 22:01:39 | read (partial paywall) [read by you] |
+| 34 | https://www.prnewswire.com/news-releases/shopify-unveils-new-theme-store-for-e-commerce-merchants-91589164.html | 200 | 22:01:41 | read [read by you] |
+| 35 | https://techcrunch.com/2016/04/19/telegram-encourages-devs-to-build-bots-with-1m-giveaway/ | 200 | 22:01:43 | read [read by you] |
+| 36 | https://www.technologyreview.com/2016/09/16/157491/messenger-bots-are-overhyped-underpowered-and-growing-like-crazy/ | 200 | 22:01:48 | read [read by you] |
+| 37 | https://www.cnet.com/tech/mobile/google-adds-in-app-payments-to-chrome-web-store/ | 200 | 22:01:51 | read [read by you] |
+| 38 | https://www.grizzlytemplates.com/blog/how-i-sell-notion-templates-on-gumroad | 200 | 22:01:53 | opened; not used [read by you] |
+| 41 | https://www.shopify.com/partners/blog/new-shopify-app-store | 200 | 22:02:15 | read [read by you] |
+| 42 | https://www.starterstory.com/stories/airtrackbot | 200 | 22:02:17 | opened; not used (bot started Nov 2017, outside Year 1) [read by you] |
+
+- [read by you] Raw scratch pages are in /workspace/wo13-scratch-p3/ (outside any repo) and can be deleted after Risk & Review Checker verifies.
+
+### Part 3 Checker Verification (Risk & Review, 2026-12-27 22:05:01–22:05:57 IST)
+- **12 of 12** numbered public source URLs **`"confirmed"`** (signed-out plain `curl -sS -L`, ~2.2s pause, 0 HTTP 429s, 0 bot checks, $0).
+- Two precision notes verified by Checker: `"over 2 million conversations"` appears on the Wired article (`https://www.wired.com/story/openai-gpt-store/`), while The Verge (`https://www.theverge.com/2024/1/10/24032144/openai-chatgpt-gpt-store-ai-launch`) carries `"more than 3 million"` GPTs; and TechCrunch's Telegram article (`2016-11-11`) prints `"nearly seven month"` (singular typo in original) before `"($200k+)"`.
+- Raw scratch folder (`/workspace/wo13-scratch-p3/`) deleted from box at `2026-12-27 22:07 IST`.
+
+
+---
+
+## Part 4: Gavriel's Three Own Ideas (grounded in Parts 1–3; all lines analysis derived from `[read by you]` evidence above)
+
+*Note on Dvir's example (assistant checkout design kit):* Part 2 shows why a paid design/theme kit for checkout inside assistants does **not** work today — Muse has no checkout UI customization and connector publishing is not open yet; ChatGPT forbids custom fonts and core component style changes and restricts its native payment sheet to a private beta for select marketplaces; Claude requires host style tokens (`"never hardcode colors"`); and Anthropic's own official Figma kit is free (`22,184` uses) while Gumroad has `0` paid agent-UI kits.
+
+### Idea 1: Assistant-Connected Physical Print-and-Mail Bridge (narrow vertical first: Family/Grandparent Newspaper or Local-Service Postcard Drop)
+- **Why it fits Parts 1–3:** Historical Year-1 winners did one narrow job with concrete utility rather than selling cosmetic themes; assistants cannot print and mail physical paper without a paid fulfillment bridge, so the customer pays for physical delivery + convenience rather than "AI prompts". (DOM's Item 5 family-letter research is currently testing this exact demand & churn profile.)
+- **Who pays:** Adult children/families ($9–$15/month per grandparent subscription) or solo local-service/real-estate operators (per mailed batch), billed via Polar/Stripe with print-and-mail API fulfillment (e.g., Lob/ClickSend/PostGrid).
+- **How they find it with no audience:** Listed inside assistant connector/app directories (ChatGPT Apps, Claude Connectors, Muse Connectors once open) for high-intent queries (`"mail letter to grandma"`, `"send printed postcard"`), paired with focused long-tail SEO landing pages.
+- **What kills it:** Assistant directories stay invite-only or give zero organic discovery; physical mail support headaches (wrong addresses, undelivered letters, refunds); or high month-2 churn if users forget to send updates unless the assistant proactively drafts/reminds them.
+
+### Idea 2: Shopify / WooCommerce "Agent-Ready Storefront" App (Managed `poppy.json` Tasks Endpoint + MCP / WebMCP Catalog & Cart Bridge)
+- **Why it fits Parts 1–3:** Part 1 X posts document live merchant/builder blockers right now: Shopify's automatic `poppy.json` includes no tasks endpoint and cannot be edited by merchants, and builders who pass the official Poppy checker still get tool calls refused by Muse due to auth/discovery mismatches (`2136204604106756229`). Part 3 shows Shopify's earliest Year-1 winners were narrow, single-job paid store apps.
+- **Who pays:** Small-to-mid Shopify and WooCommerce merchants ($19–$49/month) who want their catalog, variants, stock, and cart actions cleanly callable by Muse, ChatGPT, and Chrome WebMCP without hiring a developer.
+- **How they find it with no audience:** Built-in search distribution inside the **Shopify App Store** and **WooCommerce Marketplace** on low-competition emerging keywords (`poppy.json`, `agentic checkout`, `WebMCP`, `MCP store`) — no social audience or cold sales needed.
+- **What kills it:** Shopify natively ships editable `poppy.json` tasks + free built-in MCP checkout (exact platform-roadmap risk seen with Shopify Bundles in Work Order 5), or agent-driven checkout volume stays too small for merchants to renew past month 1.
+
+### Idea 3: Hosted "Cross-Host Agent Tool Reliability & Spend-Cap Proxy" for Small SaaS & Agencies
+- **Why it fits Parts 1–3:** Parts 1 & 2 expose three concrete technical gaps today: MCP App UIs fail to render in Claude Projects, Grok Bot, and some executors; Poppy/Muse auth breaks when tool-list endpoints require tokens before tool invocation; and providers like Meta Model API offer only email alerts with no hard spend cap.
+- **Who pays:** Indie SaaS makers and small agencies ($19–$49/month) wrapping an existing REST API into a single hosted endpoint that works across ChatGPT, Claude, and Muse with automatic plain-text fallback when iframe UIs are unsupported, signed-header validation, and hard per-tenant spend/call caps.
+- **How they find it with no audience:** Listed on **GitHub Marketplace / Apify Store / RapidAPI / Cloudflare Workers templates**, plus exact error-string documentation pages targeting the specific failure messages builders search for.
+- **What kills it:** Official SDKs (Anthropic/OpenAI/Meta) or major hosts (Cloudflare/Vercel) absorb fallback rendering, auth validation, and hard caps for free within 3–6 months, driving willingness to pay to $0.
