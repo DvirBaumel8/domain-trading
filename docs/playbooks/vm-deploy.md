@@ -48,6 +48,15 @@ Gavriel, on the VM (as the sudo user). Ask Dvir's yes for this setup first. Prin
 8. Dvir, in GitHub: Settings → Environments → `oracle-vm` (created by the first run) → add the secrets `VM_DEPLOY_SSH_KEY` (the whole private file `dom-deploy`), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 7). Then he deletes the private file from his machine or keeps it only in his password manager. Optional: under the environment, "Deployment branches" = `main` only.
 9. Dry run: Actions → `deploy-vm` → Run workflow, product `api`, sha = the full live API commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
 
+### Steps 5 to 9 by DOM on Dvir's Mac (27 Dec 2026, replaces the hand work above)
+Why there: only that machine has the VM's SSH entry, and a cloud session's GitHub access cannot read or write environment secrets. Dvir asks for it in a local Claude Code session, is present, and does any GitHub login himself. DOM never prints or reads the private file.
+1. `gh auth status`. Not logged in: Dvir runs `gh auth login` himself. Find the VM's SSH entry in `~/.ssh/config`; use the public address already in `~/.ssh/known_hosts` as `$HOST`.
+2. `d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; ssh-keygen -q -t ed25519 -N '' -C dom-deploy -f "$d/k"` (all steps in one script, so the trap covers them).
+3. Over SSH, look first: `sudo ls -la /home/dom-deploy/.ssh`. If `authorized_keys` is there, stop and ask. Else add the step 6 line with `$d/k.pub` (dir 700, file 600, owner `dom-deploy`).
+4. Host key line: take it from the Mac's own `known_hosts` (`ssh-keygen -F "$HOST"`, the `ed25519` line, as `$HOST ssh-ed25519 ...`), which was trusted before; not a fresh scan alone.
+5. `gh secret set <NAME> --env oracle-vm --repo DvirBaumel8/domain-trading` three times, each value from stdin (`< "$d/k"` for the key), never as an argument.
+6. The dry run of step 9 with product `api` and the live sha. Green "nothing to do" = done. Then push nothing by hand: AVC goes up with the next green `avc-tests` on `main`, or run the workflow with `avc`.
+
 ## Gate before any deploy
 1. The product's test workflow is green on `main` (the automatic gate, Dvir 23 Dec). The weekly QA report checks what shipped.
 2. Risk & Review verdict CLEAR where the change touches customers or money (until 26 Dec, when the Risk bot ends).
