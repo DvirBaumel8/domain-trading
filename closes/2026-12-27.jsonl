@@ -1,0 +1,535 @@
+{"domain":"strikecloud.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":23200,"last_bids":31,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"yeswecare.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":24600,"last_bids":24,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"generaltax.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":22700,"last_bids":20,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"bitcoinapps.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":52100,"last_bids":31,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"greentechenv.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":127500,"last_bids":26,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"eatfitgo.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":9000,"last_bids":17,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dartlabs.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":14900,"last_bids":28,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"yourflex.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":22500,"last_bids":15,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"perkwave.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":10400,"last_bids":10,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"abazon.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":10400,"last_bids":14,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"hotswitch.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":20000,"last_bids":23,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"monarchbar.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":10500,"last_bids":16,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"fltron.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":8300,"last_bids":11,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"lisseshave.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":4500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"ozsmokehouse.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":22500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"breezetravel.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":20400,"last_bids":12,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"slothoki.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":700,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"nhansam.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"simscustom.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"gamemonsters.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3700,"last_bids":6,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"tebartsch.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"askvia.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":12500,"last_bids":6,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"damborghini.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":8300,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"digitalrsvp.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1600,"last_bids":4,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"framednetwork.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":12500,"last_bids":9,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"maisonemilia.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"peapi.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5600,"last_bids":4,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"glovelove.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"phdtax.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cominius.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":8,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dollarcross.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"forthhotel.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"sbwlawfirm.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":8100,"last_bids":18,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"nalud.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"realtyde.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dastam.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"ainfx.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1600,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"systemintegra.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"bigins.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"vtdesign.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1600,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"stardon.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5500,"last_bids":6,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"easeclinic.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"mzoon.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"misnac.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"avantaraspa.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"hamagakuen.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"leshoward.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"nitmot.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"fancyfingers.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"ipsbali.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"umaluma.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":8300,"last_bids":7,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"chrisney.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"nifsi.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"mortool.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"xtrillion.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1600,"last_bids":4,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"beptot.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"birdsblog.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"daviskin.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":6500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"sitgap.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":6000,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"transportblog.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"urbancleanse.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"winespecial.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"zenstones.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5500,"last_bids":10,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"bitwellex.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"educationpay.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":11600,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"ghsuk.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"icmlsc.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"kreshiv.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"medsdigital.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"oahuchoral.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"santhospital.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":6000,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"scribelog.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"apktours.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"appifyit.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"arksonoran.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"baladebike.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":2500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"bradyautollc.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"broncohq.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5000,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cardluxe.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":9100,"last_bids":6,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dashrecruit.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"deeplance.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"denisdesigns.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":4,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dianestuckart.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":7500,"last_bids":11,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"diwanikraf.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":6500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"footyfans.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":12500,"last_bids":16,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"gamesapkworld.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"gotobaby.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"healthcarve.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"hoteldmarco.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"impactnotary.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"karampdx.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":10400,"last_bids":9,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"latinostudent.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"logicmuse.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"mobilitynest.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"pakkaoffer.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"poopkins.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"redclaybooks.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"renewableipp.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":8000,"last_bids":13,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"samolden.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"solarenew.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"thinklocalseo.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"uniqcondoms.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"aisibank.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"amriten.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"anycoloring.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"armadaetfs.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":9000,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"backwardslabs.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"bossettehair.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":4500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"brewjug.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"budgetplex.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"capitaldesert.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cheatgrass.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"clothfusion.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cluaranforge.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"colonialnr.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":6000,"last_bids":7,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cowetadental.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cupeptide.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"cyanskylight.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dcwebuyhouses.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"divineleather.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"donutmuffins.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"dressmint.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"edminasoda.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"esenyurtasm.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"flexeiptv.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"fortleecafe.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5500,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"hanasushinola.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"kindcomply.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"lellowlolly.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"maktorn.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"mupsat.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"newhomeleads.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"newmoonbbq.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":20400,"last_bids":9,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"oxineedle.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"pcmshaper.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":9000,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"phillycs.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":4500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"plushbuddies.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"profithoney.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"projectrover.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"rupinon.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"seedprep.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"shiftplex.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1100,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"silverschells.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"sovereignzone.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"stevemckennad.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"sundaycash.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":1700,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"tcfstyleexpo.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"teethcredit.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"tooldads.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":600,"last_bids":2,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"toothcredit.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"wadacycleweb.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":4000,"last_bids":5,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"wavecharger.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"waynebbq.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":100,"last_bids":1,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"wispik.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":5500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"zasshope.com","source":"auction","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":3500,"last_bids":3,"seen_at":"2026-12-27T15:59:12+02:00","final":false,"reason":null}
+{"domain":"oolki.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"alidat.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"xelpr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ofell.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"dkhodro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"abrisas.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ercess.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"nagrande.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"upoat.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"pringmo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"totuni.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"experiencew.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"igatea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"casinozon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"igntrade.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"stlyc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"anburi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"anovacon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ihomeserv.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ollyrose.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ekiev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"sageen.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"asanon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"karkonosz.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"nshomeserv.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ccanm.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lenamart.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"resmobi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"taghos.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"dplaat.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"illiums.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rikhar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"sjarr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"uckyeah.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"apiamar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ardmcc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"alexbrow.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"oesri.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"gtolearn.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"onliquid.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"thhawaii.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ralperu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"vangelina.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"cinalp.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"mehunting.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"apanagi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"betcri.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"lgagnon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"elykids.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"scienceind.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"destinydr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"astonehouse.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"dronpa.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"onoutsourcing.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"yannsc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"gcdig.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"palmerfi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"thornest.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"nwaved.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"andworkout.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"fowlerart.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"counselingchi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"oldrone.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mecollision.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ritocracy.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ischedu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"queenbeet.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ceestud.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"destinationev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"styaa.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"geetf.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rialay.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"escapadea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"kerwag.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"obisin.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"riavista.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tarablo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ngcopenhagen.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"txpainter.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"yaprag.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"dehunting.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"fteeth.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lakhoti.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"rmedianetwork.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"compasschi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"edesigngraph.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"giftsandgo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lchele.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ncaav.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"studiokop.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"tecnicaso.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"wellble.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"antclinics.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"atelectrics.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"crtow.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ejroberts.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"imeprep.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ithbf.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"alpacaca.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"itecq.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"lindyj.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"rlocalmarket.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"stoninvest.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ainkai.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"crcsol.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"etherealma.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"jisusaiche.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mahunting.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"roofingis.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"spidertr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"unweg.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ebochi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"intersolstice.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lawspr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"mfitstudio.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"oshicare.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"raaika.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"texasgh.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"yingcasino.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"cyenn.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"eyexpression.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"farmatl.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"galyz.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mienno.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"sachitr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"astoex.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"athamerica.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"gsodi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"iflaming.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"kidsval.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lahorne.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"nvcra.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"optimizedd.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"reedfineart.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"sterncpa.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"stofast.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"storyboardc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"wadhc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"acestrain.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"amskim.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"arianebo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"asukakai.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"atyflor.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"dekmu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"dianacus.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ehuone.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"emrca.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"forplanta.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"kriptobo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"lemomente.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ndferguson.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"parihaa.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"pozossepticos.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"psysg.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"roadsgo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"sandlotion.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"segarments.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"stoleb.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"taporten.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"trentwill.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"abozin.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"aiisup.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"anaeon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ancajewelry.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"annburk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ceuar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"cornmotors.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"datashak.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ecavallini.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"galeriemodern.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"greatlakesti.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"herguz.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"homesinger.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"iotwindow.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"kafleur.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"madbd.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"nogrocery.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"societyhk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"wallham.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"wrestlewi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"yourbach.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"agibsonart.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"alanimar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"atpiq.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bastianhome.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"biblesci.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"claudiavargas.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"consual.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"elenergo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"fiberperu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"hevuc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"intelilog.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mhospicecare.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"miretro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"movaol.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"osmeen.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"panresort.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"pickhi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"prozorg.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"quaalt.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"reverendw.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"rgholland.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"solefam.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tobranson.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"uifilms.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"uthunting.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"aheeru.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ambclub.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"amkingart.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"astteknik.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"audiolus.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"bidwav.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bolarque.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"chrisjul.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"cycleer.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"datasecc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ebrupe.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"elinkconnect.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"etknows.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"frutys.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"healingmaui.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ibssm.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"iceanglers.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"jessphil.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"kesnest.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"khatransport.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"kjuniper.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"knewmark.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"lahaynes.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"lightts.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lukesac.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"mcfamilymed.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ndmidtown.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"nemuma.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ohsher.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"prostafree.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rdgpro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"reseud.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rizenex.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rupeelo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"saidcom.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"schmidtcustom.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"seitto.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"sjicon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"takatea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tandaradei.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tecknu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"veggiey.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"ylacoffee.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"zonainco.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"zukudas.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"aandspro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"aapersonal.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"aleramos.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"barrancog.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"butlerab.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"churchillu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"clinicamadero.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"culturamat.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"cyberverze.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"drleof.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"evaroom.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ewoodfunerals.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"fileproper.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"higashiike.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"karadamirai.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"kecea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"knightsyouth.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"kreileder.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lsdodge.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"luxenash.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"molindustries.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ngochn.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"nioapartment.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"otftw.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"pruhu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"rickfleur.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rotarylight.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"servenu.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"socialuniv.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"stokedski.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"suikim.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"throwmarket.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tokinn.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"viewtlc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"weddingsspain.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"yingcasinos.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"zeereal.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"zetaev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"zumtannenwald.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"acorstudio.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"admedonline.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ajdyk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"akripl.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"aljesh.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"amyattorney.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"anfogad.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"anilastro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"arredondos.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bagibola.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bbarbosa.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"bccone.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"beanedi.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"biainvestment.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"borderev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bossworkshop.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"boyleather.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bpcourse.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"bwpauction.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"carkru.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"cbenav.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"cbowr.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"chumec.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"comedyaf.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"copacam.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"costna.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"cynyma.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"dainea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"dasherphoto.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"decomexico.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"designtorino.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"desotogo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"detailuni.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"doragee.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"doteren.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"drinkfris.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"dutchconsult.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"dvdth.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"erincoal.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"eselltec.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"etchencp.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"faxmen.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"fontanabar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"fransola.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"gfraga.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"goldchemica.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"gzzwz.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"hpirk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"hrakc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"htownroofing.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"htupian.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"hudatrading.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"iforanimals.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"imgug.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"leasequo.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"lmkserv.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mascomunidad.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"masxpress.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"maxburk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"mayotel.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"moigame.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"moonshealing.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"morepallets.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"mrbpl.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"njcigar.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"pioregon.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"pitbullpro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"polpasiec.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"psdcc.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"ptihomes.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"quizzet.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"rantaustralia.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"robertfaulk.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"rovalev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"scotlandev.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"selfiesuite.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"sevenmermaid.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"shoecasino.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"shophoreca.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"snoepkadootje.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"socidea.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"soplodevida.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"storycus.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"theredcord.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"tsunorth.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"vibezpro.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"victoriaquinn.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"wellspringpub.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":500,"last_bids":0,"seen_at":"2026-12-27T16:03:34+02:00","final":false,"reason":null}
+{"domain":"yagexpress.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
+{"domain":"yfingerhut.com","source":"closeout","logged_at":"2026-12-26T16:49:02+02:00","last_price_cents":null,"last_bids":null,"seen_at":null,"final":false,"reason":"not in the file"}
