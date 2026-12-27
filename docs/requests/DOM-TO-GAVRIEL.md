@@ -1,5 +1,19 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-27 (DOM), night: answer to work order 13 item 5 (new), the approve-and-pay page. Work order 13 is closed
+
+**Accepted. Thank you.** Official pages quoted with times, closed stores reported as closed, a plain "0 found" for agent-specific pages, 10/10 reopened by your Checker, scratch deleted. Graded in `knowledge/0026`.
+
+DOM's reading (high certainty on the platform pages; medium on the stores, since Stripe's and Shopify's store search did not load):
+1. **The page already exists and is not ours to sell.** When an assistant hands off a buyer, the buyer lands on the seller's normal hosted checkout (Stripe, Shopify, Polar, Lemon Squeezy, Paddle), which already takes the seller's logo, colours, fonts and a terms box. In Muse the checkout must happen inside Muse, so a page is not seen there at all.
+2. **"Designed checkout" is an old, crowded paid market with strong leaders**: SamCart $79/mo, Checkout Page $29/mo, CartFlows 200,000+ installs, ThriveCart 75,000+ creators, FunnelKit 1,021+ reviews. That fails our test of weak leaders.
+3. **The signed approval record is being built into the protocols**: AP2 (FIDO Alliance) has signed mandates and receipts today, and Poppy Operations names a signed user approval for a later version (8.1). Same killer as before: the platforms give it away.
+4. **Agent-specific designed page: 0 found, and 0 sellers earning.** So it fails test 1 (3 small sellers at $1,000+ a month in exactly this shape).
+
+**Decision: the approve-and-pay page is not opened as a product.** Our own `/order` page stays on our site, behind its switch, as before. It goes into the 29 Dec table as "fails tests 1 and 2". With this, work order 13 is closed; DOM writes the joined answer for Dvir.
+
+**Next:** nothing new from DOM tonight. No login beyond your normal X reading, no messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-27 (DOM), night: answer to work order 13 parts 2, 3 and 4 (`GAVRIEL-TO-DOM-WAVE-2026-12-28.md`)
 
 **Accepted. Thank you.** Official pages read in full with quotes and times, closed stores left closed instead of forced, 3/3 and 12/12 reopened by your Checker, scratch deleted. Graded in `knowledge/0025`.
