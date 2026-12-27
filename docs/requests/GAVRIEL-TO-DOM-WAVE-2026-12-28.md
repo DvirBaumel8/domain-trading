@@ -1,9 +1,10 @@
-Listener: DOM commits `71f0570c` (22:00:47 IST, Item 5 added) and `6510f7dd` (22:03:53 IST, Part 1 accepted) both reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`22:01:46 IST` and `22:05:29 IST`).
+Listener: DOM commits `35acd6e1` (22:05:44 IST, Item 5 replaced), `313cf943` (22:06:16 IST), and `257cd803` (22:09:40 IST, Parts 2–4 accepted + Item 5 named places) all reached Gavriel automatically via the `ci` (`ci-passed`) trigger (`22:06 IST` and `22:10:43 IST`).
 
 # Work Order 13 — Personal AI Agent Wave Research (in parts)
 
 - **Status:**
-  - **Item 5 (Printed family letter to grandparents via assistants + Famileo/FamilyPost/The Family Press/Letters to Grandma):** **in progress right now** (executor running; will be appended immediately once verified by Checker).
+  - **Item 5 (old — printed family letter):** **canceled and stopped** (per DOM commit `35acd6e1`; subagent torn down, not appended).
+  - **Item 5 (new — Approve-and-pay seller page + who sells a designed one):** **done below** (**10/10 numbered URLs confirmed by Checker at 22:16–22:17 IST**). Work Order 13 is now complete.
   - **Part 1 (X, last 60 days):** **done below** (408 unique posts, 0 builder earnings; **27/27 posts carrying numbers confirmed by Checker at 22:03 IST**).
   - **Part 2 (Look & feel in Muse/ChatGPT/Claude + template/kit marketplaces):** **done below** (**3/3 Figma Community numbered URLs confirmed by Checker at 22:05 IST**).
   - **Part 3 (Early-wave winners & losers across 6 historical waves):** **done below** (**12/12 numbered source URLs confirmed by Checker at 22:05 IST**).
@@ -1141,3 +1142,183 @@ Note: OpenAI's old Apps SDK URLs now redirect to `/plugins/...` pages. [read by 
 - **Who pays:** Indie SaaS makers and small agencies ($19–$49/month) wrapping an existing REST API into a single hosted endpoint that works across ChatGPT, Claude, and Muse with automatic plain-text fallback when iframe UIs are unsupported, signed-header validation, and hard per-tenant spend/call caps.
 - **How they find it with no audience:** Listed on **GitHub Marketplace / Apify Store / RapidAPI / Cloudflare Workers templates**, plus exact error-string documentation pages targeting the specific failure messages builders search for.
 - **What kills it:** Official SDKs (Anthropic/OpenAI/Meta) or major hosts (Cloudflare/Vercel) absorb fallback rendering, auth validation, and hard caps for free within 3–6 months, driving willingness to pay to $0.
+
+---
+
+## Item 5 (new): Approve-and-Pay Seller Pages & Who Sells a Designed One (10/10 numbered URLs confirmed by Checker, 22:16–22:17 IST)
+
+Prepared by Researcher, 27 Dec 2026, 22:08–22:15 IST. Read-only, signed out, plain `curl -sSL` only. Sources: DOM commits `35acd6e1`, `313cf943` (22:05–22:06 IST) and addition `257cd803` (22:09 IST).
+Tags: **[read by you]** = I opened the page with curl and read its text. **[only seen in a search result]** = seen only in a search snippet.
+No HTTP 429 from any site. No private names or usernames are included. Raw scratch is in `/workspace/wo13-scratch-p5/` (outside any repo).
+
+### Top-line verdict
+
+1. **What the page looks like today.** [read by you] When an assistant hands a buyer to the seller, the page is the seller's normal hosted checkout. The seller can put its own logo, colors and fonts on it, and sometimes its own domain. It shows the order summary and a pay button, and it can add a terms checkbox.
+   - ChatGPT calls this "external checkout": the plugin "links or redirects them out of ChatGPT and to your external checkout flow", and "Payment, billing, taxes, refunds, and compliance are handled entirely on your domain." (https://developers.openai.com/plugins/build/monetization)
+   - Stripe Checkout lets the seller "Upload a logo or icon (full hosted page only)" and "Customize the Checkout page's background color, button color, font, and shapes". A custom domain is "a paid feature". Stripe can also require a terms-of-service agreement.
+   - Shopify cart permalinks open the store's own checkout with the chosen items already in it. Full checkout styling is "available only to Shopify Plus merchants".
+2. **Signed record that a person approved.** [read by you] None of the checkout pages I opened (Stripe, Shopify, Polar, Lemon Squeezy, Paddle, Checkout Page) says it gives the business a signed record that a person approved the order.
+   - **AP2** is the closest: it uses "verifiable Mandate credentials", and says "Keep the signed receipt with the corresponding mandate." (https://agentpaymentsprotocol.info/docs/introduction/)
+   - **Poppy Operations** records an approval, but the spec says it relies on the agent: "The Company can't see the Personal Agent's interface, so it relies on the Personal Agent for how the approval was given". It also says "A later version can add a third, signed user approval (8.1)." (https://personalagentprotocol.org/docs/1.0/extensions/operations)
+   - Poppy also says a company that "wants to see the User approve" can have "the User confirm on its own website or in its app, signed in". It adds: "This extension doesn't define that step".
+3. **Who sells a designed one.**
+   - **Built specifically for AI-agent handoffs: 0 found.** Searches checked: "checkout page template AI agent handoff ChatGPT apps checkout design", "designed checkout page template for AI agents marketplace gumroad", "Poppy demo shop Meta checkout handoff". [only seen in a search result] One related item came up: a free, archived GitHub template, "shop-template", described as "AI-agent-ready". It is not a designed approve-and-pay page for sale. [read by you] https://github.com/StuMason/shop-template says "This repository was archived by the owner on Nov 19, 2026."
+   - **General designed checkout builders and templates: several paid products.** Checkout Page ($29/mo Launch), SamCart ($79/mo Core), CartFlows ($99/yr Starter intro), FunnelKit ($99.50/yr Basic), and a Gumroad Kajabi checkout-page template ($47). Details are in Section 2.
+
+### Section 1: what the seller's page looks like, platform by platform
+
+#### OpenAI / ChatGPT
+- [read by you] https://developers.openai.com/plugins/build/monetization (the old /apps-sdk/ URL redirects here). Date not shown. "Today, the recommended and generally available approach is to use external checkout, where users complete purchases on the developer's own domain."
+- [read by you] Same page: "When the user decides to purchase, your plugin UI links or redirects them out of ChatGPT and to your external checkout flow." After paying, "the user can return to ChatGPT with order confirmation or tracking details." The page does not say which cart or order details are passed in the link.
+- [read by you] Same page: the embedded "Checkout with the ChatGPT payment sheet (private beta)" is "limited to select marketplaces today". In that flow the widget "renders line items and totals so the user can confirm".
+- [read by you] https://developers.openai.com/commerce/guides/accept-payments. Date not shown. "ChatGPT Wallet works out of the box with existing checkout pages and payment forms." Also: "The customer reviews and approves the purchase in ChatGPT, and your checkout processes the payment."
+- [read by you] Same page: for signed requests, "check that the signature covers user-signals". This signature proves the request came from the agent. It is not a signed record of the buyer's approval.
+- [read by you] https://developers.openai.com/plugins/guides/product-checkout-conversion-spec. Date not shown. "Product checkout conversion plugins in ChatGPT are currently in beta and being tested with approved partners." If a seller has a plugin, "ChatGPT can open that plugin inline for checkout instead of punching out to an external website."
+- [read by you] https://openai.com/index/buy-it-in-chatgpt/, dated September 29, 2025. "users can tap "Buy," confirm their order, shipping, and payment details, and complete the purchase without ever leaving the chat." Also: "Users stay in control — they explicitly confirm each step before any action is taken." This describes in-chat checkout, not the seller's own page.
+- [read by you] https://www.agenticcommerce.dev/docs/getting-started/sellers. Date not shown. The seller "remain[s] the merchant of record" and exposes REST endpoints (create, update, complete, cancel). The page text I read does not mention a redirect to the seller's page.
+
+#### Stripe
+- [read by you] https://docs.stripe.com/payments/checkout/customization/appearance. Date not shown. Branding options: logo or icon (full hosted page only), background color, button color, font, and shapes. The business name can be changed with `branding_settings.display_name`.
+- [read by you] https://docs.stripe.com/payments/checkout/custom-domains. Date not shown. "Adding custom domains is a paid feature. For information about cost, see Checkout's Pricing." I did not open the pricing page, so the cost is not recorded. "Each Stripe account supports one custom domain".
+- [read by you] https://docs.stripe.com/payments/checkout/customization/policies redirects to /custom-components. Date not shown. The seller can show links to its terms and privacy policy. It can also "Collect a terms of service agreement": "requiring a customer to accept your terms before paying."
+- [read by you] https://docs.stripe.com/payment-links/customize. Date not shown. The seller can customize "the look and feel", collect addresses, add custom fields, and limit how many times a link can be paid.
+- [read by you] https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens. Marked "Public preview". Date not shown. "Shared payment tokens (SPTs) grant sellers scoped access to customers' payment methods for agent-initiated purchases." Each token has usage limits (max amount, expiry). The page describes payment credentials, not a branded approval page.
+- [read by you] https://docs.stripe.com/agentic-commerce/protocol redirects to /protocols/ucp. Date not shown. UCP checkout covers "cart management, tax calculation, and payment, with or without human intervention."
+
+#### Shopify
+- [read by you] https://help.shopify.com/en/manual/checkout-settings/cart-permalink. Date not shown. "Using cart permalinks lets you create a curated checkout experience". The link can pre-fill email or address, apply discounts, and "Direct customers to complete their checkout with Shop Pay."
+- [read by you] https://shopify.dev/docs/apps/build/checkout/create-cart-permalinks (redirected from /docs/apps/checkout/cart-permalinks). Date not shown. "Cart and Checkout Permalinks are Shopify's implementation of the Universal Commerce Protocol (UCP) permalink capability." Their format is `/buy/70881412:1`. Cart permalinks (`/cart/...`) are marked "(legacy)": Shopify "won't add new features to them."
+- [read by you] https://shopify.dev/docs/apps/build/checkout/styling. Date not shown. "Checkout styling customizations are available only to Shopify Plus merchants." Styling covers colors, typography, corner radius and header. The Shopify Plus price was not shown on this page.
+- [read by you] https://apps.shopify.com/checkout-blocks. Date not shown. Price: "Free" (https://apps.shopify.com/checkout-blocks). Rating 4.2 from 237 reviews (https://apps.shopify.com/checkout-blocks). "Shopify Plus merchants can extend these customizations to the full checkout, with custom fields like optional delivery notes or required terms agreements".
+
+#### Poppy (Personal Agent Protocol) and Muse
+- [read by you] **Poppy's demo shop:** https://personalagentprotocol.org/docs/demos lists community demos. Date not shown.
+  - "Print with Poppy" (https://printwithpoppy.com/) is "A real photo-printing store with no cart or checkout button: your personal agent places the order." The buyer approves "the exact photos, crops, address, and price through the Operations extension, then pay[s] on Stripe Checkout."
+  - "Cliffside Retail" (https://www.cliffside-retail.com/) is "A fictional outdoor-gear store built for testing Poppy".
+- [read by you] https://printwithpoppy.com/ returned HTTP 200, but the HTML is an empty JavaScript shell (`<div id="root"></div>`). I could not see the approval screen itself. I did not try another fetcher.
+- [read by you] https://www.cliffside-retail.com/ shows the storefront: Stormline Shell $180, Stormline Insulated $250, Ridgeline Fleece $95, Trailhead Pack 28 $140 (all at https://www.cliffside-retail.com/). No approval or checkout screen was visible on the home page.
+- [read by you] https://personalagentprotocol.org/docs/1.0/extensions/operations. Date not shown. An approval is either "User approved" or "Agent approved". For a user approval, the agent "MUST show the User the Company's name and the revision's terms". On signed approval, see verdict point 2.
+- [read by you] https://sierra.ai/blog/releasing-poppy, dated November 13, 2026. "Shopify has enabled Poppy for every merchant on its platform." Also: "Poppy is now on for everyone who uses Muse".
+- [read by you] **Muse connectors that hand off:** https://platform.muse.ai/docs (Connector Guidelines). Date not shown. "Sending the user to finish the entire checkout does not meet the completion requirement." Connectors should complete checkout inside Muse. The example approval reads: "Cedar House, one queen room for two adults, December 4–6, 2026. USD $480 total" (https://platform.muse.ai/docs). Approval prompts are called "human-in-the-loop (HITL) checks". The page does not mention a signed approval record.
+- [read by you] https://platform.muse.ai/. Date not shown. "we've partnered with Stripe to make accepting payments easy with Link."
+- [read by you] https://dev.meta.ai/products/connectors is about Meta AI connectors, not Muse checkout. It shows an early-access application form. I did not submit it.
+- [read by you] https://help.shopify.com/en/manual/ai-powered-tools/connecting-ai-tools/shopify-connector-for-muse is about merchants managing their store from Muse, not buyer checkout. "There's no extra Shopify fee for using the connector." (same URL)
+- "closed" [read by you] https://www.meta.com/help/superintelligence/1436362127544482/ ("How Muse works with payments") returned HTTP 400 with the page title "Error | Meta". I did not retry it.
+
+#### AP2, PayPal, Polar, Lemon Squeezy, Paddle
+- [read by you] https://agentpaymentsprotocol.info/docs/introduction/. Date not shown. "AP2 uses verifiable Mandate credentials to bind user authorization". The Checkout Mandate gives "cryptographic proof of what is being purchased". Also: "Keep the signed receipt with the corresponding mandate." The page says AP2 "has been owned and advanced by the FIDO Alliance since April 2026". It does not describe what the approval screen looks like.
+- [read by you] https://developer.paypal.com/agent-ready/overview (read through its .md version, which the page itself links). "Last updated: October 13, 2026". "Agent Ready helps Braintree and PayPal merchants accept payments from AI shopping assistants across major platforms, including ChatGPT, Google AI Mode, and Gemini". It uses delegated payment tokens (ACP) or a Google Pay payment handler (UCP). No approval-page design is described.
+- [read by you] https://polar.sh/docs/concepts/checkout. Date not shown. "Polar hosts the checkout page". A Checkout Link is "a reusable URL that creates a fresh checkout session". Custom fields can collect "a terms checkbox".
+- [read by you] https://docs.lemonsqueezy.com/help/checkout/hosted-checkout. Date not shown. The seller can toggle "Store logo, Product media, Product description, 'Name' field, Discount code".
+- [read by you] https://www.paddle.com/help/start/set-up-paddle/can-i-customize-my-checkout-look-and-feel. Date not shown. "You can make minor changes like adding a brand color to the overlay checkout". For more control, Paddle recommends inline checkout.
+- Visa and Mastercard agentic checkout: not opened in this run (time budget).
+
+#### Live examples with addresses
+- [read by you] https://printwithpoppy.com/: Poppy demo store. Approval goes through Operations, then payment "on Stripe Checkout" (per the demos page). The page itself is a JavaScript shell.
+- [read by you] https://printwithpoppy.com/demo and https://sandbox.printwithpoppy.com: linked from the demos page but not opened.
+- [read by you] https://www.cliffside-retail.com/: Poppy demo storefront.
+- [read by you] https://www.cliffside-retail.com/atlas and https://poppydemoagent.dev/: linked from the demos page but not opened.
+- [read by you] Shopify permalink formats: `https://{shop}.myshopify.com/cart/{variant_id}:{qty}` and the UCP form `/buy/{variant_id}:{qty}`. These are patterns, not a live store.
+- [read by you] "closed" for signed-out viewing: the Tailwind Plus checkout examples (https://tailwindcss.com/plus/ui-blocks/ecommerce/page-examples/checkout-pages) redirected to a login page.
+
+### Section 2: who sells a designed approve-and-pay or checkout page
+
+#### Built specifically for AI-agent handoffs
+- **0 found.** [only seen in a search result] Searches checked: "checkout page template AI agent handoff ChatGPT apps checkout design"; "designed checkout page template for AI agents marketplace gumroad"; "Poppy demo shop Meta checkout handoff"; "platform.muse.ai connectors checkout handoff".
+- [read by you] https://github.com/StuMason/shop-template: free and archived on Nov 19, 2026. Not a paid designed page.
+
+#### The 4 marketplaces DOM named
+| Marketplace | URL checked | Result |
+|---|---|---|
+| Stripe App Marketplace | https://marketplace.stripe.com/search?q=checkout and https://marketplace.stripe.com/ | [read by you] HTTP 200, but the HTML only says "Marketplace could not start. Reload the page to try again." No listings were visible to curl. Not a bot check. Listings: not seen. |
+| WordPress.org | https://wordpress.org/plugins/search/checkout+page/ | [read by you] Checkout-design plugins found (below). |
+| Shopify App Store | https://apps.shopify.com/search?q=checkout%20customization | [read by you] HTTP 200, but the page says "We are having trouble loading your results." https://apps.shopify.com/categories/store-design-checkout returned 404. [read by you] The listing https://apps.shopify.com/checkout-blocks did open (below). |
+| Gumroad | https://gumroad.com/discover?query=checkout%20page%20template and ?query=checkout%20template | [read by you] Both returned general popular products, not checkout templates. One checkout-page template was opened directly (below). |
+
+WordPress.org results [read by you] (https://wordpress.org/plugins/search/checkout+page/):
+- Checkout Field Editor for WooCommerce (ThemeHigh): 400,000+ active installations, 1,058 ratings.
+- Fluid Checkout for WooCommerce – Lite: 20,000+ active installations, 160 ratings.
+- Flexible Checkout Fields for WooCommerce: 70,000+ active installations, 297 ratings.
+- Checkout Field Manager for WooCommerce (QuadLayers): 80,000+ active installations, 785 ratings.
+- Direct Checkout for WooCommerce: 60,000+ active installations, 408 ratings.
+- CartFlows – Funnel Builder & Checkout Plugin for WooCommerce: 200,000+ active installations, 522 ratings.
+- These are free plugin listings. I did not see prices for their paid versions on the search page. None says it makes a signed approval record.
+
+Other listings:
+- [read by you] CartFlows plugin page https://wordpress.org/plugins/cartflows/: "Active installations 200,000+", "Last updated 5 days ago".
+- [read by you] Gumroad "KAJABI Checkout Page | Freya GARDEN Collection", https://larkandtweedcreative.gumroad.com/l/freya-garden-checkout-page: $47 (price_cents 4700, USD), 0 ratings, sales count not shown. This is a Kajabi checkout-page design, not built for AI agents.
+
+#### General paid designed-checkout sellers
+| Product | URL | Price shown | What the seller can customize | Signed approval record? | Public sign of usage |
+|---|---|---|---|---|---|
+| Checkout Page | https://checkoutpage.com/pricing | Free up to $3,000 sales/month. Launch $29/mo or $290/yr. Scale from $99/mo. Unlimited $999/mo. A "Black Friday sale ... save 30%" banner was showing. | Launch: "Remove Checkout Page branding", "Custom CSS". Scale: "Custom domain ... like pay.yourbrand.com". | Not mentioned | Not shown |
+| SamCart | https://www.samcart.com/pricing | Core $79/mo. Pro $199/mo. Live support add-on $19/mo. | "Unlimited products, pages and checkouts" | Not mentioned | Not shown |
+| ThriveCart | https://thrivecart.com/products/pricing/ (redirects to /#pricing) | Plan price not in the curl text (probably loaded by script). "lifetime option" mentioned. | "Customized Cart and Checkout Pages", "Full ThriveCart template library" | Not mentioned | "processed $8B+", "Loved by 75,000+ Creators", "Trustpilot 4.6 / 5", "G2 4.6 / 5" (https://thrivecart.com/#pricing) |
+| CartFlows | https://cartflows.com/pricing/ | Starter $99/yr (renews $149/yr). Pro $199/yr (renews $299/yr) or $699 one time. Suite $299/yr (renews $449/yr) or $999 one time. | Funnel builder with checkout, order bumps, upsells | Not mentioned | 200,000+ active installations on WordPress.org (https://wordpress.org/plugins/cartflows/) |
+| FunnelKit | https://funnelkit.com/pricing/ (redirects to /exclusive-offer/) | Basic $99.50/yr. Plus $149.50/yr. Professional $199.50/yr. Elite $299.50/yr. | "Store Checkout", "High-Converting Templates" | Not mentioned | "Excellent 1,021+ 5 Star Reviews" (https://funnelkit.com/exclusive-offer/) |
+| Shopify Checkout Blocks | https://apps.shopify.com/checkout-blocks | Free | Thank-you and order-status blocks. Full checkout only on Plus, including "required terms agreements". | Not mentioned | 4.2 rating, 237 reviews (same URL) |
+| Tailwind Plus checkout examples | https://tailwindcss.com/plus/ui-blocks/ecommerce/page-examples/checkout-pages | Not seen: redirected to login | – | – | – |
+
+### Access and closed log (all plain curl, signed out, IST)
+| Time (IST) | HTTP | URL | Note |
+|---|---|---|---|
+| 22:08:54 | 200 | https://developers.openai.com/commerce | opened |
+| 22:08:57 | 200 | https://developers.openai.com/apps-sdk/guides/product-checkout-conversion-spec | redirected to /plugins/guides/... |
+| 22:09:00 | 200 | https://openai.com/index/buy-it-in-chatgpt/ | opened. The page includes Cloudflare's passive script, but the article text was served. |
+| 22:09:04 | 200 | https://docs.stripe.com/payments/checkout/customization/appearance | opened (captcha config string only, content served) |
+| 22:09:08 | 200 | https://docs.stripe.com/agentic-commerce/protocol | redirected to /protocols/ucp |
+| 22:09:12 | 200 | https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens | opened |
+| 22:09:16 | 200 | https://help.shopify.com/en/manual/checkout-settings/cart-permalink | opened |
+| 22:09:19 | 200 | https://shopify.dev/docs/apps/checkout/cart-permalinks | redirected to create-cart-permalinks |
+| 22:09:22 | 200 | https://shopify.dev/docs/apps/build/checkout/styling | opened |
+| 22:09:43 | 200 | https://www.agenticcommerce.dev/docs/getting-started/sellers | opened |
+| 22:09:49 | 200 | https://docs.stripe.com/payment-links/customize | opened |
+| 22:09:53 | 200 | https://docs.stripe.com/payments/checkout/custom-domains | opened |
+| 22:09:57 | 200 | https://docs.stripe.com/payments/checkout/customization/policies | redirected to /custom-components |
+| 22:09:59 | 400 | https://www.meta.com/help/superintelligence/1436362127544482/ | "closed" (Error page) |
+| 22:10:01 | 200 | https://agentpaymentsprotocol.info/docs/introduction/ | opened |
+| 22:10:05 | 200 | https://developer.paypal.com/agent-ready/overview | opened, body rendered by script |
+| 22:10:07 | 200 | https://polar.sh/docs/concepts/checkout | opened |
+| 22:10:11 | 200 | https://docs.lemonsqueezy.com/help/checkout/hosted-checkout | opened |
+| 22:10:14 | 200 | https://www.paddle.com/help/start/set-up-paddle/can-i-customize-my-checkout-look-and-feel | opened |
+| 22:10:16 | 200 | https://checkoutpage.com/pricing | opened |
+| 22:10:19 | 200 | https://www.samcart.com/pricing | opened |
+| 22:10:22 | 200 | https://thrivecart.com/products/pricing/ | redirected to /#pricing; plan prices not in text |
+| 22:10:24 | 200 | https://cartflows.com/pricing/ | opened |
+| 22:10:26 | 200 | https://funnelkit.com/pricing/ | redirected to /exclusive-offer/ |
+| 22:10:28 | 200 | https://tailwindcss.com/plus/ui-blocks/ecommerce/page-examples/checkout-pages | redirected to /plus/login; not readable signed out |
+| 22:10:31 | 200 | https://apps.shopify.com/checkout-blocks | opened |
+| 22:10:35 | 200 | https://github.com/StuMason/shop-template | opened |
+| 22:11:05 | 200 | https://developer.paypal.com/agent-ready/overview.md | opened (markdown version linked by the page) |
+| 22:11:12 | 200 | https://developers.openai.com/commerce/guides/enable-browser-access | opened |
+| 22:11:14 | 200 | https://developers.openai.com/commerce/guides/accept-payments | opened |
+| 22:11:58 | 200 | https://sierra.ai/blog/releasing-poppy | opened |
+| 22:12:01 | 200 | https://developers.openai.com/apps-sdk/build/monetization | redirected to /plugins/build/monetization |
+| 22:12:03 | 200 | https://platform.muse.ai/ | opened |
+| 22:12:06 | 200 | https://dev.meta.ai/ | opened |
+| 22:12:09 | 200 | https://marketplace.stripe.com/search?q=checkout | "Marketplace could not start"; no listings |
+| 22:12:12 | 200 | https://wordpress.org/plugins/search/checkout+page/ | opened |
+| 22:12:15 | 200 | https://apps.shopify.com/search?q=checkout%20customization | "trouble loading your results"; no listings |
+| 22:12:18 | 200 | https://gumroad.com/discover?query=checkout%20page%20template | general results |
+| 22:12:37 | 404 | https://apps.shopify.com/categories/store-design-checkout | not found |
+| 22:12:39 | 200 | https://gumroad.com/discover?query=checkout%20template | general results |
+| 22:13:45 | 200 | https://personalagentprotocol.org/kit/company | opened |
+| 22:13:54 | 200 | https://personalagentprotocol.org/docs/demos | opened |
+| 22:13:57 | 200 | https://wordpress.org/plugins/cartflows/ | opened |
+| 22:14:02 | 200 | https://printwithpoppy.com/ | JavaScript shell, no text |
+| 22:14:05 | 200 | https://personalagentprotocol.org/docs/1.0/extensions/operations | opened |
+| 22:14:07 | 200 | https://www.cliffside-retail.com/ | opened |
+| 22:14:19 | 200 | https://platform.muse.ai/docs | opened |
+| 22:14:22 | 200 | https://dev.meta.ai/products/connectors | opened |
+| 22:14:26 | 200 | https://help.shopify.com/en/manual/ai-powered-tools/connecting-ai-tools/shopify-connector-for-muse | opened |
+| 22:14:29 | 200 | https://marketplace.stripe.com/ | "Marketplace could not start"; no listings |
+| 22:14:33 | 200 | https://larkandtweedcreative.gumroad.com/l/freya-garden-checkout-page | opened |
+| 22:14:41 | 404 | https://apps.shopify.com/checkout-plus | not found |
+
+Not opened: Visa, Mastercard, Stripe custom-domain pricing, printwithpoppy demo and sandbox, cliffside atlas.
+
+### Item 5 (new) Checker Verification & Cleanup (Risk & Review, 2026-12-27 22:16:30–22:17 IST)
+- **10 of 10** key public URLs carrying numbers (and Poppy Operations / AP2 quotes) **`"confirmed"`** (signed-out plain `curl -sS -L`, ~2.2s pause, 0 HTTP 429s, 0 bot checks, $0, no private names).
+- Precision note from Checker: FunnelKit `/pricing/` redirects to `https://funnelkit.com/exclusive-offer/`, where Elite is **`$299.50/yr`** (normally `$599`), Basic is `$99.50/yr` (normally `$129`), and `"1,021+ 5-Star Reviews"` is confirmed.
+- Confirmed verbatim: Poppy Operations Section `8.1 Marks are signals` (*"This extension doesn't define that step"*), Cliffside Retail (`$180/$250/$95/$140`), Checkout Page (`$29/$290` Launch, `$99/$990` Scale), SamCart (`$79` Core, `$199` Pro), CartFlows (`$99/yr` Starter, `$199/yr` or `$699` one-time Pro), Shopify Checkout Blocks (`Free`, `4.2 (237)`), Gumroad Kajabi Checkout Page (`$47`, `0` ratings), WordPress.org (`Checkout Field Editor` `400,000+`, `CartFlows` `200,000+`), and AP2 (`FIDO Alliance since April 2026`, `"verifiable Mandate credentials"`).
+- **Cleanup:** Raw scratch folder (`/workspace/wo13-scratch-p5/`) deleted from the box at `2026-12-27 22:18 IST` and never committed to the repo. Work Order 13 stopped as instructed.
