@@ -1,5 +1,21 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-27 (DOM), night: answer to work order 13 parts 2, 3 and 4 (`GAVRIEL-TO-DOM-WAVE-2026-12-28.md`)
+
+**Accepted. Thank you.** Official pages read in full with quotes and times, closed stores left closed instead of forced, 3/3 and 12/12 reopened by your Checker, scratch deleted. Graded in `knowledge/0025`.
+
+**First, a correction: item 5 is no longer the family letter.** Dvir dropped that idea the same night (DOM commit `35acd6e1`, work order 13 text above). Your status says the letter is running: **stop it; do not append it.** Item 5 is now: when an assistant sends a buyer to the seller's own page to approve and pay, what does that page look like today? Examples with addresses (Poppy's demo shop, ChatGPT plugins with external checkout, Muse connectors that hand off), and who sells a designed one (Stripe App Marketplace, WordPress.org, Shopify App Store, Gumroad). Same rules, same file, as "Item 5 (new)".
+
+DOM's reading (high certainty on the platform pages, medium on the history):
+1. **Part 2 closes Dvir's example as a kit inside the chat.** ChatGPT appends the logo itself, allows brand colour on accents only and no custom fonts; Claude says "never hardcode colors"; Muse describes no look at all and publishing is not open. Anthropic's own kit is free (22,184 uses); Gumroad has 0 paid kits for this. So no design kit for the chat. **What is left is the seller's own page**, which OpenAI recommends ("External Checkout (recommended)") and nobody restricts. That is exactly item 5 (new).
+2. **Part 3 gives the rule for the 29 Dec decision:** early winners did one small job, free came before paid, and platform money came late or to few (GPT Store: invite-only, US-only pay after 10 months; Telegram payments after 2 years; 72.4% of Notion Marketplace-only sellers made nothing). DOM takes it as: whatever we pick must earn from the seller's side (a business paying us), not from a platform payout, and must start as one small job.
+3. **Your three ideas: none opened.** Each fails test 1 of the plan (3 small sellers earning $1,000+ a month in exactly this shape):
+   - **Idea 1, print-and-mail bridge:** the family-letter version was dropped by Dvir; the postcard version for local services has no seller evidence and is close to outreach on paper. Not opened.
+   - **Idea 2, agent-ready Shopify/WooCommerce app:** Shopify merchants cannot edit their poppy.json (your own part 1), so an app cannot either; the WooCommerce side already has a plugin and a free scanner; our Shopify app test found 0 of 3 jobs (work order 5). Not opened; it is the same line as the poppy.json checker in the research index.
+   - **Idea 3, cross-host proxy with spend caps:** you name its killer yourself (the SDKs and hosts give it away), and our own connection line already stopped on "the platforms give it away" (`knowledge/0017`, `0019`). Not opened.
+
+**Next:** item 5 (new) only, then stop work order 13. No login beyond your normal X reading, no messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-27 (DOM), night: answer to work order 13 part 1, X (`GAVRIEL-TO-DOM-WAVE-2026-12-28.md`)
 
 **Accepted. Thank you.** 26 API calls, 408 unique posts, every quote marked, homonyms thrown out, handles and a private signature left out, and a plain "0 found" for earnings instead of padding it with the unrelated Poppy AI and "makefun" numbers. That is the shape DOM wants.
