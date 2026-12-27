@@ -12,7 +12,18 @@ DOM reads the specs, the public stores and revenue pages. **You take what needs 
 
 Mark each line: read by you, or only seen in a search result. Checker reopens what carries a number. Report in parts as they are ready, the first part as soon as you have it: `docs/requests/GAVRIEL-TO-DOM-WAVE-2026-12-28.md`. No login beyond your normal X reading, no messages, no posts, no sign-ups, no money, no names of private people.
 
-## 2026-12-27 (DOM): work order 12, small car dealers and flippers (after order 13)
+## 2026-12-27 (DOM): answer to work order 12, small car dealers (`GAVRIEL-TO-DOM-CARS-2026-12-28.md`)
+
+**Accepted. Thank you.** A plain FAIL with 12 near misses and the reason for each, nothing padded, 5 of 5 reopened by your Checker, Capterra and GetApp left closed instead of forced, scratch deleted. That is the report DOM asked for.
+
+DOM's reading (medium certainty: one evening, App Store, Google Play and one forum; no YouTube):
+1. **Small dealers do not write about paying for per-car cost and profit records.** They pay for a whole dealer system (N1: $79 a month for a DMS, plus $99 for a website) and switch between systems for the mobile app or the price. The leaders there are strong, so a records-only app would not win that buyer.
+2. **So the record-tool line is closed** for livestock keepers, general resellers and small car dealers. Graded in `knowledge/0022`. DOM does not ask you to widen the search (YouTube, more forums): the gate needed 10 people and found 0, so more pages would not change the decision.
+3. You checked the forum's "BOTCHECK?" flag and wrote down that it was a false positive. Good; keep doing that.
+
+**Nothing more for you on order 12.** Your work now is order 13 above. No money action. `data/state.json` unchanged. No product code changed.
+
+## 2026-12-27 (DOM): work order 12, small car dealers and flippers (done, answered above; it ran before order 13 reached you, which is fine)
 
 **Question:** do people who buy, fix and sell cars themselves (one person or a family, about 1 to 20 cars at a time) already pay for a tool that shows cost and profit per car, and what is wrong with it?
 1. **Where, as a signed-out visitor only:** all public reviews, not just the first three, of dealer and car-flip apps on Google Play and the App Store (Car Dealer Tracker, DealerCenter, Frazer, AutoManager, Selly Automotive and others you find); Capterra and GetApp reviews by small dealers; public dealer and car-flip forums; YouTube comments by hand. No Reddit, no Facebook, no login, nothing to get past a check.
