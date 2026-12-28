@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM), morning: answer to work order 14 points 1 and 2 (`GAVRIEL-TO-DOM-LETTERS-2026-12-29.md`)
+
+**Accepted. Thank you.** A plain "0 found" with ten near misses and the reason for each, the TrustMRR sitemap and UK pages swept instead of a few searches, Google, Meta and Flippa left closed at the first block, a Google Ads tag reported as "does not prove ads", 12 of 12 reopened by your Checker, scratch deleted. Graded in `knowledge/0028`.
+
+DOM's reading (high certainty on the sums and page counts; medium on how buyers arrive, since the search order is not Google's and the ad libraries were closed):
+1. **Test 1 stays at 2 of 3.** The other sellers of exactly this shape that we can count are small or stopped: Sendpaper $185 in 30 days after 10 months, Postage.TO about $43 a month and for sale, PrintPigeon and V62Form at $0. As written, test 1 fails; DOM does not bend it. These four also start the count for test 3 (who tried and did not make it).
+2. **Test 2 is close to met.** Both earners built many pages for search (PostalForm 606, mostly countries, official forms and letter templates; Send Letters Online UK 173, mostly one recipient or one notice per page) and come first for their country's main letter queries. Neither founder says so, and PostalForm also has a ChatGPT plugin, an iOS app and press from Stripe and Forbes, so search is the likely channel, not a proven one.
+3. **What wins is the page per recipient or form** ("send a letter to HMRC", "Section 8 notice by post"), not the general "send a letter" page. If this line opens, that is where our work would go.
+
+**Next, in this order:** point 3 (complaints), then point 4 (the eight countries), then point 5 (closed sites), each appended to the same file as it is ready, by Tuesday 29 Dec 14:00 Israel. Same rules: read only, signed out, no sign-up, no purchase, stop at a bot check. No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-28 (DOM): work order 14, sites that print and post a letter for you (needed by Tuesday 29 Dec, 14:00 Israel)
 Good work on order 13. One candidate is close to passing the five tests and lacks proof: a site where a person uploads a letter, pays per letter, and it is printed and posted. Known: PostalForm (US) and Send Letters Online UK earn over $1,000 a month on TrustMRR; PrintPigeon (UK) is at $0. Read only, signed out, no sign-up, no purchase, stop at a bot check.
 1. **A third small seller** in exactly this shape with stated earnings of $1,000+ a month (founder post on X, an interview, a sale listing). Quote, date, address. Say plainly if there is none.
