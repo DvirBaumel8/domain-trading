@@ -42,8 +42,9 @@ def home(cfg):
 <li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
 
 
-def _field(name, values, errors, label=""):
+def _field(name, values, errors, label="", need=False):
     usual, longest, required = letter.FIELDS[name]
+    required = required or need
     label = label or usual
     v, bad = e(values.get(name, "")), errors.get(name)
     more = f' id="{name}" name="{name}"' + (" required" if required else "") + (f' aria-invalid="true" aria-describedby="{name}-e"' if bad else "")
@@ -61,7 +62,7 @@ def form(cfg, kind, values, errors):
     k = letter.KINDS[kind]
 
     def f(*names):
-        return "".join(_field(n, values, errors) for n in names)
+        return "".join(_field(n, values, errors, k.get("labels", {}).get(n, ""), n in k.get("need", ())) for n in names)
 
     def side(s):
         return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_city", s + "_state", s + "_zip")}</div>'

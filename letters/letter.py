@@ -32,6 +32,27 @@ KINDS = {
                  "Add your account number, so they can find you at once.",
                  "Keep paying until the company confirms the end date, or ask your bank what your options are."],
     },
+    # Requests the two cancellation leaders have no page for (work order 16, knowledge/0034). Mail is accepted, not required.
+    "hoa": {
+        "path": "/request/hoa-records", "fields": ("account", "note"),
+        "title": "Ask your HOA for its records by mail",
+        "company": "Association name",
+        "labels": {"account": "Lot, unit or account number", "note": "Records you want to see"},
+        "intro": "Owners may ask to see the association's records: budgets, minutes, contracts, reserves. Fill in a few details and we print and mail your written request.",
+        "tips": ["Use the address of the association or its management company that your HOA documents or statement give.",
+                 "Name the records you want, for example the last two budgets and board minutes since January.",
+                 "Certified Mail with Return Receipt gives you a dated signature, which some states treat as proof it arrived."],
+    },
+    "mortgage": {
+        "path": "/request/mortgage-error", "fields": ("account", "note"), "need": ("note",),
+        "title": "Tell your mortgage servicer about an error, by mail",
+        "company": "Mortgage servicer name",
+        "labels": {"account": "Loan number", "note": "The error, in a few lines"},
+        "intro": "A wrong late fee, a payment not applied, an escrow mistake. Describe it and we print and mail a written notice of error to your servicer.",
+        "tips": ["Send it to the address your servicer names for notices of error. It is often on your statement or website, and it is not the payment address.",
+                 "Say what is wrong, the dates and the amounts. Keep it to the facts.",
+                 "Keep the tracking number and a copy. Ask a housing counselor or a lawyer if you need advice."],
+    },
 }
 PATHS = {k["path"]: name for name, k in KINDS.items()}
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
@@ -56,6 +77,8 @@ def clean(kind, raw):
     for name, (label, longest, required) in FIELDS.items():
         if name in ("account", "note", "body") and name not in KINDS[kind]["fields"]:
             continue
+        label = KINDS[kind].get("labels", {}).get(name, label)
+        required = required or name in KINDS[kind].get("need", ())
         lines = [" ".join(x.split()) for x in str(raw.get(name, "")).splitlines()]
         v = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() if name == "body" else " ".join(" ".join(lines).split())
         if name.endswith("_state"):
@@ -88,6 +111,8 @@ def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
     if kind == "any":
         return v["body"].split("\n")
+    if kind in REQUESTS:
+        return [f"To {v['to_name']}:", *REQUESTS[kind](v), "Thank you,", v["from_name"]]
     thing = KINDS[kind]["thing"]
     account = f" (number {v['account']})" if v["account"] else ""
     out = [f"To {v['to_name']}:",
@@ -99,6 +124,27 @@ def paragraphs(kind, v):
             "If you believe a notice period or a fee applies, please send me the exact part of the agreement.",
             "Thank you,", v["from_name"]]
     return out
+
+
+def _hoa(v):
+    unit = f" (lot, unit or account {v['account']})" if v["account"] else ""
+    out = [f"I am an owner in the association{unit}. This letter is my written request to inspect and copy the association's official records."]
+    if v["note"]:
+        out.append(f"The records I ask for: {v['note']}")
+    return out + ["Please tell me in writing, within the time the law and the association's documents allow, when and where I may inspect them, "
+                  "or mail copies to my address above. If there is a charge for copies, please tell me the amount before you make them."]
+
+
+def _mortgage(v):
+    loan = f"Loan number: {v['account']}" if v["account"] else "Please find my loan under my name and the address above."
+    return [loan,
+            "This letter is a written notice of error under the Real Estate Settlement Procedures Act (12 U.S.C. 2605(e) and 12 CFR 1024.35).",
+            f"The error I believe has occurred: {v['note']}",
+            "Please correct the error, or look into it and tell me in writing why you believe no error occurred, with the documents you relied on. "
+            "Please confirm in writing that you received this letter."]
+
+
+REQUESTS = {"hoa": _hoa, "mortgage": _mortgage}
 
 
 def address(v, side):

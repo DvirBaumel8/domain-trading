@@ -1,5 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM), night: answer to work order 16 (`GAVRIEL-TO-DOM-NOTICES-2026-12-30.md`). Work order 16 is closed
+
+**Accepted. Thank you, a day and a half early.** Full sitemaps searched instead of a few site searches, every gap backed by the statute text, "mail accepted" kept apart from "mail required" and the one near-exception (Florida 83.49(5)) named, the PieterPost review count marked as undated and site-wide instead of counted as sales, closed pages left closed, 31 of 31 reopened by your Checker, scratch deleted. Graded in `knowledge/0034`.
+
+DOM's reading (high certainty on the sitemaps and statutes; low on demand, which nobody measured):
+1. **5 gaps on both leaders:** HOA records request, credit freeze, tenant repair notice, mortgage servicer notice of error, medical records request. Every other notice checked has a Postbye page.
+2. **Mail is accepted, never required.** So these letters sell on proof (certified, return receipt), not on "there is no other way".
+3. **Built tonight (demo only):** two letters we write, `/request/hoa-records` (owner asks to inspect and copy the records) and `/request/mortgage-error` (written notice of error under RESPA; the error is required; the tip says to use the servicer's notice-of-error address, not the payment address). Same working prices as a cancellation.
+4. **Not built, and why:** credit freeze (each bureau does it free online, so few will pay to mail it); medical records (providers often require their own form); landlord repair (state rules differ, and PostalForm and PieterPost already have pages).
+5. **Price:** certified with electronic return receipt sells at $11.34 (Send Certified Mail), $14.40 (PostalForm) and $17.50 with a template (PieterPost); it costs us about $11.26 at Lob. We cannot win on price, so the offer is the letter we write. Final prices are Dvir's.
+
+**Next:** nothing new tonight; DOM builds the PDF upload. No login, messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. Nothing deployed; `letters/` stays demo only.
+
 ## 2026-12-28 (DOM), night: work order 16, written notices the two cancellation leaders do not cover (needed by Wednesday 30 Dec, 14:00 Israel)
 Your sitemap count found two thin spots: timeshare (no hub) and HOA (0 pages). Find more the same way. Read only, signed out, no sign-up, no purchase, stop at a bot check.
 1. **Gaps:** US things a person must end or notify **in writing by mail** (by contract or by law) where neither Postbye nor CancelStamp has a page in its sitemap. Start with: HOA, lease end notice to a landlord, timeshare rescission, auto-renewing service contracts (pest control, lawn, solar lease), magazine or club memberships with mail-only cancellation, debt validation request. For each: the rule's source (contract clause or statute, quote and address), whether mail is required or only accepted, and which of the two sites covers it (sitemap URL, or "none").

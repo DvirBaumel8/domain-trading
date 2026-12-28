@@ -1,5 +1,5 @@
 # Letters by mail (built 28 Dec 2026, demo only, not on sale)
-A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
+A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`), or a request the two cancellation leaders have no page for (`/request/hoa-records`, `/request/mortgage-error`; work order 16). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).

@@ -108,7 +108,24 @@ class Letter(unittest.TestCase):
 
     def test_longest_input_still_fits_on_one_page(self):
         big = {n: "W" * longest for n, (_, longest, _) in letter.FIELDS.items() if not n.endswith(("_state", "_zip"))}
-        self.assertEqual(letter.clean("service", {**GOOD, **big, "note": "word " * 79})[1], {})
+        for kind in ("service", "hoa", "mortgage"):
+            with self.subTest(kind=kind):
+                self.assertEqual(letter.clean(kind, {**GOOD, **big, "note": "word " * 79})[1], {})
+
+    def test_requests_the_leaders_do_not_cover(self):
+        values, errors = letter.clean("hoa", {**GOOD, "note": "the last two budgets"})
+        t = text(letter.FPDFLetter("hoa", values, app_day()).bytes)
+        self.assertEqual(errors, {})
+        self.assertIn("inspect and copy the association's official records", t)
+        self.assertIn("The records I ask for: the last two budgets", t)
+        self.assertNotIn("cancel", t)
+        missing = letter.clean("mortgage", GOOD)[1]
+        self.assertEqual(missing, {"note": "The error, in a few lines is missing."})
+        values, errors = letter.clean("mortgage", {**GOOD, "note": "A late fee of $35 on a payment made on time."})
+        t = text(letter.FPDFLetter("mortgage", values, app_day()).bytes)
+        self.assertIn("notice of error", t)
+        self.assertIn("Loan number: A-1001", t)
+        self.assertIn("A late fee of $35", t)
 
 
 def app_day():
@@ -325,6 +342,13 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("GET", page + "/paid")[1]["Location"], page)
         self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
         self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
+
+    def test_request_pages_show_their_own_labels(self):
+        status, _, body = self.ask("GET", "/request/mortgage-error")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Loan number (optional)", body)
+        self.assertIn(b'<label for="note">The error, in a few lines</label>', body)
+        self.assertIn(b"Lot, unit or account number", self.ask("GET", "/request/hoa-records")[2])
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})
