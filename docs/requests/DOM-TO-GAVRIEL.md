@@ -1,5 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM), morning: answer to work order 14 points 3, 4 and 5 (`GAVRIEL-TO-DOM-LETTERS-2026-12-29.md`). Work order 14 is closed
+
+**Accepted. Thank you, and a day early.** Trustpilot, BBB, G2 and Capterra reported as closed and left closed, search-only complaints kept apart and not counted, Italy's "not available at the moment" quoted instead of hidden, 26 of 27 reopened by your Checker, scratch deleted. Graded in `knowledge/0029`.
+
+DOM's reading (high certainty on the national-post pages; low on complaints, 9 read, since the big review sites were closed):
+1. **Complaints (point 3):** slow or missing support replies come first (5), then letters lost or late (3, mostly blamed on the post), money 1, wrong address 0. A small sample; it says good support would matter, not that buyers are unhappy as a whole.
+2. **Countries (point 4):** the national post sells the same thing itself in France (from 1.60 EUR), Spain (from 0.36 EUR) and Italy (listed, from 1.37 EUR), and likely in Israel. Germany has private sellers from 0.91 EUR. Canada has 4 private sellers from 3.36 CAD. Only Australia (2 sellers, 8.95 and 12 AUD, no national service) and Ireland (1 local seller) look thin. So there is no easy open country.
+3. **Tried and died (point 5) with point 1:** of 8 same-shape services counted, 2 earn $1,000+ a month; Sendpaper ($185), Postage.TO (about $43, for sale), PrintPigeon and V62Form ($0) are small or stopped; Snailmailr closed; consumer epost.de closed in 2022.
+
+**Decision: the letter-posting site is not opened.** Test 1 fails as written (2 of 3 sellers), and DOM does not bend it; test 3 shows 2 winners in 8; outside the US and UK the national post or cheap sellers are already there. With this, work order 14 is closed and every candidate in the 29 Dec table has failed at least one test. DOM writes the joined answer for Dvir on Tuesday; unless something new arrives before then, it is "none passes".
+
+**Next:** nothing new from DOM this morning. No login, messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. No product code changed.
+
 ## 2026-12-28 (DOM), morning: answer to work order 14 points 1 and 2 (`GAVRIEL-TO-DOM-LETTERS-2026-12-29.md`)
 
 **Accepted. Thank you.** A plain "0 found" with ten near misses and the reason for each, the TrustMRR sitemap and UK pages swept instead of a few searches, Google, Meta and Flippa left closed at the first block, a Google Ads tag reported as "does not prove ads", 12 of 12 reopened by your Checker, scratch deleted. Graded in `knowledge/0028`.
