@@ -1,5 +1,5 @@
-# Letters: cancel by mail (built 28 Dec 2026, demo only, not on sale)
-A person cancels a gym membership or a service in writing: types the details, reads the letter, pays once, and we print and post it by USPS. US addresses only.
+# Letters by mail (built 28 Dec 2026, demo only, not on sale)
+A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
@@ -19,4 +19,5 @@ A person cancels a gym membership or a service in writing: types the details, re
 3. Lob and PayPal accounts, both opened by Dvir. Lob charges us per letter, so this is money and needs his own yes.
 4. Prices, name and domain (with a trademark check), terms, privacy page and refund rule approved.
 5. The customer has only the order page: decide how we send the tracking number. Refunds are by hand in PayPal.
-6. A Dockerfile, a host, and an entry in `ops/live-manifest.json`.
+6. **Uploading a ready PDF is missing.** PostalForm says 99% of its orders in the first half of 2026 were uploads (its own page), so regular mail needs it. It waits for Lob's price per extra page and its rule for the address on a file we did not lay out.
+7. A Dockerfile, a host, and an entry in `ops/live-manifest.json`.

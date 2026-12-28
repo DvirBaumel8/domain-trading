@@ -14,7 +14,7 @@ h1{font:700 clamp(30px,7vw,44px)/1.12 Georgia,serif;margin:0 0 14px;text-wrap:ba
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #b9b1a1;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}
 .row{display:grid;grid-template-columns:1fr 92px 98px;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font:700 18px Georgia,serif}
 .err{color:var(--stamp);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;padding:9px 18px;text-align:center;font-size:15px}
-.letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter address{font-style:normal;margin-bottom:22px}
+.letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}
 ol{padding-left:22px}li{margin:7px 0}footer{border-top:1px solid var(--line);margin-top:44px;padding-top:16px}"""
 
 
@@ -33,23 +33,24 @@ def dollars(cents):
 
 
 def home(cfg):
-    cards = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="/cancel/{slug}">Write my letter</a></div>'
-                    for slug, k in letter.KINDS.items())
-    return page(cfg, f"{cfg.brand}: cancel in writing without a printer or a post office", f"""
-<h1>They want it in writing. Send it from your phone.</h1>
+    cards = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="{k["path"]}">Write my letter</a></div>'
+                    for k in letter.KINDS.values())
+    return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""
+<h1>Mail a real letter from your phone.</h1>
 <p class="lead">Fill in a few details, check the letter, and we print and mail it. No printer, no stamps, no post office.</p>{cards}
-<h2>How it works</h2><ol><li>You type your details and the company&rsquo;s address.</li><li>You read the finished letter before you pay.</li>
-<li>We print it and hand it to USPS. With Certified Mail you get a tracking number.</li></ol>""", index=True)
+<h2>How it works</h2><ol><li>You type your details and the address it goes to.</li><li>You read the finished letter before you pay.</li>
+<li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
 
 
-def _field(name, values, errors):
-    label, longest, required = letter.FIELDS[name]
+def _field(name, values, errors, label=""):
+    usual, longest, required = letter.FIELDS[name]
+    label = label or usual
     v, bad = e(values.get(name, "")), errors.get(name)
     more = f' id="{name}" name="{name}"' + (" required" if required else "") + (f' aria-invalid="true" aria-describedby="{name}-e"' if bad else "")
     if name.endswith("_state"):
         box = f"<select{more}><option value=''>-</option>" + "".join(f"<option{' selected' if s == values.get(name) else ''}>{s}</option>" for s in letter.STATES) + "</select>"
-    elif name == "note":
-        box = f'<textarea{more} rows="3" maxlength="{longest}">{v}</textarea>'
+    elif name in ("note", "body"):
+        box = f'<textarea{more} rows="{12 if name == "body" else 3}" maxlength="{longest}">\n{v}</textarea>'
     else:
         box = f'<input{more} maxlength="{longest}" value="{v}">'
     return (f'<div><label for="{name}">{e(label)}{"" if required else " (optional)"}</label>{box}'
@@ -63,14 +64,16 @@ def form(cfg, kind, values, errors):
         return "".join(_field(n, values, errors) for n in names)
 
     def side(s):
-        return f(s + "_name", s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_city", s + "_state", s + "_zip")}</div>'
-    chosen = values.get("service") or "certified"
-    options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(o["label"])}</b>'
-                      f'<span class="soft">{e(o["note"])}</span></span><i>{dollars(o["cents"])}</i></label>' for s, o in config.SERVICES.items())
+        return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_city", s + "_state", s + "_zip")}</div>'
+    prices = config.PRICES[kind]
+    chosen = values.get("service") or next(iter(prices))
+    options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>'
+                      f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in prices.items())
+    words = f'<div class="card">{f("body")}</div>' if kind == "any" else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
     return page(cfg, k["title"], f"""<h1>{e(k["title"])}</h1><p class="lead">{e(k["intro"])}</p>{top}
-<form method="post" action="/cancel/{kind}"><div class="card"><h2 style="margin-top:0">Who is it going to?</h2>{side("to")}</div>
-<div class="card"><h2 style="margin-top:0">Your details</h2>{side("from")}{f("account", "note")}</div>
+<form method="post" action="{k["path"]}"><div class="card"><h2 style="margin-top:0">Who is it going to?</h2>{side("to")}</div>
+<div class="card"><h2 style="margin-top:0">Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}</div>{words}
 <div class="card"><h2 style="margin-top:0">How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></form>
 <h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>""", index=not errors)

@@ -32,7 +32,7 @@ class Service:
             opslog.log("draft_limit_reached", "warning")
             raise Busy()
         link = secrets.token_urlsafe(24)
-        self.store.add(secrets.token_hex(12), link, kind, service, config.SERVICES[service]["cents"], values)
+        self.store.add(secrets.token_hex(12), link, kind, service, config.PRICES[kind][service], values)
         return link, values, {}
 
     def pdf(self, order, preview):

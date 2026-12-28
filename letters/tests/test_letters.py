@@ -90,6 +90,15 @@ class Letter(unittest.TestCase):
             with self.subTest(change):
                 self.assertIn(field, letter.clean("gym", {**GOOD, **change})[1])
 
+    def test_own_words_are_printed_as_typed(self):
+        values, errors = letter.clean("any", {**GOOD, "body": "Dear Sam,\r\n\r\n\r\n\r\nThank  you for the book.\r\nDana"})
+        self.assertEqual((errors, values["body"]), ({}, "Dear Sam,\n\nThank you for the book.\nDana"))
+        t = text(letter.FPDFLetter("any", values, app_day()).bytes)
+        self.assertIn("Dear Sam, Thank you for the book. Dana", t)
+        self.assertNotIn("cancel", t)
+        self.assertIn("body", letter.clean("any", GOOD)[1])
+        self.assertIn("one page", letter.clean("any", {**GOOD, "body": "x\n" * 60})[1]["body"])
+
     def test_longest_input_still_fits_on_one_page(self):
         big = {n: "W" * longest for n, (_, longest, _) in letter.FIELDS.items() if not n.endswith(("_state", "_zip"))}
         self.assertEqual(letter.clean("service", {**GOOD, **big, "note": "word " * 79})[1], {})
@@ -280,6 +289,16 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("GET", page + "/paid")[1]["Location"], page)
         self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
         self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
+
+    def test_regular_letter_in_demo(self):
+        status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})
+        self.assertEqual(status, 303)
+        body = self.ask("GET", h["Location"])[2]
+        for part in (b"Pay $4.95", b"First-Class", b"&lt;b&gt;you&lt;/b&gt;"):
+            self.assertIn(part, body)
+        self.assertIn(b"Hello\n\n&lt;b&gt;", self.ask("GET", h["Location"] + "/edit")[2])
+        for path in letter.PATHS:
+            self.assertEqual(self.ask("GET", path)[0], 200)
 
     def test_errors_and_headers(self):
         status, _, body = self.ask("POST", "/cancel/gym", {**GOOD, "to_zip": "1"})

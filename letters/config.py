@@ -3,8 +3,13 @@ import os
 
 # Working prices in US cents. Not on sale: Dvir approves prices before live mode is switched on.
 SERVICES = {
-    "certified": {"label": "USPS Certified Mail", "note": "Tracking number and proof it was mailed", "cents": 1995},
-    "first_class": {"label": "USPS First-Class Mail", "note": "Regular letter, no tracking", "cents": 795},
+    "certified": {"label": "USPS Certified Mail", "note": "Tracking number and proof it was mailed"},
+    "first_class": {"label": "USPS First-Class Mail", "note": "Regular letter, no tracking"},
+}
+PRICES = {      # a letter we write costs more than one the customer writes
+    "gym": {"certified": 1995, "first_class": 795},
+    "service": {"certified": 1995, "first_class": 795},
+    "any": {"first_class": 495, "certified": 1495},
 }
 LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
 
@@ -17,7 +22,7 @@ class Config:
     def __init__(self, env=None):
         env = os.environ if env is None else env
         self.live = env.get("LETTERS_LIVE", "0") == "1"
-        self.brand = env.get("LETTERS_BRAND", "Cancel by Mail")
+        self.brand = env.get("LETTERS_BRAND", "Letter Desk")
         self.db = env.get("LETTERS_DB", "letters.sqlite3")
         self.base_url = env.get("LETTERS_BASE_URL", "http://127.0.0.1:8095").rstrip("/")
         self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")

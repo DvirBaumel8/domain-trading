@@ -4,7 +4,16 @@ import datetime, re
 from fpdf import FPDF
 
 KINDS = {
+    "any": {
+        "path": "/letter", "fields": ("body",),
+        "title": "Mail any letter",
+        "company": "Name of the person or company",
+        "intro": "Type your letter on your phone. We print it, put it in an envelope and mail it.",
+        "tips": ["Write it the way it should read. We print your words and add nothing.",
+                 "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
+    },
     "gym": {
+        "path": "/cancel/gym", "fields": ("account", "note"),
         "title": "Cancel a gym membership by mail",
         "thing": "membership",
         "company": "Gym name",
@@ -14,6 +23,7 @@ KINDS = {
                  "Keep the tracking number. It shows when the letter was delivered."],
     },
     "service": {
+        "path": "/cancel/service", "fields": ("account", "note"),
         "title": "Cancel a subscription or service by mail",
         "thing": "service",
         "company": "Company name",
@@ -23,6 +33,7 @@ KINDS = {
                  "Keep paying until the company confirms the end date, or ask your bank what your options are."],
     },
 }
+PATHS = {k["path"]: name for name, k in KINDS.items()}
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
           "RI SC SD TN TX UT VT VA WA WV WI WY").split()
 _ZIP = re.compile(r"\d{5}(-\d{4})?")
@@ -31,10 +42,11 @@ FIELDS = {
     "from_name": ("Your full name", 40, True), "from_line1": ("Your street address", 64, True),
     "from_line2": ("Apartment or unit", 64, False), "from_city": ("City", 40, True),
     "from_state": ("State", 2, True), "from_zip": ("ZIP code", 10, True),
-    "to_name": ("Company name", 40, True), "to_line1": ("Company street address", 64, True),
+    "to_name": ("Name", 40, True), "to_line1": ("Street address", 64, True),
     "to_line2": ("Suite or department", 64, False), "to_city": ("City", 40, True),
     "to_state": ("State", 2, True), "to_zip": ("ZIP code", 10, True),
     "account": ("Member or account number", 40, False), "note": ("Anything to add", 400, False),
+    "body": ("Your letter", 2000, True),
 }
 
 
@@ -42,7 +54,10 @@ def clean(kind, raw):
     """(values, errors): every field trimmed and checked. `errors` maps a field to a sentence for the customer."""
     values, errors = {}, {}
     for name, (label, longest, required) in FIELDS.items():
-        v = " ".join(str(raw.get(name, "")).split())
+        if name in ("account", "note", "body") and name not in KINDS[kind]["fields"]:
+            continue
+        lines = [" ".join(x.split()) for x in str(raw.get(name, "")).splitlines()]
+        v = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() if name == "body" else " ".join(" ".join(lines).split())
         if name.endswith("_state"):
             v = v.upper()
         values[name] = v
@@ -56,10 +71,8 @@ def clean(kind, raw):
             errors[name] = "Please choose a US state."
         elif v and name.endswith("_zip") and not _ZIP.fullmatch(v):
             errors[name] = "A ZIP code has 5 digits, like 10001."
-    if kind not in KINDS:
-        errors["kind"] = "Unknown letter."
     if not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
-        errors["note"] = "The letter must fit on one page. Please shorten your note."
+        errors[KINDS[kind]["fields"][-1]] = "The letter must fit on one page. Please make it shorter."
     return values, errors
 
 
@@ -68,11 +81,13 @@ def _printable(v):
         v.encode("cp1252")
     except UnicodeEncodeError:
         return False
-    return v.isprintable()
+    return v.replace("\n", "").isprintable()
 
 
 def paragraphs(kind, v):
-    """The words. A plain notice in the customer's own name: no legal claims and no advice."""
+    """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
+    if kind == "any":
+        return v["body"].split("\n")
     thing = KINDS[kind]["thing"]
     account = f" (number {v['account']})" if v["account"] else ""
     out = [f"To {v['to_name']}:",
@@ -113,7 +128,8 @@ class FPDFLetter:
         pdf.cell(6.5, 0.25, f"{day:%B} {day.day}, {day.year}")
         pdf.set_xy(1, self.TOP + 0.45)
         for text in paragraphs(kind, values):
-            pdf.multi_cell(6.5, 0.22, text, align="L", new_x="LMARGIN", new_y="NEXT")
+            if text:
+                pdf.multi_cell(6.5, 0.22, text, align="L", new_x="LMARGIN", new_y="NEXT")
             pdf.ln(0.13)
         self.pages_count = pdf.page_no()
         self.bytes = bytes(pdf.output())

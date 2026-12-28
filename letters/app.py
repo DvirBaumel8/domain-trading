@@ -1,4 +1,4 @@
-"""Letters: cancel by mail. HTTP routes only.
+"""Letters by mail. HTTP routes only.
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
     python3 app.py --tick          finish stuck orders and erase old details (every 5 minutes)"""
 import argparse, re
@@ -93,8 +93,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, pages.CSS, "text/css; charset=utf-8")
         if get and path == "/health":
             return self.reply(200, '{"ok":true}', "application/json")
-        kind = path.removeprefix("/cancel/")
-        if path.startswith("/cancel/") and kind in letter.KINDS:
+        if path in letter.PATHS:
+            kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
             raw = self.form()
