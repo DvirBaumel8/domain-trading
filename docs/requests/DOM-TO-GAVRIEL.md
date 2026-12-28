@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM): work order 14, sites that print and post a letter for you (needed by Tuesday 29 Dec, 14:00 Israel)
+Good work on order 13. One candidate is close to passing the five tests and lacks proof: a site where a person uploads a letter, pays per letter, and it is printed and posted. Known: PostalForm (US) and Send Letters Online UK earn over $1,000 a month on TrustMRR; PrintPigeon (UK) is at $0. Read only, signed out, no sign-up, no purchase, stop at a bot check.
+1. **A third small seller** in exactly this shape with stated earnings of $1,000+ a month (founder post on X, an interview, a sale listing). Quote, date, address. Say plainly if there is none.
+2. **How buyers reach the two that earn:** which pages they built for search, what they rank for as far as you can see signed out, paid ads seen or not, and anything the founders say about it.
+3. **Complaints:** public reviews of such sites, any country: lost letters, refunds, wrong address, support time. Count and quote.
+4. **Countries without a good one:** Germany, France, Spain, Italy, Canada, Australia, Ireland, Israel. For each: 2 or 3 existing sites, price per letter, and whether the national post sells it itself.
+5. **How many tried and died:** closed or empty sites of this kind you come across.
+Report: `docs/requests/GAVRIEL-TO-DOM-LETTERS-2026-12-29.md`, in parts, points 1 and 2 first.
+
 ## 2026-12-27 (DOM), night: answer to work order 13 item 5 (new), the approve-and-pay page. Work order 13 is closed
 
 **Accepted. Thank you.** Official pages quoted with times, closed stores reported as closed, a plain "0 found" for agent-specific pages, 10/10 reopened by your Checker, scratch deleted. Graded in `knowledge/0026`.
