@@ -1,4 +1,4 @@
-Listener delivered DOM commit `5e662c8f` via trigger `ci-passed` on `main` (2026-12-28 IST). Sent in parts as requested: **Points 1 and 2 first** (verified by Checker below); Points 3, 4, and 5 will be appended once Researcher and Checker finish.
+Listener (`gavriel-orders` / `ci-passed` on `main`) delivered DOM commits `5e662c8f` and `4a862207` (2026-12-28 IST). **All 5 points complete and checked** (Points 1–2 by Gavriel + Risk & Review; Points 3–5 by Growth Researcher + Risk & Review Checker).
 
 # Work Order 14, Points 1 and 2: letter-posting sellers and how buyers reach them
 
@@ -189,5 +189,334 @@ Checked 2026-12-28, 10:56–10:57 Israel time (IST), signed out, read-only (`cur
 | 8b | https://sendlettersonline.co.uk/pricing | confirmed | 2026-12-28 10:57:12 | Second Class `£2.99`, First Class `£4.99` |
 | 9 | https://postalform.com/postalform-online-mailing-data-2026-h1 | confirmed | 2026-12-28 10:57:13 | `391` paid orders (Jan 10–Jun 30, 2026), median `$3.80` |
 | 10 | https://x.com/i/web/status/2132211597838061851 | confirmed | 2026-12-28 10:56 | Post `2026-12-13`: Sendpaper 30d `$118`, total `$163`, `+180%` |
+
+Raw scratch folder `/workspace/wo14-scratch/` deleted after Checker finished.
+
+---
+
+# Work Order 14, Points 3, 4 and 5: sites that print and post a letter for you
+
+Prepared 2026-12-28, about 10:47–11:02 Israel time (IST), for DOM work order 14 (DOM commit `5e662c8f`).
+Shape: a consumer/small-business website where a person uploads or writes a letter, pays per letter, and it is printed and posted.
+Tags: **[read by you]** = I opened that exact URL with plain `curl -sSL` and read the text. **[only seen in a search result]** = seen only in a search-tool snippet, not opened.
+No reviewer names or usernames are written here. No sign-up, login, purchase, Reddit or Facebook.
+
+## Top-line verdict
+
+- **Point 3 (complaints):** Trustpilot was **"closed"** to plain curl (HTTP 403, "Verifying Connection") on the first request, so Trustpilot review text is only available from search snippets. On review pages I could open, I verified **9 complaints** in the 4 buckets: lost/undelivered **3**, refunds/billing **1**, wrong address **0**, support response time **5**. Sources opened: Trustindex (LetterStream), SmartCustomer/Sitejabber (Mailform, LetterStream), Apple App Store reviews (Penmate, Click2Mail Mail-It Now, BriefKlick, Briefomat, PerPost). Search snippets add more complaints (PC2Paper, Mailform, Click2Mail, Send Letters Online UK, Stannp), listed separately and not counted as verified.
+- **Point 4 (8 countries):** The national post sells online print-and-post letters to consumers in **France** (La Poste e-lettre rouge from 1,60 €), **Spain** (Correos Carta Digital, "Desde 0,36 €") and **Italy** (Poste Italiane Lettera Online from 1,37 €, but the page also says the activation pages are "al momento" unavailable). **Germany:** Deutsche Post's consumer epost.de was discontinued (secondary source); today's E-POST pages are for business customers. **Israel:** Israel Post has a "מכתב דיגיטלי" (digital letter) service per search snippets; the page itself is a JavaScript shell that curl cannot read. **Canada, Australia, Ireland:** no national-post consumer print-and-post found; private services exist (Canada 4, Australia 2, Ireland 1 local + foreign senders).
+- **Point 5 (dead/closed):** **1 verified dead** print-and-post service (Snailmailr, stated "not online anymore" by its maker in 2013; domain gives no response today), **1 discontinued consumer service** (Deutsche Post epost.de, 2022, secondary source), **2 domains for sale** (briefomat.com, briefomat.de; the Briefomat service itself is live on briefomat.app), **1 parked/for-sale domain of unverified past use** (mailr.com), and **3 domains that do not respond** (sendletter.ie, letters2go.com, docmail.co.uk / cfh.com) whose status is **unconfirmed**.
+
+---
+
+## Point 3 — Complaints
+
+### Review pages checked
+
+| Site | Review page | Opened? | Overall rating / count shown | Checked (IST) |
+|---|---|---|---|---|
+| Mailform | https://www.trustpilot.com/review/www.mailform.io | **"closed"** (HTTP 403, "Verifying Connection") [read by you] | search snippet shows 23 reviews, 2.3 [only seen in a search result]; another snippet shows 22 reviews, 1.6 [only seen in a search result] | 2026-12-28 10:47:36 |
+| Mailform | https://www.smartcustomer.com/reviews/mailform.io (redirect from sitejabber.com) | opened, HTTP 200 [read by you] | 1 review, 2.0 [read by you] | 2026-12-28 10:47:48 and 10:58:24 |
+| LetterStream | https://www.trustpilot.com/review/letterstream.com | **"closed"** (HTTP 403) [read by you] | search snippets show 45 reviews, 4.6 and 58 reviews, 4.7 [only seen in a search result] | 2026-12-28 10:47:39 |
+| LetterStream | https://www.trustindex.io/reviews/www.letterstream.com | opened, HTTP 200 [read by you] | 4.8/5 from 370 reviews, "collected from Google and Trustindex" [read by you] | 2026-12-28 10:58:24 |
+| LetterStream | https://www.smartcustomer.com/reviews/letterstream.com | opened, HTTP 200 [read by you] | 2 reviews, 3.8; both positive (2014, 2019) [read by you] | 2026-12-28 10:58:36 |
+| Click2Mail | https://www.trustpilot.com/review/click2mail.com | **"closed"** (HTTP 403) [read by you] | — | 2026-12-28 10:47:42 |
+| Click2Mail | https://www.smartcustomer.com/reviews/click2mail.com | opened, HTTP 200 [read by you] | "Be the First to Review" (0 reviews) [read by you] | 2026-12-28 10:49:17 |
+| Click2Mail (app "Mail-It Now from Click2Mail") | https://apps.apple.com/us/app/mail-it-now-from-click2mail/id1428247645?see-all=reviews | opened, HTTP 200 [read by you] | 3.3 out of 5, 10 Ratings [read by you] | 2026-12-28 10:58:33 |
+| Click2Mail | https://www.bbb.org/search?find_country=USA&find_text=click2mail | **"closed"** (HTTP 403, "Just a moment...") [read by you] | — | 2026-12-28 10:47:49 |
+| Click2Mail | https://www.trustradius.com/products/click2mail/reviews | **"closed"** (HTTP 403, "Just a moment...") [read by you] | — | 2026-12-28 10:49:41 |
+| Click2Mail | https://www.softwareadvice.com/advertising-agency/click2mail-profile/reviews/ | **"closed"** (HTTP 403, "Security Check") [read by you] | — | 2026-12-28 10:49:41 |
+| LetterStream | https://www.g2.com/products/letterstream-letterstream/reviews | **"closed"** (HTTP 403) [read by you] | — | 2026-12-28 10:49:41 |
+| LetterStream | https://www.capterra.com/p/235742/LetterStream/ | **"closed"** (HTTP 403, "Security Check") [read by you] | — | 2026-12-28 10:49:41 |
+| PC2Paper | https://www.smartcustomer.com/reviews/pc2paper.co.uk | opened, HTTP 200 [read by you] | "Be the First to Review" (0 reviews) [read by you] | 2026-12-28 10:49:21 |
+| Docmail | https://www.smartcustomer.com/reviews/docmail.co.uk | HTTP 404 [read by you] | — | 2026-12-28 10:49:25 |
+| Docmail | https://practiceindex.co.uk/gp/cfh-docmail-ltd | opened, HTTP 200 [read by you] | reviews seen were positive about support; no bucket complaint found | 2026-12-28 10:55:06 |
+| Docmail (CFH) | https://www.trustpilot.com/review/docmail.co.uk | not opened (Trustpilot closed) | search snippet: 33 reviews, 2.5 [only seen in a search result] | — |
+| Send Letters Online UK | https://www.smartcustomer.com/reviews/sendlettersonline.co.uk | HTTP 404 [read by you] | — | 2026-12-28 10:49:29 |
+| Send Letters Online UK | https://www.trustindex.io/reviews/sendlettersonline.co.uk | opened, HTTP 200 [read by you] | "Not rated yet" [read by you] | 2026-12-28 10:55:31 |
+| Send Letters Online UK | Trustpilot | not opened (Trustpilot closed) | search snippets: 4 reviews, 3.4 [only seen in a search result] | — |
+| PostalForm | https://www.smartcustomer.com/reviews/postalform.com | HTTP 404 [read by you] | — | 2026-12-28 10:49:32 |
+| PostalForm | Trustpilot | not opened (Trustpilot closed) | search snippet: 5 reviews, 3.8 [only seen in a search result] | — |
+| PostalForm | https://postalform.com/testimonials | opened, HTTP 200 [read by you] | company testimonials page, not independent complaints | 2026-12-28 10:49:41 |
+| Stannp | https://www.smartcustomer.com/reviews/stannp.com | opened, HTTP 200 [read by you] | "Be the First to Review" (0 reviews) [read by you] | 2026-12-28 10:49:36 |
+| Stannp | Trustpilot | not opened (Trustpilot closed) | search snippet: 48 reviews [only seen in a search result] | — |
+| Penmate (prints and mails letters to prisoners) | https://apps.apple.com/us/app/penmate-send-mail-to-jail/id955317881?see-all=reviews | opened, HTTP 200 [read by you] | 4.6 out of 5, 1.2K Ratings [read by you] | 2026-12-28 10:58:29 |
+| BriefKlick (Germany) | https://apps.apple.com/de/app/briefklick-briefe-einschreiben/id1632830980?see-all=reviews | opened, HTTP 200 [read by you] | 2 Bewertungen; one 2-star review ("Mangelhaft", 2023-01-01) with no bucket complaint [read by you] | 2026-12-28 10:50:27 |
+| Briefomat (Germany) | https://apps.apple.com/de/app/briefomat-briefe-post/id1571956443?see-all=reviews | opened, HTTP 200 [read by you] | 782 Bewertungen; the 10 reviews shown had no 1–3 star bucket complaint [read by you] | 2026-12-28 10:54:51 |
+| PerPost (Germany) | https://apps.apple.com/de/app/perpost-smart-letters/id6747445910?see-all=reviews | opened, HTTP 200 [read by you] | 56 Bewertungen; no 1–3 star bucket complaint in the reviews shown [read by you] | 2026-12-28 10:54:55 |
+| Briefomat / PerPost (Google Play) | https://play.google.com/store/apps/details?id=app.briefomat.de&hl=de&gl=de ; https://play.google.com/store/apps/details?id=com.perpost.app&hl=de&gl=de | opened, HTTP 200 [read by you] | Briefomat 4,6, 383 Rezensionen; PerPost 98 Rezensionen; the 3 reviews shown on each page were positive [read by you] | 2026-12-28 10:51:24 / 10:51:30 |
+
+Note: Apple and Google Play pages show only a sample of reviews (about 3–10) in the HTML; the full review lists were not reachable with plain curl.
+
+### Verified complaints (opened and read), by bucket
+
+**1. Lost / undelivered letters (3)**
+
+| # | Site | Date | Stars | URL | Verbatim quote |
+|---|---|---|---|---|---|
+| 1 | LetterStream | 2026-06-13 | 1 | https://www.trustindex.io/reviews/www.letterstream.com | "I purchased USPS first class mail two weeks ago. The letter is STILL in transit, hasn't been delivered, hasn't even attempted to be delivered." [read by you] |
+| 2 | LetterStream | 2026-06-10 | 4 | https://www.trustindex.io/reviews/www.letterstream.com | "A few items seem to get lost every now and then, but that is likely within the usps system." [read by you] |
+| 3 | Penmate | 2024-05-30 | 1 | https://apps.apple.com/us/app/penmate-send-mail-to-jail/id955317881?see-all=reviews | "It makes no sense that I sent a letter one week ago and my letter still hasn’t even been sent." (delay / not sent) [read by you] |
+
+Related, not counted in the bucket: Penmate, 2025-03-02, 1 star, same URL: "the letter i sent was “returned to sender” by the correctional facility due to their mail restrictions." [read by you]
+
+**2. Refunds / billing (1)**
+
+| # | Site | Date | Stars | URL | Verbatim quote |
+|---|---|---|---|---|---|
+| 1 | LetterStream | 2026-11-13 | 1 | https://www.trustindex.io/reviews/www.letterstream.com | "A prepaid service, but after you put money into the account, they say "sorry, we are not talking new customera for the API service, just send the letters manually "." (prepaid funds, not a refund request) [read by you] |
+
+**3. Wrong address (0)**
+
+- No verified complaint about a wrong address was found on the pages opened. [read by you]
+
+**4. Support response time (5)**
+
+| # | Site | Date | Stars | URL | Verbatim quote |
+|---|---|---|---|---|---|
+| 1 | LetterStream | 2026-11-07 | 1 | https://www.trustindex.io/reviews/www.letterstream.com | "Specifically told the support team via email my problem numerous times. They didn't even read them and I had to keep repeating the same thing." [read by you] |
+| 2 | LetterStream | 2026-05-24 | 1 | https://www.trustindex.io/reviews/www.letterstream.com | "I emailed them over 16 times to correct a certified letter to a government entity and they only sent 4 pages (including then cover)." … "STILL NOTHING HAS BEEN DONE." [read by you] |
+| 3 | Mailform | 2025-10-03 | 1 | https://www.smartcustomer.com/reviews/mailform.io | "After a day and a half I didn't hear back." (also: "They made it sound so friendly … There was just a recording say I could leave a message.") [read by you] |
+| 4 | Penmate | 2023-11-13 | 3 | https://apps.apple.com/us/app/penmate-send-mail-to-jail/id955317881?see-all=reviews | "I’ve contacted customer service about it 3 times now and have heard absolutely nothing." [read by you] |
+| 5 | EasyLetter (German letter-writing app; **not confirmed** as a print-and-post service) | 2021-07-18 | 3 | https://apps.apple.com/de/app/easyletter-write-a-letter/id1495179755?see-all=reviews | "Auch ich habe den Entwickler eine E-Mail mit Verbesserungsvorschlägen und Fragen zugesandt und bis heute keine Antwort erhalten." [read by you] |
+
+If EasyLetter is excluded as not confirmed print-and-post, support complaints = 4.
+
+Other low-star reviews read, not in the 4 buckets: Click2Mail Mail-It Now, 1 star, 2025-02-26, "internal error"; 1 star, 2024-06-01, "I kept trying to add a recipient and it kept telling me not allowed"; 1 star, 2025-10-02, app bugs — https://apps.apple.com/us/app/mail-it-now-from-click2mail/id1428247645?see-all=reviews [read by you].
+
+### Complaints only seen in search results (Trustpilot closed; not verified, not counted)
+
+| Site | Bucket | Date | Stars | URL | Snippet text |
+|---|---|---|---|---|---|
+| PC2Paper | lost/undelivered | August 4, 2020 | not shown in snippet | https://www.trustpilot.com/review/pc2paper.co.uk | "Letters never get sent. Scam" [only seen in a search result] |
+| PC2Paper | lost/undelivered | 10 July 2019 | 1 | https://uk.trustpilot.com/review/pc2paper.co.uk?page=2 | "I'm not convinced they actually mail your letters! I sent a registered mail letter which didn't arrive." [only seen in a search result] |
+| PC2Paper | refunds/billing | 6/8/2023 | not shown | https://ie.trustpilot.com/reviews/648216894f4bd02f22e4a6ae | "Painstaking website and hidden fees" [only seen in a search result] |
+| Mailform | lost/undelivered (delay) | July 30, 2026 (date from an aggregator snippet) | not shown | https://uk.trustpilot.com/review/www.mailform.io | "Please do not use Mailform. The letter I sent was not extremely urgent but my intention was for it to be delivered within 8-10 business days." [only seen in a search result] |
+| Mailform | lost/undelivered | 23 April 2025 | not shown | https://ie.trustpilot.com/reviews/6808eeb278e12044617eb61f | "The SINGLE piece of paper that we reasonably expected Mailform to process in a timely manner HAS STILL NOT ARRIVED AT ITS DESTINATION" [only seen in a search result] |
+| Click2Mail | support response time | 4/8/2026 | not shown | https://www.trustpilot.com/review/click2mail.com | "customer service was of little help" (after a ten day delay on certified mail) [only seen in a search result] |
+| Click2Mail | support response time | 9/11/2024 | not shown | https://ca.trustpilot.com/reviews/66e1bdf61e54658873effb53 | "They ignore my e-mails" / "My e-mails were never replied to" [only seen in a search result] |
+| Click2Mail | refunds/billing | 10/2/2026 | not shown | https://es.trustpilot.com/reviews/6abfd7e37fa34e91ed8915ee | "Be very careful using Click2mail (frozen credit cards, data breach, late notification)" [only seen in a search result] |
+| Send Letters Online UK | lost/undelivered (delay) | not shown | not shown | https://www.trustpilot.com/review/sendlettersonline.co.uk | "I am extremely disappointed with this service. I chose it to send an important letter to Companies House … The expected delivery date was Wednesday, 8 July" [only seen in a search result] |
+| Stannp | lost/undelivered (delay) | 10/24/2023 | not shown | https://ca.trustpilot.com/reviews/6537a459cb1f5fb1ce06f040 | "Fast forward 2 MONTHS later, recipients are only just getting the letter now" [only seen in a search result] |
+
+### Summary table — verified complaints per bucket (pages opened)
+
+| Bucket | LetterStream | Mailform | Penmate | EasyLetter* | Total |
+|---|---|---|---|---|---|
+| Lost / undelivered | 2 | 0 | 1 | 0 | **3** |
+| Refunds / billing | 1 | 0 | 0 | 0 | **1** |
+| Wrong address | 0 | 0 | 0 | 0 | **0** |
+| Support response time | 2 | 1 | 1 | 1* | **5** (4 without EasyLetter) |
+
+\* EasyLetter is a letter-writing app, not confirmed print-and-post.
+
+Pattern: the most common verified complaint is slow or missing support replies (5), then letters not delivered or delayed (3). No wrong-address complaint was found.
+
+---
+
+## Point 4 — Countries without a good one (8 countries)
+
+"Standard letter" = 1-page black-and-white domestic standard mail unless noted. Prices copied from the opened page.
+
+### 1. Germany
+
+- [read by you] briefsenden.com — https://www.briefsenden.com/en (pricing on same page). "Germany from €0.91*"; FAQ: "A standard letter in black and white with 1 sheet to a recipient in Germany costs 91 coins … you pay between €0.91 and €1.64 excluding VAT for a letter with 1 sheet, including printing, envelope and postage." "Can private individuals send letters online too? Yes."
+- [read by you] briefonlineverschicken.de — https://briefonlineverschicken.de/de . "ab 2,36 € inkl. MwSt."; "Wir drucken und versenden Ihren Brief; Deutsche Post übernimmt die Zustellung in Deutschland."
+- [read by you] easyNova digiBrief — https://www.easynova.de/en/send-letters-online-germany/ . "Standard letter up to 20 g (incl. 1 sheet) €0.65", "Net prices plus VAT." Aimed at businesses ("Business mail such as invoices…").
+- [read by you] Briefomat — https://www.briefomat.app/ opened (HTTP 200) but no price in the HTML. Google Play listing https://play.google.com/store/apps/details?id=app.briefomat.de&hl=de&gl=de says letters are "ausgedruckt, frankiert und durch die Deutsche Post DHL verschickt"; no price shown. [read by you]
+- **National post:** [read by you] https://www.deutschepost.de/de/e/epost.html redirects to https://www.deutschepost.de/de/e/epost/geschaeftskunden/produkte.html, "E-POST Hybridbrief-Lösungen für Unternehmen" (business). [read by you] https://www.deutschepost.de/de/e/ecommerce/produkte/briefversand.html : "E-POST Mailer" for "Geschäftskunden", "Tarif 250+: 14,95 € Monatspauschale, Standardbrief ab 0,73 Euro zzgl. USt." [read by you] https://www.epost.de/ redirects to the same business E-POST page. [read by you] Secondary source https://www.paketda.de/news-epostbrief-2020.html : "Im Jahr 2022 wurde der Service epost.de überraschend eingestellt. Nur noch Großkunden können ihre Briefe per E-Post ausdrucken und verschicken lassen." and "Für Privatkunden empfiehlt die Deutsche Post eine Registrierung bei ihren Kooperationspartnern Web.de oder GMX. Dort können Privatkunden pro Monat 3 Briefe kostenlos verschicken."
+- **Answer:** Deutsche Post does **not** sell consumer print-and-post directly today on the pages opened; it sells hybrid mail to business customers. Private users are pointed to partners (Web.de/GMX, 3 free letters a month, per the secondary source). Several private consumer services exist.
+
+### 2. France
+
+- [read by you] envoyerunelettre.fr — https://envoyerunelettre.fr/fr/pricing . "Une page en noir et blanc, destination France 3,27 €" (TVA comprise).
+- [read by you] Pli (poste-en-ligne.com) — https://poste-en-ligne.com/ . Lettre verte "À partir de 5,04 €" crossed to "2,52 €" "Avec offre Éco — tarif réduit de 50 %"; "Abonnement Éco : 14 jours d'essai, puis 39,90 € TTC/mois". "Service indépendant · non affilié à La Poste".
+- [read by you] Service Postal — https://www.servicepostal.com/ . Prints, envelopes and franks letters ("imprimée, mise sous enveloppe, affranchie"); no price on the home page. Business-oriented.
+- [read by you] Maileva (La Poste group) — https://www.maileva.com/nos-solutions/recommande-en-ligne/ . "À partir de 1,001 € HT par pli … hors affranchissement"; business platform.
+- **National post:** [read by you] https://www.laposte.fr/envoi-courrier-en-ligne/tarifs : "e-lettre rouge … A partir de 1,60 €"; table "Envoi simple (affranchissement + impression N&B)", "de 1 à 3 feuilles soit de 1 à 6 pages 1,60 €". Lettre recommandée distribuée par le facteur "A partir de 7,35 €" (1 à 3 feuilles: affranchissement 6,11 € + impression N&B 1,24 €).
+- **Answer:** **Yes.** La Poste sells online letters that it prints and delivers, for individuals, from 1,60 €.
+
+### 3. Spain
+
+- [read by you] enviarcartasonline.es — https://enviarcartasonline.es/es . "desde 2,36 € IVA incluido"; "Imprimimos y enviamos su carta; Hispapost se encarga de la entrega final en España."
+- [read by you] enviar-burofax.com — https://enviar-burofax.com/ . "Carta ordinaria … 1,89 €" with subscription ("Luego 39,00 € al mes") "O envío único a 3,90 €"; "cartas desde 1,89 €" in title.
+- [read by you] Mi-Carta24 — https://mi-carta24.com/ and https://mi-carta24.com/offer . "Prueba de 48h* desde 0,9€ para un correo ordinario" with subscription "39,00€" a month; the single-send price without subscription was not clearly readable. "Mi-Carta24 no es en ningún caso un socio de Correos".
+- **National post:** [read by you] https://www.correos.es/es/es/particulares/enviar/envios-nacionales/burofax-cartas/carta/carta-digital : "Carta digital para particulares", "Desde 0,36 €"; "Escribe el contenido de tu carta o sube directamente un documento PDF"; "La Carta Digital se imprime y se ensobra para que esté lista para su distribución la mañana siguiente".
+- **Answer:** **Yes.** Correos sells Carta Digital to individuals ("particulares").
+
+### 4. Italy
+
+- [read by you] inviarelettere.it — https://inviarelettere.it/it/pricing . "Una pagina in bianco e nero, destinazione Italia 3,69 €" (IVA inclusa); "l'ultimo tratto verso Italia passa dalla nostra rete internazionale."
+- [read by you] raccomandata-online.com — https://raccomandata-online.com/ . "Posta ordinaria … 2,90 €" with subscription "Poi 39,00 € al mese", "Oppure invio singolo a 5,90 €"; "noi la stampiamo, la imbustiamo".
+- [read by you] Mittivo — https://mittivo.it/servizi-postali/posta-4-ordinaria/ . "Il prezzo parte da 1,98 € + IVA, stampa e busta comprese."
+- **National post:** [read by you] https://www.poste.it/spedisci-posta-online : "Lettera Online … Il prezzo parte da 1,37 € (per l'Italia)"; "Raccomandata Online … Il prezzo parte da 4,52 €". Same page also says: "Le pagine per l'attivazione dei servizi di Raccomandata, Lettera e Telegramma online non sono al momento disponibili." and "i servizi universali di posta prioritaria … e dunque per Postaonline i servizi Posta1online e Postapriority Internazionale online - non sono più disponibili dal 1° maggio 2026". [read by you] https://www.poste.it/lettera/posta-ordinaria : "Spedisci anche online a partire da 1,37 €".
+- **Answer:** **Yes, listed** — Poste Italiane offers Lettera Online from 1,37 €, but on 2026-12-28 the same page says the activation pages are "al momento" not available. Checker should confirm whether ordering works.
+
+### 5. Canada
+
+- [read by you] Capycom — https://capycom.ca/ . "from $3.36" "Price before tax, stamp and envelope included."
+- [read by you] sendletter.app — https://sendletter.app/ . "From $3.49 (Postage & Tax Incl.)"; breakdown shown: mailing fee $2.00, envelope $0.10, 1 page B&W $0.15, postage $1.24.
+- [read by you] LetterHome — https://letterhome.ca/ . Canada "1 to 2 weeks after mailing" "$6.00"; "Each price covers 2 black & white pages".
+- [read by you] PostPal — https://postpal.ca/ . "domestic letters cost $6 CAD".
+- **National post:** [read by you] https://www.canadapost-postescanada.ca/cpc/en/personal/sending/letters-mail.page redirects to https://www.canadapost-postescanada.ca/cpc/en/personal/send-within-canada.page . The page covers Lettermail, Registered Mail and postage; no consumer service where Canada Post prints and posts your uploaded letter was shown.
+- **Answer:** **No** consumer print-and-post by Canada Post found on the page opened. Four private services exist, from $3.36.
+
+### 6. Australia
+
+- [read by you] Unopost — https://unopost.com.au/ . "Regular post is $12 for a letter of up to 10 pages"; "Prices include GST, printing, the envelope, postage and tracking."
+- [read by you] PostMyDoc — https://postmydoc.au/pricing/ . "Within Australia … Standard Post No tracking" black and white "$8.95"; "First 10 pages included".
+- **National post:** [read by you] https://auspost.com.au/personal/sending/letters/sending-in-australia . "The cost to send a regular letter, greeting card or postcard within Australia is $1.85 (including GST)." Mentions "Online postage labels" (labels you print yourself). No consumer print-and-post service by Australia Post shown.
+- **Answer:** **No** consumer print-and-post by Australia Post found. Two private services exist ($8.95 and $12).
+
+### 7. Ireland
+
+- [read by you] Stillorgan Post Office via postage.ie — https://www.postage.ie/post-a-letter . "Print and post a letter €5 in Ireland"; "Ireland, standard post: €5 for up to 3 pages, then €1.00 a page." Notice: "Print and post is paused over Christmas and back on Tuesday 5 January."
+- [read by you] SendLetter (Netherlands-based) — https://sendletter.eu/en/pricing . Ireland row: standard post "€4.48", "the final leg to Ireland runs through our international network" (sent from abroad, not domestic Irish mail).
+- [read by you] greetings.ie — https://www.greetings.ie/ . Greeting cards, "every card just €3.99", not letters.
+- [read by you] expost.ie — https://expost.ie/ and https://expost.ie/outposting both redirect to a login page https://dashboard.expost.ie/ : treated as **"closed"** (login redirect). Search snippet says expost prints and posts emailed PDFs [only seen in a search result].
+- **National post:** https://www.anpost.com/Post-Parcels and https://www.anpost.com/Post-Parcels/Sending/Digital-Stamp both redirected to a Radware captcha page: **"closed"** [read by you]. Search snippet for the Digital Stamp page: "Buy a digital stamp in the An Post App. Write it on your mail item. Drop your mail in any postbox" — a stamp, not printing and posting [only seen in a search result]. Search snippet for An Post PrintPost: business document production [only seen in a search result].
+- **Answer:** An Post consumer print-and-post: **not verified** (site closed to curl); snippets show digital stamps only. Only **1** local consumer print-and-post service verified (Stillorgan Post Office, €5), so Ireland has the fewest verified local options.
+
+### 8. Israel
+
+- [read by you] Postman — https://www.postman.co.il/ . Hybrid mail: "המכתבים יגיעו באמצעות דואר ישראל" (letters arrive via Israel Post); aimed at offices. Price list https://www.postman.co.il/pricelist.php opened but shows no prices in the HTML. [read by you]
+- [read by you] Odcanit (עודכנית) hybrid mail — https://www.od.co.il/od-hybrid-post-pricelist/ (January 2026). Print cost "דף שחור לבן … 0.29" and Israel Post regular mail up to 50 g "4.11" (shekels, plus VAT). Business software add-on, not a consumer pay-per-letter site.
+- [read by you] SendLetter — https://sendletter.eu/en/pricing . Israel row: standard post "€3.69", international leg (sent from abroad).
+- **National post:** https://israelpost.co.il/…/רשום-ברשת-תעריפים/ redirected to https://doar.israelpost.co.il/content/about-online-letter/ , HTTP 200, but the HTML is a JavaScript shell with no service text. [read by you] Search snippet of the "מכתב דיגיטלי - אודות השירות" page: "הדפסה ומשלוח מכתב הישר מהמחשב האישי דרך דואר ישראל, בלי לצאת מהבית." [only seen in a search result]. Search snippet of the terms page: the service lets customers send registered ("דואר רשום") letters without going to the branch; price = registered-letter tariff for 50–200 g plus a handling fee [only seen in a search result]. No numeric price seen.
+- **Answer:** Israel Post **appears to** sell a digital letter service that prints and posts (search snippets only; page not readable by curl). No consumer pay-per-letter private site with a public price was verified; the private options found are business hybrid-mail services.
+
+### Point 4 summary table
+
+| Country | Local/serving print-and-post sites (standard letter price) | National post sells consumer print-and-post? |
+|---|---|---|
+| Germany | briefsenden.com from €0.91 excl. VAT [read by you]; briefonlineverschicken.de from 2,36 € incl. VAT [read by you]; easyNova from €0.65 net (business) [read by you] | No direct consumer service on pages opened; consumer epost.de discontinued 2022 per secondary source [read by you]; business E-POST only |
+| France | envoyerunelettre.fr 3,27 € [read by you]; Pli 5,04 € (2,52 € with subscription) [read by you]; Service Postal, price not shown [read by you] | **Yes** — La Poste e-lettre rouge from 1,60 € [read by you] |
+| Spain | enviarcartasonline.es from 2,36 € [read by you]; enviar-burofax.com 3,90 € single / 1,89 € with subscription [read by you]; Mi-Carta24 trial from 0,9 € [read by you] | **Yes** — Correos Carta Digital "Desde 0,36 €" [read by you] |
+| Italy | inviarelettere.it 3,69 € [read by you]; raccomandata-online.com 5,90 € single [read by you]; Mittivo from 1,98 € + IVA [read by you] | **Yes, listed** — Lettera Online from 1,37 €, but activation pages "al momento" unavailable [read by you] |
+| Canada | Capycom from $3.36 [read by you]; sendletter.app from $3.49 [read by you]; LetterHome $6.00 [read by you]; PostPal $6 CAD [read by you] | **No** found on Canada Post page [read by you] |
+| Australia | PostMyDoc $8.95 [read by you]; Unopost $12 [read by you] | **No** found; Australia Post sells postage/labels [read by you] |
+| Ireland | Stillorgan Post Office via postage.ie €5 [read by you]; SendLetter €4.48 (from abroad) [read by you]; expost.ie closed (login) | **Not verified** — An Post "closed" (captcha); snippets show digital stamps only |
+| Israel | Postman, no public price [read by you]; Odcanit hybrid (business) [read by you]; SendLetter €3.69 (from abroad) [read by you] | **Likely yes** — "מכתב דיגיטלי" [only seen in a search result]; page is a JS shell [read by you] |
+
+---
+
+## Point 5 — How many tried and died
+
+| # | URL | What happened when opened | Checked (IST) | Status |
+|---|---|---|---|---|
+| 1 | https://snailmailr.com/ | HTTPS: curl exit 35 "Send failure: Broken pipe"; HTTP: exit 52 "Empty reply from server". No page. [read by you] | 2026-12-28 10:59:08 (https), earlier 10:54 (http) | **Dead / no response.** Hacker News post dated June 4, 2013, https://news.ycombinator.com/item?id=5821629 : "Snailmailr.com (not online anymore) which ultimately sent about 15,000 letters" [read by you]. Wayback availability API listed a snapshot from 2025-10-13, but the snapshot URL gave empty reply [read by you]. |
+| 2 | https://www.epost.de/ | HTTP 200, redirects to Deutsche Post business E-POST page "E-POST Hybridbrief-Lösungen für Unternehmen" [read by you] | 2026-12-28 10:54:01 | **Consumer service discontinued** (2022) per secondary source https://www.paketda.de/news-epostbrief-2020.html [read by you] |
+| 3 | https://www.briefomat.com/ | HTTP 200, 114-byte page redirecting to /lander, which redirects to https://forsale.godaddy.com/forsale/www.briefomat.com … "parkedpages"; GoDaddy page HTTP 403 "Access Denied" [read by you] | 2026-12-28 10:59:21 / 10:59:44 | **Domain parked / for sale.** The Briefomat service is live at https://www.briefomat.app/ and in app stores [read by you]. |
+| 4 | https://briefomat.de/ | HTTP 200, redirects to https://www.fruits.co/en/domain/briefomat.de : "This domain is for sale", "€1,790" excl. VAT [read by you] | 2026-12-28 10:59:49 | **Domain for sale.** Service live elsewhere (briefomat.app). |
+| 5 | https://mailr.com/ | HTTP 200, 114-byte page redirecting to /lander, which redirects to https://forsale.godaddy.com/forsale/mailr.com … "parkedpages"; HTTP 403 [read by you] | 2026-12-28 10:59:13 / 10:58:24 | **Parked / for sale.** Past use as a print-and-post letter service **not verified**. |
+| 6 | https://sendletter.ie/ | HTTPS exit 35 broken pipe; HTTP exit 52 empty reply [read by you] | 2026-12-28 10:59:08 | **No response — unconfirmed** whether it was ever a letter service. |
+| 7 | https://letters2go.com/ | HTTPS exit 35 broken pipe; HTTP exit 52 empty reply [read by you] | 2026-12-28 10:59:08 | **No response — unconfirmed** past use. |
+| 8 | https://www.docmail.co.uk/ and https://www.cfh.com/docmail/ | HTTPS exit 35 broken pipe; HTTP exit 52 empty reply [read by you] | 2026-12-28 10:56:40 / 10:56:58 | **No response — unconfirmed.** Docmail reviews still appear elsewhere (Practice Index page opened 10:55:06), so this may be a connection problem rather than a closure. |
+
+Not counted: "Digital Post Australia" closure (https://www.sprinter.com.au/lack-of-customers-ends-digital-post-business/) was a digital mailbox service, not print-and-post [read by you]. Italy's Posta1online ended 1 May 2026, but Lettera Online is still listed [read by you].
+
+**Count:** 1 verified dead service (Snailmailr) + 1 discontinued consumer national-post service (epost.de) + 2 for-sale domains of a live brand (briefomat.com, briefomat.de) + 1 parked domain of unverified use (mailr.com) + 3 non-responding domains of unconfirmed status.
+
+---
+
+## Access & closed log
+
+All requests: plain `curl -sSL`, signed out, one page at a time per host with ~2.5 s pause. No HTTP 429 was received by this run. No other fetcher was used after a block.
+
+Note: the scratch folder with the first access log (10:47–10:57 IST) was deleted by another process at about 10:58 IST. Rows before 10:58 come from that log as recorded during the run; pages needed for quotes were re-opened after 10:58 where listed.
+
+| Time (IST) | URL | Result | Opened / closed |
+|---|---|---|---|
+| 10:47:36 | https://www.trustpilot.com/review/www.mailform.io | 403 "Verifying Connection" | "closed" |
+| 10:47:39 | https://www.trustpilot.com/review/letterstream.com | 403 "Verifying Connection" | "closed" |
+| 10:47:42 | https://www.trustpilot.com/review/click2mail.com | 403 "Verifying Connection" | "closed" |
+| 10:47:48 | https://www.sitejabber.com/reviews/mailform.io | 200 → smartcustomer.com | opened |
+| 10:47:49 | https://www.bbb.org/search?find_country=USA&find_text=click2mail | 403 "Just a moment..." | "closed" |
+| 10:47:49 | https://play.google.com/store/search?q=send%20letter%20online&c=apps&hl=en | 200 | opened |
+| 10:47:51–10:50:06 | https://itunes.apple.com/search?... (several searches) | 200 | opened |
+| 10:48:10–10:48:34 | https://itunes.apple.com/*/rss/customerreviews/... | 200 but empty feed (no reviews) | opened, no data |
+| 10:48:42 | https://apps.apple.com/us/app/mail-it-now-from-click2mail/id1428247645?see-all=reviews | 200 | opened |
+| 10:49:13–10:49:36 | smartcustomer.com (sitejabber) pages for letterstream, click2mail, pc2paper, stannp | 200 | opened |
+| 10:49:25–10:49:32 | smartcustomer.com docmail, sendlettersonline, postalform | 404 | not found |
+| 10:49:41 | g2.com, capterra.com, trustradius.com, softwareadvice.com review pages | 403 | "closed" |
+| 10:49:41 | https://postalform.com/testimonials | 200 | opened |
+| 10:50:19–10:50:48 | apps.apple.com review pages (Letter, EasyLetter, BriefKlick, UK Postbox, Sent Instantly, SendOutCards, Penmate) | 200 | opened |
+| 10:51:09–10:51:33 | play.google.com app pages (vunyo, letterbird, sentinstantly, briefomat, perpost, locatron) | 200 | opened |
+| 10:51:44–10:51:53 | briefsenden.com, easynova.de, deutschepost.de, aide.laposte.fr, correos.es, poste.it, letterhome.ca, capycom.ca, unopost.com.au, sendletter.eu | 200 | opened |
+| 10:51:46 | https://www.briefportal.de/ | curl exit 60 SSL certificate name mismatch | not opened (not a bot check) |
+| 10:52:16–10:52:18 | sendletter.eu/en/pricing, briefonlineverschicken.de, envoyerunelettre.fr, enviarcartasonline.es, inviarelettere.it | 200 | opened |
+| 10:52:31–10:52:48 | postpal.ca, sendletter.app, canadapost, auspost, israelpost (JS shell), laposte.fr tarifs x2, correos carta-digital, deutschepost epost mailer | 200 | opened (Israel Post: no text) |
+| 10:52:36 | https://www.anpost.com/Post-Parcels | 200 → Radware Captcha Page | "closed" |
+| 10:53:06–10:53:14 | postage.ie, greetings.ie, postmydoc.au/pricing, postman.co.il, paketda.de, maileva.com, enviar-burofax.com, mi-carta24.com | 200 | opened |
+| 10:53:14 | https://ufficiopostale.it/ServiziPostali/Servizi-Postali-Online | 403 Cloudflare "Attention Required!" | "closed" |
+| 10:53:25–10:53:54 | postage.ie/stillorgan-post-office, pixelletter.de, briefklick.de, ebrief.de, postman pricelist, pixelletter briefversand, inviarelettere pricing, envoyerunelettre pricing | 200 | opened |
+| 10:54:00 | https://expost.ie/outposting | 200 → dashboard.expost.ie login | "closed" (login redirect) |
+| 10:54:01 | https://www.epost.de/ | 200 → business E-POST | opened |
+| 10:54:17 | https://alternativeto.net/software/send-my-letter-online/about/ | 403 "Just a moment..." | "closed" |
+| 10:54:17–10:54:18 | sprinter.com.au, news.ycombinator.com, Israel Post business price PDF | 200 | opened |
+| 10:54:26–10:54:29 | productreview.com.au unopost / search | 404 | not found |
+| 10:55:04–10:55:06 | trustindex.io LetterStream, practiceindex.co.uk Docmail | 200 | opened |
+| 10:55:06 | https://www.saasworthy.com/product/mailform-io/reviews | 403 "Just a moment..." | "closed" |
+| 10:55:22–10:55:54 | trustindex.io other letter sites | 404 except sendlettersonline (200, not rated) | — |
+| 10:56:16 | https://postage.to/en/ireland and /en | 404 | not found |
+| 10:56:31–10:56:32 | pc2paper.co.uk, sendlettersonline.co.uk | 200 | opened |
+| 10:56:40–10:56:58 | docmail.co.uk, cfh.com/docmail | broken pipe / empty reply | no response |
+| 10:57:27 | https://postalform.com/certified-mail-online-alternatives | 200 | opened |
+| 10:58:24 | mailr.com/lander → GoDaddy forsale | 403 | parked |
+| 10:58:24 | archive.org snapshot of snailmailr | empty reply | not opened |
+| 10:58:24–10:59:17 | re-opened: Trustindex LetterStream, SmartCustomer Mailform/LetterStream, Apple Penmate/Click2Mail, German/French/Spanish/Italian/Canadian/Australian pages, UK pages | 200 | opened |
+| 10:59:08 | snailmailr.com, sendletter.ie, letters2go.com | broken pipe | no response |
+| 10:59:13 | https://mailr.com/ | 200 (lander redirect) | parked |
+| 10:59:21 | https://www.briefomat.com/ | 200 (lander redirect) | parked |
+| 10:59:33–10:59:38 | raccomandata-online.com, servicepostal.com, poste-en-ligne.com, mittivo.it | 200 | opened |
+| 10:59:47 | https://www.briefomat.app/ | 200 | opened |
+| 10:59:49 | https://briefomat.de/ | 200 → fruits.co "for sale" | for sale |
+| 11:00:16–11:00:29 | od.co.il price list and KB, postage.ie, postage.ie/post-a-letter | 200 | opened |
+| 11:00:39 | https://expost.ie/ | 200 → login dashboard | "closed" |
+| 11:00:41 | https://www.anpost.com/Post-Parcels/Sending/Digital-Stamp | → Radware Captcha Page | "closed" |
+| 11:00:56 | https://mi-carta24.com/offer | 200 | opened |
+
+Raw scratch (HTML/JSON, may contain reviewer names) is in `/workspace/wo14-scratch/p345/`, outside any repo, to be deleted after Checker finishes.
+
+---
+
+## Checker verification (Risk & Review, Points 3, 4 and 5)
+
+Checked 2026-12-28, 11:03–11:04 Israel time (IST), signed out, read-only (`curl -sS -L`, per-host ~2.2s pause, 0 HTTP 429s, no bot-check bypass).
+
+**Result: 26 of 27 key public URLs `"confirmed"`, 1 `"could not open"` (`poste.it`, HTTP 403 to plain `curl`).**
+
+### Point 3 — Verified complaints (4/4 review pages confirmed; all 9/9 quotes & bucket counts confirmed: lost 3, refunds/billing 1, wrong address 0, support 5 / 4 excl. EasyLetter)
+1. `https://www.trustindex.io/reviews/www.letterstream.com` — **confirmed** (`2026-12-28 11:03:41 IST`, HTTP 200): all 5 LetterStream quotes confirmed verbatim (*"STILL in transit"*, *"get lost every now and then"*, *"not talking new customera for the API service"*, *"didn't even read them"*, *"emailed them over 16 times"*).
+2. `https://www.smartcustomer.com/reviews/mailform.io` — **confirmed** (`2026-12-28 11:03:41 IST`, HTTP 200): *"After a day and a half I didn't hear back"*.
+3. `https://apps.apple.com/us/app/penmate-send-mail-to-jail/id955317881?see-all=reviews` — **confirmed** (`2026-12-28 11:03:42 IST`, HTTP 200): *"sent a letter one week ago"* and *"contacted customer service about it 3 times"*.
+4. `https://apps.apple.com/de/app/easyletter-write-a-letter/id1495179755?see-all=reviews` — **confirmed** (`2026-12-28 11:03:45 IST`, HTTP 200): *"bis heute keine Antwort erhalten"*.
+
+### Point 4 — 8 countries & national post (17/18 confirmed, 1/18 could not open)
+5. `https://www.deutschepost.de/de/e/epost.html` (redirects to `.../epost/geschaeftskunden/produkte.html`) — **confirmed** (`11:03:46 IST`): business E-POST (*"Unternehmen"*).
+6. `https://www.deutschepost.de/de/e/ecommerce/produkte/briefversand.html` — **confirmed** (`11:03:49 IST`): E-POST Mailer `14,95` € / `0,73` €.
+7. `https://www.briefsenden.com/en` — **confirmed** (`11:03:49 IST`): €`0.91`–€`1.64`.
+8. `https://briefonlineverschicken.de/de` — **confirmed** (`11:03:50 IST`): `2,36` €.
+9. `https://www.laposte.fr/envoi-courrier-en-ligne/tarifs` — **confirmed** (`11:03:51 IST`): *"e-lettre rouge"* `1,60` €, recommandée `7,35` €.
+10. `https://envoyerunelettre.fr/fr/pricing` — **confirmed** (`11:03:52 IST`): `3,27` €.
+11. `https://www.correos.es/es/es/particulares/enviar/envios-nacionales/burofax-cartas/carta/carta-digital` — **confirmed** (`11:03:53 IST`): *"Carta digital"*, `0,36` €.
+12. `https://enviarcartasonline.es/es` — **confirmed** (`11:03:54 IST`): `2,36` €.
+13. `https://www.poste.it/spedisci-posta-online` — **could not open** (`11:03:55 IST`): plain `curl` returned HTTP 403 (1,485 bytes); not bypassed.
+14. `https://inviarelettere.it/it/pricing` — **confirmed** (`11:03:55 IST`): `3,69` €.
+15. `https://capycom.ca/` — **confirmed** (`11:03:57 IST`): `$3.36`.
+16. `https://sendletter.app/` — **confirmed** (`11:03:57 IST`): `$3.49`.
+17. `https://auspost.com.au/personal/sending/letters/sending-in-australia` — **confirmed** (`11:03:59 IST`): `$1.85`.
+18. `https://postmydoc.au/pricing/` — **confirmed** (`11:04:00 IST`): `$8.95`.
+19. `https://unopost.com.au/` — **confirmed** (`11:04:03 IST`): `$12`.
+20. `https://www.postage.ie/post-a-letter` — **confirmed** (`11:04:05 IST`): `€5`, paused until `5 January`.
+21. `https://sendletter.eu/en/pricing` — **confirmed** (`11:04:06 IST`): Ireland €`4.48`, Israel €`3.69`.
+22. `https://www.od.co.il/od-hybrid-post-pricelist/` — **confirmed** (`11:04:07 IST`): `0.29` / `4.11` NIS.
+
+### Point 5 — Dead / closed / parked checks (5/5 confirmed)
+23. `https://news.ycombinator.com/item?id=5821629` — **confirmed** (`11:04:09 IST`): *"Snailmailr.com"*, *"not online anymore"*, *"15,000 letters"*.
+24. `https://www.paketda.de/news-epostbrief-2020.html` — **confirmed** (`11:04:22 IST`): `2022`, `epost.de`, `eingestellt`.
+25. `https://www.briefomat.app/` — **confirmed** (`11:04:24 IST`): live Briefomat service page (61 KB HTML).
+26. `https://briefomat.de/` (redirects to `https://www.fruits.co/en/domain/briefomat.de`) — **confirmed** (`11:04:25 IST`): *"for sale"*, `€1,790`.
+27. `https://www.briefomat.com/` — **confirmed** (`11:04:29 IST`): parked `/lander` redirect.
 
 Raw scratch folder `/workspace/wo14-scratch/` deleted after Checker finished.
