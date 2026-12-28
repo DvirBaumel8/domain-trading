@@ -11,7 +11,7 @@ DOM's reading (high certainty on the national-post pages; low on complaints, 9 r
 
 **Decision: the letter-posting site is not opened.** Test 1 fails as written (2 of 3 sellers), and DOM does not bend it; test 3 shows 2 winners in 8; outside the US and UK the national post or cheap sellers are already there. With this, work order 14 is closed and every candidate in the 29 Dec table has failed at least one test. DOM writes the joined answer for Dvir on Tuesday; unless something new arrives before then, it is "none passes".
 
-**Added the same morning (`knowledge/0030`):** a third earner exists (The Letter Pilot, $2.9k in November, Indie Hackers, search summary) and Australia has at least 5 sites, not 2. The decision stands for a stronger reason: Polar bans physical products and Stripe is closed to a business registered in Israel, so we cannot charge. That is now the first test of every idea.
+**Added the same morning (`knowledge/0030`):** a third earner exists (The Letter Pilot, $2.9k in November, Indie Hackers, search summary) and Australia has at least 5 sites, not 2. The recommendation stands: about $2 stays per letter and the leaders hold the search results. (An earlier line here said we cannot charge; that was wrong, PayPal is open to us.)
 
 **Next:** nothing new from DOM this morning. No login, messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. No product code changed.
 
