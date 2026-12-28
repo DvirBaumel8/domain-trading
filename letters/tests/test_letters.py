@@ -1,0 +1,298 @@
+"""Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
+import http.client, io, json, os, sys, threading, unittest
+from http.server import ThreadingHTTPServer
+from urllib.parse import urlencode
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pypdf import PdfReader
+
+import app
+import config
+import letter
+import vendors
+from service import Busy, Service
+from store import Store
+
+GOOD = {"from_name": "Dana Miller", "from_line1": "12 Oak St", "from_line2": "", "from_city": "Austin", "from_state": "tx", "from_zip": "78701",
+        "to_name": "Example Gym", "to_line1": "500 Main St", "to_line2": "", "to_city": "Dallas", "to_state": "TX", "to_zip": "75201",
+        "account": "A-1001", "note": "", "service": "certified"}
+
+
+def text(pdf):
+    return " ".join(PdfReader(io.BytesIO(pdf)).pages[0].extract_text().split())
+
+
+class Clock:
+    t = 1_800_000_000
+
+    def __call__(self):
+        return self.t
+
+
+class Pay(vendors.DemoPayments):
+    """Answers each capture and lookup from a list; the last answer repeats."""
+    def __init__(self, *answers):
+        self.answers, self.created = list(answers) or [True], 0
+
+    def create(self, order, back, cancel):
+        self.created += 1
+        return f"P{self.created}", "https://www.paypal.com/checkoutnow?token=x"
+
+    def capture(self, order):
+        a = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    lookup = capture
+
+
+class Printer:
+    def __init__(self, *answers):
+        self.answers, self.posted = list(answers), []
+
+    def post(self, order, pdf):
+        self.posted.append((order["id"], pdf))
+        a = self.answers.pop(0) if self.answers else None
+        if a:
+            raise a
+        return {"letter_id": "ltr_1", "tracking": "9407", "expected": ""}
+
+
+def service(pay=None, printer=None, **env):
+    clock = Clock()
+    s = Service(config.Config(env), Store(":memory:", clock), pay or Pay(), printer or Printer())
+    s.clock = clock
+    return s
+
+
+def order(s, **changes):
+    link, _, errors = s.draft("gym", {**GOOD, **changes})
+    assert not errors, errors
+    return lambda: s.store.by_link(link)
+
+
+class Letter(unittest.TestCase):
+    def test_words_and_one_page(self):
+        values, errors = letter.clean("gym", GOOD)
+        self.assertEqual(errors, {})
+        t = text(letter.FPDFLetter("gym", values, app_day(), preview=True).bytes)
+        for part in ("cancelling my membership (number A-1001)", "Example Gym", "Dallas, TX 75201", "Dana Miller"):
+            self.assertIn(part, t)
+
+    def test_print_file_leaves_the_address_area_empty(self):
+        values, _ = letter.clean("gym", GOOD)
+        self.assertNotIn("500 Main St", text(letter.FPDFLetter("gym", values, app_day()).bytes))
+
+    def test_bad_input_is_named(self):
+        for change, field in (({"from_zip": "123"}, "from_zip"), ({"to_state": "ZZ"}, "to_state"), ({"from_name": ""}, "from_name"),
+                              ({"note": "x" * 401}, "note"), ({"from_name": "דנה"}, "from_name"), ({"to_name": "x" * 41}, "to_name")):
+            with self.subTest(change):
+                self.assertIn(field, letter.clean("gym", {**GOOD, **change})[1])
+
+    def test_longest_input_still_fits_on_one_page(self):
+        big = {n: "W" * longest for n, (_, longest, _) in letter.FIELDS.items() if not n.endswith(("_state", "_zip"))}
+        self.assertEqual(letter.clean("service", {**GOOD, **big, "note": "word " * 79})[1], {})
+
+
+def app_day():
+    import datetime
+    return datetime.datetime(2027, 1, 4, tzinfo=datetime.timezone.utc)
+
+
+class Flow(unittest.TestCase):
+    def test_paid_letter_is_posted_once(self):
+        printer = Printer()
+        s = service(printer=printer)
+        o = order(s)
+        self.assertTrue(s.pay(o()).startswith("https://www.paypal.com"))
+        stale = o()
+        s.paid(stale); s.paid(stale); s.paid(o()); s.tick()
+        self.assertEqual((o()["status"], o()["result"]["tracking"], len(printer.posted)), ("mailed", "9407", 1))
+
+    def test_nothing_is_posted_without_the_money(self):
+        for answer in (False, vendors.Unclear("timeout"), vendors.Refused("no")):
+            with self.subTest(answer):
+                printer = Printer()
+                s = service(Pay(answer), printer)
+                o = order(s)
+                s.paid(o())                     # the return address opened by hand, before paying
+                self.assertEqual(o()["status"], "draft")
+                s.pay(o()); s.paid(o())
+                self.assertEqual((o()["status"], printer.posted), ("paying", []))
+
+    def test_unclear_capture_is_finished_by_the_tick(self):
+        printer = Printer()
+        s = service(Pay(vendors.Unclear("timeout"), True), printer)
+        o = order(s); s.pay(o()); s.paid(o())
+        self.assertEqual(o()["status"], "paying")
+        s.clock.t += 700
+        s.tick()
+        self.assertEqual((o()["status"], len(printer.posted)), ("mailed", 1))
+
+    def test_paying_again_never_takes_a_second_payment(self):
+        pay = Pay(True)
+        s = service(pay)
+        o = order(s); s.pay(o())
+        self.assertEqual((s.pay(o()), pay.created), ("", 1))
+        self.assertEqual(o()["status"], "paid")
+
+    def test_unclear_printer_is_asked_again_with_the_same_letter(self):
+        printer = Printer(vendors.Unclear("timeout"))
+        s = service(printer=printer)
+        o = order(s); s.pay(o()); s.paid(o())
+        self.assertEqual(o()["status"], "sending")
+        s.tick()
+        self.assertEqual(len(printer.posted), 1)        # too early
+        s.clock.t += 700
+        s.tick()
+        self.assertEqual(o()["status"], "mailed")
+        self.assertEqual(printer.posted[0], printer.posted[1])
+
+    def test_a_refusal_or_a_day_without_an_answer_goes_to_a_person(self):
+        s = service(printer=Printer(vendors.Refused("printer HTTP 422")))
+        o = order(s); s.pay(o()); s.paid(o())
+        self.assertEqual(o()["status"], "review")
+        printer = Printer(vendors.Unclear("x"))
+        s = service(printer=printer)
+        o = order(s); s.pay(o()); s.paid(o())
+        s.clock.t += 21 * 3600
+        s.tick()
+        self.assertEqual((o()["status"], len(printer.posted)), ("review", 1))
+
+    def test_daily_cap_holds_letters_until_there_is_room(self):
+        printer = Printer()
+        s = service(printer=printer, LETTERS_DAILY_CAP="1")
+        a, b = order(s), order(s)
+        for o in (a, b):
+            s.pay(o()); s.paid(o())
+        self.assertEqual((a()["status"], b()["status"]), ("mailed", "paid"))
+        s.clock.t += 86401
+        s.tick()
+        self.assertEqual(b()["status"], "mailed")
+
+    def test_details_are_erased(self):
+        s = service()
+        done, never = order(s), order(s)
+        s.pay(done()); s.paid(done())
+        s.clock.t += 86401
+        s.tick()
+        self.assertIsNone(never())
+        s.clock.t += 30 * 86400
+        s.tick()
+        self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1995, "P1"))
+
+    def test_draft_limit(self):
+        s = service(LETTERS_HOURLY_DRAFTS="1")
+        order(s)
+        with self.assertRaises(Busy):
+            order(s)
+
+
+class Vendors(unittest.TestCase):
+    O = {"id": "o1", "cents": 1995, "payment_id": "PP1", "service": "certified", "values": letter.clean("gym", GOOD)[0]}
+
+    def paypal(self, *answers):
+        calls, left = [], list(answers)
+
+        def send(method, url, headers, body=None):
+            if url.endswith("/oauth2/token"):
+                return 200, {"access_token": "t"}
+            calls.append((method, url, headers, body))
+            return left.pop(0)
+        return vendors.PayPal("id", "secret", "Brand", send), calls
+
+    @staticmethod
+    def captured(value="19.95", currency="USD", custom="o1", status="COMPLETED"):
+        return {"purchase_units": [{"payments": {"captures": [{"status": status, "custom_id": custom, "amount": {"currency_code": currency, "value": value}}]}}]}
+
+    def test_capture_checks_amount_currency_order_and_status(self):
+        self.assertTrue(self.paypal((201, self.captured()))[0].capture(self.O))
+        for bad in ({"value": "0.01"}, {"currency": "ILS"}, {"custom": "o2"}, {"status": "PENDING"}):
+            with self.subTest(bad):
+                self.assertFalse(self.paypal((201, self.captured(**bad)))[0].capture(self.O))
+
+    def test_already_captured_is_looked_up(self):
+        p, calls = self.paypal((422, {"name": "UNPROCESSABLE_ENTITY"}), (200, self.captured()))
+        self.assertTrue(p.capture(self.O))
+        self.assertEqual([c[0] for c in calls], ["POST", "GET"])
+
+    def test_create(self):
+        p, calls = self.paypal((200, {"id": "PP1", "links": [{"rel": "payer-action", "href": "https://www.paypal.com/x"}]}))
+        self.assertEqual(p.create(self.O, "b", "c"), ("PP1", "https://www.paypal.com/x"))
+        unit = json.loads(calls[0][3])["purchase_units"][0]
+        self.assertEqual((unit["custom_id"], unit["amount"]["value"]), ("o1", "19.95"))
+        with self.assertRaises(vendors.Refused):
+            self.paypal((400, {}))[0].create(self.O, "b", "c")
+
+    def test_lob_request(self):
+        seen = {}
+
+        def send(method, url, headers, body=None):
+            seen.update(headers=headers, body=body)
+            return 200, {"id": "ltr_1", "tracking_number": None}
+        self.assertEqual(vendors.Lob("live_x", send).post(self.O, b"%PDF")["letter_id"], "ltr_1")
+        self.assertEqual(seen["headers"]["Idempotency-Key"], "o1")
+        for part in (b'name="to[address_line1]"\r\n\r\n500 Main St', b'name="extra_service"\r\n\r\ncertified', b"%PDF"):
+            self.assertIn(part, seen["body"])
+        with self.assertRaises(vendors.Refused):
+            vendors.Lob("live_x", lambda *a: (422, {})).post(self.O, b"%PDF")
+
+    def test_live_mode_needs_everything(self):
+        env = {"LETTERS_LIVE": "1", "LETTERS_BASE_URL": "https://x.example", "PAYPAL_CLIENT_ID": "a", "PAYPAL_SECRET": "b", "LOB_API_KEY": "live_c"}
+        self.assertTrue(config.Config(env).live)
+        for k, v in (("LOB_API_KEY", "test_c"), ("LETTERS_BASE_URL", "http://x.example"), ("PAYPAL_SECRET", "")):
+            with self.subTest(k), self.assertRaises(config.ConfigError):
+                config.Config({**env, k: v})
+
+
+class Web(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        app.Handler.svc = cls.svc = app.build(config.Config({"LETTERS_DB": ":memory:"}))
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown(); cls.server.server_close()
+
+    def ask(self, method, path, form=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        c.request(method, path, urlencode(form) if form else None)
+        r = c.getresponse()
+        body = r.read()
+        c.close()
+        return r.status, r.headers, body
+
+    def test_whole_order_in_demo(self):
+        status, h, _ = self.ask("POST", "/cancel/gym", {**GOOD, "to_name": "<script>x</script>"})
+        self.assertEqual(status, 303)
+        page = h["Location"]
+        body = self.ask("GET", page)[2].decode()
+        self.assertIn("&lt;script&gt;", body)
+        self.assertNotIn("<script>", body)
+        self.assertIn("Pay $19.95", body)
+        self.assertEqual(self.ask("GET", page + "/letter.pdf")[1]["Content-Type"], "application/pdf")
+        self.assertIn(b"500 Main St", self.ask("GET", page + "/edit")[2])
+        paid = self.ask("POST", page + "/pay")[1]["Location"]
+        self.assertTrue(paid.endswith(page + "/paid"))
+        self.assertEqual(self.ask("GET", page + "/paid")[1]["Location"], page)
+        self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
+        self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
+
+    def test_errors_and_headers(self):
+        status, _, body = self.ask("POST", "/cancel/gym", {**GOOD, "to_zip": "1"})
+        self.assertEqual(status, 422)
+        self.assertIn(b"A ZIP code has 5 digits", body)
+        self.assertEqual(self.ask("POST", "/cancel/gym", {**GOOD, "note": "x" * 30000})[0], 413)
+        for path in ("/nope", "/order/" + "a" * 32, "/cancel/nope"):
+            self.assertEqual(self.ask("GET", path)[0], 404)
+        status, h, body = self.ask("GET", "/")
+        self.assertEqual((status, h["Referrer-Policy"]), (200, "no-referrer"))
+        self.assertIn(b"Demo: nothing is charged", body)
+        self.assertIn(b"noindex", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,143 @@
+"""Letters: cancel by mail. HTTP routes only.
+    python3 app.py                 serve (demo unless LETTERS_LIVE=1)
+    python3 app.py --tick          finish stuck orders and erase old details (every 5 minutes)"""
+import argparse, re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl
+
+import _libpath  # noqa: F401
+import opslog
+
+import config
+import letter
+import pages
+import vendors
+from service import Busy, Service
+from store import Store
+
+opslog.configure("letters")
+MAX_BODY = 20_000
+_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/edit|/pay|/paid)?")
+
+
+def build(cfg):
+    if cfg.live:
+        pay, printer = vendors.PayPal(cfg.paypal_id, cfg.paypal_secret, cfg.brand), vendors.Lob(cfg.lob_key)
+    else:
+        pay, printer = vendors.DemoPayments(), vendors.DemoPrinter()
+    return Service(cfg, Store(cfg.db), pay, printer)
+
+
+class Handler(BaseHTTPRequestHandler):
+    svc = None
+    timeout = 30
+    server_version, sys_version = "letters", ""
+
+    def log_message(self, *a):          # the request line holds the private order link
+        pass
+
+    def reply(self, status, body, kind="text/html; charset=utf-8", location=""):
+        raw = body if isinstance(body, bytes) else body.encode()
+        self.send_response(status)
+        for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
+                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "no-store"),
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; form-action 'self' https://www.paypal.com; base-uri 'none'; frame-ancestors 'none'")):
+            self.send_header(k, v)
+        if location:
+            self.send_header("Location", location)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(raw)
+
+    def go(self, location):
+        self.reply(303, "", location=location)
+
+    def say(self, status, title, text):
+        self.reply(status, pages.message(self.svc.cfg, title, text))
+
+    def handle_one(self, method):
+        try:
+            self.route(method, self.path.split("?", 1)[0])
+        except Busy:
+            self.say(503, "Too many letters right now", "Please try again in an hour. Nothing was charged.")
+        except (vendors.Unclear, vendors.Refused) as e:
+            opslog.log("payment_not_started", "error", reason=str(e))
+            self.say(502, "The payment page did not open", "Nothing was charged. Please go back and try again in a minute.")
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            self.close_connection = True
+        except Exception as e:
+            opslog.log("request_failed", "error", kind=type(e).__name__)
+            self.say(500, "Something went wrong", "Please try again in a minute.")
+
+    def do_GET(self):
+        self.handle_one("GET")
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        self.handle_one("POST")
+
+    def form(self):
+        size = self.headers.get("Content-Length", "")
+        if not size.isdigit() or int(size) > MAX_BODY:
+            self.close_connection = True
+            return None
+        return dict(parse_qsl(self.rfile.read(int(size)).decode("utf-8", "replace"), max_num_fields=40))
+
+    def route(self, method, path):
+        cfg, get = self.svc.cfg, method == "GET"
+        simple = {"/": pages.home, "/terms": pages.terms, "/privacy": pages.privacy}
+        if get and path in simple:
+            return self.reply(200, simple[path](cfg))
+        if get and path == "/style.css":
+            return self.reply(200, pages.CSS, "text/css; charset=utf-8")
+        if get and path == "/health":
+            return self.reply(200, '{"ok":true}', "application/json")
+        kind = path.removeprefix("/cancel/")
+        if path.startswith("/cancel/") and kind in letter.KINDS:
+            if get:
+                return self.reply(200, pages.form(cfg, kind, {}, {}))
+            raw = self.form()
+            if raw is None:
+                return self.say(413, "That is too long", "Please shorten your note.")
+            link, values, errors = self.svc.draft(kind, raw)
+            if errors:
+                return self.reply(422, pages.form(cfg, kind, {**values, "service": raw.get("service", "")}, errors))
+            return self.go("/order/" + link)
+        m = _ORDER.fullmatch(path)
+        order = self.svc.store.by_link(m[1]) if m else None
+        if not order:
+            return self.say(404, "We cannot find that page", "Unpaid letters are erased after about a day.")
+        return self.order(get, order, m[2] or "")
+
+    def order(self, get, order, part):
+        here = "/order/" + order["link"]
+        if get and not part:
+            return self.reply(200, pages.order(self.svc.cfg, order))
+        if get and part == "/letter.pdf" and order["values"]:
+            return self.reply(200, self.svc.pdf(order, preview=True), "application/pdf")
+        if get and part == "/edit" and order["status"] == "draft":
+            return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"]}, {}))
+        if not get and part == "/pay":
+            return self.go(self.svc.pay(order) or here)
+        if get and part == "/paid":
+            self.svc.paid(order)
+        return self.go(here)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--tick", action="store_true")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8095)
+    a = p.parse_args()
+    svc = build(config.Config())
+    if a.tick:
+        opslog.log("tick_done", erased=svc.tick())
+        return
+    Handler.svc = svc
+    ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

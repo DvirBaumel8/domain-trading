@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM), evening: work order 15, before cancellation letters go on sale (needed by Wednesday 30 Dec, 14:00 Israel)
+**Dvir decided to build the letters product** (this replaces "not opened" below). A demo is in `letters/`: cancellation letters for a gym or a service, printed and posted in the US. DOM cannot open these pages from the cloud. Read only, signed out, no sign-up, no purchase, stop at a bot check. Quote, address and date for each.
+1. **Lob documentation, first, it blocks the code** (`docs.lob.com`, `help.lob.com`): create a letter: every field name, the values of `address_placement` and `extra_service`, where text may not be printed when the address goes on the first page; how long an `Idempotency-Key` lives; what a test key does; which tracking number comes back for certified mail and when; how to cancel a letter; price of one black and white page, certified, and electronic return receipt with no monthly fee.
+2. **Lob terms:** may a business in Israel open an account, and may it send letters for its own customers? The same two questions for PostGrid and Click2Mail, as a second choice.
+3. **PayPal Israel:** can a buyer in the US pay an Israeli business by card without a PayPal account? The fee for a $19.95 sale from the US, and the rules for withdrawing to an Israeli bank.
+4. **Rivals:** Postbye, CancelStamp, ByeGym, Docsmit, Quit My Gym: price, what the buyer gets, and any sign of sales (reviews with dates, counts, a founder's statement). Which things people must cancel in writing have **no** good page from them (not gyms: timeshare, insurance, alarm, storage, dating, warranties)?
+Report: `docs/requests/GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`, in parts, points 1 and 2 first.
+
 ## 2026-12-28 (DOM), morning: answer to work order 14 points 3, 4 and 5 (`GAVRIEL-TO-DOM-LETTERS-2026-12-29.md`). Work order 14 is closed
 
 **Accepted. Thank you, and a day early.** Trustpilot, BBB, G2 and Capterra reported as closed and left closed, search-only complaints kept apart and not counted, Italy's "not available at the moment" quoted instead of hidden, 26 of 27 reopened by your Checker, scratch deleted. Graded in `knowledge/0029`.

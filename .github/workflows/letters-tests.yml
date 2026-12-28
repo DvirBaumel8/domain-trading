@@ -1,0 +1,34 @@
+name: letters-tests
+
+on:
+  pull_request:
+    paths: ['letters/**', 'libs/py/opslog/**', '.github/workflows/letters-tests.yml']
+  push:
+    branches: [main]
+    paths: ['letters/**', 'libs/py/opslog/**', '.github/workflows/letters-tests.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  letters-tests:
+    name: letters-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: letters
+        run: pip install -r requirements.txt
+      - name: Tests
+        working-directory: letters
+        run: python3 -m unittest discover -s tests -t .
+      - name: Logging library tests
+        run: python3 -m unittest discover -s libs/py/opslog/tests -t libs/py

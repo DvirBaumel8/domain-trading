@@ -1,0 +1,136 @@
+"""The two outside services: PayPal takes the payment, Lob prints and posts. Each has a demo twin that does nothing outside."""
+import base64, json, urllib.error, urllib.parse, urllib.request, uuid
+
+
+class Unclear(Exception):
+    """No clear answer (network error, timeout, 5xx, 429): it may or may not have happened."""
+
+
+class Refused(Exception):
+    """A clear no."""
+
+
+def http(method, url, headers, body=None, timeout=30):
+    """(status, parsed JSON). Raises Unclear when we cannot know the result."""
+    req = urllib.request.Request(url, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            status, raw = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        status, raw = e.code, e.read()
+    except OSError as e:
+        raise Unclear(type(e).__name__) from e
+    if status >= 500 or status in (408, 429):
+        raise Unclear(f"HTTP {status}")
+    try:
+        return status, json.loads(raw or b"{}")
+    except ValueError as e:
+        raise Unclear("answer is not JSON") from e
+
+
+def money(cents):
+    return f"{cents // 100}.{cents % 100:02d}"
+
+
+class DemoPayments:
+    def create(self, order, back, cancel):
+        return "demo-" + order["id"], back
+
+    def capture(self, order):
+        return True
+
+    lookup = capture
+
+
+class PayPal:
+    API = "https://api-m.paypal.com"
+
+    def __init__(self, client_id, secret, brand, send=http):
+        self._auth, self._brand, self._send = f"{client_id}:{secret}", brand, send
+
+    def _call(self, method, path, body=None, request_id=""):
+        basic = base64.b64encode(self._auth.encode()).decode()
+        status, tok = self._send("POST", self.API + "/v1/oauth2/token",
+                                 {"Authorization": "Basic " + basic, "Content-Type": "application/x-www-form-urlencoded"},
+                                 b"grant_type=client_credentials")
+        if status != 200 or not tok.get("access_token"):
+            raise Refused(f"payment login HTTP {status}")
+        headers = {"Authorization": "Bearer " + tok["access_token"], "Content-Type": "application/json"}
+        if request_id:
+            headers["PayPal-Request-Id"] = request_id
+        return self._send(method, self.API + path, headers, None if body is None else json.dumps(body).encode())
+
+    def create(self, order, back, cancel):
+        """(payment id, address where the customer approves)."""
+        status, d = self._call("POST", "/v2/checkout/orders", {
+            "intent": "CAPTURE",
+            "purchase_units": [{"custom_id": order["id"], "description": "Printing and mailing one letter",
+                                "amount": {"currency_code": "USD", "value": money(order["cents"])}}],
+            "payment_source": {"paypal": {"experience_context": {
+                "brand_name": self._brand, "shipping_preference": "NO_SHIPPING", "user_action": "PAY_NOW",
+                "return_url": back, "cancel_url": cancel}}},
+        }, "create-" + uuid.uuid4().hex)
+        link = next((x["href"] for x in d.get("links", []) if x.get("rel") in ("payer-action", "approve")), "")
+        if status not in (200, 201) or not d.get("id") or not link:
+            raise Refused(f"payment create HTTP {status}")
+        return d["id"], link
+
+    def capture(self, order):
+        """True only when the full amount arrived for this order."""
+        pid = urllib.parse.quote(order["payment_id"], safe="")
+        status, d = self._call("POST", f"/v2/checkout/orders/{pid}/capture", {}, "capture-" + order["id"] + "-" + order["payment_id"])
+        if status in (200, 201):
+            return self._paid(order, d)
+        return self.lookup(order)       # also covers "already captured"
+
+    def lookup(self, order):
+        pid = urllib.parse.quote(order["payment_id"], safe="")
+        status, d = self._call("GET", f"/v2/checkout/orders/{pid}")
+        return status == 200 and self._paid(order, d)
+
+    @staticmethod
+    def _paid(order, d):
+        for unit in d.get("purchase_units", []):
+            for c in unit.get("payments", {}).get("captures", []):
+                if (c.get("status") == "COMPLETED" and c.get("amount") == {"currency_code": "USD", "value": money(order["cents"])}
+                        and (c.get("custom_id") or unit.get("custom_id")) == order["id"]):
+                    return True
+        return False
+
+
+class DemoPrinter:
+    def post(self, order, pdf):
+        return {"letter_id": "demo", "tracking": "DEMO-NOT-MAILED" if order["service"] == "certified" else "", "expected": ""}
+
+
+class Lob:
+    API = "https://api.lob.com/v1/letters"
+
+    def __init__(self, key, send=http):
+        self._auth, self._send = "Basic " + base64.b64encode((key + ":").encode()).decode(), send
+
+    def post(self, order, pdf):
+        """Prints and posts one letter. The order id is the idempotency key: asking again inside its lifetime never posts a second letter."""
+        v, fields = order["values"], {"color": "false", "double_sided": "false", "use_type": "operational",
+                                      "address_placement": "top_first_page", "description": "order " + order["id"]}
+        for side in ("from", "to"):
+            for name, key in (("name", "name"), ("address_line1", "line1"), ("address_line2", "line2"),
+                              ("address_city", "city"), ("address_state", "state"), ("address_zip", "zip")):
+                if v[f"{side}_{key}"]:
+                    fields[f"{side}[{name}]"] = v[f"{side}_{key}"]
+            fields[f"{side}[address_country]"] = "US"
+        if order["service"] == "certified":
+            fields["extra_service"] = "certified"
+        body, kind = _multipart(fields, pdf)
+        status, d = self._send("POST", self.API, {"Authorization": self._auth, "Content-Type": kind, "Idempotency-Key": order["id"]}, body)
+        if status not in (200, 201) or not d.get("id"):
+            raise Refused(f"printer HTTP {status}")
+        return {"letter_id": d["id"], "tracking": d.get("tracking_number") or "", "expected": d.get("expected_delivery_date") or ""}
+
+
+def _multipart(fields, pdf):
+    mark = uuid.uuid4().hex
+    parts = [f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items()]
+    parts += [f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="letter.pdf"\r\nContent-Type: application/pdf\r\n\r\n'.encode(),
+              pdf, f"\r\n--{mark}--\r\n".encode()]
+    return b"".join(parts), "multipart/form-data; boundary=" + mark

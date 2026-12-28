@@ -1,0 +1,36 @@
+"""Settings from the environment. Demo is the default: nothing is charged and nothing is posted."""
+import os
+
+# Working prices in US cents. Not on sale: Dvir approves prices before live mode is switched on.
+SERVICES = {
+    "certified": {"label": "USPS Certified Mail", "note": "Tracking number and proof it was mailed", "cents": 1995},
+    "first_class": {"label": "USPS First-Class Mail", "note": "Regular letter, no tracking", "cents": 795},
+}
+LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
+
+
+class ConfigError(Exception):
+    pass
+
+
+class Config:
+    def __init__(self, env=None):
+        env = os.environ if env is None else env
+        self.live = env.get("LETTERS_LIVE", "0") == "1"
+        self.brand = env.get("LETTERS_BRAND", "Cancel by Mail")
+        self.db = env.get("LETTERS_DB", "letters.sqlite3")
+        self.base_url = env.get("LETTERS_BASE_URL", "http://127.0.0.1:8095").rstrip("/")
+        self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")
+        self.paypal_secret = env.get("PAYPAL_SECRET", "")
+        self.lob_key = env.get("LOB_API_KEY", "")
+        # Each posted letter costs us money, so a runaway day stops here and waits for a person.
+        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "25"))
+        self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
+        if self.live:
+            missing = [k for k in LIVE_NEEDS if not env.get(k)]
+            if missing:
+                raise ConfigError("live mode needs " + ", ".join(missing))
+            if not self.base_url.startswith("https://"):
+                raise ConfigError("live mode needs an https LETTERS_BASE_URL")
+            if not self.lob_key.startswith("live_"):
+                raise ConfigError("live mode needs a live printing key: a test key would take money and post nothing")

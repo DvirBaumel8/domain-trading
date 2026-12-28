@@ -29,3 +29,6 @@ coverage/
 # Python bytecode (bots commit witness scripts under docs/requests)
 __pycache__/
 *.pyc
+
+# Letters demo database
+letters/*.sqlite3*

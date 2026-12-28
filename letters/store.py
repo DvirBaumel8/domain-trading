@@ -1,0 +1,70 @@
+"""Orders in one SQLite file. The only module that knows SQL. Statuses:
+draft -> paying -> paid -> sending -> mailed, or review (a person must look). A status only changes from the one the caller names."""
+import json, sqlite3, threading, time
+
+_SCHEMA = """CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, link TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, service TEXT NOT NULL, cents INTEGER NOT NULL,
+  details TEXT NOT NULL, status TEXT NOT NULL, payment_id TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}',
+  created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS orders_status ON orders(status, changed);"""
+
+
+class Store:
+    def __init__(self, path, clock=time.time):
+        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        self._db.row_factory = sqlite3.Row
+        self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA secure_delete=ON")        # erased addresses do not stay in free pages
+        self._db.executescript(_SCHEMA)
+        self._lock, self._clock = threading.Lock(), clock
+
+    def _run(self, sql, args=()):
+        with self._lock:
+            cur = self._db.execute(sql, args)
+            return cur.fetchall() if cur.description else cur.rowcount
+
+    def now(self):
+        return int(self._clock())
+
+    def add(self, oid, link, kind, service, cents, details):
+        t = self.now()
+        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed) VALUES (?,?,?,?,?,?,'draft',?,?)",
+                  (oid, link, kind, service, cents, json.dumps(details), t, t))
+
+    @staticmethod
+    def _order(row):
+        d = dict(row)
+        d["values"], d["result"] = json.loads(d.pop("details")), json.loads(d["result"])
+        return d
+
+    def by_link(self, link):
+        rows = self._run("SELECT * FROM orders WHERE link=?", (link,))
+        return self._order(rows[0]) if rows else None
+
+    def in_status(self, status, older_than=0):
+        return [self._order(r) for r in self._run("SELECT * FROM orders WHERE status=? AND changed<=? ORDER BY changed", (status, self.now() - older_than))]
+
+    def move(self, oid, before, after, payment_id=None, result=None):
+        """True when this call made the change. Two callers can never both win."""
+        sets, args = ["status=?", "changed=?"], [after, self.now()]
+        if payment_id is not None:
+            sets.append("payment_id=?"); args.append(payment_id)
+        if result is not None:
+            sets.append("result=?"); args.append(json.dumps(result))
+        return self._run(f"UPDATE orders SET {', '.join(sets)} WHERE id=? AND status=?", (*args, oid, before)) == 1
+
+    def claim_send(self, oid, cap):
+        """paid -> sending, only while fewer than `cap` letters went out in the last 24 hours. One statement, so the cap holds under load."""
+        t = self.now()
+        return self._run("UPDATE orders SET status='sending', changed=?, sent_at=? WHERE id=? AND status='paid' "
+                         "AND (SELECT COUNT(*) FROM orders WHERE sent_at>?) < ?", (t, t, oid, t - 86400, cap)) == 1
+
+    def drafts_since(self, seconds):
+        return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
+
+    def forget(self, draft_age, mailed_age):
+        """Unpaid drafts are deleted; a mailed order keeps its price and payment id but loses every name, address and word."""
+        t = self.now()
+        gone = self._run("DELETE FROM orders WHERE status='draft' AND changed<?", (t - draft_age,))
+        gone += self._run("DELETE FROM orders WHERE status='paying' AND changed<?", (t - mailed_age,))
+        return gone + self._run("UPDATE orders SET details='{}' WHERE status='mailed' AND details<>'{}' AND changed<?", (t - mailed_age,))
