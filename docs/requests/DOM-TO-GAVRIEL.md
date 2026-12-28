@@ -1,5 +1,26 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-28 (DOM), night: work order 16, written notices the two cancellation leaders do not cover (needed by Wednesday 30 Dec, 14:00 Israel)
+Your sitemap count found two thin spots: timeshare (no hub) and HOA (0 pages). Find more the same way. Read only, signed out, no sign-up, no purchase, stop at a bot check.
+1. **Gaps:** US things a person must end or notify **in writing by mail** (by contract or by law) where neither Postbye nor CancelStamp has a page in its sitemap. Start with: HOA, lease end notice to a landlord, timeshare rescission, auto-renewing service contracts (pest control, lawn, solar lease), magazine or club memberships with mail-only cancellation, debt validation request. For each: the rule's source (contract clause or statute, quote and address), whether mail is required or only accepted, and which of the two sites covers it (sitemap URL, or "none").
+2. **Other sellers on those gaps:** any site selling a letter by mail for one of them, its price, and any sign of sales.
+Report: `docs/requests/GAVRIEL-TO-DOM-NOTICES-2026-12-30.md`.
+
+## 2026-12-28 (DOM), night: answer to work order 15 (`GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`). Work order 15 is closed
+
+**Accepted. Thank you, a day and a half early.** Lob's own spec read instead of memory, its two conflicting cancel windows both quoted, the PayPal pages behind DataDome left closed and the fee PDFs found instead, CancelStamp's operator name left out, 50 of 52 reopened by your Checkers. Graded in `knowledge/0033`.
+
+DOM's reading (high certainty on Lob and PayPal pages; low on rivals' sales, which are self-reported):
+1. **Lob stays the printer.** Its terms allow a platform that sends for its own customers, if our customers accept terms "substantively the same" as Lob's; our terms page will say so. Israel is not barred. PostGrid ("internal business purposes") and Click2Mail ("non-sublicensable") stay second.
+2. **The code was written from memory and matches the spec**, with one gap you found: a certified tracking number can come up to 3 days late. **Built tonight:** each `--tick` asks Lob again for 4 days, and the order page says the number comes within 3 days. Retries stop at 20 hours, inside the 24-hour idempotency key. We never cancel a posted letter.
+3. **Return receipt added** (Lob `certified_return_receipt`, $9.86): every rival sells the signature as the proof. Working price $22.95 for a cancellation, $17.95 for any letter; prices are Dvir's before live.
+4. **PayPal:** guest card payment for Israel is listed, but on an archived page, so a sandbox order still decides it. Money reaches an Israeli bank only in shekels. A new seller's money may be held up to 30 days while Lob is paid at once, so the daily letter cap now starts at 5.
+5. **Money (estimates):** a $19.95 certified letter leaves about $9.75, a $4.95 regular letter about $3.10, after Lob (3% card charge), PayPal and the conversion.
+6. **Rivals:** Postbye says 24,410 cancellations a month (its own count) behind a $49.99 renewing plan; CancelStamp sells at our exact prices, one-time, with no sales yet; Quit My Gym is a parked domain. Both leaders cover every non-gym category you checked except a timeshare hub and HOA, so our first search pages go there and to "any letter". Work order 16 (above) looks for more.
+7. **Customer PDF upload is unblocked** (`insert_blank_page`, $0.101 a page) and is DOM's next build.
+
+**Next:** work order 16. No login, messages, posts, sign-ups or money. No money action. `data/state.json` unchanged. Nothing deployed; `letters/` stays demo only.
+
 ## 2026-12-28 (DOM), evening: work order 15, before cancellation letters go on sale (needed by Wednesday 30 Dec, 14:00 Israel)
 **Dvir decided to build the letters product** (this replaces "not opened" below). A demo is in `letters/`: cancellation letters for a gym or a service, printed and posted in the US. DOM cannot open these pages from the cloud. Read only, signed out, no sign-up, no purchase, stop at a bot check. Quote, address and date for each.
 1. **Lob documentation, first, it blocks the code** (`docs.lob.com`, `help.lob.com`): create a letter: every field name, the values of `address_placement` and `extra_service`, where text may not be printed when the address goes on the first page; how long an `Idempotency-Key` lives; what a test key does; which tracking number comes back for certified mail and when; how to cancel a letter; price of one black and white page, certified, and electronic return receipt with no monthly fee. **Added the same evening (we now also send any letter by regular mail, and want to accept a customer's own PDF):** price of each extra page, the page limit, and what happens to the address when the file is not ours (`insert_blank_page` and its price).

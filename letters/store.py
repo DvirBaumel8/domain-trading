@@ -53,6 +53,10 @@ class Store:
             sets.append("result=?"); args.append(json.dumps(result))
         return self._run(f"UPDATE orders SET {', '.join(sets)} WHERE id=? AND status=?", (*args, oid, before)) == 1
 
+    def note_result(self, oid, status, result):
+        """Adds to the result of an order in `status` without moving it, so the erase clock keeps counting from the move."""
+        return self._run("UPDATE orders SET result=? WHERE id=? AND status=?", (json.dumps(result), oid, status)) == 1
+
     def claim_send(self, oid, cap):
         """paid -> sending, only while fewer than `cap` letters went out in the last 24 hours. One statement, so the cap holds under load."""
         t = self.now()

@@ -2,14 +2,18 @@
 import os
 
 # Working prices in US cents. Not on sale: Dvir approves prices before live mode is switched on.
+# `extra` is Lob's `extra_service` (spec 1.22.0, read 28 Dec 2026). Lob cost, no monthly fee: letter $1.066,
+# certified +$6.95, certified with electronic return receipt +$9.86, plus 3% when Lob is paid by card.
 SERVICES = {
-    "certified": {"label": "USPS Certified Mail", "note": "Tracking number and proof it was mailed"},
-    "first_class": {"label": "USPS First-Class Mail", "note": "Regular letter, no tracking"},
+    "certified_receipt": {"label": "USPS Certified Mail with Return Receipt", "extra": "certified_return_receipt",
+                          "note": "Tracking number, and the signature of the person who received it"},
+    "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number and proof it was mailed"},
+    "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 PRICES = {      # a letter we write costs more than one the customer writes
-    "gym": {"certified": 1995, "first_class": 795},
-    "service": {"certified": 1995, "first_class": 795},
-    "any": {"first_class": 495, "certified": 1495},
+    "gym": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
+    "service": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
+    "any": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
 }
 LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
 
@@ -29,7 +33,7 @@ class Config:
         self.paypal_secret = env.get("PAYPAL_SECRET", "")
         self.lob_key = env.get("LOB_API_KEY", "")
         # Each posted letter costs us money, so a runaway day stops here and waits for a person.
-        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "25"))
+        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
         if self.live:
             missing = [k for k in LIVE_NEEDS if not env.get(k)]

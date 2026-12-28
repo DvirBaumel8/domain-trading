@@ -106,6 +106,8 @@ def order(cfg, o):
 
 def _tracking(o):
     number = o["result"].get("tracking")
+    if not number and o["status"] == "mailed" and config.SERVICES[o["service"]]["extra"]:
+        number = "It appears here within 3 days of mailing."
     return f'<div class="card"><b>USPS tracking number</b><br>{e(number)}</div>' if number else ""
 
 

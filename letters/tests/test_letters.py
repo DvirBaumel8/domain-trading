@@ -48,15 +48,22 @@ class Pay(vendors.DemoPayments):
 
 
 class Printer:
-    def __init__(self, *answers):
-        self.answers, self.posted = list(answers), []
+    def __init__(self, *answers, number="9407", later=()):
+        self.answers, self.posted, self.number, self.later, self.asked = list(answers), [], number, list(later), 0
+
+    def tracking(self, letter_id):
+        self.asked += 1
+        a = self.later.pop(0) if self.later else ""
+        if isinstance(a, Exception):
+            raise a
+        return a
 
     def post(self, order, pdf):
         self.posted.append((order["id"], pdf))
         a = self.answers.pop(0) if self.answers else None
         if a:
             raise a
-        return {"letter_id": "ltr_1", "tracking": "9407", "expected": ""}
+        return {"letter_id": "ltr_1", "tracking": self.number, "expected": ""}
 
 
 def service(pay=None, printer=None, **env):
@@ -180,6 +187,24 @@ class Flow(unittest.TestCase):
         s.tick()
         self.assertEqual(b()["status"], "mailed")
 
+    def test_late_tracking_number_is_fetched_for_four_days(self):
+        printer = Printer(number="", later=[vendors.Unclear("timeout"), "", "9400111"])
+        s = service(printer=printer)
+        o = order(s); s.pay(o()); s.paid(o())
+        changed = o()["changed"]
+        for _ in range(3):
+            s.clock.t += 600
+            s.tick()
+        self.assertEqual((o()["result"]["tracking"], o()["changed"]), ("9400111", changed))
+        s.tick()
+        self.assertEqual(printer.asked, 3)          # found: not asked again
+        late = Printer(number="")
+        s = service(printer=late)
+        o = order(s); s.pay(o()); s.paid(o())
+        s.clock.t += 4 * 86400 + 1
+        s.tick()
+        self.assertEqual(late.asked, 0)
+
     def test_details_are_erased(self):
         s = service()
         done, never = order(s), order(s)
@@ -190,6 +215,10 @@ class Flow(unittest.TestCase):
         s.clock.t += 30 * 86400
         s.tick()
         self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1995, "P1"))
+
+    def test_every_kind_has_a_price_for_every_service(self):
+        for kind, prices in config.PRICES.items():
+            self.assertEqual(set(prices), set(config.SERVICES), kind)
 
     def test_draft_limit(self):
         s = service(LETTERS_HOURLY_DRAFTS="1")
@@ -246,6 +275,13 @@ class Vendors(unittest.TestCase):
             self.assertIn(part, seen["body"])
         with self.assertRaises(vendors.Refused):
             vendors.Lob("live_x", lambda *a: (422, {})).post(self.O, b"%PDF")
+        vendors.Lob("live_x", send).post({**self.O, "service": "certified_receipt"}, b"%PDF")
+        self.assertIn(b'name="extra_service"\r\n\r\ncertified_return_receipt', seen["body"])
+        vendors.Lob("live_x", send).post({**self.O, "service": "first_class"}, b"%PDF")
+        self.assertNotIn(b"extra_service", seen["body"])
+        asked = []
+        lob = vendors.Lob("live_x", lambda m, u, h, b=None: (asked.append((m, u)), (200, {"tracking_number": "9400"}))[1])
+        self.assertEqual((lob.tracking("ltr_1"), asked), ("9400", [("GET", "https://api.lob.com/v1/letters/ltr_1")]))
 
     def test_live_mode_needs_everything(self):
         env = {"LETTERS_LIVE": "1", "LETTERS_BASE_URL": "https://x.example", "PAYPAL_CLIENT_ID": "a", "PAYPAL_SECRET": "b", "LOB_API_KEY": "live_c"}

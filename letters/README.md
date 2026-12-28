@@ -8,16 +8,18 @@ A person mails a letter from the phone: any letter in their own words (`/letter`
 
 ## Rules
 - A letter is posted only after PayPal itself confirms the full amount for that order, and only once: the order id is the printer's idempotency key.
-- `LETTERS_DAILY_CAP` (25) limits how many letters a day can cost us money.
+- `LETTERS_DAILY_CAP` (5) limits how many letters a day can cost us money. Start low: PayPal may hold a new seller's money up to 30 days while Lob is paid at once.
+- A certified letter without a tracking number asks Lob again on each `--tick` for 4 days (Lob: "as late as 3 days after sending").
+- A posted letter cannot be stopped: Lob's cancel window is 5 minutes by its API docs (4 hours by its help pages) and we do not use it. A refund after posting is by hand.
 - Names, addresses and words are erased: unpaid after a day, mailed after 30 days. Never log them or the order link.
 - No AI calls, no legal claims in the letter, no legal advice on the pages.
 - Never claim a link to a gym or company, and never show a company's logo.
 
 ## Before live (`LETTERS_LIVE=1`)
-1. **Lob's API is written from memory: its documentation is blocked in the build environment.** Check field names, `top_first_page`, `certified`, how long an idempotency key lives, and what tracking comes back; then post one test-key letter and look at the PDF.
-2. PayPal: check that a US buyer can pay an Israeli business by card without an account; run one sandbox order.
-3. Lob and PayPal accounts, both opened by Dvir. Lob charges us per letter, so this is money and needs his own yes.
-4. Prices, name and domain (with a trademark check), terms, privacy page and refund rule approved.
+1. **Lob's API was checked against its own documentation by Gavriel on 28 Dec 2026** (spec 1.22.0, `docs/requests/GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`): field names, `top_first_page`, `extra_service`, 24-hour idempotency key, late tracking number. Still: post one test-key letter and look at the PDF proof.
+2. PayPal: Israel is listed for guest card payments (archived developer page, 14 Sep 2026), not for the card-fields product. Run one sandbox order and see a card option without a PayPal account. Money reaches an Israeli bank only in shekels (2.5% conversion).
+3. Lob and PayPal accounts, both opened by Dvir. Lob charges us per letter, so this is money and needs his own yes. Lob's terms allow a platform that sends for its own customers if our customers accept terms "substantively the same" as Lob's: our terms page must say so.
+4. Prices, name and domain (with a trademark check), terms, privacy page and refund rule approved. Working prices are in `config.py`; rivals: CancelStamp $9.95 / $19.95 / $21.95, ByeGym $29, Postbye $23.99 plus a subscription.
 5. The customer has only the order page: decide how we send the tracking number. Refunds are by hand in PayPal.
-6. **Uploading a ready PDF is missing.** PostalForm says 99% of its orders in the first half of 2026 were uploads (its own page), so regular mail needs it. It waits for Lob's price per extra page and its rule for the address on a file we did not lay out.
+6. **Uploading a ready PDF is missing** (PostalForm: 99% of its orders are uploads). Now unblocked: Lob's `insert_blank_page` adds an address page in front for $0.101; files must be 8.5x11 in, under 5 MB, at most 60 pages single-sided.
 7. A Dockerfile, a host, and an entry in `ops/live-manifest.json`.

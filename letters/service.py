@@ -10,6 +10,7 @@ from vendors import Refused, Unclear
 
 DRAFT_AGE, MAILED_AGE = 86400, 30 * 86400
 RETRY_AFTER, RETRY_UNTIL = 600, 20 * 3600       # the printer remembers an order id for 24 hours; we stop asking well before that
+TRACK_FOR = 4 * 86400       # Lob: certified tracking "available immediately, or as late as 3 days after sending"
 
 
 class Busy(Exception):
@@ -105,4 +106,20 @@ class Service:
                 self._post(order)
         for order in self.store.in_status("paid"):
             self.send(order)
+        self._track()
         return self.store.forget(DRAFT_AGE, MAILED_AGE)
+
+    def _track(self):
+        """Certified letters mailed without a tracking number ask the printer again, for up to 4 days."""
+        for order in self.store.in_status("mailed"):
+            result = order["result"]
+            if (not config.SERVICES[order["service"]]["extra"] or result.get("tracking") or not result.get("letter_id", "").startswith("ltr_")
+                    or self.store.now() - order["sent_at"] > TRACK_FOR):
+                continue
+            try:
+                number = self.printer.tracking(result["letter_id"])
+            except (Unclear, Refused) as e:
+                opslog.log("tracking_lookup_failed", "warning", order=order["id"], reason=str(e))
+                continue
+            if number:
+                self.store.note_result(order["id"], "mailed", {**result, "tracking": number})

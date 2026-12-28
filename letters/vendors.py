@@ -1,6 +1,8 @@
 """The two outside services: PayPal takes the payment, Lob prints and posts. Each has a demo twin that does nothing outside."""
 import base64, json, urllib.error, urllib.parse, urllib.request, uuid
 
+import config
+
 
 class Unclear(Exception):
     """No clear answer (network error, timeout, 5xx, 429): it may or may not have happened."""
@@ -100,10 +102,15 @@ class PayPal:
 
 class DemoPrinter:
     def post(self, order, pdf):
-        return {"letter_id": "demo", "tracking": "DEMO-NOT-MAILED" if order["service"] == "certified" else "", "expected": ""}
+        return {"letter_id": "demo", "tracking": "DEMO-NOT-MAILED" if config.SERVICES[order["service"]]["extra"] else "", "expected": ""}
+
+    def tracking(self, letter_id):
+        return ""
 
 
 class Lob:
+    """Lob API spec 1.22.0, read by Gavriel on 28 Dec 2026 (work order 15): an idempotency key lives 24 hours; a certified
+    tracking number may come with the letter or up to 3 days later; a test key renders a proof and never prints or charges."""
     API = "https://api.lob.com/v1/letters"
 
     def __init__(self, key, send=http):
@@ -119,13 +126,20 @@ class Lob:
                 if v[f"{side}_{key}"]:
                     fields[f"{side}[{name}]"] = v[f"{side}_{key}"]
             fields[f"{side}[address_country]"] = "US"
-        if order["service"] == "certified":
-            fields["extra_service"] = "certified"
+        if config.SERVICES[order["service"]]["extra"]:
+            fields["extra_service"] = config.SERVICES[order["service"]]["extra"]
         body, kind = _multipart(fields, pdf)
         status, d = self._send("POST", self.API, {"Authorization": self._auth, "Content-Type": kind, "Idempotency-Key": order["id"]}, body)
         if status not in (200, 201) or not d.get("id"):
             raise Refused(f"printer HTTP {status}")
         return {"letter_id": d["id"], "tracking": d.get("tracking_number") or "", "expected": d.get("expected_delivery_date") or ""}
+
+    def tracking(self, letter_id):
+        """The certified tracking number, or '' while Lob has none yet."""
+        status, d = self._send("GET", self.API + "/" + urllib.parse.quote(letter_id, safe=""), {"Authorization": self._auth})
+        if status != 200:
+            raise Refused(f"printer lookup HTTP {status}")
+        return d.get("tracking_number") or ""
 
 
 def _multipart(fields, pdf):
