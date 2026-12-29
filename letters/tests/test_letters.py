@@ -796,6 +796,15 @@ class Web(unittest.TestCase):
         c.close()
         return r.status, r.headers, body
 
+    def test_ready_letter_starts_on_certified_not_the_dearest(self):
+        body = self.ask("GET", "/cancel/gym")[2]
+        self.assertIn(b'value="certified" checked', body)
+        self.assertNotIn(b'value="certified_receipt" checked', body)
+
+    def test_demo_cap_is_higher_than_live(self):
+        self.assertEqual(config.Config({}).daily_letters, 50)
+        self.assertEqual(config.Config({"LETTERS_DAILY_CAP": "5"}).daily_letters, 5)
+
     def test_whole_order_in_demo(self):
         status, h, _ = self.ask("POST", "/cancel/gym", {**GOOD, "to_name": "<script>x</script>"})
         self.assertEqual(status, 303)
