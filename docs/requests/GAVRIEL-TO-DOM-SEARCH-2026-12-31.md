@@ -1,4 +1,5 @@
 Delivered by the gavriel-orders trigger (DOM work order 19, commit 4c7e2f14; work order 20 status included).
+Updated 29 Dec 18:35 Israel: point 4b added after DOM commit e4dd899e (order delivered by the gavriel-orders trigger).
 
 # Work order 19: search demand for letters
 
@@ -245,3 +246,116 @@ Not opened yet. Waiting on the owner to choose which Google account to use. No a
 - seomonitor.com returned HTTP 429 with a security-check page on the first request; the site was dropped for the rest of the run and not retried.
 - The Checker logged INC-2026-12-29-01 after sending 2 curl requests to Google Trends following a first HTTP 429. A check to stop at the first 429 was added.
 - Google Trends and Google search were not read signed out, as required by the work order; see the caveats above.
+
+## Point 4b: all laws in letters/library.py LAWS plus two (29 Dec, 18:20–18:32 Israel)
+
+This section covers the expanded point 4. All 23 laws now have an official govinfo quote. Some regulations were first read on law.cornell.edu (Cornell copy); in the follow-up, each was read again in the official govinfo annual-edition PDF, and the texts agreed. All source labels below are therefore official. Annual CFR editions can predate later amendments.
+
+Line numbers refer to `letters/library.py` at **e4dd899e**. The later commit f8613026 inserted four lines above `LAWS`, so on current `main` (f8613026) each cited line is four lines lower; the quoted wording and the links are unchanged.
+
+### 4b.1 Summary of all 23 laws
+
+| # | Law | Link status on current main | Source used | Short quote | Verdict |
+|---|---|---|---|---|---|
+| 1 | 12 U.S.C. 2605(e) | dead uscode 404 | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap27-sec2605.htm) | "the servicer shall provide a written response acknowledging receipt of the correspondence within 5 days" | matches |
+| 2 | 12 CFR 1024.35 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol8/pdf/CFR-2026-title12-vol8-sec1024-35.pdf) | "A servicer shall comply with the requirements of this section for any written notice from the borrower that asserts an error" | matches |
+| 3 | 15 U.S.C. 1692g | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapV-sec1692g.htm) | "within thirty days after receipt of the notice" | matches |
+| 4 | 15 U.S.C. 1692c(c) | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapV-sec1692c.htm) | "the debt collector shall not communicate further with the consumer with respect to such debt, except—" | condition missing |
+| 5 | 15 U.S.C. 1681i | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681i.htm) | "the agency shall, free of charge, conduct a reasonable reinvestigation to determine whether the disputed information is inaccurate" | matches |
+| 6 | 15 U.S.C. 1681g | dead uscode 404 | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm) | "All information in the consumer's file at the time of the request" | condition missing |
+| 7 | 15 U.S.C. 1666 | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapI-partD-sec1666.htm) | "within sixty days after having transmitted to an obligor a statement of the obligor's account" | matches |
+| 8 | 12 CFR 1022.43 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol8/pdf/CFR-2026-title12-vol8-sec1022-43.pdf) | "a furnisher must conduct a reasonable investigation of a direct dispute" | matches |
+| 9 | 12 CFR 1005.11 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol8/pdf/CFR-2026-title12-vol8-sec1005-11.pdf) | "60 days after the institution sends the periodic statement or provides the passbook documentation" | matches |
+| 10 | 12 CFR 1024.36 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol8/pdf/CFR-2026-title12-vol8-sec1024-36.pdf) | "A servicer shall comply with the requirements of this section for any written request for information from a borrower" | matches |
+| 11 | 12 CFR 1026.36(c)(3) | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol9/pdf/CFR-2026-title12-vol9-sec1026-36.pdf) | "The statement shall be sent within a reasonable time, but in no case more than seven business days, after receiving a written request" | matches |
+| 12 | 12 U.S.C. 4902 | dead uscode 404 | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap49-sec4902.htm) | "submits a request in writing to the servicer that cancellation be initiated" | condition missing |
+| 13 | 45 CFR 164.524 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-524.pdf); [official govinfo amendment](https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23429.pdf#page=118) | "an individual has a right of access to inspect and obtain a copy of protected health information about the individual in a designated record set" | matches |
+| 14 | 45 CFR 164.526 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-526.pdf) | "An individual has the right to have a covered entity amend protected health information or a record about the individual in a designated record set" | matches |
+| 15 | 45 CFR 164.528 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-528.pdf) | "An individual has a right to receive an accounting of disclosures of protected health information made by a covered entity in the six years prior to the date on which the accounting is requested" | matches |
+| 16 | 20 U.S.C. 1232g | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title20/html/USCODE-2024-title20-chap31-subchapIII-part4-sec1232g.htm) | "the right to inspect and review the education records of their children." | condition missing |
+| 17 | 34 CFR 300.301 | ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title34-vol2/pdf/CFR-2025-title34-vol2-sec300-301.pdf) | "either a parent of a child or a public agency may initiate a request for an initial evaluation to determine if the child is a child with a disability." | matches |
+| 18 | 5 U.S.C. 552 | working govinfo | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title5/html/USCODE-2024-title5-partI-chap5-subchapII-sec552.htm) | "shall make the records promptly available to any person." | matches |
+| 19 | 42 U.S.C. 3604(f)(3)(B) | dead uscode 404 | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap45-subchapI-sec3604.htm) | "a refusal to make reasonable accommodations in rules, policies, practices, or services, when such accommodations may be necessary to afford such person equal opportunity to use and enjoy a dwelling" | matches |
+| 20 | 29 CFR 2560.503-1(h)(3)(i) | not in LAWS; ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol9/pdf/CFR-2025-title29-vol9-sec2560-503-1.pdf) | "Provide claimants at least 180 days following receipt of a notification of an adverse benefit determination within which to appeal the determination" | wrong |
+| 21 | 26 CFR 1.501(r)-4 | not in LAWS; ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol9/pdf/CFR-2025-title26-vol9-sec1-501r-4.pdf) | "A written financial assistance policy (FAP) that meets the requirements of paragraph (b) of this section" | matches |
+| 22 | 26 CFR 1.501(r)-6 | not in LAWS; ecfr closed to curl, not opened | [official govinfo](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol9/pdf/CFR-2025-title26-vol9-sec1-501r-6.pdf) | "Suspends any ECAs to obtain payment for the care as described in paragraph (c)(8) of this section" | condition missing |
+| 23 | 42 U.S.C. 3603(b) | not in LAWS | [official govinfo](https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap45-subchapI-sec3603.htm) | "Nothing in section 3604 of this title (other than subsection (c)) shall apply to—" | condition missing |
+
+The medical-records right in 45 CFR 164.524 excludes psychotherapy notes and information compiled in reasonable anticipation of, or for use in, a civil, criminal, or administrative action or proceeding; see the full amended text in 4b.3.
+
+### 4b.2 Where our letters are wrong or incomplete
+
+**Health plan appeal, :389 — wrong**
+- Our tip: "The denial letter says the last day to appeal and the address. Many plans give 180 days."
+- Law, [29 CFR 2560.503-1(h)(3)(i)](https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol9/pdf/CFR-2025-title29-vol9-sec2560-503-1.pdf): "Provide claimants at least 180 days following receipt of a notification of an adverse benefit determination within which to appeal the determination".
+- For group health plans, and for disability plans under (h)(4), 180 days is a required minimum, counted from receipt of the denial. Other plans must give less under (h)(2)(i): "Provide claimants at least 60 days following receipt of a notification of an adverse benefit determination within which to appeal the determination".
+- Suggested tip: "Health and disability plans must give at least 180 days from when you receive the denial."
+
+**Mortgage insurance (PMI), :349 / :352 / :353 — condition missing**
+- :349: "Paid your mortgage down to 80 percent of the home's original value? We print and mail your written request to end PMI."
+- :352: "I believe the balance has reached 80 percent of the original value of my home."
+- :353, tip: "You need a good payment history, and the servicer may ask for proof of the home's value."
+- Law, [12 U.S.C. 4901(2)](https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap49-sec4901.htm): "with respect to a fixed rate mortgage, at the option of the mortgagor, the date on which the principal balance of the mortgage— (i) based solely on the initial amortization schedule for that mortgage, and irrespective of the outstanding balance for that mortgage on that date, is first scheduled to reach 80 percent of the original value of the property securing the loan; or (ii) based solely on actual payments, reaches 80 percent of the original value of the property securing the loan".
+- Our balance wording describes one valid route, (ii). Add the second route, (i): the date the original schedule was set to reach 80 percent.
+- [12 U.S.C. 4902(a)](https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap49-sec4902.htm) requires a written request and a good payment history, and that the borrower "is current on the payments required by the terms of the residential mortgage transaction". The holder may also require evidence that the property value has not declined and "certification that the equity of the mortgagor in the residence securing the mortgage is unencumbered by a subordinate lien." Add both missing conditions, "is current" and "unencumbered by a subordinate lien", to :353.
+
+**Small-building exemption, :277 — condition missing**
+- Our tip: "A few small buildings are outside this law. A local fair housing group can help for free."
+- Law, [42 U.S.C. 3603(b)](https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap45-subchapI-sec3603.htm): "Nothing in section 3604 of this title (other than subsection (c)) shall apply to—". (b)(1) covers "any single-family house sold or rented by an owner" where the private owner "does not own more than three such single-family houses at any one time", sold or rented "without the use in any manner of the sales or rental facilities or the sales or rental services of any real estate broker, agent, or salesman" and without a discriminatory advertisement. (b)(2) covers "rooms or units in dwellings containing living quarters occupied or intended to be occupied by no more than four families living independently of each other, if the owner actually maintains and occupies one of such living quarters as his residence."
+- The tip is partly right but too vague. The accommodation letter itself (:275) matches 42 U.S.C. 3604(f)(3)(B).
+- Suggested tip: "A few rentals are outside most of the federal law: a single-family house the owner rents without a broker or agent, if the owner has no more than three such houses, and a building for up to four families where the owner lives in one of the units. The ban on discriminatory ads still applies. A local fair housing group can help for free."
+
+**Hospital financial assistance, :382 and :370 — condition missing**
+- :382: "Please mail me the policy, the application form and a list of the papers you need, and hold the account until you decide."
+- Law, [26 CFR 1.501(r)-6(c)(5) and (c)(6)](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol9/pdf/CFR-2025-title26-vol9-sec1-501r-6.pdf): when an individual submits a financial assistance application during the application period, the hospital facility "Suspends any ECAs to obtain payment for the care as described in paragraph (c)(8) of this section". ECAs are extraordinary collection actions.
+- Under (c)(8), the suspension starts only after the hospital receives an application submitted during the application period. It lasts until the hospital decides on a complete application, or until the person fails to answer a request for missing information in time. It excludes the action in (b)(1)(iii), deferring or denying care. It does not require the hospital to stop ordinary billing. 26 CFR 1.501(r)-4 itself gives no right to hold the account.
+- Suggested :382: "Please mail me the policy, the application form and a list of the papers you need. Please suspend any extraordinary collection actions on this account, such as selling the debt, reporting it to a credit bureau, or taking legal action, while I apply for financial assistance and until you decide."
+- Optional additional tip at :383: "Send the application form as soon as you can. The federal rule pauses extraordinary collection actions after the hospital receives an application in time; the hospital may still send bills."
+- :370, a separate itemized-bill request: "Please hold the account and do not send it to collections until I have received the list and had time to check it." This is a polite ask, not a right. Requesting an itemized bill is not itself a financial assistance application.
+
+**Other conditions left out**
+- **:476** — Our letter: "Please send me everything in my file with your company, as the Fair Credit Reporting Act (15 U.S.C. 1681g) provides, including who asked for it." Law, [15 U.S.C. 1681g(a)(3)(A)](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm), covers each person that procured a consumer report "(i) for employment purposes, during the 2-year period preceding the date on which the request is made; or (ii) for any other purpose, during the 1-year period preceding the date on which the request is made."
+- **:126** — Our letter: "Please stop all further contact with me about this debt, as the Fair Debt Collection Practices Act (15 U.S.C. 1692c(c)) provides." Law, [15 U.S.C. 1692c(c)](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapV-sec1692c.htm), still allows three notices: "(1) to advise the consumer that the debt collector's further efforts are being terminated; (2) to notify the consumer that the debt collector or creditor may invoke specified remedies which are ordinarily invoked by such debt collector or creditor; or (3) where applicable, to notify the consumer that the debt collector or creditor intends to invoke a specified remedy." The notice at :128 already says the debt does not go away and the collector may still go to court.
+- **:163** — Our tip: "From age 18 the right moves from the parent to the student." Law, [20 U.S.C. 1232g](https://www.govinfo.gov/content/pkg/USCODE-2024-title20/html/USCODE-2024-title20-chap31-subchapIII-part4-sec1232g.htm): "whenever a student has attained eighteen years of age, or is attending an institution of postsecondary education, the permission or consent required of and the rights accorded to the parents of the student shall thereafter only be required of and accorded to the student." The right also passes to a student under 18 who attends a postsecondary school.
+
+**Already fixed: debt validation, :122**
+- :122 now reads: "The law gives 30 days from when you receive the collector's notice for the strongest rights, so do not wait." This matches [15 U.S.C. 1692g(a)(3)](https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapV-sec1692g.htm): "within thirty days after receipt of the notice".
+- The tip still does not mention "in writing"; 1692g(b) refers to a consumer who "notifies the debt collector in writing". This is low risk because the service mails a written letter.
+
+### 4b.3 45 CFR 164.524 as amended by 91 FR 74965
+
+Source: [official govinfo PDF of 91 FR 74965](https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23429.pdf#page=118), published 19 Nov 2026 (PDF page 118). federalregister.gov itself was not opened.
+
+The amendment is effective **19 Jan 2027**, and compliance is required by **19 Jul 2027**. As of 29 Dec 2026 it is published but not yet effective.
+
+Amended (a)(1):
+
+> "(a) Standard: Access to protected health information—(1) Right of access. Except as otherwise provided in paragraphs (a)(2) or (3) of this section, an individual has a right of access to inspect and obtain a copy of protected health information about the individual in a designated record set, for as long as the protected health information is maintained in the designated record set, except for either of the following: (i) Psychotherapy notes. (ii) Information compiled in reasonable anticipation of, or for use in, a civil, criminal, or administrative action or proceeding."
+
+Amended (b)(1):
+
+> "(b) Implementation specifications: Requests for access and timely action— (1) Individual’s request for access. (i) The covered entity must permit an individual to request access to inspect or to obtain a copy of the protected health information about the individual that is maintained in a designated record set. (ii) The covered entity may require individuals to make requests for access in writing, provided that it informs individuals of such a requirement. For purposes of this paragraph, in writing means that the request itself serves as documentation of the individual’s exercise of the right of access, including when the request is submitted electronically or on paper. (iii) The covered entity may not impose measures on individuals making requests for access that impede an individual from obtaining access when there is a measure for making such requests that is less burdensome for the individual and practicable for the entity."
+
+(b)(2): [the official govinfo 2025 edition](https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-524.pdf) says "no later than 30 days after receipt of the request". The amended (b)(2)(i) changed this to "no later than 15 calendar days after receipt of the request".
+
+Our letter at :154, "Please send me a copy of my own medical records, as 45 CFR 164.524 provides.", matches today's rule and also matches the amended right. Neither the letter nor its tips state a response deadline. Any 30-day wording needs to change for the new rule.
+
+### 4b.4 Links to replace
+
+`main` already moved six links to govinfo (15 U.S.C. 1692g, 1692c(c), 1681i, 1666; 20 U.S.C. 1232g; 5 U.S.C. 552). Four dead uscode.house.gov links remain: 2605, 1681g, 4902 and 3604. All four govinfo replacements returned HTTP 200 on 29 Dec 2026.
+
+| Law | Current link in LAWS | Working replacement | Replacement status |
+|---|---|---|---|
+| 12 U.S.C. 2605(e) | uscode.house.gov, HTTP 404 | https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap27-sec2605.htm | HTTP 200 |
+| 15 U.S.C. 1681g | uscode.house.gov, HTTP 404 | https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681g.htm | HTTP 200 |
+| 12 U.S.C. 4902 | uscode.house.gov, HTTP 404 | https://www.govinfo.gov/content/pkg/USCODE-2024-title12/html/USCODE-2024-title12-chap49-sec4902.htm | HTTP 200 |
+| 42 U.S.C. 3604(f)(3)(B) | uscode.house.gov, HTTP 404 | https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap45-subchapI-sec3604.htm | HTTP 200 |
+
+The nine ecfr.gov links in `LAWS` were not opened in this run. Earlier on 29 Dec (18:07 Israel), ecfr.gov redirected curl to a bot check. Their text was read from the official govinfo PDFs listed above.
+
+### 4b.5 Checker scores and rule notes
+
+- Checker, main point 4b research: **44/44** checkable claims confirmed (36/36 quotes word for word; 5/5 dead-link spot checks). The Checker marked one claim stale: the initial report said all ten links were dead uscode links, but `main` had already moved six. Six cited line numbers were also stale at first check. Both are corrected in this section.
+- Checker, follow-up: **41/41** checks confirmed, none wrong and none that could not be opened. Three PDF quotes crossed a page break and match once the page header is removed.
+- No HTTP 429 and no bot checks during point 4b. Read signed out, read only.
+- One govinfo CFR HTML page in the follow-up (45 CFR 164.524, 2025 edition) redirected to an error page; it was logged once and not retried, and the PDF was read instead. In the earlier part, the 2024 CFR HTML page for 12 CFR 1024.35 also showed "Page Not Found" and the govinfo link service returned HTTP 400; that link was not retried either.
