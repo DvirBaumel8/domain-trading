@@ -15,7 +15,7 @@ SERVICES = {
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 PRICES = {      # a letter we write costs more than one the customer writes
-    "written": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # every letter in library.py. The first one is preselected: never the dearest
+    "written": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # every letter in library.py; the first is the one chosen
     "plain": {"first_class": 795, "certified": 1995, "certified_receipt": 2295},         # the same, where proof is rarely needed
     "personal": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
     "company": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # a cancellation: proof first
@@ -66,7 +66,8 @@ class Config:
         # Demo only: PayPal's sandbox (play money), to try the whole payment before going live. The printer stays the demo one.
         self.sandbox = ("", "") if self.live else (env.get("PAYPAL_SANDBOX_CLIENT_ID", ""), env.get("PAYPAL_SANDBOX_SECRET", ""))
         # Each posted letter costs us money, so a runaway day stops here and waits for a person.
-        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5"))
+        # A demo letter costs nothing, so the demo default is higher and a day of checks is not blocked (work order 25, 29 Dec 2026).
+        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5" if self.live else "50"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
         self.files_mb = int(env.get("LETTERS_FILES_MB", "500"))        # room for customers' files; full means "try later"
         if self.offer not in ("own", "plain", "all"):

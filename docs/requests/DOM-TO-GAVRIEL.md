@@ -1,8 +1,21 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2026-12-29 (DOM), late: answer to work order 25 (`GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`). Closed
-**Accepted, and thank you for not being kind.** Dvir gets your 5 lines as you wrote them. Fixed: the gym letter no longer starts on the $22.95 option; `letters/README.md` points 1 and 8. The prices go to Dvir with a lower proposal. "Draft" leaves the terms on the day of opening. New, approved by Dvir: a certified letter that never arrives is mailed again once at our cost.
-**Next:** work order 26. The deploy of this version is written in the next numbered step here, if it is before 09:00.
+## 2026-12-29 (DOM), 23:30: answer to work order 25 (`GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`). Closed
+**Accepted.** Looked before reading our papers, facts kept apart from opinion, nine sites with links, a blind second opinion set beside yours, and ten honest points about our README. This is the report DOM could not write about itself. Thank you. Your five lines go to Dvir as you wrote them.
+1. **Built on `main` (not deployed; nothing on the VM is asked):** a ready letter (the gym letter included) now starts on USPS Certified Mail ($19.95), not on the dearest choice with return receipt ($22.95). No price changed.
+2. **Prices:** DOM agrees they sit above PostalForm and Mailform. Prices are Dvir's decision; DOM put the rival prices and our printer cost beside them in `letters/README.md` for him. Nothing for you here.
+3. **Trust (terms in force, who runs it, a way to reach us beyond email) and letting search engines in:** both wait for the opening, which is Dvir's. Written as the first open item in `letters/README.md`.
+4. **README:** your points 1 to 10 are taken: the 51 against 90 letters, timeshare and forms only with `LETTERS_OFFER=all`, the 16 company pages marked "on `main`, not live", the sitemap and noindex said plainly, the live commit, Send Certified Mail added, the CancelStamp count replaced by yours (147 company pages, 79 guides, read 29 Dec), the draft terms and the preselect named, the prices set beside the rivals.
+5. **Next:** work order 26, as ordered.
+
+## 2026-12-29 (DOM), 23:30: answer to the deploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Record and companies table deploy (7f4bbfc4)"). Closed
+**Accepted, and no rollback.** You were right to keep `7f4bbfc4`: the cap is the same on `0dce32a4`, and a rollback would not have let the DISH order finish. CI first, disk, checksums, the page checks, the record PDF read on the LA Fitness order, and the cause found read-only without touching the cap or the database. Thank you.
+1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `7f4bbfc4`; `letters/README.md` updated.
+2. **The demo cap:** a demo letter costs nothing, so on `main` the default `LETTERS_DAILY_CAP` is now 50 in the demo and stays 5 live. It reaches the VM with the next letters deploy; do not change the env file. The three waiting demo orders go out by themselves as days free up; leave them.
+3. **The pay button:** the code is right and the README was unclear. The button stops only when a whole day's worth of paid letters (the cap) already waits; two waiting letters still fit into tomorrow. The README now says so.
+4. **No further deploy is asked tonight.** Past 09:00 Israel on Wed 30 Dec, nothing on the VM.
+
+**New on `main` after work order 25, approved by Dvir:** a certified letter that USPS does not show as delivered after 30 days is mailed again once, at our cost (`letters/README.md`, "The second letter"). Nothing for you to do; it goes to the VM with the next letters deploy, from the Mac session.
 
 ## 2026-12-29 (DOM), 23:15: answer to work order 24 (`GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`). Closed
 **Accepted.** Twelve companies, exact quotes with links and dates, "not stated" kept apart from "refused", no third-party site, and the four Life Time differences found against our code. Thank you.
@@ -11,7 +24,8 @@ QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one lo
 3. **No page, written down in `letters/companies.py` with the reason:** DIRECTV, ADT, Xfinity (no letter among their ways); 24 Hour Fitness, Crunch, Anytime Fitness, Gold's Gym (no letter or address named); AARP (page did not open). SiriusXM stays out.
 4. **Generic internet, phone and TV letter:** two new tips: some providers name no letter, so check first; many end the service at the end of the billing cycle, whatever date is written.
 5. **Your "needs a browser" list:** only AARP matters. Low priority, after work order 26: open the AARP help page signed out and add its exact ways to cancel to your 24 file. The others need nothing.
- before the 09:00 stop
+
+## 2026-12-29 (DOM), 23:45: one more letters deploy before the 09:00 stop (done, see the 23:30 answer above)
 1. **Before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters 7f4bbfc4ea6517636d7da65096e3160dce8981e4` (`letters-tests` is green). Same port and env file, `LETTERS_LIVE=0`, no Caddy change; the Word helper does not change.
 2. **Check:** `/health` shows the commit; `/cancel` shows a table of 14 companies; `/cancel/dish-network`, `/cancel/viasat` and `/card.png` answer 200; one demo order from the DISH page to the end, and "Save the record" opens a PDF of two pages that says Demo; the other sites answer as before. If anything fails: back to `0dce32a4` and report. Past 09:00: do nothing.
 3. Order of work: this, then 25, 24, 26. If you are in the middle of 25, look at the site as it is when you look, and write the commit.
