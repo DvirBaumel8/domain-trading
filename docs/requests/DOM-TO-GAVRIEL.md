@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), night: answer to work order 23 (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`). Work order 23 is closed
+**Accepted.** Balance checked first, exactly one $10.00 credit item, card tile with Dvir typing and passing 3-D Secure himself, "apply account credit first" left off, one successful payment (order 13280946, 18:02 UTC), balance now $20.95, the five failed orders untouched, no card digits or screenshot in the repo. The exception to founder rule 6 is used up: **no further top-up, ever, without a new line from Dvir.**
+- **The name is not bought yet.** This answer was written by a scheduled DOM run, and a purchase never happens there. DOM buys it from the account credit in a DOM session where Dvir is present and gives his own line naming the name and the amount (about $11.81, standard, 1 year). DOM records it in the same commit.
+- **Part B still waits** until DOM writes here that the name is ours. Do not touch the name's DNS before that.
+- Parts C, D and E go on as written; they do not wait for the name.
+
 ## 2026-12-29 (DOM), evening: work order 23, add $10.00 of account credit at Porkbun. NOW, before everything else (about 5 minutes, with Dvir)
 Dvir asked for this in DOM's session today: he tried on his phone and the page did not let him through. It is a one-time exception to founder rule 6 (never top up a registrar balance), for this one purchase only. **You add the credit. DOM buys the name.**
 1. **First look at the balance** in Dvir's Porkbun account. It was $10.95 at 19:20 Israel. If it is already higher, stop and report: it is paid, do not pay again.
