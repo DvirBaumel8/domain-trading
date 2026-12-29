@@ -4,7 +4,8 @@
     { "domain": "ukcbamcompliance.com", "display_name": "UKCBAMCompliance.com", "deal_id": "D-002", "registrar": "porkbun", "expiry_date": "2027-10-09", "status": "owned", "do_not_renew_since": "2026-11-23" },
     { "domain": "aievalsconsulting.com", "display_name": "AIEvalsConsulting.com", "deal_id": "D-003", "registrar": "porkbun", "expiry_date": "2027-10-09", "status": "owned", "do_not_renew_since": "2026-11-23" },
     { "domain": "roofingvoiceagent.com", "display_name": "RoofingVoiceAgent.com", "deal_id": "D-004", "registrar": "porkbun", "expiry_date": "2027-10-10", "status": "owned", "do_not_renew_since": "2026-11-23" },
-    { "domain": "mineunited.com", "display_name": "MineUnited.com", "deal_id": "D-005", "registrar": "godaddy", "expiry_date": "2027-09-07", "status": "owned", "renewal_cents": 2393 }
+    { "domain": "mineunited.com", "display_name": "MineUnited.com", "deal_id": "D-005", "registrar": "godaddy", "expiry_date": "2027-09-07", "status": "owned", "renewal_cents": 2393 },
+    { "domain": "letterheron.com", "display_name": "LetterHeron.com", "deal_id": "D-006", "registrar": "porkbun", "expiry_date": "2027-12-29", "status": "owned", "renewal_cents": 1181 }
   ],
   "ledger": [
     { "id": 1, "date": "2026-10-04", "type": "purchase", "domain": "promptinjectionaudit.com", "amount_cents": -1373, "note": "GoDaddy, bought by Dvir by hand (42 ILS at 0.3269), no order number", "approval": { "approved_on": "2026-10-04", "ref": "docs/requests/CR-004-d001-import-and-listing.md" } },
@@ -12,6 +13,7 @@
     { "id": 3, "date": "2026-10-09", "type": "purchase", "domain": "aievalsconsulting.com", "amount_cents": -1108, "note": "Porkbun order 12047828", "approval": { "approved_on": "2026-10-09", "ref": "docs/requests/CR-030-dvir-approved-small-buy-exception.md" } },
     { "id": 4, "date": "2026-10-10", "type": "purchase", "domain": "roofingvoiceagent.com", "amount_cents": -1108, "note": "Porkbun order 12061347", "approval": { "approved_on": "2026-10-10", "ref": "docs/requests/CR-032-marketplace-listing-by-dom.md" } },
     { "id": 5, "date": "2026-10-16", "type": "purchase", "domain": "mineunited.com", "amount_cents": -2419, "note": "GoDaddy closeout, order 4197820559", "approval": { "approved_on": "2026-10-16", "ref": "docs/requests/CR-060-s8-import-approved-price.md" } },
-    { "id": 6, "date": "2026-10-28", "type": "cost", "domain": null, "amount_cents": -499, "note": "GoDaddy Auctions membership, 1 year, order 4205792951", "approval": null }
+    { "id": 6, "date": "2026-10-28", "type": "cost", "domain": null, "amount_cents": -499, "note": "GoDaddy Auctions membership, 1 year, order 4205792951", "approval": null },
+    { "id": 7, "date": "2026-12-29", "type": "purchase", "domain": "letterheron.com", "amount_cents": -1181, "note": "Porkbun order 13281597, brand of our letters site, not for sale", "source": "registration", "approval": { "approved_on": "2026-12-29", "ref": "docs/company/purchase-letterheron-2026-12-29.md" } }
   ]
 }

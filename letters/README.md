@@ -33,7 +33,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 51 everyday lette
 | Step | Who | State |
 |---|---|---|
 | Site, terms, privacy, refunds, sitemap, server image, deploy path | DOM | built 29 Dec 2026 |
-| Name and .com (trademark search first), with a help address on it | DOM with Dvir present (trademark clear, work order 22; Porkbun credit added, work order 23) | approved 29 Dec 2026, not bought yet |
+| Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com`, DNS on the VM |
 | PayPal: he has an account (29 Dec). Is it a business one? App keys straight into the server's env file | Dvir | open |
 | Lob account (free; a card only for live letters, a separate yes) | Gavriel with Dvir at the login, work order 22 | approved 29 Dec 2026 |
 | Prices in `config.py` | Dvir's yes | open |

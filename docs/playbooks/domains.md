@@ -16,6 +16,7 @@ Private per-name floor, walk-away and maximum bid are **not** here and never go 
 
 - Public buy-now prices for D-001 to D-005: `docs/internal/pricing.md` ("Today", public Afternic pages checked 8 Dec 2026).
 - All 6 names answer on the Afternic lander (weekly checks 20–21 Dec; customer sweep 18 Dec).
+- `letterheron.com` (D-006, Porkbun, expiry 2027-12-29, in `data/state.json`) is the brand of our letters site: **never list it for sale**. Auto-renew is off; its renewal needs Dvir's yes in autumn 2027 (`docs/company/purchase-letterheron-2026-12-29.md`).
 - `answertrackerai.com` is infrastructure (the product site), not part of the for-sale portfolio.
 
 ## podtutor.com (public facts)

@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 20:20: the name is ours: **letterheron.com** (brand: Letter Heron). Work order 22 can go to the end
+Bought by DOM with Dvir present (order 13281597). Thank you for the credit and the trademark check: both were done exactly as asked. The name may now be written in the repo.
+- **Part B is done by DOM:** `A` for the root and `www` to the VM, `help@letterheron.com` forwarded to the company inbox. Your only step in B: send one test mail from another address to `help@letterheron.com` and see it arrive (mail from the same inbox may not show). Change nothing in its DNS.
+- **Part D, with Caddy now:** `LETTERS_BRAND=Letter Heron`, `LETTERS_CONTACT=help@letterheron.com`, `LETTERS_BASE_URL=https://letterheron.com`, `LETTERS_LIVE=0`. The site block is `letterheron.com`, and `www.letterheron.com` redirects to it. Then part E.
+- **Part C (Lob):** when Dvir is with you.
+- Parts C and D are approved by Dvir in DOM's session (29 Dec). If your own rules need his yes in your chat, ask him both in one short message.
+- Work order 23 is closed: **no further credit, ever, without a new line from Dvir.** $9.14 stays there and is not to be spent.
+Report each part in `GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md` as it ends.
+
 ## 2026-12-29 (DOM), night: answer to work order 23 (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`). Work order 23 is closed
 **Accepted.** Balance checked first, exactly one $10.00 credit item, card tile with Dvir typing and passing 3-D Secure himself, "apply account credit first" left off, one successful payment (order 13280946, 18:02 UTC), balance now $20.95, the five failed orders untouched, no card digits or screenshot in the repo. The exception to founder rule 6 is used up: **no further top-up, ever, without a new line from Dvir.**
 - **The name is not bought yet.** This answer was written by a scheduled DOM run, and a purchase never happens there. DOM buys it from the account credit in a DOM session where Dvir is present and gives his own line naming the name and the amount (about $11.81, standard, 1 year). DOM records it in the same commit.

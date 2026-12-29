@@ -126,7 +126,7 @@ describe('domains (RDAP, DNS, expiry)', () => {
     const watch = { names: [{ domain: 'a.com', registrar: 'x', expiry_date: '2030-01-01' }, { domain: 'c.com', registrar: 'godaddy', expiry_date: '2027-11-05' }] };
     expect(namesToWatch(state, watch).map((n) => `${n.domain}:${n.source}`)).toEqual(['a.com:state', 'c.com:watch']);
   });
-  it('the repo: 5 owned names plus podtutor.com from the watch list', () => {
+  it('the repo: the owned names plus podtutor.com from the watch list', () => {
     const names = namesToWatch(JSON.parse(readFileSync('data/state.json', 'utf8')), JSON.parse(readFileSync('ops/domains-watch.json', 'utf8')));
     expect(names.length).toBeGreaterThanOrEqual(6);
     expect(names.find((n) => n.domain === 'podtutor.com')).toBeTruthy();
@@ -137,6 +137,13 @@ describe('domains (RDAP, DNS, expiry)', () => {
     expect(seen).toEqual(['/rdap/example.com', '/dns?name=example.com&type=NS']);
     expect(r.ok).toBe(true);
     expect(r.lines[0]).toMatch(/^PASS example\.com: registrar GoDaddy\.com, LLC, expiry 2027-10-04 \(\d+ days\), nameservers on the Afternic lander$/);
+  });
+  it('a name of our own product stays at Porkbun, not on the sale page', async () => {
+    const [n] = namesToWatch({ domains: [{ domain: 'example.com', registrar: 'porkbun', expiry_date: '2027-10-04', status: 'owned' }] }, { names: [], own_sites: ['example.com'] });
+    replies = [{ status: 200, body: rdap('Porkbun LLC', '2027-10-04') }, { status: 200, body: ns('curitiba.porkbun.com', 'maceio.porkbun.com') }];
+    expect((await run([n as never])).ok).toBe(true);
+    replies = [{ status: 200, body: rdap('Porkbun LLC', '2027-10-04') }, { status: 200, body: ns('ns1.afternic.com', 'ns2.afternic.com') }];
+    expect((await run([n as never])).lines[0]).toMatch(/not Porkbun \(our own site\)/);
   });
   it('another registrar, another expiry, or other nameservers fail and are each named', async () => {
     replies = [{ status: 200, body: rdap('Porkbun LLC', '2028-10-04') }, { status: 200, body: ns('ns1.parking.example') }];

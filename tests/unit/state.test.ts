@@ -8,10 +8,10 @@ const withRow = (o: Partial<LedgerEntry>, s = base()): State => ({ ...s, ledger:
 const ok = { approved_on: '2026-10-09', ref: 'r' };
 
 describe('data/state.json itself', () => {
-  it('passes every rule: 5 domains owned, $71.16 spent', () => {
+  it('passes every rule: 6 domains owned, $87.96 spent', () => {
     const s = loadState();
-    expect(s.domains.map((d) => d.domain)).toEqual(['promptinjectionaudit.com', 'ukcbamcompliance.com', 'aievalsconsulting.com', 'roofingvoiceagent.com', 'mineunited.com']);
-    expect(s.ledger.slice(0, 5).reduce((n, r) => n + r.amount_cents, 0)).toBe(-7116);
+    expect(s.domains.map((d) => d.domain)).toEqual(['promptinjectionaudit.com', 'ukcbamcompliance.com', 'aievalsconsulting.com', 'roofingvoiceagent.com', 'mineunited.com', 'letterheron.com']);
+    expect(s.ledger.slice(0, 7).reduce((n, r) => n + r.amount_cents, 0)).toBe(-8796);
   });
 });
 

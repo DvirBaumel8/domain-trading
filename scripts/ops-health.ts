@@ -99,9 +99,9 @@ export const checkAvc = (base: string, fetchFn: Fetch = fetch, tries: Tries = AV
 export const checkGhl = (base: string, fetchFn: Fetch = fetch, tries: Tries = AVC_TRIES, sleep = realSleep) => checkOkTrue(base, fetchFn, tries, sleep);
 
 /** One name to watch: from data/state.json (owned) or ops/domains-watch.json (held, not yet in the ledger). */
-export interface WatchedName { domain: string; registrar: string; expiry_date: string; source: 'state' | 'watch' }
+export interface WatchedName { domain: string; registrar: string; expiry_date: string; source: 'state' | 'watch'; ownSite?: boolean }
 
-/** The names to check: owned names of the state, then watch-list names that the state does not hold yet. */
+/** The names to check: owned names of the state, then watch-list names that the state does not hold yet. `own_sites` are brands of our products, not for sale. */
 export function namesToWatch(state: unknown, watch: unknown): WatchedName[] {
   const out: WatchedName[] = [];
   const list = (v: unknown, key: string): Record<string, unknown>[] =>
@@ -109,7 +109,8 @@ export function namesToWatch(state: unknown, watch: unknown): WatchedName[] {
   const ok = (d: Record<string, unknown>) => typeof d.domain === 'string' && typeof d.registrar === 'string' && typeof d.expiry_date === 'string';
   for (const d of list(state, 'domains')) if (d.status === 'owned' && ok(d)) out.push({ domain: d.domain as string, registrar: d.registrar as string, expiry_date: d.expiry_date as string, source: 'state' });
   for (const d of list(watch, 'names')) if (ok(d) && !out.some((o) => o.domain === d.domain)) out.push({ domain: d.domain as string, registrar: d.registrar as string, expiry_date: d.expiry_date as string, source: 'watch' });
-  return out;
+  const own = watch !== null && typeof watch === 'object' && Array.isArray((watch as Record<string, unknown>).own_sites) ? (watch as { own_sites: unknown[] }).own_sites : [];
+  return out.map((n) => (own.includes(n.domain) ? { ...n, ownSite: true } : n));
 }
 
 /** Days before expiry when the check goes red: a 7-day window at 120 and 60 days (so a late or skipped daily run still catches it), every day from 30. */
@@ -180,7 +181,10 @@ export async function checkDomains(names: WatchedName[], now = new Date(), fetch
     if ('error' in dns) problems.push(`DNS unreadable (${dns.error})`);
     else {
       const ns = readNs(dns.body);
-      if (ns.join(',') !== [...LANDER_NS].sort().join(',')) problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not the Afternic lander`);
+      if (n.ownSite) {
+        if (ns.length && ns.every((x) => x.endsWith('.porkbun.com'))) facts.push('our own site, nameservers at Porkbun');
+        else problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not Porkbun (our own site)`);
+      } else if (ns.join(',') !== [...LANDER_NS].sort().join(',')) problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not the Afternic lander`);
       else facts.push('nameservers on the Afternic lander');
     }
     const tail = n.source === 'watch' ? ' [watch list: not in data/state.json yet]' : '';
