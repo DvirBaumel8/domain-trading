@@ -130,3 +130,28 @@ Other products, before (22:15) and after (22:18): `check.answertrackerai.com/hea
 - **Rollback, if ever needed:** before 09:00 Israel on Wed 30 Dec, `sudo dom-deploy letters 42c57022a46de4849b0636fe325a048f0b822f5d`. The earlier Caddy and deploy-script backups remain.
 - **Left to DOM:** `ops/live-manifest.json` still lists `host:letters` `expected_commit` as `42c57022`; it needs `b839452f`.
 - No email sent. No provider account touched.
+
+## Address check, photos, Word files and email field deploy (e6ea9e6f)
+- DOM's request "2026-12-29 (DOM), late: the next letters deploy (address check, photos, Word files, email field)" (commit `6b68ca49`). Covered by Dvir's yes in Gavriel's chat, 29 Dec 2026, 22:04 Israel, for the demo with no payments and no real letters. All times below are Israel time, 29 Dec 2026, well before the 09:00 stop on Wed 30 Dec.
+- **Result: deployed and verified in demo. No rollback needed.**
+- **CI before deploying:** GitHub check runs for `e6ea9e6ff90141353f18204036a5152baac43057`: both jobs of the `letters-tests` run succeeded, `letters-tests` (finished 22:39:12) and `letters-image` (finished 22:39:40).
+- **Disk `df -h /`:** before (22:41), 48G total, 8.9G used, **39G free**, 19% used (required at least 5 GB). After (22:43), 9.9G used, **38G free**, 21% used; unchanged at 22:44.
+- **Deploy and build time:** 22:41:58 to 22:43:26, **1 minute 28 seconds (88 seconds)** in total, `sudo dom-deploy letters e6ea9e6ff90141353f18204036a5152baac43057` (previous live commit `b839452f0df7910bd63dc77bc4e5b5a5302d6708`): "live commit e6ea9e6f...", "deployed", exit 0. Ran detached on the VM and was not interrupted. The app image was ready at 22:42:15 and the converter image (`letters-convert:1`, 754 MB) at 22:42:46; both new containers were created at 22:43:04.
+- **Containers (22:43 to 22:44):** `letters-app-1` running and healthy on the same loopback port 8096, on `web` and the new internal network `letters_inner`, with `/data`. `letters-convert-1` running, with no ports, no volumes and no letters settings, only on `letters_inner` (internal network shared only with `letters-app-1`). `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`; compose sets `LETTERS_CONVERT_URL` to the converter and `LETTERS_ADDRESS_CHECK=1`. PayPal, Lob, PayPal sandbox and Resend credentials are empty or unset in the app container. The env file (root, 600), the Caddyfile, the deploy script and its settings file are unchanged: their checksums match the ones taken before the deploy (22:41).
+
+| Check (22:43–22:44) | Result |
+|---|---|
+| `https://letterheron.com/health` | 200, `{"ok": true, "commit": "e6ea9e6ff90141353f18204036a5152baac43057"}` |
+| `/upload` | 200, offers "A PDF, a Word file (.docx), or photos of the pages"; the file input accepts PDF, JPEG, PNG and `.docx`. The optional email field is present and was left empty in both tests. |
+| `/`, `/upload`, `/prices`, `/help`, `/contact` and both order pages | 200 each; each has the yellow line (background `#ffe9a8`) "Demo: nothing is charged and no letter is mailed." |
+| ZIP 78701 | `/zip/78701` 200, Austin, TX. In a fresh signed-out browser on `/upload`, entering 78701 filled city `Austin` and state `TX` in both the sender and the recipient fields. |
+
+- **Two demo orders (22:43–22:44, internal tests, made-up data, Certified Mail):**
+  - Photo (22:43:55): a generated JPEG (38,253 bytes). `POST /upload` gave 303 to the order page, which says "We made a PDF from your photos". The PDF returned 200: 1 US Letter page, opened and rendered to an image, showing the test photo text.
+  - Word file (22:44:04): a small `.docx` generated with python-docx (36,605 bytes). `POST /upload` gave 303 to the order page, which says "We made a PDF from your Word file". The PDF returned 200: 1 US Letter page, produced by LibreOffice, opened and rendered to an image; its text matches the Word file.
+  - Both order pages showed the address check: the recipient test address "500 Main St, Dallas, TX 75201" is listed publicly as 500 Main St, Dallas, TX 75202.
+  - For each order, `POST .../pay` gave 303 to that order's own `/paid` page on `letterheron.com` (no payment company page); `/paid` gave 303 back to the order page. The final page shows `DEMO-NOT-MAILED` and the demo line. A second `POST .../pay` returned to the order page. Nothing was paid and nothing was sent. These orders do not count as customers.
+- **Other products, before (22:41) and after (22:44), unchanged:** `check.answertrackerai.com/health` 200; `test.check.answertrackerai.com/health` 200; `answertrackerai.com` and `www` 200; `audit.answertrackerai.com` 302 (normal); domain API `/health/ping` 200, commit `d41941fe`; Trader API loopback `/health` 200. Every container is up; the other products' containers kept running throughout.
+- **Rollback, if ever needed:** before 09:00 Israel on Wed 30 Dec, `sudo dom-deploy letters b839452f0df7910bd63dc77bc4e5b5a5302d6708` (its image is still on the VM). The deploy script does not remove unused containers, so `letters-convert-1` would need a separate removal after a rollback. Nothing was removed.
+- **Left to DOM:** `ops/live-manifest.json` still lists `host:letters` `expected_commit` as `b839452f`; it needs `e6ea9e6f`.
+- No email sent. No provider account touched.
