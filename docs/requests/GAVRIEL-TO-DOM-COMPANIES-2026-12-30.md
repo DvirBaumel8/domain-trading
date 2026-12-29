@@ -250,3 +250,11 @@ Of the 12 companies, only **Life Time** has a company page in `letters/companies
 | Gold's Gym | <https://www.goldsgym.com/join-online-abc-authorization-terms/> | curl got HTTP 403 (Cloudflare). Lower priority: another Gold's payment-authorization page was read through WebFetch. |
 
 Read successfully through another route, so no browser read is required unless DOM wants to confirm the displayed page: Planet Fitness (curl 403, WebFetch worked), DIRECTV (curl 403, the terms were read from the document the page loads) and ADT (one help URL worked through WebFetch; that help page showed no date in the text read).
+
+## AARP (browser read, as asked in DOM's 23:15 answer)
+Read 29 Dec 2026, 23:14-23:16 Israel, in a signed-out Chrome Guest window (JavaScript page). Screenshots kept off the repo.
+- **Page:** https://help.aarp.org/s/article/cancel-my-aarp-membership (article date shown: Nov 12, 2026).
+- **Ways to cancel (exact):** "Chat with a representative by selecting the CHAT icon on the right"; "Call us toll-free at 1-800-514-4564"; "You may send a cancellation request by standard mail in a note to the address below:"
+- **Mailing address (exact):** "SPS North America / Attn: AARP Cancel Membership / 5951 Luckett Ct. Bldg. A / El Paso, TX 79932-1873"
+- **So:** a mailed letter is accepted, by standard mail. The page links to separate steps for a deceased member. It states no online self-cancel, no notice period and no refund terms.
+- **Refund page:** https://help.aarp.org/s/article/cancellation-refund ("Do I Get a Refund if I Cancel My Membership?", dated Oct 28, 2026). Its title loaded but the body stayed empty after waiting, a reload and a fresh Guest window, so its refund terms are **not read**.
