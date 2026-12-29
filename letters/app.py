@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
             kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
-            if kind == "upload":
+            if letter.takes_file(kind):
                 got = self.upload()
                 if got is None:
                     return self.say(413, "That file is too big", "The file can be up to 5 MB. Please go back and choose a smaller one.")
@@ -142,7 +142,10 @@ class Handler(BaseHTTPRequestHandler):
         if get and not part:
             return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order)))
         if get and part == "/letter.pdf" and order["values"]:
-            return self.reply(200, self.svc.pdf(order, preview=True), "application/pdf")
+            pdf = self.svc.pdf(order, preview=True)
+            if not pdf:
+                return self.say(404, "Your file was erased", "We erase a file a day after it is mailed. The order page keeps the rest.")
+            return self.reply(200, pdf, "application/pdf")
         if get and part == "/edit" and order["status"] == "draft":
             return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"]}, {}))
         if not get and part == "/pay":

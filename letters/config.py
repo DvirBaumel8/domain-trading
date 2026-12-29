@@ -19,6 +19,7 @@ PRICES = {      # a letter we write costs more than one the customer writes
     "personal": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
     "timeshare": {"certified_receipt": 2295, "certified": 1995},      # a date matters, so never without proof of mailing
     "upload": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
+    "form": {"certified": 1495, "certified_receipt": 1795, "first_class": 495},       # an official form: proof of mailing first
     "any": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
 }
 

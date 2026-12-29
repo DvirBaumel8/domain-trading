@@ -10,6 +10,7 @@ from pypdf import PdfReader, PdfWriter
 
 import app
 import config
+import forms
 import letter
 import library
 import pages
@@ -456,6 +457,33 @@ class Upload(unittest.TestCase):
         s.tick()
         self.assertEqual(s.store.file(o["id"]), b"")
 
+    def test_an_official_form_goes_to_its_own_address_and_its_file_goes_soon(self):
+        printer = Printer()
+        s = service(printer=printer)
+        mine = {k: v for k, v in self.ADDRESSES.items() if k.startswith("from_")}
+        link, _, errors = s.draft("form-irs-ss-8", {**self.ADDRESSES, "to_name": "Someone Else", "service": "certified"}, own_pdf(5))
+        self.assertEqual(errors, {})
+        o = s.store.by_link(link)
+        self.assertEqual(letter.address(o["values"], "to"), ["IRS Form SS-8 Determinations", "PO Box 630", "Stop 631", "Holtsville, NY 11742-0630"])
+        self.assertEqual(o["cents"], 1495 + 4 * config.EXTRA_PAGE)
+        self.assertIn("file", s.draft("form-irs-ss-8", {**mine, "service": "certified"}, b"")[2])
+        s.pay(o); s.paid(s.store.by_link(link))
+        self.assertEqual(len(printer.posted), 1)
+        s.store._clock = lambda: Clock.t + 2 * 86400
+        s.tick()
+        self.assertEqual(s.store.file(o["id"]), b"")
+        self.assertTrue(s.store.by_link(link)["values"])        # the addresses stay for the order page, the file does not
+
+    def test_official_forms_are_demo_only_and_need_no_check_or_original(self):
+        self.assertTrue(all(k.startswith("form-") for k in letter.KINDS if letter.KINDS[k].get("group") == library.FORMS))
+        self.assertEqual(len(forms.kinds()), len(forms.FORMS))
+        self.assertNotIn("form-irs-ss-8", letter.open_kinds(config.Config(LIVE)))
+        self.assertIn("form-irs-ss-8", letter.open_kinds(config.Config({})))
+        for left_out in ("irs-4506", "irs-w-7", "va-20-10206", "irs-14039"):
+            self.assertNotIn(left_out, forms.FORMS)
+        self.assertIn(library.FORMS, pages.home(config.Config({})))
+        self.assertNotIn(library.FORMS, pages.home(config.Config(LIVE)))
+
     def test_printer_gets_an_address_page_and_the_right_sides(self):
         seen = {}
 
@@ -629,10 +657,10 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("POST", "/cancel/timeshare/virginia", {**SHARE, "signed": today, "service": "certified"})[0], 422)
         self.assertEqual(self.ask("POST", "/cancel/timeshare/louisiana", {**SHARE, "signed": today, "service": "certified_receipt"})[0], 303)
 
-    def send_file(self, fields, pdf):
+    def send_file(self, fields, pdf, path="/upload"):
         body, kind = multipart(fields, pdf)
         c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=20)
-        c.request("POST", "/upload", body, {"Content-Type": kind})
+        c.request("POST", path, body, {"Content-Type": kind})
         r = c.getresponse(); out = r.read(); c.close()
         return r.status, r.headers, out
 
@@ -648,6 +676,17 @@ class Web(unittest.TestCase):
         self.assertIn(b"choose it again", self.send_file({**good, "to_zip": "1"}, pdf)[2])
         self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * 6_000_000)[0], 413)
         self.assertEqual(self.ask("POST", "/upload", good)[0], 413)      # not a file form
+
+    def test_official_form_in_demo(self):
+        page = self.ask("GET", "/form/va-21-4138")[2]
+        for part in (b"VA Evidence Intake Center", b"PO Box 4444", b'type="file"', b"Social Security"):
+            self.assertIn(part, page)
+        self.assertNotIn(b'name="to_name"', page)
+        status, h, _ = self.send_file({**Upload.ADDRESSES, "service": "certified"}, own_pdf(2), "/form/va-21-4138")
+        self.assertEqual(status, 303)
+        body = self.ask("GET", h["Location"])[2]
+        for part in (b"Janesville, WI 53547-4444", b"Pay $15.20", b"Open your file"):
+            self.assertIn(part, body)
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})

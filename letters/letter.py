@@ -3,6 +3,7 @@ import datetime, re, time
 
 from fpdf import FPDF
 
+import forms
 import library
 import timeshare
 
@@ -30,7 +31,13 @@ KINDS.update({key: {"group": group, "path": path, "title": title, "company": com
                     "fields": tuple(f for f, _, _ in fields), "labels": {f: label for f, label, _ in fields}, "need": tuple(f for f, _, need in fields if need)}
               for key, (group, path, title, company, intro, fields, lines, tips) in library.LETTERS.items()})
 KINDS.update(timeshare.kinds())
+KINDS.update(forms.kinds())
 PATHS = {k["path"]: name for name, k in KINDS.items()}
+
+
+def takes_file(kind):
+    """The customer's own PDF is printed: the plain upload, and an official form."""
+    return kind == "upload" or bool(KINDS[kind].get("file"))
 
 
 def open_kinds(cfg):
@@ -65,6 +72,7 @@ FIELDS = {
 def clean(kind, raw, now=None):
     """(values, errors): every field trimmed and checked. `errors` maps a field to a sentence for the customer."""
     values, errors = {}, {}
+    raw = {**raw, **KINDS[kind].get("to", {})}         # an official form goes where the form says, whatever was sent
     for name, (label, longest, required) in FIELDS.items():
         if not name.startswith(("from_", "to_")) and name not in KINDS[kind]["fields"]:
             continue
@@ -96,7 +104,7 @@ def clean(kind, raw, now=None):
         elif late(kind, values, now):
             errors["signed"] = ("Too few days are left for us to print and mail this in time, so we do not take the order. "
                                 "Take a letter to a post office yourself today, by Certified Mail, and keep the receipt.")
-    if kind != "upload" and not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
+    if not takes_file(kind) and not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
         errors[KINDS[kind]["fields"][-1]] = "The letter must fit on one page. Please make it shorter."
     return values, errors
 
@@ -129,7 +137,7 @@ def _printable(v):
 
 def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
-    if kind == "upload":
+    if takes_file(kind):
         return []
     if kind == "any":
         return v["body"].split("\n")

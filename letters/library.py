@@ -6,7 +6,8 @@ Mail is one way to do each of these, often not the only one, and the tips say so
 CANCEL, HOME, MONEY, HEALTH = "Cancel something", "Home and landlord", "Money and debts", "Health and insurance"
 FAMILY, RECORDS, WORK, COMPANY = "Family and school", "Ask for records", "Work", "Companies and offices"
 BUSINESS, PEOPLE = "Small business", "Personal letters"
-GROUPS = (CANCEL, HOME, MONEY, HEALTH, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)
+GROUPS = (CANCEL, HOME, MONEY, HEALTH, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)      # the letters we write
+FORMS = "Official forms"      # not ours to write: the customer's own filled-in form, to an address we know (`forms.py`)
 
 PRICE_OF = {FAMILY: "plain", RECORDS: "plain", WORK: "plain", COMPANY: "plain", BUSINESS: "plain", PEOPLE: "personal"}     # the rest: "written"
 

@@ -9,7 +9,7 @@ import letter
 import upload
 from vendors import Refused, Unclear
 
-DRAFT_AGE, MAILED_AGE = 86400, 30 * 86400
+DRAFT_AGE, MAILED_AGE, FILE_AGE = 86400, 30 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
 RETRY_AFTER, RETRY_UNTIL = 600, 20 * 3600       # the printer remembers an order id for 24 hours; we stop asking well before that
 TRACK_FOR = 4 * 86400       # Lob: certified tracking "available immediately, or as late as 3 days after sending"
 
@@ -29,7 +29,7 @@ class Service:
         if service not in config.prices(kind):
             errors["service"] = "Please choose how to send the letter."
         cents = config.prices(kind).get(service, 0)
-        if kind == "upload" and not errors:
+        if letter.takes_file(kind) and not errors:
             values["pages"], problem = upload.check(pdf)
             if problem:
                 errors["file"] = problem
@@ -41,14 +41,14 @@ class Service:
             raise Busy()
         link = secrets.token_urlsafe(24)
         oid = secrets.token_hex(12)
-        if pdf and kind == "upload" and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
+        if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
             opslog.log("no_room_for_files", "warning")
             raise Busy()
         self.store.add(oid, link, kind, service, cents, values)
         return link, values, {}
 
     def pdf(self, order, preview):
-        if order["kind"] == "upload":
+        if letter.takes_file(order["kind"]):
             return self.store.file(order["id"])
         # The day the draft was made, US Pacific: a retry prints the same letter, and no letter carries tomorrow's date.
         day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))
@@ -104,7 +104,7 @@ class Service:
 
     def _post(self, order, again=False):
         """The one place that reaches the printer. `again`: an earlier try had no clear answer, so a no now proves nothing about that one."""
-        if order["kind"] == "upload" and not self.store.file(order["id"]):
+        if letter.takes_file(order["kind"]) and not self.store.file(order["id"]):
             return self._stop(order, "the customer's file is missing", again)
         try:
             result = self.printer.post(order, self.pdf(order, preview=False))
@@ -155,7 +155,7 @@ class Service:
         for order in self.store.in_status("paid"):
             self.send(order)
         self._track()
-        return self.store.forget(DRAFT_AGE, MAILED_AGE)
+        return self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE)
 
     def _track(self):
         """Certified letters mailed without a tracking number ask the printer again, for up to 4 days."""

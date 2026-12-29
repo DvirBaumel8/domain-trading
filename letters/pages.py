@@ -39,14 +39,17 @@ def home(cfg):
         return f'<li><a href="{k["path"]}">{e(k["title"])}</a></li>'
     own = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="{k["path"]}">{word}</a></div>'
                   for k, word in ((letter.KINDS["upload"], "Choose my file"), (letter.KINDS["any"], "Write my letter")))
-    kinds = [k for k in letter.open_kinds(cfg).values() if "group" in k]
+    kinds = [k for k in letter.open_kinds(cfg).values() if "group" in k and k["group"] != library.FORMS]
+    official = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.FORMS]
+    official = (f'<div class="card"><h2 style="margin-top:0">{library.FORMS}</h2><p>Fill in the official form and upload it. '
+                f'We know where it goes, and we mail it there.</p><ul class="list">{"".join(link(k) for k in official)}</ul></div>') if official else ""
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
     ready = (f'<div class="card"><h2 style="margin-top:0">{len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}</div>') if kinds else ""
     return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send your own file, write your own words, or fill in a ready letter." if kinds else "Send your own file or write your own words."} We print it and mail it. No printer, no stamps, no post office.</p>{own}
-{ready}
+{ready}{official}
 <h2>How it works</h2><ol><li>You type your details and the address it goes to.</li><li>You read the finished letter before you pay.</li>
 <li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
 
@@ -83,7 +86,11 @@ def form(cfg, kind, values, errors):
                       f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in prices.items())
     words = f'<div class="card">{f("body")}</div>' if kind == "any" else ""
     how = ""
-    if kind == "upload":
+    to = side("to")
+    if "to" in k:
+        to = ("<address>" + "<br>".join(e(x) for x in letter.address(k["to"], "to")) + "</address>"
+              + '<p class="soft">The mailing address printed in the official form. It is the same for everyone.</p>')
+    if letter.takes_file(kind):
         bad, how = errors.get("file"), ' enctype="multipart/form-data"'
         words = ('<div class="card"><h2 style="margin-top:0">Your file</h2><div><label for="file">PDF file</label>'
                  f'<input id="file" name="file" type="file" accept="application/pdf,.pdf" required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
@@ -93,7 +100,7 @@ def form(cfg, kind, values, errors):
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
     return page(cfg, k["title"], f"""<h1>{e(k["title"])}</h1><p class="lead">{e(k["intro"])}</p>{top}
-<form method="post" action="{k["path"]}"{how}><div class="card"><h2 style="margin-top:0">Who is it going to?</h2>{side("to")}</div>
+<form method="post" action="{k["path"]}"{how}><div class="card"><h2 style="margin-top:0">Who is it going to?</h2>{to}</div>
 <div class="card"><h2 style="margin-top:0">Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}</div>{words}
 <div class="card"><h2 style="margin-top:0">How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></form>
@@ -119,17 +126,17 @@ def order(cfg, o, late=False):
     v = o["values"]
     shown = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(o["kind"], v))
     sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(v, s)) + "</address>" for s in ("from", "to"))
-    if o["kind"] == "upload":
+    if letter.takes_file(o["kind"]):
         n = v["pages"]
         shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b> Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
                  'The addresses go on a page of their own in front.</p>')
-    body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if o["kind"] == "upload" else "Open as PDF"}</a></p>'
+    body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
-        return page(cfg, "Check your letter", f'<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if o["kind"] == "upload" else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
+        return page(cfg, "Check your letter", f'<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
     return page(cfg, title, f'<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}')
 
@@ -175,7 +182,7 @@ def terms(cfg):
 def privacy(cfg):
     return page(cfg, "Privacy", f"""<h1>Privacy</h1>{_draft(cfg)}<ul>
 <li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
-<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase the words, the file and the addresses of a paid one about 30 days after it was mailed or refunded. We keep the price, the dates and the payment number, for our books.</li>
+<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. We keep the price, the dates and the payment number, for our books.</li>
 <li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. Each of them keeps data by its own rules.</li>
 <li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
 <li>No ads, no tracking, no cookies from us, and no selling of data.</li>

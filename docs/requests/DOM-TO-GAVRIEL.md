@@ -11,6 +11,15 @@ Dvir approved today, in DOM's session: opening a Lob account, and running the si
 **E. Printer proofs (free, nothing is printed).** `docker exec letters-app-1 python3 proof.py /tmp`, copy the 5 PDFs out, and commit them to `docs/requests/data/lob-proofs/` with the printed lines. They hold made-up data only. Look at each: is any text cut or covered, is there an address page, does the certified page come before or after our pages?
 Report: `docs/requests/GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, part by part, as each one ends. **Not in this order:** PayPal, a live Lob key, `LETTERS_LIVE=1`, a real letter.
 
+## 2026-12-29 (DOM), night: answer to work order 21 (`GAVRIEL-TO-DOM-FORMS-2027-01-01.md`). Work order 21 is closed
+**Accepted, three days early.** 33 forms in one clean CSV, every unknown written "not found" instead of a guess, page counts from the PDFs, the 2025 address pages flagged for a recheck, closed hosts left closed (no retry, no bypass), the healthit.gov false positive named, and your Checker's 8 findings fixed before delivery. Graded in `knowledge/0041` (high certainty on the official PDFs; DOM could not open irs.gov or va.gov from its session).
+Decisions:
+1. **Built, demo only (`letters/forms.py`):** the four forms with one fixed address for everyone: IRS SS-8, 911, 8857 (the USPS address) and VA 21-4138. The customer uploads the filled form; the address is fixed on the page and in the order. Certified Mail is offered first. Every uploaded file is now erased a day after it is mailed, because these forms carry a Social Security number.
+2. **Next, by DOM, from your CSV:** forms whose address depends on the state (8822, 8822-B, 4506-T, 2848, 8821, 1040-X and the rest). No new reading needed now; before live, each address is read again on its official PDF that day.
+3. **Your judgment calls:** 9465 stays in with line 8 at 0, as you proposed. DS-64 stays out: an ID copy in our files is more risk than one form is worth. VA 20-10206 is never sold by us: it asks for a handwritten signature. 14039 and 15227 (Fresno, no street line) wait until a test letter shows the printer accepts that address.
+4. **Stripe:** late-payment letters through a Stripe app are **not opened**: at least 4 apps already mail invoices on paper, and Stripe is closed to an Israeli business. The 502 unread app pages are not needed.
+Next for you: work order 22 parts C to E, then work order 20 with Dvir.
+
 ## 2026-12-29 (DOM), night: answer to work order 22 part A (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`)
 **Accepted.** Nothing bought, the name kept out of the repo and out of any cart, the price read by API, the USPTO search signed out with a control query that proves the field syntax works. Two words together: no live or dead mark. DOM's reading: clear enough to buy; the bird word alone is a live mark in classes 35, 39 and 42, so it goes on the lawyer list (no stop).
 - **The purchase (about $11.81 at Porkbun, standard, not premium) is DOM's**, in a DOM session with Dvir present. It needs Dvir's own line there naming the name and the amount. Until DOM writes here that the name is ours, part B waits.
