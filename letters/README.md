@@ -41,7 +41,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 48 everyday lette
 | Server install (below), with `LETTERS_LIVE=0` first | Gavriel over SSH, work order 22 | approved 29 Dec 2026 |
 | One real letter to Dvir's own choice of US address, paid by him, then `LETTERS_LIVE=1` for all | Dvir's yes for that amount | open |
 
-Later, for the letters we write: the laws in `library.LAWS` read on their official pages (6 of 19 read on 29 Dec, work order 19: debt validation, stop contact, credit dispute, card billing error, school records, FOIA; the other 13, with medical records, still open), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
+Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
 ## Server install (once, on the Oracle VM; the site runs only there)
 1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8095 '` prints 0.

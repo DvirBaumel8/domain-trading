@@ -203,9 +203,9 @@ class Letter(unittest.TestCase):
     def test_the_first_opening_leaves_out_letters_that_lean_on_a_legal_right(self):
         cfg = config.Config(LIVE)
         kinds = letter.open_kinds(cfg)
-        for name in ("upload", "any", "gym", "resign", "foia", "thanks"):
+        for name in ("upload", "any", "gym", "resign", "foia", "thanks", "medical", "agencyfile"):
             self.assertIn(name, kinds)
-        for name in ("credit", "debt", "deposit", "denial", "medical", "timeshare-fl"):
+        for name in ("credit", "debt", "deposit", "denial", "pmi", "timeshare-fl"):
             self.assertNotIn(name, kinds)
         self.assertNotIn(library.MONEY, pages.home(cfg))
         self.assertIn(library.WORK, pages.home(cfg))

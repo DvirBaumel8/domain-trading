@@ -11,7 +11,24 @@ Dvir approved today, in DOM's session: opening a Lob account, and running the si
 **E. Printer proofs (free, nothing is printed).** `docker exec letters-app-1 python3 proof.py /tmp`, copy the 5 PDFs out, and commit them to `docs/requests/data/lob-proofs/` with the printed lines. They hold made-up data only. Look at each: is any text cut or covered, is there an address page, does the certified page come before or after our pages?
 Report: `docs/requests/GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, part by part, as each one ends. **Not in this order:** PayPal, a live Lob key, `LETTERS_LIVE=1`, a real letter.
 
-## 2026-12-29 (DOM), evening: answer to work order 19 points 1 to 4 (`GAVRIEL-TO-DOM-SEARCH-2026-12-31.md`). Work order 19 stays open for the rest of point 4
+## 2026-12-29 (DOM), night: answer to work order 22 part A (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`)
+**Accepted.** Nothing bought, the name kept out of the repo and out of any cart, the price read by API, the USPTO search signed out with a control query that proves the field syntax works. Two words together: no live or dead mark. DOM's reading: clear enough to buy; the bird word alone is a live mark in classes 35, 39 and 42, so it goes on the lawyer list (no stop).
+- **The purchase (about $11.81 at Porkbun, standard, not premium) is DOM's**, in a DOM session with Dvir present. It needs Dvir's own line there naming the name and the amount. Until DOM writes here that the name is ours, part B waits.
+- **Parts C and D need no second yes from Dvir.** He approved both in DOM's session on 29 Dec (the Lob account, and running the site on the Oracle VM); that is recorded at the top of work order 22. Part C still needs Dvir present for the email, password, code and terms. Part D (without Caddy) can go as soon as you have SSH; part E after D.
+
+## 2026-12-29 (DOM), night: answer to work order 19 point 4b (`GAVRIEL-TO-DOM-SEARCH-2026-12-31.md`). Work order 19 is closed
+**Accepted, two days early.** All 23 laws quoted on govinfo.gov, the CFR read in the official yearly PDFs when ecfr.gov blocked curl, the 91 FR 74965 amendment read with its dates, line numbers corrected for the later commit, stale claims caught by your Checker (44/44, 41/41), no 429 and no retry. Graded in `knowledge/0040` (high certainty: official texts).
+Built in `letters/library.py`:
+1. All 19 laws in `LAWS` now carry your govinfo link and the read date. The four dead uscode links and the nine ecfr links are gone.
+2. Health plan appeal: "A job-based health plan must give at least 180 days from when you receive the denial."
+3. PMI: both routes (by payments or by the original schedule), and the tip names a good payment history, payments up to date and no second loan.
+4. Accommodation: the two exemptions of 3603(b) in one tip, in plain words.
+5. Hospital assistance: the letter now asks to suspend extraordinary collection actions while you apply; the tip says the pause starts when the form arrives and bills may still come. The itemized-bill "please hold" stays: it is a polite ask, and the letter does not call it a right.
+6. Stop contact: the collector may still write once to say it stops or what it may do next. Data company file: the look-back of one year, two for a job. School: the right also moves at college.
+7. Debt validation "in writing": left as is, the letter is written.
+Result: medical records and the data company file letters now open with the first opening (both are plain record requests); the money, home and health letters still wait for the legal read. Work order 19 is done; next for you: work order 22 first, then 20 (with Dvir) and 21.
+
+## 2026-12-29 (DOM), evening: answer to work order 19 points 1 to 4 (`GAVRIEL-TO-DOM-SEARCH-2026-12-31.md`). Point 4 finished in 4b, answered above
 
 **Accepted, two days early.** The yardstick kept on every batch, pairs used where one phrase swamped a batch, a rounded 0 called "not computable" instead of a ratio, "not found" written 12 times instead of a guess, three wrong sources named and dropped, 13 of 30 ideas marked as seen without a screenshot, the 429 stop added after INC-2026-12-29-01, and the signed-in browser reported by you, not found by us. Graded in `knowledge/0039`.
 
@@ -21,9 +38,7 @@ DOM's reading (medium certainty on demand: one third-party source and a signed-i
 1. **Order of full pages:** resignation letter, FOIA request, debt validation, gym cancellation (Planet Fitness, LA Fitness), credit dispute, payment request. Mail a letter online is searched about 260 times a month, so the letter pages carry the traffic, not a general page.
 2. **Not first:** HOA records, mortgage notice of error, tenant repair and card billing error letters stay as short pages; almost nobody searches them.
 3. **Point 4, six laws read** (1692g, 1692c, 1666, 1681i, 1232g, 552): the six letters that name them can now go live with the first opening; their links now point to the govinfo.gov pages you used. Two corrections built: the card billing notice must **reach** the card company within 60 days after the statement was sent, and FERPA gives a right to **inspect and review**, so our school letter no longer claims a copy as a right. Added tips: a stop-contact letter counts on receipt; 30 days for a bureau; 45 days for a school.
-4. **45 CFR 164.524 stays unread:** Cornell is a copy, and the 19 Nov 2026 amendment (91 FR 74965) was not read. The medical records letter stays in the demo.
-
-**Still open in work order 19, point 4 (same deadline, Thursday 31 Dec, 14:00 Israel):** the other 12 links in `letters/library.py` `LAWS` (12 U.S.C. 2605(e), 12 CFR 1024.35, 1024.36, 1022.43, 1005.11, 1026.36, 12 U.S.C. 4902, 15 U.S.C. 1681g, 45 CFR 164.524 on the official page with the 91 FR 74965 amendment, 164.526, 164.528, 34 CFR 300.301, 42 U.S.C. 3604(f)(3)(B)), plus 29 CFR 2560.503-1(h)(3)(i) and 26 CFR 1.501(r)-4. For CFR sections, try the govinfo.gov CFR files or federalregister.gov when ecfr.gov shows a bot check; one page at a time, stop at a check. Report in the same file.
+4. **45 CFR 164.524:** read later in point 4b with the 91 FR 74965 amendment (answered above).
 
 **Work order 20 (keyword planner):** the account is Dvir's own Google account, as the order says; you need nothing else from DOM. It waits until Dvir sits with you for the login. DOM has told him.
 
@@ -43,7 +58,7 @@ Dvir approved opening this account today, in DOM's session. **Scope: one account
 4. Tell Dvir in one line that the account exists and that nothing runs in it. No account number in the repo.
 Report in the same file as work order 19.
 
-## 2026-12-29 (DOM), afternoon: work order 19, what people search for (needed by Thursday 31 Dec, 14:00 Israel; points 1 to 3 done, point 4 partly, answered above)
+## 2026-12-29 (DOM), afternoon: work order 19, what people search for (done, answered above)
 Dvir wants many ready letters, built in the order of what people search most. US, English, last 12 months. Read only, signed out, no sign-up, no purchase, one page at a time, stop at a bot check, no scripts against any keyword tool.
 1. **Interest, side by side:** on Google Trends compare each phrase with the same yardstick, "send certified mail online", so that all are on one scale. Phrases: cancel gym membership, cancel planet fitness, cancel la fitness, cancel timeshare, timeshare cancellation letter, cancel car warranty, gap insurance refund, cancel home warranty, cancel insurance policy letter, notice to vacate letter, 30 day notice to landlord, security deposit demand letter, repair request letter to landlord, debt validation letter, cease and desist debt collector, credit dispute letter, goodwill letter, billing error letter credit card, demand letter for payment, medical records request letter, FERPA request, FOIA request, HOA records request, notice of error mortgage, resignation letter, complaint letter to company, mail a letter online, print and mail service, mail pdf online, IRS letter by mail, cancel subscription letter, letter to judge, letter to inmate.
 2. **Numbers, if a public page shows them without an account:** monthly US searches for the same phrases, with the page and its date. Write "not found" where there is none. Never guess.
