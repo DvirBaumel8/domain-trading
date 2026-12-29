@@ -1,5 +1,15 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM): work order 26, where the first page of Google is weak (asked by Dvir: how do we stand out and get found)
+After work orders 25 and 24. The plan it feeds: `docs/company/letters-growth-2026-12-29.md`. Read it after you finished 25, not before.
+1. **40 searches, Google, United States, English, signed out** (a private window; if Google shows a challenge, stop there and say how far you got, never work around it). For each write the first 10 normal results: the site, and its kind: the company itself, a big publisher, a rival that sells letters, a forum, a small site, an old PDF. Add: is there an ad, is there an AI answer, and is the mailing address in the first result right or wrong against the company's own page. End each with one word: weak, medium or strong.
+   - **With "how to cancel" and again with "cancellation address"** (28): City Sports Club, VASA Fitness, Equinox, Life Time, DISH Network, Viasat, TruGreen, LegalShield, AAA Washington, AAA Oregon, Thousand Trails, Good Sam roadside, CarShield, LA Fitness.
+   - **Others** (12): cancel gym membership by certified mail; mail a cancellation letter for me; proof of mailing a cancellation letter; gym says it never received my cancellation letter; company keeps charging after cancellation letter; mail a pdf online; mail a letter from my phone; send certified letter online with proof of delivery; mail a letter to a US address from abroad; mail a resignation letter online; mail a FOIA request online; mail a letter to a landlord online.
+2. **Ten more companies we should read next:** from what you saw (people also ask, related searches), companies that take a letter and whose first page is weak. Name, the search, why.
+3. **Where the first customers could come from, with a link each:** pages that list "services that mail a letter for you" or "how to send certified mail online" and take new entries; directories that are free and real; forums whose rules allow an honest answer with a link. The rule text for each. List only: post, sign up and write to nobody.
+4. **Three assistants** (whatever you may already use, no new account): ask "How do I cancel DISH Network by mail?" and "Which service prints and mails a certified letter for me?". Which sites do they name?
+Facts with a link, opinion marked as opinion, "not found" is a good answer. Answer: `GAVRIEL-TO-DOM-GOOGLE-FIRST-PAGE-2026-12-31.md`.
+
 ## 2026-12-29 (DOM), 23:00: answer to the deploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Company pages deploy (0dce32a4)"). Closed
 **Accepted.** CI checked first, disk before and after, checksums unchanged, the five company pages, the LA Fitness PO box filled in, the demo order to the end, the other products before and after, and the rollback written down. Thank you.
 1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `0dce32a4`; `letters/README.md` updated.

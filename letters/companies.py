@@ -3,6 +3,7 @@
 Rules: a company is here only when DOM or Gavriel read its own page or contract (`source`, `read`), and that text accepts a written cancellation.
 Facts are said in our own words and nothing is added from memory or from another site. The other ways to cancel come first, also when they are free.
 `office` is filled in for the customer, who can change it: the contract in their hand wins. No office: the address is in their own contract.
+`ways`: the free ways it names besides a letter. `counts`: the day a letter counts from, "postmark" or "arrival", only when its text says so.
 `proof`: the company asks for certified mail, so regular mail is not sold. No logos, and never a word that we are connected to them.
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
@@ -11,6 +12,7 @@ import library
 
 COMPANIES = {
     "la-fitness": {
+        "ways": ("online", "in person"), "counts": "postmark",
         "name": "LA Fitness", "what": "gym membership", "side": "Gym name",
         "office": ("LA Fitness", "PO Box 54170", "", "Irvine", "CA", "92619"),
         "short": "You can cancel by letter, at the front desk of a club, or in your online account. The online account is free.",
@@ -23,6 +25,7 @@ COMPANIES = {
                   ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date.")),
         "source": "https://www.lafitness.com/Pages/MembershipQuestions.aspx", "read": "2026-12-29"},
     "vasa-fitness": {
+        "ways": ("app", "email", "online"), "counts": "",
         "name": "VASA Fitness", "what": "gym membership", "side": "Gym name", "proof": True,
         "office": ("VASA Fitness", "1259 S 800 E", "Member Services", "Orem", "UT", "84097"),
         "short": "You can cancel in the VASA app, in its help center, by email or by certified mail. The first three are free. A certified letter is for people who want proof of delivery.",
@@ -35,8 +38,9 @@ COMPANIES = {
                   ("Does this cancel personal training too?", "No. VASA has separate rules and fees for personal training. Ask your club.")),
         "source": "https://vasafitness.com/rules-regulations/", "read": "2026-12-29"},
     "equinox": {
+        "ways": ("online", "email", "phone", "in person"), "counts": "",
         "name": "Equinox", "what": "club membership", "side": "Club name",
-        "short": "You can cancel in the club, by mail, by email, by phone or in your online account. Email and the online account are free.",
+        "short": "You can cancel in person at the club, by mail, by email, by phone or in your online account. Email and the online account are free.",
         "facts": (("Ways to cancel", "With a club manager, by mail, by email to Cancellations@Equinox.com, by phone with Equinox Concierge, or in your account on Equinox.com."),
                   ("Where a letter goes", "To the address in your own Membership Agreement. Equinox does not print one address for all members. No copy? Ask Concierge@equinox.com for it."),
                   ("When payments stop", "The notice period depends on your state. It is in your agreement."),
@@ -45,6 +49,7 @@ COMPANIES = {
                   ("My dues just went up. Does it matter?", "Equinox says that in some states you may have more rights if you cancel soon after an increase. Your agreement tells you.")),
         "source": "https://www.equinox.com/faq", "read": "2026-12-29"},
     "carshield": {
+        "ways": (), "counts": "",
         "name": "CarShield", "what": "vehicle service contract", "side": "Administrator in your contract", "sample": "Example Administrator, LLC", "number": "Contract number",
         "short": "Your contract is run by an administrator, a separate company named on its first pages. The letter goes to that company, not to CarShield.",
         "facts": (("Ways to cancel", "The sample monthly contract we read asks you to cancel in writing, to the administrator."),
@@ -55,6 +60,7 @@ COMPANIES = {
                   ("Do I have to send the mileage?", "Some contracts ask for the odometer reading. If yours does, add it in the last field.")),
         "source": "https://carshield.com/policies/AAS%20Platinum%20M2M.pdf", "read": "2026-12-29"},
     "city-sports-club": {
+        "ways": ("online", "in person"), "counts": "postmark",
         "name": "City Sports Club", "what": "gym membership", "side": "Gym name",
         "office": ("City Sports Club", "PO Box 54170", "", "Irvine", "CA", "92619"),
         "short": "You can cancel by letter, at the front desk of a club, or in your online account. The online account is free.",
@@ -67,6 +73,7 @@ COMPANIES = {
                   ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date.")),
         "source": "https://www.citysportsfitness.com/Pages/MembershipQuestions.aspx", "read": "2026-12-29"},
     "life-time": {
+        "ways": ("online", "in person"), "counts": "",
         "name": "Life Time", "what": "club membership", "side": "Club name", "sample": "Life Time",
         "short": "You can cancel in person at your center, by mail to your center, or online. Online is free.",
         "facts": (("Ways to cancel", "In person at the center, by mail to your Life Time center, or online. Your state may give more ways."),
@@ -77,6 +84,7 @@ COMPANIES = {
                   ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves.")),
         "source": "https://www.lifetime.life/policy/guest-and-club-policy.html", "read": "2026-12-29"},
     "dish-network": {
+        "ways": ("phone", "email"), "counts": "arrival",
         "name": "DISH Network", "what": "DISH service", "side": "Company name", "number": "Account number",
         "office": ("DISH Network L.L.C.", "PO Box 9033", "Customer Service Center", "Littleton", "CO", "80160-9033"),
         "short": "You can cancel by phone, by email or by mail, at any time. Phone and email are free.",
@@ -88,6 +96,7 @@ COMPANIES = {
         "asked": (("Do I send the receiver with the letter?", "No. We mail paper only. Ask DISH how to return its equipment, and keep the receipt."),),
         "source": "https://www.dish.com/content/dam/dish/pdfs/service-agreements/2026/sep-10/6c%20-%20RCA%20-%20English%209.10.26.pdf", "read": "2026-12-29"},
     "viasat": {
+        "ways": ("phone",), "counts": "arrival",
         "name": "Viasat", "what": "Viasat internet service", "side": "Company name", "number": "Account number",
         "office": ("Viasat, Inc.", "PO Box 4427", "Attention: Customer Care", "Englewood", "CO", "80155"),
         "short": "Viasat takes a cancellation in writing or by phone. It does not accept one by email or chat. The phone call is free.",
@@ -99,6 +108,7 @@ COMPANIES = {
         "asked": (("Why did my email not work?", "Viasat's agreement says it does not accept a cancellation by email or chat. It has to be a letter or a call."),),
         "source": "https://www.viasat.com/content/dam/us-site/legal/documents/Customer_Agreement_Residential_v9_21.pdf", "read": "2026-12-29"},
     "trugreen": {
+        "ways": ("phone",), "counts": "",
         "name": "TruGreen", "what": "lawn service", "side": "Company name", "number": "Account number",
         "office": ("TruGreen Corporate Customer Care", "1790 Kirby Parkway", "", "Memphis", "TN", "38138"),
         "short": "You can cancel at any time by phone or in writing. The phone call is free.",
@@ -109,6 +119,7 @@ COMPANIES = {
         "asked": (("I signed up a few days ago", "TruGreen gives five business days to cancel without a penalty. A letter ordered here may be too late for that, so call the same day."),),
         "source": "https://www.trugreen.com/monthlypay-terms-conditions", "read": "2026-12-29"},
     "legalshield": {
+        "ways": ("email", "phone"), "counts": "",
         "name": "LegalShield", "what": "LegalShield membership", "side": "Company name",
         "office": ("LegalShield", "One Pre-Paid Way", "Customer Support Team", "Ada", "OK", "74820"),
         "short": "LegalShield wants a cancellation in writing. Its own help page says email is the easiest way, and email is free.",
@@ -119,6 +130,7 @@ COMPANIES = {
                   ("What should I add?", "Your phone number, in the last field. LegalShield asks for it.")),
         "source": "https://www.legalshield.com/legalshield-how-cancel-your-plan", "read": "2026-12-29"},
     "aaa-washington": {
+        "ways": ("phone", "email"), "counts": "postmark",
         "name": "AAA Washington", "what": "AAA membership", "side": "Club name",
         "office": ("AAA Washington", "PO Box 91245", "Member Services", "Bellevue", "WA", "98009-9843"),
         "short": "You can cancel by phone, by email or by mail. Phone and email are free. This page is for the Washington club only: each AAA club has its own rules.",
@@ -129,16 +141,18 @@ COMPANIES = {
         "asked": (("Which AAA club is mine?", "The one named on your card. If it is not AAA Washington, use the address your own club gives."),),
         "source": "https://wa.aaa.com/utility/terms-conditions", "read": "2026-12-29"},
     "aaa-oregon-idaho": {
+        "ways": ("phone", "in person"), "counts": "arrival",
         "name": "AAA Oregon/Idaho", "what": "AAA membership", "side": "Club name",
         "office": ("AAA Membership Services", "600 SW Market St", "", "Portland", "OR", "97201"),
         "short": "You can cancel by phone, by mail or at a service center. Phone is free. This page is for the Oregon and Idaho club only: each AAA club has its own rules.",
-        "facts": (("Ways to cancel", "Phone (888) 422-2503, a letter, or a visit to a service center."),
+        "facts": (("Ways to cancel", "Phone (888) 422-2503, a letter, or in person at a service center."),
                   ("Where a letter goes", "AAA Membership Services, 600 SW Market St, Portland, OR 97201."),
                   ("When it counts", "On the day AAA receives your letter."),
                   ("Money back", "Not if you used roadside service in this membership year, or pay in monthly installments. Other limits are in the club's terms.")),
         "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it cancelled. Our letter says all three when you fill in the number."),),
         "source": "https://info.oregon.aaa.com/membership-terms-conditions/", "read": "2026-12-29"},
     "thousand-trails": {
+        "ways": (), "counts": "postmark",
         "name": "Thousand Trails", "what": "camping membership", "side": "Company name",
         "office": ("MHC Thousand Trails LP", "6500 Pinecrest Drive, Suite 300", "Attention: Contract Processing", "Plano", "TX", "75024"),
         "short": "A new Region Park Pass or Zone Park Pass is cancelled by a letter, within 30 days of signing. Later, tell them in writing before the yearly renewal.",
@@ -149,6 +163,7 @@ COMPANIES = {
         "asked": (("My 30 days are almost over", "Do not use us for the last days. Take the letter to a post office yourself and ask for a postmark."),),
         "source": "https://thousandtrails.com/membership-info", "read": "2026-12-29"},
     "good-sam-roadside": {
+        "ways": (), "counts": "",
         "name": "Good Sam Roadside", "what": "Good Sam Roadside Assistance membership", "side": "Company name",
         "office": ("Good Sam Roadside Assistance", "PO Box 6888", "", "Englewood", "CO", "80155-6888"),
         "short": "Good Sam's Platinum brochure says a membership can be cancelled at any time, for any reason, with a written notice.",
@@ -165,6 +180,7 @@ def kinds():
     return {f"company-{slug}": {
         "path": f"/cancel/{slug}", "slug": slug, "group": library.CANCEL, "company": c["side"],
         "title": f"Cancel {c['name']} by mail",
+        "search": f"How to cancel {c['name']}: {'mailing address' if 'office' in c else 'where a letter goes'}, free ways, ready letter",
         "about": f"How to cancel {c['name']}: the ways the company accepts, where a letter goes and when payments stop. We print and mail the letter for you.",
         "intro": f"What {c['name']} says about cancelling, and a ready letter that we print and mail for you.",
         "start": dict(zip(("to_name", "to_line1", "to_line2", "to_city", "to_state", "to_zip"), c["office"])) if "office" in c else {},

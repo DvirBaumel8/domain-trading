@@ -622,6 +622,40 @@ class Upload(unittest.TestCase):
         self.assertNotIn("first_class", config.prices("company-vasa-fitness"))        # VASA asks for certified mail
         self.assertIn("first_class", config.prices("company-la-fitness"))
 
+    def test_companies_table_says_free_ways_and_which_day_counts(self):
+        html = pages.cancel(config.Config(LIVE))
+        self.assertIn(f"What {len(companies.COMPANIES)} companies ask for", html)
+        for c in companies.COMPANIES.values():
+            self.assertIn(c["counts"], pages.COUNTS)
+            self.assertIn(html_text(c["name"]), html)
+            said = (c["short"] + " ".join(text for _, text in c["facts"])).lower()
+            for way in c["ways"]:                       # the table never says more than the page itself
+                self.assertTrue(way in said or way == "online" and "support." in said, (c["name"], way))
+            if c["counts"]:
+                self.assertTrue(("postmark" if c["counts"] == "postmark" else "receive") in said, c["name"])
+
+    def test_record_of_a_mailed_letter(self):
+        s = service(**LIVE)
+        o = order(s)
+        s.pay(o())
+        self.assertIn("record", pages.order(s.cfg, {**o(), "status": "mailed"}))
+        s.paid(o())
+        self.assertEqual(o()["status"], "mailed")
+        first, second = (" ".join(p.extract_text().split()) for p in PdfReader(io.BytesIO(s.record(o()))).pages)
+        for text in ("X: record of a mailed letter", "Dana Miller, 12 Oak St", "Example Gym, 500 Main St", "9407", "USPS Certified Mail"):
+            self.assertIn(text, first)
+        self.assertNotIn("Demo", first)
+        self.assertIn("A-1001", second)
+        self.assertIn("tLabels=9407", pages.order(s.cfg, o()))
+
+    def test_search_and_share_facts(self):
+        cfg = config.Config(LIVE)
+        html = pages.form(cfg, "company-viasat", {}, {})
+        self.assertIn('property="og:image" content="https://x.example/card.png"', html)
+        data = json.loads(re.search(r'ld\+json">(.*?)</script>', html)[1])
+        self.assertEqual([i["name"] for i in data["itemListElement"]], ["Home", "Cancel by mail", "Cancel Viasat by mail"])
+        self.assertEqual(json.loads(re.search(r'ld\+json">(.*?)</script>', pages.home(cfg))[1])["name"], "X")
+
     def test_printer_gets_an_address_page_and_the_right_sides(self):
         seen = {}
 

@@ -168,13 +168,16 @@ class FPDFLetter:
     """US Letter, one page. The printer adds both addresses in the empty top part, so `preview` draws them and the print file does not."""
     TOP = 3.6           # inches kept free for the addresses
 
-    def __init__(self, kind, values, day, preview=False):
+    def __init__(self, kind, values, day, preview=False, record=None):
         pdf = FPDF(unit="in", format="Letter")
         pdf.core_fonts_encoding = "cp1252"
         pdf.set_creation_date(day)
         pdf.set_margins(1, 1, 1)
         pdf.set_auto_page_break(True, 0.8)
         pdf.add_page()
+        if record:
+            self._record(pdf, *record)
+            pdf.add_page()
         if preview:
             pdf.set_font("Helvetica", size=10)
             for side, y in (("from", 0.6), ("to", 2.1)):
@@ -191,3 +194,16 @@ class FPDFLetter:
             pdf.ln(0.13)
         self.pages_count = pdf.page_no()
         self.bytes = bytes(pdf.output())
+
+    @staticmethod
+    def _record(pdf, title, rows):
+        """One page of facts about a mailed letter, for the customer to keep or to show a bank."""
+        pdf.set_font("Times", size=22)
+        pdf.cell(6.5, 0.5, title, new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(0.2)
+        for name, text in rows:
+            pdf.set_font("Helvetica", "B", 10)
+            pdf.cell(6.5, 0.22, name, new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font("Helvetica", size=11)
+            pdf.multi_cell(6.5, 0.2, text, align="L", new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(0.12)

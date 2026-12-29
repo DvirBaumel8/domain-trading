@@ -22,10 +22,10 @@ from store import Store
 
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
-FONT, FORM_JS = (HERE / "young-serif.woff2").read_bytes(), (HERE / "form.js").read_bytes()
+FONT, FORM_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "card.png"))
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(4)       # files held in memory at the same time; more wait outside
-_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/edit|/pay|/paid)?")
+_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/edit|/pay|/paid)?")
 
 
 def build(cfg):
@@ -124,6 +124,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200 if found else 404, json.dumps(dict(zip(("city", "state"), found)) if found else {}), "application/json", keep=True)
         if get and path == "/icon.svg":
             return self.reply(200, look.ICON, "image/svg+xml", keep=True)
+        if get and path == "/card.png":
+            return self.reply(200, CARD, "image/png", keep=True)
         if get and path == "/young-serif.woff2":
             return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
@@ -171,6 +173,8 @@ class Handler(BaseHTTPRequestHandler):
             if not pdf:
                 return self.say(404, "Your file was erased", "We erase a file a day after it is mailed. The order page keeps the rest.")
             return self.reply(200, pdf, "application/pdf")
+        if get and part == "/record.pdf" and order["values"] and order["status"] == "mailed":
+            return self.reply(200, self.svc.record(order), "application/pdf")
         if get and part == "/edit" and order["status"] == "draft":
             return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"]}, {}))
         if not get and part == "/pay":

@@ -1,4 +1,5 @@
 """How every page looks: the colours, the heron, the menu and the footer. The one script (`form.js`) and the one font come from us; nothing from outside."""
+import json
 from html import escape as e
 
 HERON = ('<svg class="heron" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
@@ -52,13 +53,15 @@ def steps(names, done):
     return '<ol class="steps">' + "".join(f'<li{" class=on" if i < done else ""}>{e(n)}</li>' for i, n in enumerate(names)) + "</ol>"
 
 
-def page(cfg, title, body, index=False, about="", path="", wide=False, script=False):
+def page(cfg, title, body, index=False, about="", path="", wide=False, script=False, data=None):
     demo = "" if cfg.live else '<div class="demo">Demo: nothing is charged and no letter is mailed.</div>'
     robots = "" if index and cfg.live else '<meta name="robots" content="noindex">'
+    share = f'<meta property="og:title" content="{e(title)}"><meta property="og:image" content="{e(cfg.base_url)}/card.png"><meta property="og:site_name" content="{e(cfg.brand)}"><meta name="twitter:card" content="summary_large_image">' if index and path else ""
+    share += f'<script type="application/ld+json">{json.dumps(data).replace("<", chr(92) + "u003c")}</script>' if data else ""       # facts for search engines, not a program
     more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "")
     brand = f'<a class="brand" href="/">{HERON}{e(cfg.brand)}</a>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{e(title)}</title>{robots}{more}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
+            f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to.</p>'
             f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'

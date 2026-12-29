@@ -1,0 +1,52 @@
+# Letter Heron: how we stand out and how people find us (29 Dec 2026)
+Dvir: how do we stand out among so many rivals, how do we come first on Google as often as possible, how do we advertise right. **Certainty: low to medium.** There are no sales yet; each part names the number that would prove it wrong.
+
+## 1. What we do not do
+- **No price war.** A certified letter with an electronic receipt sells for $10.39 to $14.40 elsewhere; our printer alone costs $9.86 plus $1.07. We cannot win there.
+- **No head-on fight** for "send certified mail online" or "mail a letter online": at least eight sellers sit there, and those whose price we saw are cheaper.
+- **No thousands of thin pages.** Google calls pages made in bulk to rank "scaled content abuse", and asks for original information and value beyond the other results ([its own checklist](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), read 29 Dec).
+
+## 2. Why choose us: the letter that holds up
+One sentence for the whole site: **the right letter, to the right address, with proof you can show.**
+| What | Rivals | Ours | State |
+|---|---|---|---|
+| Facts from the company itself, with the link and the day we read it | Not always: one guide gives another address for DISH than its own agreement | Every company page | 14 companies on `main`, 4 of them live |
+| "You may not need us": the free ways come first | Rare: it costs them a sale | Every company page and the table on `/cancel` | on `main` |
+| One PDF record: both addresses, dates, tracking number, the letter | Mostly a tracking number | "Save the record" on the order page | built 29 Dec |
+| Pay once, nothing renews | Postbye: $23.99, then $49.99 every 4 weeks | Yes | live |
+| "Not delivered? We mail it again, once, at our cost" | Not seen | A real promise costs us about $8 a case | needs Dvir's yes before live |
+
+## 3. Google: win many small searches, not one big one
+**The odds:** in Ahrefs' study about 1.7% of new pages reached the top 10 within a year (read through search only). So the work goes where the page in first place is weak.
+1. **Open first.** Until `LETTERS_LIVE=1` the site tells Google to stay out, so no page gets older. Each week closed is a week lost. This is the biggest lever we have.
+2. **One page per real question, with a fact nobody else shows:** "how to cancel X", its mailing address, its fee, what day counts. About 25 good company pages in January, 50 by March, each read by hand. Not 500.
+3. **Choose by weakness:** Gavriel reads Google's first page for 40 searches (work order 26). We build where forums, old PDFs and wrong addresses rank, and skip where the company itself or big publishers fill the page.
+4. **Something others link to:** the table "What N companies ask for" on `/cancel`. From about 30 companies it is a small study (how many still want paper, how many count the postmark). Consumer writers and sites can cite it. The topic is alive: the federal "click to cancel" rule was struck down in July 2025 and the FTC started again in 2026.
+5. **Built in the site:** titles in the words people type, sitemap, share picture, breadcrumb and business facts for search engines; Search Console and Bing in the Mac session. After 30 days live: improve the pages that sit in places 5 to 20, and add only next to what sold.
+**Honest time line:** first visits from small searches in 1 to 3 months, a real flow in 6 to 12, if at all.
+
+## 4. Paid ads: only as a small, capped test
+What is left per letter, after printer, PayPal and currency: **about $10** on a $19.95 certified cancellation, $6 on a $7.95 letter, $5.50 on a $14.95 file, $3 on a $4.95 file.
+| If this share of visitors buys | Most we can pay for a click, $19.95 letter |
+|---|---|
+| 3% | $0.30 |
+| 5% | $0.50 |
+| 8% | $0.80 |
+- The average Google click costs about $5.42, and legal words $6.75 to $9.87 (2026 averages, read through search only). So broad ads lose money for certain.
+- **What to try, after the first 10 letters sold without ads:** exact phrases only ("[company] cancellation address", "mail cancellation letter for me"), people in the US only, at most $0.60 a click, $5 a day, $75 in all. Stop at $75, or after 100 clicks without a sale. The aim is to learn which words buy, not profit.
+- A company name in an ad is allowed for an informational or reseller site if it is not confusing; the owner can complain. No official forms in ads: Google limits "government documents and services".
+- Every dollar and the start need Dvir's own yes for that action.
+
+## 5. The first 10 customers, without waiting for Google
+1. **AI assistants:** people now ask them how to cancel or send a letter. Our pages answer in one line with a source, which is what they quote. One rival already sells inside ChatGPT and Claude; evidence that such channels pay is still weak, so it comes after the first sales.
+2. **Lists and directories** that name mail services: free, one time each, each publication with Dvir's yes. Gavriel collects the list (work order 26).
+3. **Answers where people ask** (forums, Q&A): helpful, saying that it is our site, only where the rules allow it.
+4. **Every customer:** the record PDF carries our name, and the order page asks how it went. With their permission that is the first real review. Never invented, bought or swapped.
+
+## 6. The numbers we watch (our own first guess, corrected after 30 days)
+| When | Continue | Change or stop |
+|---|---|---|
+| 30 days live | 300 Google showings a day, 3 letters sold | Fewer than 50 showings: the pages are wrong, not the number of pages |
+| 60 days | 10 letters, 1 in 30 visitors buys | Visitors and no buyers: price, trust or the wrong visitors |
+| 90 days | 30 letters a month | Fewer than 10 in all: stop building pages, keep the site running |
+**What thousands a month takes:** $2,000 left a month is about 250 letters, or about 8,000 visitors at 1 in 30. The biggest rival says it handles 24,410 cancellations a month, so the demand exists; our share is not proven.

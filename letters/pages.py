@@ -52,6 +52,7 @@ def home(cfg):
 <h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. <a href="/prices">See all prices</a>.</p>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
+                data={"@context": "https://schema.org", "@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact},
                 about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
 
 
@@ -124,12 +125,15 @@ def form(cfg, kind, values, errors):
         about, facts, more = _company(kind)
     elif kind == "gym":
         more += _companies(cfg)
-    return page(cfg, title, f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{facts}{top}
+    trail = [("Home", "/"), ("Cancel by mail", "/cancel"), (title, k["path"])] if "slug" in k else []
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": cfg.base_url + path} for i, (name, path) in enumerate(trail, 1)]} if trail else None
+    return page(cfg, k.get("search", title), f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{facts}{top}
 <form method="post" action="{k["path"]}"{how}><div class="card"><h2>Who is it going to?</h2>{to}</div>
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{words}
 <div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True)
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True, data=data)
 
 
 def _guide(kind):
@@ -156,11 +160,20 @@ def _company(kind):
         f'<div class="letter">{words}</div><h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel">Other things to cancel by mail</a></p>')
 
 
+COUNTS = {"postmark": "Postmark", "arrival": "Arrival day", "": "Not said"}
+
+
 def _companies(cfg):
     shown = [k for k in letter.open_kinds(cfg).values() if "slug" in k]
     if not shown:
         return ""
-    return '<h2>Companies we looked up</h2><p>What each one says about cancelling, and where a letter goes.</p>' + _links(shown)
+    rows = ""
+    for k in shown:
+        c = companies.COMPANIES[k["slug"]]
+        free = ", ".join(c["ways"])
+        rows += f'<tr><th scope="row"><a href="{k["path"]}">{e(c["name"])}</a></th><td data-name="Free ways">{e(free[:1].upper() + free[1:]) or "None named"}</td><td data-name="Letter counts from">{COUNTS[c["counts"]]}</td></tr>'
+    return (f'<h2>What {len(shown)} companies ask for</h2><p>We read each company\'s own page or contract. The link shows the address, the fees, the source and the day we read it.</p>'
+            f'<div class="card scroll"><table><thead><tr><th scope="col">Company</th><th scope="col">Free ways to cancel</th><th scope="col">A letter counts from</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def _links(kinds):
@@ -210,15 +223,18 @@ def order(cfg, o, late=False):
                 f'If it is right, just go on. If not, <a href="{base}/edit">change it</a>.</div>' if again else "") + body
         return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
+    proof = ('<div class="card"><h2>Keep your proof</h2><p>One PDF with both addresses, the dates, the tracking number and the letter. If they say it never came, or a charge comes after the end date, show it to them or to your bank. '
+           f'We erase the names and addresses after 30 days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
     how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'
-    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}{how if o["status"] == "mailed" else ""}')
+    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{proof if o["status"] == "mailed" else ""}{body}{how if o["status"] == "mailed" else ""}')
 
 
 def _tracking(o):
     number = o["result"].get("tracking")
     if not number and o["status"] == "mailed" and config.SERVICES[o["service"]]["extra"]:
         number = "It appears here within 3 days of mailing."
-    return f'<div class="card"><b>USPS tracking number</b><br>{e(number)}</div>' if number else ""
+    shown = f'<a href="https://tools.usps.com/go/TrackConfirmAction?tLabels={e(number)}">{e(number)}</a>' if number and number.isdigit() else e(number or "")
+    return f'<div class="card"><b>USPS tracking number</b><br>{shown}</div>' if number else ""
 
 
 def message(cfg, title, text):

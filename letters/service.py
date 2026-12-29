@@ -68,6 +68,23 @@ class Service:
         day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))
         return letter.FPDFLetter(order["kind"], order["values"], day, preview).bytes
 
+    def record(self, order):
+        """What we know about a mailed letter, on one page, with the letter behind it. The customer's own file is not added: they have it."""
+        day = datetime.datetime.fromtimestamp(order["sent_at"], datetime.timezone(datetime.timedelta(hours=-8)))
+        v, extra = order["values"], config.SERVICES[order["service"]]["extra"]
+        number = order["result"].get("tracking")
+        rows = [("From", ", ".join(letter.address(v, "from"))), ("To", ", ".join(letter.address(v, "to"))), ("Sent by", config.SERVICES[order["service"]]["label"]),
+                ("Given to the printer, which hands it to USPS", f"{day:%B} {day.day}, {day.year}")]
+        if extra:
+            rows.append(("USPS tracking number", f"{number}. See each step and the delivery day on usps.com." if number else "Not here yet. It comes within 3 days: save this record again then."))
+        rows.append(("What this record shows", f"{self.cfg.brand} printed the letter and passed it on for mailing. The day it was mailed and the day it arrived are shown by USPS, under the tracking number."
+                     if extra else "The letter was printed and passed on for mailing. Regular mail has no tracking, so this does not show that it arrived."))
+        rows.append(("The letter", f"Your own file, {v['pages']} page(s). Keep it with this record." if letter.takes_file(order["kind"]) else "On the next page, word for word."))
+        if not self.cfg.live:
+            rows.insert(0, ("Demo", "Nothing was printed or mailed. This page only shows what a record looks like."))
+        made = letter.FPDFLetter(order["kind"], v, day, True, (f"{self.cfg.brand}: record of a mailed letter", rows))
+        return made.bytes
+
     def pay(self, order):
         """Address where the customer pays, or '' when there is nothing to pay any more."""
         if order["status"] not in ("draft", "paying"):
