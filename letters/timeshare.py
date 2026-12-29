@@ -3,18 +3,19 @@ import datetime
 
 # days: calendar days after signing. read: the day a person or DOM read the official text itself; without it there is no page.
 # receipt: the law names certified mail with return receipt as the way to mail it, so nothing less is sold.
-# Every state with a page counts a mailed notice from the day it is sent or postmarked (work order 17, 29 Dec 2026).
+# Every state with a page counts a mailed notice from the day it is sent or postmarked (work orders 17 and 18, 29 Dec 2026).
 # Left out on purpose: states that give 5 or 6 days (printing takes 2 business days, so a letter from us could be late);
-# states whose law does not say when a mailed notice counts (Maine); states read only on a copy, not the official site
-# (California, Hawaii, Georgia, New York, Washington, Tennessee). California and Tennessee also have document-preparer and
-# law-business rules (work order 17 point 2) that a lawyer must read first.
+# states whose law does not say when a mailed notice counts (Maine, checked in its statutes and rules); states whose
+# official text could not be opened (Georgia, Tennessee, New York, Washington). Before live a lawyer reads the
+# document-preparer and law-business rules of California (6400), Arizona (ACJA 7-208) and Tennessee (23-3-101).
 LAWS = {
     "fl": {"state": "Florida", "days": 10, "law": "section 721.10, Florida Statutes", "read": "2026-12-28",
            "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0700-0799/0721/Sections/0721.10.html"},
     "az": {"state": "Arizona", "days": 10, "law": "section 32-2197.03, Arizona Revised Statutes", "read": "2026-12-29", "url": "https://www.azleg.gov/ars/32/02197-03.htm"},
-    "ca": {"state": "California", "days": 7, "law": "section 11238, California Business and Professions Code", "read": "", "url": "https://leginfo.legislature.ca.gov/"},
-    "hi": {"state": "Hawaii", "days": 7, "law": "section 514E-8, Hawaii Revised Statutes", "read": "",
-           "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol12_Ch0501-0588/HRS0514E/HRS_0514E-0008.htm"},
+    "ca": {"state": "California", "days": 7, "law": "section 11238, California Business and Professions Code", "read": "2026-12-29",
+           "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=11238"},
+    "hi": {"state": "Hawaii", "days": 7, "law": "section 514E-8, Hawaii Revised Statutes", "read": "2026-12-29",
+           "url": "https://www.capitol.hawaii.gov/hrscurrent/Vol12_Ch0501-0588/HRS0514E/HRS_0514E-0008.htm"},
     "va": {"state": "Virginia", "days": 7, "law": "section 55.1-2221, Code of Virginia", "read": "2026-12-29", "receipt": True,
            "url": "https://law.lis.virginia.gov/vacode/title55.1/chapter22/section55.1-2221/"},
     "md": {"state": "Maryland", "days": 10, "law": "section 11A-114, Real Property Article, Maryland Code", "read": "2026-12-29",

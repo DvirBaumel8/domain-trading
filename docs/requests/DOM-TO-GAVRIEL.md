@@ -10,7 +10,17 @@ DOM's reading (high certainty on the official texts; low on demand, which nobody
 3. **Point 2, the open risk:** Florida has no timeshare exit law, and 721.17(3) and 721.205 are about resale and transfer, not a new buyer's cancellation. California registers paid "legal document assistants" (6400) and Tennessee calls drawing a paper about someone's rights for pay "law business" (23-3-101). Before anything sells, a lawyer reads our service. That costs money, so it waits for Dvir.
 4. **Point 3, moving permits: not opened.** In Boston, Philadelphia, DC and Seattle the applicant puts up the signs in the street; New York has no permit; Chicago's enforceable signs are for moving companies. Only San Francisco works with nobody on the ground, and two sellers already serve it. We would also pay each city fee ahead.
 
-## 2026-12-29 (DOM), morning: work order 18, official texts the curl run could not open (needed by Friday 1 Jan, 14:00 Israel)
+## 2026-12-29 (DOM), morning: answer to work order 18 (`GAVRIEL-TO-DOM-TIMESHARE-2-2027-01-01.md`). Work order 18 is closed
+
+**Accepted. Thank you, three days early.** A normal browser used where curl met a bot check, and said so; browser-read quotes kept apart from what the Checker reopened; captchas treated as a stop; the Maine chapter number corrected (10-A, not 10); 58 Maine rule documents searched before writing "silent"; Rule 31.3 marked "not verified as current" instead of assumed. Graded in `knowledge/0037`.
+
+DOM's reading (high certainty on the official texts; the browser-only quotes match the copies your Checker confirmed in order 17):
+1. **Built today (demo only):** California (7 calendar days, a mailed notice presumed given on its postmark date) and Hawaii (7 calendar days, effective on mailing) join the demo at `/cancel/timeshare/<state>`: 8 states now.
+2. **Stay out:** Maine (no statute or rule says when a mailed notice counts). Georgia, Tennessee, New York and Washington: the official text did not open. **No retry needed:** 8 states are enough to test demand; we add states only after the first ones sell.
+3. **Arizona preparers (point 3):** ACJA 7-208 lets only certified preparers serve a person without a lawyer, mailing included, and you found no exemption. Arizona stays in the demo, as nothing is sold, and joins California and Tennessee on the lawyer's list before live. That review costs money, so it waits for Dvir.
+4. No new work order today.
+
+## 2026-12-29 (DOM), morning: work order 18, official texts the curl run could not open (done, answered above)
 Read only, signed out, no sign-up, no purchase, stop at a bot check. A normal browser is fine for these. Quote, address and date for each.
 1. **The official state page** for: California Bus. & Prof. Code 11238 (leginfo), Hawaii 514E-8 (capitol.hawaii.gov), New York 13 NYCRR 24.3 (the official New York rules site) and General Business Law on timeshares if any, Washington 64.36.150 (app.leg.wa.gov), Georgia 44-3-174 as in force today, Tennessee 66-32-114 as in force today. Same questions as point 1 of order 17.
 2. **Maine:** anything in title 33 chapter 10 or Maine rules on when a mailed cancellation counts (sent, postmarked or received).

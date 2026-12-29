@@ -398,7 +398,8 @@ class Web(unittest.TestCase):
         for part in (b'type="date"', b"10 days", b"Certified Mail"):
             self.assertIn(part, body)
         self.assertNotIn(b'value="first_class"', body)
-        self.assertEqual(self.ask("GET", "/cancel/timeshare/california")[0], 404)      # read only on a copy, not the official site
+        self.assertEqual(self.ask("GET", "/cancel/timeshare/maine")[0], 404)           # its law does not say when a mailed notice counts
+        self.assertEqual(self.ask("GET", "/cancel/timeshare/california")[0], 200)
         self.assertEqual(self.ask("GET", "/cancel/timeshare/arizona")[0], 200)
         virginia = self.ask("GET", "/cancel/timeshare/virginia")[2]
         self.assertIn(b'value="certified_receipt"', virginia)
