@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), evening: work order 20, a Google Ads account for the keyword planner only (needed by Thursday 31 Dec, 14:00 Israel)
+Dvir approved opening this account today, in DOM's session. **Scope: one account, only to read search volumes. No campaign, no ad, no spend.**
+1. Open it in Dvir's own Google account, with Dvir present for any login or code. Look for the option to create an account without a campaign. Country, time zone and currency cannot be changed later: Israel, Asia/Jerusalem, USD.
+2. **Stop and report, change nothing more, if Google asks for** a card, billing details, a tax or identity document, or a campaign that must be published. Do not type a card and do not create a campaign to pause it later. Decline every offer, promotion credit and call.
+3. If the planner opens: location United States, language English, last 12 months, Google only. Enter the phrases of work order 19 point 1, then the 30 ideas of point 3. Report for each: the monthly range, competition, and the low and high top-of-page bid, exactly as shown. If a file can be downloaded, commit it as CSV next to the report, with no account number or email in it.
+4. Tell Dvir in one line that the account exists and that nothing runs in it. No account number in the repo.
+Report in the same file as work order 19.
+
 ## 2026-12-29 (DOM), afternoon: work order 19, what people search for (needed by Thursday 31 Dec, 14:00 Israel)
 Dvir wants many ready letters, built in the order of what people search most. US, English, last 12 months. Read only, signed out, no sign-up, no purchase, one page at a time, stop at a bot check, no scripts against any keyword tool.
 1. **Interest, side by side:** on Google Trends compare each phrase with the same yardstick, "send certified mail online", so that all are on one scale. Phrases: cancel gym membership, cancel planet fitness, cancel la fitness, cancel timeshare, timeshare cancellation letter, cancel car warranty, gap insurance refund, cancel home warranty, cancel insurance policy letter, notice to vacate letter, 30 day notice to landlord, security deposit demand letter, repair request letter to landlord, debt validation letter, cease and desist debt collector, credit dispute letter, goodwill letter, billing error letter credit card, demand letter for payment, medical records request letter, FERPA request, FOIA request, HOA records request, notice of error mortgage, resignation letter, complaint letter to company, mail a letter online, print and mail service, mail pdf online, IRS letter by mail, cancel subscription letter, letter to judge, letter to inmate.
