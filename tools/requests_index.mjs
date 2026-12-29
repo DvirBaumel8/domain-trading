@@ -20,11 +20,19 @@ export function requestFiles() {
   return out.sort();
 }
 
-function lastCommit(path) {
+/** path -> date of its last commit, from one `git log` over the folder (one call per file was slow enough to time a test out). */
+function lastCommits() {
+  const dates = new Map();
   try {
-    return execFileSync('git', ['log', '-1', '--format=%cs', '--', path], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || 'uncommitted';
+    const log = execFileSync('git', ['-c', 'core.quotePath=false', 'log', '--format=@%cs', '--name-only', '--', 'docs/requests'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    let date = '';
+    for (const line of log.split('\n')) {
+      if (line.startsWith('@')) date = line.slice(1);
+      else if (line && !dates.has(line)) dates.set(line, date);
+    }
+    return (path) => dates.get(path) ?? 'uncommitted';
   } catch {
-    return 'unknown';
+    return () => 'unknown';
   }
 }
 
@@ -38,6 +46,7 @@ export function readRequest(path) {
 }
 
 export function buildIndex() {
+  const lastCommit = lastCommits();
   const rows = requestFiles().map((p) => ({ ...readRequest(p), date: lastCommit(p) }));
   rows.sort((a, b) => ORDER[a.status.split(' ')[0]] - ORDER[b.status.split(' ')[0]] || a.path.localeCompare(b.path));
   const count = (k) => rows.filter((r) => r.status.startsWith(k)).length;

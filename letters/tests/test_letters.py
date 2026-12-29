@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import datetime, http.client, io, json, os, sys, threading, unittest
+import datetime, http.client, io, json, os, re, sys, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 
@@ -10,6 +10,7 @@ from pypdf import PdfReader, PdfWriter
 import app
 import config
 import letter
+import library
 import pages
 import timeshare
 import upload
@@ -112,7 +113,7 @@ class Letter(unittest.TestCase):
         values, errors = letter.clean("gym", GOOD)
         self.assertEqual(errors, {})
         t = text(letter.FPDFLetter("gym", values, app_day(), preview=True).bytes)
-        for part in ("cancelling my membership (number A-1001)", "Example Gym", "Dallas, TX 75201", "Dana Miller"):
+        for part in ("My member or account number: A-1001", "Example Gym", "Dallas, TX 75201", "Dana Miller"):
             self.assertIn(part, t)
 
     def test_print_file_leaves_the_address_area_empty(self):
@@ -149,6 +150,30 @@ class Letter(unittest.TestCase):
         for code, law in timeshare.LAWS.items():
             self.assertEqual(f"timeshare-{code}" in letter.KINDS, bool(law["read"]))
             self.assertGreaterEqual(law["days"], 7)
+
+    def test_every_ready_letter(self):
+        full = {"account": "A-1001", "when": "February 1, 2027", "vin": "1HGCM82633A004352", "miles": "42,000", "amount": "$1,250.00", "note": "the fact in question"}
+        self.assertEqual({v[0] for v in library.LETTERS.values()}, set(library.GROUPS))
+        self.assertEqual(len(letter.PATHS), len(letter.KINDS))
+        for key, (_, _, _, _, _, fields, lines, _) in library.LETTERS.items():
+            with self.subTest(key):
+                names = {f for f, _, _ in fields}
+                used = set(re.findall(r"{(\w+)}", " ".join(text for _, text in lines))) - {"from_name", "to_name"}
+                self.assertEqual(used, names)                                       # nothing asked in vain, nothing printed unasked
+                for field, text_ in lines:                                          # an optional answer never leaves a hole in a line
+                    optional = {f for f, _, need in fields if not need}
+                    self.assertLessEqual(set(re.findall(r"{(\w+)}", text_)) & optional, {field})
+                base = {**GOOD, "account": "", "note": ""}
+                values, errors = letter.clean(key, {**base, **{f: full[f] for f in names}})
+                self.assertEqual(errors, {})
+                printed = text(letter.FPDFLetter(key, values, app_day()).bytes)
+                self.assertNotRegex(printed, r"[{}]|\$\$|\.\.")
+                self.assertEqual(set(letter.clean(key, base)[1]), {f for f, _, need in fields if need})
+                longest = {f: "x" * letter.FIELDS[f][1] for f in names & {"account", "when", "note"}}
+                self.assertEqual(set(letter.clean(key, {**base, **{f: full[f] for f in names}, **longest})[1]), set())     # still one page
+        for field, bad in (("amount", "a lot"), ("vin", "123"), ("miles", "many")):
+            key = {"amount": "owed"}.get(field, "warranty")
+            self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
 
     def test_requests_the_leaders_do_not_cover(self):
         values, errors = letter.clean("hoa", {**GOOD, "note": "the last two budgets"})

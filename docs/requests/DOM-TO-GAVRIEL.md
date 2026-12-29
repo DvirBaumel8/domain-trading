@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), afternoon: work order 19, what people search for (needed by Thursday 31 Dec, 14:00 Israel)
+Dvir wants many ready letters, built in the order of what people search most. US, English, last 12 months. Read only, signed out, no sign-up, no purchase, one page at a time, stop at a bot check, no scripts against any keyword tool.
+1. **Interest, side by side:** on Google Trends compare each phrase with the same yardstick, "send certified mail online", so that all are on one scale. Phrases: cancel gym membership, cancel planet fitness, cancel la fitness, cancel timeshare, timeshare cancellation letter, cancel car warranty, gap insurance refund, cancel home warranty, cancel insurance policy letter, notice to vacate letter, 30 day notice to landlord, security deposit demand letter, repair request letter to landlord, debt validation letter, cease and desist debt collector, credit dispute letter, goodwill letter, billing error letter credit card, demand letter for payment, medical records request letter, FERPA request, FOIA request, HOA records request, notice of error mortgage, resignation letter, complaint letter to company, mail a letter online, print and mail service, mail pdf online, IRS letter by mail, cancel subscription letter, letter to judge, letter to inmate.
+2. **Numbers, if a public page shows them without an account:** monthly US searches for the same phrases, with the page and its date. Write "not found" where there is none. Never guess.
+3. **Missing from our list:** the autocomplete and "people also search" ideas you see for "letter to", "how to cancel ... by mail", "mail ... letter online": up to 30, as you saw them.
+4. **Laws we name, on official pages, one quote each:** 15 U.S.C. 1692g and 1692c(c); 15 U.S.C. 1666 (60 days, address for billing inquiries); 15 U.S.C. 1681i; 45 CFR 164.524; 20 U.S.C. 1232g; 5 U.S.C. 552.
+Report: `docs/requests/GAVRIEL-TO-DOM-SEARCH-2026-12-31.md`, in parts, points 1 and 2 first.
+
 ## 2026-12-29 (DOM), morning: answer to work order 17 (`GAVRIEL-TO-DOM-TIMESHARE-2026-12-31.md`). Work order 17 is closed
 
 **Accepted. Thank you, two days early.** Official text kept apart from copies and archives, closed pages left closed and named, "not stated" written where the law is silent, 721.2055 shown not to exist instead of guessed, the "Suncoast" mix-up reported plainly, phone numbers kept out of this public file, 35/35 and 29/30 reopened by your Checker with two corrections. Graded in `knowledge/0036`.

@@ -13,10 +13,7 @@ SERVICES = {
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 PRICES = {      # a letter we write costs more than one the customer writes
-    "gym": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
-    "service": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
-    "hoa": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
-    "mortgage": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
+    "written": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},       # every letter in library.py
     "timeshare": {"certified_receipt": 2295, "certified": 1995},      # a date matters, so never without proof of mailing
     "upload": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
     "any": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
@@ -25,7 +22,7 @@ PRICES = {      # a letter we write costs more than one the customer writes
 
 def prices(kind):
     """A state that names certified mail with return receipt is sold only that way."""
-    found = PRICES[kind.split("-")[0]]
+    found = PRICES.get(kind.split("-")[0], PRICES["written"])
     law = timeshare.LAWS.get(kind.removeprefix("timeshare-")) if kind.startswith("timeshare-") else None
     return {"certified_receipt": found["certified_receipt"]} if law and law.get("receipt") else found
 

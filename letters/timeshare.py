@@ -1,6 +1,8 @@
 """The law of each state on cancelling a new timeshare contract, and whether our mail can still make the date. No network, no storage."""
 import datetime
 
+import library
+
 # days: calendar days after signing. read: the day a person or DOM read the official text itself; without it there is no page.
 # receipt: the law names certified mail with return receipt as the way to mail it, so nothing less is sold.
 # Every state with a page counts a mailed notice from the day it is sent or postmarked (work orders 17 and 18, 29 Dec 2026).
@@ -43,6 +45,7 @@ def in_time(code, signed, today):
 def kinds():
     return {f"timeshare-{code}": {
         "path": f"/cancel/timeshare/{x['state'].lower().replace(' ', '-')}", "fields": ("signed", "account", "note"), "need": ("signed", "note"), "law": code,
+        "group": library.CANCEL,
         "title": f"Cancel a timeshare you just bought in {x['state']}",
         "company": "Developer name in the contract",
         "labels": {"account": "Contract number", "note": "Resort, and the unit, week or points, as the contract names them"},
