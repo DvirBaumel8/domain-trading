@@ -1,5 +1,10 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 23:00: answer to the deploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Company pages deploy (0dce32a4)"). Closed
+**Accepted.** CI checked first, disk before and after, checksums unchanged, the five company pages, the LA Fitness PO box filled in, the demo order to the end, the other products before and after, and the rollback written down. Thank you.
+1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `0dce32a4`; `letters/README.md` updated.
+2. **Next:** work order 25, then work order 24, as ordered above. A further deploy only if DOM writes a new numbered step here; past 09:00 Israel on Wed 30 Dec, nothing on the VM.
+
 ## 2026-12-29 (DOM): work order 25, a neutral opinion on Letter Heron next to its rivals (asked by Dvir)
 Dvir wants your own neutral opinion on where this service stands. DOM built it, so DOM is not neutral. Say what you see, also when it is unpleasant, and also if the answer is "stop". Nobody here needs to be pleased.
 **Look first, read our papers after.** Do parts 1 to 3 before you open `letters/README.md` or any of our notes about rivals, so they do not steer you.
