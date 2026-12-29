@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import datetime, http.client, io, json, os, re, sys, threading, unittest
+import datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 from unittest import mock
@@ -13,6 +13,7 @@ import config
 import letter
 import library
 import pages
+import proof
 import timeshare
 import upload
 import vendors
@@ -199,8 +200,18 @@ class Letter(unittest.TestCase):
         with mock.patch.dict(library.LAWS["15 U.S.C. 1692g"], read="2026-12-29"):
             self.assertIn("debt", letter.open_kinds(live))
 
-    def test_a_live_site_first_sells_only_the_customers_own_file_and_words(self):
+    def test_the_first_opening_leaves_out_letters_that_lean_on_a_legal_right(self):
         cfg = config.Config(LIVE)
+        kinds = letter.open_kinds(cfg)
+        for name in ("upload", "any", "gym", "resign", "foia", "thanks"):
+            self.assertIn(name, kinds)
+        for name in ("credit", "debt", "deposit", "denial", "medical", "timeshare-fl"):
+            self.assertNotIn(name, kinds)
+        self.assertNotIn(library.MONEY, pages.home(cfg))
+        self.assertIn(library.WORK, pages.home(cfg))
+
+    def test_an_opening_with_only_the_customers_own_file_and_words(self):
+        cfg = config.Config({**LIVE, "LETTERS_OFFER": "own"})
         self.assertEqual(set(letter.open_kinds(cfg)), {"upload", "any"})
         home = pages.home(cfg)
         self.assertNotIn("ready letter", home)
@@ -533,6 +544,21 @@ class Vendors(unittest.TestCase):
         asked = []
         lob = vendors.Lob("live_x", lambda m, u, h, b=None: (asked.append((m, u)), (200, {"tracking_number": "9400"}))[1])
         self.assertEqual((lob.tracking("ltr_1"), asked), ("9400", [("GET", "https://api.lob.com/v1/letters/ltr_1")]))
+
+    def test_proofs_use_a_test_key_only_and_made_up_data(self):
+        seen = []
+
+        def send(method, url, headers, body=None):
+            seen.append((headers, body))
+            return 200, {"id": f"ltr_{len(seen)}", "url": "https://lob-assets.example/x.pdf"}
+        with self.assertRaises(SystemExit):
+            proof.run("live_x", send, lambda url: b"")
+        with tempfile.TemporaryDirectory() as folder:
+            lines = proof.run("test_x", send, lambda url: b"%PDF-proof", folder)
+            self.assertEqual(len(os.listdir(folder)), len(proof.SAMPLES))
+        self.assertEqual((len(seen), len(lines)), (len(proof.SAMPLES), len(proof.SAMPLES)))
+        self.assertEqual(len({h["Idempotency-Key"] for h, _ in seen}), len(seen))
+        self.assertNotIn("test_x", " ".join(lines))
 
     def test_live_mode_needs_everything(self):
         env = LIVE

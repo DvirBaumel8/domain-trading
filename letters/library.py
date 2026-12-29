@@ -10,6 +10,10 @@ GROUPS = (CANCEL, HOME, MONEY, HEALTH, FAMILY, RECORDS, WORK, COMPANY, BUSINESS,
 
 PRICE_OF = {FAMILY: "plain", RECORDS: "plain", WORK: "plain", COMPANY: "plain", BUSINESS: "plain", PEOPLE: "personal"}     # the rest: "written"
 
+# Everyday letters: they ask, cancel, thank or resign. Open from the first day. The other groups lean on a legal right (rent, debts, credit
+# reports, insurance claims; paid credit repair has a federal law of its own), and a timeshare letter has a last day by law: they wait for a legal read.
+PLAIN = (CANCEL, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)
+
 # Every law a letter names, on its official page. read: the day a person or DOM read that text itself. Without it the letter is demo
 # only: a live site does not show or sell it (`unread`).
 LAWS = {

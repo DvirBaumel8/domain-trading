@@ -45,8 +45,8 @@ class Config:
         env = os.environ if env is None else env
         self.live = env.get("LETTERS_LIVE", "0") == "1"
         self.brand = env.get("LETTERS_BRAND", "Letter Desk")
-        # What is on sale. "own": the customer's own file and own words. "all": also the letters we write (a lawyer reads them first).
-        self.offer = env.get("LETTERS_OFFER", "own" if self.live else "all")
+        # What is on sale. "own": the customer's own file and own words. "plain": also the everyday letters of `library.PLAIN`. "all": everything.
+        self.offer = env.get("LETTERS_OFFER", "plain" if self.live else "all")
         self.contact = env.get("LETTERS_CONTACT", "help@example.com")
         self.commit = env.get("GIT_SHA", "unknown")
         self.db = env.get("LETTERS_DB", "letters.sqlite3")
@@ -58,8 +58,8 @@ class Config:
         self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
         self.files_mb = int(env.get("LETTERS_FILES_MB", "500"))        # room for customers' files; full means "try later"
-        if self.offer not in ("own", "all"):
-            raise ConfigError("LETTERS_OFFER is own or all")
+        if self.offer not in ("own", "plain", "all"):
+            raise ConfigError("LETTERS_OFFER is own, plain or all")
         if self.live:
             missing = [k for k in LIVE_NEEDS if not env.get(k)]
             if missing:

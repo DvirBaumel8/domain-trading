@@ -3,7 +3,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
-- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `pages.py` HTML, `config.py` settings and working prices.
+- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `pages.py` HTML, `config.py` settings and working prices, `proof.py` free printer proofs.
 - **Order:** draft, paying, paid, sending, mailed; `refunding`, `refunded`; or `review`, when a person must look (an `alert` log line says so). `python3 app.py --tick` finishes what stopped halfway and erases old details; the server image does it every 5 minutes (`--tick-every 300`).
 
 ## Rules
@@ -25,26 +25,27 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 - **A full day takes no new money:** when paid letters already wait for tomorrow's `LETTERS_DAILY_CAP`, the pay button says to come back later.
 
 ## The first opening (Dvir, 29 Dec 2026: "prepare it")
-Only the customer's own PDF (`/upload`) and own words (`/letter`). This is `LETTERS_OFFER=own`, the default in live mode; `all` adds the letters we write, after a lawyer read them. The demo shows everything.
+The customer's own PDF (`/upload`), own words (`/letter`), and 48 everyday letters: cancel, work, records, family, companies, small business, personal. This is `LETTERS_OFFER=plain`, the default in live mode; `own` leaves only the first two; `all` adds the rest.
+**No lawyer is hired or booked, and the opening does not wait for one.** The letters that lean on a legal right (rent, debts, credit reports, insurance claims) and the timeshare letters stay in the demo until a legal read; DOM asks Dvir about paying for one only after sales show demand.
 
 | Step | Who | State |
 |---|---|---|
 | Site, terms, privacy, refunds, sitemap, server image, deploy path | DOM | built 29 Dec 2026 |
-| Name and .com (trademark search first), with a help address on it | Dvir's yes and purchase | open |
-| PayPal business account in his name; app keys straight into the server's env file | Dvir | open |
-| Lob account (free; it bills per letter, so a card is needed for live letters) | Dvir's yes | open |
+| Name and .com (trademark search first), with a help address on it | Gavriel, work order 22 | approved 29 Dec 2026, not bought yet |
+| PayPal: he has an account (29 Dec). Is it a business one? App keys straight into the server's env file | Dvir | open |
+| Lob account (free; a card only for live letters, a separate yes) | Gavriel with Dvir at the login, work order 22 | approved 29 Dec 2026 |
 | Prices in `config.py` | Dvir's yes | open |
-| Proofs with a Lob **test** key (free): own words; a filled-in form; a file with odd fonts; certified with an uploaded file (how the address page combines with the certified sheet is not in Lob's pages) | DOM | needs the Lob account |
+| Proofs with a Lob **test** key (free): `proof.py` renders 5 made-up letters (own words, files with text at the edges and fonts not inside the file, certified, 9 pages) | Gavriel runs it, DOM reads them | work order 22 |
 | One PayPal sandbox order: is a card offered without a PayPal account, does the receipt show the order page | DOM | needs the PayPal account |
 | Lob's terms text against our `/terms` ("substantively the same"; DOM could not open the page) | DOM, Dvir reads the page | open |
-| Server install (below), with `LETTERS_LIVE=0` first | DOM on Dvir's Mac | open |
+| Server install (below), with `LETTERS_LIVE=0` first | Gavriel over SSH, work order 22 | approved 29 Dec 2026 |
 | One real letter to Dvir's own choice of US address, paid by him, then `LETTERS_LIVE=1` for all | Dvir's yes for that amount | open |
 
-Later, for the letters we write: the laws in `library.LAWS` read on their official pages (6 of 19 read on 29 Dec, work order 19: debt validation, stop contact, credit dispute, card billing error, school records, FOIA; the other 13, with medical records, still open), and a lawyer (also California 6400, Arizona 7-208, Tennessee 23-3-101).
+Later, for the letters we write: the laws in `library.LAWS` read on their official pages (6 of 19 read on 29 Dec, work order 19: debt validation, stop contact, credit dispute, card billing error, school records, FOIA; the other 13, with medical records, still open), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
-## Server install (once, on the Oracle VM, in a session on Dvir's Mac)
+## Server install (once, on the Oracle VM; the site runs only there)
 1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8095 '` prints 0.
-2. `/opt/letters/letters.env` (root, 600), typed by Dvir, never printed: `LETTERS_LIVE`, `LETTERS_OFFER`, `LETTERS_BRAND`, `LETTERS_CONTACT`, `LETTERS_BASE_URL`, `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY`, `LETTERS_DAILY_CAP`.
+2. `/opt/letters/letters.env` (root, 600), never printed; secrets go straight from the provider's page into it: `LETTERS_LIVE`, `LETTERS_OFFER`, `LETTERS_BRAND`, `LETTERS_CONTACT`, `LETTERS_BASE_URL`, `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY`, `LETTERS_DAILY_CAP`.
 3. Install the new `deploy/vm/dom-deploy.sh` as `/usr/local/sbin/dom-deploy` (the old copy does not know `letters`), then `sudo dom-deploy letters <sha on main>`. After that every green `letters-tests` on `main` deploys by itself.
 4. Caddy: one new block, `<domain> { encode gzip; reverse_proxy letters:8080 }`, validated and reloaded as in `deploy/domain-api/README.md` step 6.
 5. Check `/health` (commit), `/`, one demo order; add the entry to `ops/live-manifest.json`; add the site to Google Search Console and Bing.
