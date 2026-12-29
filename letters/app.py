@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "card.png"))
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(4)       # files held in memory at the same time; more wait outside
-_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/edit|/pay|/paid)?")
+_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 
 
 def build(cfg):
@@ -103,6 +103,19 @@ class Handler(BaseHTTPRequestHandler):
         files = fields.pop("file", [])
         return {k: v[:MAX_BODY].decode("utf-8", "replace") for k, v in fields.items()}, files
 
+    def with_file(self, use):
+        """Few uploads at a time: `use(fields, files)` answers the customer."""
+        if not _UPLOADS.acquire(timeout=20):
+            self.close_connection = True
+            raise Busy()
+        try:
+            got = self.upload()
+            if got is None:
+                return self.say(413, "That file is too big", "A PDF or a Word file can be up to 5 MB, and photos up to 30 MB together. Please go back and choose a smaller one.")
+            return use(*got)
+        finally:
+            _UPLOADS.release()
+
     def form(self):
         size = self.headers.get("Content-Length", "")
         if not size.isdigit() or int(size) > MAX_BODY:
@@ -140,16 +153,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
             if not letter.takes_file(kind):
                 return self.draft(kind, self.form(), None)
-            if not _UPLOADS.acquire(timeout=20):
-                self.close_connection = True
-                raise Busy()
-            try:
-                got = self.upload()
-                if got is None:
-                    return self.say(413, "That file is too big", "A PDF or a Word file can be up to 5 MB, and photos up to 30 MB together. Please go back and choose a smaller one.")
-                return self.draft(kind, *got)
-            finally:
-                _UPLOADS.release()
+            return self.with_file(lambda fields, files: self.draft(kind, fields, files))
         m = _ORDER.fullmatch(path)
         order = self.svc.store.by_link(m[1]) if m else None
         if not order:
@@ -167,7 +171,7 @@ class Handler(BaseHTTPRequestHandler):
     def order(self, get, order, part):
         here = "/order/" + order["link"]
         if get and not part:
-            return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order)))
+            return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order), self.svc.second(order)))
         if get and part == "/letter.pdf" and order["values"]:
             pdf = self.svc.pdf(order, preview=True)
             if not pdf:
@@ -177,6 +181,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, self.svc.record(order), "application/pdf")
         if get and part == "/edit" and order["status"] == "draft":
             return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"]}, {}))
+        if not get and part == "/again":
+            def ask(_, files):
+                problem = self.svc.again(order, files)
+                return self.reply(422, pages.order(self.svc.cfg, order, False, "open", problem)) if problem else self.go(here)
+            return self.with_file(ask) if letter.takes_file(order["kind"]) and self.svc.second(order) == "open" else ask({}, None)
         if not get and part == "/pay":
             return self.go(self.svc.pay(order) or here)
         if get and part == "/paid":

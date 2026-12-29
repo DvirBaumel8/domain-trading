@@ -24,7 +24,7 @@ def prices(cfg):
 <div class="scroll"><table><thead><tr><th>What you send</th>{"".join(f"<th>{n}</th>" for n in names.values())}</tr></thead><tbody>{table}</tbody></table></div>
 <p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each more page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.</p>
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
-<li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it.</li>
+<li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
 <p><a class="btn" href="/upload">Mail a file</a></p><p><a href="/letter">Or write a letter</a></p>""", index=True, path="/prices",
                 about="What it costs to print and mail a letter online: regular mail, Certified Mail and Return Receipt. One payment, no account, no subscription.")
@@ -49,10 +49,11 @@ HELP = (
         ("Can I stop or change a letter?", "Before you pay, yes, as often as you like. After you pay, no: it goes to print."),
         ("What if you do not mail it?", "You get all your money back, to the way you paid."),
         ("What if you print it wrong?", "Write to us within 60 days. We mail it again or return your money."),
-        ("What if the address was wrong or USPS lost it?", "We cannot return money for that, so please check both addresses before you pay."))),
+        ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. Ask on your order page within 60 days. Regular mail has no tracking, so nobody can tell, and this does not cover it."),
+        ("What if the address was wrong, or they refused the letter?", "We cannot return money for that or mail it again, so please check both addresses before you pay."))),
     ("Privacy and safety", (
         ("Who can read my letter?", "The printing company gets it to print it, and anyone who has the private address of your order page can open it. Do not share that address."),
-        ("How long do you keep it?", "A letter you did not pay for: about a day. A file you uploaded: a day after it is mailed. The words and addresses of a paid letter: about 30 days."),
+        ("How long do you keep it?", "A letter you did not pay for: about a day. A file you uploaded: a day after it is mailed. The words and addresses of a paid letter: about 30 days, and with Certified Mail about 65, in case we have to mail it again."),
         ("Do you see my card?", "No. PayPal handles the payment."),
         ("Do you give legal advice?", "No. We print and mail what you approve. For advice on your rights, ask a lawyer or a free legal aid office."))),
 )
@@ -88,6 +89,7 @@ def terms(cfg):
 <h2>Changes and money back</h2><ul><li>Once you pay, the letter goes to print and we cannot stop or change it.</li>
 <li>If we do not mail your letter, you get all your money back, to the way you paid.</li>
 <li>If we made a mistake in printing, write to us within 60 days and we mail it again or return your money.</li>
+<li id="second"><b>Not delivered? We mail it again.</b> If you paid for Certified Mail and, 30 days after mailing, USPS does not show the letter as delivered, we print and mail the same letter once more at our cost. Ask on your order page between day 30 and day 60. This does not cover an address that was wrong, or a letter that the other side refused or did not collect. It is one time for each letter, and it does not return the price.</li>
 <li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>
 <h2>What you may send</h2><ul><li>Only letters you have the right to send, in your own name or with permission.</li>
 <li>Nothing illegal, false, threatening, harassing, hateful or sexual. No fraud, no fake bills, no pretending to be a person, a company or an office. No bulk advertising.</li>
@@ -103,7 +105,7 @@ def privacy(cfg):
     return page(cfg, "Privacy", f"""<h1>Privacy</h1>{_draft(cfg)}<ul>
 <li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
 <li><b>Your email,</b> only if you give it: for news about that letter and nothing else. We erase it together with the letter.</li>
-<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. We keep the price, the dates and the payment number, for our books.</li>
+<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. With Certified Mail it is about 65 days, because we may have to mail it again. We keep the price, the dates and the payment number, for our books.</li>
 <li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. To check the address, the US Census Bureau gets the street, city, state and ZIP code the letter goes to, without any name. Resend delivers our emails to you. Each of them keeps data by its own rules.</li>
 <li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
 <li>No ads, no tracking, no cookies from us, and no selling of data.</li>

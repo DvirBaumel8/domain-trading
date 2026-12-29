@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), late: answer to work order 25 (`GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`). Closed
+**Accepted, and thank you for not being kind.** Dvir gets your 5 lines as you wrote them. Fixed: the gym letter no longer starts on the $22.95 option; `letters/README.md` points 1 and 8. The prices go to Dvir with a lower proposal. "Draft" leaves the terms on the day of opening. New, approved by Dvir: a certified letter that never arrives is mailed again once at our cost.
+**Next:** work order 26. The deploy of this version is written in the next numbered step here, if it is before 09:00.
+
 ## 2026-12-29 (DOM), 23:15: answer to work order 24 (`GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`). Closed
 **Accepted.** Twelve companies, exact quotes with links and dates, "not stated" kept apart from "refused", no third-party site, and the four Life Time differences found against our code. Thank you.
 1. **Built on `main` (no deploy asked now):** two new company pages, Planet Fitness (letter to the home club, no address filled in, 7 days before billing, $58 buyout) and EoS Fitness (first-class mail, Phoenix filled in from the 2026 Arizona and Texas agreements, "use your own agreement"; it says our letter has a typed name, not a handwritten signature, and points to the upload page for a signed copy).

@@ -10,9 +10,14 @@ import letter
 import upload
 from vendors import Refused, Unclear
 
-DRAFT_AGE, MAILED_AGE, FILE_AGE = 86400, 30 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
+DRAFT_AGE, MAILED_AGE, CERTIFIED_AGE, FILE_AGE = 86400, 30 * 86400, 65 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
 RETRY_AFTER, RETRY_UNTIL = 600, 20 * 3600       # the printer remembers an order id for 24 hours; we stop asking well before that
 TRACK_FOR = 4 * 86400       # Lob: certified tracking "available immediately, or as late as 3 days after sending"
+
+
+# The second letter (Dvir, 29 Dec 2026): a certified letter that USPS does not show as delivered after 30 days is mailed once more, at our cost.
+AGAIN_FROM, AGAIN_UNTIL = 30 * 86400, 60 * 86400
+REACHED, IN_TRANSIT = {"delivered", "pickup_available", "returned_to_sender"}, {"mailed", "in_transit", "in_local_area", "processed_for_delivery", "re_routed"}
 
 
 class Busy(Exception):
@@ -70,11 +75,17 @@ class Service:
 
     def record(self, order):
         """What we know about a mailed letter, on one page, with the letter behind it. The customer's own file is not added: they have it."""
-        day = datetime.datetime.fromtimestamp(order["sent_at"], datetime.timezone(datetime.timedelta(hours=-8)))
+        def on(t):
+            d = datetime.datetime.fromtimestamp(t, datetime.timezone(datetime.timedelta(hours=-8)))
+            return f"{d:%B} {d.day}, {d.year}"
+        day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))        # the date printed on the letter
+        first = order["result"].get("first")
         v, extra = order["values"], config.SERVICES[order["service"]]["extra"]
         number = order["result"].get("tracking")
         rows = [("From", ", ".join(letter.address(v, "from"))), ("To", ", ".join(letter.address(v, "to"))), ("Sent by", config.SERVICES[order["service"]]["label"]),
-                ("Given to the printer, which hands it to USPS", f"{day:%B} {day.day}, {day.year}")]
+                ("Given to the printer, which hands it to USPS", on(order["result"]["again_at"] if first else order["sent_at"]))]
+        if first:
+            rows.append(("First letter", f"The same letter was given to the printer on {on(first['sent_at'])}, tracking number {first['tracking'] or 'not known'}. USPS showed no delivery, so it was mailed again."))
         if extra:
             rows.append(("USPS tracking number", f"{number}. See each step and the delivery day on usps.com." if number else "Not here yet. It comes within 3 days: save this record again then."))
         rows.append(("What this record shows", f"{self.cfg.brand} printed the letter and passed it on for mailing. The day it was mailed and the day it arrived are shown by USPS, under the tracking number."
@@ -185,9 +196,66 @@ class Service:
             self._pay_back(order)
         for order in self.store.in_status("paid"):
             self.send(order)
+        for order in self.store.in_status("mailed"):
+            if order["result"].get("again") == "asked" and self.store.now() - order["result"]["again_at"] > RETRY_AFTER:
+                self._post_again(order)
         self._track()
         self._tell()
-        return self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE)
+        return self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE, CERTIFIED_AGE)
+
+    def second(self, order):
+        """Where the promise of a second letter stands: "" not part of it, "wait", "open", or what came of asking ("asked", "mailed", "reached", "person")."""
+        if order["status"] != "mailed" or not config.SERVICES[order["service"]]["extra"] or not order["values"]:
+            return ""
+        age = self.store.now() - order["sent_at"]
+        return order["result"].get("again") or ("wait" if age < AGAIN_FROM else "open" if age < AGAIN_UNTIL else "")
+
+    def again(self, order, files=None):
+        """The customer says it never arrived. The printer's copy of the USPS steps decides, and the second letter goes at once. Returns what is
+        wrong with the file, or ''. A customer's own file was erased long ago, so they add it again, with no more pages than they paid for."""
+        if self.second(order) != "open":
+            return ""
+        try:
+            steps = self.printer.seen(order["result"].get("letter_id", ""))
+        except (Unclear, Refused) as e:
+            opslog.log("tracking_lookup_failed", "warning", order=order["id"], reason=str(e))
+            raise Busy() from e
+        if steps & REACHED:                 # delivered, or refused, not collected or a wrong address: not part of the promise
+            self.store.note_result(order["id"], "mailed", {**order["result"], "again": "reached"})
+            return ""
+        if not steps & IN_TRANSIT:          # USPS shows nothing at all: a person looks before money is spent
+            return self._ask_person(order, "no USPS steps to go by")
+        if letter.takes_file(order["kind"]) and not self.store.file(order["id"]):
+            pdf, pages, _, problem = upload.prepare(files, self.cfg.convert_url)
+            if problem or pages > order["values"]["pages"]:
+                return problem or f"Your letter had {order['values']['pages']} page(s). Please choose the same file."
+            if not self.store.add_file(order["id"], pdf, self.cfg.files_mb * 1_000_000):
+                raise Busy()
+            if pages != order["values"]["pages"]:
+                return self._ask_person(order, "the second file has fewer pages")
+        order["result"] = {**order["result"], "again": "asked", "again_at": self.store.now()}
+        self.store.note_result(order["id"], "mailed", order["result"])
+        self._post_again(order)
+        return ""
+
+    def _post_again(self, order):
+        """Prints the second letter. Its own id is the printer's idempotency key, so asking twice never posts two."""
+        result = order["result"]
+        if self.store.now() - result["again_at"] > RETRY_UNTIL:
+            return self._ask_person(order, "no clear answer from the printer")
+        try:
+            new = self.printer.post({**order, "id": order["id"] + "-2"}, self.pdf(order, preview=False))
+        except Unclear as e:
+            return opslog.log("printer_unclear", "warning", order=order["id"], reason=str(e))       # `tick` asks again
+        except Refused as e:
+            return self._ask_person(order, str(e))
+        self.store.note_result(order["id"], "mailed", {**result, **new, "again": "mailed", "first": {"tracking": result.get("tracking", ""), "sent_at": order["sent_at"]}})
+        opslog.alert("second_letter_mailed", "A certified letter was mailed again at our cost", order=order["id"])
+
+    def _ask_person(self, order, reason):
+        self.store.note_result(order["id"], "mailed", {**order["result"], "again": "person"})
+        opslog.alert("second_letter_needs_a_person", "A customer asked for a second letter", order=order["id"], reason=reason)
+        return ""
 
     def _tell(self):
         """Emails the customer who asked for it: mailed, the tracking number when it comes later, or the money going back. Each once;
@@ -213,7 +281,7 @@ class Service:
         for order in self.store.in_status("mailed"):
             result = order["result"]
             if (not config.SERVICES[order["service"]]["extra"] or result.get("tracking") or not result.get("letter_id", "").startswith("ltr_")
-                    or self.store.now() - order["sent_at"] > TRACK_FOR):
+                    or self.store.now() - result.get("again_at", order["sent_at"]) > TRACK_FOR):
                 continue
             try:
                 number = self.printer.tracking(result["letter_id"])

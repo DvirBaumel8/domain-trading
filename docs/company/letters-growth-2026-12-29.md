@@ -14,7 +14,13 @@ One sentence for the whole site: **the right letter, to the right address, with 
 | "You may not need us": the free ways come first | Rare: it costs them a sale | Every company page and the table on `/cancel` | on `main` |
 | One PDF record: both addresses, dates, tracking number, the letter | Mostly a tracking number | "Save the record" on the order page | built 29 Dec |
 | Pay once, nothing renews | Postbye: $23.99, then $49.99 every 4 weeks | Yes | live |
-| "Not delivered? We mail it again, once, at our cost" | Not seen | A real promise costs us about $8 a case | needs Dvir's yes before live |
+| "Not delivered? We mail it again, once, at our cost" | Not seen | Certified Mail, 30 days without a delivery at USPS; not a wrong address, a refused or an uncollected letter. About $8 to $11 a case | approved by Dvir 29 Dec, built |
+
+**The neutral opinion (Gavriel and a second bot, 29 Dec, `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`): change, do not stop.** Easy to use and well written, but dearer than PostalForm and Mailform, nothing shows who is behind it, and the gym letter started on the dearest option. Estimate after 3 months on sale: 0 to 10 letters a month (the second bot: up to 30 to 60). What DOM did and proposes:
+- **Preselected option:** fixed 29 Dec. Every ready letter starts on Certified Mail, not on Return Receipt.
+- **"Draft. Not in force":** goes away by itself on the day of opening.
+- **Prices, proposed, waiting for Dvir:** own file $3.95, $11.95, $14.95 (now $4.95, $14.95, $17.95); ready letter $6.95, $16.95, $19.95 (now $7.95, $19.95, $22.95). Left per letter: about $2.30 to $2.80 on a file, $5 to $7.50 on a ready letter. That is near PostalForm on files and $2 to $3 under CancelStamp on cancellations.
+- **Who is behind it:** a photo of a real letter we mailed, and the first real reviews. Never invented.
 
 ## 3. Google: win many small searches, not one big one
 **The odds:** in Ahrefs' study about 1.7% of new pages reached the top 10 within a year (read through search only). So the work goes where the page in first place is weak.

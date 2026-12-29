@@ -98,6 +98,11 @@ class Pay(vendors.DemoPayments):
 
 
 class Printer:
+    steps = {"in_transit"}
+
+    def seen(self, letter_id):
+        return self.steps
+
     def __init__(self, *answers, number="9407", later=()):
         self.answers, self.posted, self.number, self.later, self.asked = list(answers), [], number, list(later), 0
 
@@ -423,9 +428,63 @@ class Flow(unittest.TestCase):
         s.clock.t += 86401
         s.tick()
         self.assertIsNone(never())
-        s.clock.t += 30 * 86400
+        s.clock.t += 60 * 86400
+        s.tick()
+        self.assertEqual(done()["values"]["to_name"], "Example Gym")          # certified: we may have to mail it again
+        s.clock.t += 5 * 86400
         s.tick()
         self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1995, "P1"))
+
+    def mailed(self, printer, days=31, **changes):
+        s = service(printer=printer)
+        o = order(s, **changes)
+        s.pay(o()); s.paid(o())
+        s.clock.t += days * 86400
+        s.tick()
+        return s, o
+
+    def test_a_certified_letter_that_never_arrived_is_mailed_again_once(self):
+        printer = Printer()
+        s, o = self.mailed(printer, 29)
+        self.assertEqual((s.second(o()), s.again(o())), ("wait", ""))
+        self.assertIn("30 days after mailing", pages.order(s.cfg, o(), second="wait"))
+        s.clock.t += 2 * 86400
+        self.assertIn("Mail it again", pages.order(s.cfg, o(), second=s.second(o())))
+        printer.number = "9408"
+        s.again(o()); s.again(o())
+        self.assertEqual([p[0] for p in printer.posted], [o()["id"], o()["id"] + "-2"])
+        self.assertEqual(printer.posted[0][1], printer.posted[1][1])            # the very same letter
+        self.assertEqual((s.second(o()), o()["result"]["tracking"], o()["result"]["first"]["tracking"]), ("mailed", "9408", "9407"))
+        first = " ".join(PdfReader(io.BytesIO(s.record(o()))).pages[0].extract_text().split())
+        self.assertIn("9407", first); self.assertIn("9408", first)
+
+    def test_no_second_letter_when_it_arrived_or_was_regular_or_too_late(self):
+        for steps, state in (({"in_transit", "delivered"}, "reached"), ({"pickup_available"}, "reached"), ({"in_transit", "returned_to_sender"}, "reached"),
+                             (set(), "person"), ({"issue"}, "person")):
+            printer = Printer()
+            printer.steps = steps
+            s, o = self.mailed(printer)
+            s.again(o())
+            self.assertEqual((s.second(o()), len(printer.posted)), (state, 1), steps)
+            self.assertIn("A second letter", pages.order(s.cfg, o(), second=state))
+        for days, changes in ((31, {"service": "first_class"}), (61, {})):
+            printer = Printer()
+            s, o = self.mailed(printer, days, **changes)
+            s.again(o())
+            self.assertEqual((s.second(o()), len(printer.posted)), ("", 1))
+
+    def test_second_letter_without_a_clear_answer_is_asked_again_with_the_same_id(self):
+        printer = Printer(None, vendors.Unclear("timeout"))
+        s, o = self.mailed(printer)
+        s.again(o())
+        self.assertEqual(s.second(o()), "asked")
+        s.clock.t += 601
+        s.tick()
+        self.assertEqual((s.second(o()), printer.posted[1][0]), ("mailed", printer.posted[2][0]))
+        printer = Printer(None, vendors.Refused("bad address"))
+        s, o = self.mailed(printer)
+        s.again(o())
+        self.assertEqual((s.second(o()), o()["status"]), ("person", "mailed"))
 
     def test_every_kind_has_a_price_for_every_service(self):
         for kind in letter.KINDS:
@@ -559,9 +618,22 @@ class Upload(unittest.TestCase):
         self.assertEqual((o["cents"], o["values"]["pages"]), (1495 + 4 * config.EXTRA_PAGE, 5))
         s.pay(o); s.paid(s.store.by_link(link))
         self.assertEqual(printer.posted[0][1], pdf)
-        s.store._clock = lambda: Clock.t + 31 * 86400
+        s.store._clock = lambda: Clock.t + 66 * 86400
         s.tick()
         self.assertEqual((s.store.file(o["id"]), s.store.by_link(link)["values"]), (b"", {}))
+
+    def test_second_letter_of_a_file_needs_the_file_again(self):
+        printer, pdf = Printer(), own_pdf(2)
+        s = service(printer=printer)
+        link, _, _ = s.draft("upload", {**self.ADDRESSES, "service": "certified"}, [pdf])
+        s.pay(s.store.by_link(link)); s.paid(s.store.by_link(link))
+        s.store._clock = lambda: Clock.t + 31 * 86400
+        s.tick()
+        self.assertIn("page", s.again(s.store.by_link(link), [own_pdf(3)]))
+        self.assertTrue(s.again(s.store.by_link(link), []))
+        self.assertEqual((s.again(s.store.by_link(link), [pdf]), printer.posted[1][1]), ("", pdf))
+        s.tick()
+        self.assertEqual(s.store.file(s.store.by_link(link)["id"]), b"")
 
     def test_an_unpaid_file_is_erased_and_room_is_limited(self):
         s = service(LETTERS_FILES_MB="0")
@@ -731,6 +803,8 @@ class Vendors(unittest.TestCase):
             seen.update(headers=headers, body=body)
             return 200, {"id": "ltr_1", "tracking_number": None}
         self.assertEqual(vendors.Lob("live_x", send).post(self.O, b"%PDF")["letter_id"], "ltr_1")
+        events = {"tracking_events": [{"name": "In Transit"}, {"name": "Returned to Sender"}, {"name": "Re-Routed"}]}
+        self.assertEqual(vendors.Lob("live_x", lambda *a: (200, events)).seen("ltr_1"), {"in_transit", "returned_to_sender", "re_routed"})
         self.assertEqual(seen["headers"]["Idempotency-Key"], "o1")
         for part in (b'name="to[address_line1]"\r\n\r\n500 Main St', b'name="extra_service"\r\n\r\ncertified', b"%PDF"):
             self.assertIn(part, seen["body"])

@@ -76,13 +76,14 @@ class Store:
     def drafts_since(self, seconds):
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
 
-    def forget(self, draft_age, mailed_age, file_age):
+    def forget(self, draft_age, mailed_age, file_age, certified_age):
         """Unpaid drafts are deleted; a finished order keeps its price and payment id but loses every name, address, word and file.
-        A file goes sooner: `file_age` after it was mailed or refunded. One a person must look at stays until then."""
+        A mailed certified letter keeps them for `certified_age`, because we may have to mail it again. A file goes sooner: `file_age` after it was mailed or refunded. One a person must look at stays until then."""
         t = self.now()
         gone = self._run("DELETE FROM orders WHERE status='draft' AND changed<?", (t - draft_age,))
         gone += self._run("DELETE FROM orders WHERE status='paying' AND changed<?", (t - mailed_age,))
-        gone += self._run("UPDATE orders SET details='{}' WHERE status IN ('mailed','refunded','review') AND details<>'{}' AND changed<?", (t - mailed_age,))
+        gone += self._run("UPDATE orders SET details='{}' WHERE status IN ('mailed','refunded','review') AND details<>'{}' "
+                          "AND changed < CASE WHEN status='mailed' AND service LIKE 'certified%' THEN ? ELSE ? END", (t - certified_age, t - mailed_age))
         self._run("DELETE FROM files WHERE order_id NOT IN (SELECT id FROM orders WHERE details<>'{}') OR order_id IN "
-                  "(SELECT id FROM orders WHERE status IN ('mailed','refunded') AND changed<?)", (t - file_age,))
+                  "(SELECT id FROM orders WHERE status IN ('mailed','refunded') AND changed<? AND COALESCE(json_extract(result, '$.again'), '')<>'asked')", (t - file_age,))
         return gone

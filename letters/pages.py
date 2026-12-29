@@ -14,6 +14,7 @@ POPULAR = ("resign", "gym", "foia", "invoice", "service", "medical")       # sho
 START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
          ("When does it arrive?", "The printer hands it to USPS, normally within 2 business days. USPS then lists 1 to 5 days for First-Class Mail. It is an estimate."),
          ("What if you do not mail it?", "You get all your money back, to the way you paid."),
+         ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. A wrong address, or a letter they refused or did not collect, is not covered."),
          ("Do I need an account?", "No. You pay once, and nothing renews."))
 
 
@@ -46,10 +47,10 @@ def home(cfg):
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
-<ul class="facts"><li>From {cheapest}, postage included</li><li>No account</li><li>Read it before you pay</li></ul></div>{_art()}</section>
+<ul class="facts"><li>From {cheapest}, postage included</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {popular}
 <h2>How it works</h2><div class="grid">{three}</div>
-<h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. <a href="/prices">See all prices</a>.</p>
+<h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact},
@@ -199,7 +200,7 @@ STATUS = {
 }
 
 
-def order(cfg, o, late=False):
+def order(cfg, o, late=False, second="", problem=""):
     base = f"/order/{o['link']}"
     if not o["values"]:
         title = "This letter was sent" if o["status"] == "mailed" else "This order is closed"
@@ -224,9 +225,32 @@ def order(cfg, o, late=False):
         return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
     proof = ('<div class="card"><h2>Keep your proof</h2><p>One PDF with both addresses, the dates, the tracking number and the letter. If they say it never came, or a charge comes after the end date, show it to them or to your bank. '
-           f'We erase the names and addresses after 30 days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
+           f'We erase the names and addresses after about {65 if config.SERVICES[o["service"]]["extra"] else 30} days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
     how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'
-    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{proof if o["status"] == "mailed" else ""}{body}{how if o["status"] == "mailed" else ""}')
+    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{proof if o["status"] == "mailed" else ""}{_second(o, second, problem, base)}{body}{how if o["status"] == "mailed" else ""}')
+
+
+SECOND = {
+    "asked": "We asked the printer for a second letter and wait for its answer. Look here again in a few minutes.",
+    "mailed": "We mailed your letter again, at our cost. The tracking number above is the new one, and it can take 3 days to show.",
+    "reached": "USPS shows that this letter was delivered, held for pickup or sent back to you. Then the free second letter does not apply. Think it is a mistake? Write to us.",
+    "person": "A person is looking into it and will act within 2 business days. Come back to this page then.",
+}
+
+
+def _second(o, second, problem, base):
+    if not second:
+        return ""
+    if second in SECOND:
+        return f'<div class="card"><h2>A second letter</h2><p>{SECOND[second]}</p></div>'
+    if second == "wait":
+        return ('<div class="card"><h2>If it does not arrive</h2><p>If USPS does not show it as delivered 30 days after mailing, come back to this page. We mail it again once, at our cost. '
+                '<a href="/terms#second">What this covers</a></p></div>')
+    file = ('<label for="file">Your file again: we erased it</label><input id="file" name="file" type="file" multiple required>'
+            + (f'<p class="err" role="alert">{e(problem)}</p>' if problem else "")) if letter.takes_file(o["kind"]) else ""
+    form = ' enctype="multipart/form-data"' if file else ""
+    return (f'<div class="card"><h2>It did not arrive?</h2><p>Look up the tracking number first. If USPS does not show it as delivered, we mail it again now, at our cost. We check with USPS\'s own record.</p>'
+            f'<form method="post" action="{base}/again"{form}>{file}<button class="btn">Mail it again</button></form></div>')
 
 
 def _tracking(o):

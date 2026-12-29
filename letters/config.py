@@ -15,7 +15,7 @@ SERVICES = {
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 PRICES = {      # a letter we write costs more than one the customer writes
-    "written": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},       # every letter in library.py
+    "written": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # every letter in library.py. The first one is preselected: never the dearest
     "plain": {"first_class": 795, "certified": 1995, "certified_receipt": 2295},         # the same, where proof is rarely needed
     "personal": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
     "company": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # a cancellation: proof first

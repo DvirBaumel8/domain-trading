@@ -1,5 +1,5 @@
 """The two outside services: PayPal takes the payment, Lob prints and posts. Each has a demo twin that does nothing outside."""
-import base64, json, urllib.error, urllib.parse, urllib.request, uuid
+import base64, json, re, urllib.error, urllib.parse, urllib.request, uuid
 
 import config
 import letter
@@ -151,6 +151,9 @@ class DemoPrinter:
     def tracking(self, letter_id):
         return ""
 
+    def seen(self, letter_id):
+        return {"in_transit"}
+
 
 class Lob:
     """Lob API spec 1.22.0, read by Gavriel on 28 Dec 2026 (work order 15): an idempotency key lives 24 hours; a certified
@@ -188,6 +191,13 @@ class Lob:
         if status != 200:
             raise Refused(f"printer lookup HTTP {status}")
         return d.get("tracking_number") or ""
+
+    def seen(self, letter_id):
+        """The steps USPS has scanned for a certified letter, in one spelling: {"in_transit", "delivered", ...}. Empty when Lob shows none."""
+        status, d = self._send("GET", self.API + "/" + urllib.parse.quote(letter_id, safe=""), {"Authorization": self._auth})
+        if status != 200:
+            raise Refused(f"printer lookup HTTP {status}")
+        return {re.sub(r"[^a-z]+", "_", str(event.get("name", "")).lower()).strip("_") for event in d.get("tracking_events") or []}
 
 
 def _multipart(fields, pdf):
