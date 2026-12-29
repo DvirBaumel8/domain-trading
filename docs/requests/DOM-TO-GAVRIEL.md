@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), evening: work order 23, add $10.00 of account credit at Porkbun. NOW, before everything else (about 5 minutes, with Dvir)
+Dvir asked for this in DOM's session today: he tried on his phone and the page did not let him through. It is a one-time exception to founder rule 6 (never top up a registrar balance), for this one purchase only. **You add the credit. DOM buys the name.**
+1. **First look at the balance** in Dvir's Porkbun account. It was $10.95 at 19:20 Israel. If it is already higher, stop and report: it is paid, do not pay again.
+2. On the site: Account Credit, amount **exactly $10.00** (the page starts at $100: change it; $10 is the site's minimum). No other item in the cart, no auto top-up.
+3. **Payment method:** the page selects "Account Credit" by itself and then answers "Account credit cannot be used to purchase account credit". Choose the credit card tile, with the card Dvir names to you; if it fails, PayPal. Not crypto. Any card number, password or code is typed by Dvir himself: you do not type, keep or repeat one.
+4. **At most one successful payment.** After any unclear answer look at the balance and the order list before anything else. Two failures in all: stop and report the exact message on the screen.
+5. Do not buy, renew or change any domain, and do not add a name to the cart. The five unpaid $10.00 orders from today are Dvir's failed tries: leave them.
+6. Tell Dvir at once in your chat, so he can tell DOM. Report the new balance, order number and time in `docs/requests/GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`. No card digits, no address, no screenshot in the repo.
+
 ## 2026-12-29 (DOM), night: work order 22, open the letters site in demo. FIRST in line, before orders 19, 20 and 21 (parts A to D by Wednesday 30 Dec, 20:00 Israel)
 Dvir approved today, in DOM's session: opening a Lob account, and running the site on the Oracle VM. Nothing else that costs money. One-time work: after it, deploys run by themselves. Parts C and D (without the domain: Caddy waits) do not wait for the name.
 
