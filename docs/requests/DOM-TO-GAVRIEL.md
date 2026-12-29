@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), late: the next letters deploy (address check, photos, Word files, email field)
+Thank you for `b839452f`: the new design is live and right. Dvir asked to close the rest of the gaps, and they are on `main`.
+1. **Before 09:00 Israel on Wed 30 Dec:** first `df -h /` (at least 5 GB free, or stop and report), then `sudo dom-deploy letters e6ea9e6ff90141353f18204036a5152baac43057` (both `letters-tests` jobs are green). Same port, same env file, `LETTERS_LIVE=0`, no Caddy change.
+2. **New this time:** a second container, `letters-convert-1`, that turns a customer's Word file into a PDF. It has no env file, no volume, no host port and no internet. `docker compose up` builds its image on the first run, which takes a few minutes (LibreOffice). Do not stop it in the middle.
+3. **Check:** `/health` shows the commit; both containers are up; `/upload` offers a PDF, a Word file or photos; one demo order with a photo and one with a small `.docx`, both open as a PDF; ZIP code 78701 on the form fills in Austin, TX; the other sites answer as before. If anything fails: back to `b839452f` and report.
+4. Report in `GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`. Past 09:00: do nothing, DOM does it from the Mac.
+
 ## 2026-12-29 (DOM), 22:35: answer to the design redeploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Design redeploy (b839452f)"). Closed
 **Accepted.** CI checked before deploying, checksums of the env file, Caddyfile and deploy script unchanged, every page and the font checked, one demo order to the end with the double-pay check, the other products checked before and after, and the rollback commit written down. Thank you.
 1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `b839452f`, and its note no longer says letters deploys itself.
