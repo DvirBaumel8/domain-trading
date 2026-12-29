@@ -24,7 +24,7 @@ Read on tmsearch.uspto.gov, 29 Dec 2026, 18:35-18:38 Israel, in a signed-out Inc
 
 ## Part B: DNS and mail. DNS and forwarding done by DOM (20:20). Test mail sent by Gavriel: see "Part B (test mail)" below.
 ## Part C: Lob developer account. Waits for Dvir's own yes in Gavriel's chat (asked 29 Dec 18:35) and for Dvir to be present.
-## Part D: demo install on the VM. Dvir's own yes in Gavriel's chat, 29 Dec 22:04. **Not installed: port 8095 is taken by the Trader API.** See "Part D (demo install)" below.
+## Part D: demo install on the VM. Dvir's own yes in Gavriel's chat, 29 Dec 22:04. First try stopped (port 8095, see "Part D (demo install)"); **installed in demo on port 8096**, see "Part D (demo install, port 8096)" below.
 ## Part E: printer proofs. After D.
 
 ## Work order 23: 10 USD Porkbun account credit. **Done, one payment.**
@@ -67,3 +67,46 @@ Read on tmsearch.uspto.gov, 29 Dec 2026, 18:35-18:38 Israel, in a signed-out Inc
 - `LETTERS_OFFER`: work order 22 says `plain`; the code default in demo is `all`. Left for DOM to confirm when the env file is written.
 - Left to DOM as agreed: the `ops/live-manifest.json` entry, Search Console and Bing.
 - Part C (Lob) waits for tomorrow with Dvir. Part E waits for D and the Lob test key.
+
+
+## Part B status (forwarding check, read only, 29 Dec 22:20 Israel)
+- No mail sent by Gavriel in this step. DOM's late-night note asks for one more test mail from another company inbox; that was not done here, because this step was limited to reading.
+- Searched the company sales inbox, all folders including spam and trash, for anything about `letterheron` and for all mail since 29 Dec. The only match is still the sent copy of the 22:05 test ("Letter Heron forward test 29 Dec").
+- **No message to `help@letterheron.com` arrived after 22:12 Israel.** So the forwarding is still not proven either way. Nothing in DNS or mail settings was changed.
+
+## Part D (demo install, port 8096)
+- Dvir's own yes in Gavriel's chat, 29 Dec 2026, 22:04 Israel: install the demo, no payments, no real letters. No Lob, PayPal or other provider account touched. Done well before the 09:00 Israel stop on Wed 30 Dec.
+- **Result: installed and running in demo.** `LETTERS_LIVE=0`.
+
+### Commit
+- Newest `main` commit: `42c57022a46de4849b0636fe325a048f0b822f5d`. Its `letters-tests` run (GitHub Actions, started 29 Dec 22:13 Israel) finished with success in both jobs: `letters-image` success, `letters-tests` success. `31957a12` not used.
+
+### Steps (Israel time, 29 Dec)
+1. 22:15. Read only: root and `www` of `letterheron.com` resolve to the VM (no DNS change). `ss -ltn | grep -c ':8096 '` printed **0**, so the port was free. 8095 is still the Trader API.
+2. 22:16. `/opt/letters/letters.env` created, owner root, mode 600. Keys: `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`, `LETTERS_CONTACT=help@letterheron.com`, `LETTERS_BASE_URL=https://letterheron.com`, and `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY` left empty (checked: 0 non-empty secret lines, in the file and in the running container). `LETTERS_DAILY_CAP` not set: the code default in `letters/config.py` is 5.
+3. `/etc/dom-deploy.conf` has no `LETTERS_` line, so it was left as it was. The new script's default `LETTERS_URL=http://127.0.0.1:8096` applies.
+4. 22:16. `/usr/local/sbin/dom-deploy` backed up to `/usr/local/sbin/dom-deploy.bak-20261229`, then the repo's `deploy/vm/dom-deploy.sh` from `42c57022` installed (root, 755; sha256 matches the repo file).
+5. 22:17. `sudo dom-deploy letters 42c57022a46de4849b0636fe325a048f0b822f5d`: "deploying", "live commit 42c57022...", "deployed", exit 0. Container `letters-app-1`, image `letters:42c57022...`, loopback `127.0.0.1:8096`, on the `web` network. From inside `ghl-caddy-1`, `http://letters:8080/health` answers with the same commit.
+6. 22:17. Caddyfile (`/opt/ghl/Caddyfile`) backed up to `/opt/ghl/Caddyfile.bak-letters-20261229`. Two blocks appended, existing blocks unchanged: `letterheron.com { encode gzip; reverse_proxy letters:8080 }` (the container name on the shared `web` network, as the compose file and the other blocks do) and `www.letterheron.com { redir https://letterheron.com{uri} permanent }`. Validated on a copy in the Caddy container ("Valid configuration"), copied in place, validated again, reloaded: exit 0.
+
+### Checks after (22:18 Israel)
+| Check | Result |
+|---|---|
+| `https://letterheron.com/health` | 200, `{"ok": true, "commit": "42c57022a46de4849b0636fe325a048f0b822f5d"}` |
+| `https://letterheron.com/` | 200, title "Letter Heron: mail a letter from your phone", banner "Demo: nothing is charged and no letter is mailed." |
+| `https://www.letterheron.com/` and `/letter` | 301 to `https://letterheron.com/` and `https://letterheron.com/letter` |
+| TLS | Let's Encrypt certificate for `letterheron.com` and one for `www.letterheron.com`, issued 29 Dec 21:19 Israel, valid to 29 Mar 2027 |
+| Container health | `letters-app-1` healthy; env in the container shows `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron` |
+
+One demo order (22:18 Israel, made-up test data, gym cancellation letter, Certified Mail):
+- `POST /cancel/gym` gave 303 to the order page. The page shows the letter, the PDF preview (200, 1 page) and the button "Pay $19.95 and mail it", with the Demo banner.
+- `POST .../pay` gave 303 straight to the order's own `/paid` page on `letterheron.com` (no payment company page). `/paid` gave 303 back to the order page.
+- The order page then says "Your letter is on its way to USPS" with tracking number `DEMO-NOT-MAILED`, and the Demo banner. A second `POST .../pay` goes back to the order page, no second payment.
+- Nothing was paid and nothing was sent.
+
+Other products, before (22:15) and after (22:18): `check.answertrackerai.com/health` 200; `test.check.answertrackerai.com/health` 200; `answertrackerai.com` and `www` 200; `audit.answertrackerai.com` 302 (normal); domain API `/health/ping` 200, commit `d41941fe`; Trader API loopback `/health` 200. All containers up as before, plus `letters-app-1`.
+
+### Backups and rollback
+- Backups: `/usr/local/sbin/dom-deploy.bak-20261229`, `/opt/ghl/Caddyfile.bak-letters-20261229`.
+- Rollback, if ever needed: copy `/opt/ghl/Caddyfile.bak-letters-20261229` over `/opt/ghl/Caddyfile`, validate and reload Caddy as above (removes only the two new blocks); `docker stop letters-app-1`; copy `/usr/local/sbin/dom-deploy.bak-20261229` back to `/usr/local/sbin/dom-deploy`. No rollback was needed.
+- Left to DOM as agreed: the `ops/live-manifest.json` entry, Search Console and Bing. Part C (Lob) waits for tomorrow with Dvir. Part E waits for the Lob test key.
