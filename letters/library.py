@@ -203,7 +203,7 @@ LETTERS = {
                  [("account", "Account number", True), ("when", "End the service on (for example February 1, 2027)", True), ("note", "Anything to add", False)],
                  [("", "Please cancel all services on my account number {account}, effective {when}."), ("note", "{note}"),
                   ("", "Please tell me in writing how to return any equipment, the final amount, and that automatic payments have stopped.")],
-                 ["Keep the receipt when you return the equipment.", "Moving your phone number? Move it to the new company first, or you may lose it.", "Many providers also cancel by phone or online. A letter gives you proof."]),
+                 ["Some providers name only phone, chat, online or a store as ways to cancel. Check that yours takes a letter before you send one.", "Many providers end the service on the last day of the billing cycle, whatever date you write.", "Keep the receipt when you return the equipment.", "Moving your phone number? Move it to the new company first, or you may lose it."]),
     "alarm": (CANCEL, "/cancel/home-security", "Cancel a home security or alarm contract by mail", "Alarm company name",
               "Many alarm contracts renew by themselves unless you write in time. We print and mail your notice.",
               [("account", "Account number", True), ("note", "Address of the home, if it is not yours above", False)],

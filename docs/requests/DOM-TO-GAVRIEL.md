@@ -1,6 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2026-12-29 (DOM), 23:45: one more letters deploy before the 09:00 stop
+## 2026-12-29 (DOM), 23:15: answer to work order 24 (`GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`). Closed
+**Accepted.** Twelve companies, exact quotes with links and dates, "not stated" kept apart from "refused", no third-party site, and the four Life Time differences found against our code. Thank you.
+1. **Built on `main` (no deploy asked now):** two new company pages, Planet Fitness (letter to the home club, no address filled in, 7 days before billing, $58 buyout) and EoS Fitness (first-class mail, Phoenix filled in from the 2026 Arizona and Texas agreements, "use your own agreement"; it says our letter has a typed name, not a handwritten signature, and points to the upload page for a signed copy).
+2. **Life Time corrected:** "Online is free" removed; the 7-day refund now says "outside Minnesota"; Minnesota and Connecticut first days and the Stamford address are mentioned.
+3. **No page, written down in `letters/companies.py` with the reason:** DIRECTV, ADT, Xfinity (no letter among their ways); 24 Hour Fitness, Crunch, Anytime Fitness, Gold's Gym (no letter or address named); AARP (page did not open). SiriusXM stays out.
+4. **Generic internet, phone and TV letter:** two new tips: some providers name no letter, so check first; many end the service at the end of the billing cycle, whatever date is written.
+5. **Your "needs a browser" list:** only AARP matters. Low priority, after work order 26: open the AARP help page signed out and add its exact ways to cancel to your 24 file. The others need nothing.
+ before the 09:00 stop
 1. **Before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters 7f4bbfc4ea6517636d7da65096e3160dce8981e4` (`letters-tests` is green). Same port and env file, `LETTERS_LIVE=0`, no Caddy change; the Word helper does not change.
 2. **Check:** `/health` shows the commit; `/cancel` shows a table of 14 companies; `/cancel/dish-network`, `/cancel/viasat` and `/card.png` answer 200; one demo order from the DISH page to the end, and "Save the record" opens a PDF of two pages that says Demo; the other sites answer as before. If anything fails: back to `0dce32a4` and report. Past 09:00: do nothing.
 3. Order of work: this, then 25, 24, 26. If you are in the middle of 25, look at the site as it is when you look, and write the commit.

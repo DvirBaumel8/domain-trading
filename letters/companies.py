@@ -7,7 +7,9 @@ Facts are said in our own words and nothing is added from memory or from another
 `proof`: the company asks for certified mail, so regular mail is not sold. No logos, and never a word that we are connected to them.
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
-mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address)."""
+mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address), DIRECTV, ADT and Xfinity (no letter among their ways),
+24 Hour Fitness, Crunch, Anytime Fitness and Gold's Gym (their pages name no letter and no address: each club or agreement decides),
+AARP (its help page did not open; read again before a page). Work order 24, Gavriel, 29 Dec 2026."""
 import library
 
 COMPANIES = {
@@ -75,14 +77,38 @@ COMPANIES = {
     "life-time": {
         "ways": ("online", "in person"), "counts": "",
         "name": "Life Time", "what": "club membership", "side": "Club name", "sample": "Life Time",
-        "short": "You can cancel in person at your center, by mail to your center, or online. Online is free.",
+        "short": "You can cancel in person at your center, by mail to your center, or online.",
         "facts": (("Ways to cancel", "In person at the center, by mail to your Life Time center, or online. Your state may give more ways."),
                   ("Where a letter goes", "To your own Life Time center, not to a head office. The address is on the page of your club."),
                   ("When payments stop", "You have to give notice ahead of time, as your General Terms Agreement says. Until that time is over you keep paying, and you can keep going."),
-                  ("New member?", "If Life Time gets your notice within 7 days of the start of the membership, it refunds the joining fee and dues.")),
-        "asked": (("I joined this week. Is a letter fast enough?", "Often not: Life Time counts the day it receives your notice. Cancel in person or online."),
+                  ("New member?", "Outside Minnesota: if Life Time gets your notice within 7 days of the start of the membership, it refunds the joining fee and dues. Minnesota and Connecticut members have their own first days, and Connecticut gives an address in Stamford for them: see the club policy.")),
+        "asked": (("I joined this week. Is a letter fast enough?", "Often not: outside Minnesota, the 7 days count until Life Time receives your notice. Cancel in person or online."),
                   ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves.")),
         "source": "https://www.lifetime.life/policy/guest-and-club-policy.html", "read": "2026-12-29"},
+    "planet-fitness": {
+        "ways": ("in person", "online"), "counts": "",
+        "name": "Planet Fitness", "what": "gym membership", "side": "Gym name",
+        "short": "You can cancel by a letter to your home club, in person at your home club, or online in the member portal.",
+        "facts": (("Ways to cancel", "A written notice mailed to your home club, a visit to your home club, or your account in the member portal on the website. Planet Fitness says some rules vary by location and state."),
+                  ("Where a letter goes", "To your own home club. Planet Fitness gives no single address: use the one of your club."),
+                  ("When payments stop", "Cancel at least 7 days before your next billing date to stop that payment, and at least 7 days before the annual fee date to stop the annual fee."),
+                  ("Possible fee", "If your membership has a minimum term and you end it before that term is over, a $58 buyout fee applies.")),
+        "asked": (("How early should I order?", "Planet Fitness does not say if it counts the day you mail or the day the club gets it. The printer needs up to 2 business days, then USPS. Order at least 3 weeks before your billing date, or cancel in person or online."),
+                  ("Does this cancel the annual fee too?", "Only if the club gets your notice at least 7 days before the annual fee date.")),
+        "source": "https://www.planetfitness.com/about-planet-fitness/customer-service", "read": "2026-12-29"},
+    "eos-fitness": {
+        "ways": ("in person", "email", "online"), "counts": "",
+        "name": "EoS Fitness", "what": "gym membership", "side": "Gym name",
+        "office": ("EoS Fitness", "3200 N. Central Ave.", "Suite 2225", "Phoenix", "AZ", "85012"),
+        "short": "You can cancel in person at a club, by first-class mail, by email from the address EoS has on file, or online. The address filled in is the one in EoS's Arizona and Texas agreements.",
+        "facts": (("Ways to cancel", "In person at an EoS Fitness club, a signed and dated written notice by first-class mail, an email from the address on file, or online at myiclubonline.com."),
+                  ("Where a letter goes", "The Arizona and Texas agreements of October 2026 say 3200 N. Central Ave., Suite 2225, Phoenix, AZ 85012. An older California agreement gave Dallas. Use the address in your own agreement."),
+                  ("Which mail", "First-class mail is enough for an ordinary cancellation. Texas asks for certified mail in some special cases, such as death or disability."),
+                  ("When payments stop", "Give at least 30 days of notice before your next scheduled dues payment."),
+                  ("Possible fee", "The $59.99 annual fee is not refunded. EoS names no general cancellation fee; moving away may cost up to $100 in some agreements.")),
+        "asked": (("Is the Dallas address still right?", "We found it only in an older California agreement. The 2026 Arizona and Texas agreements use Phoenix. Your own agreement decides."),
+                  ("Does it have to be signed?", "EoS asks for a signed and dated notice. Our letter is dated and carries your typed name, not a handwritten signature. To be safe, sign a printed letter by hand, scan it, and send it as your own PDF on the upload page.")),
+        "source": "https://marketingsftp.blob.core.windows.net/non-website-assets/20261023-TX-month-to-month.pdf", "read": "2026-12-29"},
     "dish-network": {
         "ways": ("phone", "email"), "counts": "arrival",
         "name": "DISH Network", "what": "DISH service", "side": "Company name", "number": "Account number",
