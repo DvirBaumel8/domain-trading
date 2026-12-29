@@ -23,9 +23,9 @@ class Service:
 
     def draft(self, kind, raw):
         """(order link, values, errors)"""
-        values, errors = letter.clean(kind, raw)
+        values, errors = letter.clean(kind, raw, self.store.now())
         service = raw.get("service", "")
-        if service not in config.SERVICES:
+        if service not in config.prices(kind):
             errors["service"] = "Please choose how to send the letter."
         if errors:
             return "", values, errors
@@ -33,7 +33,7 @@ class Service:
             opslog.log("draft_limit_reached", "warning")
             raise Busy()
         link = secrets.token_urlsafe(24)
-        self.store.add(secrets.token_hex(12), link, kind, service, config.PRICES[kind][service], values)
+        self.store.add(secrets.token_hex(12), link, kind, service, config.prices(kind)[service], values)
         return link, values, {}
 
     def pdf(self, order, preview):
@@ -47,9 +47,15 @@ class Service:
             return ""
         if order["status"] == "paying" and self._settle(order):     # paid in another tab: never take a second payment
             return ""
+        if self.late(order):
+            return ""
         page = f"{self.cfg.base_url}/order/{order['link']}"
         payment_id, url = self.payments.create(order, page + "/paid", page)
         return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id) else ""
+
+    def late(self, order):
+        """The law's last day is too close: take no money, post nothing."""
+        return letter.late(order["kind"], order["values"], self.store.now())
 
     def _settle(self, order):
         """paying -> paid when the money is already there."""
@@ -60,7 +66,7 @@ class Service:
 
     def paid(self, order):
         """The customer came back from paying. The return address proves nothing: the payment company is asked."""
-        if order["status"] != "paying":
+        if order["status"] != "paying" or self.late(order):
             return
         try:
             if not self.payments.capture(order):
@@ -73,7 +79,9 @@ class Service:
 
     def send(self, order):
         """Posts a paid order once. Only the caller that wins the claim talks to the printer."""
-        if self.store.claim_send(order["id"], self.cfg.daily_letters):
+        if self.late(order):
+            self._review(order, "the last day to mail has passed: refund", "paid")
+        elif self.store.claim_send(order["id"], self.cfg.daily_letters):
             self._post(order)
         else:
             opslog.log("letter_waits", "warning", order=order["id"])
@@ -88,8 +96,8 @@ class Service:
         else:
             self.store.move(order["id"], "sending", "mailed", result=result)
 
-    def _review(self, order, reason):
-        if self.store.move(order["id"], "sending", "review", result={"reason": reason}):
+    def _review(self, order, reason, was="sending"):
+        if self.store.move(order["id"], was, "review", result={"reason": reason}):
             opslog.alert("letter_needs_a_person", "A paid letter was not posted", order=order["id"], reason=reason)
 
     def tick(self):

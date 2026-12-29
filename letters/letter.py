@@ -1,7 +1,9 @@
 """The letter: which kinds exist, checking what the customer typed, the words, and the PDF. No network, no storage."""
-import datetime, re
+import datetime, re, time
 
 from fpdf import FPDF
+
+import timeshare
 
 KINDS = {
     "any": {
@@ -54,6 +56,7 @@ KINDS = {
                  "Keep the tracking number and a copy. Ask a housing counselor or a lawyer if you need advice."],
     },
 }
+KINDS.update(timeshare.kinds())
 PATHS = {k["path"]: name for name, k in KINDS.items()}
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
           "RI SC SD TN TX UT VT VA WA WV WI WY").split()
@@ -67,15 +70,15 @@ FIELDS = {
     "to_line2": ("Suite or department", 64, False), "to_city": ("City", 40, True),
     "to_state": ("State", 2, True), "to_zip": ("ZIP code", 10, True),
     "account": ("Member or account number", 40, False), "note": ("Anything to add", 400, False),
-    "body": ("Your letter", 2000, True),
+    "body": ("Your letter", 2000, True), "signed": ("Day you signed", 10, False),
 }
 
 
-def clean(kind, raw):
+def clean(kind, raw, now=None):
     """(values, errors): every field trimmed and checked. `errors` maps a field to a sentence for the customer."""
     values, errors = {}, {}
     for name, (label, longest, required) in FIELDS.items():
-        if name in ("account", "note", "body") and name not in KINDS[kind]["fields"]:
+        if name in ("account", "note", "body", "signed") and name not in KINDS[kind]["fields"]:
             continue
         label = KINDS[kind].get("labels", {}).get(name, label)
         required = required or name in KINDS[kind].get("need", ())
@@ -94,9 +97,34 @@ def clean(kind, raw):
             errors[name] = "Please choose a US state."
         elif v and name.endswith("_zip") and not _ZIP.fullmatch(v):
             errors[name] = "A ZIP code has 5 digits, like 10001."
+    if "signed" in values and "signed" not in errors:
+        day = _date(values["signed"])
+        if not day or day > _today(now):
+            errors["signed"] = "Please give the day you signed, not a later one."
+        elif late(kind, values, now):
+            errors["signed"] = ("Too few days are left for us to print and mail this in time, so we do not take the order. "
+                                "Take a letter to a post office yourself today, by Certified Mail, and keep the receipt.")
     if not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
         errors[KINDS[kind]["fields"][-1]] = "The letter must fit on one page. Please make it shorter."
     return values, errors
+
+
+def _date(v):
+    try:
+        return datetime.date.fromisoformat(v)
+    except ValueError:
+        return None
+
+
+def _today(now):
+    """The date in UTC, never behind the customer's own date in the US."""
+    return datetime.datetime.fromtimestamp(now if now is not None else time.time(), datetime.timezone.utc).date()
+
+
+def late(kind, values, now=None):
+    """True when the law sets a last day and a letter ordered now could miss it."""
+    law = KINDS[kind].get("law")
+    return bool(law and values) and not timeshare.in_time(law, _date(values["signed"]), _today(now))
 
 
 def _printable(v):
@@ -111,6 +139,8 @@ def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
     if kind == "any":
         return v["body"].split("\n")
+    if "law" in KINDS[kind]:
+        return [f"To {v['to_name']}:", *_timeshare(timeshare.LAWS[KINDS[kind]["law"]], v), "Thank you,", v["from_name"]]
     if kind in REQUESTS:
         return [f"To {v['to_name']}:", *REQUESTS[kind](v), "Thank you,", v["from_name"]]
     thing = KINDS[kind]["thing"]
@@ -124,6 +154,15 @@ def paragraphs(kind, v):
             "If you believe a notice period or a fee applies, please send me the exact part of the agreement.",
             "Thank you,", v["from_name"]]
     return out
+
+
+def _timeshare(law, v):
+    day = _date(v["signed"])
+    number = f" Contract number: {v['account']}." if v["account"] else ""
+    return [f"On {day:%B} {day.day}, {day.year} I signed a contract to buy a timeshare: {v['note']}.{number}",
+            f"This letter is my written notice that I cancel that contract, under {law['law']}.",
+            "Please return every payment I made and stop any loan or automatic payment connected to the contract.",
+            "Please confirm the cancellation and the refund in writing to my address above."]
 
 
 def _hoa(v):

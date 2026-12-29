@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import http.client, io, json, os, sys, threading, unittest
+import datetime, http.client, io, json, os, sys, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 
@@ -9,6 +9,8 @@ from pypdf import PdfReader
 import app
 import config
 import letter
+import pages
+import timeshare
 import vendors
 from service import Busy, Service
 from store import Store
@@ -16,6 +18,9 @@ from store import Store
 GOOD = {"from_name": "Dana Miller", "from_line1": "12 Oak St", "from_line2": "", "from_city": "Austin", "from_state": "tx", "from_zip": "78701",
         "to_name": "Example Gym", "to_line1": "500 Main St", "to_line2": "", "to_city": "Dallas", "to_state": "TX", "to_zip": "75201",
         "account": "A-1001", "note": "", "service": "certified"}
+
+
+SHARE = {**GOOD, "signed": "2027-01-15", "note": "Example Resort, unit 12, week 30"}
 
 
 def text(pdf):
@@ -111,6 +116,16 @@ class Letter(unittest.TestCase):
         for kind in ("service", "hoa", "mortgage"):
             with self.subTest(kind=kind):
                 self.assertEqual(letter.clean(kind, {**GOOD, **big, "note": "word " * 79})[1], {})
+
+    def test_timeshare_notice_and_only_laws_that_were_read(self):
+        values, errors = letter.clean("timeshare-fl", SHARE, Clock.t)
+        self.assertEqual(errors, {})
+        t = text(letter.FPDFLetter("timeshare-fl", values, app_day()).bytes)
+        for part in ("On January 15, 2027 I signed", "Example Resort, unit 12", "721.10, Florida Statutes", "Contract number: A-1001"):
+            self.assertIn(part, t)
+        for code, law in timeshare.LAWS.items():
+            self.assertEqual(f"timeshare-{code}" in letter.KINDS, bool(law["read"]))
+            self.assertGreaterEqual(law["days"], 7)
 
     def test_requests_the_leaders_do_not_cover(self):
         values, errors = letter.clean("hoa", {**GOOD, "note": "the last two budgets"})
@@ -222,6 +237,30 @@ class Flow(unittest.TestCase):
         s.tick()
         self.assertEqual(late.asked, 0)
 
+    def test_a_letter_that_could_miss_the_last_day_is_never_sold(self):
+        clock = Clock()                                     # Friday 15 January 2027
+        signed = lambda d: {**SHARE, "signed": f"2027-01-{d:02d}"}
+        for day, sold in ((15, True), (10, True), (9, False), (16, False)):     # 3 workdays from Friday end on Wednesday the 20th
+            self.assertEqual("signed" not in letter.clean("timeshare-fl", signed(day), clock.t)[1], sold, day)
+        self.assertIn("signed", letter.clean("timeshare-fl", {**SHARE, "signed": "soon"}, clock.t)[1])
+        s = service()
+        o = s.store.by_link(s.draft("timeshare-fl", signed(10))[0])
+        s.store.now = lambda: clock.t + 3 * 86400           # three days later the same draft is too late
+        self.assertTrue(s.late(o))
+        self.assertEqual(s.pay(o), "")
+        self.assertEqual(s.store.by_link(o["link"])["status"], "draft")
+        self.assertNotIn("/pay", pages.order(s.cfg, o, True))
+
+    def test_a_dated_letter_that_waited_too_long_is_refunded_not_mailed(self):
+        s = service()
+        o = s.store.by_link(s.draft("timeshare-fl", {**SHARE, "signed": "2027-01-10"})[0])
+        s.pay(o)
+        s.store.move(o["id"], "paying", "paid")
+        s.store.now = lambda: Clock.t + 3 * 86400
+        s.tick()
+        self.assertEqual(s.store.by_link(o["link"])["status"], "review")
+        self.assertEqual(s.printer.posted, [])
+
     def test_details_are_erased(self):
         s = service()
         done, never = order(s), order(s)
@@ -234,8 +273,9 @@ class Flow(unittest.TestCase):
         self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1995, "P1"))
 
     def test_every_kind_has_a_price_for_every_service(self):
-        for kind, prices in config.PRICES.items():
-            self.assertEqual(set(prices), set(config.SERVICES), kind)
+        for kind in letter.KINDS:
+            dated = {"first_class"} if "law" in letter.KINDS[kind] else set()      # no regular mail where the day of mailing must be proven
+            self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
     def test_draft_limit(self):
         s = service(LETTERS_HOURLY_DRAFTS="1")
@@ -349,6 +389,18 @@ class Web(unittest.TestCase):
         self.assertIn(b"Loan number (optional)", body)
         self.assertIn(b'<label for="note">The error, in a few lines</label>', body)
         self.assertIn(b"Lot, unit or account number", self.ask("GET", "/request/hoa-records")[2])
+
+    def test_timeshare_page_and_a_refused_service(self):
+        status, _, body = self.ask("GET", "/cancel/timeshare/florida")
+        self.assertEqual(status, 200)
+        for part in (b'type="date"', b"10 days", b"Certified Mail"):
+            self.assertIn(part, body)
+        self.assertNotIn(b'value="first_class"', body)
+        self.assertEqual(self.ask("GET", "/cancel/timeshare/arizona")[0], 404)      # law not read yet
+        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": today})[0], 303)
+        self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": today, "service": "first_class"})[0], 422)
+        self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": "2026-01-01"})[0], 422)
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})

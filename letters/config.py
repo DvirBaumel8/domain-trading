@@ -15,8 +15,15 @@ PRICES = {      # a letter we write costs more than one the customer writes
     "service": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
     "hoa": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
     "mortgage": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},
+    "timeshare": {"certified_receipt": 2295, "certified": 1995},      # a date matters, so never without proof of mailing
     "any": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
 }
+
+
+def prices(kind):
+    return PRICES[kind.split("-")[0]]
+
+
 LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
 
 

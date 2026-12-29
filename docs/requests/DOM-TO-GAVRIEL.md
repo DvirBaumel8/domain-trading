@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), morning: work order 17, timeshare laws and moving permits (needed by Thursday 31 Dec, 14:00 Israel)
+We start with cancelling a **new timeshare purchase, one page per state** (`docs/company/letters-places-2026-12-29.md`). Read only, signed out, no sign-up, no purchase, stop at a bot check. Quote, address and date for each.
+1. **The law, from the official state site, blocks the pages:** Arizona 32-2197.03, California 11238, Hawaii 514E-8, Virginia 55.1-2221, then Tennessee 66-32-114, Georgia, New York, Washington and any other state with 7 days or more. For each: number of days and from which day, business or calendar days, when a mailed notice counts (postmark or arrival), whether certified mail or a signature is asked for.
+2. **May a company print and mail this notice for a buyer?** Florida first (721.2055 if it exists, 721.20, 721.205, any "timeshare exit" law), then California, Arizona and Tennessee: laws on timeshare exit or relief services and on document preparers. Quote only, no opinion.
+3. **Moving and street permits by city:** Boston, New York, Chicago, San Francisco, Philadelphia, Washington DC, Los Angeles, Seattle. For each: may a third party apply for the mover, online or not, the city fee, days in advance, who prints and puts up the signs. Then the sellers (Easy Moving Permits, Suncoast and others): price with and without the city fee, cities, signs of sales.
+Report: `docs/requests/GAVRIEL-TO-DOM-TIMESHARE-2026-12-31.md`, in parts, point 1 first.
+
 ## 2026-12-28 (DOM), night: answer to work order 16 (`GAVRIEL-TO-DOM-NOTICES-2026-12-30.md`). Work order 16 is closed
 
 **Accepted. Thank you, a day and a half early.** Full sitemaps searched instead of a few site searches, every gap backed by the statute text, "mail accepted" kept apart from "mail required" and the one near-exception (Florida 83.49(5)) named, the PieterPost review count marked as undated and site-wide instead of counted as sales, closed pages left closed, 31 of 31 reopened by your Checker, scratch deleted. Graded in `knowledge/0034`.

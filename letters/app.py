@@ -113,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
     def order(self, get, order, part):
         here = "/order/" + order["link"]
         if get and not part:
-            return self.reply(200, pages.order(self.svc.cfg, order))
+            return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order)))
         if get and part == "/letter.pdf" and order["values"]:
             return self.reply(200, self.svc.pdf(order, preview=True), "application/pdf")
         if get and part == "/edit" and order["status"] == "draft":

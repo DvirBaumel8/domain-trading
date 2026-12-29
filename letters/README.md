@@ -1,5 +1,5 @@
 # Letters by mail (built 28 Dec 2026, demo only, not on sale)
-A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`), or a request the two cancellation leaders have no page for (`/request/hoa-records`, `/request/mortgage-error`; work order 16). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
+A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`), or a request the two cancellation leaders have no page for (`/request/hoa-records`, `/request/mortgage-error`; work order 16). or the notice that cancels a new timeshare purchase, by state (`/cancel/timeshare/florida`; the laws are in `timeshare.py`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
@@ -14,6 +14,8 @@ A person mails a letter from the phone: any letter in their own words (`/letter`
 - Names, addresses and words are erased: unpaid after a day, mailed after 30 days. Never log them or the order link.
 - No AI calls, no legal claims in the letter, no legal advice on the pages.
 - Never claim a link to a gym or company, and never show a company's logo.
+
+- **A letter with a last day by law** (`timeshare.py`): no order when fewer than 3 workdays are left, checked again at payment and before printing; a paid one that waited too long goes to `review` for a refund and is not posted. A state appears only after its law was read (`read` date). Never add a state with fewer than 7 days.
 
 ## Before live (`LETTERS_LIVE=1`)
 1. **Lob's API was checked against its own documentation by Gavriel on 28 Dec 2026** (spec 1.22.0, `docs/requests/GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`): field names, `top_first_page`, `extra_service`, 24-hour idempotency key, late tracking number. Still: post one test-key letter and look at the PDF proof.

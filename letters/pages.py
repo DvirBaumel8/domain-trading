@@ -52,6 +52,8 @@ def _field(name, values, errors, label="", need=False):
         box = f"<select{more}><option value=''>-</option>" + "".join(f"<option{' selected' if s == values.get(name) else ''}>{s}</option>" for s in letter.STATES) + "</select>"
     elif name in ("note", "body"):
         box = f'<textarea{more} rows="{12 if name == "body" else 3}" maxlength="{longest}">\n{v}</textarea>'
+    elif name == "signed":
+        box = f'<input{more} type="date" value="{v}">'
     else:
         box = f'<input{more} maxlength="{longest}" value="{v}">'
     return (f'<div><label for="{name}">{e(label)}{"" if required else " (optional)"}</label>{box}'
@@ -66,7 +68,7 @@ def form(cfg, kind, values, errors):
 
     def side(s):
         return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_city", s + "_state", s + "_zip")}</div>'
-    prices = config.PRICES[kind]
+    prices = config.prices(kind)
     chosen = values.get("service") or next(iter(prices))
     options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>'
                       f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in prices.items())
@@ -89,7 +91,7 @@ STATUS = {
 }
 
 
-def order(cfg, o):
+def order(cfg, o, late=False):
     base = f"/order/{o['link']}"
     if not o["values"]:
         return page(cfg, "Your letter", f'<h1>This letter was sent</h1><p class="lead">We erased the names and addresses, as promised.</p>{_tracking(o)}')
@@ -99,6 +101,8 @@ def order(cfg, o):
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">Open as PDF</a></p>'
     pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}. By paying you confirm that the details are right and that this is your own letter.</p>')
+    if late and o["status"] in ("draft", "paying"):
+        pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
         return page(cfg, "Check your letter", f'<h1>Read it before it goes</h1><p class="lead">These are the exact words we will print. Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
