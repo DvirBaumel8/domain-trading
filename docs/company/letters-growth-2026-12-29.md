@@ -26,7 +26,7 @@ One sentence for the whole site: **the right letter, to the right address, with 
 **The odds:** in Ahrefs' study about 1.7% of new pages reached the top 10 within a year (read through search only). So the work goes where the page in first place is weak.
 1. **Open first.** Until `LETTERS_LIVE=1` the site tells Google to stay out, so no page gets older. Each week closed is a week lost. This is the biggest lever we have.
 2. **One page per real question, with a fact nobody else shows:** "how to cancel X", its mailing address, its fee, what day counts. About 25 good company pages in January, 50 by March, each read by hand. Not 500.
-3. **Choose by weakness:** Gavriel reads Google's first page for 40 searches (work order 26). We build where forums, old PDFs and wrong addresses rank, and skip where the company itself or big publishers fill the page.
+3. **Choose by weakness (work order 26, 29 Dec: weak 11, medium 11, strong 18 of 40):** the company itself holds most "how to cancel X". Build on: City Sports Club, LA Fitness "cancellation address", "how to cancel" VASA, Good Sam and CarShield, and guides for the five problem searches (never received, keeps charging, proof of mailing, certified mail for a gym, "mail it for me"). Skip: "mail a pdf online" (8 rivals), "mail a resignation letter online" (big publishers). Google showed a wrong or off address for 9 of 14 companies; our 8 pages name it and say which one the company gives. Next companies: New York Sports Club first (work order 27).
 4. **Something others link to:** the table "What N companies ask for" on `/cancel`. From about 30 companies it is a small study (how many still want paper, how many count the postmark). Consumer writers and sites can cite it. The topic is alive: the federal "click to cancel" rule was struck down in July 2025 and the FTC started again in 2026.
 5. **Built in the site:** titles in the words people type, sitemap, share picture, breadcrumb and business facts for search engines; Search Console and Bing in the Mac session. After 30 days live: improve the pages that sit in places 5 to 20, and add only next to what sold.
 **Honest time line:** first visits from small searches in 1 to 3 months, a real flow in 6 to 12, if at all.
@@ -45,7 +45,7 @@ What is left per letter, after printer, PayPal and currency: **about $10** on a 
 
 ## 5. The first 10 customers, without waiting for Google
 1. **AI assistants:** people now ask them how to cancel or send a letter. Our pages answer in one line with a source, which is what they quote. One rival already sells inside ChatGPT and Claude; evidence that such channels pay is still weak, so it comes after the first sales.
-2. **Lists and directories** that name mail services: free, one time each, each publication with Dvir's yes. Gavriel collects the list (work order 26).
+2. **Lists and directories** that name mail services: free, one time each, each publication with Dvir's yes, all after the opening. Found (work order 26): the Hack'celeration certified-mail list (takes entries by email), AlternativeTo, SaaSHub (refuses unreleased products), Product Hunt (only under a person's own name). Quora allows an answer that helps and says it is our site; the RV forums and r/legaladvice do not.
 3. **Answers where people ask** (forums, Q&A): helpful, saying that it is our site, only where the rules allow it.
 4. **Every customer:** the record PDF carries our name, and the order page asks how it went. With their permission that is the first real review. Never invented, bought or swapped.
 

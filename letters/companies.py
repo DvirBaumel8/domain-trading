@@ -58,7 +58,8 @@ COMPANIES = {
                   ("Money back", "In that contract, a full refund in the first month if you made no claim. In a later month, the unused days, less claims paid and a $50 fee. Your state may have its own rules."),
                   ("Other contracts", "CarShield sells contracts of more than one kind. Yours decides: look for the part called Cancellation.")),
         "asked": (("Where do I find the administrator?", "In the definitions at the start of the contract, under Administrator or Obligor."),
-                  ("Do I have to send the mileage?", "Some contracts ask for the odometer reading. If yours does, add it in the last field.")),
+                  ("Do I have to send the mileage?", "Some contracts ask for the odometer reading. If yours does, add it in the last field."),
+                  ("Is 14033 Denver West Parkway the right address?", "It is the address on CarShield's own contact page, and Google shows it first. The contract we read names another one for a cancellation: American Auto Shield, 1597 Cole Boulevard. Your contract decides.")),
         "source": "https://carshield.com/policies/AAS%20Platinum%20M2M.pdf", "read": "2026-12-29"},
     "city-sports-club": {
         "ways": ("online", "in person"), "counts": "postmark",
@@ -71,7 +72,8 @@ COMPANIES = {
                   ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and the club says it refunds it."),
                   ("Possible fee", "If your agreement has a first term of three months or more and you want to end before it is over, a termination fee applies.")),
         "asked": (("Is PO Box 51355 the right one?", "No. The club gives that box for payments. Cancellations go to PO Box 54170."),
-                  ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date.")),
+                  ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date."),
+                  ("Can I mail it to my club?", "Your club's street address is not the one the club gives for a cancellation. It names PO Box 54170, Irvine.")),
         "source": "https://www.citysportsfitness.com/Pages/MembershipQuestions.aspx", "read": "2026-12-29"},
     "life-time": {
         "ways": ("online", "in person"), "counts": "",
@@ -82,7 +84,8 @@ COMPANIES = {
                   ("When payments stop", "You have to give notice ahead of time, as your General Terms Agreement says. Until that time is over you keep paying, and you can keep going."),
                   ("New member?", "Outside Minnesota: if Life Time gets your notice within 7 days of the start of the membership, it refunds the joining fee and dues. Minnesota and Connecticut members have their own first days, and Connecticut gives an address in Stamford for them: see the club policy.")),
         "asked": (("I joined this week. Is a letter fast enough?", "Often not: outside Minnesota, the 7 days count until Life Time receives your notice. Cancel in person or online."),
-                  ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves.")),
+                  ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves."),
+                  ("What about the Chanhassen head office?", "Life Time asks for the notice at your own club. Its head office in Chanhassen, Minnesota is not the address it gives for cancelling.")),
         "source": "https://www.lifetime.life/policy/guest-and-club-policy.html", "read": "2026-12-29"},
     "planet-fitness": {
         "ways": ("in person", "online"), "counts": "",
@@ -129,7 +132,8 @@ COMPANIES = {
                   ("When it counts", "Not before the day DISH receives your notice."),
                   ("Possible fee", "An early termination fee if you are still inside a term you agreed to. Your plan's own agreement gives the amount."),
                   ("Equipment", "Leased equipment has to go back. Your plan's agreement says how.")),
-        "asked": (("Do I send the receiver with the letter?", "No. We mail paper only. Ask DISH how to return its equipment, and keep the receipt."),),
+        "asked": (("Do I send the receiver with the letter?", "No. We mail paper only. Ask DISH how to return its equipment, and keep the receipt."),
+                  ("What about 9601 S. Meridian Blvd, Englewood?", "It is DISH's head office, and the agreement gives it for dispute notices. For customer service mail the agreement names PO Box 9033, Littleton.")),
         "source": "https://www.dish.com/content/dam/dish/pdfs/service-agreements/2026/sep-10/6c%20-%20RCA%20-%20English%209.10.26.pdf", "read": "2026-12-29"},
     "viasat": {
         "ways": ("phone",), "counts": "arrival",
@@ -141,7 +145,8 @@ COMPANIES = {
                   ("When it counts", "Allow up to five business days after Viasat receives the letter. You pay for the whole month in which the service ends."),
                   ("Possible fee", "Inside a minimum term: $15 for each month left, unless your plan says another amount."),
                   ("Equipment", "Return the modem and the transceiver within 30 days after the end, or Viasat charges for them.")),
-        "asked": (("Why did my email not work?", "Viasat's agreement says it does not accept a cancellation by email or chat. It has to be a letter or a call."),),
+        "asked": (("Why did my email not work?", "Viasat's agreement says it does not accept a cancellation by email or chat. It has to be a letter or a call."),
+                  ("What about the Carlsbad address?", "Some sites show 6155 El Camino Real, Carlsbad, CA. Viasat's customer agreement says to write to PO Box 4427, Englewood, CO.")),
         "source": "https://www.viasat.com/content/dam/us-site/legal/documents/Customer_Agreement_Residential_v9_21.pdf", "read": "2026-12-29"},
     "trugreen": {
         "ways": ("phone",), "counts": "",
@@ -174,7 +179,8 @@ COMPANIES = {
                   ("Where a letter goes", "Member Services, PO Box 91245, Bellevue, WA 98009-9843."),
                   ("When it counts", "A letter counts from its postmark."),
                   ("Money back", "Only when you cancel by 5:00 p.m. on the fifth day after the membership started or renewed.")),
-        "asked": (("Which AAA club is mine?", "The one named on your card. If it is not AAA Washington, use the address your own club gives."),),
+        "asked": (("Which AAA club is mine?", "The one named on your card. If it is not AAA Washington, use the address your own club gives."),
+                  ("What about the Bellevue office on 132nd Ave SE?", "That is an office. For a written cancellation the club's terms name Member Services, PO Box 91245, Bellevue.")),
         "source": "https://wa.aaa.com/utility/terms-conditions", "read": "2026-12-29"},
     "aaa-oregon-idaho": {
         "ways": ("phone", "in person"), "counts": "arrival",
@@ -185,7 +191,8 @@ COMPANIES = {
                   ("Where a letter goes", "AAA Membership Services, 600 SW Market St, Portland, OR 97201."),
                   ("When it counts", "On the day AAA receives your letter."),
                   ("Money back", "Not if you used roadside service in this membership year, or pay in monthly installments. Other limits are in the club's terms.")),
-        "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it cancelled. Our letter says all three when you fill in the number."),),
+        "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it cancelled. Our letter says all three when you fill in the number."),
+                  ("I found another AAA address in Oregon", "Directories show other offices, in Salem, Tualatin and Portland. For a cancellation the club's terms name AAA Membership Services, 600 SW Market St, Portland.")),
         "source": "https://info.oregon.aaa.com/membership-terms-conditions/", "read": "2026-12-29"},
     "thousand-trails": {
         "ways": (), "counts": "postmark",
@@ -196,7 +203,8 @@ COMPANIES = {
                   ("Where a letter goes", "MHC Thousand Trails Limited Partnership, 6500 Pinecrest Drive, Suite 300, Plano, TX 75024, Attention: Contract Processing."),
                   ("Which mail", "Ordinary mail is enough, says Thousand Trails, but it recommends certified mail with return receipt."),
                   ("Stop the renewal", "A pass renews every year. Give notice at least 30 days before it ends. The address above is the one for new passes: check your agreement for the renewal address.")),
-        "asked": (("My 30 days are almost over", "Do not use us for the last days. Take the letter to a post office yourself and ask for a postmark."),),
+        "asked": (("My 30 days are almost over", "Do not use us for the last days. Take the letter to a post office yourself and ask for a postmark."),
+                  ("What about Two North Riverside Plaza, Chicago?", "Thousand Trails gives the Chicago office on its contact page for buying a membership. For cancelling a new pass, its membership page names Plano.")),
         "source": "https://thousandtrails.com/membership-info", "read": "2026-12-29"},
     "good-sam-roadside": {
         "ways": (), "counts": "",

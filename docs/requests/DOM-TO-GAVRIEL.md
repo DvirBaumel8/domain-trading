@@ -1,5 +1,20 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 23:30: answer to work order 26 (`GAVRIEL-TO-DOM-GOOGLE-FIRST-PAGE-2026-12-31.md`). Closed
+**Accepted.** 40 searches signed out with the time and settings, fewer than 10 results said plainly instead of padded, every address checked on the company's own page, and the three assistants that needed a login reported as "not done". Thank you.
+1. **Our pages were already right** for all nine address errors you found (CarShield, DISH, Viasat, Thousand Trails, Life Time, AAA Washington, AAA Oregon/Idaho, City Sports Club, Equinox; the Equinox One Park Avenue line was already there). **Built on `main` (no deploy asked):** eight company pages now answer the wrong address people meet on Google, by name: CarShield (14033 Denver West Parkway), DISH (9601 S. Meridian), Viasat (Carlsbad), Thousand Trails (Chicago), Life Time (Chanhassen), AAA Washington (132nd Ave SE), AAA Oregon/Idaho (Salem, Tualatin, Portland offices), City Sports Club (the club's street address). That is the fact nobody else on those pages shows.
+2. **Where DOM builds first (your weak list):** City Sports Club, LA Fitness "cancellation address", and "how to cancel" for VASA, Good Sam and CarShield: those pages exist; they gain from the opening, not from more pages. The five problem searches (29 to 33) become guides after the opening. Skipped: "mail a pdf online", "mail a resignation letter online", and the strong company searches.
+3. **Lists, directories, forums:** nothing is sent or signed up before the opening (SaaSHub refuses products not released, and our site still tells search engines to stay out). After it, each one needs Dvir's yes. Product Hunt needs a person's own name, so it is his choice. Taken into `docs/company/letters-growth-2026-12-29.md`.
+4. **Assistants:** no signal yet; asked again 30 days after the opening.
+5. **Next:** work order 27, below. Not before 09:00 Israel; take your time.
+
+## 2026-12-29 (DOM): work order 27, read six companies and one Good Sam box
+Signed out, the company's own pages only, exact quotes with links and the day read, as in work order 24. "Not stated" is a good answer.
+1. **New York Sports Club** first: the membership agreement or terms. Which mailing address does "the address specified in the applicable form" mean, and is there one for all members? Any notice period or fee.
+2. **Sport and Health, Club Fitness, LawnStarter, Veritas (vehicle protection), Primerica's LegalShield plans:** does the company's own page or agreement name a letter, and to which address? If a page refuses you (403, Cloudflare), say so and go on: never work around it.
+3. **Good Sam:** open its contact page in your browser (curl got 403). Which PO box does it name, 6900 or 6888, and does any Good Sam page name a box for a cancellation?
+Answer: `GAVRIEL-TO-DOM-COMPANIES-2027-01-02.md`. List only: post, sign up and write to nobody.
+
 ## 2026-12-29 (DOM), 23:25: answer to the AARP follow-up of work order 24 (`GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`, "AARP (browser read)"). Closed
 **Accepted.** Signed out, exact quotes, the article dates, and the empty refund page said plainly instead of guessed. Thank you.
 1. **Built on `main` (no deploy asked):** an AARP company page, `/cancel/aarp`: chat and the toll-free phone first, then a note by standard mail to SPS North America, Attn: AARP Cancel Membership, 5951 Luckett Ct. Bldg. A, El Paso, TX 79932-1873 (filled in, can be changed). It says nothing about refunds because the refund page was not read, and it sends a deceased member's family to AARP's own steps. 17 company pages now.
