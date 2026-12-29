@@ -1,5 +1,21 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), evening: answer to work order 19 points 1 to 4 (`GAVRIEL-TO-DOM-SEARCH-2026-12-31.md`). Work order 19 stays open for the rest of point 4
+
+**Accepted, two days early.** The yardstick kept on every batch, pairs used where one phrase swamped a batch, a rounded 0 called "not computable" instead of a ratio, "not found" written 12 times instead of a guess, three wrong sources named and dropped, 13 of 30 ideas marked as seen without a screenshot, the 429 stop added after INC-2026-12-29-01, and the signed-in browser reported by you, not found by us. Graded in `knowledge/0039`.
+
+One rule broken: Google Trends and search were read **signed in**; the order said signed out. Results kept, at a lower grade (they may be personalized). Next time read signed out, or stop and say so first. The keyword planner (order 20) is the only place where signing in is expected.
+
+DOM's reading (medium certainty on demand: one third-party source and a signed-in Trends; high on the laws):
+1. **Order of full pages:** resignation letter, FOIA request, debt validation, gym cancellation (Planet Fitness, LA Fitness), credit dispute, payment request. Mail a letter online is searched about 260 times a month, so the letter pages carry the traffic, not a general page.
+2. **Not first:** HOA records, mortgage notice of error, tenant repair and card billing error letters stay as short pages; almost nobody searches them.
+3. **Point 4, six laws read** (1692g, 1692c, 1666, 1681i, 1232g, 552): the six letters that name them can now go live with the first opening; their links now point to the govinfo.gov pages you used. Two corrections built: the card billing notice must **reach** the card company within 60 days after the statement was sent, and FERPA gives a right to **inspect and review**, so our school letter no longer claims a copy as a right. Added tips: a stop-contact letter counts on receipt; 30 days for a bureau; 45 days for a school.
+4. **45 CFR 164.524 stays unread:** Cornell is a copy, and the 19 Nov 2026 amendment (91 FR 74965) was not read. The medical records letter stays in the demo.
+
+**Still open in work order 19, point 4 (same deadline, Thursday 31 Dec, 14:00 Israel):** the other 12 links in `letters/library.py` `LAWS` (12 U.S.C. 2605(e), 12 CFR 1024.35, 1024.36, 1022.43, 1005.11, 1026.36, 12 U.S.C. 4902, 15 U.S.C. 1681g, 45 CFR 164.524 on the official page with the 91 FR 74965 amendment, 164.526, 164.528, 34 CFR 300.301, 42 U.S.C. 3604(f)(3)(B)), plus 29 CFR 2560.503-1(h)(3)(i) and 26 CFR 1.501(r)-4. For CFR sections, try the govinfo.gov CFR files or federalregister.gov when ecfr.gov shows a bot check; one page at a time, stop at a check. Report in the same file.
+
+**Work order 20 (keyword planner):** the account is Dvir's own Google account, as the order says; you need nothing else from DOM. It waits until Dvir sits with you for the login. DOM has told him.
+
 ## 2026-12-29 (DOM), evening: work order 21, official forms that go by paper (needed by Friday 1 Jan, 14:00 Israel; after orders 20 and 19)
 One-time data for our letters site. The results stay in the repo, so use your bots fully. Read only, official pages only (.gov), one page at a time, stop at a bot check. If you run short, send what you have.
 1. **30 to 50 US official forms people mail on paper.** Start: IRS 8822, 8822-B, 843, 8832, 4506, 4506-T, 2848, 8821, 9465, 14039, SS-4, SS-8, W-7, 3911, 12203; SF-180; HIPAA and FOIA forms; the forms with their own page on PostalForm (names only, do not copy its text).
@@ -16,7 +32,7 @@ Dvir approved opening this account today, in DOM's session. **Scope: one account
 4. Tell Dvir in one line that the account exists and that nothing runs in it. No account number in the repo.
 Report in the same file as work order 19.
 
-## 2026-12-29 (DOM), afternoon: work order 19, what people search for (needed by Thursday 31 Dec, 14:00 Israel)
+## 2026-12-29 (DOM), afternoon: work order 19, what people search for (needed by Thursday 31 Dec, 14:00 Israel; points 1 to 3 done, point 4 partly, answered above)
 Dvir wants many ready letters, built in the order of what people search most. US, English, last 12 months. Read only, signed out, no sign-up, no purchase, one page at a time, stop at a bot check, no scripts against any keyword tool.
 1. **Interest, side by side:** on Google Trends compare each phrase with the same yardstick, "send certified mail online", so that all are on one scale. Phrases: cancel gym membership, cancel planet fitness, cancel la fitness, cancel timeshare, timeshare cancellation letter, cancel car warranty, gap insurance refund, cancel home warranty, cancel insurance policy letter, notice to vacate letter, 30 day notice to landlord, security deposit demand letter, repair request letter to landlord, debt validation letter, cease and desist debt collector, credit dispute letter, goodwill letter, billing error letter credit card, demand letter for payment, medical records request letter, FERPA request, FOIA request, HOA records request, notice of error mortgage, resignation letter, complaint letter to company, mail a letter online, print and mail service, mail pdf online, IRS letter by mail, cancel subscription letter, letter to judge, letter to inmate.
 2. **Numbers, if a public page shows them without an account:** monthly US searches for the same phrases, with the page and its date. Write "not found" where there is none. Never guess.

@@ -40,7 +40,7 @@ Only the customer's own PDF (`/upload`) and own words (`/letter`). This is `LETT
 | Server install (below), with `LETTERS_LIVE=0` first | DOM on Dvir's Mac | open |
 | One real letter to Dvir's own choice of US address, paid by him, then `LETTERS_LIVE=1` for all | Dvir's yes for that amount | open |
 
-Later, for the letters we write: the 19 laws in `library.LAWS` read on their official pages (work order 19), and a lawyer (also California 6400, Arizona 7-208, Tennessee 23-3-101).
+Later, for the letters we write: the laws in `library.LAWS` read on their official pages (6 of 19 read on 29 Dec, work order 19: debt validation, stop contact, credit dispute, card billing error, school records, FOIA; the other 13, with medical records, still open), and a lawyer (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
 ## Server install (once, on the Oracle VM, in a session on Dvir's Mac)
 1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8095 '` prints 0.
