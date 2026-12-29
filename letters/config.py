@@ -33,7 +33,7 @@ def prices(kind):
 
 
 EXTRA_PAGE = 25     # each page of an uploaded file after the first. Lob: $0.101, and the same for the address page
-LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
+LIVE_NEEDS = ("LETTERS_BASE_URL", "LETTERS_BRAND", "LETTERS_CONTACT", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
 
 
 class ConfigError(Exception):
@@ -45,6 +45,10 @@ class Config:
         env = os.environ if env is None else env
         self.live = env.get("LETTERS_LIVE", "0") == "1"
         self.brand = env.get("LETTERS_BRAND", "Letter Desk")
+        # What is on sale. "own": the customer's own file and own words. "all": also the letters we write (a lawyer reads them first).
+        self.offer = env.get("LETTERS_OFFER", "own" if self.live else "all")
+        self.contact = env.get("LETTERS_CONTACT", "help@example.com")
+        self.commit = env.get("GIT_SHA", "unknown")
         self.db = env.get("LETTERS_DB", "letters.sqlite3")
         self.base_url = env.get("LETTERS_BASE_URL", "http://127.0.0.1:8095").rstrip("/")
         self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")
@@ -54,6 +58,8 @@ class Config:
         self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
         self.files_mb = int(env.get("LETTERS_FILES_MB", "500"))        # room for customers' files; full means "try later"
+        if self.offer not in ("own", "all"):
+            raise ConfigError("LETTERS_OFFER is own or all")
         if self.live:
             missing = [k for k in LIVE_NEEDS if not env.get(k)]
             if missing:

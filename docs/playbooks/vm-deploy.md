@@ -24,13 +24,13 @@ Not all in the repo yet (gap V-1 in `docs/internal/gaps.md`).
 - **Backups: none automatic and none off the VM** (no timer, no boot-volume backup policy, no bucket). Manual copies before deploys sit on the same disk: `/opt/ghl/backups/`, `/opt/audit/backups/`. AVC orders live in the private orders repo on GitHub. No data restore was ever tried. Gap B-1.
 
 ## How deploys work (Dvir, 23 Dec 2026: every push to `main` deploys)
-- **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
+- **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`), `letters-tests` Letters (`letters`, from its first install: `letters/README.md`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
 - The job reads three secrets of the GitHub environment **`oracle-vm`**: `VM_DEPLOY_SSH_KEY` (deploy-only private key), `VM_DEPLOY_HOST` (`user@host`), `VM_DEPLOY_KNOWN_HOSTS` (the VM's host key line, pinned). **Any one missing: the run says "deploy not configured, skipped" and stays green.** Nothing deploys until Dvir adds them.
 - It runs `deploy/vm/deploy-client.sh`, which makes one SSH call carrying only `<product> <sha>`. On the VM the key can run one program only, `/usr/local/sbin/dom-deploy` (a copy of `deploy/vm/dom-deploy.sh`). It:
-  1. accepts only `api|avc|ghl` and a 40-hex sha that is on `origin/main`;
+  1. accepts only `api|avc|ghl|letters` and a 40-hex sha that is on `origin/main`;
   2. skips when the product's paths did not change since the live sha, or the sha is already live;
-  3. builds that sha (`domain-api:<sha>`; AVC with `GIT_SHA`; GHL through `/opt/ghl/up-sqlite.sh`) and starts **only** that product's container. AVC and GHL keep the running image (`AVC_IMAGE:AVC_IMAGE_TAG`, today `avc:local`; `GHL_IMAGE:GHL_IMAGE_TAG`, today `ghl-app:latest`) as `<image>:dom-prev` first, and build nothing when that image is missing;
-  4. checks the live commit on loopback (`/health/ping` for the API, `ops/host-version-check.sh` for AVC and GHL);
+  3. builds that sha (`domain-api:<sha>`; `letters:<sha>`; AVC with `GIT_SHA`; GHL through `/opt/ghl/up-sqlite.sh`) and starts **only** that product's container. AVC and GHL keep the running image (`AVC_IMAGE:AVC_IMAGE_TAG`, today `avc:local`; `GHL_IMAGE:GHL_IMAGE_TAG`, today `ghl-app:latest`) as `<image>:dom-prev` first, and build nothing when that image is missing;
+  4. checks the live commit on loopback (`/health/ping` for the API, `/health` for Letters, `ops/host-version-check.sh` for AVC and GHL);
   5. on a failed build, start or check, starts the previous image again and exits 1, so the run is red and GitHub emails Dvir.
 - It never writes or prints an env file, `mode.env` or a Caddy file, never deletes an image or volume, never runs `down` or `--remove-orphans`. **A switch never changes by a deploy**: turning one on still needs Dvir's yes (`deploy/GO-LIVE.md`). Build output stays on the VM in `/var/log/dom-deploy.log`; the run log shows product, step and SHAs only.
 - Note: the first deploy of each product after setup brings it to the newest green `main`, which can be newer than the commit in the table above.

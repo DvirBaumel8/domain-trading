@@ -62,6 +62,9 @@ class Service:
             return ""
         if self.late(order):
             return ""
+        if len(self.store.in_status("paid")) >= self.cfg.daily_letters:     # paid letters already wait for tomorrow: take no more money
+            opslog.log("day_is_full", "warning")
+            raise Busy()
         page = f"{self.cfg.base_url}/order/{order['link']}"
         payment_id, url = self.payments.create(order, page + "/paid", page)
         return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id) else ""
@@ -93,24 +96,43 @@ class Service:
     def send(self, order):
         """Posts a paid order once. Only the caller that wins the claim talks to the printer."""
         if self.late(order):
-            self._review(order, "the last day to mail has passed: refund", "paid")
+            self._refund(order, "the last day to mail has passed", "paid")
         elif self.store.claim_send(order["id"], self.cfg.daily_letters):
             self._post(order)
         else:
             opslog.log("letter_waits", "warning", order=order["id"])
 
-    def _post(self, order):
-        """The one place that reaches the printer."""
+    def _post(self, order, again=False):
+        """The one place that reaches the printer. `again`: an earlier try had no clear answer, so a no now proves nothing about that one."""
         if order["kind"] == "upload" and not self.store.file(order["id"]):
-            return self._review(order, "the customer's file is missing")
+            return self._stop(order, "the customer's file is missing", again)
         try:
             result = self.printer.post(order, self.pdf(order, preview=False))
         except Unclear as e:
             opslog.log("printer_unclear", "warning", order=order["id"], reason=str(e))      # stays `sending`; same id is asked again
         except Refused as e:
-            self._review(order, str(e))
+            self._stop(order, str(e), again)
         else:
             self.store.move(order["id"], "sending", "mailed", result=result)
+
+    def _stop(self, order, reason, again):
+        return self._review(order, reason) if again else self._refund(order, reason, "sending")
+
+    def _refund(self, order, reason, was):
+        """The letter was surely not posted: the customer gets the whole payment back, without waiting for a person."""
+        if self.store.move(order["id"], was, "refunding", result={"reason": reason}):
+            opslog.alert("letter_refund_started", "A paid letter was not posted and is refunded", order=order["id"], reason=reason)
+            self._pay_back(order)
+
+    def _pay_back(self, order):
+        try:
+            self.payments.refund(order)
+        except Unclear as e:
+            opslog.log("refund_unclear", "warning", order=order["id"], reason=str(e))       # `tick` asks again
+        except Refused as e:
+            self._review(order, str(e), "refunding")
+        else:
+            self.store.move(order["id"], "refunding", "refunded")
 
     def _review(self, order, reason, was="sending"):
         if self.store.move(order["id"], was, "review", result={"reason": reason}):
@@ -127,7 +149,9 @@ class Service:
             if self.store.now() - order["sent_at"] > RETRY_UNTIL:
                 self._review(order, "no clear answer from the printer")
             else:
-                self._post(order)
+                self._post(order, again=True)
+        for order in self.store.in_status("refunding", RETRY_AFTER):
+            self._pay_back(order)
         for order in self.store.in_status("paid"):
             self.send(order)
         self._track()

@@ -1,7 +1,8 @@
 """Letters by mail. HTTP routes only.
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
-    python3 app.py --tick          finish stuck orders and erase old details (every 5 minutes)"""
-import argparse, re
+    python3 app.py --tick          finish stuck orders and erase old details, once
+    python3 app.py --tick-every 300    serve, and do that every 300 seconds (the server image)"""
+import argparse, json, re, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -108,8 +109,12 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/style.css":
             return self.reply(200, pages.CSS, "text/css; charset=utf-8")
         if get and path == "/health":
-            return self.reply(200, '{"ok":true}', "application/json")
-        if letter.PATHS.get(path) in letter.open_kinds(cfg.live):
+            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit}), "application/json")
+        if get and path == "/robots.txt":
+            return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
+        if get and path == "/sitemap.xml":
+            return self.reply(200, pages.sitemap(cfg), "application/xml; charset=utf-8")
+        if letter.PATHS.get(path) in letter.open_kinds(cfg):
             kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
@@ -147,9 +152,19 @@ class Handler(BaseHTTPRequestHandler):
         return self.go(here)
 
 
+def keep_ticking(svc, seconds):
+    while True:
+        try:
+            svc.tick()
+        except Exception as e:
+            opslog.log("tick_failed", "error", kind=type(e).__name__)
+        time.sleep(seconds)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--tick", action="store_true")
+    p.add_argument("--tick-every", type=int, default=0)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8095)
     a = p.parse_args()
@@ -158,6 +173,8 @@ def main():
         opslog.log("tick_done", erased=svc.tick())
         return
     Handler.svc = svc
+    if a.tick_every:
+        threading.Thread(target=keep_ticking, args=(svc, a.tick_every), daemon=True).start()
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
 

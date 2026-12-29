@@ -1,5 +1,5 @@
 """Orders in one SQLite file. The only module that knows SQL. Statuses:
-draft -> paying -> paid -> sending -> mailed, or review (a person must look). A status only changes from the one the caller names."""
+draft -> paying -> paid -> sending -> mailed; refunding -> refunded when it was surely not posted; or review (a person must look). A status only changes from the one the caller names."""
 import json, sqlite3, threading, time
 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS orders (
@@ -77,10 +77,10 @@ class Store:
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
 
     def forget(self, draft_age, mailed_age):
-        """Unpaid drafts are deleted; a mailed order keeps its price and payment id but loses every name, address, word and file."""
+        """Unpaid drafts are deleted; a finished order keeps its price and payment id but loses every name, address, word and file."""
         t = self.now()
         gone = self._run("DELETE FROM orders WHERE status='draft' AND changed<?", (t - draft_age,))
         gone += self._run("DELETE FROM orders WHERE status='paying' AND changed<?", (t - mailed_age,))
-        gone += self._run("UPDATE orders SET details='{}' WHERE status='mailed' AND details<>'{}' AND changed<?", (t - mailed_age,))
+        gone += self._run("UPDATE orders SET details='{}' WHERE status IN ('mailed','refunded','review') AND details<>'{}' AND changed<?", (t - mailed_age,))
         self._run("DELETE FROM files WHERE order_id NOT IN (SELECT id FROM orders WHERE details<>'{}')")
         return gone

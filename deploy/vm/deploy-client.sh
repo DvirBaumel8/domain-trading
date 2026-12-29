@@ -6,7 +6,7 @@
 # Never prints a secret: the key goes to a 600 file in RUNNER_TEMP and is deleted on exit; output is dom-deploy's lines only.
 set -euo pipefail
 PRODUCT=${1:-} SHA=${2:-}
-[[ "$PRODUCT" =~ ^(api|avc|ghl)$ ]] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: deploy-client.sh api|avc|ghl <40-hex sha>" >&2; exit 2; }
+[[ "$PRODUCT" =~ ^(api|avc|ghl|letters)$ ]] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: deploy-client.sh api|avc|ghl|letters <40-hex sha>" >&2; exit 2; }
 note() { echo "$1"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$1" >>"$GITHUB_STEP_SUMMARY" || true; }
 if [ -z "${VM_DEPLOY_SSH_KEY:-}" ] || [ -z "${VM_DEPLOY_HOST:-}" ] || [ -z "${VM_DEPLOY_KNOWN_HOSTS:-}" ]; then
   note "deploy not configured, skipped ($PRODUCT $SHA): the oracle-vm environment needs VM_DEPLOY_SSH_KEY, VM_DEPLOY_HOST and VM_DEPLOY_KNOWN_HOSTS"

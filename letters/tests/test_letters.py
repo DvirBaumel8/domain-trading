@@ -59,10 +59,21 @@ class Clock:
         return self.t
 
 
+LIVE = {"LETTERS_LIVE": "1", "LETTERS_BASE_URL": "https://x.example", "LETTERS_BRAND": "X", "LETTERS_CONTACT": "help@x.example",
+        "PAYPAL_CLIENT_ID": "a", "PAYPAL_SECRET": "b", "LOB_API_KEY": "live_c"}
+
+
 class Pay(vendors.DemoPayments):
     """Answers each capture and lookup from a list; the last answer repeats."""
     def __init__(self, *answers):
-        self.answers, self.created = list(answers) or [True], 0
+        self.answers, self.created, self.refunds, self.refunded = list(answers) or [True], 0, [], []
+
+    def refund(self, order):
+        self.refunded.append(order["id"])
+        a = self.refunds.pop(0) if self.refunds else True
+        if isinstance(a, Exception):
+            raise a
+        return a
 
     def create(self, order, back, cancel):
         self.created += 1
@@ -180,12 +191,27 @@ class Letter(unittest.TestCase):
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
 
     def test_a_letter_with_an_unread_law_is_demo_only(self):
-        self.assertIn("debt", letter.open_kinds(False))
+        demo, live = config.Config({}), config.Config({**LIVE, "LETTERS_OFFER": "all"})
+        self.assertIn("debt", letter.open_kinds(demo))
         with mock.patch.dict(library.LAWS["15 U.S.C. 1692g"], read=""):
-            self.assertNotIn("debt", letter.open_kinds(True))
-            self.assertIn("deposit", letter.open_kinds(True))
+            self.assertNotIn("debt", letter.open_kinds(live))
+            self.assertIn("deposit", letter.open_kinds(live))
         with mock.patch.dict(library.LAWS["15 U.S.C. 1692g"], read="2026-12-29"):
-            self.assertIn("debt", letter.open_kinds(True))
+            self.assertIn("debt", letter.open_kinds(live))
+
+    def test_a_live_site_first_sells_only_the_customers_own_file_and_words(self):
+        cfg = config.Config(LIVE)
+        self.assertEqual(set(letter.open_kinds(cfg)), {"upload", "any"})
+        home = pages.home(cfg)
+        self.assertNotIn("ready letter", home)
+        self.assertNotIn("noindex", home)
+        self.assertIn("help@x.example", home)
+        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 3)
+        for text_ in (pages.terms(cfg), pages.privacy(cfg)):
+            self.assertNotIn("Draft", text_)
+        self.assertIn("Draft", pages.terms(config.Config({})))
+        self.assertIn("Disallow: /\n", pages.robots(config.Config({})))
+        self.assertIn("Disallow: /order/", pages.robots(cfg))
 
     def test_requests_the_leaders_do_not_cover(self):
         values, errors = letter.clean("hoa", {**GOOD, "note": "the last two budgets"})
@@ -257,10 +283,41 @@ class Flow(unittest.TestCase):
         self.assertEqual(o()["status"], "mailed")
         self.assertEqual(printer.posted[0], printer.posted[1])
 
-    def test_a_refusal_or_a_day_without_an_answer_goes_to_a_person(self):
+    def test_a_clear_no_from_the_printer_returns_the_money(self):
         s = service(printer=Printer(vendors.Refused("printer HTTP 422")))
         o = order(s); s.pay(o()); s.paid(o())
-        self.assertEqual(o()["status"], "review")
+        self.assertEqual((o()["status"], s.payments.refunded), ("refunded", [o()["id"]]))
+        self.assertIn("returned the whole payment", pages.order(s.cfg, o()))
+        s.tick()
+        self.assertEqual((len(s.printer.posted), len(s.payments.refunded)), (1, 1))
+        # An unclear refund is asked again; a refused one needs a person.
+        for second, end in ((True, "refunded"), (vendors.Refused("refund HTTP 422"), "review")):
+            s = service(printer=Printer(vendors.Refused("printer HTTP 422")))
+            s.payments.refunds = [vendors.Unclear("x"), second]
+            o = order(s); s.pay(o()); s.paid(o())
+            self.assertEqual(o()["status"], "refunding")
+            s.clock.t += 700
+            s.tick()
+            self.assertEqual(o()["status"], end)
+
+    def test_a_no_after_an_unclear_try_is_never_refunded_by_the_machine(self):
+        s = service(printer=Printer(vendors.Unclear("timeout"), vendors.Refused("printer HTTP 409")))     # the first try may have posted it
+        o = order(s); s.pay(o()); s.paid(o())
+        s.clock.t += 700
+        s.tick()
+        self.assertEqual((o()["status"], s.payments.refunded), ("review", []))
+
+    def test_no_new_money_while_paid_letters_wait_for_tomorrow(self):
+        s = service(LETTERS_DAILY_CAP="1")
+        a, b, c = order(s), order(s), order(s)
+        for o in (a, b):
+            s.pay(o()); s.paid(o())
+        self.assertEqual((a()["status"], b()["status"]), ("mailed", "paid"))
+        with self.assertRaises(Busy):
+            s.pay(c())
+        self.assertEqual(c()["status"], "draft")
+
+    def test_a_day_without_an_answer_goes_to_a_person(self):
         printer = Printer(vendors.Unclear("x"))
         s = service(printer=printer)
         o = order(s); s.pay(o()); s.paid(o())
@@ -318,7 +375,7 @@ class Flow(unittest.TestCase):
         s.store.move(o["id"], "paying", "paid")
         s.store.now = lambda: Clock.t + 3 * 86400
         s.tick()
-        self.assertEqual(s.store.by_link(o["link"])["status"], "review")
+        self.assertEqual((s.store.by_link(o["link"])["status"], s.payments.refunded), ("refunded", [o["id"]]))
         self.assertEqual(s.printer.posted, [])
 
     def test_details_are_erased(self):
@@ -423,6 +480,26 @@ class Vendors(unittest.TestCase):
             with self.subTest(bad):
                 self.assertFalse(self.paypal((201, self.captured(**bad)))[0].capture(self.O))
 
+    def test_refund_returns_the_whole_payment_once(self):
+        order_ = self.captured()
+        order_["purchase_units"][0]["payments"]["captures"][0]["id"] = "CAP1"
+        p, calls = self.paypal((200, order_), (201, {"status": "COMPLETED"}))
+        self.assertTrue(p.refund(self.O))
+        method, url, headers, body = calls[1]
+        self.assertEqual((method, url.rsplit("/v2/", 1)[1], headers["PayPal-Request-Id"], body), ("POST", "payments/captures/CAP1/refund", "refund-o1", b"{}"))
+        p, calls = self.paypal((200, self.captured(status="REFUNDED")))
+        self.assertTrue(p.refund(self.O))
+        self.assertEqual(len(calls), 1)
+        for answers in (((404, {}),), ((200, order_), (422, {}))):
+            with self.assertRaises(vendors.Refused):
+                self.paypal(*answers)[0].refund(self.O)
+
+    def test_the_payment_record_holds_the_order_page(self):
+        page = "https://foldedletters.example/order/" + "x" * 32
+        self.assertIn(page, vendors.PayPal._words(page))
+        self.assertLessEqual(len(vendors.PayPal._words(page)), 127)
+        self.assertNotIn("http", vendors.PayPal._words(page + "y" * 60))
+
     def test_already_captured_is_looked_up(self):
         p, calls = self.paypal((422, {"name": "UNPROCESSABLE_ENTITY"}), (200, self.captured()))
         self.assertTrue(p.capture(self.O))
@@ -446,8 +523,9 @@ class Vendors(unittest.TestCase):
         self.assertEqual(seen["headers"]["Idempotency-Key"], "o1")
         for part in (b'name="to[address_line1]"\r\n\r\n500 Main St', b'name="extra_service"\r\n\r\ncertified', b"%PDF"):
             self.assertIn(part, seen["body"])
-        with self.assertRaises(vendors.Refused):
-            vendors.Lob("live_x", lambda *a: (422, {})).post(self.O, b"%PDF")
+        for answer, error in (((422, {}), vendors.Refused), ((200, {}), vendors.Unclear)):
+            with self.assertRaises(error):
+                vendors.Lob("live_x", lambda *a, r=answer: r).post(self.O, b"%PDF")
         vendors.Lob("live_x", send).post({**self.O, "service": "certified_receipt"}, b"%PDF")
         self.assertIn(b'name="extra_service"\r\n\r\ncertified_return_receipt', seen["body"])
         vendors.Lob("live_x", send).post({**self.O, "service": "first_class"}, b"%PDF")
@@ -457,9 +535,9 @@ class Vendors(unittest.TestCase):
         self.assertEqual((lob.tracking("ltr_1"), asked), ("9400", [("GET", "https://api.lob.com/v1/letters/ltr_1")]))
 
     def test_live_mode_needs_everything(self):
-        env = {"LETTERS_LIVE": "1", "LETTERS_BASE_URL": "https://x.example", "PAYPAL_CLIENT_ID": "a", "PAYPAL_SECRET": "b", "LOB_API_KEY": "live_c"}
+        env = LIVE
         self.assertTrue(config.Config(env).live)
-        for k, v in (("LOB_API_KEY", "test_c"), ("LETTERS_BASE_URL", "http://x.example"), ("PAYPAL_SECRET", "")):
+        for k, v in (("LOB_API_KEY", "test_c"), ("LETTERS_BASE_URL", "http://x.example"), ("PAYPAL_SECRET", ""), ("LETTERS_CONTACT", ""), ("LETTERS_OFFER", "some")):
             with self.subTest(k), self.assertRaises(config.ConfigError):
                 config.Config({**env, k: v})
 

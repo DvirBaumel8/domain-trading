@@ -26,7 +26,7 @@ def page(cfg, title, body, index=False):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title>{robots}<link rel="stylesheet" href="/style.css"></head><body>{demo}<div class="wrap">'
             f'<header><a class="brand" href="/">{e(cfg.brand)}</a><span class="post">By mail</span></header><main>{body}</main>'
-            f'<footer class="soft">We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to. '
+            f'<footer class="soft">We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to. Questions: {_contact(cfg)}. '
             f'<a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a></footer></div></body></html>')
 
 
@@ -39,12 +39,14 @@ def home(cfg):
         return f'<li><a href="{k["path"]}">{e(k["title"])}</a></li>'
     own = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="{k["path"]}">{word}</a></div>'
                   for k, word in ((letter.KINDS["upload"], "Choose my file"), (letter.KINDS["any"], "Write my letter")))
-    kinds = [k for k in letter.open_kinds(cfg.live).values() if "group" in k]
+    kinds = [k for k in letter.open_kinds(cfg).values() if "group" in k]
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS)
+    ready = (f'<div class="card"><h2 style="margin-top:0">{len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
+             f'We write the letter, and you read it before you pay.</p>{ready}</div>') if kinds else ""
     return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""
 <h1>Mail a real letter from your phone.</h1>
-<p class="lead">Send your own file, write your own words, or fill in a ready letter. We print it and mail it. No printer, no stamps, no post office.</p>{own}
-<div class="card"><h2 style="margin-top:0">{len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. We write the letter, and you read it before you pay.</p>{ready}</div>
+<p class="lead">{"Send your own file, write your own words, or fill in a ready letter." if kinds else "Send your own file or write your own words."} We print it and mail it. No printer, no stamps, no post office.</p>{own}
+{ready}
 <h2>How it works</h2><ol><li>You type your details and the address it goes to.</li><li>You read the finished letter before you pay.</li>
 <li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
 
@@ -100,9 +102,11 @@ def form(cfg, kind, values, errors):
 
 STATUS = {
     "paying": ("We are checking your payment", "If you paid, this page will update within a few minutes. If you did not, you can go back and pay. You will not be charged twice."),
-    "paid": ("Paid. Your letter is next in line", "It goes to the printer shortly. You can close this page and come back to it."),
+    "paid": ("Paid. Your letter is next in line", "It goes to the printer soon, on a busy day by tomorrow. Keep the address of this page to come back to it."),
     "sending": ("Your letter is at the printer", "We are waiting for the printer to confirm. You can close this page and come back to it."),
     "review": ("We are looking into your letter", "Something stopped it, and a person needs to check. Your order is saved."),
+    "refunding": ("We could not mail this letter", "Your money is on its way back, to the way you paid. Check both addresses before you try again."),
+    "refunded": ("We could not mail this letter", "We returned the whole payment, to the way you paid. Your bank may take a few days to show it. Check both addresses before you try again."),
     "mailed": ("Your letter is on its way to USPS", "The printer has it. Keep this page: it is your record."),
 }
 
@@ -110,7 +114,8 @@ STATUS = {
 def order(cfg, o, late=False):
     base = f"/order/{o['link']}"
     if not o["values"]:
-        return page(cfg, "Your letter", f'<h1>This letter was sent</h1><p class="lead">We erased the names and addresses, as promised.</p>{_tracking(o)}')
+        title = "This letter was sent" if o["status"] == "mailed" else "This order is closed"
+        return page(cfg, "Your letter", f'<h1>{title}</h1><p class="lead">We erased the names and addresses, as promised.</p>{_tracking(o)}')
     v = o["values"]
     shown = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(o["kind"], v))
     sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(v, s)) + "</address>" for s in ("from", "to"))
@@ -120,7 +125,7 @@ def order(cfg, o, late=False):
                  'The addresses go on a page of their own in front.</p>')
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if o["kind"] == "upload" else "Open as PDF"}</a></p>'
     pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form>'
-           f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}. By paying you confirm that the details are right and that this is your own letter.</p>')
+           f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
@@ -140,15 +145,51 @@ def message(cfg, title, text):
     return page(cfg, title, f'<h1>{e(title)}</h1><p class="lead">{e(text)}</p><p><a class="btn" href="/">Start here</a></p>')
 
 
+def _draft(cfg):
+    return "" if cfg.live else '<p class="soft">Draft. Not in force: the service is not on sale yet.</p>'
+
+
+def _contact(cfg):
+    return f'<a href="mailto:{e(cfg.contact)}">{e(cfg.contact)}</a>'
+
+
 def terms(cfg):
-    return page(cfg, "Terms", """<h1>Terms</h1><p class="soft">Draft. Not in force: the service is not on sale yet.</p><ul>
-<li>You choose the words and the address, and you approve the letter before you pay.</li><li>We print it and hand it to USPS. We do not control how fast USPS delivers.</li>
-<li>We cannot promise that a company accepts your cancellation. Your agreement with it decides that.</li><li>We do not give legal advice.</li>
-<li>If we do not mail your letter, you get your money back.</li><li>Send only your own letters, and nothing threatening, false or illegal.</li></ul>""")
+    return page(cfg, "Terms", f"""<h1>Terms</h1>{_draft(cfg)}
+<h2>What you buy</h2><ul><li>One letter, printed and handed to USPS for you. The price on the button is the whole price: printing, envelope and postage. You pay once. There is no subscription.</li>
+<li>You choose the words, the file and the addresses, and you check them before you pay. We print them as they are.</li>
+<li>Your letter usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days. USPS decides how long delivery takes.</li></ul>
+<h2>Changes and money back</h2><ul><li>Once you pay, the letter goes to print and we cannot stop or change it.</li>
+<li>If we do not mail your letter, you get all your money back, to the way you paid.</li>
+<li>If we made a mistake in printing, write to us within 60 days and we mail it again or return your money.</li>
+<li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>
+<h2>What you may send</h2><ul><li>Only letters you have the right to send, in your own name or with permission.</li>
+<li>Nothing illegal, false, threatening, harassing, hateful or sexual. No fraud, no fake bills, no pretending to be a person, a company or an office. No bulk advertising.</li>
+<li>You may not use the service if United States law bars you or the person you write to from it.</li>
+<li>Our printing company checks mail too. Its rules for the mail it prints apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
+<li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
+<h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
+<li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
+<h2>Contact</h2><p>{_contact(cfg)}. We answer within 2 business days.</p>""", index=True)
 
 
 def privacy(cfg):
-    return page(cfg, "Privacy", """<h1>Privacy</h1><p class="soft">Draft. Not in force: the service is not on sale yet.</p><ul>
-<li>We use the names, the addresses and your file only to print and mail your letter.</li><li>We erase an unpaid letter after about a day, and the details of a mailed one after about 30 days.</li>
-<li>The printing company receives the letter and both addresses. The payment company handles your payment, and we never see your card.</li>
-<li>No ads, no tracking and no selling of data.</li><li>Your order page has a private address. Anyone you give it to can read the letter.</li></ul>""")
+    return page(cfg, "Privacy", f"""<h1>Privacy</h1>{_draft(cfg)}<ul>
+<li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
+<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase the words, the file and the addresses of a paid one about 30 days after it was mailed or refunded. We keep the price, the dates and the payment number, for our books.</li>
+<li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. Each of them keeps data by its own rules.</li>
+<li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
+<li>No ads, no tracking, no cookies from us, and no selling of data.</li>
+<li>Please do not send a full Social Security, bank or card number unless a form needs it.</li>
+<li>Want us to erase your letter sooner, or a question? Write to {_contact(cfg)}.</li></ul>""", index=True)
+
+
+def robots(cfg):
+    if not cfg.live:
+        return "User-agent: *\nDisallow: /\n"
+    return f"User-agent: *\nDisallow: /order/\nSitemap: {cfg.base_url}/sitemap.xml\n"
+
+
+def sitemap(cfg):
+    paths = ["/", *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

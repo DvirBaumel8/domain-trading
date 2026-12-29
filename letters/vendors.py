@@ -42,7 +42,7 @@ class DemoPayments:
     def capture(self, order):
         return True
 
-    lookup = capture
+    lookup = refund = capture
 
 
 class PayPal:
@@ -67,7 +67,7 @@ class PayPal:
         """(payment id, address where the customer approves)."""
         status, d = self._call("POST", "/v2/checkout/orders", {
             "intent": "CAPTURE",
-            "purchase_units": [{"custom_id": order["id"], "description": "Printing and mailing one letter",
+            "purchase_units": [{"custom_id": order["id"], "description": self._words(cancel),
                                 "amount": {"currency_code": "USD", "value": money(order["cents"])}}],
             "payment_source": {"paypal": {"experience_context": {
                 "brand_name": self._brand, "shipping_preference": "NO_SHIPPING", "user_action": "PAY_NOW",
@@ -77,6 +77,27 @@ class PayPal:
         if status not in (200, 201) or not d.get("id") or not link:
             raise Refused(f"payment create HTTP {status}")
         return d["id"], link
+
+    @staticmethod
+    def _words(page):
+        """PayPal keeps at most 127 characters. The order page is in it so that a customer who closed the page can find it again."""
+        words = "Printing and mailing one letter"
+        return f"{words}. Your order: {page}" if len(words) + len(page) <= 110 else words
+
+    def refund(self, order):
+        """Returns the whole payment. True when PayPal says it is on its way back. Asking again never refunds twice."""
+        pid = urllib.parse.quote(order["payment_id"], safe="")
+        status, d = self._call("GET", f"/v2/checkout/orders/{pid}")
+        captures = [c for unit in d.get("purchase_units", []) for c in unit.get("payments", {}).get("captures", [])] if status == 200 else []
+        if any(c.get("status") == "REFUNDED" for c in captures):
+            return True
+        paid = next((c["id"] for c in captures if c.get("status") == "COMPLETED"), "")
+        if not paid:
+            raise Refused(f"refund: no payment found, HTTP {status}")
+        status, d = self._call("POST", f"/v2/payments/captures/{urllib.parse.quote(paid, safe='')}/refund", {}, "refund-" + order["id"])
+        if status not in (200, 201) or d.get("status") not in ("COMPLETED", "PENDING"):
+            raise Refused(f"refund HTTP {status}")
+        return True
 
     def capture(self, order):
         """True only when the full amount arrived for this order."""
@@ -133,8 +154,10 @@ class Lob:
             fields["extra_service"] = config.SERVICES[order["service"]]["extra"]
         body, kind = _multipart(fields, pdf)
         status, d = self._send("POST", self.API, {"Authorization": self._auth, "Content-Type": kind, "Idempotency-Key": order["id"]}, body)
-        if status not in (200, 201) or not d.get("id"):
+        if status not in (200, 201):
             raise Refused(f"printer HTTP {status}")
+        if not d.get("id"):
+            raise Unclear("the printer's answer has no letter id")
         return {"letter_id": d["id"], "tracking": d.get("tracking_number") or "", "expected": d.get("expected_delivery_date") or ""}
 
     def tracking(self, letter_id):

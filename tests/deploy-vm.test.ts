@@ -44,21 +44,24 @@ beforeEach(() => {
   commit('ops/host-version-check.sh', 'echo "avc: git_sha=$(cat $FAKE/avc_live 2>/dev/null)"\necho "ghl-app: app=ghl-app version=1 sha=$(cat $FAKE/ghl_live 2>/dev/null)"\n');
   commit('src/a.ts', 'one');
   commit('ai-visibility-check/x.py', 'one');
+  commit('letters/app.py', 'one');
   sh(`git clone -q ${origin} ${root}/src && git clone -q ${origin} ${root}/avc/repo && git clone -q ${origin} ${root}/ghl/repo`, root);
   writeFileSync(join(fake, 'conf'), [
     `SRC=${root}/src`, `LOG=${root}/log`, `LOCK=${root}/lock`, 'VERIFY_TRIES=2', 'VERIFY_WAIT=0',
-    `API_DIR=${root}/api`, `AVC_DIR=${root}/avc`, `GHL_REPO=${root}/ghl/repo`, `GHL_UP=${fake}/bin/up-sqlite`,
+    `API_DIR=${root}/api`, `LETTERS_DIR=${root}/letters`, 'LETTERS_URL=http://letters', `AVC_DIR=${root}/avc`, `GHL_REPO=${root}/ghl/repo`, `GHL_UP=${fake}/bin/up-sqlite`,
     'AVC_SERVICE=avc', 'AVC_IMAGE=avc', 'AVC_CONTAINER=avc-avc-1', 'GHL_IMAGE=ghl-app', '',
   ].join('\n'));
   mkdirSync(join(root, 'api'));
+  mkdirSync(join(root, 'letters'));
   // docker: records each call; images in $FAKE/images; api container image in $FAKE/api_image; "bad" = the new container reports a wrong commit.
   bin('docker', `echo "docker $*" >> $FAKE/calls
 case "$1 $2" in
-  "inspect -f") cat $FAKE/api_image 2>/dev/null || exit 1 ;;
+  "inspect -f") case "$4" in letters-*) f=letters_image ;; *) f=api_image ;; esac; cat $FAKE/$f 2>/dev/null || exit 1 ;;
   "image inspect") grep -qx "$3" $FAKE/images 2>/dev/null; exit $? ;;
   "build -f") [ -e $FAKE/fail_build ] && exit 1; for a in "$@"; do [ "$prev" = -t ] && echo "$a" >> $FAKE/images; prev=$a; done ;;
   "tag "*) echo "$3" >> $FAKE/images ;;
-  "compose -p") echo "domain-api:$DOMAIN_API_SHA" > $FAKE/api_image
+  "compose -p") if [ "$3" = letters ]; then echo "letters:$LETTERS_SHA" > $FAKE/letters_image; h=$LETTERS_SHA; [ -e $FAKE/bad ] && [ "$h" != "$(cat $FAKE/good_sha 2>/dev/null)" ] && h=0000000; echo "$h" > $FAKE/letters_live; exit 0; fi
+     echo "domain-api:$DOMAIN_API_SHA" > $FAKE/api_image
      if [ -e $FAKE/bad ] && [ "$DOMAIN_API_SHA" != "$(cat $FAKE/good_sha 2>/dev/null)" ]; then echo 0000000 > $FAKE/api_live; else echo "$DOMAIN_API_SHA" > $FAKE/api_live; fi ;;
   "compose up") h=$(git -C ${root}/avc/repo rev-parse HEAD); [ -e $FAKE/bad ] && [ "$h" != "$(cat $FAKE/good_sha)" ] && h=0000000; echo "\${h:0:8}" > $FAKE/avc_live ;;
   "compose build") [ -e $FAKE/fail_build ] && exit 1; echo avc:local >> $FAKE/images ;;
@@ -67,11 +70,11 @@ exit 0`);
   // up-sqlite.sh as installed on the VM: checks out the sha in the GHL repo; "start" makes the container report it.
   bin('up-sqlite', `echo "up-sqlite $*" >> $FAKE/calls; git -C ${root}/ghl/repo fetch -q origin main && git -C ${root}/ghl/repo checkout -q --detach "$1" || exit 1
 [ "$2" = start ] || exit 0; h=$1; [ -e $FAKE/bad ] && [ "$h" != "$(cat $FAKE/good_sha)" ] && h=0000000; echo "$h" > $FAKE/ghl_live`);
-  bin('curl', 'echo "{\\"status\\":\\"ok\\",\\"commit\\":\\"$(cat $FAKE/api_live 2>/dev/null)\\"}"');
+  bin('curl', 'f=api_live; case "$*" in *//letters/health*) f=letters_live ;; esac; echo "{\\"status\\":\\"ok\\",\\"commit\\":\\"$(cat $FAKE/$f 2>/dev/null)\\"}"');
 });
 
 describe('dom-deploy.sh: arguments', () => {
-  it('refuses anything but api|avc|ghl and a 40-hex sha, also over SSH', () => {
+  it('refuses anything but api|avc|ghl|letters and a 40-hex sha, also over SSH', () => {
     const sha = 'a'.repeat(40);
     for (const args of [[], ['web', sha], ['api', 'abc1234'], ['api', sha.toUpperCase()], ['api', sha, 'x'], ['api', `${sha};id`]]) {
       expect(deploy(args).code).toBe(2);
@@ -132,6 +135,24 @@ describe('dom-deploy.sh: api', () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain('build or start failed');
     expect(calls()).not.toMatch(/compose -p domain-api .* up -d[\s\S]*compose -p domain-api .* up -d[\s\S]*compose/);
+  });
+});
+
+describe('dom-deploy.sh: letters', () => {
+  it('the first deploy builds and starts it; an api change does not touch it; a wrong live commit rolls back', () => {
+    const first = sh('git rev-parse HEAD');
+    const r = deploy(['letters', first]);
+    expect(r.out).toContain(`dom-deploy letters: deployed ${first}`);
+    expect(r.code).toBe(0);
+    expect(calls()).toContain(`docker build -f letters/Dockerfile --build-arg GIT_SHA=${first} -t letters:${first} .`);
+    expect(calls()).toContain(`docker compose -p letters -f ${root}/letters/repo/letters/deploy/compose.yml up -d`);
+    expect(calls()).not.toContain('domain-api');
+    expect(deploy(['letters', commit('src/a.ts', 'two')]).out).toContain('skipped: no change in its paths');
+    put('bad', '');
+    put('good_sha', first);
+    const bad = deploy(['letters', commit('letters/app.py', 'two')]);
+    expect(bad.code).toBe(1);
+    expect(bad.out).toContain(`rolled back to ${first}`);
   });
 });
 
@@ -264,8 +285,8 @@ describe('deploy-client.sh (the Actions side)', () => {
 
 describe('deploy-vm.yml', () => {
   const wf = readFileSync('.github/workflows/deploy-vm.yml', 'utf8');
-  it('runs after the three test workflows on main only, never on a pull request, in the oracle-vm environment, one at a time', () => {
-    expect(wf).toContain('workflows: [ci, avc-tests, ghl-app-tests]');
+  it('runs after the four test workflows on main only, never on a pull request, in the oracle-vm environment, one at a time', () => {
+    expect(wf).toContain('workflows: [ci, avc-tests, ghl-app-tests, letters-tests]');
     expect(wf).not.toMatch(/^\s*pull_request/m);
     expect(wf).toContain("github.event.workflow_run.conclusion == 'success'");
     expect(wf).toContain("github.event.workflow_run.event == 'push'");

@@ -1,0 +1,28 @@
+# Letters by mail on the Oracle VM: own project, own folder (/opt/letters).
+#   cd /opt/letters && LETTERS_SHA=<sha> docker compose -p letters -f repo/letters/deploy/compose.yml up -d
+# Caddy (container ghl-caddy-1, network `web`) reaches it as letters:8080; the host port is loopback only, for checks.
+name: letters
+services:
+  app:
+    image: letters:${LETTERS_SHA:?set LETTERS_SHA to the deployed commit}
+    restart: unless-stopped
+    env_file: /opt/letters/letters.env
+    ports:
+      - "127.0.0.1:8095:8080"
+    volumes:
+      - letters-data:/data
+    mem_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks:
+      web:
+        aliases: [letters]
+volumes:
+  letters-data:
+networks:
+  web:
+    external: true

@@ -33,9 +33,9 @@ KINDS.update(timeshare.kinds())
 PATHS = {k["path"]: name for name, k in KINDS.items()}
 
 
-def open_kinds(live):
+def open_kinds(cfg):
     """What the site offers. A letter that names a law nobody has read on its official page is shown in the demo only."""
-    return {name: k for name, k in KINDS.items() if not live or not library.unread(name)}
+    return {name: k for name, k in KINDS.items() if (cfg.offer == "all" or "group" not in k) and not (cfg.live and library.unread(name))}
 
 
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
