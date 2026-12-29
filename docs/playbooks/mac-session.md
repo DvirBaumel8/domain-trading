@@ -1,0 +1,27 @@
+# Playbook: the session on Dvir's Mac (planned for Wednesday 30 Dec 2026)
+
+For DOM in a **local Claude Code session on Dvir's Mac**, in this repo's folder, with Dvir present. Goal: DOM works on the server without Gavriel, and Letter Heron is one real letter away from opening.
+Start: `git pull`, read `CLAUDE.md`, this file, `docs/playbooks/vm-deploy.md`, `letters/README.md` and the newest part of `docs/requests/GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`. **Look before each step: skip what is already done.** Speak short plain Hebrew.
+
+**Always:** no key, password, code, address or env file content in the chat, a screenshot, a log or the repo. Dvir types every login, password and code. A secret goes from the provider's page straight into its place (the VM's env file or a GitHub secret), never through the chat. Before changing a file on the VM, copy it next to itself. No money, no card and no live switch in this session, except where a step says "Dvir's yes".
+
+| # | Step | Dvir | Minutes | Done when |
+|---|---|---|---|---|
+| 1 | **Can we get in?** `ssh` to the VM with the Mac's own entry; `docker ps`; free disk | nothing | 2 | all sites listed and up |
+| 2 | **Automatic deploys** (the 3 GitHub secrets): `vm-deploy.md`, "Steps 5 to 9 by DOM on Dvir's Mac". First install the current `deploy/vm/dom-deploy.sh` as `/usr/local/sbin/dom-deploy` | GitHub login if asked | 10 | the dry run is green with "nothing to do" |
+| 3 | **Letter Heron on the VM, demo**: `letters/README.md`, "Server install", if Gavriel did not finish work order 22 part D. Env: `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`, `LETTERS_CONTACT=help@letterheron.com`, `LETTERS_BASE_URL=https://letterheron.com`. Caddy: `letterheron.com`, and `www` redirected to it | nothing | 15 | `https://letterheron.com` says "Demo", one demo order ends well, the other sites answer as before, a push to `letters/` deploys by itself |
+| 4 | **Lob account** (free developer plan) and its **test** key into `/opt/letters/letters.env` as `LOB_TEST_KEY`. Stop if it asks for a card, a company document or a US company | email, password, code, terms | 10 | `proof.py` gave 5 PDFs; DOM looked at each |
+| 5 | **PayPal:** is the account personal or business? Changing it to business is free: Dvir's yes, he fills his own details. Then developer.paypal.com: one **sandbox** app, its two keys into the env file as `PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET`, restart, one play-money order | login, the business details | 15 | the sandbox order is paid; written down: is a card offered without a PayPal account, does the receipt show the order page |
+| 6 | **Lob's terms** next to our `/terms`: DOM reads Lob's page and lists differences | nothing | 5 | differences fixed in `letters/pages.py` or none |
+| 7 | **Off-VM backup** (gap B-1): show Dvir the free Oracle option and its exact limits; set it only if it costs $0 | yes or no | 10 | one backup exists, date written in `gaps.md` |
+| 8 | **Hand-made VM files into the repo** (gap V-1): copy `mem-floor`, `compose.oracle.yml`, `Caddyfile`, `rules.v4` to `deploy/vm/`, after reading each for secrets | nothing | 5 | committed, V-1 closed |
+
+**If time is left** (each stands alone):
+- Porkbun connector: porkbun.com → Account → API Access: lower it to "Manage, but no purchases" (Dvir, 1 minute).
+- Google Ads account for the keyword planner, if Gavriel did not finish work order 20: no campaign, no card (Dvir logs in).
+- Chrome Web Store trader verification: due about 16 January 2027 (Dvir's details).
+- OpenAI phone verification (Dvir).
+
+**Not in this session:** `LETTERS_LIVE=1`, live PayPal or Lob keys, a card at Lob, a real letter. They come right after it, when Dvir has seen the proofs and the sandbox order and said yes to the prices. Changing the VM's SSH key waits for Gavriel's last day (gap S-16).
+
+**At the end:** one commit with what was done (dates, no secrets): `letters/README.md` table, `vm-deploy.md`, `ops/live-manifest.json`, `gaps.md`, `brief-he.md`. Tell Dvir in 5 lines what works and what is left.

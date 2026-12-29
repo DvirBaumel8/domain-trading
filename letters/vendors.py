@@ -47,9 +47,10 @@ class DemoPayments:
 
 
 class PayPal:
-    API = "https://api-m.paypal.com"
+    API, SANDBOX = "https://api-m.paypal.com", "https://api-m.sandbox.paypal.com"
 
-    def __init__(self, client_id, secret, brand, send=http):
+    def __init__(self, client_id, secret, brand, send=http, api=API):
+        self.API = api
         self._auth, self._brand, self._send = f"{client_id}:{secret}", brand, send
 
     def _call(self, method, path, body=None, request_id=""):

@@ -588,6 +588,15 @@ class Vendors(unittest.TestCase):
         self.assertEqual(len({h["Idempotency-Key"] for h, _ in seen}), len(seen))
         self.assertNotIn("test_x", " ".join(lines))
 
+    def test_the_sandbox_is_for_the_demo_only(self):
+        keys = {"PAYPAL_SANDBOX_CLIENT_ID": "s", "PAYPAL_SANDBOX_SECRET": "t", "LETTERS_DB": ":memory:"}
+        demo = app.build(config.Config(keys))
+        self.assertEqual(demo.pay.API, vendors.PayPal.SANDBOX)
+        self.assertIsInstance(demo.printer, vendors.DemoPrinter)
+        self.assertIsInstance(app.build(config.Config({"LETTERS_DB": ":memory:"})).pay, vendors.DemoPayments)
+        live = app.build(config.Config({**LIVE, **keys}))
+        self.assertEqual(live.pay.API, "https://api-m.paypal.com")
+
     def test_live_mode_needs_everything(self):
         env = LIVE
         self.assertTrue(config.Config(env).live)

@@ -38,7 +38,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 51 everyday lette
 | Lob account (free; a card only for live letters, a separate yes) | Gavriel with Dvir at the login, work order 22 | approved 29 Dec 2026 |
 | Prices in `config.py` | Dvir's yes | open |
 | Proofs with a Lob **test** key (free): `proof.py` renders 5 made-up letters (own words, files with text at the edges and fonts not inside the file, certified, 9 pages) | Gavriel runs it, DOM reads them | work order 22 |
-| One PayPal sandbox order: is a card offered without a PayPal account, does the receipt show the order page | DOM | needs the PayPal account |
+| One PayPal sandbox order (`PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET` in the demo's env file; play money, the printer stays the demo one): is a card offered without a PayPal account, does the receipt show the order page | DOM on Dvir's Mac, 30 Dec | needs the PayPal login |
 | Lob's terms text against our `/terms` ("substantively the same"; DOM could not open the page) | DOM, Dvir reads the page | open |
 | Server install (below), with `LETTERS_LIVE=0` first | Gavriel over SSH, work order 22 | approved 29 Dec 2026 |
 | One real letter to Dvir's own choice of US address, paid by him, then `LETTERS_LIVE=1` for all | Dvir's yes for that amount | open |

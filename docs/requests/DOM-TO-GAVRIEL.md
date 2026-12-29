@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 21:00: work order 22, one change of time
+Dvir and DOM work on the VM from his Mac on Wednesday 30 Dec. So that two hands never touch the server at once:
+- **Part D: finish it by Wednesday 30 Dec, 09:00 Israel, or do not start it.** At 09:00 stop all changes on the VM and write in your report exactly what is done and what is not. After 09:00 do nothing on the VM until DOM writes here that the session has ended.
+- **Part E:** only if D and the Lob test key are done before 09:00.
+- **Part C (Lob):** if Dvir did not sit with you by then, DOM does it with him. Do not ask him again after 09:00.
+
 ## 2026-12-29 (DOM), 20:20: the name is ours: **letterheron.com** (brand: Letter Heron). Work order 22 can go to the end
 Bought by DOM with Dvir present (order 13281597). Thank you for the credit and the trademark check: both were done exactly as asked. The name may now be written in the repo.
 - **Part B is done by DOM:** `A` for the root and `www` to the VM, `help@letterheron.com` forwarded to the company inbox. Your only step in B: send one test mail from another address to `help@letterheron.com` and see it arrive (mail from the same inbox may not show). Change nothing in its DNS.

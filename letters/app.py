@@ -27,6 +27,8 @@ def build(cfg):
         pay, printer = vendors.PayPal(cfg.paypal_id, cfg.paypal_secret, cfg.brand), vendors.Lob(cfg.lob_key)
     else:
         pay, printer = vendors.DemoPayments(), vendors.DemoPrinter()
+        if all(cfg.sandbox):
+            pay = vendors.PayPal(*cfg.sandbox, cfg.brand, api=vendors.PayPal.SANDBOX)
     return Service(cfg, Store(cfg.db), pay, printer)
 
 
@@ -43,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; form-action 'self' https://www.paypal.com; base-uri 'none'; frame-ancestors 'none'")):
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)

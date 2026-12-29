@@ -55,6 +55,8 @@ class Config:
         self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")
         self.paypal_secret = env.get("PAYPAL_SECRET", "")
         self.lob_key = env.get("LOB_API_KEY", "")
+        # Demo only: PayPal's sandbox (play money), to try the whole payment before going live. The printer stays the demo one.
+        self.sandbox = ("", "") if self.live else (env.get("PAYPAL_SANDBOX_CLIENT_ID", ""), env.get("PAYPAL_SANDBOX_SECRET", ""))
         # Each posted letter costs us money, so a runaway day stops here and waits for a person.
         self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
