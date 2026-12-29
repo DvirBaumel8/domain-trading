@@ -274,7 +274,9 @@ class Flow(unittest.TestCase):
 
     def test_every_kind_has_a_price_for_every_service(self):
         for kind in letter.KINDS:
-            dated = {"first_class"} if "law" in letter.KINDS[kind] else set()      # no regular mail where the day of mailing must be proven
+            law = timeshare.LAWS.get(letter.KINDS[kind].get("law"), {})
+            dated = {"first_class"} if law else set()      # no regular mail where the day of mailing must be proven
+            dated |= {"certified"} if law.get("receipt") else set()      # the law names certified mail with return receipt
             self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
     def test_draft_limit(self):
@@ -396,11 +398,17 @@ class Web(unittest.TestCase):
         for part in (b'type="date"', b"10 days", b"Certified Mail"):
             self.assertIn(part, body)
         self.assertNotIn(b'value="first_class"', body)
-        self.assertEqual(self.ask("GET", "/cancel/timeshare/arizona")[0], 404)      # law not read yet
+        self.assertEqual(self.ask("GET", "/cancel/timeshare/california")[0], 404)      # read only on a copy, not the official site
+        self.assertEqual(self.ask("GET", "/cancel/timeshare/arizona")[0], 200)
+        virginia = self.ask("GET", "/cancel/timeshare/virginia")[2]
+        self.assertIn(b'value="certified_receipt"', virginia)
+        self.assertNotIn(b'value="certified"', virginia)
         today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
         self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": today})[0], 303)
         self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": today, "service": "first_class"})[0], 422)
         self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": "2026-01-01"})[0], 422)
+        self.assertEqual(self.ask("POST", "/cancel/timeshare/virginia", {**SHARE, "signed": today, "service": "certified"})[0], 422)
+        self.assertEqual(self.ask("POST", "/cancel/timeshare/louisiana", {**SHARE, "signed": today, "service": "certified_receipt"})[0], 303)
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})

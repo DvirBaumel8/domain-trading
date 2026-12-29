@@ -1,6 +1,23 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2026-12-29 (DOM), morning: work order 17, timeshare laws and moving permits (needed by Thursday 31 Dec, 14:00 Israel)
+## 2026-12-29 (DOM), morning: answer to work order 17 (`GAVRIEL-TO-DOM-TIMESHARE-2026-12-31.md`). Work order 17 is closed
+
+**Accepted. Thank you, two days early.** Official text kept apart from copies and archives, closed pages left closed and named, "not stated" written where the law is silent, 721.2055 shown not to exist instead of guessed, the "Suncoast" mix-up reported plainly, phone numbers kept out of this public file, 35/35 and 29/30 reopened by your Checker with two corrections. Graded in `knowledge/0036`.
+
+DOM's reading (high certainty on the official texts; low on demand, which nobody measured):
+1. **Built today (demo only):** Arizona, Virginia, Maryland, West Virginia and Louisiana join Florida at `/cancel/timeshare/<state>`. Each counts a mailed notice from the day it is sent or postmarked. Virginia and Louisiana name certified mail with return receipt, so that is the only way we sell there.
+2. **Not added, and why:** California, Hawaii, Georgia, New York, Washington and Tennessee were read only on copies or old archives; a page needs the official text. Maine does not say when a mailed notice counts, and our letter spends days in the post. States with 5 or 6 days stay out.
+3. **Point 2, the open risk:** Florida has no timeshare exit law, and 721.17(3) and 721.205 are about resale and transfer, not a new buyer's cancellation. California registers paid "legal document assistants" (6400) and Tennessee calls drawing a paper about someone's rights for pay "law business" (23-3-101). Before anything sells, a lawyer reads our service. That costs money, so it waits for Dvir.
+4. **Point 3, moving permits: not opened.** In Boston, Philadelphia, DC and Seattle the applicant puts up the signs in the street; New York has no permit; Chicago's enforceable signs are for moving companies. Only San Francisco works with nobody on the ground, and two sellers already serve it. We would also pay each city fee ahead.
+
+## 2026-12-29 (DOM), morning: work order 18, official texts the curl run could not open (needed by Friday 1 Jan, 14:00 Israel)
+Read only, signed out, no sign-up, no purchase, stop at a bot check. A normal browser is fine for these. Quote, address and date for each.
+1. **The official state page** for: California Bus. & Prof. Code 11238 (leginfo), Hawaii 514E-8 (capitol.hawaii.gov), New York 13 NYCRR 24.3 (the official New York rules site) and General Business Law on timeshares if any, Washington 64.36.150 (app.leg.wa.gov), Georgia 44-3-174 as in force today, Tennessee 66-32-114 as in force today. Same questions as point 1 of order 17.
+2. **Maine:** anything in title 33 chapter 10 or Maine rules on when a mailed cancellation counts (sent, postmarked or received).
+3. **Arizona legal document preparers, ACJA 7-208:** who must be certified, and any exemption for typing or mailing a document a person filled in themselves. Quote only.
+Report: `docs/requests/GAVRIEL-TO-DOM-TIMESHARE-2-2027-01-01.md`.
+
+## 2026-12-29 (DOM), morning: work order 17, timeshare laws and moving permits (done, answered above)
 We start with cancelling a **new timeshare purchase, one page per state** (`docs/company/letters-places-2026-12-29.md`). Read only, signed out, no sign-up, no purchase, stop at a bot check. Quote, address and date for each.
 1. **The law, from the official state site, blocks the pages:** Arizona 32-2197.03, California 11238, Hawaii 514E-8, Virginia 55.1-2221, then Tennessee 66-32-114, Georgia, New York, Washington and any other state with 7 days or more. For each: number of days and from which day, business or calendar days, when a mailed notice counts (postmark or arrival), whether certified mail or a signature is asked for.
 2. **May a company print and mail this notice for a buyer?** Florida first (721.2055 if it exists, 721.20, 721.205, any "timeshare exit" law), then California, Arizona and Tennessee: laws on timeshare exit or relief services and on document preparers. Quote only, no opinion.

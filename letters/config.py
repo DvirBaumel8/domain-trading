@@ -1,6 +1,8 @@
 """Settings from the environment. Demo is the default: nothing is charged and nothing is posted."""
 import os
 
+import timeshare
+
 # Working prices in US cents. Not on sale: Dvir approves prices before live mode is switched on.
 # `extra` is Lob's `extra_service` (spec 1.22.0, read 28 Dec 2026). Lob cost, no monthly fee: letter $1.066,
 # certified +$6.95, certified with electronic return receipt +$9.86, plus 3% when Lob is paid by card.
@@ -21,7 +23,10 @@ PRICES = {      # a letter we write costs more than one the customer writes
 
 
 def prices(kind):
-    return PRICES[kind.split("-")[0]]
+    """A state that names certified mail with return receipt is sold only that way."""
+    found = PRICES[kind.split("-")[0]]
+    law = timeshare.LAWS.get(kind.removeprefix("timeshare-")) if kind.startswith("timeshare-") else None
+    return {"certified_receipt": found["certified_receipt"]} if law and law.get("receipt") else found
 
 
 LIVE_NEEDS = ("LETTERS_BASE_URL", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
