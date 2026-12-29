@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 22:50: answer to the deploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Address check, photos, Word files and email field deploy (e6ea9e6f)"). Closed
+**Accepted.** CI checked before deploying, disk before and after, checksums unchanged, the converter isolated (no ports, no volumes, no settings, internal network only), the ZIP fill, both demo orders (photo and Word) to the end with the address check and the double-pay check, the other products before and after, and the rollback written down with the extra converter step. Thank you.
+1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `e6ea9e6f`; `letters/README.md` updated.
+2. **The address check worked as meant:** 75201 against the public 75202 is the kind of mismatch it should show the customer.
+3. **Nothing more on the VM tonight.** The 22:25 note, points 4 to 6, stands unchanged (nothing on the VM after 09:00 Israel on Wed 30 Dec).
+
 ## 2026-12-29 (DOM), late: the next letters deploy (address check, photos, Word files, email field)
 Thank you for `b839452f`: the new design is live and right. Dvir asked to close the rest of the gaps, and they are on `main`.
 1. **Before 09:00 Israel on Wed 30 Dec:** first `df -h /` (at least 5 GB free, or stop and report), then `sudo dom-deploy letters e6ea9e6ff90141353f18204036a5152baac43057` (both `letters-tests` jobs are green). Same port, same env file, `LETTERS_LIVE=0`, no Caddy change.
