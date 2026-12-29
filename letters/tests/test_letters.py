@@ -11,6 +11,7 @@ from pypdf import PdfReader, PdfWriter
 
 import addresses
 import app
+import companies
 import config
 import forms
 import guides
@@ -430,6 +431,8 @@ class Flow(unittest.TestCase):
             law = timeshare.LAWS.get(letter.KINDS[kind].get("law"), {})
             dated = {"first_class"} if law else set()      # no regular mail where the day of mailing must be proven
             dated |= {"certified"} if law.get("receipt") else set()      # the law names certified mail with return receipt
+            if companies.COMPANIES.get(letter.KINDS[kind].get("slug"), {}).get("proof"):
+                dated = {"first_class"}
             self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
     def test_emails_say_what_happened_once_and_only_when_asked(self):
@@ -596,6 +599,27 @@ class Upload(unittest.TestCase):
             self.assertNotIn(left_out, forms.FORMS)
         self.assertIn(library.FORMS, pages.home(config.Config({})))
         self.assertNotIn(library.FORMS, pages.home(config.Config(LIVE)))
+
+    def test_company_pages(self):
+        cfg = config.Config(LIVE)
+        for slug, c in companies.COMPANIES.items():
+            kind = f"company-{slug}"
+            self.assertIn(kind, letter.open_kinds(cfg))
+            self.assertTrue(c["source"].startswith("https://") and datetime.date.fromisoformat(c["read"]))
+            html = pages.form(cfg, kind, {}, {})
+            for text in (c["source"], c["short"][:20], f"We are not connected to {c['name']}", f"/cancel/{slug}"):
+                self.assertIn(text, html)
+            start = letter.KINDS[kind]["start"]
+            values, errors = letter.clean(kind, {**GOOD, **start})
+            self.assertEqual(errors, {})
+            self.assertEqual(addresses.place(values["to_zip"])[1], values["to_state"])
+            self.assertIn(f"/cancel/{slug}", pages.sitemap(cfg))
+            self.assertIn(f"/cancel/{slug}", pages.cancel(cfg))
+        self.assertIn('value="PO Box 54170"', pages.form(cfg, "company-la-fitness", {}, {}))
+        mine = letter.clean("company-la-fitness", {**GOOD, "to_line1": "9 Contract Rd"})[0]
+        self.assertEqual(mine["to_line1"], "9 Contract Rd")                   # the customer's own contract wins
+        self.assertNotIn("first_class", config.prices("company-vasa-fitness"))        # VASA asks for certified mail
+        self.assertIn("first_class", config.prices("company-la-fitness"))
 
     def test_printer_gets_an_address_page_and_the_right_sides(self):
         seen = {}

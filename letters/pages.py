@@ -1,6 +1,8 @@
 """The HTML. Every value typed by a person goes through `e`."""
+import datetime
 from html import escape as e
 
+import companies
 import config
 import guides
 import letter
@@ -26,7 +28,7 @@ def home(cfg):
     def link(k):
         return f'<li><a href="{k["path"]}">{e(k["title"])}</a></li>'
     shown = letter.open_kinds(cfg)
-    kinds = [k for k in shown.values() if "group" in k and k["group"] != library.FORMS]
+    kinds = [k for k in shown.values() if "group" in k and k["group"] != library.FORMS and "slug" not in k]
     official = [k for k in shown.values() if k.get("group") == library.FORMS]
     popular = "".join(f'<a class="tile" href="{shown[n]["path"]}"><h3>{e(shown[n]["title"])}</h3><p>{e(shown[n]["intro"])}</p></a>' for n in POPULAR if n in shown)
     popular = f'<h2>Ready letters to start with</h2><div class="grid">{popular}</div>' if popular else ""
@@ -34,7 +36,7 @@ def home(cfg):
                 f'We know where it goes, and we mail it there.</p><ul class="list">{"".join(link(k) for k in official)}</ul></div>') if official else ""
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
-             f'We write the letter, and you read it before you pay.</p>{ready}</div>') if kinds else ""
+             f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p></div>') if kinds else ""
     cheapest = dollars(min(config.prices("any").values()))
     three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
         ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
@@ -86,6 +88,7 @@ DONE = {"paid": 1, "sending": 2, "mailed": 3}
 
 def form(cfg, kind, values, errors):
     k = letter.KINDS[kind]
+    values = values or k.get("start", {})
 
     def f(*names):
         return "".join(_field(n, values, errors, k.get("labels", {}).get(n, ""), n in k.get("need", ())) for n in names)
@@ -116,7 +119,12 @@ def form(cfg, kind, values, errors):
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
     title, about, more = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "")
-    return page(cfg, title, f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{top}
+    facts = ""
+    if "slug" in k:
+        about, facts, more = _company(kind)
+    elif kind == "gym":
+        more += _companies(cfg)
+    return page(cfg, title, f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{facts}{top}
 <form method="post" action="{k["path"]}"{how}><div class="card"><h2>Who is it going to?</h2>{to}</div>
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{words}
 <div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
@@ -132,6 +140,39 @@ def _guide(kind):
     words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
     return title, about, (f'<h2>Sample letter</h2><p class="soft">With made-up details. Yours is written from what you fill in, and you read it before you pay.</p>'
                           f'<div class="letter">{sides}{words}</div><h2>Questions</h2>{questions(asked)}')
+
+
+def _company(kind):
+    """(search description, what the company says, a sample letter and questions)."""
+    c = companies.COMPANIES[letter.KINDS[kind]["slug"]]
+    day = datetime.date.fromisoformat(c["read"])
+    rows = "".join(f"<dt>{e(name)}</dt><dd>{e(text)}</dd>" for name, text in c["facts"])
+    facts = (f'<div class="card"><h2>The short answer</h2><p>{e(c["short"])}</p><dl>{rows}</dl><p class="soft">Source: <a href="{e(c["source"])}" rel="nofollow">'
+             f'{e(c["name"])}</a>, read {day:%B} {day.day}, {day.year}. It may have changed, and your own agreement comes first. We are not connected to {e(c["name"])}.</p></div>'
+             "<h2>Send the letter</h2>")
+    values = {**guides.DANA, "to_name": c.get("sample", c["name"]), **letter.KINDS[kind]["start"], "account": "A-10234", "note": ""}
+    words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
+    return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">With a made-up name and number. Yours is written from what you fill in, and you read it before you pay.</p>'
+        f'<div class="letter">{words}</div><h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel">Other things to cancel by mail</a></p>')
+
+
+def _companies(cfg):
+    shown = [k for k in letter.open_kinds(cfg).values() if "slug" in k]
+    if not shown:
+        return ""
+    return '<h2>Companies we looked up</h2><p>What each one says about cancelling, and where a letter goes.</p>' + _links(shown)
+
+
+def _links(kinds):
+    return f'<ul class="list card">{"".join(f"""<li><a href="{k["path"]}">{e(k["title"])}</a></li>""" for k in kinds)}</ul>'
+
+
+def cancel(cfg):
+    kinds = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.CANCEL and "slug" not in k]
+    ready = f"<h2>Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
+    return page(cfg, "Cancel by mail: memberships, services and contracts", f"""<h1>Cancel it in writing</h1>
+<p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{_companies(cfg)}{ready}""",
+                index=True, path="/cancel", about="Cancel a gym, a service or a contract by mail. What each company says about cancelling, where the letter goes, and a ready letter we print and mail.")
 
 
 STATUS = {
@@ -191,6 +232,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/prices", "/help", "/contact", *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

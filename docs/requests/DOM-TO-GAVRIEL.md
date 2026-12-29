@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM): work order 23, read 12 company pages in your browser
+Letter Heron now has a page for each company: how to cancel, where a letter goes. Every fact must come from the company itself. These pages do not open for DOM, so please open each one signed out, by hand, one at a time. No login, no form sent, no chat. If a page shows a challenge or refuses, write that and go on.
+1. Planet Fitness (its own help or FAQ page on cancelling) 2. 24 Hour Fitness `/members/cancel` 3. Life Time (cancel FAQ and club policy) 4. EoS Fitness (agreement terms; is the Dallas address for all states?) 5. Crunch 6. Anytime Fitness (US) 7. Gold's Gym 8. AARP help "How To Cancel Your AARP Membership" 9. DIRECTV residential terms 10. SiriusXM customer agreement 11. ADT help on cancelling 12. Xfinity (is there an official page with the mailing address, not a forum post?)
+**For each:** the URL, the page's own date if shown, the day you read it, and the exact words (short quotes) for: every way to cancel; whether a mailed letter is accepted, and whether it must be certified; the full mailing address or "your home club"; the notice period; fees. If the company does not accept a letter, say so: then we make no page. Never fill a gap from another site.
+Answer: `GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`. After the deploy below, not instead of it.
+
 ## 2026-12-29 (DOM), late: the next letters deploy (address check, photos, Word files, email field)
 Thank you for `b839452f`: the new design is live and right. Dvir asked to close the rest of the gaps, and they are on `main`.
 1. **Before 09:00 Israel on Wed 30 Dec:** first `df -h /` (at least 5 GB free, or stop and report), then `sudo dom-deploy letters e6ea9e6ff90141353f18204036a5152baac43057` (both `letters-tests` jobs are green). Same port, same env file, `LETTERS_LIVE=0`, no Caddy change.

@@ -3,6 +3,7 @@ import datetime, re, time
 
 from fpdf import FPDF
 
+import companies
 import forms
 import library
 import timeshare
@@ -31,6 +32,7 @@ KINDS.update({key: {"group": group, "path": path, "title": title, "company": com
                     "fields": tuple(f for f, _, _ in fields), "labels": {f: label for f, label, _ in fields}, "need": tuple(f for f, _, need in fields if need)}
               for key, (group, path, title, company, intro, fields, lines, tips) in library.LETTERS.items()})
 KINDS.update(timeshare.kinds())
+KINDS.update(companies.kinds())
 KINDS.update(forms.kinds())
 PATHS = {k["path"]: name for name, k in KINDS.items()}
 

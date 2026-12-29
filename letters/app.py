@@ -112,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self, method, path):
         cfg, get = self.svc.cfg, method == "GET"
-        simple = {"/": pages.home, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
+        simple = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
         if get and path in simple:
             return self.reply(200, simple[path](cfg))
         if get and path == "/style.css":

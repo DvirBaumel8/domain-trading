@@ -1,6 +1,7 @@
 """Settings from the environment. Demo is the default: nothing is charged and nothing is posted."""
 import os
 
+import companies
 import library
 import timeshare
 
@@ -17,6 +18,7 @@ PRICES = {      # a letter we write costs more than one the customer writes
     "written": {"certified_receipt": 2295, "certified": 1995, "first_class": 795},       # every letter in library.py
     "plain": {"first_class": 795, "certified": 1995, "certified_receipt": 2295},         # the same, where proof is rarely needed
     "personal": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
+    "company": {"certified": 1995, "certified_receipt": 2295, "first_class": 795},       # a cancellation: proof first
     "timeshare": {"certified_receipt": 2295, "certified": 1995},      # a date matters, so never without proof of mailing
     "upload": {"first_class": 495, "certified": 1495, "certified_receipt": 1795},
     "form": {"certified": 1495, "certified_receipt": 1795, "first_class": 495},       # an official form: proof of mailing first
@@ -25,10 +27,12 @@ PRICES = {      # a letter we write costs more than one the customer writes
 
 
 def prices(kind):
-    """A state that names certified mail with return receipt is sold only that way."""
+    """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it."""
     if kind in library.LETTERS:
         return PRICES[library.PRICE_OF.get(library.LETTERS[kind][0], "written")]
     found = PRICES[kind.split("-")[0]]
+    if companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof"):
+        return {s: cents for s, cents in found.items() if SERVICES[s]["extra"]}
     law = timeshare.LAWS.get(kind.removeprefix("timeshare-")) if kind.startswith("timeshare-") else None
     return {"certified_receipt": found["certified_receipt"]} if law and law.get("receipt") else found
 
