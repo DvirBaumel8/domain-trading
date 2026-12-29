@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-23T00:55:00+02:00",
+  "updated": "2026-12-29T22:25:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -208,6 +208,18 @@
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-audit-app/app.py); ops/host-version-check.sh on the VM"
       },
       "note": "Marketplace app draft, not submitted. Inferred, not reported: bf7c516f (Gavriel, 19 Dec 2026 14:35 IST: all 59 Python files in the container byte-identical to /opt/audit/repo at bf7c516f, container created 18 Dec 2026 19:39 UTC). The next build passes --build-arg GIT_SHA so the app reports it."
+    },
+    {
+      "key": "host:letters",
+      "surface": "letters",
+      "name": "Letter Heron",
+      "host": "letterheron.com",
+      "expected_public": true,
+      "expected_commit": "42c57022",
+      "live_source": {
+        "commit": "public GET https://letterheron.com/health (field commit)"
+      },
+      "note": "Letters by mail, demo only (LETTERS_LIVE=0, LETTERS_OFFER=plain: nothing is charged or mailed). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Every green letters-tests on main redeploys it through deploy-vm.yml: update expected_commit in that change or after it."
     },
     {
       "key": "chrome-ext",

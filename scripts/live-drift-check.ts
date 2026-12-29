@@ -1,5 +1,5 @@
 // CR-live-manifest-and-drift-check-2026-12-19: live state vs ops/live-manifest.json (.github/workflows/live-drift.yml).
-// Read-only: GETs on an allow-list only (the public Apify Store API, the domain API /health/ping), no token, no secret, no retry loop.
+// Read-only: GETs on an allow-list only (the public Apify Store API, the domain API /health/ping, the letters site /health), no token, no secret, no retry loop.
 // `node scripts/live-drift-check.ts [--manifest ops/live-manifest.json] [--usage-dir DIR | --usage FILE] [--chrome-manifest chrome-ext/manifest.json]`
 // The usage file (apify-usage branch, written by apify-usage.yml with its own token) gives isPublic, id and build for every actor,
 // private ones included. AVC and GHL SHAs are not readable from outside (by design): those rows say NOT CHECKED FROM CI, and
@@ -22,7 +22,7 @@ export interface Row { surface: string; field: string; expected: string; live: s
 export interface KnownDrift { field: string; live_recorded?: string; reason: string; since?: string }
 export interface Entry {
   key: string;
-  surface: 'apify-actor' | 'domain-api' | 'avc' | 'ghl-app' | 'ghl-audit-app' | 'chrome-extension';
+  surface: 'apify-actor' | 'domain-api' | 'avc' | 'ghl-app' | 'ghl-audit-app' | 'chrome-extension' | 'letters';
   name: string;
   actor_id?: string;
   host?: string;
@@ -125,8 +125,7 @@ export async function check(inp: Inputs): Promise<Row[]> {
   const fetchFn = inp.fetchFn ?? fetch;
   const sleep = inp.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const entries = inp.manifest.entries;
-  const api = entries.find((e) => e.surface === 'domain-api');
-  const hosts = ['api.apify.com', ...(api?.host ? [api.host] : [])];
+  const hosts = ['api.apify.com', ...entries.filter((e) => (e.surface === 'domain-api' || e.surface === 'letters') && e.host).map((e) => e.host!)];
   const rows: Row[] = [];
 
   // The usage file: fresh enough to stand for live state?
@@ -192,6 +191,10 @@ export async function check(inp: Inputs): Promise<Row[]> {
       const why = 'error' in r ? `/health/ping: ${r.error}` : undefined;
       rows.push(compare(e, 'version', e.expected_version, b ? str(b.version) : null, (x, y) => x === y, why ?? 'no version in the answer'));
       rows.push(compare(e, 'commit', e.expected_commit, b ? str(b.commit) : null, sameCommit, why ?? 'no commit in the answer'));
+    } else if (e.surface === 'letters') { // public /health: {"ok": true, "commit": "<sha>"}
+      const r = await getJson(fetchFn, `https://${e.host}/health`, hosts, sleep);
+      const b = 'error' in r ? null : obj(r.body);
+      rows.push(compare(e, 'commit', e.expected_commit, b ? str(b.commit) : null, sameCommit, 'error' in r ? `/health: ${r.error}` : 'no commit in the answer'));
     } else if (e.surface === 'chrome-extension') {
       rows.push(compare(e, 'version (repo package)', e.expected_version, inp.chromeVersion, (x, y) => x === y, 'chrome-ext/manifest.json not readable'));
       rows.push({ surface: e.name, field: 'public (Web Store)', expected: String(e.expected_public), live: 'not checked', status: 'NOT CHECKED', note: 'no Store item id recorded; the Store has no public API without one' });

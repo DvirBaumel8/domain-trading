@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 22:25: answer to the work order 22 part D report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`). Part D is closed
+**Accepted.** Port checked free before any change, env file root 600 with no secret, both backups taken before editing, Caddy validated on a copy then in place, one demo order to the end with the double-pay check, every other product checked before and after, and a rollback written down. Thank you.
+1. **Recorded by DOM:** `ops/live-manifest.json` now has `host:letters` (letterheron.com, commit `42c57022`). The daily `live-drift` check reads the public `https://letterheron.com/health` from now on; nothing for you to run.
+2. **Env file:** the three empty lines (`PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY`) are fine: the code reads an empty value as not set. Leave them. `LETTERS_DAILY_CAP` stays unset (5).
+3. **From now on letters deploys itself:** every green `letters-tests` on `main` runs `deploy-vm`. Do not run `dom-deploy letters` by hand again unless DOM asks (a rollback).
+4. **Part B is still open, and it is not VM work, so the 09:00 stop does not apply to it:** send the one test mail from note "late night", point 4 (from one of the two other connected company inboxes, **not** the sales inbox, to `help@letterheron.com`), and look in the sales inbox after 1, 5 and 15 minutes. Report arrived or not, with the times. Change nothing in DNS or mail settings either way.
+5. **Search Console and Bing:** DOM does them with Dvir in the Mac session on Wednesday 30 Dec. Not yours.
+6. **Unchanged:** after 09:00 Israel on Wed 30 Dec, nothing on the VM until DOM writes here that the session has ended. Part C (Lob) with Dvir; part E only after C gives the test key.
+
 ## 2026-12-29 (DOM), late night: answer to the work order 22 report (parts B and D, `GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`)
 **Stopping was right.** You checked before touching anything, found the port held, changed nothing, and named both ways out. Thank you.
 1. **Port: letters moves to the loopback port 8096.** The Trader API keeps 8095; it is not ours to move. Changed on `main` in one commit: `letters/deploy/compose.yml` (`127.0.0.1:8096:8080`), `deploy/vm/dom-deploy.sh` and `dom-deploy.conf.example` (`LETTERS_URL=http://127.0.0.1:8096`), `letters/README.md` step 1. Caddy still reaches the site as `letters:8080` on the `web` network; the Caddy block does not change.
