@@ -11,7 +11,10 @@ from pypdf import PdfReader, PdfWriter
 import app
 import config
 import forms
+import guides
+import info
 import letter
+import look
 import library
 import pages
 import proof
@@ -192,6 +195,24 @@ class Letter(unittest.TestCase):
             key = {"amount": "owed"}.get(field, "warranty")
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
 
+    def test_the_guides_show_a_letter_we_would_really_print(self):
+        for key, (title, about, answers, questions) in guides.GUIDES.items():
+            with self.subTest(key):
+                values, errors = letter.clean(key, {"account": "", "note": "", **guides.DANA, **answers})
+                self.assertEqual(errors, {})
+                self.assertNotRegex(" ".join(letter.paragraphs(key, values)), r"[{}]|\$\$|\.\.")
+                self.assertLessEqual(len(title), 60)
+                self.assertLessEqual(len(about), 160)
+                self.assertGreaterEqual(len(questions), 5)
+                words = about + " ".join(q + a for q, a in questions)
+                self.assertNotRegex(words, r"\$\d")                                # prices live in config.py only
+                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*", words):
+                    self.assertIn(law.rstrip("."), library.LAWS)
+                self.assertIn("Sample letter", pages.form(config.Config(LIVE), key, {}, {}))
+        page = pages.form(config.Config(LIVE), "resign", {}, {})
+        self.assertIn('<link rel="canonical" href="https://x.example/work/resignation-letter">', page)
+        self.assertIn('<meta name="description"', page)
+
     def test_a_letter_with_an_unread_law_is_demo_only(self):
         demo, live = config.Config({}), config.Config({**LIVE, "LETTERS_OFFER": "all"})
         self.assertIn("debt", letter.open_kinds(demo))
@@ -218,10 +239,11 @@ class Letter(unittest.TestCase):
         self.assertNotIn("ready letter", home)
         self.assertNotIn("noindex", home)
         self.assertIn("help@x.example", home)
-        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 3)
-        for text_ in (pages.terms(cfg), pages.privacy(cfg)):
+        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 6)
+        self.assertNotIn("ready letter", info.prices(cfg))
+        for text_ in (info.terms(cfg), info.privacy(cfg)):
             self.assertNotIn("Draft", text_)
-        self.assertIn("Draft", pages.terms(config.Config({})))
+        self.assertIn("Draft", info.terms(config.Config({})))
         self.assertIn("Disallow: /\n", pages.robots(config.Config({})))
         self.assertIn("Disallow: /order/", pages.robots(cfg))
 
@@ -639,6 +661,19 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("GET", page + "/paid")[1]["Location"], page)
         self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
         self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
+
+    def test_the_pages_people_read_before_they_trust_us(self):
+        home = self.ask("GET", "/")[2]
+        for path in ("/prices", "/help", "/contact", "/terms", "/privacy", "/upload", "/letter"):
+            self.assertIn(f'href="{path}"'.encode(), home)
+            self.assertEqual(self.ask("GET", path)[0], 200)
+        for path, kind in (("/icon.svg", "image/svg+xml"), ("/young-serif.woff2", "font/woff2"), ("/style.css", "text/css; charset=utf-8")):
+            status, headers, _ = self.ask("GET", path)
+            self.assertEqual((status, headers["Content-Type"]), (200, kind))
+        shown = self.ask("GET", "/prices")[2].decode()
+        for kind in ("any", "resign"):
+            for cents in config.prices(kind).values():
+                self.assertIn(look.dollars(cents), shown)
 
     def test_request_pages_show_their_own_labels(self):
         status, _, body = self.ask("GET", "/request/mortgage-error")

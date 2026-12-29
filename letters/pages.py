@@ -2,56 +2,58 @@
 from html import escape as e
 
 import config
+import guides
 import letter
 import library
 import upload
+from look import HERON, dollars, page, questions, steps
 
-CSS = """:root{--ink:#1c2430;--soft:#5b6675;--paper:#fffdf8;--bg:#f3efe6;--line:#ddd5c5;--stamp:#b3372b;--go:#1d4f47}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--go)}.wrap{max-width:720px;margin:0 auto;padding:20px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 26px}
-.brand{font:700 20px Georgia,serif;color:var(--ink);text-decoration:none}.post{border:2px solid var(--stamp);color:var(--stamp);border-radius:4px;padding:2px 9px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;transform:rotate(-3deg)}
-h1{font:700 clamp(30px,7vw,44px)/1.12 Georgia,serif;margin:0 0 14px;text-wrap:balance}h2{font:700 22px Georgia,serif;margin:34px 0 10px}.lead{font-size:19px;color:var(--soft);margin:0 0 22px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.btn{display:inline-block;background:var(--go);color:#fff;border:0;border-radius:9px;padding:14px 22px;font:600 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}.wide{width:100%;text-align:center}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e0a63b;outline-offset:2px}
-label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #b9b1a1;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto}summary{font:700 17px Georgia,serif;padding:13px 0;cursor:pointer;border-top:1px solid var(--line)}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list a{display:block;padding:11px 0}
-.row{display:grid;grid-template-columns:1fr 92px 98px;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font:700 18px Georgia,serif}
-.err{color:var(--stamp);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;padding:9px 18px;text-align:center;font-size:15px}
-.letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}
-ol{padding-left:22px}li{margin:7px 0}footer{border-top:1px solid var(--line);margin-top:44px;padding-top:16px}"""
+POPULAR = ("resign", "gym", "foia", "invoice", "service", "medical")       # shown first, when they are open
+START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
+         ("When does it arrive?", "The printer hands it to USPS, normally within 2 business days. USPS then lists 1 to 5 days for First-Class Mail. It is an estimate."),
+         ("What if you do not mail it?", "You get all your money back, to the way you paid."),
+         ("Do I need an account?", "No. You pay once, and nothing renews."))
 
 
-def page(cfg, title, body, index=False):
-    demo = "" if cfg.live else '<div class="demo">Demo: nothing is charged and no letter is mailed.</div>'
-    robots = "" if index and cfg.live else '<meta name="robots" content="noindex">'
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{e(title)}</title>{robots}<link rel="stylesheet" href="/style.css"></head><body>{demo}<div class="wrap">'
-            f'<header><a class="brand" href="/">{e(cfg.brand)}</a><span class="post">By mail</span></header><main>{body}</main>'
-            f'<footer class="soft">We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to. Questions: {_contact(cfg)}. '
-            f'<a href="/terms">Terms</a> &middot; <a href="/privacy">Privacy</a></footer></div></body></html>')
-
-
-def dollars(cents):
-    return f"${cents // 100}.{cents % 100:02d}"
+def _art():
+    """A letter and its envelope, drawn with the page's own shapes."""
+    return (f'<div class="art" aria-hidden="true"><div class="sheet"><p>Dana Example<br>210 King St<br>San Francisco, CA 94107</p><p>To Example Company:</p>'
+            f'<p>This letter is my notice that I am resigning from my position as store manager. My last day of work will be February 12, 2027.</p></div>'
+            f'<div class="env">Dana Example<br>210 King St<b>Example Company<br>475 Example Ave<br>Austin, TX 78701</b><i>{HERON}</i></div></div>')
 
 
 def home(cfg):
     def link(k):
         return f'<li><a href="{k["path"]}">{e(k["title"])}</a></li>'
-    own = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="{k["path"]}">{word}</a></div>'
-                  for k, word in ((letter.KINDS["upload"], "Choose my file"), (letter.KINDS["any"], "Write my letter")))
-    kinds = [k for k in letter.open_kinds(cfg).values() if "group" in k and k["group"] != library.FORMS]
-    official = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.FORMS]
-    official = (f'<div class="card"><h2 style="margin-top:0">{library.FORMS}</h2><p>Fill in the official form and upload it. '
+    shown = letter.open_kinds(cfg)
+    kinds = [k for k in shown.values() if "group" in k and k["group"] != library.FORMS]
+    official = [k for k in shown.values() if k.get("group") == library.FORMS]
+    popular = "".join(f'<a class="tile" href="{shown[n]["path"]}"><h3>{e(shown[n]["title"])}</h3><p>{e(shown[n]["intro"])}</p></a>' for n in POPULAR if n in shown)
+    popular = f'<h2>Ready letters to start with</h2><div class="grid">{popular}</div>' if popular else ""
+    official = (f'<div class="card"><h2>{library.FORMS}</h2><p>Fill in the official form and upload it. '
                 f'We know where it goes, and we mail it there.</p><ul class="list">{"".join(link(k) for k in official)}</ul></div>') if official else ""
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
-    ready = (f'<div class="card"><h2 style="margin-top:0">{len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
+    ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}</div>') if kinds else ""
-    return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""
+    cheapest = dollars(min(config.prices("any").values()))
+    three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
+        ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF. Add the two addresses."),
+        ("Read it, then pay once", "You see the finished letter and the whole price first. PayPal takes the payment."),
+        ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
+    return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""<section class="hero"><div>
 <h1>Mail a real letter from your phone.</h1>
-<p class="lead">{"Send your own file, write your own words, or fill in a ready letter." if kinds else "Send your own file or write your own words."} We print it and mail it. No printer, no stamps, no post office.</p>{own}
+<p class="lead">{"Send your own file, write your own words, or fill in a ready letter." if kinds else "Send your own file or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
+<div class="go"><a class="btn" href="/upload">Mail a PDF</a><a class="btn two" href="/letter">Write a letter</a></div>
+<ul class="facts"><li>From {cheapest}, postage included</li><li>No account</li><li>Read it before you pay</li></ul></div>{_art()}</section>
+{popular}
+<h2>How it works</h2><div class="grid">{three}</div>
+<h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. <a href="/prices">See all prices</a>.</p>
 {ready}{official}
-<h2>How it works</h2><ol><li>You type your details and the address it goes to.</li><li>You read the finished letter before you pay.</li>
-<li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
+<h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
+                about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
+
+
+FILL = {"from_name": "name", "from_line1": "address-line1", "from_line2": "address-line2", "from_city": "address-level2", "from_state": "address-level1", "from_zip": "postal-code"}
 
 
 def _field(name, values, errors, label="", need=False):
@@ -60,6 +62,10 @@ def _field(name, values, errors, label="", need=False):
     label = label or usual
     v, bad = e(values.get(name, "")), errors.get(name)
     more = f' id="{name}" name="{name}"' + (" required" if required else "") + (f' aria-invalid="true" aria-describedby="{name}-e"' if bad else "")
+    if name in FILL:        # the browser may offer the customer's own saved address
+        more += f' autocomplete="{FILL[name]}"'
+    if name.endswith("_zip"):
+        more += ' inputmode="numeric"'
     if name.endswith("_state"):
         box = f"<select{more}><option value=''>-</option>" + "".join(f"<option{' selected' if s == values.get(name) else ''}>{s}</option>" for s in letter.STATES) + "</select>"
     elif name in ("note", "body"):
@@ -70,6 +76,10 @@ def _field(name, values, errors, label="", need=False):
         box = f'<input{more} maxlength="{longest}" value="{v}">'
     return (f'<div><label for="{name}">{e(label)}{"" if required else " (optional)"}</label>{box}'
             + (f'<p class="err" id="{name}-e">{e(bad)}</p>' if bad else "") + "</div>")
+
+
+BUY, SENT = ("Your details", "Read it", "Pay once"), ("Paid", "At the printer", "On its way to USPS")
+DONE = {"paid": 1, "sending": 2, "mailed": 3}
 
 
 def form(cfg, kind, values, errors):
@@ -92,19 +102,30 @@ def form(cfg, kind, values, errors):
               + '<p class="soft">The mailing address printed in the official form. It is the same for everyone.</p>')
     if letter.takes_file(kind):
         bad, how = errors.get("file"), ' enctype="multipart/form-data"'
-        words = ('<div class="card"><h2 style="margin-top:0">Your file</h2><div><label for="file">PDF file</label>'
+        words = ('<div class="card"><h2>Your file</h2><div><label for="file">PDF file</label>'
                  f'<input id="file" name="file" type="file" accept="application/pdf,.pdf" required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
                  + f'<p class="soft">Up to {upload.MAX_PAGES} pages, US Letter, 5 MB. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
-    return page(cfg, k["title"], f"""<h1>{e(k["title"])}</h1><p class="lead">{e(k["intro"])}</p>{top}
-<form method="post" action="{k["path"]}"{how}><div class="card"><h2 style="margin-top:0">Who is it going to?</h2>{to}</div>
-<div class="card"><h2 style="margin-top:0">Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}</div>{words}
-<div class="card"><h2 style="margin-top:0">How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
+    title, about, more = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "")
+    return page(cfg, title, f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{top}
+<form method="post" action="{k["path"]}"{how}><div class="card"><h2>Who is it going to?</h2>{to}</div>
+<div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}</div>{words}
+<div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>""", index=not errors)
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"])
+
+
+def _guide(kind):
+    """(heading, search description, a sample letter and questions) for the letters people search for most."""
+    title, about, answers, asked = guides.GUIDES[kind]
+    values = {"account": "", "note": "", **guides.DANA, **answers}
+    sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(values, s)) + "</address>" for s in ("from", "to"))
+    words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
+    return title, about, (f'<h2>Sample letter</h2><p class="soft">With made-up details. Yours is written from what you fill in, and you read it before you pay.</p>'
+                          f'<div class="letter">{sides}{words}</div><h2>Questions</h2>{questions(asked)}')
 
 
 STATUS = {
@@ -136,9 +157,9 @@ def order(cfg, o, late=False):
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
-        return page(cfg, "Check your letter", f'<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
+        return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
-    return page(cfg, title, f'<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}')
+    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}')
 
 
 def _tracking(o):
@@ -152,44 +173,6 @@ def message(cfg, title, text):
     return page(cfg, title, f'<h1>{e(title)}</h1><p class="lead">{e(text)}</p><p><a class="btn" href="/">Start here</a></p>')
 
 
-def _draft(cfg):
-    return "" if cfg.live else '<p class="soft">Draft. Not in force: the service is not on sale yet.</p>'
-
-
-def _contact(cfg):
-    return f'<a href="mailto:{e(cfg.contact)}">{e(cfg.contact)}</a>'
-
-
-def terms(cfg):
-    return page(cfg, "Terms", f"""<h1>Terms</h1>{_draft(cfg)}
-<h2>What you buy</h2><ul><li>One letter, printed and handed to USPS for you. The price on the button is the whole price: printing, envelope and postage. You pay once. There is no subscription.</li>
-<li>You choose the words, the file and the addresses, and you check them before you pay. We print them as they are.</li>
-<li>Your letter usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days. USPS decides how long delivery takes.</li></ul>
-<h2>Changes and money back</h2><ul><li>Once you pay, the letter goes to print and we cannot stop or change it.</li>
-<li>If we do not mail your letter, you get all your money back, to the way you paid.</li>
-<li>If we made a mistake in printing, write to us within 60 days and we mail it again or return your money.</li>
-<li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>
-<h2>What you may send</h2><ul><li>Only letters you have the right to send, in your own name or with permission.</li>
-<li>Nothing illegal, false, threatening, harassing, hateful or sexual. No fraud, no fake bills, no pretending to be a person, a company or an office. No bulk advertising.</li>
-<li>You may not use the service if United States law bars you or the person you write to from it.</li>
-<li>Our printing company checks mail too. Its rules for the mail it prints apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
-<li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
-<h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
-<li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
-<h2>Contact</h2><p>{_contact(cfg)}. We answer within 2 business days.</p>""", index=True)
-
-
-def privacy(cfg):
-    return page(cfg, "Privacy", f"""<h1>Privacy</h1>{_draft(cfg)}<ul>
-<li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
-<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. We keep the price, the dates and the payment number, for our books.</li>
-<li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. Each of them keeps data by its own rules.</li>
-<li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
-<li>No ads, no tracking, no cookies from us, and no selling of data.</li>
-<li>Please do not send a full Social Security, bank or card number unless a form needs it.</li>
-<li>Want us to erase your letter sooner, or a question? Write to {_contact(cfg)}.</li></ul>""", index=True)
-
-
 def robots(cfg):
     if not cfg.live:
         return "User-agent: *\nDisallow: /\n"
@@ -197,6 +180,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/prices", "/help", "/contact", *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

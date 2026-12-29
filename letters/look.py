@@ -1,0 +1,65 @@
+"""How every page looks: the colours, the heron, the menu and the footer. No scripts, no outside files: the one font and the icon come from us."""
+from html import escape as e
+
+HERON = ('<svg class="heron" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
+         '<path stroke-width="4.6" d="M31 34c9-3 7-9 2-13-4-3-3-9 3-10"/><path stroke-width="2.4" d="M24 43v16M30 42l2 17"/></g>'
+         '<path fill="currentColor" d="M36 6.500c3 0 5 1.500 6 3.500L56 13.500 41.500 15c-1.500 1.500-3 2-5 2zM36 30c-3-3-10-3-16 2C14 37 9 42 3 46c10 2 20 1 26-2 6-3 9-9 7-14z"/>'
+         '<path fill="var(--coral)" d="M45 17h16v11H45z"/><path fill="none" stroke="#fff" stroke-width="1.400" d="m45.700 18 7.300 5.500 7.300-5.500"/></svg>')
+ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -2 72 72"><style>:root{--coral:#ff8d66}</style><rect x="-4" y="-2" width="72" height="72" rx="16" fill="#133f3d"/>'
+        f'<g color="#fff">{HERON}</g></svg>')
+
+CSS = """@font-face{font-family:"Young Serif";src:url(/young-serif.woff2) format("woff2");font-display:swap}
+:root{--ink:#16302f;--soft:#506362;--paper:#fff;--bg:#fbf8f1;--line:#dfe0d6;--deep:#133f3d;--coral:#ff8d66;--mist:#dcebe6;--bad:#b3372b;--head:"Young Serif",Georgia,serif}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#0f5f59}.wrap{max-width:720px;margin:0 auto;padding:30px 18px 50px}.wide-page .wrap{max-width:1080px}
+.top{max-width:1080px;margin:0 auto;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;font:21px var(--head);color:var(--deep);text-decoration:none}.heron{width:38px;height:38px;flex:none}
+nav{display:flex;gap:4px 18px}nav a{color:var(--ink);text-decoration:none;font-size:16px;padding:8px 0}nav a:hover{text-decoration:underline}
+h1{font:400 clamp(31px,6.500vw,46px)/1.12 var(--head);margin:0 0 14px;text-wrap:balance}h2{font:400 26px/1.2 var(--head);margin:46px 0 12px;text-wrap:balance}h3{font:400 19px/1.3 var(--head);margin:0 0 6px}.lead{font-size:19px;color:var(--soft);margin:0 0 22px;max-width:60ch}
+.hero{background:var(--deep);color:#fff;border-radius:24px;padding:clamp(28px,5vw,60px) clamp(20px,5vw,56px);display:grid;grid-template-columns:1.150fr 1fr;gap:34px;align-items:center;overflow:hidden}.hero h1{font-size:clamp(35px,5.400vw,56px)}.hero .lead{color:#d2e4df}
+.go{display:flex;flex-wrap:wrap;gap:12px}.facts{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;padding:0;margin:22px 0 0;font-size:15px;color:#d2e4df}.facts li{margin:0}.facts li:before{content:"\\2713\\00a0";color:var(--coral)}
+.btn{display:inline-block;background:var(--coral);color:#2b1108;border:0;border-radius:10px;padding:14px 22px;font:600 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:#ff9f7d}.btn.two{background:none;color:#fff;box-shadow:inset 0 0 0 2px #7fa8a1}.btn.two:hover{background:#1d5350}.wide{width:100%;text-align:center}
+a:focus-visible,summary:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e0a63b;outline-offset:2px}
+.art{position:relative;height:330px}.sheet{position:absolute;inset:0 26px auto 10px;height:250px;background:#fff;color:var(--ink);border-radius:4px;transform:rotate(3deg);padding:24px;font:13px/1.55 Georgia,serif;box-shadow:0 14px 34px #0005}.sheet p{margin:0 0 9px}
+.env{position:absolute;left:0;right:0;bottom:0;height:142px;background:#f4e6cf;border-radius:6px;transform:rotate(-3deg);box-shadow:0 14px 30px #0005;color:var(--ink);font:13px/1.45 Georgia,serif;padding:14px 16px}.env b{position:absolute;left:31%;top:62px;font-weight:400;font-size:15px}.env i{position:absolute;right:14px;top:14px;width:56px;height:64px;border:2px dashed #fff;background:var(--deep);color:#fff;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}.tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--ink);text-decoration:none;display:block}a.tile:hover{border-color:var(--deep)}.tile p{margin:0;color:var(--soft);font-size:15px}.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mist);font-weight:650;margin-bottom:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.card h2,.tile h2{font-size:22px;margin-top:0}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #9fada8;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto}
+summary{font:400 18px var(--head);padding:13px 0;cursor:pointer}details{border-top:1px solid var(--line)}details p{margin:0 0 16px}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list li:first-child{border:0}.list a{display:block;padding:11px 0}.list.card{padding:8px 20px}
+.row{display:grid;grid-template-columns:1fr 92px 98px;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{accent-color:var(--deep);flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font-style:normal;font-weight:650;font-size:18px}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;color:#3a2c00;padding:8px 18px;text-align:center;font-size:15px}
+.letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}address{font-style:normal}
+.steps{display:flex;list-style:none;padding:0;margin:0 0 24px;gap:8px}.steps li{flex:1;margin:0;border-top:5px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}.steps .on{border-color:var(--coral);color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px;background:var(--paper)}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}thead th{font-size:15px;color:var(--soft)}td{font-weight:650;font-size:18px;white-space:nowrap}
+ol,ul{padding-left:22px}li{margin:7px 0}footer{background:var(--deep);color:#d2e4df;font-size:15px;margin-top:30px}footer .in{max-width:1080px;margin:0 auto;padding:34px 18px 40px}footer a{color:#fff;display:block;padding:6px 0}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer .brand{color:#fff;display:flex}footer a.in-line{display:inline;padding:0}footer h2{font:600 15px system-ui,sans-serif;margin:0 0 4px;color:#d2e4df}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{height:300px;margin-top:6px}.hero .btn{flex:1 1 100%;text-align:center}footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}.brand{font-size:19px;gap:6px}.top{gap:0 8px}nav{gap:12px}nav a{font-size:15px}.wrap{padding-top:14px}table{min-width:0}thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:12px 14px}tbody th{display:block;border:0;padding:0 0 6px;font:400 18px/1.3 var(--head)}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0;white-space:normal}td:before{content:attr(data-name);font-weight:400;font-size:16px}}"""
+
+
+def contact(cfg, words="", subject=""):
+    return f'<a class="in-line" href="mailto:{e(cfg.contact)}{"?subject=" + e(subject.replace(" ", "%20")) if subject else ""}">{e(words or cfg.contact)}</a>'
+
+
+def dollars(cents):
+    return f"${cents // 100}.{cents % 100:02d}"
+
+
+def questions(asked):
+    return "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in asked)
+
+
+def steps(names, done):
+    """Where the customer is: `done` names are behind or now."""
+    return '<ol class="steps">' + "".join(f'<li{" class=on" if i < done else ""}>{e(n)}</li>' for i, n in enumerate(names)) + "</ol>"
+
+
+def page(cfg, title, body, index=False, about="", path="", wide=False):
+    demo = "" if cfg.live else '<div class="demo">Demo: nothing is charged and no letter is mailed.</div>'
+    robots = "" if index and cfg.live else '<meta name="robots" content="noindex">'
+    more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "")
+    brand = f'<a class="brand" href="/">{HERON}{e(cfg.brand)}</a>'
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{e(title)}</title>{robots}{more}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
+            f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
+            f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to.</p>'
+            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a PDF</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
+            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer></body></html>')

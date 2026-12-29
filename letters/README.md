@@ -5,7 +5,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
-- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `pages.py` HTML, `config.py` settings and working prices, `proof.py` free printer proofs.
+- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `look.py` the design (no scripts, one own font), `pages.py` home, forms and order pages, `info.py` prices, help, contact, terms, privacy, `guides.py` longer pages for the most searched letters, `config.py` settings and working prices, `proof.py` free printer proofs.
 - **Order:** draft, paying, paid, sending, mailed; `refunding`, `refunded`; or `review`, when a person must look (an `alert` log line says so). `python3 app.py --tick` finishes what stopped halfway and erases old details; the server image does it every 5 minutes (`--tick-every 300`).
 
 ## Rules
@@ -44,6 +44,11 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 51 everyday lette
 | One real letter to Dvir's own choice of US address, paid by him, then `LETTERS_LIVE=1` for all | Dvir's yes for that amount | open |
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
+
+## Next to the rivals (29 Dec 2026, seven sites read: PostalForm, CancelStamp, Postbye, Mailform, LetterStream, OnlineCertifiedMail, PieterPost)
+Closed that night: a brand and a logo, a menu, prices in sight, Help, Contact, a picture of the letter, the steps of an order, a sample letter and questions on the six most searched letters, the browser fills in the sender's address.
+Still open, by value: who runs the site (a business name in Terms and Contact; CancelStamp and PostalForm show theirs), an address check while typing (PostalForm, PieterPost), mail to the customer when the letter leaves (CancelStamp, PostalForm; we hold no email today), Word files and photos (PostalForm), a page for each company with its source (CancelStamp has 250), faster mail (PostalForm, from $20.12), real reviews (only after real customers, never invented).
+Prices for one page: PostalForm $3.40 regular and $11.40 certified; CancelStamp from $9.95, $21.95 certified with receipt; ours $4.95 and $14.95, ready letters $7.95 to $22.95.
 
 ## Server install (once, on the Oracle VM; the site runs only there)
 1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8096 '` prints 0 (letters' loopback port on the VM; 8095 is the Trader API's).

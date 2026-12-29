@@ -3,3 +3,5 @@
 !letters/*.py
 !letters/requirements.txt
 !libs/py/opslog/*.py
+!letters/young-serif.woff2
+!letters/young-serif.LICENSE.txt

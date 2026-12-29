@@ -12,9 +12,11 @@ Start: `git pull`, read `CLAUDE.md`, this file, `docs/playbooks/vm-deploy.md`, `
 | 3 | **Letter Heron on the VM, demo**: `letters/README.md`, "Server install", if Gavriel did not finish work order 22 part D. Env: `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`, `LETTERS_CONTACT=help@letterheron.com`, `LETTERS_BASE_URL=https://letterheron.com`. Caddy: `letterheron.com`, and `www` redirected to it | nothing | 15 | `https://letterheron.com` says "Demo", one demo order ends well, the other sites answer as before, a push to `letters/` deploys by itself |
 | 4 | **Lob account** (free developer plan) and its **test** key into `/opt/letters/letters.env` as `LOB_TEST_KEY`. Stop if it asks for a card, a company document or a US company | email, password, code, terms | 10 | `proof.py` gave 5 PDFs; DOM looked at each |
 | 5 | **PayPal:** is the account personal or business? Changing it to business is free: Dvir's yes, he fills his own details. Then developer.paypal.com: one **sandbox** app, its two keys into the env file as `PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET`, restart, one play-money order | login, the business details | 15 | the sandbox order is paid; written down: is a card offered without a PayPal account, does the receipt show the order page |
-| 6 | **Lob's terms** next to our `/terms`: DOM reads Lob's page and lists differences | nothing | 5 | differences fixed in `letters/pages.py` or none |
+| 6 | **Lob's terms** next to our `/terms`: DOM reads Lob's page and lists differences | nothing | 5 | differences fixed in `letters/info.py` or none |
 | 7 | **Off-VM backup** (gap B-1): show Dvir the free Oracle option and its exact limits; set it only if it costs $0 | yes or no | 10 | one backup exists, date written in `gaps.md` |
 | 8 | **Hand-made VM files into the repo** (gap V-1): copy `mem-floor`, `compose.oracle.yml`, `Caddyfile`, `rules.v4` to `deploy/vm/`, after reading each for secrets | nothing | 5 | committed, V-1 closed |
+
+**One answer needed from Dvir before opening:** which business name customers see in Terms and Contact (the rivals show one). It is public, so he chooses it.
 
 **If time is left** (each stands alone):
 - Porkbun connector: porkbun.com → Account → API Access: lower it to "Manage, but no purchases" (Dvir, 1 minute).

@@ -1,0 +1,98 @@
+"""The pages people read before they trust us with a letter: prices, help, contact, terms, privacy. Every price comes from `config.py`.
+What these pages promise must match what `service.py` does: change both together."""
+import config
+import letter
+import upload
+from look import contact, dollars, page, questions
+
+
+def prices(cfg):
+    names = {"first_class": "Regular mail", "certified": "Certified Mail", "certified_receipt": "Certified Mail with Return Receipt"}
+    rows = [("Your own PDF or your own words", config.prices("any"))]
+    if any("group" in k for k in letter.open_kinds(cfg).values()):
+        rows.append(("A ready letter: we write it from your answers", config.prices("resign")))
+    table = "".join(f'<tr><th scope="row">{label}</th>' + "".join(f'<td data-name="{name}">{dollars(p[s])}</td>' for s, name in names.items()) + "</tr>" for label, p in rows)
+    return page(cfg, "Prices: what it costs to mail a letter", f"""<h1>Pay once. Postage included.</h1>
+<p class="lead">Printing, the envelope and postage are in the price. No account, no subscription.</p>
+<div class="scroll"><table><thead><tr><th>What you send</th>{"".join(f"<th>{n}</th>" for n in names.values())}</tr></thead><tbody>{table}</tbody></table></div>
+<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a PDF the first page is in the price and each more page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.</p>
+<h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
+<li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it.</li>
+<li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
+<p><a class="btn" href="/upload">Mail a PDF</a></p><p><a href="/letter">Or write a letter</a></p>""", index=True, path="/prices",
+                about="What it costs to print and mail a letter online: regular mail, Certified Mail and Return Receipt. One payment, no account, no subscription.")
+
+
+HELP = (
+    ("Your letter", (
+        ("Do I need an account?", "No. You write or upload, read it, and pay once."),
+        ("What kind of file can I send?", f"A PDF in US Letter size, up to {upload.MAX_PAGES} pages and 5 MB. If you have a Word file or a photo, save it as a PDF first: on most phones choose Print, then save as PDF."),
+        ("Is it printed in color?", "No. We print in black on white paper."),
+        ("Can it carry my signature?", "A letter that we print from your words ends with your typed name. If you need a real signature, sign your letter, scan it and use Mail a PDF."),
+        ("Can I send it outside the United States?", "Not now. Both addresses must be in the United States."))),
+    ("Mailing and tracking", (
+        ("When does it go out?", "It usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days."),
+        ("When does it arrive?", "USPS lists 1 to 5 days for First-Class Mail, after it has the letter. It is an estimate and nobody can promise a day. If a date matters, leave time."),
+        ("How do I follow it?", "Your order page shows each step. With Certified Mail it also shows the USPS tracking number, usually within 3 days of mailing. Regular mail has no tracking."),
+        ("I lost my order page", "Its address is also in your PayPal payment record. If you cannot find it, write to us and tell us the day and the amount you paid."))),
+    ("Changes and money back", (
+        ("Can I stop or change a letter?", "Before you pay, yes, as often as you like. After you pay, no: it goes to print."),
+        ("What if you do not mail it?", "You get all your money back, to the way you paid."),
+        ("What if you print it wrong?", "Write to us within 60 days. We mail it again or return your money."),
+        ("What if the address was wrong or USPS lost it?", "We cannot return money for that, so please check both addresses before you pay."))),
+    ("Privacy and safety", (
+        ("Who can read my letter?", "The printing company gets it to print it, and anyone who has the private address of your order page can open it. Do not share that address."),
+        ("How long do you keep it?", "A letter you did not pay for: about a day. A file you uploaded: a day after it is mailed. The words and addresses of a paid letter: about 30 days."),
+        ("Do you see my card?", "No. PayPal handles the payment."),
+        ("Do you give legal advice?", "No. We print and mail what you approve. For advice on your rights, ask a lawyer or a free legal aid office."))),
+)
+
+
+def help_page(cfg):
+    body = "".join(f"<h2>{title}</h2>{questions(asked)}" for title, asked in HELP)
+    return page(cfg, "Help: sending a letter with us", f"""<h1>How can we help?</h1><p class="lead">Short answers. Still stuck? <a href="/contact">Write to us</a>.</p>{body}""",
+                index=True, path="/help", about="Answers about mailing a letter online: files, delivery times, tracking, refunds and privacy.")
+
+
+def contact_page(cfg):
+    return page(cfg, "Contact", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>
+<div class="card"><h2>{contact(cfg)}</h2><p>For an order, tell us the day you paid, the amount and what went wrong. Please never send a card number, a password or a Social Security number.</p></div>
+<ul class="list card"><li>{contact(cfg, "Ask about my letter", "My letter")}</li><li>{contact(cfg, "Erase my letter sooner", "Erase my letter")}</li>
+<li>{contact(cfg, "Report a letter sent in my name", "Misuse")}</li></ul>
+<h2>Quicker than writing</h2><ul><li>Where is my letter? Your order page shows each step, and the tracking number for Certified Mail.</li>
+<li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>""",
+                index=True, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.")
+
+
+def _draft(cfg):
+    return "" if cfg.live else '<p class="soft">Draft. Not in force: the service is not on sale yet.</p>'
+
+
+def terms(cfg):
+    return page(cfg, "Terms", f"""<h1>Terms</h1>{_draft(cfg)}
+<h2>What you buy</h2><ul><li>One letter, printed and handed to USPS for you. The price on the button is the whole price: printing, envelope and postage. You pay once. There is no subscription.</li>
+<li>You choose the words, the file and the addresses, and you check them before you pay. We print them as they are.</li>
+<li>Your letter usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days. USPS decides how long delivery takes.</li></ul>
+<h2>Changes and money back</h2><ul><li>Once you pay, the letter goes to print and we cannot stop or change it.</li>
+<li>If we do not mail your letter, you get all your money back, to the way you paid.</li>
+<li>If we made a mistake in printing, write to us within 60 days and we mail it again or return your money.</li>
+<li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>
+<h2>What you may send</h2><ul><li>Only letters you have the right to send, in your own name or with permission.</li>
+<li>Nothing illegal, false, threatening, harassing, hateful or sexual. No fraud, no fake bills, no pretending to be a person, a company or an office. No bulk advertising.</li>
+<li>You may not use the service if United States law bars you or the person you write to from it.</li>
+<li>Our printing company checks mail too. Its rules for the mail it prints apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
+<li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
+<h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
+<li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
+<h2>Contact</h2><p>{contact(cfg)}. We answer within 2 business days.</p>""", index=True)
+
+
+def privacy(cfg):
+    return page(cfg, "Privacy", f"""<h1>Privacy</h1>{_draft(cfg)}<ul>
+<li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
+<li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. We keep the price, the dates and the payment number, for our books.</li>
+<li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. Each of them keeps data by its own rules.</li>
+<li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
+<li>No ads, no tracking, no cookies from us, and no selling of data.</li>
+<li>Please do not send a full Social Security, bank or card number unless a form needs it.</li>
+<li>Want us to erase your letter sooner, or a question? Write to {contact(cfg)}.</li></ul>""", index=True)

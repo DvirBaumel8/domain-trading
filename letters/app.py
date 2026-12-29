@@ -2,7 +2,7 @@
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
     python3 app.py --tick          finish stuck orders and erase old details, once
     python3 app.py --tick-every 300    serve, and do that every 300 seconds (the server image)"""
-import argparse, json, re, threading, time
+import argparse, json, pathlib, re, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -10,7 +10,9 @@ import _libpath  # noqa: F401
 import opslog
 
 import config
+import info
 import letter
+import look
 import pages
 import upload
 import vendors
@@ -18,6 +20,7 @@ from service import Busy, Service
 from store import Store
 
 opslog.configure("letters")
+FONT = (pathlib.Path(__file__).parent / "young-serif.woff2").read_bytes()
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, upload.MAX_FILE + 20_000, 60_000_000
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/edit|/pay|/paid)?")
 
@@ -40,12 +43,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location=""):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
-                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
+                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-store"),
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
@@ -105,11 +108,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self, method, path):
         cfg, get = self.svc.cfg, method == "GET"
-        simple = {"/": pages.home, "/terms": pages.terms, "/privacy": pages.privacy}
+        simple = {"/": pages.home, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
         if get and path in simple:
             return self.reply(200, simple[path](cfg))
         if get and path == "/style.css":
-            return self.reply(200, pages.CSS, "text/css; charset=utf-8")
+            return self.reply(200, look.CSS, "text/css; charset=utf-8", keep=True)
+        if get and path == "/icon.svg":
+            return self.reply(200, look.ICON, "image/svg+xml", keep=True)
+        if get and path == "/young-serif.woff2":
+            return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
             return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit}), "application/json")
         if get and path == "/robots.txt":
