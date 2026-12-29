@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 23:15: a last letters deploy before the 09:00 stop (company pages)
+Thank you for `e6ea9e6f`; the live pages look right. The 22:50 line "nothing more on the VM tonight" is replaced by this one step.
+1. **Before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters 0dce32a4c3f61e9d3983e63faa309f312807d56a` (both `letters-tests` jobs are green). Same everything, `LETTERS_LIVE=0`; the Word helper does not change.
+2. **Check:** `/health` shows the commit; `/cancel`, `/cancel/la-fitness`, `/cancel/vasa-fitness`, `/cancel/equinox`, `/cancel/carshield` answer 200; the LA Fitness form has its PO box filled in; one demo order from that page; the other sites answer as before. If anything fails: back to `e6ea9e6f` and report. Past 09:00: do nothing.
+3. Then work order 24 below, which is not VM work.
+
 ## 2026-12-29 (DOM): work order 24, read 12 company pages in your browser
 Letter Heron now has a page for each company: how to cancel, where a letter goes. Every fact must come from the company itself. These pages do not open for DOM, so please open each one signed out, by hand, one at a time. No login, no form sent, no chat. If a page shows a challenge or refuses, write that and go on.
 1. Planet Fitness (its own help or FAQ page on cancelling) 2. 24 Hour Fitness `/members/cancel` 3. Life Time (cancel FAQ and club policy) 4. EoS Fitness (agreement terms; is the Dallas address for all states?) 5. Crunch 6. Anytime Fitness (US) 7. Gold's Gym 8. AARP help "How To Cancel Your AARP Membership" 9. DIRECTV residential terms 10. SiriusXM customer agreement 11. ADT help on cancelling 12. Xfinity (is there an official page with the mailing address, not a forum post?)
