@@ -1,3 +1,5 @@
 fpdf2>=2.8,<3
 # pypdf checks a customer's PDF (upload.py) and reads letters back in the tests.
 pypdf>=5,<8
+# Pillow turns photos into pages (upload.py); fpdf2 brings it too.
+pillow>=11

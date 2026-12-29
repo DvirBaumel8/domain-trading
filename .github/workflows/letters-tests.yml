@@ -51,3 +51,15 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' 127.0.0.1:8095/upload -F to_name=A -F 'to_line1=1 Main St' -F to_city=Austin -F to_state=TX -F to_zip=78701 -F from_name=B -F 'from_line1=2 Main St' -F from_city=Austin -F from_state=TX -F from_zip=78701 -F service=first_class -F file=@letter.pdf)
           test "$status" = 303
           docker logs letters
+      - name: Start both containers from the compose file of the VM and send a Word file
+        run: |
+          docker network create web
+          sudo mkdir -p /opt/letters && sudo touch /opt/letters/letters.env
+          docker tag letters:test "letters:$GITHUB_SHA"
+          LETTERS_SHA=$GITHUB_SHA docker compose -p letters-vm -f letters/deploy/compose.yml up -d
+          for i in $(seq 20); do curl -fsS 127.0.0.1:8096/health && break; sleep 1; done
+          page=$(curl -sS -o /dev/null -w '%{redirect_url}' 127.0.0.1:8096/upload -F to_name=A -F 'to_line1=1 Main St' -F to_city=Austin -F to_state=TX -F to_zip=78701 -F from_name=B -F 'from_line1=2 Main St' -F from_city=Austin -F from_state=TX -F from_zip=78701 -F service=first_class -F file=@letters/tests/sample.docx)
+          curl -fsS "$page/letter.pdf" -o word.pdf
+          test "$(head -c 5 word.pdf)" = '%PDF-'
+          ! docker exec letters-vm-convert-1 python3 -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=4)"
+          LETTERS_SHA=$GITHUB_SHA docker compose -p letters-vm -f letters/deploy/compose.yml logs convert

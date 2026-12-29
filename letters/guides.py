@@ -37,7 +37,7 @@ GUIDES = {
         [("What does a payment request need?", "The invoice number and date, the amount, a clear date to pay by, and how to pay you. Keep it polite: often the invoice was simply lost."),
          ("When should I send it?", "Many businesses write a week or two after the due date, once emails go unanswered."),
          ("Why a letter and not another email?", "Emails get missed or land in spam. A letter reaches a desk, and it shows that you follow up."),
-         ("Can I add the invoice itself?", "Yes, with our Mail a PDF page: put your letter and the invoice in one PDF."),
+         ("Can I add the invoice itself?", "Yes, with our Mail a file page: put your letter and the invoice in one PDF, or take photos of both."),
          ("Can I add a late fee?", "Only what your contract or your invoice terms already say. If they say nothing, ask for the amount of the invoice."),
          ("Can I use this for someone else's debt?", "No. Collecting debts for others has its own rules. This letter is for your own invoices.")]),
     "debt": ("Debt validation letter: write it and mail it", "Ask a debt collector to prove the debt, in writing. See a sample letter, fill in the reference number, and we print and mail it with proof of delivery.",
@@ -55,5 +55,5 @@ GUIDES = {
          ("How long does it take?", "The bureau has 30 days from receiving your dispute to look into it, and in some cases 15 days more. It then writes to you with the result."),
          ("Can I dispute online for free?", "Yes, every bureau has a free online form. A letter gives you a dated copy of your exact words."),
          ("Can a letter remove true information?", "No. It is only for information that is wrong or that you believe is not complete."),
-         ("What should I leave out?", "Your full Social Security number. The bureau may ask for a copy of an ID, and you can send it with our Mail a PDF page.")]),
+         ("What should I leave out?", "Your full Social Security number. The bureau may ask for a copy of an ID, and you can send it with our Mail a file page.")]),
 }

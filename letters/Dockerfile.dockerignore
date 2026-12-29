@@ -5,3 +5,5 @@
 !libs/py/opslog/*.py
 !letters/young-serif.woff2
 !letters/young-serif.LICENSE.txt
+!letters/zips.txt.gz
+!letters/form.js

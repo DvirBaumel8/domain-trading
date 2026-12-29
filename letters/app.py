@@ -9,6 +9,7 @@ from urllib.parse import parse_qsl
 import _libpath  # noqa: F401
 import opslog
 
+import addresses
 import config
 import info
 import letter
@@ -20,8 +21,10 @@ from service import Busy, Service
 from store import Store
 
 opslog.configure("letters")
-FONT = (pathlib.Path(__file__).parent / "young-serif.woff2").read_bytes()
-MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, upload.MAX_FILE + 20_000, 60_000_000
+HERE = pathlib.Path(__file__).parent
+FONT, FORM_JS = (HERE / "young-serif.woff2").read_bytes(), (HERE / "form.js").read_bytes()
+MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
+_UPLOADS = threading.BoundedSemaphore(4)       # files held in memory at the same time; more wait outside
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/edit|/pay|/paid)?")
 
 
@@ -32,7 +35,8 @@ def build(cfg):
         pay, printer = vendors.DemoPayments(), vendors.DemoPrinter()
         if all(cfg.sandbox):
             pay = vendors.PayPal(*cfg.sandbox, cfg.brand, api=vendors.PayPal.SANDBOX)
-    return Service(cfg, Store(cfg.db), pay, printer)
+    mail = vendors.Resend(cfg.mail_key, cfg.brand, cfg.contact) if cfg.mail_key else vendors.DemoMail()
+    return Service(cfg, Store(cfg.db), pay, printer, mail, addresses.census if cfg.address_check else None)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -48,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
@@ -85,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         self.handle_one("POST")
 
     def upload(self):
-        """(fields, file) or None. A file that is too big is still read to the end, so the browser can show our answer."""
+        """(fields, files) or None. A file that is too big is still read to the end, so the browser can show our answer."""
         size, kind = self.headers.get("Content-Length", ""), self.headers.get("Content-Type", "")
         if not size.isdigit() or not kind.startswith("multipart/form-data") or int(size) > DRAIN:
             self.close_connection = True
@@ -96,8 +100,8 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(got)
             return None
         fields = upload.parts(kind, self.rfile.read(left))
-        pdf = fields.pop("file", b"")
-        return {k: v[:MAX_BODY].decode("utf-8", "replace") for k, v in fields.items()}, pdf
+        files = fields.pop("file", [])
+        return {k: v[:MAX_BODY].decode("utf-8", "replace") for k, v in fields.items()}, files
 
     def form(self):
         size = self.headers.get("Content-Length", "")
@@ -113,6 +117,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, simple[path](cfg))
         if get and path == "/style.css":
             return self.reply(200, look.CSS, "text/css; charset=utf-8", keep=True)
+        if get and path == "/form.js":
+            return self.reply(200, FORM_JS, "text/javascript; charset=utf-8", keep=True)
+        if get and (z := re.fullmatch(r"/zip/(\d{5})", path)):
+            found = addresses.place(z[1])
+            return self.reply(200 if found else 404, json.dumps(dict(zip(("city", "state"), found)) if found else {}), "application/json", keep=True)
         if get and path == "/icon.svg":
             return self.reply(200, look.ICON, "image/svg+xml", keep=True)
         if get and path == "/young-serif.woff2":
@@ -127,24 +136,31 @@ class Handler(BaseHTTPRequestHandler):
             kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
-            if letter.takes_file(kind):
+            if not letter.takes_file(kind):
+                return self.draft(kind, self.form(), None)
+            if not _UPLOADS.acquire(timeout=20):
+                self.close_connection = True
+                raise Busy()
+            try:
                 got = self.upload()
                 if got is None:
-                    return self.say(413, "That file is too big", "The file can be up to 5 MB. Please go back and choose a smaller one.")
-                raw, pdf = got
-            else:
-                raw, pdf = self.form(), None
-            if raw is None:
-                return self.say(413, "That is too long", "Please shorten your note.")
-            link, values, errors = self.svc.draft(kind, raw, pdf)
-            if errors:
-                return self.reply(422, pages.form(cfg, kind, {**values, "service": raw.get("service", "")}, errors))
-            return self.go("/order/" + link)
+                    return self.say(413, "That file is too big", "A PDF or a Word file can be up to 5 MB, and photos up to 30 MB together. Please go back and choose a smaller one.")
+                return self.draft(kind, *got)
+            finally:
+                _UPLOADS.release()
         m = _ORDER.fullmatch(path)
         order = self.svc.store.by_link(m[1]) if m else None
         if not order:
             return self.say(404, "We cannot find that page", "Unpaid letters are erased after about a day.")
         return self.order(get, order, m[2] or "")
+
+    def draft(self, kind, raw, files):
+        if raw is None:
+            return self.say(413, "That is too long", "Please shorten your note.")
+        link, values, errors = self.svc.draft(kind, raw, files)
+        if errors:
+            return self.reply(422, pages.form(self.svc.cfg, kind, {**values, "service": raw.get("service", "")}, errors))
+        return self.go("/order/" + link)
 
     def order(self, get, order, part):
         here = "/order/" + order["link"]

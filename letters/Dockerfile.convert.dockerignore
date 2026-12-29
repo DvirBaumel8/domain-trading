@@ -1,0 +1,3 @@
+# Used only by letters/Dockerfile.convert.
+*
+!letters/convert.py

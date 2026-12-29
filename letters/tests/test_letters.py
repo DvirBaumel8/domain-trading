@@ -6,8 +6,10 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fpdf import FPDF
+from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
+import addresses
 import app
 import config
 import forms
@@ -153,7 +155,7 @@ class Letter(unittest.TestCase):
         self.assertIn("one page", letter.clean("any", {**GOOD, "body": "x\n" * 60})[1]["body"])
 
     def test_longest_input_still_fits_on_one_page(self):
-        big = {n: "W" * longest for n, (_, longest, _) in letter.FIELDS.items() if not n.endswith(("_state", "_zip"))}
+        big = {n: "W" * longest for n, (_, longest, _) in letter.FIELDS.items() if n != "email" and not n.endswith(("_state", "_zip"))}
         for kind in ("service", "hoa", "mortgage"):
             with self.subTest(kind=kind):
                 self.assertEqual(letter.clean(kind, {**GOOD, **big, "note": "word " * 79})[1], {})
@@ -430,6 +432,69 @@ class Flow(unittest.TestCase):
             dated |= {"certified"} if law.get("receipt") else set()      # the law names certified mail with return receipt
             self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
+    def test_emails_say_what_happened_once_and_only_when_asked(self):
+        class Mail:
+            def __init__(self, *answers):
+                self.answers, self.sent = list(answers), []
+
+            def send(self, to, subject, text, key):
+                self.sent.append((to, subject, text, key))
+                if self.answers and (a := self.answers.pop(0)):
+                    raise a
+
+        def run(mail, printer=None, **changes):
+            s = service(printer=printer)
+            s.mail = mail
+            get = order(s, **changes)
+            s.pay(get()); s.paid(get()); s.tick(); s.tick()
+            return s, get
+        mail = Mail(vendors.Unclear("x"))
+        s, get = run(mail, email="dana@example.com")
+        self.assertEqual([m[3] for m in mail.sent], [get()["id"] + "-tracking"] * 2)       # no clear answer: asked again with the same key
+        to, subject, body, _ = mail.sent[-1]
+        self.assertEqual(to, "dana@example.com")
+        self.assertIn("9407", body); self.assertIn(get()["link"], body)
+        for private in ("Dana", "Example Gym", "Main St", "A-1001"):
+            self.assertNotIn(private, subject + body)
+        self.assertNotIn("dana@example.com", text(s.pdf(get(), preview=True)))
+        mail = Mail()
+        run(mail, Printer(number="", later=["", "9408"]), email="dana@example.com")
+        self.assertEqual([m[3].split("-")[1] for m in mail.sent], ["mailed", "tracking"])
+        mail = Mail(vendors.Refused("x"))
+        run(mail, Printer(vendors.Refused("no")), email="dana@example.com")
+        self.assertEqual([m[3].split("-")[1] for m in mail.sent], ["refunded"])
+        mail = Mail()
+        run(mail)
+        self.assertEqual(mail.sent, [])
+        self.assertIn("email", letter.clean("gym", {**GOOD, "email": "dana at example"})[1])
+        live = Service(config.Config(LIVE), Store(":memory:"), Pay(), Printer())           # live without a mail key: the email is not kept
+        self.assertEqual(live.store.by_link(live.draft("gym", {**GOOD, "email": "dana@example.com"})[0])["values"]["email"], "")
+        self.assertNotIn('name="email"', pages.form(config.Config(LIVE), "gym", {}, {}))
+        self.assertIn('name="email"', pages.form(config.Config({**LIVE, "RESEND_API_KEY": "k"}), "gym", {}, {}))
+
+    def test_the_address_is_questioned_never_refused(self):
+        good = letter.clean("gym", GOOD)[0]
+        listed = "500 MAIN ST, DALLAS, TX, 75201"
+
+        def ask(answer=None, **changes):
+            seen = []
+            return addresses.doubts({**good, **changes}, lambda *a: seen.append(a) or answer), seen
+        self.assertEqual(ask(listed), ([], [("500 Main St", "Dallas", "TX", "75201")]))
+        self.assertEqual(ask(listed, to_city="Big D")[0], [])                               # the street is right: a city can have several names
+        self.assertEqual(ask(None)[0], [])                                                  # no answer: nothing to say
+        self.assertIn("did not find this street", ask("")[0][0])
+        self.assertIn("500 Main St, Dallas, TX 75202", ask("500 MAIN ST, DALLAS, TX, 75202")[0][0])
+        self.assertIn("is in Dallas, TX, not in CA", ask("", to_state="CA")[0][0])
+        self.assertIn("usually Dallas, TX", ask(None, to_city="Houston")[0][0])
+        self.assertIn("Your own address: we do not know", ask(listed, from_zip="00000")[0][0])
+        self.assertEqual(ask("", to_line1="P.O. Box 54170"), ([], []))                      # the list has no PO boxes
+        self.assertEqual(addresses.doubts({**good, "to_city": "St Louis", "to_state": "MO", "to_zip": "63101"}), [])
+        s = service()
+        get = order(s, to_state="CA")
+        shown = pages.order(s.cfg, get())
+        self.assertIn("Please look at the address again", shown)
+        self.assertIn("Pay $", shown)
+
     def test_draft_limit(self):
         s = service(LETTERS_HOURLY_DRAFTS="1")
         order(s)
@@ -442,7 +507,7 @@ class Upload(unittest.TestCase):
 
     def test_only_files_we_can_print(self):
         for pdf, count, word in ((own_pdf(3), 3, ""), (own_pdf(9), 9, ""), (own_pdf(turn=180), 1, ""), (own_pdf(10), 10, "up to 9"), (own_pdf(size="A4"), 1, "US Letter"),
-                                 (own_pdf(turn=90), 1, "US Letter"), (own_pdf(password="x"), 0, "password"), (b"", 0, "choose"), (b"PK\x03\x04 word", 0, "not a PDF"),
+                                 (own_pdf(turn=90), 1, "US Letter"), (own_pdf(password="x"), 0, "password"), (b"", 0, "choose"), (b"PK\x03\x04 word", 0, "cannot read"),
                                  (b"%PDF-1.7 broken", 0, "could not open"), (own_pdf()[:300], 0, "could not open"), (b"%PDF-" + b"x" * upload.MAX_FILE, 0, "5 MB")):
             got, problem = upload.check(pdf)
             self.assertEqual((got, bool(problem)), (count, bool(word)), problem)
@@ -452,13 +517,39 @@ class Upload(unittest.TestCase):
         raw = b"%PDF-\r\n--x\r\n\x00\xff\r\n"
         body, kind = multipart({"to_name": "Zo\u00eb"}, raw)
         got = upload.parts(kind, body)
-        self.assertEqual((got["file"], got["to_name"].decode()), (raw, "Zo\u00eb"))
+        self.assertEqual((got["file"], got["to_name"].decode()), ([raw], "Zo\u00eb"))
         self.assertEqual(upload.parts("multipart/form-data", body), {})
+
+    def test_photos_become_letter_pages(self):
+        def photo(kind="JPEG", mode="RGB", size=(900, 600), turn=1):
+            im, out = Image.new(mode, size, "red" if mode == "RGB" else (0, 0, 0, 0)), io.BytesIO()
+            exif = Image.Exif(); exif[274] = turn
+            im.save(out, kind, exif=exif)
+            return out.getvalue()
+        pdf, pages_, made, problem = upload.prepare([photo(), photo(turn=6), photo("PNG", "RGBA")])
+        self.assertEqual((pages_, made, problem), (3, "photos", ""))
+        images = [p.images[0].image for p in PdfReader(io.BytesIO(pdf)).pages]
+        self.assertEqual([im.size for im in images], [(1700, 2200)] * 3)
+        self.assertEqual([im.convert("L").getpixel((850, 2050)) < 128 for im in images], [False, True, False])      # only the turned one is tall
+        self.assertGreater(images[2].convert("L").getpixel((850, 300)), 250)                                        # see-through is white paper
+        for files, word in (([photo()] * 10, "up to 9 photos"), ([photo(), own_pdf()], "one file"), ([photo()[:200]], "could not open a photo"),
+                            ([b"\xff\xd8\xff" + b"0" * upload.MAX_PHOTO], "10 MB"), ([], "choose your file")):
+            self.assertIn(word, upload.prepare(files)[3])
+
+    def test_a_word_file_goes_to_the_helper_only(self):
+        docx = b"PK\x03\x04 word/document.xml"
+        self.assertIn("cannot read", upload.prepare([docx])[3])                    # no helper: not offered
+        with mock.patch.object(upload, "_word", return_value=own_pdf(2)) as helper:
+            self.assertEqual(upload.prepare([docx], "http://helper")[1:], (2, "Word file", ""))
+            helper.assert_called_once_with(docx, "http://helper")
+        self.assertIn("Save it as a PDF", upload.prepare([docx], "http://127.0.0.1:9")[3])
+        self.assertIn(".docx", pages.form(config.Config({"LETTERS_CONVERT_URL": "http://helper"}), "upload", {}, {}))
+        self.assertNotIn(".docx", pages.form(config.Config({}), "upload", {}, {}))
 
     def test_the_same_file_is_priced_posted_and_erased(self):
         printer, pdf = Printer(), own_pdf(5)
         s = service(printer=printer)
-        link, _, errors = s.draft("upload", {**self.ADDRESSES, "service": "certified"}, pdf)
+        link, _, errors = s.draft("upload", {**self.ADDRESSES, "service": "certified"}, [pdf])
         self.assertEqual(errors, {})
         o = s.store.by_link(link)
         self.assertEqual((o["cents"], o["values"]["pages"]), (1495 + 4 * config.EXTRA_PAGE, 5))
@@ -471,9 +562,9 @@ class Upload(unittest.TestCase):
     def test_an_unpaid_file_is_erased_and_room_is_limited(self):
         s = service(LETTERS_FILES_MB="0")
         with self.assertRaises(Busy):
-            s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, own_pdf())
+            s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, [own_pdf()])
         s = service()
-        o = s.store.by_link(s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, own_pdf())[0])
+        o = s.store.by_link(s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, [own_pdf()])[0])
         self.assertTrue(s.store.file(o["id"]))
         s.store._clock = lambda: Clock.t + 2 * 86400
         s.tick()
@@ -483,12 +574,12 @@ class Upload(unittest.TestCase):
         printer = Printer()
         s = service(printer=printer)
         mine = {k: v for k, v in self.ADDRESSES.items() if k.startswith("from_")}
-        link, _, errors = s.draft("form-irs-ss-8", {**self.ADDRESSES, "to_name": "Someone Else", "service": "certified"}, own_pdf(5))
+        link, _, errors = s.draft("form-irs-ss-8", {**self.ADDRESSES, "to_name": "Someone Else", "service": "certified"}, [own_pdf(5)])
         self.assertEqual(errors, {})
         o = s.store.by_link(link)
         self.assertEqual(letter.address(o["values"], "to"), ["IRS Form SS-8 Determinations", "PO Box 630", "Stop 631", "Holtsville, NY 11742-0630"])
         self.assertEqual(o["cents"], 1495 + 4 * config.EXTRA_PAGE)
-        self.assertIn("file", s.draft("form-irs-ss-8", {**mine, "service": "certified"}, b"")[2])
+        self.assertIn("file", s.draft("form-irs-ss-8", {**mine, "service": "certified"}, [])[2])
         s.pay(o); s.paid(s.store.by_link(link))
         self.assertEqual(len(printer.posted), 1)
         s.store._clock = lambda: Clock.t + 2 * 86400
@@ -667,7 +758,10 @@ class Web(unittest.TestCase):
         for path in ("/prices", "/help", "/contact", "/terms", "/privacy", "/upload", "/letter"):
             self.assertIn(f'href="{path}"'.encode(), home)
             self.assertEqual(self.ask("GET", path)[0], 200)
-        for path, kind in (("/icon.svg", "image/svg+xml"), ("/young-serif.woff2", "font/woff2"), ("/style.css", "text/css; charset=utf-8")):
+        self.assertEqual(json.loads(self.ask("GET", "/zip/78701")[2]), {"city": "Austin", "state": "TX"})
+        self.assertEqual((self.ask("GET", "/zip/00000")[0], self.ask("GET", "/zip/7870")[0]), (404, 404))
+        self.assertIn(b"/form.js", self.ask("GET", "/letter")[2])
+        for path, kind in (("/form.js", "text/javascript; charset=utf-8"), ("/icon.svg", "image/svg+xml"), ("/young-serif.woff2", "font/woff2"), ("/style.css", "text/css; charset=utf-8")):
             status, headers, _ = self.ask("GET", path)
             self.assertEqual((status, headers["Content-Type"]), (200, kind))
         shown = self.ask("GET", "/prices")[2].decode()
@@ -718,7 +812,8 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("GET", h["Location"] + "/letter.pdf")[2], pdf)
         self.assertIn(b"US Letter size", self.send_file(good, own_pdf(size="A4"))[2])
         self.assertIn(b"choose it again", self.send_file({**good, "to_zip": "1"}, pdf)[2])
-        self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * 6_000_000)[0], 413)
+        self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * 6_000_000)[0], 422)
+        self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * app.MAX_UPLOAD)[0], 413)
         self.assertEqual(self.ask("POST", "/upload", good)[0], 413)      # not a file form
 
     def test_official_form_in_demo(self):

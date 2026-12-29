@@ -4,6 +4,7 @@ import datetime, secrets
 import _libpath  # noqa: F401
 import opslog
 
+import addresses
 import config
 import letter
 import upload
@@ -18,19 +19,31 @@ class Busy(Exception):
     pass
 
 
-class Service:
-    def __init__(self, cfg, store, payments, printer):
-        self.cfg, self.store, self.payments, self.printer = cfg, store, payments, printer
+def words_for(news, brand, page, tracking):
+    """(subject, text) of one email. No name, no address and no word of the letter: an email can be read on the way."""
+    subject, first = {
+        "mailed": ("Your letter is on its way to USPS", "Your letter is printed and on its way to USPS."),
+        "tracking": ("Your letter is on its way: tracking number", f"Your letter is printed and on its way to USPS.\nUSPS tracking number: {tracking}\nFollow it at https://tools.usps.com/go/TrackConfirmAction?tLabels={tracking}"),
+        "refunded": ("We could not mail your letter. Your money is on its way back", "We could not mail your letter, so we returned the whole payment, to the way you paid. Your bank may take a few days to show it."),
+    }[news]
+    return subject, f"{first}\n\nYour order page: {page}\nAnyone with this address can open the page, so please keep it to yourself.\n\nA question, or something to tell us about how it went? Just reply.\n\n{brand}\n"
 
-    def draft(self, kind, raw, pdf=None):
+
+class Service:
+    def __init__(self, cfg, store, payments, printer, mail=None, look_up=None):
+        self.cfg, self.store, self.payments, self.printer, self.mail, self._look_up = cfg, store, payments, printer, mail, look_up
+
+    def draft(self, kind, raw, files=None):
         """(order link, values, errors)"""
         values, errors = letter.clean(kind, raw, self.store.now())
-        service = raw.get("service", "")
+        if not self.cfg.mails:
+            values["email"] = ""
+        service, pdf = raw.get("service", ""), b""
         if service not in config.prices(kind):
             errors["service"] = "Please choose how to send the letter."
         cents = config.prices(kind).get(service, 0)
         if letter.takes_file(kind) and not errors:
-            values["pages"], problem = upload.check(pdf)
+            pdf, values["pages"], values["made"], problem = upload.prepare(files, self.cfg.convert_url)
             if problem:
                 errors["file"] = problem
             cents += config.EXTRA_PAGE * (values["pages"] - 1)
@@ -39,6 +52,7 @@ class Service:
         if self.store.drafts_since(3600) >= self.cfg.hourly_drafts:
             opslog.log("draft_limit_reached", "warning")
             raise Busy()
+        values["doubts"] = addresses.doubts(values, self._look_up, ("from",) if "to" in letter.KINDS[kind] else ("to", "from"))
         link = secrets.token_urlsafe(24)
         oid = secrets.token_hex(12)
         if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
@@ -155,7 +169,27 @@ class Service:
         for order in self.store.in_status("paid"):
             self.send(order)
         self._track()
+        self._tell()
         return self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE)
+
+    def _tell(self):
+        """Emails the customer who asked for it: mailed, the tracking number when it comes later, or the money going back. Each once;
+        the order page stays the record, so an email that cannot be sent is only logged."""
+        for order in self.store.in_status("mailed") + self.store.in_status("refunded"):
+            result, to = order["result"], order["values"].get("email")
+            told = result.get("told", [])
+            news = "refunded" if order["status"] == "refunded" else "tracking" if result.get("tracking") else "mailed"
+            if not to or not self.mail or news in told or self.store.now() - order["changed"] > TRACK_FOR:
+                continue
+            page = f"{self.cfg.base_url}/order/{order['link']}"
+            try:
+                self.mail.send(to, *words_for(news, self.cfg.brand, page, result.get("tracking", "")), key=f"{order['id']}-{news}")
+            except Unclear as e:
+                opslog.log("email_unclear", "warning", order=order["id"], reason=str(e))       # the next tick asks again; the key stops a second copy
+                continue
+            except Refused as e:
+                opslog.log("email_refused", "warning", order=order["id"], reason=str(e))
+            self.store.note_result(order["id"], order["status"], {**result, "told": [*told, news]})
 
     def _track(self):
         """Certified letters mailed without a tracking number ask the printer again, for up to 4 days."""

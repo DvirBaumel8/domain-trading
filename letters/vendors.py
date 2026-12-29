@@ -124,6 +124,26 @@ class PayPal:
         return False
 
 
+class DemoMail:
+    def send(self, to, subject, text, key):
+        pass
+
+
+class Resend:
+    """Resend API (docs read 29 Dec 2026): free up to 100 emails a day; the same Idempotency-Key within 24 hours never sends twice."""
+    API = "https://api.resend.com/emails"
+
+    def __init__(self, key, brand, sender, send=http):
+        self._key, self._from, self._send = key, f"{brand} <{sender}>", send
+
+    def send(self, to, subject, text, key):
+        body = json.dumps({"from": self._from, "to": [to], "reply_to": self._from, "subject": subject, "text": text}).encode()
+        status, _ = self._send("POST", self.API, {"Authorization": "Bearer " + self._key, "Content-Type": "application/json", "Idempotency-Key": key,
+                                                  "User-Agent": "letters/1.0"}, body)
+        if status not in (200, 201):
+            raise Refused(f"email HTTP {status}")
+
+
 class DemoPrinter:
     def post(self, order, pdf):
         return {"letter_id": "demo", "tracking": "DEMO-NOT-MAILED" if config.SERVICES[order["service"]]["extra"] else "", "expected": ""}

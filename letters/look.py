@@ -1,4 +1,4 @@
-"""How every page looks: the colours, the heron, the menu and the footer. No scripts, no outside files: the one font and the icon come from us."""
+"""How every page looks: the colours, the heron, the menu and the footer. The one script (`form.js`) and the one font come from us; nothing from outside."""
 from html import escape as e
 
 HERON = ('<svg class="heron" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
@@ -26,13 +26,13 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible,input:focus-visible,sel
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.card h2,.tile h2{font-size:22px;margin-top:0}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #9fada8;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto}
 summary{font:400 18px var(--head);padding:13px 0;cursor:pointer}details{border-top:1px solid var(--line)}details p{margin:0 0 16px}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list li:first-child{border:0}.list a{display:block;padding:11px 0}.list.card{padding:8px 20px}
-.row{display:grid;grid-template-columns:1fr 92px 98px;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{accent-color:var(--deep);flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font-style:normal;font-weight:650;font-size:18px}
-.err{color:var(--bad);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;color:#3a2c00;padding:8px 18px;text-align:center;font-size:15px}
+.row{display:grid;grid-template-columns:120px 92px 1fr;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{accent-color:var(--deep);flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font-style:normal;font-weight:650;font-size:18px}
+.look{background:#fff3cf;border-color:#e0c36a}.look ul{margin:6px 0}.err{color:var(--bad);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;color:#3a2c00;padding:8px 18px;text-align:center;font-size:15px}
 .letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}address{font-style:normal}
 .steps{display:flex;list-style:none;padding:0;margin:0 0 24px;gap:8px}.steps li{flex:1;margin:0;border-top:5px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}.steps .on{border-color:var(--coral);color:var(--ink);font-weight:600}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px;background:var(--paper)}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}thead th{font-size:15px;color:var(--soft)}td{font-weight:650;font-size:18px;white-space:nowrap}
 ol,ul{padding-left:22px}li{margin:7px 0}footer{background:var(--deep);color:#d2e4df;font-size:15px;margin-top:30px}footer .in{max-width:1080px;margin:0 auto;padding:34px 18px 40px}footer a{color:#fff;display:block;padding:6px 0}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer .brand{color:#fff;display:flex}footer a.in-line{display:inline;padding:0}footer h2{font:600 15px system-ui,sans-serif;margin:0 0 4px;color:#d2e4df}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.art{height:300px;margin-top:6px}.hero .btn{flex:1 1 100%;text-align:center}footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}.brand{font-size:19px;gap:6px}.top{gap:0 8px}nav{gap:12px}nav a{font-size:15px}.wrap{padding-top:14px}table{min-width:0}thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:12px 14px}tbody th{display:block;border:0;padding:0 0 6px;font:400 18px/1.3 var(--head)}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0;white-space:normal}td:before{content:attr(data-name);font-weight:400;font-size:16px}}"""
+@media(max-width:560px){.row{grid-template-columns:1fr 1fr}.row>:nth-child(3){grid-column:1/-1}}@media(max-width:760px){.hero{grid-template-columns:1fr}.art{height:300px;margin-top:6px}.hero .btn{flex:1 1 100%;text-align:center}footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}.brand{font-size:19px;gap:6px}.top{gap:0 8px}nav{gap:12px}nav a{font-size:15px}.wrap{padding-top:14px}table{min-width:0}thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:12px 14px}tbody th{display:block;border:0;padding:0 0 6px;font:400 18px/1.3 var(--head)}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0;white-space:normal}td:before{content:attr(data-name);font-weight:400;font-size:16px}}"""
 
 
 def contact(cfg, words="", subject=""):
@@ -52,7 +52,7 @@ def steps(names, done):
     return '<ol class="steps">' + "".join(f'<li{" class=on" if i < done else ""}>{e(n)}</li>' for i, n in enumerate(names)) + "</ol>"
 
 
-def page(cfg, title, body, index=False, about="", path="", wide=False):
+def page(cfg, title, body, index=False, about="", path="", wide=False, script=False):
     demo = "" if cfg.live else '<div class="demo">Demo: nothing is charged and no letter is mailed.</div>'
     robots = "" if index and cfg.live else '<meta name="robots" content="noindex">'
     more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "")
@@ -61,5 +61,5 @@ def page(cfg, title, body, index=False, about="", path="", wide=False):
             f'<title>{e(title)}</title>{robots}{more}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to.</p>'
-            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a PDF</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
-            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer></body></html>')
+            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
+            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}</body></html>')

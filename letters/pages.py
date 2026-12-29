@@ -6,7 +6,7 @@ import guides
 import letter
 import library
 import upload
-from look import HERON, dollars, page, questions, steps
+from look import HERON, contact, dollars, page, questions, steps
 
 POPULAR = ("resign", "gym", "foia", "invoice", "service", "medical")       # shown first, when they are open
 START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
@@ -37,13 +37,13 @@ def home(cfg):
              f'We write the letter, and you read it before you pay.</p>{ready}</div>') if kinds else ""
     cheapest = dollars(min(config.prices("any").values()))
     three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
-        ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF. Add the two addresses."),
+        ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
         ("Read it, then pay once", "You see the finished letter and the whole price first. PayPal takes the payment."),
         ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
     return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""<section class="hero"><div>
 <h1>Mail a real letter from your phone.</h1>
-<p class="lead">{"Send your own file, write your own words, or fill in a ready letter." if kinds else "Send your own file or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
-<div class="go"><a class="btn" href="/upload">Mail a PDF</a><a class="btn two" href="/letter">Write a letter</a></div>
+<p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
+<div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
 <ul class="facts"><li>From {cheapest}, postage included</li><li>No account</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {popular}
 <h2>How it works</h2><div class="grid">{three}</div>
@@ -53,7 +53,7 @@ def home(cfg):
                 about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
 
 
-FILL = {"from_name": "name", "from_line1": "address-line1", "from_line2": "address-line2", "from_city": "address-level2", "from_state": "address-level1", "from_zip": "postal-code"}
+FILL = {"from_name": "name", "from_line1": "address-line1", "from_line2": "address-line2", "from_city": "address-level2", "from_state": "address-level1", "from_zip": "postal-code", "email": "email"}
 
 
 def _field(name, values, errors, label="", need=False):
@@ -70,6 +70,8 @@ def _field(name, values, errors, label="", need=False):
         box = f"<select{more}><option value=''>-</option>" + "".join(f"<option{' selected' if s == values.get(name) else ''}>{s}</option>" for s in letter.STATES) + "</select>"
     elif name in ("note", "body"):
         box = f'<textarea{more} rows="{12 if name == "body" else 3}" maxlength="{longest}">\n{v}</textarea>'
+    elif name == "email":
+        box = f'<input{more} type="email" maxlength="{longest}" value="{v}">'
     elif name == "signed":
         box = f'<input{more} type="date" value="{v}">'
     else:
@@ -89,7 +91,7 @@ def form(cfg, kind, values, errors):
         return "".join(_field(n, values, errors, k.get("labels", {}).get(n, ""), n in k.get("need", ())) for n in names)
 
     def side(s):
-        return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_city", s + "_state", s + "_zip")}</div>'
+        return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_zip", s + "_state", s + "_city")}</div>'
     prices = config.prices(kind)
     chosen = values.get("service") or next(iter(prices))
     options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>'
@@ -102,20 +104,24 @@ def form(cfg, kind, values, errors):
               + '<p class="soft">The mailing address printed in the official form. It is the same for everyone.</p>')
     if letter.takes_file(kind):
         bad, how = errors.get("file"), ' enctype="multipart/form-data"'
-        words = ('<div class="card"><h2>Your file</h2><div><label for="file">PDF file</label>'
-                 f'<input id="file" name="file" type="file" accept="application/pdf,.pdf" required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
+        names, accept = "a PDF, or photos of the pages", "application/pdf,.pdf,image/jpeg,image/png"
+        if cfg.convert_url:
+            names, accept = "a PDF, a Word file (.docx), or photos of the pages", accept + ",.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        words = (f'<div class="card"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
+                 f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p class="soft">Up to {upload.MAX_PAGES} pages, US Letter, 5 MB. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}.</p></div></div>')
+                 + f'<p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
+    mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
     title, about, more = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "")
     return page(cfg, title, f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{top}
 <form method="post" action="{k["path"]}"{how}><div class="card"><h2>Who is it going to?</h2>{to}</div>
-<div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}</div>{words}
+<div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{words}
 <div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"])
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True)
 
 
 def _guide(kind):
@@ -149,7 +155,8 @@ def order(cfg, o, late=False):
     sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(v, s)) + "</address>" for s in ("from", "to"))
     if letter.takes_file(o["kind"]):
         n = v["pages"]
-        shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b> Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
+        made = f' We made a PDF from your {e(v["made"])}: open it and check every page.' if v.get("made") else ""
+        shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b>{made} Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
                  'The addresses go on a page of their own in front.</p>')
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form>'
@@ -157,9 +164,13 @@ def order(cfg, o, late=False):
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
+        again = v.get("doubts", [])
+        body = (f'<div class="card look" role="status"><b>Please look at the address again</b><ul>{"".join(f"<li>{e(d)}</li>" for d in again)}</ul>'
+                f'If it is right, just go on. If not, <a href="{base}/edit">change it</a>.</div>' if again else "") + body
         return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
     title, text = STATUS[o["status"]]
-    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}')
+    how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'
+    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{body}{how if o["status"] == "mailed" else ""}')
 
 
 def _tracking(o):

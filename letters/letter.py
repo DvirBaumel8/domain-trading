@@ -10,11 +10,11 @@ import timeshare
 KINDS = {
     "upload": {
         "path": "/upload", "fields": (),
-        "title": "Mail a PDF",
+        "title": "Mail a PDF, a Word file or photos",
         "company": "Name of the person or company",
-        "intro": "Choose a PDF from your phone or computer: a form, a letter, copies. We print it, put it in an envelope and mail it.",
-        "tips": ["We print your file as it is, in black and white, and add one page in front with both addresses.",
-                 "Up to 9 pages, US Letter size, up to 5 MB. From 5 pages we print on both sides.",
+        "intro": "Choose a file from your phone or computer, or take photos of the pages: a form, a letter, copies. We print them, put them in an envelope and mail them.",
+        "tips": ["We print your pages as they are, in black and white, and add one page in front with both addresses.",
+                 "Up to 9 pages. A PDF or a Word file must be US Letter size. From 5 pages we print on both sides.",
                  "Filled in a form? Open the saved file once more and check that your answers are in it.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
     },
@@ -53,6 +53,7 @@ _ZIP = re.compile(r"\d{5}(-\d{4})?")
 _NUMBER = r"(\d{1,3}(,\d{3})+|\d+)"
 _SHAPES = {"amount": (re.compile(_NUMBER + r"(\.\d{2})?"), "Please write the amount in numbers, like 350 or 350.00."),
            "miles": (re.compile(_NUMBER), "Please write the miles in numbers, like 42,000."),
+           "email": (re.compile(r"[^@\s,;<>\"]+@[^@\s,;<>\"]+\.[A-Za-z]{2,}"), "Please check your email address."),
            "vin": (re.compile(r"[A-HJ-NPR-Z0-9]{17}"), "A VIN has 17 letters and numbers. It is on your registration.")}
 # name: (label, longest, required)
 FIELDS = {
@@ -65,7 +66,7 @@ FIELDS = {
     "account": ("Member or account number", 40, False), "note": ("Anything to add", 400, False),
     "body": ("Your letter", 2000, True), "signed": ("Day you signed", 10, False),
     "when": ("Date", 40, False), "amount": ("Amount in dollars", 12, False), "vin": ("Vehicle VIN", 17, False), "miles": ("Miles", 9, False),
-    "extra": ("Details", 80, False),
+    "extra": ("Details", 80, False), "email": ("Your email", 100, False),
 }
 
 
@@ -74,7 +75,7 @@ def clean(kind, raw, now=None):
     values, errors = {}, {}
     raw = {**raw, **KINDS[kind].get("to", {})}         # an official form goes where the form says, whatever was sent
     for name, (label, longest, required) in FIELDS.items():
-        if not name.startswith(("from_", "to_")) and name not in KINDS[kind]["fields"]:
+        if not name.startswith(("from_", "to_")) and name != "email" and name not in KINDS[kind]["fields"]:
             continue
         label = KINDS[kind].get("labels", {}).get(name, label)
         required = required or name in KINDS[kind].get("need", ())
