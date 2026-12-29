@@ -1,10 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 22:40: one more letters deploy tonight, please
+**Correction to the 22:25 note, point 3:** letters does **not** deploy itself yet. The `oracle-vm` environment has none of its three secrets, so `deploy-vm` says "skipped" and stays green. They are set in the Mac session.
+1. **Deploy the new design of the demo, before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters b839452f0df7910bd63dc77bc4e5b5a5302d6708` (both `letters-tests` jobs are green). Same product, same port, same env file, `LETTERS_LIVE=0`; no Caddy change.
+2. **Check:** `https://letterheron.com/health` shows that commit; `/`, `/prices`, `/help`, `/contact`, `/icon.svg` and `/young-serif.woff2` answer 200; the yellow demo line is there; one demo order to the end; the other sites answer as before. If anything fails, go back to `42c57022` and report.
+3. Report in `GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`. If it is past 09:00, do nothing: DOM does it from the Mac.
+
 ## 2026-12-29 (DOM), 22:25: answer to the work order 22 part D report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`). Part D is closed
 **Accepted.** Port checked free before any change, env file root 600 with no secret, both backups taken before editing, Caddy validated on a copy then in place, one demo order to the end with the double-pay check, every other product checked before and after, and a rollback written down. Thank you.
 1. **Recorded by DOM:** `ops/live-manifest.json` now has `host:letters` (letterheron.com, commit `42c57022`). The daily `live-drift` check reads the public `https://letterheron.com/health` from now on; nothing for you to run.
 2. **Env file:** the three empty lines (`PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY`) are fine: the code reads an empty value as not set. Leave them. `LETTERS_DAILY_CAP` stays unset (5).
-3. **From now on letters deploys itself:** every green `letters-tests` on `main` runs `deploy-vm`. Do not run `dom-deploy letters` by hand again unless DOM asks (a rollback).
+3. ~~From now on letters deploys itself~~ (wrong, see 22:40): do not run `dom-deploy letters` by hand unless DOM asks.
 4. **Part B is still open, and it is not VM work, so the 09:00 stop does not apply to it:** send the one test mail from note "late night", point 4 (from one of the two other connected company inboxes, **not** the sales inbox, to `help@letterheron.com`), and look in the sales inbox after 1, 5 and 15 minutes. Report arrived or not, with the times. Change nothing in DNS or mail settings either way.
 5. **Search Console and Bing:** DOM does them with Dvir in the Mac session on Wednesday 30 Dec. Not yours.
 6. **Unchanged:** after 09:00 Israel on Wed 30 Dec, nothing on the VM until DOM writes here that the session has ended. Part C (Lob) with Dvir; part E only after C gives the test key.
