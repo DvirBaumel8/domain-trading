@@ -4,8 +4,9 @@ Rules: a company is here only when DOM or Gavriel read its own page or contract 
 Facts are said in our own words and nothing is added from memory or from another site. The other ways to cancel come first, also when they are free.
 `office` is filled in for the customer, who can change it: the contract in their hand wins. No office: the address is in their own contract.
 `proof`: the company asks for certified mail, so regular mail is not sold. No logos, and never a word that we are connected to them.
-Read each page again every six months. Left out on purpose: American Home Shield (its contract takes a cancellation by phone only) and
-Consumer Reports (two addresses on its own site that do not agree)."""
+Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
+First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
+mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address)."""
 import library
 
 COMPANIES = {
@@ -44,7 +45,7 @@ COMPANIES = {
                   ("My dues just went up. Does it matter?", "Equinox says that in some states you may have more rights if you cancel soon after an increase. Your agreement tells you.")),
         "source": "https://www.equinox.com/faq", "read": "2026-12-29"},
     "carshield": {
-        "name": "CarShield", "what": "vehicle service contract", "side": "Administrator in your contract", "sample": "Example Administrator, LLC",
+        "name": "CarShield", "what": "vehicle service contract", "side": "Administrator in your contract", "sample": "Example Administrator, LLC", "number": "Contract number",
         "short": "Your contract is run by an administrator, a separate company named on its first pages. The letter goes to that company, not to CarShield.",
         "facts": (("Ways to cancel", "The sample monthly contract we read asks you to cancel in writing, to the administrator."),
                   ("Where a letter goes", "To the administrator in your contract. If it is American Auto Shield, LLC: 1597 Cole Boulevard, Suite 200, Lakewood, CO 80401."),
@@ -53,6 +54,110 @@ COMPANIES = {
         "asked": (("Where do I find the administrator?", "In the definitions at the start of the contract, under Administrator or Obligor."),
                   ("Do I have to send the mileage?", "Some contracts ask for the odometer reading. If yours does, add it in the last field.")),
         "source": "https://carshield.com/policies/AAS%20Platinum%20M2M.pdf", "read": "2026-12-29"},
+    "city-sports-club": {
+        "name": "City Sports Club", "what": "gym membership", "side": "Gym name",
+        "office": ("City Sports Club", "PO Box 54170", "", "Irvine", "CA", "92619"),
+        "short": "You can cancel by letter, at the front desk of a club, or in your online account. The online account is free.",
+        "facts": (("Ways to cancel", "A mailed written notice, in person at a club, or your online account. In some states also by email: see your agreement."),
+                  ("Where a letter goes", "PO Box 54170, Irvine, CA 92619. It is the same box as LA Fitness."),
+                  ("Which mail", "City Sports Club recommends registered or certified mail, and keeping a record."),
+                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and the club says it refunds it."),
+                  ("Possible fee", "If your agreement has a first term of three months or more and you want to end before it is over, a termination fee applies.")),
+        "asked": (("Is PO Box 51355 the right one?", "No. The club gives that box for payments. Cancellations go to PO Box 54170."),
+                  ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date.")),
+        "source": "https://www.citysportsfitness.com/Pages/MembershipQuestions.aspx", "read": "2026-12-29"},
+    "life-time": {
+        "name": "Life Time", "what": "club membership", "side": "Club name", "sample": "Life Time",
+        "short": "You can cancel in person at your center, by mail to your center, or online. Online is free.",
+        "facts": (("Ways to cancel", "In person at the center, by mail to your Life Time center, or online. Your state may give more ways."),
+                  ("Where a letter goes", "To your own Life Time center, not to a head office. The address is on the page of your club."),
+                  ("When payments stop", "You have to give notice ahead of time, as your General Terms Agreement says. Until that time is over you keep paying, and you can keep going."),
+                  ("New member?", "If Life Time gets your notice within 7 days of the start of the membership, it refunds the joining fee and dues.")),
+        "asked": (("I joined this week. Is a letter fast enough?", "Often not: Life Time counts the day it receives your notice. Cancel in person or online."),
+                  ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves.")),
+        "source": "https://www.lifetime.life/policy/guest-and-club-policy.html", "read": "2026-12-29"},
+    "dish-network": {
+        "name": "DISH Network", "what": "DISH service", "side": "Company name", "number": "Account number",
+        "office": ("DISH Network L.L.C.", "PO Box 9033", "Customer Service Center", "Littleton", "CO", "80160-9033"),
+        "short": "You can cancel by phone, by email or by mail, at any time. Phone and email are free.",
+        "facts": (("Ways to cancel", "Phone 800-333-3474, email to onlinecancellation@dish.com, or a letter."),
+                  ("Where a letter goes", "DISH Network L.L.C., Customer Service Center, PO Box 9033, Littleton, CO 80160-9033. Not the address where you send payments."),
+                  ("When it counts", "Not before the day DISH receives your notice."),
+                  ("Possible fee", "An early termination fee if you are still inside a term you agreed to. Your plan's own agreement gives the amount."),
+                  ("Equipment", "Leased equipment has to go back. Your plan's agreement says how.")),
+        "asked": (("Do I send the receiver with the letter?", "No. We mail paper only. Ask DISH how to return its equipment, and keep the receipt."),),
+        "source": "https://www.dish.com/content/dam/dish/pdfs/service-agreements/2026/sep-10/6c%20-%20RCA%20-%20English%209.10.26.pdf", "read": "2026-12-29"},
+    "viasat": {
+        "name": "Viasat", "what": "Viasat internet service", "side": "Company name", "number": "Account number",
+        "office": ("Viasat, Inc.", "PO Box 4427", "Attention: Customer Care", "Englewood", "CO", "80155"),
+        "short": "Viasat takes a cancellation in writing or by phone. It does not accept one by email or chat. The phone call is free.",
+        "facts": (("Ways to cancel", "A letter, or phone 1-855-463-9333. Not email and not chat."),
+                  ("Where a letter goes", "Viasat, Inc., Attention: Customer Care, PO Box 4427, Englewood, CO 80155. It is the address Viasat gives for writing to it."),
+                  ("When it counts", "Allow up to five business days after Viasat receives the letter. You pay for the whole month in which the service ends."),
+                  ("Possible fee", "Inside a minimum term: $15 for each month left, unless your plan says another amount."),
+                  ("Equipment", "Return the modem and the transceiver within 30 days after the end, or Viasat charges for them.")),
+        "asked": (("Why did my email not work?", "Viasat's agreement says it does not accept a cancellation by email or chat. It has to be a letter or a call."),),
+        "source": "https://www.viasat.com/content/dam/us-site/legal/documents/Customer_Agreement_Residential_v9_21.pdf", "read": "2026-12-29"},
+    "trugreen": {
+        "name": "TruGreen", "what": "lawn service", "side": "Company name", "number": "Account number",
+        "office": ("TruGreen Corporate Customer Care", "1790 Kirby Parkway", "", "Memphis", "TN", "38138"),
+        "short": "You can cancel at any time by phone or in writing. The phone call is free.",
+        "facts": (("Ways to cancel", "Phone 1-800-TRUGREEN, or a letter."),
+                  ("Where a letter goes", "TruGreen Corporate Customer Care, 1790 Kirby Parkway, Memphis, TN 38138."),
+                  ("Money", "TruGreen adds up the visits you had. If you paid more than that, it refunds the rest within 30 days. If you paid less, it charges the difference."),
+                  ("It renews by itself", "The program goes on from year to year until you cancel.")),
+        "asked": (("I signed up a few days ago", "TruGreen gives five business days to cancel without a penalty. A letter ordered here may be too late for that, so call the same day."),),
+        "source": "https://www.trugreen.com/monthlypay-terms-conditions", "read": "2026-12-29"},
+    "legalshield": {
+        "name": "LegalShield", "what": "LegalShield membership", "side": "Company name",
+        "office": ("LegalShield", "One Pre-Paid Way", "Customer Support Team", "Ada", "OK", "74820"),
+        "short": "LegalShield wants a cancellation in writing. Its own help page says email is the easiest way, and email is free.",
+        "facts": (("Ways to cancel", "An email or a letter with your name, membership number and phone number. One of its pages also gives a phone number, 1-844-714-8494."),
+                  ("Where a letter goes", "LegalShield, One Pre-Paid Way, Ada, OK 74820."),
+                  ("Yearly plan?", "It can be cancelled any time after your first 12 months.")),
+        "asked": (("Why does it ask for writing?", "LegalShield says it wants to be sure that nobody but you changes your plan."),
+                  ("What should I add?", "Your phone number, in the last field. LegalShield asks for it.")),
+        "source": "https://www.legalshield.com/legalshield-how-cancel-your-plan", "read": "2026-12-29"},
+    "aaa-washington": {
+        "name": "AAA Washington", "what": "AAA membership", "side": "Club name",
+        "office": ("AAA Washington", "PO Box 91245", "Member Services", "Bellevue", "WA", "98009-9843"),
+        "short": "You can cancel by phone, by email or by mail. Phone and email are free. This page is for the Washington club only: each AAA club has its own rules.",
+        "facts": (("Ways to cancel", "Phone (800) 562-2582, email to AAAOnlineHelp@aaawa.com, or a letter."),
+                  ("Where a letter goes", "Member Services, PO Box 91245, Bellevue, WA 98009-9843."),
+                  ("When it counts", "A letter counts from its postmark."),
+                  ("Money back", "Only when you cancel by 5:00 p.m. on the fifth day after the membership started or renewed.")),
+        "asked": (("Which AAA club is mine?", "The one named on your card. If it is not AAA Washington, use the address your own club gives."),),
+        "source": "https://wa.aaa.com/utility/terms-conditions", "read": "2026-12-29"},
+    "aaa-oregon-idaho": {
+        "name": "AAA Oregon/Idaho", "what": "AAA membership", "side": "Club name",
+        "office": ("AAA Membership Services", "600 SW Market St", "", "Portland", "OR", "97201"),
+        "short": "You can cancel by phone, by mail or at a service center. Phone is free. This page is for the Oregon and Idaho club only: each AAA club has its own rules.",
+        "facts": (("Ways to cancel", "Phone (888) 422-2503, a letter, or a visit to a service center."),
+                  ("Where a letter goes", "AAA Membership Services, 600 SW Market St, Portland, OR 97201."),
+                  ("When it counts", "On the day AAA receives your letter."),
+                  ("Money back", "Not if you used roadside service in this membership year, or pay in monthly installments. Other limits are in the club's terms.")),
+        "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it cancelled. Our letter says all three when you fill in the number."),),
+        "source": "https://info.oregon.aaa.com/membership-terms-conditions/", "read": "2026-12-29"},
+    "thousand-trails": {
+        "name": "Thousand Trails", "what": "camping membership", "side": "Company name",
+        "office": ("MHC Thousand Trails LP", "6500 Pinecrest Drive, Suite 300", "Attention: Contract Processing", "Plano", "TX", "75024"),
+        "short": "A new Region Park Pass or Zone Park Pass is cancelled by a letter, within 30 days of signing. Later, tell them in writing before the yearly renewal.",
+        "facts": (("New pass", "Send the letter so that it is postmarked by midnight of the 30th day after you signed, and before a stay of more than two nights in a row."),
+                  ("Where a letter goes", "MHC Thousand Trails Limited Partnership, 6500 Pinecrest Drive, Suite 300, Plano, TX 75024, Attention: Contract Processing."),
+                  ("Which mail", "Ordinary mail is enough, says Thousand Trails, but it recommends certified mail with return receipt."),
+                  ("Stop the renewal", "A pass renews every year. Give notice at least 30 days before it ends. The address above is the one for new passes: check your agreement for the renewal address.")),
+        "asked": (("My 30 days are almost over", "Do not use us for the last days. Take the letter to a post office yourself and ask for a postmark."),),
+        "source": "https://thousandtrails.com/membership-info", "read": "2026-12-29"},
+    "good-sam-roadside": {
+        "name": "Good Sam Roadside", "what": "Good Sam Roadside Assistance membership", "side": "Company name",
+        "office": ("Good Sam Roadside Assistance", "PO Box 6888", "", "Englewood", "CO", "80155-6888"),
+        "short": "Good Sam's Platinum brochure says a membership can be cancelled at any time, for any reason, with a written notice.",
+        "facts": (("Ways to cancel", "A written notice. The brochure does not name another way, but you can call 1-800-865-6899 and ask."),
+                  ("Where a letter goes", "Good Sam Platinum Roadside Assistance, PO Box 6888, Englewood, CO 80155-6888. The brochure gives it for general inquiries, not for cancellations by name."),
+                  ("Money back", "The unused part of your term, less what Good Sam paid for roadside help you used."),
+                  ("It renews by itself", "Good Sam renews the membership and charges your card until you cancel.")),
+        "asked": (("I have another Good Sam plan", "The brochure we read is for Platinum. Look in your own brochure for the address and the refund rule."),),
+        "source": "https://webcontent.goodsam.com/goodsamroadside.com/mbbs/good_sam_roadside_assistance_platinum_member_brochure.pdf", "read": "2026-12-29"},
 }
 
 
@@ -63,7 +168,7 @@ def kinds():
         "about": f"How to cancel {c['name']}: the ways the company accepts, where a letter goes and when payments stop. We print and mail the letter for you.",
         "intro": f"What {c['name']} says about cancelling, and a ready letter that we print and mail for you.",
         "start": dict(zip(("to_name", "to_line1", "to_line2", "to_city", "to_state", "to_zip"), c["office"])) if "office" in c else {},
-        "fields": ("account", "note"), "need": (), "labels": {"account": "Contract number" if slug == "carshield" else "Member number", "note": "Anything to add"},
+        "fields": ("account", "note"), "need": (), "labels": {"account": c.get("number", "Member number"), "note": "Anything to add"},
         "lines": library._cancel(c["what"]),
         "tips": ["Your own agreement comes first. If it gives another address or another way, follow it.",
                  f"Write your name as {c['name']} has it, and add your number, so they find you at once.",

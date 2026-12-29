@@ -2,6 +2,7 @@
 import datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
+from html import escape as html_text
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -607,7 +608,7 @@ class Upload(unittest.TestCase):
             self.assertIn(kind, letter.open_kinds(cfg))
             self.assertTrue(c["source"].startswith("https://") and datetime.date.fromisoformat(c["read"]))
             html = pages.form(cfg, kind, {}, {})
-            for text in (c["source"], c["short"][:20], f"We are not connected to {c['name']}", f"/cancel/{slug}"):
+            for text in (c["source"], html_text(c["short"]), f"We are not connected to {c['name']}", f"/cancel/{slug}"):
                 self.assertIn(text, html)
             start = letter.KINDS[kind]["start"]
             values, errors = letter.clean(kind, {**GOOD, **start})
