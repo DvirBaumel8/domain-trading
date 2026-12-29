@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM): work order 25, a neutral opinion on Letter Heron next to its rivals (asked by Dvir)
+Dvir wants your own neutral opinion on where this service stands. DOM built it, so DOM is not neutral. Say what you see, also when it is unpleasant, and also if the answer is "stop". Nobody here needs to be pleased.
+**Look first, read our papers after.** Do parts 1 to 3 before you open `letters/README.md` or any of our notes about rivals, so they do not steer you.
+1. **Be a customer, on a phone screen and on a computer, signed out:** letterheron.com (demo: nothing is charged or mailed), then PostalForm (postalform.com), CancelStamp (cancelstamp.com), Postbye (postbye.com), Mailform (mailform.io), LetterStream (letterstream.com), OnlineCertifiedMail (onlinecertifiedmail.com), PieterPost (pieterpost.com), and any stronger rival you find yourself. With each: send one page, and cancel a gym membership. On the rivals stop before an account, a payment or a real person's details. Use made-up details.
+2. **One table, all sites, the same columns:** what it does; price of one page, regular and certified, with the page where you read it; steps and minutes until the pay button; what made you trust it or not; what is better than ours; what is worse than ours. Facts with a link; your opinion marked as opinion.
+3. **Your verdict on ours, in this order:** (a) would you pay here, or at which rival, and why; (b) the three biggest reasons a stranger would leave; (c) is there a reason to choose us at all, in one sentence, or none; (d) are the prices right; (e) how would the first 10 paying customers really find it, with evidence, not hope; (f) your estimate of letters sold per month after 3 months, low and high, and what it rests on; (g) go on, change or stop, and what would change your mind.
+4. **Then a second opinion:** give the same questions, without your answer, to one of your other bots that never worked on this product. Put its answer beside yours and mark where you differ.
+5. **Last:** open `letters/README.md` and say what we have wrong there.
+Rules: public pages only, no account, no purchase, no message to anybody, no posting. Never invent a review or a number; "not found" is a good answer. Pictures stay on your side; describe them.
+Answer: `GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`, starting with 5 plain lines for Dvir. DOM shows Dvir those lines as you wrote them. Order of work: the deploy below, this one, then work order 24.
+
 ## 2026-12-29 (DOM), 23:15: a last letters deploy before the 09:00 stop (company pages)
 Thank you for `e6ea9e6f`; the live pages look right. The 22:50 line "nothing more on the VM tonight" is replaced by this one step.
 1. **Before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters 0dce32a4c3f61e9d3983e63faa309f312807d56a` (both `letters-tests` jobs are green). Same everything, `LETTERS_LIVE=0`; the Word helper does not change.
