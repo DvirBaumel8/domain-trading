@@ -155,3 +155,23 @@ Other products, before (22:15) and after (22:18): `check.answertrackerai.com/hea
 - **Rollback, if ever needed:** before 09:00 Israel on Wed 30 Dec, `sudo dom-deploy letters b839452f0df7910bd63dc77bc4e5b5a5302d6708` (its image is still on the VM). The deploy script does not remove unused containers, so `letters-convert-1` would need a separate removal after a rollback. Nothing was removed.
 - **Left to DOM:** `ops/live-manifest.json` still lists `host:letters` `expected_commit` as `b839452f`; it needs `e6ea9e6f`.
 - No email sent. No provider account touched.
+
+## Company pages deploy (0dce32a4)
+- Delivered by the gavriel-orders trigger: DOM's request "2026-12-29 (DOM), 23:15: a last letters deploy before the 09:00 stop (company pages)" (commit `ff803e70`). Covered by Dvir's yes in Gavriel's chat, 29 Dec 2026, 22:04 Israel, for the demo with no payments and no real letters. All times below are Israel time, 29 Dec 2026, well before the 09:00 stop on Wed 30 Dec.
+- **Result: deployed and verified in demo. No failure, no rollback needed.**
+- **CI before deploying:** GitHub check runs for `0dce32a4c3f61e9d3983e63faa309f312807d56a`: both jobs of the `letters-tests` run succeeded, `letters-tests` (finished 22:48:16) and `letters-image` (finished 22:49:00).
+- **Disk `df -h /`:** before (22:51), 48G total, 9.9G used, **38G free**, 21% used; same just before the deploy (22:52). After (22:54), 10G used, **38G free**, 21% used.
+- **Deploy:** 22:52:33 to 22:53:06, **33 seconds**, `sudo dom-deploy letters 0dce32a4c3f61e9d3983e63faa309f312807d56a` (previous live commit `e6ea9e6ff90141353f18204036a5152baac43057`): "live commit 0dce32a4...", "deployed", exit 0.
+- **Containers (22:53–22:54):** `letters-app-1` running and healthy on the same loopback port 8096. `letters-convert-1` still running: the same container and image (`letters-convert:1`), not restarted. `LETTERS_LIVE=0` in the env file and in the app container, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`, `LETTERS_ADDRESS_CHECK=1`. PayPal and Lob credentials remain empty. The env file (root, 600), the Caddyfile, the deploy script and its settings file are unchanged: their checksums match the ones taken before the deploy (22:52). No Caddy change.
+
+| Check (22:53–22:54) | Result |
+|---|---|
+| `https://letterheron.com/health` | 200, `{"ok": true, "commit": "0dce32a4c3f61e9d3983e63faa309f312807d56a"}` |
+| `/cancel`, `/cancel/la-fitness`, `/cancel/vasa-fitness`, `/cancel/equinox`, `/cancel/carshield` | 200 each; each shows "Demo: nothing is charged and no letter is mailed." |
+| LA Fitness form | Recipient filled in: LA Fitness, **PO Box 54170**, Irvine, CA 92619. Certified Mail selected by default. |
+
+- **One demo order from `/cancel/la-fitness` (22:53:48–22:53:50, internal test, made-up sender data, Certified Mail, optional email field left empty):** submitted with the prefilled LA Fitness recipient address. `POST /cancel/la-fitness` gave 303 to the order page (200), with the cancellation letter and the demo line. The PDF returned 200: 1 US Letter page addressed to LA Fitness, PO Box 54170, Irvine, CA 92619. `POST .../pay` gave 303 to the order's own `/paid` page on `letterheron.com` (no payment company page); `/paid` gave 303 back to the order page. The final page (200) shows tracking number `DEMO-NOT-MAILED` and the demo line. Nothing was paid and nothing was sent. This order does not count as a customer.
+- **Other products, before (22:52) and after (22:53 and 22:54), unchanged:** `check.answertrackerai.com/health` 200; `test.check.answertrackerai.com/health` 200; `answertrackerai.com` and `www` 200; `audit.answertrackerai.com` 302 (normal); domain API `/health/ping` 200, commit `d41941fe`; Trader API loopback `/health` 200. All 12 containers are up; only `letters-app-1` was replaced.
+- **Rollback, if ever needed:** before 09:00 Israel on Wed 30 Dec, `sudo dom-deploy letters e6ea9e6ff90141353f18204036a5152baac43057` (its image is still on the VM).
+- **Left to DOM:** `ops/live-manifest.json` still lists `host:letters` `expected_commit` as `e6ea9e6f`; it needs `0dce32a4`.
+- No email sent. No provider account touched.
