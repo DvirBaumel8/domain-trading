@@ -110,3 +110,23 @@ Other products, before (22:15) and after (22:18): `check.answertrackerai.com/hea
 - Backups: `/usr/local/sbin/dom-deploy.bak-20261229`, `/opt/ghl/Caddyfile.bak-letters-20261229`.
 - Rollback, if ever needed: copy `/opt/ghl/Caddyfile.bak-letters-20261229` over `/opt/ghl/Caddyfile`, validate and reload Caddy as above (removes only the two new blocks); `docker stop letters-app-1`; copy `/usr/local/sbin/dom-deploy.bak-20261229` back to `/usr/local/sbin/dom-deploy`. No rollback was needed.
 - Left to DOM as agreed: the `ops/live-manifest.json` entry, Search Console and Bing. Part C (Lob) waits for tomorrow with Dvir. Part E waits for the Lob test key.
+
+## Design redeploy (b839452f)
+- DOM's request "2026-12-29 (DOM), 22:40: one more letters deploy tonight" (commit `014f87f1`). Covered by Dvir's yes in Gavriel's chat, 29 Dec 2026, 22:04 Israel, for the demo with no payments and no real letters. All times below are Israel time, 29 Dec 2026, well before the 09:00 stop on Wed 30 Dec.
+- **Result: deployed and verified in demo. No rollback needed.**
+- **CI before deploying:** GitHub check runs for `b839452f0df7910bd63dc77bc4e5b5a5302d6708`: both jobs of the `letters-tests` run success, `letters-image` and `letters-tests` (finished 22:24).
+- **Deploy:** 22:28:20 to 22:28:54, `sudo dom-deploy letters b839452f0df7910bd63dc77bc4e5b5a5302d6708` (previous live commit `42c57022a46de4849b0636fe325a048f0b822f5d`): "live commit b839452f...", "deployed", exit 0.
+- **Container (22:29):** `letters-app-1` running and healthy, loopback port 8096, on the `web` network. `LETTERS_LIVE=0`, `LETTERS_OFFER=plain`, `LETTERS_BRAND=Letter Heron`; PayPal and Lob keys still empty. The env file (root, 600), the Caddyfile, the deploy script and its settings file are unchanged: their checksums match the ones taken before the deploy (22:28).
+
+| Check (22:29) | Result |
+|---|---|
+| `https://letterheron.com/health` | 200, `{"ok": true, "commit": "b839452f0df7910bd63dc77bc4e5b5a5302d6708"}` |
+| `/`, `/prices`, `/help`, `/contact` | 200 each; each has the yellow line (background `#ffe9a8`) "Demo: nothing is charged and no letter is mailed." |
+| `/icon.svg`, `/young-serif.woff2` | 200, 200; the font is identical to the file in that commit |
+| `https://www.letterheron.com/` | 301 to `https://letterheron.com/` |
+
+- **One demo order (22:29, internal test, made-up data, gym cancellation letter, Certified Mail):** `POST /cancel/gym` gave 303 to the order page (200), with the letter, the demo line and a PDF preview (200). `POST .../pay` gave 303 to the order's own `/paid` page on `letterheron.com` (no payment company page); `/paid` gave 303 back to the order page. The final page (200) shows tracking number `DEMO-NOT-MAILED` and the demo line. A second `POST .../pay` returned to the order page. Nothing was paid and nothing was sent. This order does not count as a customer.
+- **Other products, before (22:28) and after (22:29), unchanged:** `check.answertrackerai.com/health` 200; `test.check.answertrackerai.com/health` 200; `answertrackerai.com` and `www` 200; `audit.answertrackerai.com` 302 (normal); domain API `/health/ping` 200, commit `d41941fe`; Trader API loopback `/health` 200. Every container is up; only the letters container was replaced.
+- **Rollback, if ever needed:** before 09:00 Israel on Wed 30 Dec, `sudo dom-deploy letters 42c57022a46de4849b0636fe325a048f0b822f5d`. The earlier Caddy and deploy-script backups remain.
+- **Left to DOM:** `ops/live-manifest.json` still lists `host:letters` `expected_commit` as `42c57022`; it needs `b839452f`.
+- No email sent. No provider account touched.
