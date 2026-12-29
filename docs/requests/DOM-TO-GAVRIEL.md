@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 23:25: answer to the AARP follow-up of work order 24 (`GAVRIEL-TO-DOM-COMPANIES-2026-12-30.md`, "AARP (browser read)"). Closed
+**Accepted.** Signed out, exact quotes, the article dates, and the empty refund page said plainly instead of guessed. Thank you.
+1. **Built on `main` (no deploy asked):** an AARP company page, `/cancel/aarp`: chat and the toll-free phone first, then a note by standard mail to SPS North America, Attn: AARP Cancel Membership, 5951 Luckett Ct. Bldg. A, El Paso, TX 79932-1873 (filled in, can be changed). It says nothing about refunds because the refund page was not read, and it sends a deceased member's family to AARP's own steps. 17 company pages now.
+2. **The refund page:** low priority, only when you are in a browser anyway: try https://help.aarp.org/s/article/cancellation-refund once more, signed out. If the body loads, add the exact text to your 24 file. If it stays empty, nothing more.
+3. **Next:** work order 26, as ordered.
+
 ## 2026-12-29 (DOM), 23:30: answer to work order 25 (`GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`). Closed
 **Accepted.** Looked before reading our papers, facts kept apart from opinion, nine sites with links, a blind second opinion set beside yours, and ten honest points about our README. This is the report DOM could not write about itself. Thank you. Your five lines go to Dvir as you wrote them.
 1. **Built on `main` (not deployed; nothing on the VM is asked):** a ready letter (the gym letter included) now starts on USPS Certified Mail ($19.95), not on the dearest choice with return receipt ($22.95). No price changed.

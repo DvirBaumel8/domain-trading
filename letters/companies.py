@@ -8,8 +8,7 @@ Facts are said in our own words and nothing is added from memory or from another
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
 mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address), DIRECTV, ADT and Xfinity (no letter among their ways),
-24 Hour Fitness, Crunch, Anytime Fitness and Gold's Gym (their pages name no letter and no address: each club or agreement decides),
-AARP (its help page did not open; read again before a page). Work order 24, Gavriel, 29 Dec 2026."""
+24 Hour Fitness, Crunch, Anytime Fitness and Gold's Gym (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026."""
 import library
 
 COMPANIES = {
@@ -109,6 +108,17 @@ COMPANIES = {
         "asked": (("Is the Dallas address still right?", "We found it only in an older California agreement. The 2026 Arizona and Texas agreements use Phoenix. Your own agreement decides."),
                   ("Does it have to be signed?", "EoS asks for a signed and dated notice. Our letter is dated and carries your typed name, not a handwritten signature. To be safe, sign a printed letter by hand, scan it, and send it as your own PDF on the upload page.")),
         "source": "https://marketingsftp.blob.core.windows.net/non-website-assets/20261023-TX-month-to-month.pdf", "read": "2026-12-29"},
+    "aarp": {
+        "ways": ("chat", "phone"), "counts": "",
+        "name": "AARP", "what": "AARP membership", "side": "Company name",
+        "office": ("SPS North America", "5951 Luckett Ct. Bldg. A", "Attn: AARP Cancel Membership", "El Paso", "TX", "79932-1873"),
+        "short": "You can cancel in a chat on AARP's help site, by phone (toll-free), or by a note sent by standard mail. Chat and phone are free.",
+        "facts": (("Ways to cancel", "A chat with a representative on AARP's help page, a phone call to 1-800-514-4564 (toll-free), or a cancellation request by standard mail."),
+                  ("Where a letter goes", "SPS North America, Attn: AARP Cancel Membership, 5951 Luckett Ct. Bldg. A, El Paso, TX 79932-1873."),
+                  ("Which mail", "AARP names standard mail. Certified mail is only for your own proof."),
+                  ("Money back", "AARP has a separate page on refunds. We could not read it, so we say nothing about refunds: ask AARP.")),
+        "asked": (("The member has died. Is this the right letter?", "No. AARP has separate steps for a member who has died. Follow those."),),
+        "source": "https://help.aarp.org/s/article/cancel-my-aarp-membership", "read": "2026-12-29"},
     "dish-network": {
         "ways": ("phone", "email"), "counts": "arrival",
         "name": "DISH Network", "what": "DISH service", "side": "Company name", "number": "Account number",
