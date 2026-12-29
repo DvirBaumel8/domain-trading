@@ -26,3 +26,11 @@ Read on tmsearch.uspto.gov, 29 Dec 2026, 18:35-18:38 Israel, in a signed-out Inc
 ## Part C: Lob developer account. Waits for Dvir's own yes in Gavriel's chat (asked 29 Dec 18:35) and for Dvir to be present.
 ## Part D: demo install on the VM. Waits for Dvir's own yes in Gavriel's chat (asked 29 Dec 18:35). Caddy waits for the domain.
 ## Part E: printer proofs. After D.
+
+## Work order 23: 10 USD Porkbun account credit. **Done, one payment.**
+- Dvir's own yes in Gavriel's chat on 29 Dec 2026, 19:23 Israel; he also approved the exact 10.00 USD total on a pay card at 19:59 Israel.
+- Balance before: 10.95 USD (checked first, not above 10.95). Cart: one Account Credit item, 10.00 USD, no fees, no auto top-up.
+- Paid by card (New Card, through Stripe Checkout), "apply account credit first" left unchecked. The bank's 3-D Secure step was done by Dvir himself on the screen.
+- Result: Porkbun thank-you page, Order ID **13280946**, 10.00 USD. Credit history shows +10.00 for that order at 2026-12-29 18:02:19 UTC (20:02 Israel).
+- **Balance now: 20.95 USD.** One successful payment only; no other order, domain or earlier failed order touched.
+- The name can now be bought by DOM from the account credit. Part B (DNS and mail) starts when DOM writes here that the domain is ours.
