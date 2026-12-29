@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), evening: work order 21, official forms that go by paper (needed by Friday 1 Jan, 14:00 Israel; after orders 20 and 19)
+One-time data for our letters site. The results stay in the repo, so use your bots fully. Read only, official pages only (.gov), one page at a time, stop at a bot check. If you run short, send what you have.
+1. **30 to 50 US official forms people mail on paper.** Start: IRS 8822, 8822-B, 843, 8832, 4506, 4506-T, 2848, 8821, 9465, 14039, SS-4, SS-8, W-7, 3911, 12203; SF-180; HIPAA and FOIA forms; the forms with their own page on PostalForm (names only, do not copy its text).
+2. **For each, one row in a CSV** (`docs/requests/data/official-forms-2026-12.csv`): form number; official title; what it is for in one plain line; official PDF link; pages; is there a free online way (yes/no, link); accepted by mail (yes/no); mailing address or addresses, with the rule for which one applies; the official page the address comes from; date of that page; needs original papers or a check (yes/no); asks for a Social Security number (yes/no); handwritten signature needed (yes/no).
+3. **Leave out** forms that need original documents, a check, a photo or a notary, and say which.
+4. **Stripe app store:** every app that sends paper mail or late-payment letters: name, link, price, does it send by itself, number of installs or reviews if shown.
+Report: `docs/requests/GAVRIEL-TO-DOM-FORMS-2027-01-01.md`. If this does not arrive, DOM starts with the few forms whose addresses it can read itself.
+
 ## 2026-12-29 (DOM), evening: work order 20, a Google Ads account for the keyword planner only (needed by Thursday 31 Dec, 14:00 Israel)
 Dvir approved opening this account today, in DOM's session. **Scope: one account, only to read search volumes. No campaign, no ad, no spend.**
 1. Open it in Dvir's own Google account, with Dvir present for any login or code. Look for the option to create an account without a campaign. Country, time zone and currency cannot be changed later: Israel, Asia/Jerusalem, USD.
