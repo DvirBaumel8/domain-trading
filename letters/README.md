@@ -46,7 +46,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 51 everyday lette
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
 ## Server install (once, on the Oracle VM; the site runs only there)
-1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8095 '` prints 0.
+1. Point the domain's A record at the VM. `ss -ltn | grep -c ':8096 '` prints 0 (letters' loopback port on the VM; 8095 is the Trader API's).
 2. `/opt/letters/letters.env` (root, 600), never printed; secrets go straight from the provider's page into it: `LETTERS_LIVE`, `LETTERS_OFFER`, `LETTERS_BRAND`, `LETTERS_CONTACT`, `LETTERS_BASE_URL`, `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `LOB_API_KEY`, `LETTERS_DAILY_CAP`.
 3. Install the new `deploy/vm/dom-deploy.sh` as `/usr/local/sbin/dom-deploy` (the old copy does not know `letters`), then `sudo dom-deploy letters <sha on main>`. After that every green `letters-tests` on `main` deploys by itself.
 4. Caddy: one new block, `<domain> { encode gzip; reverse_proxy letters:8080 }`, validated and reloaded as in `deploy/domain-api/README.md` step 6.

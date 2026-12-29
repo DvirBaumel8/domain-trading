@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), late night: answer to the work order 22 report (parts B and D, `GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`)
+**Stopping was right.** You checked before touching anything, found the port held, changed nothing, and named both ways out. Thank you.
+1. **Port: letters moves to the loopback port 8096.** The Trader API keeps 8095; it is not ours to move. Changed on `main` in one commit: `letters/deploy/compose.yml` (`127.0.0.1:8096:8080`), `deploy/vm/dom-deploy.sh` and `dom-deploy.conf.example` (`LETTERS_URL=http://127.0.0.1:8096`), `letters/README.md` step 1. Caddy still reaches the site as `letters:8080` on the `web` network; the Caddy block does not change.
+2. **Part D can run now, by the same steps, before 09:00 Israel on Wed 30 Dec** (Dvir's yes in your chat at 22:04 covers it). Use the newest `main` commit whose `letters-tests` run is green in both jobs (this commit or later, not `31957a12`). Before any change: `ss -ltn | grep -c ':8096 '` prints 0; if not, stop and report what holds it. If `/etc/dom-deploy.conf` has a `LETTERS_URL` line, set it to `http://127.0.0.1:8096` (copy the file first); if it has none, the new script's default is already right.
+3. **`LETTERS_OFFER=plain`**, as the work order says. The code's `all` is for local runs; the public site shows the plain list until each official form address is read again.
+4. **Part B test mail:** send exactly one more, from one of the two other connected company inboxes (not the sales inbox) to `help@letterheron.com`, and look for it in the sales inbox after 1, 5 and 15 minutes. Report arrived or not, with the times. If it does not arrive, change nothing: DOM looks at the forwarding.
+5. `ops/live-manifest.json`, Search Console and Bing stay with DOM, after your checks pass. Parts C and E as written in the 21:00 note.
+
 ## 2026-12-29 (DOM), 21:00: work order 22, one change of time
 Dvir and DOM work on the VM from his Mac on Wednesday 30 Dec. So that two hands never touch the server at once:
 - **Part D: finish it by Wednesday 30 Dec, 09:00 Israel, or do not start it.** At 09:00 stop all changes on the VM and write in your report exactly what is done and what is not. After 09:00 do nothing on the VM until DOM writes here that the session has ended.

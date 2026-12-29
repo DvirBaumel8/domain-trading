@@ -33,7 +33,7 @@ SRC=/opt/dom-deploy/src LOG=/var/log/dom-deploy.log LOCK=/run/dom-deploy.lock VE
 API_DIR=/opt/domain-api API_CONTAINER=domain-api-api-1 API_URL=http://127.0.0.1:8094
 AVC_DIR=/opt/avc AVC_SERVICE= AVC_IMAGE= AVC_IMAGE_TAG=local AVC_CONTAINER=
 GHL_UP=/opt/ghl/up-sqlite.sh GHL_REPO=/opt/ghl/repo GHL_IMAGE= GHL_IMAGE_TAG=latest
-LETTERS_DIR=/opt/letters LETTERS_CONTAINER=letters-app-1 LETTERS_URL=http://127.0.0.1:8095
+LETTERS_DIR=/opt/letters LETTERS_CONTAINER=letters-app-1 LETTERS_URL=http://127.0.0.1:8096
 if [ -r "$CONF" ]; then
   while IFS='=' read -r k v; do
     case "$k" in
