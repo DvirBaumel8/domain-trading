@@ -6,6 +6,16 @@ from fpdf import FPDF
 import timeshare
 
 KINDS = {
+    "upload": {
+        "path": "/upload", "fields": (),
+        "title": "Mail a PDF",
+        "company": "Name of the person or company",
+        "intro": "Choose a PDF from your phone or computer: a form, a letter, copies. We print it, put it in an envelope and mail it.",
+        "tips": ["We print your file as it is, in black and white, and add one page in front with both addresses.",
+                 "Up to 9 pages, US Letter size, up to 5 MB. From 5 pages we print on both sides.",
+                 "Filled in a form? Open the saved file once more and check that your answers are in it.",
+                 "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
+    },
     "any": {
         "path": "/letter", "fields": ("body",),
         "title": "Mail any letter",
@@ -104,7 +114,7 @@ def clean(kind, raw, now=None):
         elif late(kind, values, now):
             errors["signed"] = ("Too few days are left for us to print and mail this in time, so we do not take the order. "
                                 "Take a letter to a post office yourself today, by Certified Mail, and keep the receipt.")
-    if not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
+    if kind != "upload" and not errors and FPDFLetter(kind, values, datetime.datetime.now(datetime.timezone.utc)).pages_count != 1:
         errors[KINDS[kind]["fields"][-1]] = "The letter must fit on one page. Please make it shorter."
     return values, errors
 
@@ -137,6 +147,8 @@ def _printable(v):
 
 def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
+    if kind == "upload":
+        return []
     if kind == "any":
         return v["body"].split("\n")
     if "law" in KINDS[kind]:

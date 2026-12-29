@@ -2,6 +2,7 @@
 import base64, json, urllib.error, urllib.parse, urllib.request, uuid
 
 import config
+import upload
 
 
 class Unclear(Exception):
@@ -126,6 +127,8 @@ class Lob:
                 if v[f"{side}_{key}"]:
                     fields[f"{side}[{name}]"] = v[f"{side}_{key}"]
             fields[f"{side}[address_country]"] = "US"
+        if order["kind"] == "upload":       # the customer's pages are not covered: Lob prints the addresses on a page of its own
+            fields.update(address_placement="insert_blank_page", double_sided="true" if v["pages"] > upload.ONE_SIDED else "false")
         if config.SERVICES[order["service"]]["extra"]:
             fields["extra_service"] = config.SERVICES[order["service"]]["extra"]
         body, kind = _multipart(fields, pdf)

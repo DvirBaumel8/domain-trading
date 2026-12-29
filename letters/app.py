@@ -11,12 +11,13 @@ import opslog
 import config
 import letter
 import pages
+import upload
 import vendors
 from service import Busy, Service
 from store import Store
 
 opslog.configure("letters")
-MAX_BODY = 20_000
+MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, upload.MAX_FILE + 20_000, 60_000_000
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/edit|/pay|/paid)?")
 
 
@@ -77,6 +78,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.handle_one("POST")
 
+    def upload(self):
+        """(fields, file) or None. A file that is too big is still read to the end, so the browser can show our answer."""
+        size, kind = self.headers.get("Content-Length", ""), self.headers.get("Content-Type", "")
+        if not size.isdigit() or not kind.startswith("multipart/form-data") or int(size) > DRAIN:
+            self.close_connection = True
+            return None
+        left = int(size)
+        if left > MAX_UPLOAD:
+            while left > 0 and (got := self.rfile.read(min(left, 65536))):
+                left -= len(got)
+            return None
+        fields = upload.parts(kind, self.rfile.read(left))
+        pdf = fields.pop("file", b"")
+        return {k: v[:MAX_BODY].decode("utf-8", "replace") for k, v in fields.items()}, pdf
+
     def form(self):
         size = self.headers.get("Content-Length", "")
         if not size.isdigit() or int(size) > MAX_BODY:
@@ -97,10 +113,16 @@ class Handler(BaseHTTPRequestHandler):
             kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))
-            raw = self.form()
+            if kind == "upload":
+                got = self.upload()
+                if got is None:
+                    return self.say(413, "That file is too big", "The file can be up to 5 MB. Please go back and choose a smaller one.")
+                raw, pdf = got
+            else:
+                raw, pdf = self.form(), None
             if raw is None:
                 return self.say(413, "That is too long", "Please shorten your note.")
-            link, values, errors = self.svc.draft(kind, raw)
+            link, values, errors = self.svc.draft(kind, raw, pdf)
             if errors:
                 return self.reply(422, pages.form(cfg, kind, {**values, "service": raw.get("service", "")}, errors))
             return self.go("/order/" + link)

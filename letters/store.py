@@ -6,7 +6,8 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY, link TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, service TEXT NOT NULL, cents INTEGER NOT NULL,
   details TEXT NOT NULL, status TEXT NOT NULL, payment_id TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}',
   created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS orders_status ON orders(status, changed);"""
+CREATE INDEX IF NOT EXISTS orders_status ON orders(status, changed);
+CREATE TABLE IF NOT EXISTS files (order_id TEXT PRIMARY KEY, size INTEGER NOT NULL, pdf BLOB NOT NULL);"""
 
 
 class Store:
@@ -30,6 +31,15 @@ class Store:
         t = self.now()
         self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed) VALUES (?,?,?,?,?,?,'draft',?,?)",
                   (oid, link, kind, service, cents, json.dumps(details), t, t))
+
+    def add_file(self, oid, pdf, room):
+        """Keeps a customer's file while all files together stay under `room` bytes. False when there is no room."""
+        return self._run("INSERT INTO files (order_id, size, pdf) SELECT ?,?,? WHERE (SELECT COALESCE(SUM(size), 0) FROM files) + ? <= ?",
+                         (oid, len(pdf), pdf, len(pdf), room)) == 1
+
+    def file(self, oid):
+        rows = self._run("SELECT pdf FROM files WHERE order_id=?", (oid,))
+        return bytes(rows[0][0]) if rows else b""
 
     @staticmethod
     def _order(row):
@@ -67,8 +77,10 @@ class Store:
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
 
     def forget(self, draft_age, mailed_age):
-        """Unpaid drafts are deleted; a mailed order keeps its price and payment id but loses every name, address and word."""
+        """Unpaid drafts are deleted; a mailed order keeps its price and payment id but loses every name, address, word and file."""
         t = self.now()
         gone = self._run("DELETE FROM orders WHERE status='draft' AND changed<?", (t - draft_age,))
         gone += self._run("DELETE FROM orders WHERE status='paying' AND changed<?", (t - mailed_age,))
-        return gone + self._run("UPDATE orders SET details='{}' WHERE status='mailed' AND details<>'{}' AND changed<?", (t - mailed_age,))
+        gone += self._run("UPDATE orders SET details='{}' WHERE status='mailed' AND details<>'{}' AND changed<?", (t - mailed_age,))
+        self._run("DELETE FROM files WHERE order_id NOT IN (SELECT id FROM orders WHERE details<>'{}')")
+        return gone

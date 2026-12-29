@@ -4,13 +4,15 @@ from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pypdf import PdfReader
+from fpdf import FPDF
+from pypdf import PdfReader, PdfWriter
 
 import app
 import config
 import letter
 import pages
 import timeshare
+import upload
 import vendors
 from service import Busy, Service
 from store import Store
@@ -21,6 +23,27 @@ GOOD = {"from_name": "Dana Miller", "from_line1": "12 Oak St", "from_line2": "",
 
 
 SHARE = {**GOOD, "signed": "2027-01-15", "note": "Example Resort, unit 12, week 30"}
+
+
+def own_pdf(pages=1, size="Letter", password="", turn=0):
+    doc = FPDF(unit="in", format=size)
+    doc.set_font("Helvetica", size=12)
+    for i in range(pages):
+        doc.add_page()
+        doc.cell(text=f"My page {i + 1}")
+    if password:
+        doc.set_encryption(owner_password="o", user_password=password)
+    raw = bytes(doc.output())
+    if turn:
+        w = PdfWriter(clone_from=io.BytesIO(raw))
+        for page in w.pages:
+            page.rotate(turn)
+        out = io.BytesIO(); w.write(out); raw = out.getvalue()
+    return raw
+
+
+def multipart(fields, pdf):
+    return vendors._multipart(fields, pdf)
 
 
 def text(pdf):
@@ -286,8 +309,62 @@ class Flow(unittest.TestCase):
             order(s)
 
 
+class Upload(unittest.TestCase):
+    ADDRESSES = {k: v for k, v in GOOD.items() if k not in ("account", "note", "service")}
+
+    def test_only_files_we_can_print(self):
+        for pdf, count, word in ((own_pdf(3), 3, ""), (own_pdf(9), 9, ""), (own_pdf(turn=180), 1, ""), (own_pdf(10), 10, "up to 9"), (own_pdf(size="A4"), 1, "US Letter"),
+                                 (own_pdf(turn=90), 1, "US Letter"), (own_pdf(password="x"), 0, "password"), (b"", 0, "choose"), (b"PK\x03\x04 word", 0, "not a PDF"),
+                                 (b"%PDF-1.7 broken", 0, "could not open"), (own_pdf()[:300], 0, "could not open"), (b"%PDF-" + b"x" * upload.MAX_FILE, 0, "5 MB")):
+            got, problem = upload.check(pdf)
+            self.assertEqual((got, bool(problem)), (count, bool(word)), problem)
+            self.assertIn(word, problem)
+
+    def test_form_parts_keep_every_byte(self):
+        raw = b"%PDF-\r\n--x\r\n\x00\xff\r\n"
+        body, kind = multipart({"to_name": "Zo\u00eb"}, raw)
+        got = upload.parts(kind, body)
+        self.assertEqual((got["file"], got["to_name"].decode()), (raw, "Zo\u00eb"))
+        self.assertEqual(upload.parts("multipart/form-data", body), {})
+
+    def test_the_same_file_is_priced_posted_and_erased(self):
+        printer, pdf = Printer(), own_pdf(5)
+        s = service(printer=printer)
+        link, _, errors = s.draft("upload", {**self.ADDRESSES, "service": "certified"}, pdf)
+        self.assertEqual(errors, {})
+        o = s.store.by_link(link)
+        self.assertEqual((o["cents"], o["values"]["pages"]), (1495 + 4 * config.EXTRA_PAGE, 5))
+        s.pay(o); s.paid(s.store.by_link(link))
+        self.assertEqual(printer.posted[0][1], pdf)
+        s.store._clock = lambda: Clock.t + 31 * 86400
+        s.tick()
+        self.assertEqual((s.store.file(o["id"]), s.store.by_link(link)["values"]), (b"", {}))
+
+    def test_an_unpaid_file_is_erased_and_room_is_limited(self):
+        s = service(LETTERS_FILES_MB="0")
+        with self.assertRaises(Busy):
+            s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, own_pdf())
+        s = service()
+        o = s.store.by_link(s.draft("upload", {**self.ADDRESSES, "service": "first_class"}, own_pdf())[0])
+        self.assertTrue(s.store.file(o["id"]))
+        s.store._clock = lambda: Clock.t + 2 * 86400
+        s.tick()
+        self.assertEqual(s.store.file(o["id"]), b"")
+
+    def test_printer_gets_an_address_page_and_the_right_sides(self):
+        seen = {}
+
+        def send(method, url, headers, body=None):
+            seen["body"] = body
+            return 200, {"id": "ltr_1"}
+        for count, both in ((4, b"false"), (5, b"true")):
+            vendors.Lob("live_x", send).post({"id": "o1", "kind": "upload", "service": "first_class", "values": {**self.ADDRESSES, "pages": count}}, b"%PDF")
+            self.assertIn(b'name="address_placement"\r\n\r\ninsert_blank_page', seen["body"])
+            self.assertIn(b'name="double_sided"\r\n\r\n' + both, seen["body"])
+
+
 class Vendors(unittest.TestCase):
-    O = {"id": "o1", "cents": 1995, "payment_id": "PP1", "service": "certified", "values": letter.clean("gym", GOOD)[0]}
+    O = {"kind": "gym", "id": "o1", "cents": 1995, "payment_id": "PP1", "service": "certified", "values": letter.clean("gym", GOOD)[0]}
 
     def paypal(self, *answers):
         calls, left = [], list(answers)
@@ -410,6 +487,26 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("POST", "/cancel/timeshare/florida", {**SHARE, "signed": "2026-01-01"})[0], 422)
         self.assertEqual(self.ask("POST", "/cancel/timeshare/virginia", {**SHARE, "signed": today, "service": "certified"})[0], 422)
         self.assertEqual(self.ask("POST", "/cancel/timeshare/louisiana", {**SHARE, "signed": today, "service": "certified_receipt"})[0], 303)
+
+    def send_file(self, fields, pdf):
+        body, kind = multipart(fields, pdf)
+        c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=20)
+        c.request("POST", "/upload", body, {"Content-Type": kind})
+        r = c.getresponse(); out = r.read(); c.close()
+        return r.status, r.headers, out
+
+    def test_upload_in_demo(self):
+        good, pdf = {**Upload.ADDRESSES, "service": "first_class"}, own_pdf(2)
+        status, h, _ = self.send_file(good, pdf)
+        self.assertEqual(status, 303)
+        page = self.ask("GET", h["Location"])[2]
+        for part in (b"Pay $5.20", b"2 pages", b"one side", b"Open your file"):
+            self.assertIn(part, page)
+        self.assertEqual(self.ask("GET", h["Location"] + "/letter.pdf")[2], pdf)
+        self.assertIn(b"US Letter size", self.send_file(good, own_pdf(size="A4"))[2])
+        self.assertIn(b"choose it again", self.send_file({**good, "to_zip": "1"}, pdf)[2])
+        self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * 6_000_000)[0], 413)
+        self.assertEqual(self.ask("POST", "/upload", good)[0], 413)      # not a file form
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})

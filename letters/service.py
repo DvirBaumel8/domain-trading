@@ -6,6 +6,7 @@ import opslog
 
 import config
 import letter
+import upload
 from vendors import Refused, Unclear
 
 DRAFT_AGE, MAILED_AGE = 86400, 30 * 86400
@@ -21,22 +22,34 @@ class Service:
     def __init__(self, cfg, store, payments, printer):
         self.cfg, self.store, self.payments, self.printer = cfg, store, payments, printer
 
-    def draft(self, kind, raw):
+    def draft(self, kind, raw, pdf=None):
         """(order link, values, errors)"""
         values, errors = letter.clean(kind, raw, self.store.now())
         service = raw.get("service", "")
         if service not in config.prices(kind):
             errors["service"] = "Please choose how to send the letter."
+        cents = config.prices(kind).get(service, 0)
+        if kind == "upload" and not errors:
+            values["pages"], problem = upload.check(pdf)
+            if problem:
+                errors["file"] = problem
+            cents += config.EXTRA_PAGE * (values["pages"] - 1)
         if errors:
             return "", values, errors
         if self.store.drafts_since(3600) >= self.cfg.hourly_drafts:
             opslog.log("draft_limit_reached", "warning")
             raise Busy()
         link = secrets.token_urlsafe(24)
-        self.store.add(secrets.token_hex(12), link, kind, service, config.prices(kind)[service], values)
+        oid = secrets.token_hex(12)
+        if pdf and kind == "upload" and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
+            opslog.log("no_room_for_files", "warning")
+            raise Busy()
+        self.store.add(oid, link, kind, service, cents, values)
         return link, values, {}
 
     def pdf(self, order, preview):
+        if order["kind"] == "upload":
+            return self.store.file(order["id"])
         # The day the draft was made, US Pacific: a retry prints the same letter, and no letter carries tomorrow's date.
         day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))
         return letter.FPDFLetter(order["kind"], order["values"], day, preview).bytes
@@ -87,6 +100,9 @@ class Service:
             opslog.log("letter_waits", "warning", order=order["id"])
 
     def _post(self, order):
+        """The one place that reaches the printer."""
+        if order["kind"] == "upload" and not self.store.file(order["id"]):
+            return self._review(order, "the customer's file is missing")
         try:
             result = self.printer.post(order, self.pdf(order, preview=False))
         except Unclear as e:

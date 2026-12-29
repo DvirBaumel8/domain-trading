@@ -1,5 +1,5 @@
 # Letters by mail (built 28 Dec 2026, demo only, not on sale)
-A person mails a letter from the phone: any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`), or a request the two cancellation leaders have no page for (`/request/hoa-records`, `/request/mortgage-error`; work order 16). or the notice that cancels a new timeshare purchase, by state (`/cancel/timeshare/<state>`: Florida, Arizona, California, Hawaii, Virginia, Maryland, West Virginia, Louisiana; Virginia and Louisiana by certified mail with return receipt only, as their laws name it; the laws are in `timeshare.py`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
+A person mails a letter from the phone: their own PDF (`/upload`), any letter in their own words (`/letter`), or a cancellation we write (`/cancel/gym`, `/cancel/service`), or a request the two cancellation leaders have no page for (`/request/hoa-records`, `/request/mortgage-error`; work order 16). or the notice that cancels a new timeshare purchase, by state (`/cancel/timeshare/<state>`: Florida, Arizona, California, Hawaii, Virginia, Maryland, West Virginia, Louisiana; Virginia and Louisiana by certified mail with return receipt only, as their laws name it; the laws are in `timeshare.py`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
@@ -17,11 +17,13 @@ A person mails a letter from the phone: any letter in their own words (`/letter`
 
 - **A letter with a last day by law** (`timeshare.py`): no order when fewer than 3 workdays are left, checked again at payment and before printing; a paid one that waited too long goes to `review` for a refund and is not posted. A state appears only after its law was read (`read` date). Never add a state with fewer than 7 days.
 
+- **A customer's PDF** (`upload.py`): opened only in a separate process with a time and memory limit, never changed, printed as it is with Lob's address page in front. Up to 9 pages (6 sheets with the address and certified pages, where Lob's envelope and price change), US Letter, 5 MB; from 5 pages on both sides; $0.25 for each page after the first (working price). All stored files together stay under `LETTERS_FILES_MB` (500), and a file is erased with its order.
+
 ## Before live (`LETTERS_LIVE=1`)
 1. **Lob's API was checked against its own documentation by Gavriel on 28 Dec 2026** (spec 1.22.0, `docs/requests/GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`): field names, `top_first_page`, `extra_service`, 24-hour idempotency key, late tracking number. Still: post one test-key letter and look at the PDF proof.
 2. PayPal: Israel is listed for guest card payments (archived developer page, 14 Sep 2026), not for the card-fields product. Run one sandbox order and see a card option without a PayPal account. Money reaches an Israeli bank only in shekels (2.5% conversion).
 3. Lob and PayPal accounts, both opened by Dvir. Lob charges us per letter, so this is money and needs his own yes. Lob's terms allow a platform that sends for its own customers if our customers accept terms "substantively the same" as Lob's: our terms page must say so.
 4. Prices, name and domain (with a trademark check), terms, privacy page and refund rule approved. Working prices are in `config.py`; rivals: CancelStamp $9.95 / $19.95 / $21.95, ByeGym $29, Postbye $23.99 plus a subscription.
 5. The customer has only the order page: decide how we send the tracking number. Refunds are by hand in PayPal.
-6. **Uploading a ready PDF is missing** (PostalForm: 99% of its orders are uploads). Now unblocked: Lob's `insert_blank_page` adds an address page in front for $0.101; files must be 8.5x11 in, under 5 MB, at most 60 pages single-sided.
+6. Uploaded files (built 29 Dec 2026): send a filled-in form and a file with unusual fonts through a Lob test key and look at the proof; how `insert_blank_page` combines with the certified sheet is not in Lob's pages.
 7. A Dockerfile, a host, and an entry in `ops/live-manifest.json`.
