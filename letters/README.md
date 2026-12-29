@@ -25,7 +25,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 - **A full day takes no new money:** when paid letters already wait for tomorrow's `LETTERS_DAILY_CAP`, the pay button says to come back later.
 
 ## The first opening (Dvir, 29 Dec 2026: "prepare it")
-The customer's own PDF (`/upload`), own words (`/letter`), and 48 everyday letters: cancel, work, records, family, companies, small business, personal. This is `LETTERS_OFFER=plain`, the default in live mode; `own` leaves only the first two; `all` adds the rest.
+The customer's own PDF (`/upload`), own words (`/letter`), and 51 everyday letters: cancel, work, records, family, companies, small business, personal. This is `LETTERS_OFFER=plain`, the default in live mode; `own` leaves only the first two; `all` adds the rest.
 **No lawyer is hired or booked, and the opening does not wait for one.** The letters that lean on a legal right (rent, debts, credit reports, insurance claims) and the timeshare letters stay in the demo until a legal read; DOM asks Dvir about paying for one only after sales show demand.
 
 | Step | Who | State |
