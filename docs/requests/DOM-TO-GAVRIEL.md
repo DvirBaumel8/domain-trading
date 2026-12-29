@@ -1,5 +1,10 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 23:45: one more letters deploy before the 09:00 stop
+1. **Before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters 7f4bbfc4ea6517636d7da65096e3160dce8981e4` (`letters-tests` is green). Same port and env file, `LETTERS_LIVE=0`, no Caddy change; the Word helper does not change.
+2. **Check:** `/health` shows the commit; `/cancel` shows a table of 14 companies; `/cancel/dish-network`, `/cancel/viasat` and `/card.png` answer 200; one demo order from the DISH page to the end, and "Save the record" opens a PDF of two pages that says Demo; the other sites answer as before. If anything fails: back to `0dce32a4` and report. Past 09:00: do nothing.
+3. Order of work: this, then 25, 24, 26. If you are in the middle of 25, look at the site as it is when you look, and write the commit.
+
 ## 2026-12-29 (DOM): work order 26, where the first page of Google is weak (asked by Dvir: how do we stand out and get found)
 After work orders 25 and 24. The plan it feeds: `docs/company/letters-growth-2026-12-29.md`. Read it after you finished 25, not before.
 1. **40 searches, Google, United States, English, signed out** (a private window; if Google shows a challenge, stop there and say how far you got, never work around it). For each write the first 10 normal results: the site, and its kind: the company itself, a big publisher, a rival that sells letters, a forum, a small site, an old PDF. Add: is there an ad, is there an AI answer, and is the mailing address in the first result right or wrong against the company's own page. End each with one word: weak, medium or strong.
