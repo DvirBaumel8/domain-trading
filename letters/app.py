@@ -109,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, pages.CSS, "text/css; charset=utf-8")
         if get and path == "/health":
             return self.reply(200, '{"ok":true}', "application/json")
-        if path in letter.PATHS:
+        if letter.PATHS.get(path) in letter.open_kinds(cfg.live):
             kind = letter.PATHS[path]
             if get:
                 return self.reply(200, pages.form(cfg, kind, {}, {}))

@@ -13,7 +13,7 @@ a{color:var(--go)}.wrap{max-width:720px;margin:0 auto;padding:20px 18px 60px}hea
 h1{font:700 clamp(30px,7vw,44px)/1.12 Georgia,serif;margin:0 0 14px;text-wrap:balance}h2{font:700 22px Georgia,serif;margin:34px 0 10px}.lead{font-size:19px;color:var(--soft);margin:0 0 22px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.btn{display:inline-block;background:var(--go);color:#fff;border:0;border-radius:9px;padding:14px 22px;font:600 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}.wide{width:100%;text-align:center}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e0a63b;outline-offset:2px}
-label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #b9b1a1;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto}h3{font:700 17px Georgia,serif;margin:20px 0 4px}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list a{display:block;padding:11px 0}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #b9b1a1;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto}summary{font:700 17px Georgia,serif;padding:13px 0;cursor:pointer;border-top:1px solid var(--line)}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list a{display:block;padding:11px 0}
 .row{display:grid;grid-template-columns:1fr 92px 98px;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font:700 18px Georgia,serif}
 .err{color:var(--stamp);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.demo{background:#ffe9a8;padding:9px 18px;text-align:center;font-size:15px}
 .letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}
@@ -39,11 +39,12 @@ def home(cfg):
         return f'<li><a href="{k["path"]}">{e(k["title"])}</a></li>'
     own = "".join(f'<div class="card"><h2 style="margin-top:0">{e(k["title"])}</h2><p>{e(k["intro"])}</p><a class="btn" href="{k["path"]}">{word}</a></div>'
                   for k, word in ((letter.KINDS["upload"], "Choose my file"), (letter.KINDS["any"], "Write my letter")))
-    ready = "".join(f'<h3>{e(g)}</h3><ul class="list">{"".join(link(k) for k in letter.KINDS.values() if k.get("group") == g)}</ul>' for g in library.GROUPS)
+    kinds = [k for k in letter.open_kinds(cfg.live).values() if "group" in k]
+    ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS)
     return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">Send your own file, write your own words, or fill in a ready letter. We print it and mail it. No printer, no stamps, no post office.</p>{own}
-<div class="card"><h2 style="margin-top:0">Ready letters</h2><p>Fill in a few details and we write it for you. You read it before you pay.</p>{ready}</div>
+<div class="card"><h2 style="margin-top:0">{len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. We write the letter, and you read it before you pay.</p>{ready}</div>
 <h2>How it works</h2><ol><li>You type your details and the address it goes to.</li><li>You read the finished letter before you pay.</li>
 <li>We print it and hand it to USPS. Pick regular mail, or Certified Mail with a tracking number.</li></ol>""", index=True)
 

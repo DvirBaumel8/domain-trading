@@ -1,5 +1,5 @@
 # Letters by mail (built 28 Dec 2026, demo only, not on sale)
-A person mails a letter from the phone: their own PDF (`/upload`), any letter in their own words (`/letter`), one of 22 ready letters (`library.py`: cancel, home and landlord, money and debts, records, work and everyday), or the notice that cancels a new timeshare purchase, by state (`/cancel/timeshare/<state>`: Florida, Arizona, California, Hawaii, Virginia, Maryland, West Virginia, Louisiana; Virginia and Louisiana by certified mail with return receipt only, as their laws name it; the laws are in `timeshare.py`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
+A person mails a letter from the phone: their own PDF (`/upload`), any letter in their own words (`/letter`), one of 90 ready letters in 10 groups (`library.py`), or the notice that cancels a new timeshare purchase, by state (`/cancel/timeshare/<state>`: Florida, Arizona, California, Hawaii, Virginia, Maryland, West Virginia, Louisiana; Virginia and Louisiana by certified mail with return receipt only, as their laws name it; the laws are in `timeshare.py`). They read it, pay once, and we print and post it, regular or certified, by USPS. US addresses only.
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
@@ -19,7 +19,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 
 - **A customer's PDF** (`upload.py`): opened only in a separate process with a time and memory limit, never changed, printed as it is with Lob's address page in front. Up to 9 pages (6 sheets with the address and certified pages, where Lob's envelope and price change), US Letter, 5 MB; from 5 pages on both sides; $0.25 for each page after the first (working price). All stored files together stay under `LETTERS_FILES_MB` (500), and a file is erased with its order.
 
-- **Adding a ready letter** is one entry in `library.py`. The test fills every one, checks that nothing is asked in vain, that an empty optional answer leaves no hole, and that the longest answers fit on one page. Plain request in the customer's own name: no threat, no advice, a law only by its name.
+- **Adding a ready letter** is one entry in `library.py`. The test fills every one, checks that nothing is asked in vain, that an empty optional answer leaves no hole, and that the longest answers fit on one page. Plain request in the customer's own name: no threat, no advice, a law only by its name. **A law a letter names** sits in `library.LAWS` with its official page; until someone has read that page and written the day in `read`, the letter shows in the demo only and a live site does not offer it.
 
 ## Before live (`LETTERS_LIVE=1`)
 1. **Lob's API was checked against its own documentation by Gavriel on 28 Dec 2026** (spec 1.22.0, `docs/requests/GAVRIEL-TO-DOM-CANCEL-2026-12-30.md`): field names, `top_first_page`, `extra_service`, 24-hour idempotency key, late tracking number. Still: post one test-key letter and look at the PDF proof.
@@ -28,5 +28,5 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 4. Prices, name and domain (with a trademark check), terms, privacy page and refund rule approved. Working prices are in `config.py`; rivals: CancelStamp $9.95 / $19.95 / $21.95, ByeGym $29, Postbye $23.99 plus a subscription.
 5. The customer has only the order page: decide how we send the tracking number. Refunds are by hand in PayPal.
 6. Uploaded files (built 29 Dec 2026): send a filled-in form and a file with unusual fonts through a Lob test key and look at the proof; how `insert_blank_page` combines with the certified sheet is not in Lob's pages.
-7. Laws named in `library.py` (debt, credit report, card, medical, school, FOIA) come from DOM's knowledge: work order 19 confirms them on official pages. A lawyer reads the ready letters together with the timeshare ones.
+7. The 19 laws in `library.LAWS` are written from DOM's knowledge and not read yet (29 Dec 2026: the official sites are closed to this session). Reading them is one-time work; work order 19 asks for it. A lawyer reads the ready letters together with the timeshare ones.
 8. A Dockerfile, a host, and an entry in `ops/live-manifest.json`.

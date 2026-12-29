@@ -31,6 +31,13 @@ KINDS.update({key: {"group": group, "path": path, "title": title, "company": com
               for key, (group, path, title, company, intro, fields, lines, tips) in library.LETTERS.items()})
 KINDS.update(timeshare.kinds())
 PATHS = {k["path"]: name for name, k in KINDS.items()}
+
+
+def open_kinds(live):
+    """What the site offers. A letter that names a law nobody has read on its official page is shown in the demo only."""
+    return {name: k for name, k in KINDS.items() if not live or not library.unread(name)}
+
+
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
           "RI SC SD TN TX UT VT VA WA WV WI WY").split()
 _ZIP = re.compile(r"\d{5}(-\d{4})?")
@@ -49,6 +56,7 @@ FIELDS = {
     "account": ("Member or account number", 40, False), "note": ("Anything to add", 400, False),
     "body": ("Your letter", 2000, True), "signed": ("Day you signed", 10, False),
     "when": ("Date", 40, False), "amount": ("Amount in dollars", 12, False), "vin": ("Vehicle VIN", 17, False), "miles": ("Miles", 9, False),
+    "extra": ("Details", 80, False),
 }
 
 

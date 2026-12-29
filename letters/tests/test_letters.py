@@ -2,6 +2,7 @@
 import datetime, http.client, io, json, os, re, sys, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fpdf import FPDF
@@ -152,13 +153,13 @@ class Letter(unittest.TestCase):
             self.assertGreaterEqual(law["days"], 7)
 
     def test_every_ready_letter(self):
-        full = {"account": "A-1001", "when": "February 1, 2027", "vin": "1HGCM82633A004352", "miles": "42,000", "amount": "$1,250.00", "note": "the fact in question"}
+        full = {"account": "A-1001", "when": "February 1, 2027", "vin": "1HGCM82633A004352", "miles": "42,000", "amount": "$1,250.00", "note": "the fact in question", "extra": "a detail"}
         self.assertEqual({v[0] for v in library.LETTERS.values()}, set(library.GROUPS))
         self.assertEqual(len(letter.PATHS), len(letter.KINDS))
         for key, (_, _, _, _, _, fields, lines, _) in library.LETTERS.items():
             with self.subTest(key):
                 names = {f for f, _, _ in fields}
-                used = set(re.findall(r"{(\w+)}", " ".join(text for _, text in lines))) - {"from_name", "to_name"}
+                used = set(re.findall(r"{(\w+)}", " ".join(text for _, text in lines))) - {f for f in letter.FIELDS if f.startswith(("from_", "to_"))}
                 self.assertEqual(used, names)                                       # nothing asked in vain, nothing printed unasked
                 for field, text_ in lines:                                          # an optional answer never leaves a hole in a line
                     optional = {f for f, _, need in fields if not need}
@@ -169,11 +170,22 @@ class Letter(unittest.TestCase):
                 printed = text(letter.FPDFLetter(key, values, app_day()).bytes)
                 self.assertNotRegex(printed, r"[{}]|\$\$|\.\.")
                 self.assertEqual(set(letter.clean(key, base)[1]), {f for f, _, need in fields if need})
-                longest = {f: "x" * letter.FIELDS[f][1] for f in names & {"account", "when", "note"}}
+                longest = {f: "x" * letter.FIELDS[f][1] for f in names & {"account", "when", "note", "extra"}}
                 self.assertEqual(set(letter.clean(key, {**base, **{f: full[f] for f in names}, **longest})[1]), set())     # still one page
+                words = " ".join(text_ for _, text_ in lines)
+                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*", words):
+                    self.assertIn(law.rstrip("."), library.LAWS)                    # every law named has its official page
         for field, bad in (("amount", "a lot"), ("vin", "123"), ("miles", "many")):
             key = {"amount": "owed"}.get(field, "warranty")
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
+
+    def test_a_letter_with_an_unread_law_is_demo_only(self):
+        self.assertIn("debt", letter.open_kinds(False))
+        with mock.patch.dict(library.LAWS["15 U.S.C. 1692g"], read=""):
+            self.assertNotIn("debt", letter.open_kinds(True))
+            self.assertIn("deposit", letter.open_kinds(True))
+        with mock.patch.dict(library.LAWS["15 U.S.C. 1692g"], read="2026-12-29"):
+            self.assertIn("debt", letter.open_kinds(True))
 
     def test_requests_the_leaders_do_not_cover(self):
         values, errors = letter.clean("hoa", {**GOOD, "note": "the last two budgets"})
