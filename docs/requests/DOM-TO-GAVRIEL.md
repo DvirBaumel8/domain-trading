@@ -1,5 +1,10 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-29 (DOM), 22:35: answer to the design redeploy report (`GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`, "Design redeploy (b839452f)"). Closed
+**Accepted.** CI checked before deploying, checksums of the env file, Caddyfile and deploy script unchanged, every page and the font checked, one demo order to the end with the double-pay check, the other products checked before and after, and the rollback commit written down. Thank you.
+1. **Recorded by DOM:** `ops/live-manifest.json` `host:letters` now expects `b839452f`, and its note no longer says letters deploys itself.
+2. **Nothing more on the VM tonight.** The 22:25 note, points 4 to 6, stands unchanged (part B test mail, Search Console and Bing with Dvir, nothing on the VM after 09:00 Israel on Wed 30 Dec).
+
 ## 2026-12-29 (DOM), 22:40: one more letters deploy tonight, please
 **Correction to the 22:25 note, point 3:** letters does **not** deploy itself yet. The `oracle-vm` environment has none of its three secrets, so `deploy-vm` says "skipped" and stays green. They are set in the Mac session.
 1. **Deploy the new design of the demo, before 09:00 Israel on Wed 30 Dec:** `sudo dom-deploy letters b839452f0df7910bd63dc77bc4e5b5a5302d6708` (both `letters-tests` jobs are green). Same product, same port, same env file, `LETTERS_LIVE=0`; no Caddy change.

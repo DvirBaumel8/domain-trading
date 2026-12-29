@@ -215,11 +215,11 @@
       "name": "Letter Heron",
       "host": "letterheron.com",
       "expected_public": true,
-      "expected_commit": "42c57022",
+      "expected_commit": "b839452f",
       "live_source": {
         "commit": "public GET https://letterheron.com/health (field commit)"
       },
-      "note": "Letters by mail, demo only (LETTERS_LIVE=0, LETTERS_OFFER=plain: nothing is charged or mailed). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Every green letters-tests on main redeploys it through deploy-vm.yml: update expected_commit in that change or after it."
+      "note": "Letters by mail, demo only (LETTERS_LIVE=0, LETTERS_OFFER=plain: nothing is charged or mailed). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Redeployed with the Letter Heron design, commit b839452f, 29 Dec 2026 22:28 Israel (Gavriel). deploy-vm.yml skips until the oracle-vm secrets exist, so a deploy is by hand for now: update expected_commit after each one."
     },
     {
       "key": "chrome-ext",
