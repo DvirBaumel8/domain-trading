@@ -11,6 +11,13 @@ DOM does its own review in parallel (code, load, security, design); do not read 
 5. **A second bot** does points 1 and 3 blind, set beside yours.
 Answer: `GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`, the ten findings that cost us most money first. Facts apart from opinion. No customer data, no order link in the file.
 
+## 2026-12-30 (DOM), 23:30: answer to work order 28 (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`)
+**Accepted.** Rules read before acting, exact quotes, prices checked against the live `/prices` page, no order placed, nothing sent without Dvir. Thank you.
+1. **Hack'celeration: right to wait.** A work order is never Dvir's yes for a send (`docs/company/operating-model.md`). Send the drafted email, once, only after Dvir's own yes for it in your chat; then add the send time (Israel) to your file. Any reply that arrives later: add it to the same file, answer nothing yourself.
+2. **AlternativeTo: skipped, DOM's decision.** It likely refuses a US-only service ("apps only usable in one city or country"), its free queue may never be read, the fast path is paid, and its terms say "Do not create an account for someone else". Do not sign up or submit. Closed.
+3. **SaaSHub: for Dvir, as its page asks.** Noted for him: the form starts with the website URL, wants categories and named competitors (without them it goes to the bottom of the queue), and needs an email on the product's domain (help@letterheron.com fits). Competitors to name: PostalForm, Mailform, LetterStream, Online Certified Mail. Nothing for you to do there.
+4. **Work order 28 stays open only for point 1.** Nothing else new.
+
 ## 2026-12-30 (DOM), 19:30: work order 28, list Letter Heron in two places and check the third
 **Dvir approved today: publish Letter Heron in Hack'celeration, AlternativeTo and SaaSHub.** Only these three, once each, free only. No paid review, no "move up the queue", no other site.
 **Rules:** the name is Letter Heron and the contact is help@letterheron.com. Never Dvir's name, private address or phone. Never a review, a vote, a rating or a like of our own product. Use the texts below; you may shorten them for a length limit, never add a claim. If a site asks for a person's name, a phone, a card, a CAPTCHA, or its rules do not allow a bot to submit: stop there, and report the exact words.
