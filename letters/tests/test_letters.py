@@ -491,8 +491,9 @@ class Flow(unittest.TestCase):
             law = timeshare.LAWS.get(letter.KINDS[kind].get("law"), {})
             dated = {"first_class"} if law else set()      # no regular mail where the day of mailing must be proven
             dated |= {"certified"} if law.get("receipt") else set()      # the law names certified mail with return receipt
-            if companies.COMPANIES.get(letter.KINDS[kind].get("slug"), {}).get("proof"):
-                dated = {"first_class"}
+            proof = companies.COMPANIES.get(letter.KINDS[kind].get("slug"), {}).get("proof")
+            if proof:
+                dated = {"first_class"} | ({"certified"} if proof == "certified_receipt" else set())
             self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
     def test_emails_say_what_happened_once_and_only_when_asked(self):
@@ -693,6 +694,8 @@ class Upload(unittest.TestCase):
         self.assertEqual(mine["to_line1"], "9 Contract Rd")                   # the customer's own contract wins
         self.assertNotIn("first_class", config.prices("company-vasa-fitness"))        # VASA asks for certified mail
         self.assertIn("first_class", config.prices("company-la-fitness"))
+        self.assertEqual(list(config.prices("company-club-fitness")), ["certified_receipt"])   # Club Fitness asks for a return receipt
+        self.assertIn('value="Box 1210"', pages.form(cfg, "company-club-fitness", {}, {}))
 
     def test_companies_table_says_free_ways_and_which_day_counts(self):
         html = pages.cancel(config.Config(LIVE))

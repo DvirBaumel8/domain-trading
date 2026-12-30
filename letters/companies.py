@@ -4,11 +4,13 @@ Rules: a company is here only when DOM or Gavriel read its own page or contract 
 Facts are said in our own words and nothing is added from memory or from another site. The other ways to cancel come first, also when they are free.
 `office` is filled in for the customer, who can change it: the contract in their hand wins. No office: the address is in their own contract.
 `ways`: the free ways it names besides a letter. `counts`: the day a letter counts from, "postmark" or "arrival", only when its text says so.
-`proof`: the company asks for certified mail, so regular mail is not sold. No logos, and never a word that we are connected to them.
+`proof`: the company asks for certified mail, so regular mail is not sold; "certified_receipt" when it asks for a return receipt too. No logos, and never a word that we are connected to them.
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
 mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address), DIRECTV, ADT and Xfinity (no letter among their ways),
-24 Hour Fitness, Crunch, Anytime Fitness and Gold's Gym (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026."""
+24 Hour Fitness, Crunch, Anytime Fitness and Gold's Gym (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026.
+Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Onelife Fitness (front desk or email, no letter named), LawnStarter (cancelled in the app;
+its only address is for dispute rules), Veritas vehicle protection (no way to cancel named; only a corporate address)."""
 import library
 
 COMPANIES = {
@@ -217,6 +219,30 @@ COMPANIES = {
                   ("It renews by itself", "Good Sam renews the membership and charges your card until you cancel.")),
         "asked": (("I have another Good Sam plan", "The brochure we read is for Platinum. Look in your own brochure for the address and the refund rule."),),
         "source": "https://webcontent.goodsam.com/goodsamroadside.com/mbbs/good_sam_roadside_assistance_platinum_member_brochure.pdf", "read": "2026-12-29"},
+    "new-york-sports-club": {
+        "ways": ("online", "in person", "email", "phone"), "counts": "",
+        "name": "New York Sports Club", "what": "club membership", "side": "Club name",
+        "short": "You can cancel online, in person at any club, by phone, by email, or by a letter by mail. Online and in person are free. New York Sports Club gives no single mailing address: use the one in your own membership agreement.",
+        "facts": (("Ways to cancel", "Online on the club's cancel page, in person at any club, or by mail, email or phone to the club."),
+                  ("Where a letter goes", "To the address in your own membership agreement. The club's pages give no single address for all members, and say terms vary by membership, region and club."),
+                  ("When payments stop", "A month-to-month membership ends with 5 days' written notice. Send it at least 5 days (one page says 5 business days) before your next billing date, or you may be billed once more."),
+                  ("Possible fee", "$150 if you end a 12-month Commit membership before its commitment period is over, unless your reason is one of the permitted ones. No fee is named for an ordinary month-to-month cancellation.")),
+        "asked": (("I joined a few days ago", "You can cancel within 3 business days of signing, without penalty. A letter ordered here may be too late for that: contact your club the same day."),
+                  ("When is it really over?", "The club says your membership stays active until you get its confirmation. Keep the record of your letter until then.")),
+        "source": "https://www.newyorksportsclubs.com/club-policies/", "read": "2026-12-30"},
+    "club-fitness": {
+        "ways": ("online", "in person"), "counts": "",
+        "name": "Club Fitness", "what": "club membership", "side": "Club name", "proof": "certified_receipt",
+        "office": ("Club Fitness", "7055 Mexico Road", "Box 1210", "St. Peters", "MO", "63376"),
+        "short": "You can cancel online, in person at any Club Fitness during business hours, or by certified mail with return receipt. Online and in person are free.",
+        "facts": (("Ways to cancel", "Online, in person at any Club Fitness location, or in writing by certified mail, return receipt requested."),
+                  ("Where a letter goes", "Club Fitness, 7055 Mexico Road, Box 1210, St. Peters, MO 63376. One Club Fitness page writes Suite 1210 instead of Box 1210: use what your own agreement says."),
+                  ("Which mail", "Certified mail with return receipt. Club Fitness names it, so we offer only that here."),
+                  ("When payments stop", "There is a 30-day notice period. Your last billing comes within 30 days after your notice is received, and an annual fee that falls in those 30 days is still due."),
+                  ("Before you send", "Your membership must be active, not frozen, for a cancellation to be processed. Past-due amounts are still owed.")),
+        "asked": (("I joined a few days ago", "You can cancel within 3 business days of signing. A letter ordered here may be too late for that: cancel in person or online the same day."),
+                  ("Box 1210 or Suite 1210?", "Both are on Club Fitness's own pages, at the same street address. Two of three say Box 1210, so we fill that in. Your agreement decides.")),
+        "source": "https://clubfitness.fit/terms-auto-renew/", "read": "2026-12-30"},
 }
 
 

@@ -27,12 +27,13 @@ PRICES = {      # approved by Dvir, 30 Dec 2026. A letter we write costs more th
 
 
 def prices(kind):
-    """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it."""
+    """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it (with return receipt, only that way)."""
     if kind in library.LETTERS:
         return PRICES[library.PRICE_OF.get(library.LETTERS[kind][0], "written")]
     found = PRICES[kind.split("-")[0]]
-    if companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof"):
-        return {s: cents for s, cents in found.items() if SERVICES[s]["extra"]}
+    proof = companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof")
+    if proof:
+        return {s: cents for s, cents in found.items() if SERVICES[s]["extra"] and (proof is True or s == proof)}
     law = timeshare.LAWS.get(kind.removeprefix("timeshare-")) if kind.startswith("timeshare-") else None
     return {"certified_receipt": found["certified_receipt"]} if law and law.get("receipt") else found
 
