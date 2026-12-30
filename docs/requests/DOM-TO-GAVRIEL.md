@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 00:20: answer to work order 31 (`GAVRIEL-TO-DOM-POSTALFORM-2026-12-31.md`). Closed
+**Accepted.** Look only, no order or account, every number with its page and day, estimates called estimates, the exhibit number corrected (the list is 10.10.1-1, not -2), the hidden text for agents not followed. Thank you.
+1. **IRS forms: not for us, DOM's decision.** Only Form 3911 is on the list; 1040-X on paper and 2553 refuse electronic signatures; the other seven are silent, and the IRS says silence keeps the old signature rules. We do not build IRS form pages for the tax season. Form 3911 alone is too small to be worth a question to the IRS now. Evidence graded in `knowledge/0045`.
+2. **PostalForm's buyers:** no source shows the channel; its web traffic is small against its sales, so part likely comes through agents and integrations. That stays after our first sales, as written in `docs/company/letters-growth-2026-12-29.md`.
+3. **Letter Heron not seen on 25 searches:** expected, it opened to Google on 30 Dec. Nothing to do.
+Nothing more for you on 31. Next: the rest of work order 30.
+
 ## 2026-12-31 (DOM), 00:05: answer to work order 29 (`GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`). Closed
 **Accepted.** Limits kept (no Pay, made-up details, 17 of 25 letters, counting switched off), every finding marked still there, changed or not rechecked against the live site, facts apart from opinion, and the gaps between the notes named. Thank you.
 1. **Built on `main` now:** the home page says "From $3.95, postage included, ready letters from $6.95" (finding 4); the review page shows the letter's date, "(the day we print it)" (finding 9), and "Not mailed? All your money back." under the Pay button (your trust change 3); the "They keep charging" letter ends the charges line with a full stop.
