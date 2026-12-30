@@ -362,6 +362,29 @@ class Flow(unittest.TestCase):
         s.tick()
         self.assertEqual((o()["status"], s.payments.refunded), ("review", []))
 
+    def test_attention_names_what_a_person_should_look_at(self):
+        s = service(printer=Printer(vendors.Refused("printer HTTP 422")))
+        self.assertEqual(s.attention(), {})
+        o = order(s); s.pay(o()); s.paid(o())
+        self.assertEqual(s.attention(), {"letter_was_refunded": s.clock.t})
+        s.clock.t += 4 * 86400
+        self.assertEqual(list(s.attention()), ["background_work_stopped"])
+        s.tick()
+        self.assertEqual(s.attention(), {})
+        s = service(printer=Printer(vendors.Unclear("x"), vendors.Unclear("x"), vendors.Refused("no")))
+        o = order(s); s.pay(o()); s.paid(o())
+        s.clock.t += 3700; s.ticked = s.clock.t
+        self.assertEqual(list(s.attention()), ["order_is_stuck"])
+        s.tick(); s.clock.t += 700; s.tick()
+        self.assertEqual((o()["status"], list(s.attention())), ("review", ["order_needs_a_person"]))
+        s = service(LETTERS_DAILY_CAP="1")
+        a, b = order(s), order(s)
+        for o in (a, b):
+            s.pay(o()); s.paid(o())
+        self.assertEqual(s.attention(), {})                     # waiting for tomorrow is normal
+        s.clock.t += 27 * 3600; s.ticked = s.clock.t
+        self.assertEqual(list(s.attention()), ["paid_letter_waits_too_long"])
+
     def test_no_new_money_while_paid_letters_wait_for_tomorrow(self):
         s = service(LETTERS_DAILY_CAP="1")
         a, b, c = order(s), order(s), order(s)

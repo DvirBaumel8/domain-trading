@@ -11,6 +11,7 @@ import upload
 from vendors import Declined, Refused, Unclear
 
 DRAFT_AGE, MAILED_AGE, CERTIFIED_AGE, FILE_AGE = 86400, 30 * 86400, 65 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
+STUCK, FULL_DAY, LOOK_BACK = 3600, 26 * 3600, 3 * 86400        # what `attention` calls stuck, too long in line, and still news
 RETRY_AFTER, RETRY_UNTIL = 600, 20 * 3600       # the printer remembers an order id for 24 hours; we stop asking well before that
 TRACK_FOR = 4 * 86400       # Lob: certified tracking "available immediately, or as late as 3 days after sending"
 
@@ -37,6 +38,7 @@ def words_for(news, brand, page, tracking):
 class Service:
     def __init__(self, cfg, store, payments, printer, mail=None, look_up=None):
         self.cfg, self.store, self.payments, self.printer, self.mail, self._look_up = cfg, store, payments, printer, mail, look_up
+        self.ticked = store.now()
 
     def draft(self, kind, raw, files=None):
         """(order link, values, errors)"""
@@ -205,7 +207,30 @@ class Service:
                 self._post_again(order)
         self._track()
         self._tell()
-        return self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE, CERTIFIED_AGE)
+        gone = self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE, CERTIFIED_AGE)
+        self.ticked = self.store.now()
+        return gone
+
+    def attention(self):
+        """What a person should look at, as {code: since}; empty when all is well. Public on /health, so no order, name or number is in it.
+        An order in `review` counts until its details are erased; an automatic refund and a refused email are news for 3 days."""
+        now, found = self.store.now(), []
+        old = lambda o: now - o["changed"]
+        found += [("order_needs_a_person", o["changed"]) for o in self.store.in_status("review") if o["values"]]
+        found += [("order_is_stuck", o["changed"]) for s in ("sending", "refunding") for o in self.store.in_status(s, STUCK)]
+        found += [("paid_letter_waits_too_long", o["changed"]) for o in self.store.in_status("paid", FULL_DAY)]
+        found += [("letter_was_refunded", o["changed"]) for o in self.store.in_status("refunded") if old(o) < LOOK_BACK]
+        for o in self.store.in_status("mailed"):
+            if o["result"].get("again") == "person" and o["values"]:
+                found.append(("second_letter_needs_a_person", o["result"].get("person_at", o["changed"])))
+        found += [("email_was_refused", o["result"]["email_refused"]) for s in ("mailed", "refunded") for o in self.store.in_status(s)
+                  if now - o["result"].get("email_refused", 0) < LOOK_BACK]
+        if now - self.ticked > STUCK:
+            found.append(("background_work_stopped", self.ticked))
+        first = {}
+        for code, since in found:
+            first[code] = max(since, first.get(code, 0))         # the newest one, so a reader sees that something new happened
+        return first
 
     def second(self, order):
         """Where the promise of a second letter stands: "" not part of it, "wait", "open", or what came of asking ("asked", "mailed", "reached", "person")."""
@@ -257,7 +282,7 @@ class Service:
         opslog.alert("second_letter_mailed", "A certified letter was mailed again at our cost", order=order["id"])
 
     def _ask_person(self, order, reason):
-        self.store.note_result(order["id"], "mailed", {**order["result"], "again": "person"})
+        self.store.note_result(order["id"], "mailed", {**order["result"], "again": "person", "person_at": self.store.now()})
         opslog.alert("second_letter_needs_a_person", "A customer asked for a second letter", order=order["id"], reason=reason)
         return ""
 
@@ -278,6 +303,7 @@ class Service:
                 continue
             except Refused as e:
                 opslog.log("email_refused", "warning", order=order["id"], reason=str(e))
+                result = {**result, "email_refused": self.store.now()}
             self.store.note_result(order["id"], order["status"], {**result, "told": [*told, news]})
 
     def _track(self):

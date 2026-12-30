@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/young-serif.woff2":
             return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
-            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit}), "application/json")
+            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention()}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
         if get and path == "/sitemap.xml":

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, passthrough } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkApi, checkAvc, checkDomains, checkGhl, expiryAlert, namesToWatch, report, type Tries } from '../scripts/ops-health.js';
+import { checkApi, checkAvc, checkDomains, checkGhl, checkLetters, expiryAlert, namesToWatch, report, type Tries } from '../scripts/ops-health.js';
 import { mswServer } from './setup/network.js';
 
 const FAST: Tries = { budgetMs: 2_000, tryMs: 150, backoffMs: [1] };
@@ -107,6 +107,19 @@ describe('GHL App 1 health (/health)', () => {
     expect(seen).toEqual(['/health']);
     replies = [{ status: 200, body: { ok: false } }];
     expect((await checkGhl(base, fetch, { ...FAST, budgetMs: 200 }, noSleep)).ok).toBe(false);
+  });
+});
+
+describe('Letter Heron (/health)', () => {
+  it('passes only when nothing waits for a person', async () => {
+    replies = [{ status: 200, body: { ok: true, attention: {} } }];
+    expect((await checkLetters(base, fetch, STEADY, noSleep)).ok).toBe(true);
+    replies = [{ status: 200, body: { ok: true, attention: { order_needs_a_person: 1798650000 } } }];
+    const r = await checkLetters(base, fetch, STEADY, noSleep);
+    expect(r.ok).toBe(false);
+    expect(r.lines[0]).toContain('order_needs_a_person');
+    replies = [{ status: 200, body: { ok: true } }];
+    expect((await checkLetters(base, fetch, STEADY, noSleep)).ok).toBe(false);
   });
 });
 

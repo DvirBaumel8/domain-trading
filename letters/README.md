@@ -55,12 +55,24 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
+## When something needs a person
+`/health` has `attention`: codes with the time of the newest one, no order, name or number (it is public). Empty is good. The daily `ops-health` run is red when it is not empty, and Dvir's cloud task looks at it four times a day and notifies his phone.
+| Code | What to do |
+|---|---|
+| `order_needs_a_person` | Paid, and we do not know if it was mailed. Look for the order id in Lob; not there: refund by hand in PayPal. It clears when the details are erased (30 days) |
+| `order_is_stuck` | The printer or PayPal gives no clear answer for over an hour. The site keeps asking; look at their status pages and the log |
+| `paid_letter_waits_too_long` | Over 26 hours in line: the daily cap is too low |
+| `letter_was_refunded` | The printer refused it and the money went back. Read the reason in the log: if it is our account or card at Lob, every next letter fails too |
+| `second_letter_needs_a_person` | A customer asked for the second letter and USPS steps are missing |
+| `email_was_refused` | Resend refused an email. The order page still shows everything |
+| `background_work_stopped` | The five-minute work did not run for over an hour: restart the container |
+
 ## Next to the rivals (29 Dec 2026, eight sites read: PostalForm, CancelStamp, Postbye, Mailform, LetterStream, OnlineCertifiedMail, PieterPost, Send Certified Mail; Gavriel's neutral opinion: `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`)
 Closed that night: a brand and a logo, a menu, prices in sight, Help, Contact, a picture of the letter, the steps of an order, a sample letter and questions on the six most searched letters, the browser fills in the sender's address.
 Closed next, on Dvir's word ("first close these gaps", the business name is the site's name): Letter Heron named in Terms and Contact; the ZIP code fills in city and state, and the address is checked before paying (`addresses.py`); an email when the letter leaves (`RESEND_API_KEY`; without it a live site does not ask for an email); photos and Word files; a "How did it go?" line on the order page.
 Closed after work order 25: a ready letter starts on Certified Mail, not on the dearest choice with return receipt.
 Still open, by value (Gavriel and a second bot both say "change, do not open as it is"):
-1. **Trust:** no reviews (only from real customers, with their yes, never invented), no phone or street address, terms and privacy still a draft. Rivals show reviews, years in business or a named operator.
+1. **Trust:** no reviews (only from real customers, with their yes, never invented), no phone or street address. Rivals show reviews, years in business or a named operator.
 2. **Price:** lowered on 30 Dec 2026 with Dvir's yes: one page, regular, certified, certified with return receipt: $3.95, $11.95, $14.95 (own file), $6.95, $16.95, $19.95 (ready letter). Now near the closest no-account rivals and under CancelStamp; PostalForm $3.40 and $11.40; Mailform $2.99 and $11.98; CancelStamp $9.95 and $19.95; Postbye $23.99 then a subscription; with an account, LetterStream $1.27 and $8.63, Send Certified Mail $8.43 certified. Lob costs us about $1.10 a regular letter and $8.26 certified, before PayPal's fee. About $2.30 to $2.80 stays on a file and $5 to $7.50 on a ready letter. A price changes only with Dvir's yes (`config.py`).
 3. **Found:** company pages, 19 on `main`. CancelStamp's public sitemaps list 147 company pages and 79 guides (Gavriel, 29 Dec 2026). Faster mail: PostalForm, from $20.12.
 
