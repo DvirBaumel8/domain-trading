@@ -14,6 +14,10 @@ class Refused(Exception):
     """A clear no."""
 
 
+class Declined(Refused):
+    """The bank said no to the card: nothing was charged."""
+
+
 def http(method, url, headers, body=None, timeout=30):
     """(status, parsed JSON). Raises Unclear when we cannot know the result."""
     req = urllib.request.Request(url, data=body, method=method, headers=headers)
@@ -109,6 +113,8 @@ class PayPal:
         status, d = self._call("POST", f"/v2/checkout/orders/{pid}/capture", {}, "capture-" + order["id"] + "-" + order["payment_id"])
         if status in (200, 201):
             return self._paid(order, d)
+        if any(x.get("issue") == "INSTRUMENT_DECLINED" for x in d.get("details") or []):
+            raise Declined("card declined")
         return self.lookup(order)       # also covers "already captured"
 
     def lookup(self, order):

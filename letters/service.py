@@ -8,7 +8,7 @@ import addresses
 import config
 import letter
 import upload
-from vendors import Refused, Unclear
+from vendors import Declined, Refused, Unclear
 
 DRAFT_AGE, MAILED_AGE, CERTIFIED_AGE, FILE_AGE = 86400, 30 * 86400, 65 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
 RETRY_AFTER, RETRY_UNTIL = 600, 20 * 3600       # the printer remembers an order id for 24 hours; we stop asking well before that
@@ -109,7 +109,7 @@ class Service:
             raise Busy()
         page = f"{self.cfg.base_url}/order/{order['link']}"
         payment_id, url = self.payments.create(order, page + "/paid", page)
-        return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id) else ""
+        return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id, result={}) else ""
 
     def late(self, order):
         """The law's last day is too close: take no money, post nothing."""
@@ -129,6 +129,10 @@ class Service:
         try:
             if not self.payments.capture(order):
                 return
+        except Declined:
+            opslog.log("card_declined", "info", order=order["id"])
+            self.store.note_result(order["id"], "paying", {"declined": True})
+            return
         except (Unclear, Refused) as e:
             opslog.log("capture_not_confirmed", "warning", order=order["id"], reason=str(e))
             return                                  # `tick` asks again

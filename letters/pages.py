@@ -193,6 +193,7 @@ def cancel(cfg):
                 index=True, path="/cancel", about="Cancel a gym, a service or a contract by mail. What each company says about cancelling, where the letter goes, and a ready letter we print and mail.")
 
 
+DECLINED = ("Your card was declined", "Nothing was charged and nothing was mailed. Try again, with another card if you can.")
 STATUS = {
     "paying": ("We are checking your payment", "If you paid, this page will update within a few minutes. If you did not, you can go back and pay. You will not be charged twice."),
     "paid": ("Paid. Your letter is next in line", "It goes to the printer soon, on a busy day by tomorrow. Keep the address of this page to come back to it."),
@@ -227,7 +228,7 @@ def order(cfg, o, late=False, second="", problem=""):
         body = (f'<div class="card look" role="status"><b>Please look at the address again</b><ul>{"".join(f"<li>{e(d)}</li>" for d in again)}</ul>'
                 f'If it is right, just go on. If not, <a href="{base}/edit">change it</a>.</div>' if again else "") + body
         return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
-    title, text = STATUS[o["status"]]
+    title, text = DECLINED if o["status"] == "paying" and o["result"].get("declined") else STATUS[o["status"]]
     proof = ('<div class="card"><h2>Keep your proof</h2><p>One PDF with both addresses, the dates, the tracking number and the letter. If they say it never came, or a charge comes after the end date, show it to them or to your bank. '
            f'We erase the names and addresses after about {65 if config.SERVICES[o["service"]]["extra"] else 30} days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
     how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'

@@ -298,6 +298,18 @@ class Flow(unittest.TestCase):
                 s.pay(o()); s.paid(o())
                 self.assertEqual((o()["status"], printer.posted), ("paying", []))
 
+    def test_a_declined_card_is_said_and_can_be_paid_again(self):
+        printer, pay = Printer(), Pay(vendors.Declined("card declined"), False)
+        s = service(pay, printer)
+        o = order(s)
+        s.pay(o()); s.paid(o())
+        shown = pages.order(s.cfg, o())
+        self.assertIn("Your card was declined", shown)
+        self.assertIn("/pay", shown)
+        self.assertEqual((o()["status"], printer.posted), ("paying", []))
+        s.pay(o())                              # the next try starts clean
+        self.assertNotIn("Your card was declined", pages.order(s.cfg, o()))
+
     def test_unclear_capture_is_finished_by_the_tick(self):
         printer = Printer()
         s = service(Pay(vendors.Unclear("timeout"), True), printer)
@@ -791,6 +803,12 @@ class Vendors(unittest.TestCase):
         self.assertIn(page, vendors.PayPal._words(page))
         self.assertLessEqual(len(vendors.PayPal._words(page)), 127)
         self.assertNotIn("http", vendors.PayPal._words(page + "y" * 60))
+
+    def test_a_declined_card_is_its_own_answer(self):
+        p, calls = self.paypal((422, {"name": "UNPROCESSABLE_ENTITY", "details": [{"issue": "INSTRUMENT_DECLINED"}]}))
+        with self.assertRaises(vendors.Declined):
+            p.capture(self.O)
+        self.assertEqual(len(calls), 1)
 
     def test_already_captured_is_looked_up(self):
         p, calls = self.paypal((422, {"name": "UNPROCESSABLE_ENTITY"}), (200, self.captured()))
