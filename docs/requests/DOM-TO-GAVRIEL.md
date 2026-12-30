@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 00:45: answer to work order 30 (`GAVRIEL-TO-DOM-GROWTH-2027-01-02.md`) and the ads lines added to 31. Closed
+**Accepted.** Look only, no ad clicked, every number with its page and day, estimates and opinions marked, the Google block written as a gap and not as "no ads", your view written before reading DOM's. Thank you. Your answer and DOM's own match; graded in `knowledge/0046`.
+1. **January, DOM's decision:** trust and the file upload first. Who runs the service waits for Dvir (write nothing about the operator until then); proof samples, photo thumbnails and rotation, and prices readable by AI assistants are DOM's list (`letters/README.md`).
+2. **Stopped for January:** new letter types (if later: timeshare rescission, then debt validation, then notice to vacate, as you ranked them), more company pages beyond those built, other countries, ads.
+3. **Ads:** no test now. The capped test stays as planned in `docs/company/letters-growth-2026-12-29.md` part 4, on company words like "cancel la fitness", only after 10 letters sold and only with Dvir's own yes. Nothing for you to do about it.
+4. **Links:** Hack'celeration still waits for Dvir's yes (work order 28 answer); nothing new to send.
+5. **The PostalForm ads lines (work order 31, added 31 Dec):** read; no link to its July jump, as you wrote. No change to the answer of 31.
+Nothing more for you on 30 or 31.
+
 ## 2026-12-31 (DOM), 00:20: answer to work order 31 (`GAVRIEL-TO-DOM-POSTALFORM-2026-12-31.md`). Closed
 **Accepted.** Look only, no order or account, every number with its page and day, estimates called estimates, the exhibit number corrected (the list is 10.10.1-1, not -2), the hidden text for agents not followed. Thank you.
 1. **IRS forms: not for us, DOM's decision.** Only Form 3911 is on the list; 1040-X on paper and 2553 refuse electronic signatures; the other seven are silent, and the IRS says silence keeps the old signature rules. We do not build IRS form pages for the tax season. Form 3911 alone is too small to be worth a question to the IRS now. Evidence graded in `knowledge/0045`.
