@@ -138,6 +138,12 @@ def _printable(v):
     return v.replace("\n", "").isprintable()
 
 
+def _stop(text, filled):
+    """One full stop at the end: theirs and ours are not two, and "What happened: ..." does not end without one."""
+    filled = re.sub(r"(?<!\.)\.\.$", ".", filled)
+    return filled + "." if re.search(r": \{\w+\}$", text) and filled[-1].isalnum() else filled
+
+
 def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
     if takes_file(kind):
@@ -146,7 +152,7 @@ def paragraphs(kind, v):
         return v["body"].split("\n")
     if "law" in KINDS[kind]:
         return [f"To {v['to_name']}:", *_timeshare(timeshare.LAWS[KINDS[kind]["law"]], v), "Thank you,", v["from_name"]]
-    lines = [re.sub(r"(?<!\.)\.\.$", ".", text.format(**v)) for field, text in KINDS[kind]["lines"] if not field or v[field]]      # their full stop and ours
+    lines = [_stop(text, text.format(**v)) for field, text in KINDS[kind]["lines"] if not field or v[field]]
     return [f"To {v['to_name']}:", *lines, "Thank you,", v["from_name"]]
 
 
@@ -162,6 +168,15 @@ def _timeshare(law, v):
 def address(v, side):
     lines = [v[side + "_name"], v[side + "_line1"], v[side + "_line2"], f"{v[side + '_city']}, {v[side + '_state']} {v[side + '_zip']}"]
     return [x for x in lines if x]
+
+
+def day(t):
+    """US Pacific, so that no letter carries tomorrow's date."""
+    return datetime.datetime.fromtimestamp(t, datetime.timezone(datetime.timedelta(hours=-8)))
+
+
+def written(d):
+    return f"{d:%B} {d.day}, {d.year}"
 
 
 class FPDFLetter:
@@ -186,7 +201,7 @@ class FPDFLetter:
                     pdf.cell(6, 0.18, text)
         pdf.set_font("Times", size=12)
         pdf.set_xy(1, self.TOP)
-        pdf.cell(6.5, 0.25, f"{day:%B} {day.day}, {day.year}")
+        pdf.cell(6.5, 0.25, written(day))
         pdf.set_xy(1, self.TOP + 0.45)
         for text in paragraphs(kind, values):
             if text:

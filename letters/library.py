@@ -183,7 +183,7 @@ LETTERS = {
                "We print and mail a short, polite resignation letter with your last day of work.",
                [("account", "Your job title", True), ("when", "Your last day of work", True), ("note", "Anything to add", False)],
                [("", "I am resigning from my position as {account}. My last day of work will be {when}."), ("note", "{note}"),
-                ("", "Please let me know in writing about my final pay, my unused vacation and how to return company property. Thank you for the time I worked with you.")],
+                ("", "Please let me know in writing about my final pay, my unused vacation and how to return company property. I am grateful for the time I worked with you.")],
                ["Tell your manager yourself first. The letter is the record.", "Check your contract for a notice period, and allow about a week for the mail."]),
     "complaint": (COMPANY, "/company/complaint", "Send a complaint and ask for a refund", "Company name",
                   "Calls and chats go nowhere? We print and mail a clear complaint with what you want.",

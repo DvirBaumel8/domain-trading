@@ -1,5 +1,5 @@
 """What happens to an order. Money first, then exactly one letter. No HTTP pages and no SQL here."""
-import contextlib, datetime, os, secrets, shutil, threading
+import contextlib, os, secrets, shutil, threading
 
 import _libpath  # noqa: F401
 import opslog
@@ -96,16 +96,12 @@ class Service:
     def pdf(self, order, preview):
         if letter.takes_file(order["kind"]):
             return self.store.file(order["id"])
-        # The day the draft was made, US Pacific: a retry prints the same letter, and no letter carries tomorrow's date.
-        day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))
-        return letter.FPDFLetter(order["kind"], order["values"], day, preview).bytes
+        return letter.FPDFLetter(order["kind"], order["values"], letter.day(order["created"]), preview).bytes      # the day of the draft: a retry prints the same letter
 
     def record(self, order):
         """What we know about a mailed letter, on one page, with the letter behind it. The customer's own file is not added: they have it."""
         def on(t):
-            d = datetime.datetime.fromtimestamp(t, datetime.timezone(datetime.timedelta(hours=-8)))
-            return f"{d:%B} {d.day}, {d.year}"
-        day = datetime.datetime.fromtimestamp(order["created"], datetime.timezone(datetime.timedelta(hours=-8)))        # the date printed on the letter
+            return letter.written(letter.day(t))
         first = order["result"].get("first")
         v, extra = order["values"], config.SERVICES[order["service"]]["extra"]
         number = order["result"].get("tracking")
@@ -120,7 +116,7 @@ class Service:
         rows.append(("The letter", f"Your own file, {v['pages']} page(s). Keep it with this record." if letter.takes_file(order["kind"]) else "On the next page, word for word."))
         if not self.cfg.live:
             rows.insert(0, ("Demo", "Nothing was printed or mailed. This page only shows what a record looks like."))
-        made = letter.FPDFLetter(order["kind"], v, day, True, (f"{self.cfg.brand}: record of a mailed letter", rows))
+        made = letter.FPDFLetter(order["kind"], v, letter.day(order["created"]), True, (f"{self.cfg.brand}: record of a mailed letter", rows))
         return made.bytes
 
     def pay(self, order):

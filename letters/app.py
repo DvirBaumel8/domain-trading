@@ -68,14 +68,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         if self.svc.cfg.base_url.startswith("https://"):
             self.send_header("Strict-Transport-Security", "max-age=31536000")
         for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
-                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
+                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self, method, path):
         cfg, get = self.svc.cfg, method == "GET"
         if get and path in SIMPLE:
-            return self.reply(200, SIMPLE[path](cfg))
+            return self.reply(200, SIMPLE[path](cfg), public=True)
         if path == "/seen":
             return self.look(get)
         if get and path == "/seen.js":
@@ -199,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
         if letter.PATHS.get(path) in letter.open_kinds(cfg):
             kind = letter.PATHS[path]
             if get:
-                return self.reply(200, pages.form(cfg, kind, {}, {}))
+                return self.reply(200, pages.form(cfg, kind, {}, {}), public=True)          # not no-store: then a reload loses what was typed
             if not letter.takes_file(kind):
                 return self.draft(kind, self.form(), None)
             return self.with_file(lambda fields, files: self.draft(kind, fields, files))

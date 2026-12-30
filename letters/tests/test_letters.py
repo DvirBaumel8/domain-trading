@@ -637,7 +637,13 @@ class WhileWriting(unittest.TestCase):
             with self.subTest(kind):
                 filled = re.sub(r'<span data-f="(\w+)"[^>]*></span>', r"&lt;\1&gt;", live.partition("</address><p")[2])
                 shown = [html.unescape(re.sub(r"<[^>]+>", "", p)) for p in re.findall(r"<p[^>]*>(.*?)</p>", "<p" + filled)]
+                self.assertRegex(shown.pop(0), r"^[A-Z][a-z]+ \d+, 20\d\d$")
                 self.assertEqual(shown, letter.paragraphs(kind, v))
+
+    def test_a_sentence_that_ends_with_the_customers_words_has_one_full_stop(self):
+        v = {"to_name": "X", "from_name": "Y", "account": "", "when": "May 1, 2027"}
+        for note, line in (("$20 in June", "Charges after I cancelled: $20 in June."), ("$20.", "Charges after I cancelled: $20."), ("why?", "Charges after I cancelled: why?")):
+            self.assertIn(line, letter.paragraphs("charged", {**v, "note": note}))
 
     def test_every_open_letter_can_be_found_on_the_home_page(self):
         cfg = config.Config({"LETTERS_DB": ":memory:"})
@@ -1065,7 +1071,7 @@ class Web(unittest.TestCase):
             self.assertIn(part, page)
         self.assertEqual(self.ask("GET", h["Location"] + "/letter.pdf")[2], pdf)
         self.assertIn(b"US Letter size", self.send_file(good, own_pdf(size="A4"))[2])
-        self.assertIn(b"choose it again", self.send_file({**good, "to_zip": "1"}, pdf)[2])
+        self.assertIn(b"choose your file again", self.send_file({**good, "to_zip": "1"}, pdf)[2])
         self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * 6_000_000)[0], 422)
         self.assertEqual(self.send_file(good, b"%PDF-" + b"x" * app.MAX_UPLOAD)[0], 413)
         self.assertEqual(self.ask("POST", "/upload", good)[0], 413)      # not a file form

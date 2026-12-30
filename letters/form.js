@@ -1,16 +1,36 @@
 // Small helps on top of pages that work without it: the city from the ZIP code, the letter as it is being written, a first look at the file, and the search box for letters.
 for (const zip of document.querySelectorAll('input[name$="_zip"]')) {
   const side = zip.name.slice(0, -3), city = document.getElementById(side + 'city'), state = document.getElementById(side + 'state');
-  let mine = '';                                   // what we filled in; what the customer typed is never changed
+  let mine = '', known = null;                     // what we filled in; what the customer typed is never changed
+  const note = document.createElement('p');
+  note.className = 'err';
+  note.setAttribute('role', 'status');
+  zip.closest('.row')?.after(note);
+  const agree = (place) => { known = place; note.textContent = place && state.value && state.value !== place.state ? `${zip.value.slice(0, 5)} is in ${place.city}, ${place.state}. Please check the ZIP code and the state.` : ''; };
+  state.addEventListener('change', () => agree(known));
   zip.addEventListener('input', async () => {
-    if (!/^\d{5}/.test(zip.value)) return;
+    if (!/^\d{5}/.test(zip.value)) return agree(null);
     const asked = zip.value.slice(0, 5);
     try {
       const answer = await fetch('/zip/' + asked);
       if (!answer.ok || zip.value.slice(0, 5) !== asked) return;
       const place = await answer.json();
       if (!city.value || city.value === mine) { city.value = mine = place.city; state.value = place.state; zip.form.dispatchEvent(new Event('input')); }
+      agree(place);
     } catch { /* offline: the customer types it */ }
+  });
+}
+
+// A reload in the middle keeps what was typed. It stays with this tab, as after "back", and goes when the tab is closed.
+const typed = document.querySelector('form[method=post]:has(#from_name)');
+if (typed) {
+  const boxes = () => [...typed.querySelectorAll('input:not([type=file]):not([type=radio]),select,textarea')];
+  const again = performance.getEntriesByType('navigation')[0]?.type === 'reload' ? history.state?.typed : null;
+  if (again) for (const box of boxes()) box.value ||= again[box.name] || '';
+  let wait;
+  typed.addEventListener('input', () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => { try { history.replaceState({ typed: Object.fromEntries(boxes().map((b) => [b.name, b.value])) }, ''); } catch { /* then a reload starts anew */ } }, 400);
   });
 }
 
@@ -56,15 +76,76 @@ for (const box of document.querySelectorAll('input[maxlength]:not([type=search])
 const wrong = document.querySelector('[aria-invalid]');
 if (wrong) { wrong.focus({ preventScroll: true }); wrong.parentElement.scrollIntoView({ block: 'center' }); }
 
-const file = document.getElementById('file'), said = document.getElementById('file-said');
-file?.addEventListener('change', () => {
-  const all = [...file.files], photos = all.length > 0 && all.every((f) => f.type.startsWith('image/')), size = all.reduce((n, f) => n + f.size, 0);
-  const problem = all.length > 1 && !photos ? 'Please choose one file, or only photos.' : photos && all.length > 9 ? 'You can send up to 9 photos.'
-    : size > (photos ? 29e6 : 5e6) ? (photos ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
-  file.setCustomValidity(problem);
-  said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos'}, ${(size / 1e6).toFixed(1)} MB.` : '');
-  said.className = problem ? 'err' : 'fine';
-});
+const file = document.getElementById('file'), said = document.getElementById('file-said'), photos = document.getElementById('photos');
+if (file && said && photos) {
+  const put = (all) => { const box = new DataTransfer(); all.forEach((f) => box.items.add(f)); file.files = box.files; look(); };
+  const turn = async (photo) => {                    // a quarter turn to the right, in the browser
+    const from = await createImageBitmap(photo), size = Math.min(1, 2600 / Math.max(from.width, from.height)), canvas = document.createElement('canvas');
+    canvas.width = from.height * size; canvas.height = from.width * size;
+    const pen = canvas.getContext('2d');
+    pen.translate(canvas.width, 0); pen.rotate(Math.PI / 2); pen.drawImage(from, 0, 0, from.width * size, from.height * size);
+    return new File([await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92))], photo.name, { type: 'image/jpeg' });
+  };
+  const button = (words, name, act) => {
+    const b = document.createElement('button');
+    Object.assign(b, { type: 'button', textContent: words, onclick: act });
+    b.setAttribute('aria-label', name);
+    return b;
+  };
+  const look = () => {
+    const all = [...file.files], pictures = all.length > 0 && all.every((f) => f.type.startsWith('image/')), size = all.reduce((n, f) => n + f.size, 0);
+    const problem = all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 9 ? 'You can send up to 9 photos.'
+      : size > (pictures ? 29e6 : 5e6) ? (pictures ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
+    file.setCustomValidity(problem);
+    said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos, printed in this order'}, ${(size / 1e6).toFixed(1)} MB.` : '');
+    said.className = problem ? 'err' : 'fine';
+    for (const img of photos.querySelectorAll('img')) URL.revokeObjectURL(img.src);
+    photos.replaceChildren(...(pictures && all.length < 10 ? all : []).map((f, i) => {
+      const li = document.createElement('li'), img = document.createElement('img'), row = document.createElement('div');
+      img.src = URL.createObjectURL(f);
+      img.alt = `Page ${i + 1}`;
+      const change = (change) => { const next = [...all]; change(next); put(next); };
+      row.append(button('Turn', `Turn page ${i + 1}`, async () => { try { const f2 = await turn(f); if (file.files[i] === f) change((n) => { n[i] = f2; }); } catch { said.textContent = 'We could not turn this photo here. Turn it in your photo app and choose it again.'; } }));
+      if (i) row.append(button('Earlier', `Move page ${i + 1} earlier`, () => change((n) => n.splice(i - 1, 0, ...n.splice(i, 1)))));
+      row.append(button('\u2715', `Remove page ${i + 1}`, () => change((n) => n.splice(i, 1))));
+      li.append(img, row);
+      return li;
+    }));
+  };
+  file.addEventListener('change', look);
+
+  // Sent from here and not by the browser, so that a mistake in an address does not cost the file, and a broken connection is one more press.
+  const form = file.form, send = form.querySelector('button.wide'), words = send?.textContent, note = document.createElement('p');
+  if (send) {
+    note.setAttribute('role', 'alert');
+    note.className = 'err';
+    send.after(note);
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (send.disabled) return;
+      send.disabled = true; send.textContent = 'Sending your file...'; note.textContent = '';
+      try {
+        const answer = await fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form) });
+        if (answer.redirected) { location.href = answer.url; return; }
+        const said = new DOMParser().parseFromString(await answer.text(), 'text/html'), errors = [...said.querySelectorAll('.err[id$="-e"]')];
+        for (const old of form.querySelectorAll('.err[id$="-e"]')) old.remove();
+        for (const box of form.querySelectorAll('[aria-invalid]')) { box.removeAttribute('aria-invalid'); box.removeAttribute('aria-describedby'); }
+        for (const error of errors) {
+          const box = document.getElementById(error.id.slice(0, -2));
+          if (!box) continue;
+          box.setAttribute('aria-invalid', 'true');
+          box.setAttribute('aria-describedby', error.id);
+          box.after(error);
+        }
+        const first = form.querySelector('[aria-invalid]');
+        if (first) { first.focus({ preventScroll: true }); first.parentElement.scrollIntoView({ block: 'center' }); note.textContent = 'Please fix the marked fields. Your file is still here.'; }
+        else note.textContent = [said.querySelector('h1'), said.querySelector('.lead')].map((x) => x?.textContent.trim().replace(/\.$/, '')).filter(Boolean).join('. ') + '.';
+      } catch { note.textContent = 'The connection broke. Your file is still here: please press the button again.'; }
+      send.disabled = false; send.textContent = words;
+    });
+    addEventListener('pageshow', () => { send.disabled = false; send.textContent = words; });
+  }
+}
 
 const find = document.getElementById('find');
 if (find) {

@@ -1,5 +1,5 @@
 """The HTML. Every value typed by a person goes through `e`."""
-import datetime, string
+import datetime, string, time
 from html import escape as e
 
 import companies
@@ -10,12 +10,17 @@ import library
 import upload
 from look import HERON, contact, dollars, page, questions, steps
 
-POPULAR = ("resign", "gym", "foia", "invoice", "service", "medical")       # shown first, when they are open
+POPULAR = ("gym", "charged", "resign", "service", "medical", "foia")       # shown first, when they are open
 START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
          ("When does it arrive?", "The printer hands it to USPS, normally within 2 business days. USPS then lists 1 to 5 days for First-Class Mail. It is an estimate."),
          ("What if you do not mail it?", "You get all your money back, to the way you paid."),
          ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. A wrong address, or a letter they refused or did not collect, is not covered."),
          ("Do I need an account?", "No. You pay once, and nothing renews."))
+
+
+# What a customer keeps, as `Service.record` writes it. Made-up details, and it says so.
+RECORD = """<figure class="card record"><figcaption class="soft">Sample of the record you keep, with made-up details</figcaption><dl><dt>From</dt><dd>Dana Example, 210 King St, San Francisco, CA 94107</dd>
+<dt>To</dt><dd>Example Company, 475 Example Ave, Austin, TX 78701</dd><dt>Given to the printer</dt><dd>January 12, 2027</dd><dt>USPS tracking number</dt><dd>Yours, with each step on usps.com</dd><dt>The letter</dt><dd>On the next page, word for word</dd></dl></figure>"""
 
 
 def _art():
@@ -38,7 +43,8 @@ def home(cfg):
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p></div>') if kinds else ""
-    cheapest = dollars(min(config.prices("any").values()))
+    own, written = (list(config.prices(k).values()) for k in ("any", "gym"))
+    facts = f"From {dollars(min(own))} for your own file or words" + (f", {dollars(min(written))} for most ready letters" if kinds else "") + ", postage included"
     every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
     search = ('<div hidden><form class="search" role="search"><label for="find">What do you want to send?</label><input id="find" type="search" maxlength="40" autocomplete="off" placeholder="Try: gym, landlord, refund, records">'
               f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
@@ -50,10 +56,10 @@ def home(cfg):
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
-<ul class="facts"><li>From {cheapest}, postage included</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
+<ul class="facts"><li>{facts}</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
-<h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>
+<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. Certified Mail, from {dollars(sorted(own)[1])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact},
@@ -118,9 +124,9 @@ def form(cfg, kind, values, errors):
         words = (f'<div class="card pick"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p id="file-said" role="status"></p><p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
+                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
-            words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
+            words += '<p class="soft">Please choose your file again.</p>'
     live = _live(kind, k)
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
@@ -155,9 +161,9 @@ def _live(kind, k):
         label = k.get("labels", {}).get(name) or (k["company"] if name == "to_name" else letter.FIELDS[name][0])
         return f'<span data-f="{name}" data-empty="[{e(label)}]"></span>'
     if kind == "any":
-        words = '<p class="own"><span data-f="body" data-empty="[Your letter]"></span></p>'
+        words = f'<p>{letter.written(letter.day(time.time()))}</p><p class="own"><span data-f="body" data-empty="[Your letter]"></span></p>'
     else:
-        lines = [("", "To {to_name}:"), *k["lines"], ("", "Thank you,"), ("", "{from_name}")]
+        lines = [("", letter.written(letter.day(time.time()))), ("", "To {to_name}:"), *k["lines"], ("", "Thank you,"), ("", "{from_name}")]
         words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
     sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
     return f'<details id="live" class="live" hidden><summary>Your letter so far</summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
@@ -241,10 +247,13 @@ def order(cfg, o, late=False, second="", problem=""):
         made = f' We made a PDF from your {e(v["made"])}: open it and check every page.' if v.get("made") else ""
         shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b>{made} Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
                  'The addresses go on a page of their own in front.</p>')
+    if not letter.takes_file(o["kind"]):
+        shown = f'<p>{letter.written(letter.day(o["created"]))}</p>' + shown
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     extra = v.get("pages", 1) - 1 if letter.takes_file(o["kind"]) else 0
     more = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
     pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
+           f'<p class="cards"><b>Not mailed? You get all your money back.</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}{more}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
