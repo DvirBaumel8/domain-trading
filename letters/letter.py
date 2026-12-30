@@ -146,7 +146,7 @@ def paragraphs(kind, v):
         return v["body"].split("\n")
     if "law" in KINDS[kind]:
         return [f"To {v['to_name']}:", *_timeshare(timeshare.LAWS[KINDS[kind]["law"]], v), "Thank you,", v["from_name"]]
-    lines = [text.format(**v) for field, text in KINDS[kind]["lines"] if not field or v[field]]
+    lines = [re.sub(r"(?<!\.)\.\.$", ".", text.format(**v)) for field, text in KINDS[kind]["lines"] if not field or v[field]]      # their full stop and ours
     return [f"To {v['to_name']}:", *lines, "Thank you,", v["from_name"]]
 
 

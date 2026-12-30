@@ -124,7 +124,7 @@ def form(cfg, kind, values, errors):
     live = _live(kind, k)
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
-    title, about, more, asked = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "", "")
+    title, about, more, asked = _guide(kind) if kind in guides.GUIDES else (k["title"], k.get("about", k["intro"]), "", "")
     facts = ""
     if kind == "charged":           # people come here with a question first, and maybe with a letter after it
         facts = f'<div class="card"><h2>What to do now</h2>{asked}</div><h2>Send the second letter</h2>'
@@ -242,8 +242,10 @@ def order(cfg, o, late=False, second="", problem=""):
         shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b>{made} Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
                  'The addresses go on a page of their own in front.</p>')
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
-    pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form>'
-           f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
+    extra = v.get("pages", 1) - 1 if letter.takes_file(o["kind"]) else 0
+    more = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
+    pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
+           f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}{more}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":

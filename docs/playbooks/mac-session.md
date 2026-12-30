@@ -28,3 +28,8 @@ Start: `git pull`, read `CLAUDE.md`, this file, `docs/playbooks/vm-deploy.md`, `
 **Not in this session:** `LETTERS_LIVE=1`, live PayPal or Lob keys, a card at Lob, a real letter. They come right after it, when Dvir has seen the proofs and the sandbox order (prices: approved 30 Dec). Changing the VM's SSH key waits for Gavriel's last day (gap S-16).
 
 **At the end:** one commit with what was done (dates, no secrets): `letters/README.md` table, `vm-deploy.md`, `ops/live-manifest.json`, `gaps.md`, `brief-he.md`. Tell Dvir in 5 lines what works and what is left.
+
+## Next time on the server (found in the review of 30 Dec 2026, none is urgent)
+- Caddy, block `letterheron.com`: `reverse_proxy letters:8080 { lb_try_duration 20s }`, so that a visitor waits a moment instead of seeing an error while a new version starts. Validate, reload, and copy the change to `deploy/vm/host/Caddyfile`.
+- B-1: try a restore of the disk backup once, and set a monthly one (free tier: five backups).
+- PayPal: the account holds US dollars, or accepts and converts them (else a payment waits as "pending": `payment_is_held` in `letters/README.md`).

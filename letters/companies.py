@@ -250,7 +250,7 @@ def kinds():
     return {f"company-{slug}": {
         "path": f"/cancel/{slug}", "slug": slug, "group": library.CANCEL, "company": c["side"],
         "title": f"Cancel {c['name']} by mail",
-        "search": f"How to cancel {c['name']}: {'mailing address' if 'office' in c else 'where a letter goes'}, free ways, ready letter",
+        "search": f"How to cancel {c['name']}{': address and ready letter' if 'office' in c else ' by mail: where to send it'}",
         "about": f"How to cancel {c['name']}: the ways the company accepts, where a letter goes and when payments stop. We print and mail the letter for you.",
         "intro": f"What {c['name']} says about cancelling, and a ready letter that we print and mail for you.",
         "start": dict(zip(("to_name", "to_line1", "to_line2", "to_city", "to_state", "to_zip"), c["office"])) if "office" in c else {},

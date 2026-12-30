@@ -13,6 +13,10 @@ services:
       LETTERS_DAILY_CAP: "5"  # Dvir, 30 Dec 2026. Wins over the line in letters.env
     ports:
       - "127.0.0.1:8096:8080"  # 8095 on the VM is the Trader API (29 Dec 2026)
+    stop_grace_period: 45s  # a customer in the middle of paying is finished first
+    logging:                # without a limit the log grows until the disk is full
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
     volumes:
       - letters-data:/data
     mem_limit: 2g
@@ -33,6 +37,9 @@ services:
       context: ../..
       dockerfile: letters/Dockerfile.convert
     restart: unless-stopped
+    logging:                # without a limit the log grows until the disk is full
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
     mem_limit: 1g
     cpus: 1
     pids_limit: 200

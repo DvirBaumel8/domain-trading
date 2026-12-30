@@ -1,5 +1,5 @@
 """What happens to an order. Money first, then exactly one letter. No HTTP pages and no SQL here."""
-import contextlib, datetime, secrets, threading
+import contextlib, datetime, os, secrets, shutil, threading
 
 import _libpath  # noqa: F401
 import opslog
@@ -18,6 +18,7 @@ TRACK_FOR = 4 * 86400       # Lob: certified tracking "available immediately, or
 
 # The second letter (Dvir, 29 Dec 2026): a certified letter that USPS does not show as delivered after 30 days is mailed once more, at our cost.
 AGAIN_FROM, AGAIN_UNTIL = 30 * 86400, 60 * 86400
+LOW_DISK = 3_000_000_000        # bytes left on the server's disk, which all our sites share
 REACHED, IN_TRANSIT = {"delivered", "pickup_available", "returned_to_sender"}, {"mailed", "in_transit", "in_local_area", "processed_for_delivery", "re_routed"}
 
 
@@ -283,6 +284,8 @@ class Service:
             found.append(("customers_turned_away", self.turned_away))
         if self.broken and now - self.broken < 86400:
             found.append(("order_work_failed", self.broken))
+        if self.cfg.db != ":memory:" and shutil.disk_usage(os.path.dirname(self.cfg.db) or ".").free < LOW_DISK:
+            found.append(("disk_almost_full", now))
         if now - self.ticked > STUCK:
             found.append(("background_work_stopped", self.ticked))
         first = {}

@@ -36,6 +36,7 @@ def kinds():
         "path": f"/form/{slug}", "fields": (), "file": True, "group": library.FORMS, "read": READ,
         "to": dict(zip(("to_name", "to_line1", "to_line2", "to_city", "to_state", "to_zip"), office)),
         "title": f"Mail {number} ({title})", "company": office[0],
+        "about": f"Print and mail {number}, {title}, to the address the form gives. Upload your filled-in PDF. By regular or Certified Mail.",
         "intro": f"{purpose} Fill in the official form, save it as a PDF, and we print it and mail it to the address the form gives.",
         "tips": ([f"A free way online: {online}. Mail is for when you want paper or cannot use it."] if online else [])
                 + [f"Get the official form here: {pdf}. Fill it in on your computer or by hand and scan it.",

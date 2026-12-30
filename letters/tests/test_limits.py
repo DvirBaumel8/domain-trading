@@ -48,6 +48,30 @@ class Drip(unittest.TestCase):
             app.PATIENCE = was
             server.shutdown(); server.server_close()
 
+    def test_a_new_version_waits_for_the_customer_in_the_middle(self):
+        class Slow(app.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                time.sleep(0.6)
+                self.send_response(200); self.end_headers(); self.wfile.write(b"done")
+        server = app.Server(("127.0.0.1", 0), Slow)
+
+        def serve():
+            server.serve_forever()
+            server.server_close()
+        t = threading.Thread(target=serve)
+        t.start()
+        c = socket.create_connection(server.server_address, timeout=5)
+        c.sendall(b"GET / HTTP/1.0\r\n\r\n")
+        time.sleep(0.2)
+        server.stop_gently()
+        t.join(5)
+        self.assertFalse(t.is_alive())
+        self.assertIn(b"done", c.makefile("rb").read())
+        c.close()
+
 
 if __name__ == "__main__":
     unittest.main()

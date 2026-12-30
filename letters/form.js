@@ -34,18 +34,36 @@ if (live) {
   };
   live.hidden = false;
   live.open = matchMedia('(min-width:1000px)').matches;
-  form.addEventListener('input', draw);
+  for (const when of ['input', 'change']) form.addEventListener(when, draw);
+  addEventListener('pageshow', () => setTimeout(draw));       // after "back" the browser puts the words in late
   draw();
 }
+
+// What does not fit is said, not cut off in silence: a name on an envelope has 40 places.
+for (const box of document.querySelectorAll('input[maxlength]:not([type=search]),textarea[maxlength]')) {
+  box.addEventListener('input', () => {
+    let note = box.parentElement.querySelector('.full');
+    const full = box.value.length >= box.maxLength;
+    if (full && !note) {
+      note = document.createElement('p');
+      note.className = 'err full';
+      note.setAttribute('role', 'status');
+      note.textContent = `Only ${box.maxLength} characters fit here. Please check that nothing is missing at the end.`;
+      box.after(note);
+    } else if (!full && note) note.remove();
+  });
+}
+const wrong = document.querySelector('[aria-invalid]');
+if (wrong) { wrong.focus({ preventScroll: true }); wrong.parentElement.scrollIntoView({ block: 'center' }); }
 
 const file = document.getElementById('file'), said = document.getElementById('file-said');
 file?.addEventListener('change', () => {
   const all = [...file.files], photos = all.length > 0 && all.every((f) => f.type.startsWith('image/')), size = all.reduce((n, f) => n + f.size, 0);
-  const wrong = all.length > 1 && !photos ? 'Please choose one file, or only photos.' : photos && all.length > 9 ? 'You can send up to 9 photos.'
+  const problem = all.length > 1 && !photos ? 'Please choose one file, or only photos.' : photos && all.length > 9 ? 'You can send up to 9 photos.'
     : size > (photos ? 29e6 : 5e6) ? (photos ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
-  file.setCustomValidity(wrong);
-  said.textContent = wrong || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos'}, ${(size / 1e6).toFixed(1)} MB.` : '');
-  said.className = wrong ? 'err' : 'fine';
+  file.setCustomValidity(problem);
+  said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos'}, ${(size / 1e6).toFixed(1)} MB.` : '');
+  said.className = problem ? 'err' : 'fine';
 });
 
 const find = document.getElementById('find');

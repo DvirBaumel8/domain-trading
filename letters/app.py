@@ -2,7 +2,7 @@
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
     python3 app.py --tick          finish stuck orders and erase old details, once
     python3 app.py --tick-every 300    serve, and do that every 300 seconds (the server image)"""
-import argparse, json, pathlib, re, threading, time
+import argparse, json, pathlib, re, signal, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -286,6 +286,11 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     request_queue_size = 256        # Python's own 5 drops visitors in a busy second
+    daemon_threads = False          # `server_close` waits for customers who are in the middle of something
+
+    def stop_gently(self, *_):
+        """A new version is coming: take no new visitors, finish the open ones (`stop_grace_period` in compose.yml is the limit)."""
+        threading.Thread(target=self.shutdown).start()
 
 
 def keep_ticking(svc, seen, seconds):
@@ -312,7 +317,10 @@ def main():
     Handler.svc, Handler.seen = svc, watch(svc.cfg)
     if a.tick_every:
         threading.Thread(target=keep_ticking, args=(svc, Handler.seen, a.tick_every), daemon=True).start()
-    Server((a.host, a.port), Handler).serve_forever()
+    server = Server((a.host, a.port), Handler)
+    signal.signal(signal.SIGTERM, server.stop_gently)
+    server.serve_forever()
+    server.server_close()
 
 
 if __name__ == "__main__":
