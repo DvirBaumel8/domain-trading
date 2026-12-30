@@ -649,6 +649,12 @@ class WhileWriting(unittest.TestCase):
                 self.assertRegex(shown.pop(0), r"^[A-Z][a-z]+ \d+, 20\d\d$")
                 self.assertEqual(shown, letter.paragraphs(kind, v))
 
+    def test_who_runs_it_is_on_every_page_and_we_do_not_call_it_a_company(self):
+        cfg = config.Config(LIVE)
+        for shown in (pages.home(cfg), info.contact_page(cfg), info.terms(cfg)):
+            self.assertIn("is a small independent service, run by its founder, Dvir.", shown)
+        self.assertEqual(info.contact_page(cfg).count("run by its founder"), 2)
+
     def test_an_assistant_reads_the_prices_on_sale_and_only_open_letters(self):
         cfg = config.Config(LIVE)
         text = info.machines(cfg)

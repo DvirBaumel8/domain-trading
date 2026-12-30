@@ -40,6 +40,11 @@ def contact(cfg, words="", subject=""):
     return f'<a class="in-line" href="mailto:{e(cfg.contact)}{"?subject=" + e(subject.replace(" ", "%20")) if subject else ""}">{e(words or cfg.contact)}</a>'
 
 
+def behind(cfg):
+    """Who runs the site, in words Dvir approved on 31 Dec 2026, for the footer and Contact. They change only with his yes."""
+    return f"{e(cfg.brand)} is a small independent service, run by its founder, Dvir. Your letter is printed and mailed inside the United States."
+
+
 def dollars(cents):
     return f"${cents // 100}.{cents % 100:02d}"
 
@@ -63,6 +68,6 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
-            f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to.</p>'
+            f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>{behind(cfg)}</p><p>We are not a law firm, and we are not connected to the companies you write to.</p>'
             f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
             f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}<script src="/seen.js" defer></script></body></html>')

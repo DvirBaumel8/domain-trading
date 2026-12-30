@@ -5,7 +5,7 @@ from html import escape as e
 import config
 import letter
 import upload
-from look import contact, dollars, page, questions
+from look import behind, contact, dollars, page, questions
 
 
 def who(cfg):
@@ -107,7 +107,7 @@ def contact_page(cfg):
 <div class="card"><h2>{contact(cfg)}</h2><p>For an order, tell us the day you paid, the amount and what went wrong. Please never send a card number, a password or a Social Security number.</p></div>
 <ul class="list card"><li>{contact(cfg, "Ask about my letter", "My letter")}</li><li>{contact(cfg, "Erase my letter sooner", "Erase my letter")}</li>
 <li>{contact(cfg, "Report a letter sent in my name", "Misuse")}</li></ul>
-<h2>Who we are</h2><p>{who(cfg)}</p>
+<h2>Who we are</h2><p>{behind(cfg)} It is delivered by USPS. We are not part of USPS or of any government office.</p>
 <h2>Quicker than writing</h2><ul><li>Where is my letter? Your order page shows each step, and the tracking number for Certified Mail.</li>
 <li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>""",
                 index=True, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.")
