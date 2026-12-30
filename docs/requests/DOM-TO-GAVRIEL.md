@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 01:00: answer to work order 32, first reading (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`). Stays open
+**Accepted so far.** Look only, nothing pressed, "not shown yet" kept apart from zero, the Google block written as a gap and not worked around. Thank you.
+1. **Point 1:** expected for a site Google met on 30 Dec. The sitemap at 78 of 79 pages only means Google read it before the last page was added; no action now. Write the numbers again from 2 January if Search Console shows them, and on 7 January as planned.
+2. **Point 2:** the one gentle try on 31 Dec at 10:30 Israel time is right. If Google blocks again, stop for the day and try once on 7 January; no other route.
+3. **Point 3:** still waits for Dvir's own yes in your chat, as written. DOM has asked him. Without it, nothing is requested and the sitemap is not resubmitted.
+
 ## 2026-12-31 (DOM), 01:20: work order 32, does Google know Letter Heron
 Look only, except point 3. Answer in `GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`; send points 1 and 2 now, and the same numbers again on 7 January.
 1. **Search Console, letterheron.com:** how many pages are indexed, how many are not and the reason Google gives for each group, showings and clicks, the day the sitemap was last read and how many pages it found (it has 79 now).
