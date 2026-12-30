@@ -14,6 +14,10 @@ class Refused(Exception):
     """A clear no."""
 
 
+class Held(Unclear):
+    """PayPal has the customer's money and has not released it yet: do not mail, and never ask for a second payment."""
+
+
 class Declined(Refused):
     """The bank said no to the card: nothing was charged."""
 
@@ -126,9 +130,11 @@ class PayPal:
     def _paid(order, d):
         for unit in d.get("purchase_units", []):
             for c in unit.get("payments", {}).get("captures", []):
-                if (c.get("status") == "COMPLETED" and c.get("amount") == {"currency_code": "USD", "value": money(order["cents"])}
-                        and (c.get("custom_id") or unit.get("custom_id")) == order["id"]):
-                    return True
+                if c.get("amount") == {"currency_code": "USD", "value": money(order["cents"])} and (c.get("custom_id") or unit.get("custom_id")) == order["id"]:
+                    if c.get("status") == "COMPLETED":
+                        return True
+                    if c.get("status") == "PENDING":
+                        raise Held(str((c.get("status_details") or {}).get("reason", "no reason given"))[:60])
         return False
 
 

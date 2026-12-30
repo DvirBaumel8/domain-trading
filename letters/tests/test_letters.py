@@ -310,6 +310,30 @@ class Flow(unittest.TestCase):
         s.pay(o())                              # the next try starts clean
         self.assertNotIn("Your card was declined", pages.order(s.cfg, o()))
 
+    def test_a_held_payment_is_never_asked_for_twice(self):
+        held = vendors.Held("RECEIVING_PREFERENCE_MANDATES_MANUAL_ACTION")
+        for end, status in ((True, "mailed"), (False, "paying")):
+            with self.subTest(end):
+                printer, pay = Printer(), Pay(held, held, held, end, end)
+                s = service(pay, printer)
+                o = order(s); s.pay(o()); s.paid(o())
+                shown = pages.order(s.cfg, o())
+                self.assertIn("do not pay again", shown)
+                self.assertNotIn("/pay\"", shown)
+                self.assertEqual((s.pay(o()), pay.created, printer.posted), ("", 1, []))
+                self.assertIn("payment_is_held", s.attention())
+                s.clock.t += 700; s.tick(); s.tick()
+                self.assertEqual((o()["status"], bool(o()["result"].get("held"))), (status, False))
+                self.assertNotIn("payment_is_held", s.attention())
+
+    def test_a_full_day_calls_a_person(self):
+        s = service()
+        o = order(s)
+        s.cfg.daily_letters = 0
+        with self.assertRaises(Busy):
+            s.pay(o())
+        self.assertIn("customers_turned_away", s.attention())
+
     def test_unclear_capture_is_finished_by_the_tick(self):
         printer = Printer()
         s = service(Pay(vendors.Unclear("timeout"), True), printer)
@@ -797,9 +821,14 @@ class Vendors(unittest.TestCase):
 
     def test_capture_checks_amount_currency_order_and_status(self):
         self.assertTrue(self.paypal((201, self.captured()))[0].capture(self.O))
-        for bad in ({"value": "0.01"}, {"currency": "ILS"}, {"custom": "o2"}, {"status": "PENDING"}):
+        for bad in ({"value": "0.01"}, {"currency": "ILS"}, {"custom": "o2"}, {"status": "DECLINED"}):
             with self.subTest(bad):
                 self.assertFalse(self.paypal((201, self.captured(**bad)))[0].capture(self.O))
+
+    def test_money_that_paypal_holds_is_neither_a_payment_nor_a_no(self):
+        for ask in ("capture", "lookup"):
+            with self.assertRaises(vendors.Held):
+                getattr(self.paypal((201 if ask == "capture" else 200, self.captured(status="PENDING")))[0], ask)(self.O)
 
     def test_refund_returns_the_whole_payment_once(self):
         order_ = self.captured()

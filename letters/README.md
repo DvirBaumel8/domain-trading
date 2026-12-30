@@ -71,6 +71,8 @@ Later, for the letters we write: the laws in `library.LAWS` read on their offici
 | `letter_was_refunded` | The printer refused it and the money went back. Read the reason in the log: if it is our account or card at Lob, every next letter fails too |
 | `second_letter_needs_a_person` | A customer asked for the second letter and USPS steps are missing |
 | `email_was_refused` | Resend refused an email. The order page still shows everything |
+| `payment_is_held` | PayPal has a customer's money and does not release it. In PayPal: Activity, open the payment, accept it. The usual cause is an account that does not hold US dollars: turn on the USD balance, or "accept and convert", once. The letter goes out by itself after that, and the customer is never asked to pay twice |
+| `customers_turned_away` | In the last day the site said "try later": the day's letters are full (`LETTERS_DAILY_CAP`), too many drafts in an hour, or no room for files. The log says which |
 | `background_work_stopped` | The five-minute work did not run for over an hour: restart the container |
 
 ## Next to the rivals (29 Dec 2026, eight sites read: PostalForm, CancelStamp, Postbye, Mailform, LetterStream, OnlineCertifiedMail, PieterPost, Send Certified Mail; Gavriel's neutral opinion: `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`)

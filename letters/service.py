@@ -8,7 +8,7 @@ import addresses
 import config
 import letter
 import upload
-from vendors import Declined, Refused, Unclear
+from vendors import Declined, Held, Refused, Unclear
 
 DRAFT_AGE, MAILED_AGE, CERTIFIED_AGE, FILE_AGE = 86400, 30 * 86400, 65 * 86400, 86400      # a file may hold a Social Security number: gone a day after it is mailed
 STUCK, FULL_DAY, LOOK_BACK = 3600, 26 * 3600, 3 * 86400        # what `attention` calls stuck, too long in line, and still news
@@ -38,7 +38,13 @@ def words_for(news, brand, page, tracking):
 class Service:
     def __init__(self, cfg, store, payments, printer, mail=None, look_up=None):
         self.cfg, self.store, self.payments, self.printer, self.mail, self._look_up = cfg, store, payments, printer, mail, look_up
-        self.ticked = store.now()
+        self.ticked, self.turned_away = store.now(), 0
+
+    def _full(self, why):
+        """The site itself says "not now" to a customer: a person should know."""
+        opslog.log(why, "warning")
+        self.turned_away = self.store.now()
+        raise Busy()
 
     def draft(self, kind, raw, files=None):
         """(order link, values, errors)"""
@@ -57,14 +63,12 @@ class Service:
         if errors:
             return "", values, errors
         if self.store.drafts_since(3600) >= self.cfg.hourly_drafts:
-            opslog.log("draft_limit_reached", "warning")
-            raise Busy()
+            self._full("draft_limit_reached")
         values["doubts"] = addresses.doubts(values, self._look_up, ("from",) if "to" in letter.KINDS[kind] else ("to", "from"))
         link = secrets.token_urlsafe(24)
         oid = secrets.token_hex(12)
         if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
-            opslog.log("no_room_for_files", "warning")
-            raise Busy()
+            self._full("no_room_for_files")
         self.store.add(oid, link, kind, service, cents, values)
         return link, values, {}
 
@@ -102,13 +106,15 @@ class Service:
         """Address where the customer pays, or '' when there is nothing to pay any more."""
         if order["status"] not in ("draft", "paying"):
             return ""
-        if order["status"] == "paying" and self._settle(order):     # paid in another tab: never take a second payment
+        try:
+            if order["status"] == "paying" and self._settle(order):     # paid in another tab: never take a second payment
+                return ""
+        except Held:
             return ""
         if self.late(order):
             return ""
         if len(self.store.in_status("paid")) >= self.cfg.daily_letters:     # paid letters already wait for tomorrow: take no more money
-            opslog.log("day_is_full", "warning")
-            raise Busy()
+            self._full("day_is_full")
         page = f"{self.cfg.base_url}/order/{order['link']}"
         payment_id, url = self.payments.create(order, page + "/paid", page)
         return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id, result={}) else ""
@@ -118,11 +124,22 @@ class Service:
         return letter.late(order["kind"], order["values"], self.store.now())
 
     def _settle(self, order):
-        """paying -> paid when the money is already there."""
-        if not self.payments.lookup(order):
-            return False
+        """paying -> paid when the money is already there. Raises Held while PayPal still keeps it, and the order page then offers no second payment."""
+        try:
+            if not self.payments.lookup(order):
+                if order["result"].get("held"):         # PayPal gave it back to the customer
+                    self.store.note_result(order["id"], "paying", {})
+                return False
+        except Held as e:
+            self._held(order, str(e))
+            raise
         self.store.move(order["id"], "paying", "paid")
         return True
+
+    def _held(self, order, reason):
+        if not order["result"].get("held"):
+            opslog.alert("payment_is_held", "PayPal keeps a customer's payment and has not released it", order=order["id"], reason=reason)
+            self.store.note_result(order["id"], "paying", {"held": self.store.now()})
 
     def paid(self, order):
         """The customer came back from paying. The return address proves nothing: the payment company is asked."""
@@ -134,6 +151,9 @@ class Service:
         except Declined:
             opslog.log("card_declined", "info", order=order["id"])
             self.store.note_result(order["id"], "paying", {"declined": True})
+            return
+        except Held as e:
+            self._held(order, str(e))
             return
         except (Unclear, Refused) as e:
             opslog.log("capture_not_confirmed", "warning", order=order["id"], reason=str(e))
@@ -225,6 +245,9 @@ class Service:
                 found.append(("second_letter_needs_a_person", o["result"].get("person_at", o["changed"])))
         found += [("email_was_refused", o["result"]["email_refused"]) for s in ("mailed", "refunded") for o in self.store.in_status(s)
                   if now - o["result"].get("email_refused", 0) < LOOK_BACK]
+        found += [("payment_is_held", o["result"]["held"]) for o in self.store.in_status("paying") if o["result"].get("held")]
+        if self.turned_away and now - self.turned_away < 86400:
+            found.append(("customers_turned_away", self.turned_away))
         if now - self.ticked > STUCK:
             found.append(("background_work_stopped", self.ticked))
         first = {}

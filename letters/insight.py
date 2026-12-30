@@ -4,7 +4,7 @@ next day, because its key is thrown away. So a person who comes back tomorrow co
 import collections, datetime, hashlib, hmac, json, re, secrets, sqlite3, statistics, threading, time
 from zoneinfo import ZoneInfo
 
-KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 50_000, 300        # days kept; rows a day; page views and steps of one visitor a day
+KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 20_000, 300        # days kept; rows a day; page views and steps of one visitor a day
 MAX_BODY = 6000
 STEPS = ("bad_form", "letter_made", "pay_clicked", "pay_full", "pay_not_opened", "paid", "card_declined", "came_back_unpaid")
 _BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget|monitor|scan|http", re.I)

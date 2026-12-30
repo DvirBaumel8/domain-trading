@@ -194,6 +194,7 @@ def cancel(cfg):
 
 
 DECLINED = ("Your card was declined", "Nothing was charged and nothing was mailed. Try again, with another card if you can.")
+HELD = ("PayPal is still checking your payment", "PayPal has your payment and has not released it to us yet. Please do not pay again. We mail the letter as soon as it is released. If PayPal says no, the money goes back to you, and nothing is mailed.")
 STATUS = {
     "paying": ("We are checking your payment", "If you paid, this page will update within a few minutes. If you did not, you can go back and pay. You will not be charged twice."),
     "paid": ("Paid. Your letter is next in line", "It goes to the printer soon, on a busy day by tomorrow. Keep the address of this page to come back to it."),
@@ -228,11 +229,12 @@ def order(cfg, o, late=False, second="", problem=""):
         body = (f'<div class="card look" role="status"><b>Please look at the address again</b><ul>{"".join(f"<li>{e(d)}</li>" for d in again)}</ul>'
                 f'If it is right, just go on. If not, <a href="{base}/edit">change it</a>.</div>' if again else "") + body
         return page(cfg, "Check your letter", f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{pay}')
-    title, text = DECLINED if o["status"] == "paying" and o["result"].get("declined") else STATUS[o["status"]]
+    held = o["status"] == "paying" and o["result"].get("held")
+    title, text = HELD if held else DECLINED if o["status"] == "paying" and o["result"].get("declined") else STATUS[o["status"]]
     proof = ('<div class="card"><h2>Keep your proof</h2><p>One PDF with both addresses, the dates, the tracking number and the letter. If they say it never came, or a charge comes after the end date, show it to them or to your bank. '
            f'We erase the names and addresses after about {65 if config.SERVICES[o["service"]]["extra"] else 30} days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
     how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'
-    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" else ""}{proof if o["status"] == "mailed" else ""}{_second(o, second, problem, base)}{body}{how if o["status"] == "mailed" else ""}')
+    return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{pay if o["status"] == "paying" and not held else ""}{proof if o["status"] == "mailed" else ""}{_second(o, second, problem, base)}{body}{how if o["status"] == "mailed" else ""}')
 
 
 SECOND = {

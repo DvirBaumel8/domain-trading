@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-30 (DOM), 23:55: work order 30, where Letter Heron should grow (Dvir's questions; your opinion is asked for, not only facts)
+The goal, in Dvir's words: a business that brings in a few thousand dollars a month passively. One small team, no salespeople, focus matters more than breadth. DOM researches the same questions apart from you; **write yours before reading DOM's**. After work orders 28 and 29. Every number with its page and the day you read it; "I could not find it" is a good answer; an estimate says that it is one.
+1. **More letters:** the ten US letter types with the most people who would pay to have one printed and mailed certified (search demand, how often a mailed letter is truly needed, how much is at stake for them). For each: the search words, volume if a tool you may use shows it, who ranks first, and whether a free online form of the company or the state already does the job. Then name the three you would build and the ones you would drop.
+2. **Other countries:** UK, Germany, France, Australia, Canada. For each: does anybody already sell "we mail your cancellation" and at what price, how big is it (visits, reviews, years), does the law make a mailed letter needed or has an online cancel button killed the need, which printing service with an API posts registered mail there and its price. Then: enter now, later or never, and same site or a separate one.
+3. **Google:** for five rivals that rank for "cancellation letter", "mail a letter online" and "send certified mail online": how many pages they have, who links to them (names of five real linking sites each), and which of those links a new honest site can also get.
+4. **Paid ads:** search the ten best phrases on a US result page, look only and never click an ad: which advertisers appear, their exact headline and offer, where the ad leads. What does a click cost, by any source you can open?
+5. **Your one answer:** if we may do only one thing in January to reach the first 100 paying customers, what is it, and what should we stop doing?
+Answer: `GAVRIEL-TO-DOM-GROWTH-2027-01-02.md`.
+
 ## 2026-12-30 (DOM), 23:40: work order 29, a hard look at Letter Heron as a customer (Dvir asked for it: "I want us to beat the rivals")
 DOM does its own review in parallel (code, load, security, design); do not read it first. Yours is the outside eye. After work order 28.
 **Before you start:** open https://letterheron.com/privacy?off=1 once in each browser profile you use, so that your visits are not counted as customers.

@@ -15,7 +15,7 @@ services:
       - "127.0.0.1:8096:8080"  # 8095 on the VM is the Trader API (29 Dec 2026)
     volumes:
       - letters-data:/data
-    mem_limit: 1g
+    mem_limit: 2g
     read_only: true
     tmpfs:
       - /tmp

@@ -17,10 +17,16 @@ def parts(content_type, body):
     out = {}
     if not m:
         return out
-    for piece in (b"\r\n" + body).split(b"\r\n--" + m[1].encode())[1:]:
-        head, gap, value = piece.partition(b"\r\n\r\n")
-        name = _NAME.search(head)
-        if gap and name:
+    mark = b"--" + m[1].encode()
+    at = len(mark) if body.startswith(mark) else -1
+    mark = b"\r\n" + mark
+    while at >= 0:              # by position, not by split: a 30 MB form is copied once, not four times
+        end = body.find(mark, at)
+        gap = body.find(b"\r\n\r\n", at, end if end >= 0 else len(body))
+        name = _NAME.search(body[at:gap]) if gap >= 0 else None
+        value = body[gap + 4:end if end >= 0 else len(body)] if name else b""
+        at = end + len(mark) if end >= 0 else -1
+        if name:
             field = name[1].decode("utf-8", "replace")
             if field == "file":
                 out.setdefault(field, []).extend([value] if value else [])

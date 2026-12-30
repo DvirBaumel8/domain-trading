@@ -72,8 +72,8 @@ class Config:
         # Each posted letter costs us money, so a runaway day stops here and waits for a person. Live: 5, set by Dvir on 30 Dec 2026 (after 20 and 1 the same day); `deploy/compose.yml` sets it on the server.
         # A demo letter costs nothing, so the demo default is higher and a day of checks is not blocked (work order 25, 29 Dec 2026).
         self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5" if self.live else "50"))
-        self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
-        self.files_mb = int(env.get("LETTERS_FILES_MB", "500"))        # room for customers' files; full means "try later"
+        self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "600"))
+        self.files_mb = int(env.get("LETTERS_FILES_MB", "2000"))        # room for customers' files; full means "try later"
         if self.offer not in ("own", "plain", "all"):
             raise ConfigError("LETTERS_OFFER is own, plain or all")
         if self.live:

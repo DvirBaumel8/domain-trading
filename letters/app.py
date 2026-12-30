@@ -14,6 +14,7 @@ import config
 import info
 import insight
 import letter
+import limits
 import look
 import pages
 import stats
@@ -27,7 +28,9 @@ HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, SEEN_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "card.png"))
 SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
-_UPLOADS = threading.BoundedSemaphore(4)       # files held in memory at the same time; more wait outside
+_UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
+_OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time
+SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first seconds: who sends slower holds a place that others need
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 
 
@@ -48,6 +51,7 @@ def watch(cfg):
 
 class Handler(BaseHTTPRequestHandler):
     svc = seen = None
+    limits = limits.Limits()
     timeout = 30
     server_version, sys_version = "letters", ""
 
@@ -57,7 +61,9 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
-        for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
+        if self.svc.cfg.base_url.startswith("https://"):
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+        for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-store"),
                      ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
@@ -97,6 +103,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.handle_one("POST")
 
+    def body(self, size, keep=True):
+        """The body, or b'' when it is only thrown away. A sender that drips is cut off."""
+        parts, got, start = [], 0, time.monotonic()
+        while got < size and (piece := self.rfile.read1(min(size - got, 65536))):
+            got += len(piece)
+            if keep:
+                parts.append(piece)
+            took = time.monotonic() - start
+            if took > PATIENCE and got < took * SLOWEST:
+                raise TimeoutError
+        return b"".join(parts)
+
     def upload(self):
         """(fields, files) or None. A file that is too big is still read to the end, so the browser can show our answer."""
         size, kind = self.headers.get("Content-Length", ""), self.headers.get("Content-Type", "")
@@ -105,32 +123,37 @@ class Handler(BaseHTTPRequestHandler):
             return None
         left = int(size)
         if left > MAX_UPLOAD:
-            while left > 0 and (got := self.rfile.read(min(left, 65536))):
-                left -= len(got)
+            self.body(left, keep=False)
             return None
-        fields = upload.parts(kind, self.rfile.read(left))
+        fields = upload.parts(kind, self.body(left))
         files = fields.pop("file", [])
         return {k: v[:MAX_BODY].decode("utf-8", "replace") for k, v in fields.items()}, files
 
     def with_file(self, use):
-        """Few uploads at a time: `use(fields, files)` answers the customer."""
-        if not _UPLOADS.acquire(timeout=20):
-            self.close_connection = True
-            raise Busy()
-        try:
-            got = self.upload()
+        """Few uploads at a time, and few of one address: `use(fields, files)` answers the customer."""
+        address = self.who()[0]
+        with self.limits.one_of(address) as free:
+            if not free or not self.limits.ok("upload", address, limits.UPLOADS) or not _UPLOADS.acquire(timeout=20):
+                self.close_connection = True
+                raise Busy()
+            try:
+                got = self.upload()
+            finally:
+                _UPLOADS.release()
             if got is None:
                 return self.say(413, "That file is too big", "A PDF or a Word file can be up to 5 MB, and photos up to 30 MB together. Please go back and choose a smaller one.")
-            return use(*got)
-        finally:
-            _UPLOADS.release()
+            with _OPENING:
+                return use(*got)
 
     def form(self):
         size = self.headers.get("Content-Length", "")
         if not size.isdigit() or int(size) > MAX_BODY:
             self.close_connection = True
             return None
-        return dict(parse_qsl(self.rfile.read(int(size)).decode("utf-8", "replace"), max_num_fields=40))
+        try:
+            return dict(parse_qsl(self.body(int(size)).decode("utf-8", "replace"), max_num_fields=60))
+        except ValueError:          # more fields than any form of ours has
+            return None
 
     def route(self, method, path):
         cfg, get = self.svc.cfg, method == "GET"
@@ -191,9 +214,9 @@ class Handler(BaseHTTPRequestHandler):
         if get or not size.isdigit() or int(size) > insight.MAX_BODY:
             self.close_connection = True
             return self.reply(404 if get else 413, "")
-        raw = self.rfile.read(int(size))
+        raw = self.body(int(size))
         try:
-            if self.seen and came_from.partition("://")[2] == self.headers.get("Host", "-"):
+            if self.seen and self.limits.ok("seen", self.who()[0], limits.VIEWS) and came_from.partition("://")[2] == self.headers.get("Host", "-"):
                 self.seen.view(raw, *self.who())
         except Exception as e:
             opslog.log("count_failed", "warning", kind=type(e).__name__)
@@ -215,6 +238,8 @@ class Handler(BaseHTTPRequestHandler):
     def draft(self, kind, raw, files):
         if raw is None:
             return self.say(413, "That is too long", "Please shorten your note.")
+        if not self.limits.ok("draft", self.who()[0], limits.DRAFTS):
+            raise Busy()
         link, values, errors = self.svc.draft(kind, raw, files)
         if errors:
             self.step("bad_form", kind, fields=list(errors))
@@ -243,6 +268,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(422, pages.order(self.svc.cfg, order, False, "open", problem)) if problem else self.go(here)
             return self.with_file(ask) if letter.takes_file(order["kind"]) and self.svc.second(order) == "open" else ask({}, None)
         if not get and part == "/pay":
+            if not self.limits.ok("pay", self.who()[0], limits.PAYS):
+                raise Busy()
             self.step("pay_clicked", order["kind"], service=order["service"])
             try:
                 return self.go(self.svc.pay(order) or here)
@@ -255,6 +282,10 @@ class Handler(BaseHTTPRequestHandler):
             if order["status"] == "paying" and (now["status"] != "paying" or now["result"].get("declined")):
                 self.step("card_declined" if now["status"] == "paying" else "paid", order["kind"], service=order["service"])
         return self.go(here)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 256        # Python's own 5 drops visitors in a busy second
 
 
 def keep_ticking(svc, seen, seconds):
@@ -281,7 +312,7 @@ def main():
     Handler.svc, Handler.seen = svc, watch(svc.cfg)
     if a.tick_every:
         threading.Thread(target=keep_ticking, args=(svc, Handler.seen, a.tick_every), daemon=True).start()
-    ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+    Server((a.host, a.port), Handler).serve_forever()
 
 
 if __name__ == "__main__":
