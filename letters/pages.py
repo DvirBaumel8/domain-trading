@@ -115,7 +115,7 @@ def form(cfg, kind, values, errors):
         words = (f'<div class="card"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay.</p></div></div>')
+                 + f'<p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""

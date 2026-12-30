@@ -73,6 +73,8 @@ class PayPal:
                                 "amount": {"currency_code": "USD", "value": money(order["cents"])}}],
             "payment_source": {"paypal": {"experience_context": {
                 "brand_name": self._brand, "shipping_preference": "NO_SHIPPING", "user_action": "PAY_NOW",
+                # Straight to the card form, in English: PayPal's login page hid the card option in some sandbox tries (30 Dec 2026).
+                "landing_page": "GUEST_CHECKOUT", "locale": "en-US",
                 "return_url": back, "cancel_url": cancel}}},
         }, "create-" + uuid.uuid4().hex)
         link = next((x["href"] for x in d.get("links", []) if x.get("rel") in ("payer-action", "approve")), "")

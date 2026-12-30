@@ -780,6 +780,12 @@ class Vendors(unittest.TestCase):
             with self.assertRaises(vendors.Refused):
                 self.paypal(*answers)[0].refund(self.O)
 
+    def test_the_buyer_lands_on_the_card_form_in_english(self):
+        p, calls = self.paypal((201, {"id": "PP1", "links": [{"rel": "payer-action", "href": "https://pay.example/x"}]}))
+        self.assertEqual(p.create(self.O, "https://a.example/paid", "https://a.example/order"), ("PP1", "https://pay.example/x"))
+        page = json.loads(calls[0][3])["payment_source"]["paypal"]["experience_context"]
+        self.assertEqual((page["landing_page"], page["locale"]), ("GUEST_CHECKOUT", "en-US"))
+
     def test_the_payment_record_holds_the_order_page(self):
         page = "https://foldedletters.example/order/" + "x" * 32
         self.assertIn(page, vendors.PayPal._words(page))
