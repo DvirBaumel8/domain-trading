@@ -43,6 +43,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 | Site, terms, privacy, refunds, server image, deploy path | DOM | built 29 Dec 2026; terms and privacy say "Draft. Not in force" until the opening. The sitemap code is built, but the demo lists no pages and tells search engines to stay out (robots `Disallow: /`, `noindex`) until the opening |
 | Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com`, DNS on the VM |
 | PayPal: he has an account (29 Dec). Is it a business one? App keys straight into the server's env file | Dvir | open |
+| A card without PayPal: PayPal's own card fields are closed to a seller in Israel, so it depends on PayPal's page. The second way is Allpay (about 3.6% + $0.30, 50 ILS a month, dollars need its approval; `knowledge/0043`, search summaries only) | DOM; the monthly fee needs Dvir's yes | the sandbox order decides |
 | Lob account (free; a card only for live letters, a separate yes) | Gavriel with Dvir at the login, work order 22 | approved 29 Dec 2026 |
 | Prices in `config.py` | Dvir | approved 30 Dec 2026 |
 | Proofs with a Lob **test** key (free): `proof.py` renders 5 made-up letters (own words, files with text at the edges and fonts not inside the file, certified, 9 pages) | Gavriel runs it, DOM reads them | work order 22 |
