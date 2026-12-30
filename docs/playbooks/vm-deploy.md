@@ -46,7 +46,7 @@ Gavriel, on the VM (as the sudo user). Ask Dvir's yes for this setup first. Prin
    `command="/usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAA... dom-deploy`
 7. Gavriel gives Dvir the host key line: `ssh-keyscan -t ed25519 <public host name or IP>` (public data, safe to paste).
 8. Dvir, in GitHub: Settings → Environments → `oracle-vm` (created by the first run) → add the secrets `VM_DEPLOY_SSH_KEY` (the whole private file `dom-deploy`), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 7). Then he deletes the private file from his machine or keeps it only in his password manager. Optional: under the environment, "Deployment branches" = `main` only.
-9. Dry run: Actions → `deploy-vm` → Run workflow, product `letters`, sha = the full live Letters commit (not `api` until its next deploy: its image tag is a short sha, so dom-deploy would rebuild it and has no way back that one time). Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
+9. Dry run: Actions → `deploy-vm` → Run workflow, product `letters` or `api`, sha = its full live commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
 
 ### Steps 5 to 9 by DOM on Dvir's Mac (27 Dec 2026, replaces the hand work above)
 Why there: only that machine has the VM's SSH entry, and a cloud session's GitHub access cannot read or write environment secrets. Dvir asks for it in a local Claude Code session, is present, and does any GitHub login himself. DOM never prints or reads the private file.

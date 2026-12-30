@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0 # the live Letters commit is compared with main
       - name: Check out the apify-usage branch (read only; a missing branch is reported as unknown)
         uses: actions/checkout@v7
         continue-on-error: true

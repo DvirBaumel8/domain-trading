@@ -215,7 +215,7 @@
       "name": "Letter Heron",
       "host": "letterheron.com",
       "expected_public": true,
-      "expected_commit": "7f4bbfc4",
+      "expected_commit": "main",
       "live_source": {
         "commit": "public GET https://letterheron.com/health (field commit)"
       },

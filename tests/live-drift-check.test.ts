@@ -159,6 +159,13 @@ describe('acceptance tests (mocked, $0)', () => {
     const moved = await run(m, null, { letters: { ok: true, commit: '31957a12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } });
     expect(moved.rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status: 'MISMATCH' }));
     expect(moved.exit).toBe(1);
+    // "main" (automatic deploys): the code is compared, not the SHA; no answer from git is UNKNOWN
+    m.entries[0]!.expected_commit = 'main';
+    for (const [same, status] of [[true, 'MATCH'], [false, 'MISMATCH'], [null, 'UNKNOWN']] as const) {
+      const f = fake({ letters: { ok: true, commit: '31957a12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } });
+      const rows = await check({ manifest: m, usage: null, chromeVersion: null, today: '2026-12-19', fetchFn: f.fetchFn, sleep: noSleep, lettersOnMain: () => same });
+      expect(rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status }));
+    }
     const gone = await run(m, null, {});
     expect(gone.rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status: 'UNKNOWN', note: expect.stringMatching(/HTTP 404/) }));
   });
@@ -192,8 +199,7 @@ describe('the real manifest (ops/live-manifest.json)', () => {
   });
   it('the run against the real manifest with all-equal fake answers: green; only unknowns and not-checked rows warn', async () => {
     const u = usage(actors.map((e) => ({ name: e.name, id: e.actor_id!, isPublic: e.expected_public, build: e.expected_build === 'unknown' ? null : e.expected_build! })));
-    const letters = m.entries.find((e) => e.surface === 'letters')!;
-    const r = await run(m, u, { store: storeOf(...actors.filter((e) => e.expected_public).map((e) => e.name)), letters: { ok: true, commit: letters.expected_commit } }, '0.1.0');
+    const r = await run(m, u, { store: storeOf(...actors.filter((e) => e.expected_public).map((e) => e.name)), letters: { ok: true, commit: 'a'.repeat(40) } }, '0.1.0');
     expect(r.rows.filter((x) => x.status === 'MISMATCH')).toEqual([]);
     expect(r.rows.filter((x) => x.status === 'KNOWN DRIFT')).toEqual([]);
     expect(r.exit).toBe(0);
