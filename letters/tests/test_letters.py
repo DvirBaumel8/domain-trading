@@ -872,6 +872,12 @@ class Vendors(unittest.TestCase):
             return left.pop(0)
         return vendors.PayPal("id", "secret", "Brand", send), calls
 
+    def test_does_the_account_hold_us_dollars(self):
+        for answer, said in (((200, {"balances": [{"currency": "ILS"}, {"currency": "USD"}]}), "yes"), ((200, {"balances": [{"currency": "ILS"}]}), "no"),
+                             ((403, {"name": "NOT_AUTHORIZED"}), "unknown: HTTP 403")):
+            pay = vendors.PayPal("id", "secret", "Brand", lambda m, url, h, b=None, answer=answer: (200, {"access_token": "t"}) if "oauth2" in url else answer)
+            self.assertEqual(pay.dollars(), said)
+
     @staticmethod
     def captured(value="19.95", currency="USD", custom="o1", status="COMPLETED"):
         return {"purchase_units": [{"payments": {"captures": [{"status": status, "custom_id": custom, "amount": {"currency_code": currency, "value": value}}]}}]}

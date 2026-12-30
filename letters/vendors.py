@@ -53,6 +53,9 @@ class DemoPayments:
 
     lookup = refund = capture
 
+    def dollars(self):
+        return "demo"
+
 
 class PayPal:
     API, SANDBOX = "https://api-m.paypal.com", "https://api-m.sandbox.paypal.com"
@@ -72,6 +75,16 @@ class PayPal:
         if request_id:
             headers["PayPal-Request-Id"] = request_id
         return self._send(method, self.API + path, headers, None if body is None else json.dumps(body).encode())
+
+    def dollars(self):
+        """Does the account hold US dollars? If not, a payment can stay pending until a person accepts it. Says only yes, no or why it is not known: `/health` is public."""
+        try:
+            status, d = self._call("GET", "/v1/reporting/balances")
+        except (Unclear, Refused):
+            return "unknown: no answer"
+        if status != 200:
+            return f"unknown: HTTP {status}"
+        return "yes" if any(b.get("currency") == "USD" for b in d.get("balances") or []) else "no"
 
     def create(self, order, back, cancel):
         """(payment id, address where the customer approves)."""

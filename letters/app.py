@@ -31,6 +31,7 @@ MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
 _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time
 _TOOK = collections.deque(maxlen=500)          # milliseconds our own work took for the last pages
+_FACTS = {"paypal_dollars": "not asked yet"}     # asked once, when the service starts
 SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first seconds: who sends slower holds a place that others need
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 
@@ -191,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/young-serif.woff2":
             return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
-            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg)}), "application/json")
+            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg), "paypal_dollars": _FACTS["paypal_dollars"]}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
         if get and path == "/llms.txt" and cfg.live:
@@ -308,6 +309,7 @@ class Server(ThreadingHTTPServer):
 
 
 def keep_ticking(svc, seen, seconds):
+    _FACTS["paypal_dollars"] = svc.payments.dollars()
     while True:
         try:
             svc.tick()
