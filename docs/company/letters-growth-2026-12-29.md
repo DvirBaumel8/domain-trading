@@ -33,6 +33,14 @@ One sentence for the whole site: **the right letter, to the right address, with 
 
 **Built 30 Dec:** `/cancel/still-charged`, for the searches "gym says it never received my cancellation letter", "company keeps charging after cancellation letter" and "proof of mailing a cancellation letter" (work order 26: weak first pages, almost no letter seller on them). It has a guide and a ready second letter.
 
+**Checked again 31 Dec (Dvir: "as high as possible, and if they search for exactly what we have, that we appear"):**
+- **Where we stand:** the site opened to Google on 30 Dec. A search for its own name did not show it yet (our web search tool, 31 Dec; not Google itself). Google says a new page takes "a few days to a few weeks" ([source](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)).
+- **What Google says decides:** useful pages first, then links: it "primarily finds pages through links from other pages it already crawled" ([source](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)). Not text length, not the number of pages, not `/llms.txt` (that page is for assistants that open the site, not for a place in Google).
+- **Wrong with us and fixed the same night:** 42 letter pages had one link to them, from the home page; now each has at least six. Google had no fact that says our name is "Letter Heron"; now the home page says it. There was no page for "send certified mail online" (about 1,600 US searches a month, the closest search to what we sell); now `/certified-mail`. The titles of the file, own-words and cancel pages had no search words; now they do.
+- **Not built, on purpose:** many pages for "mail a PDF": eight rivals fill that first page, and near-copies of one page are what Google calls doorway pages. The file page itself is the page for that search.
+- **What to expect:** our own name, in days to weeks. A small exact search ("City Sports Club cancellation address"), 1 to 3 months. "Send certified mail online", a year or not at all, without links from other sites. Links are now the weakest part: we have none. Hack'celeration and SaaSHub are the first two.
+- **Next number:** pages in Google's index, 7 January (work order 32).
+
 ## 4. Paid ads: only as a small, capped test
 What is left per letter, after printer, PayPal and currency: **about $7.50** on a $16.95 certified cancellation, $5 on a $6.95 letter, $2.80 on an $11.95 file, $2.30 on a $3.95 file.
 | If this share of visitors buys | Most we can pay for a click, $16.95 letter |

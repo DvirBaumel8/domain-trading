@@ -69,5 +69,5 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
             f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>{behind(cfg)}</p><p>We are not a law firm, and we are not connected to the companies you write to.</p>'
-            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
+            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/certified-mail">Certified Mail</a><a href="/prices">Prices</a></div>'
             f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}<script src="/seen.js" defer></script></body></html>')

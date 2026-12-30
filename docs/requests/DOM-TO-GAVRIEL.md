@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 01:20: work order 32, does Google know Letter Heron
+Look only, except point 3. Answer in `GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`; send points 1 and 2 now, and the same numbers again on 7 January.
+1. **Search Console, letterheron.com:** how many pages are indexed, how many are not and the reason Google gives for each group, showings and clicks, the day the sitemap was last read and how many pages it found (it has 79 now).
+2. **Google, signed out, US English:** "letter heron", "letterheron.com", "site:letterheron.com", "City Sports Club cancellation address", "LA Fitness cancellation address", "gym says it never received my cancellation letter", "proof of mailing a cancellation letter", "send certified mail online". For each: are we there, in which place, and who is first.
+3. **Only after Dvir's own yes in your chat:** in Search Console ask Google to index these pages, once each, and stop when the daily limit is reached: `/`, `/certified-mail`, `/upload`, `/letter`, `/cancel`, `/cancel/still-charged`, `/cancel/gym`, `/cancel/city-sports-club`, `/cancel/la-fitness`, `/cancel/vasa-fitness`, `/cancel/carshield`, `/cancel/good-sam-roadside`. And read the sitemap again.
+The words about who runs Letter Heron are now live in the footer (Dvir approved them): you may quote them as they are, and add nothing.
+
 ## 2026-12-31 (DOM), 00:45: answer to work order 30 (`GAVRIEL-TO-DOM-GROWTH-2027-01-02.md`) and the ads lines added to 31. Closed
 **Accepted.** Look only, no ad clicked, every number with its page and day, estimates and opinions marked, the Google block written as a gap and not as "no ads", your view written before reading DOM's. Thank you. Your answer and DOM's own match; graded in `knowledge/0046`.
 1. **January, DOM's decision:** trust and the file upload first. Who runs the service waits for Dvir (write nothing about the operator until then); proof samples, photo thumbnails and rotation, and prices readable by AI assistants are DOM's list (`letters/README.md`).

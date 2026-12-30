@@ -251,7 +251,7 @@ class Letter(unittest.TestCase):
         self.assertNotIn("ready letter", home)
         self.assertNotIn("noindex", home)
         self.assertIn("help@x.example", home)
-        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 6)
+        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 7)
         self.assertNotIn("ready letter", info.prices(cfg))
         for text_ in (info.terms(cfg), info.privacy(cfg)):
             self.assertNotIn("Draft", text_)
@@ -655,6 +655,16 @@ class WhileWriting(unittest.TestCase):
             self.assertIn("is a small independent service, run by its founder, Dvir.", shown)
         self.assertEqual(info.contact_page(cfg).count("run by its founder"), 2)
 
+    def test_google_reads_our_name_on_the_home_page_and_every_letter_has_links_from_other_letters(self):
+        cfg = config.Config({**LIVE, "LETTERS_BRAND": "Letter Heron", "LETTERS_BASE_URL": "https://letterheron.com"})
+        facts = json.loads(re.search(r'ld\+json">(.*?)</script>', pages.home(cfg))[1])["@graph"][0]
+        self.assertEqual((facts["@type"], facts["name"], facts["alternateName"]), ("WebSite", "Letter Heron", ["LetterHeron", "letterheron.com"]))
+        shown = letter.open_kinds(cfg)
+        near = "".join(pages._near(cfg, n) for n in shown)
+        for name, k in shown.items():
+            if "group" in k and "slug" not in k:
+                self.assertGreaterEqual(near.count(f'href="{k["path"]}"'), 5, name)
+
     def test_an_assistant_reads_the_prices_on_sale_and_only_open_letters(self):
         cfg = config.Config(LIVE)
         text = info.machines(cfg)
@@ -845,7 +855,7 @@ class Upload(unittest.TestCase):
         self.assertIn('property="og:image" content="https://x.example/card.png"', html)
         data = json.loads(re.search(r'ld\+json">(.*?)</script>', html)[1])
         self.assertEqual([i["name"] for i in data["itemListElement"]], ["Home", "Cancel by mail", "Cancel Viasat by mail"])
-        self.assertEqual(json.loads(re.search(r'ld\+json">(.*?)</script>', pages.home(cfg))[1])["name"], "X")
+        self.assertEqual(json.loads(re.search(r'ld\+json">(.*?)</script>', pages.home(cfg))[1])["@graph"][1]["name"], "X")
 
     def test_printer_gets_an_address_page_and_the_right_sides(self):
         seen = {}

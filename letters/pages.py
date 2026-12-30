@@ -52,17 +52,19 @@ def home(cfg):
         ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
         ("Read it, then pay once", "You see the finished letter and the whole price first. PayPal takes the payment."),
         ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
-    return page(cfg, f"{cfg.brand}: mail a letter from your phone", f"""<section class="hero"><div>
+    return page(cfg, f"{cfg.brand}: mail a letter online, from your phone", f"""<section class="hero"><div>
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
 <ul class="facts"><li>{facts}</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
-<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. Certified Mail, from {dollars(sorted(own)[1])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
+<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, from {dollars(sorted(own)[1])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
-                data={"@context": "https://schema.org", "@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact},
+                data={"@context": "https://schema.org", "@graph": [        # WebSite: the name Google shows for us, and only the home page may say it
+                    {"@type": "WebSite", "name": cfg.brand, "alternateName": [cfg.brand.replace(" ", ""), cfg.base_url.partition("//")[2]], "url": cfg.base_url + "/"},
+                    {"@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact}]},
                 script=True, about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
 
 
@@ -95,6 +97,16 @@ def _field(name, values, errors, label="", need=False):
 
 BUY, SENT = ("Your details", "Read it", "Pay once"), ("Paid", "At the printer", "On its way to USPS")
 DONE = {"paid": 1, "sending": 2, "mailed": 3}
+
+
+def _near(cfg, kind):
+    """The next letters in the list, round and round: so every letter page is linked from others and not only from the home page."""
+    names = [n for n, k in letter.open_kinds(cfg).items() if "group" in k and "slug" not in k]
+    if kind not in names:
+        return ""
+    i = names.index(kind)
+    links = "".join(f'<li><a href="{letter.KINDS[n]["path"]}">{e(letter.KINDS[n]["title"])}</a></li>' for n in (names[i + 1:] + names[:i])[:5])
+    return f'<h2>Other letters we mail</h2><ul class="list card">{links}<li><a href="/certified-mail">Send your own letter by Certified Mail</a></li></ul>'
 
 
 def form(cfg, kind, values, errors):
@@ -149,7 +161,7 @@ def form(cfg, kind, values, errors):
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{"" if letter.takes_file(kind) else words}</div>{live}
 <div><div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></div></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True, data=data, wide=bool(live))
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}{_near(cfg, kind)}""", index=not errors, about=about, path=k["path"], script=True, data=data, wide=bool(live))
 
 
 def _live(kind, k):
@@ -216,7 +228,7 @@ def _links(kinds):
 def cancel(cfg):
     kinds = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.CANCEL and "slug" not in k]
     ready = f"<h2>Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
-    return page(cfg, "Cancel by mail: memberships, services and contracts", f"""<h1>Cancel it in writing</h1>
+    return page(cfg, "Cancellation letters: we write, print and mail it for you", f"""<h1>Cancel it in writing</h1>
 <p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{_companies(cfg)}{ready}""",
                 index=True, path="/cancel", about="Cancel a gym, a service or a contract by mail. What each company says about cancelling, where the letter goes, and a ready letter we print and mail.")
 
@@ -312,6 +324,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/certified-mail", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

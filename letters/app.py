@@ -26,7 +26,7 @@ from store import Store
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, SEEN_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "card.png"))
-SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
 _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time

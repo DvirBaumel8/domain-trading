@@ -34,6 +34,9 @@ if (typed) {
   });
 }
 
+const asked = new URLSearchParams(location.search).get('service');      // from the Certified Mail page
+if (asked) for (const box of document.querySelectorAll('input[name=service]')) if (box.value === asked) box.checked = true;
+
 // The letter so far. Nothing leaves the page: the words are already here, and the fields are put into them.
 const live = document.getElementById('live');
 if (live) {

@@ -26,8 +26,40 @@ def prices(cfg):
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
 <li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
+<p><a href="/certified-mail">How to send Certified Mail online</a></p>
 <p><a class="btn" href="/upload">Mail a file</a></p><p><a href="/letter">Or write a letter</a></p>""", index=True, path="/prices",
                 about="What it costs to print and mail a letter online: regular mail, Certified Mail and Return Receipt. One payment, no account, no subscription.")
+
+
+CERTIFIED = (
+    ("What does it prove?", "The USPS tracking record shows that USPS had a letter for that address, when it was delivered or tried, and in which city. It does not show what was inside. Keep your copy of the letter with it. If we printed your typed words, the record on your order page has both on one PDF."),
+    ("Do I need Return Receipt too?", "Take it when a contract or a law asks for it, or when it matters who signed. You then get the signature of the person who received the letter. It is electronic, not the green card."),
+    ("Is it cheaper at the post office?", "Yes. At the counter you pay USPS only, but you print the letter, fill in the Certified Mail form and stand in line. Here you pay for all of that to be done for you."),
+    ("What if nobody signs?", "USPS leaves a notice and keeps the letter for a while. If it is refused or not collected, the tracking says so. That record can still help you: it shows that you wrote and when."),
+    ("Can I send it to a PO box?", "Yes, Certified Mail goes to PO boxes in the United States."),
+    ("Can it carry my own signature?", "Yes. Sign the letter, take a photo or scan it, and upload that. The printed copy shows your signature."),
+)
+
+
+def certified(cfg):
+    p, start = config.prices("any"), "/upload?service=certified"
+    ready = any("group" in k for k in letter.open_kinds(cfg).values())
+    uses = ("<h2>When people send it</h2><ul>"
+            '<li>A gym or a club wants the cancellation in writing: <a href="/cancel/gym">gym cancellation letter</a>, or see <a href="/cancel">what each company asks for</a>.</li>'
+            '<li>They say your letter never came, and <a href="/cancel/still-charged">they keep charging you</a>.</li>'
+            "<li>A contract says that notice must be sent by Certified Mail.</li><li>You may have to show a bank, an insurer or a court that you wrote, and when.</li></ul>") if ready else ""
+    return page(cfg, "Send Certified Mail online: upload it, we print and mail it", f"""<h1>Send Certified Mail online</h1>
+<p class="lead">Upload a PDF or photos, or type your letter. We print it, put it in an envelope and hand it to USPS as Certified Mail. No post office, no forms, no account.</p>
+<p><a class="btn" href="{start}">Upload my letter</a></p><p><a href="/letter?service=certified">Or type it here</a></p>
+<div class="scroll"><table><thead><tr><th>One page, postage included</th><th>Price</th></tr></thead><tbody>
+<tr><th scope="row">Certified Mail: tracking number and delivery record</th><td data-name="Price">{dollars(p["certified"])}</td></tr>
+<tr><th scope="row">With Return Receipt: also the signature of the person who received it</th><td data-name="Price">{dollars(p["certified_receipt"])}</td></tr></tbody></table></div>
+<p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A letter we write from your answers costs more: see <a href=" + chr(34) + "/prices" + chr(34) + ">all prices</a>." if ready else ""}</p>
+<h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, by card or with PayPal.</li>
+<li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
+<h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
+{uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
+                about="Send USPS Certified Mail online: upload a PDF or photos, or type your letter. We print and mail it, and you get the tracking number. No account.")
 
 
 def machines(cfg):
@@ -61,6 +93,7 @@ def machines(cfg):
 - A letter that is not mailed is paid back in full. A certified letter that USPS does not show as delivered after 30 days is mailed again once at our cost, if the customer asks by day 60 and the address was right. The full conditions: {cfg.base_url}/terms
 
 ## Pages
+- [Send Certified Mail online]({cfg.base_url}/certified-mail)
 - [Prices]({cfg.base_url}/prices)
 - [Help]({cfg.base_url}/help)
 - [Contact]({cfg.base_url}/contact)
@@ -103,7 +136,7 @@ def help_page(cfg):
 
 
 def contact_page(cfg):
-    return page(cfg, "Contact", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>
+    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>
 <div class="card"><h2>{contact(cfg)}</h2><p>For an order, tell us the day you paid, the amount and what went wrong. Please never send a card number, a password or a Social Security number.</p></div>
 <ul class="list card"><li>{contact(cfg, "Ask about my letter", "My letter")}</li><li>{contact(cfg, "Erase my letter sooner", "Erase my letter")}</li>
 <li>{contact(cfg, "Report a letter sent in my name", "Misuse")}</li></ul>

@@ -11,7 +11,7 @@ import timeshare
 KINDS = {
     "upload": {
         "path": "/upload", "fields": (),
-        "title": "Mail a PDF, a Word file or photos",
+        "title": "Mail a PDF, a Word file or photos", "search": "Mail a PDF online: we print it and send it by USPS",
         "company": "Name of the person or company",
         "intro": "Choose a file from your phone or computer, or take photos of the pages: a form, a letter, copies. We print them, put them in an envelope and mail them.",
         "tips": ["We print your pages as they are, in black and white, and add one page in front with both addresses.",
@@ -21,7 +21,7 @@ KINDS = {
     },
     "any": {
         "path": "/letter", "fields": ("body",),
-        "title": "Mail any letter",
+        "title": "Mail any letter", "search": "Mail a letter online: type it, we print and send it",
         "company": "Name of the person or company",
         "intro": "Type your letter on your phone. We print it, put it in an envelope and mail it.",
         "tips": ["Write it the way it should read. We print your words and add nothing.",
