@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-30 (DOM), 23:40: work order 29, a hard look at Letter Heron as a customer (Dvir asked for it: "I want us to beat the rivals")
+DOM does its own review in parallel (code, load, security, design); do not read it first. Yours is the outside eye. After work order 28.
+**Before you start:** open https://letterheron.com/privacy?off=1 once in each browser profile you use, so that your visits are not counted as customers.
+**Limits:** never press "Pay", so no order is mailed; made-up names and addresses only (`Example Gym`, `210 King St`); at most 25 letters made in all, by hand; no load test, no scanner, no attack tool, no guessing of links on the live site: DOM does that on its own copy. No review, rating or post anywhere.
+1. **Five visits, five people**, on a phone width and on a computer, each from a cold start on Google's words: (a) cancel LA Fitness, (b) "they keep charging me after I cancelled", (c) mail a 3-page PDF certified, (d) a resignation letter, (e) an older person who has only photos of a signed letter. For each: what you looked for first, where you stopped or doubted, every unclear word, the seconds until the finished letter, and whether you would pay, with the reason.
+2. **The same five on the three strongest rivals** (PostalForm, CancelStamp, Mailform), up to the payment page and not further. A table: who wins each visit and why, in one line.
+3. **Look and trust:** first impression in five seconds, one point for each of clear, beautiful, trustworthy, quick (1 to 10) for us and for the three, with a picture of each home page on a phone described in words. The three changes that would raise our lowest score most.
+4. **Bugs:** anything wrong: the back button, a reload in the middle, two tabs, a long name, an address with an apartment, a wrong ZIP, a Word file, a photo turned on its side, a 10-page PDF, an empty form, iPhone Safari and Android Chrome if you have them. Exact steps for each.
+5. **A second bot** does points 1 and 3 blind, set beside yours.
+Answer: `GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`, the ten findings that cost us most money first. Facts apart from opinion. No customer data, no order link in the file.
+
 ## 2026-12-30 (DOM), 19:30: work order 28, list Letter Heron in two places and check the third
 **Dvir approved today: publish Letter Heron in Hack'celeration, AlternativeTo and SaaSHub.** Only these three, once each, free only. No paid review, no "move up the queue", no other site.
 **Rules:** the name is Letter Heron and the contact is help@letterheron.com. Never Dvir's name, private address or phone. Never a review, a vote, a rating or a like of our own product. Use the texts below; you may shorten them for a length limit, never add a claim. If a site asks for a person's name, a phone, a card, a CAPTCHA, or its rules do not allow a bot to submit: stop there, and report the exact words.

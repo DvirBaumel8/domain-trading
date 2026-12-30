@@ -5,7 +5,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 
 - **Run:** `cd letters && pip install -r requirements.txt && python3 app.py`, then http://127.0.0.1:8095. Demo is the default: nothing is charged, nothing is posted, and every page says so.
 - **Test:** `python3 -m unittest discover -s tests -t .` (offline).
-- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `look.py` the design (no scripts, one own font), `pages.py` home, forms and order pages, `info.py` prices, help, contact, terms, privacy, `guides.py` longer pages for the most searched letters, `config.py` settings and working prices, `proof.py` free printer proofs.
+- **Layers:** `app.py` routes, `service.py` the order flow, `store.py` SQLite, `letter.py` the words and the PDF, `vendors.py` PayPal and Lob with demo twins, `look.py` the design (no scripts, one own font), `pages.py` home, forms and order pages, `info.py` prices, help, contact, terms, privacy, `insight.py` and `stats.py` what visitors do, `guides.py` longer pages for the most searched letters, `config.py` settings and working prices, `proof.py` free printer proofs.
 - **Order:** draft, paying, paid, sending, mailed; `refunding`, `refunded`; or `review`, when a person must look (an `alert` log line says so). `python3 app.py --tick` finishes what stopped halfway and erases old details; the server image does it every 5 minutes (`--tick-every 300`).
 
 ## Rules
@@ -54,6 +54,12 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 | The opening: `LETTERS_LIVE=1` with `LETTERS_DAILY_CAP=1`; DOM follows the first customer's order from payment to print, then the cap goes up with Dvir's word | Dvir's yes to open | **opened 30 Dec 2026.** No test letter of our own first (Dvir, 30 Dec 2026: nobody in the US to receive it), so no one of us has seen the real paper and envelope. Opened before Lob's written answer came (Dvir's decision). Orders are in `/data/live.sqlite3` (`LETTERS_DB`); the old demo orders were deleted the same day. Back to the demo: `LETTERS_LIVE=0` and start the container again |
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
+
+## What visitors do (`insight.py`, `seen.js`, `stats.py`; Dvir, 30 Dec 2026: "as professional as possible")
+- **Kept, in a file of its own** (`/data/insight.sqlite3`, 400 days): each page view (page, source or `utm_source`, time, scroll, fields touched and seconds in each, last field, clicks, device, language, time zone, load speed) and the steps the server sees (`bad_form`, `letter_made`, `pay_clicked`, `pay_full`, `pay_not_opened`, `paid`, `card_declined`, `came_back_unpaid`).
+- **Never kept:** an IP address, a user agent, anything typed, an order's link or id. No cookie, no outside company. A visitor is a hash whose key is deleted the next day, so a person who returns tomorrow counts as new. Browsers that ask not to be tracked, known bots, and a browser that opened `/privacy?off=1` are not counted. **What is kept and `/privacy` change together, in one commit.** No session recording and no Google Analytics: people type addresses and Social Security numbers here.
+- **Read it:** `/stats` in a browser (any user name, the password) or `GET /stats?json=1&days=7` with `Authorization: Bearer`. Only the password's SHA-256 is in `config.STATS_SHA256`; a refused call answers with the hash of what was sent, so a new password is set without anybody seeing it. Sales come from the orders' file, the truth; the rest are counts of browsers.
+- **Our own visits:** open `/privacy?off=1` once in each browser of ours. Links we publish carry `?utm_source=<place>`.
 
 ## When something needs a person
 `/health` has `attention`: codes with the time of the newest one, no order, name or number (it is public). Empty is good. The daily `ops-health` run is red when it is not empty, and Dvir's cloud task looks at it four times a day and notifies his phone.

@@ -12,9 +12,11 @@ import opslog
 import addresses
 import config
 import info
+import insight
 import letter
 import look
 import pages
+import stats
 import upload
 import vendors
 from service import Busy, Service
@@ -22,7 +24,8 @@ from store import Store
 
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
-FONT, FORM_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "card.png"))
+FONT, FORM_JS, SEEN_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "card.png"))
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(4)       # files held in memory at the same time; more wait outside
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
@@ -39,15 +42,19 @@ def build(cfg):
     return Service(cfg, Store(cfg.db), pay, printer, mail, addresses.census if cfg.address_check else None)
 
 
+def watch(cfg):
+    return insight.Insight(cfg.insight_db, [*SIMPLE, *letter.PATHS], [*letter.FIELDS, "service", "file"], config.SERVICES)
+
+
 class Handler(BaseHTTPRequestHandler):
-    svc = None
+    svc = seen = None
     timeout = 30
     server_version, sys_version = "letters", ""
 
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
@@ -56,6 +63,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
+        if ask:
+            self.send_header("WWW-Authenticate", 'Basic realm="Numbers", charset="UTF-8"')
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(raw)
@@ -125,9 +134,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self, method, path):
         cfg, get = self.svc.cfg, method == "GET"
-        simple = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
-        if get and path in simple:
-            return self.reply(200, simple[path](cfg))
+        if get and path in SIMPLE:
+            return self.reply(200, SIMPLE[path](cfg))
+        if path == "/seen":
+            return self.look(get)
+        if get and path == "/seen.js":
+            return self.reply(200, SEEN_JS, "text/javascript; charset=utf-8", keep=True)
+        if get and path == "/stats":
+            return self.stats()
         if get and path == "/style.css":
             return self.reply(200, look.CSS, "text/css; charset=utf-8", keep=True)
         if get and path == "/form.js":
@@ -160,17 +174,59 @@ class Handler(BaseHTTPRequestHandler):
             return self.say(404, "We cannot find that page", "Unpaid letters are erased after about a day.")
         return self.order(get, order, m[2] or "")
 
+    def who(self):
+        """(address, browser) of the visitor: Caddy adds the address it saw as the last one."""
+        return self.headers.get("X-Forwarded-For", self.client_address[0]).rpartition(",")[2].strip(), self.headers.get("User-Agent", "")
+
+    def step(self, name, kind, **data):
+        """Counting never stands in the way of a customer."""
+        try:
+            if self.seen:
+                self.seen.step(name, kind, *self.who(), **data)
+        except Exception as e:
+            opslog.log("count_failed", "warning", kind=type(e).__name__)
+
+    def look(self, get):
+        size, came_from = self.headers.get("Content-Length", ""), self.headers.get("Origin", "")
+        if get or not size.isdigit() or int(size) > insight.MAX_BODY:
+            self.close_connection = True
+            return self.reply(404 if get else 413, "")
+        raw = self.rfile.read(int(size))
+        try:
+            if self.seen and came_from.partition("://")[2] == self.headers.get("Host", "-"):
+                self.seen.view(raw, *self.who())
+        except Exception as e:
+            opslog.log("count_failed", "warning", kind=type(e).__name__)
+        return self.reply(204, "")
+
+    def stats(self):
+        cfg, asked = self.svc.cfg, dict(parse_qsl(self.path.partition("?")[2]))
+        word = self.headers.get("Authorization", "")
+        if not self.seen or not stats.allowed(word, cfg.stats_sha256):
+            # The hash of what the caller sent goes back, so that a new password can be set without anybody typing it into a chat.
+            return self.reply(401, json.dumps({"error": {"code": "password_needed", "message": "At least 20 characters.", "details": {"sha256": stats.digest(word)}}}), "application/json", ask=True)
+        days = int(asked["days"]) if asked.get("days", "").isdigit() and 1 <= int(asked["days"]) <= 365 else 7
+        kinds = {p: k for p, k in letter.PATHS.items() if k in letter.open_kinds(cfg)}
+        report = self.seen.report(days, kinds, self.svc.store.sold(self.svc.store.now() - days * 86400))
+        if "json" in asked:
+            return self.reply(200, json.dumps(report), "application/json")
+        return self.reply(200, stats.page(cfg.brand, report))
+
     def draft(self, kind, raw, files):
         if raw is None:
             return self.say(413, "That is too long", "Please shorten your note.")
         link, values, errors = self.svc.draft(kind, raw, files)
         if errors:
+            self.step("bad_form", kind, fields=list(errors))
             return self.reply(422, pages.form(self.svc.cfg, kind, {**values, "service": raw.get("service", "")}, errors))
+        self.step("letter_made", kind, service=raw.get("service", ""))
         return self.go("/order/" + link)
 
     def order(self, get, order, part):
         here = "/order/" + order["link"]
         if get and not part:
+            if order["status"] == "paying":
+                self.step("came_back_unpaid", order["kind"])
             return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order), self.svc.second(order)))
         if get and part == "/letter.pdf" and order["values"]:
             pdf = self.svc.pdf(order, preview=True)
@@ -187,16 +243,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(422, pages.order(self.svc.cfg, order, False, "open", problem)) if problem else self.go(here)
             return self.with_file(ask) if letter.takes_file(order["kind"]) and self.svc.second(order) == "open" else ask({}, None)
         if not get and part == "/pay":
-            return self.go(self.svc.pay(order) or here)
+            self.step("pay_clicked", order["kind"], service=order["service"])
+            try:
+                return self.go(self.svc.pay(order) or here)
+            except (Busy, vendors.Unclear, vendors.Refused) as e:
+                self.step("pay_full" if isinstance(e, Busy) else "pay_not_opened", order["kind"])
+                raise
         if get and part == "/paid":
             self.svc.paid(order)
+            now = self.svc.store.by_link(order["link"])
+            if order["status"] == "paying" and (now["status"] != "paying" or now["result"].get("declined")):
+                self.step("card_declined" if now["status"] == "paying" else "paid", order["kind"], service=order["service"])
         return self.go(here)
 
 
-def keep_ticking(svc, seconds):
+def keep_ticking(svc, seen, seconds):
     while True:
         try:
             svc.tick()
+            seen.forget()
         except Exception as e:
             opslog.log("tick_failed", "error", kind=type(e).__name__)
         time.sleep(seconds)
@@ -213,9 +278,9 @@ def main():
     if a.tick:
         opslog.log("tick_done", erased=svc.tick())
         return
-    Handler.svc = svc
+    Handler.svc, Handler.seen = svc, watch(svc.cfg)
     if a.tick_every:
-        threading.Thread(target=keep_ticking, args=(svc, a.tick_every), daemon=True).start()
+        threading.Thread(target=keep_ticking, args=(svc, Handler.seen, a.tick_every), daemon=True).start()
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
 

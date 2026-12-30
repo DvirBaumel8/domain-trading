@@ -73,6 +73,10 @@ class Store:
         return self._run("UPDATE orders SET status='sending', changed=?, sent_at=? WHERE id=? AND status='paid' "
                          "AND (SELECT COUNT(*) FROM orders WHERE sent_at>?) < ?", (t, t, oid, t - 86400, cap)) == 1
 
+    def sold(self, since):
+        """(time, kind, status, cents) of every order that was paid."""
+        return [tuple(r) for r in self._run("SELECT created, kind, status, cents FROM orders WHERE created>? AND status NOT IN ('draft','paying')", (since,))]
+
     def drafts_since(self, seconds):
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
 

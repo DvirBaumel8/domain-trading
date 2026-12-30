@@ -39,6 +39,7 @@ def prices(kind):
 
 
 EXTRA_PAGE = 25     # each page of an uploaded file after the first. Lob: $0.101, and the same for the address page
+STATS_SHA256 = ""      # of the password for /stats; empty: nobody gets in
 LIVE_NEEDS = ("LETTERS_BASE_URL", "LETTERS_BRAND", "LETTERS_CONTACT", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")
 
 
@@ -56,6 +57,8 @@ class Config:
         self.contact = env.get("LETTERS_CONTACT", "help@example.com")
         self.commit = env.get("GIT_SHA", "unknown")
         self.db = env.get("LETTERS_DB", "letters.sqlite3")
+        self.insight_db = env.get("LETTERS_INSIGHT_DB") or (":memory:" if self.db == ":memory:" else os.path.join(os.path.dirname(self.db), "insight.sqlite3"))
+        self.stats_sha256 = env.get("LETTERS_STATS_SHA256", STATS_SHA256)
         self.base_url = env.get("LETTERS_BASE_URL", "http://127.0.0.1:8095").rstrip("/")
         self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")
         self.paypal_secret = env.get("PAYPAL_SECRET", "")

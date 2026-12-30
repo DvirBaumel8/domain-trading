@@ -1,0 +1,219 @@
+"""How people use the site: page views from `seen.js` and the steps of an order from `app.py`, in a file of their own, never in the orders' file.
+Never stored: an IP address, a user agent, anything a person typed, an order's link or id. A visitor is a hash that nobody can compute again the
+next day, because its key is thrown away. So a person who comes back tomorrow counts as new. Dvir and DOM read it on `/stats` (password)."""
+import collections, datetime, hashlib, hmac, json, re, secrets, sqlite3, statistics, threading, time
+from zoneinfo import ZoneInfo
+
+KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 50_000, 300        # days kept; rows a day; page views and steps of one visitor a day
+MAX_BODY = 6000
+STEPS = ("bad_form", "letter_made", "pay_clicked", "pay_full", "pay_not_opened", "paid", "card_declined", "came_back_unpaid")
+_BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget|monitor|scan|http", re.I)
+_ID, _WORD, _HOST = re.compile(r"[0-9a-f-]{36}"), re.compile(r"[A-Za-z0-9_.-]{1,40}"), re.compile(r"[a-z0-9.-]{1,80}(:\d+)?")
+_ZONE, _LANG = re.compile(r"[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}|UTC"), re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})*")
+_US = re.compile(r"America/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Boise|Anchorage|Juneau|Sitka|Nome|Adak|Menominee|Indiana/.*|Kentucky/.*|North_Dakota/.*)|Pacific/Honolulu")
+_SCHEMA = """CREATE TABLE IF NOT EXISTS views (id TEXT PRIMARY KEY, t INTEGER NOT NULL, visitor TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS steps (t INTEGER NOT NULL, visitor TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS views_t ON views(t); CREATE INDEX IF NOT EXISTS steps_t ON steps(t);"""
+
+
+def device(agent):
+    """(browser, system) in one word each."""
+    a = agent or ""
+    browser = next((n for k, n in (("Edg", "Edge"), ("OPR", "Opera"), ("SamsungBrowser", "Samsung"), ("FBA", "Facebook app"), ("Instagram", "Instagram app"), ("CriOS", "Chrome"),
+                                   ("FxiOS", "Firefox"), ("Firefox", "Firefox"), ("Chrome", "Chrome"), ("Safari", "Safari")) if k in a), "other")
+    system = next((n for k, n in (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Windows", "Windows"), ("Mac OS", "Mac"), ("CrOS", "Chromebook"), ("Linux", "Linux")) if k in a), "other")
+    return browser, system
+
+
+def _num(x, top):
+    return max(0, min(top, int(x))) if isinstance(x, (int, float)) and x == x else 0
+
+
+def _match(rule, x):
+    return x if isinstance(x, str) and rule.fullmatch(x) else ""
+
+
+class Insight:
+    def __init__(self, path, paths, fields, services, clock=time.time):
+        """`paths`, `fields`, `services`: the only page addresses, form fields and mail kinds that are ever stored."""
+        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        self._db.execute("PRAGMA journal_mode=WAL"); self._db.execute("PRAGMA secure_delete=ON")
+        self._db.executescript(_SCHEMA)
+        self._lock, self._clock = threading.Lock(), clock
+        self._paths, self._fields, self._services = set(paths), set(fields), set(services)
+
+    def _run(self, sql, args=()):
+        with self._lock:
+            return self._db.execute(sql, args).fetchall()
+
+    def _visitor(self, address, agent):
+        day = datetime.datetime.fromtimestamp(self._clock(), datetime.timezone.utc).date().isoformat()
+        self._run("DELETE FROM salt WHERE day<>?", (day,))
+        self._run("INSERT OR IGNORE INTO salt VALUES (?,?)", (day, secrets.token_hex(32)))
+        key = self._run("SELECT value FROM salt WHERE day=?", (day,))[0][0]
+        return hmac.new(key.encode(), f"{address}|{agent}".encode(), hashlib.sha256).hexdigest()[:16]
+
+    def _room(self, visitor):
+        since = int(self._clock()) - 86400
+        every, own = (self._run(f"SELECT (SELECT COUNT(*) FROM views WHERE t>? {w}) + (SELECT COUNT(*) FROM steps WHERE t>? {w})", a)[0][0]
+                      for w, a in (("", (since, since)), ("AND visitor=?", (since, visitor, since, visitor))))
+        return every < MAX_DAY and own < MAX_VISITOR
+
+    def view(self, raw, address, agent):
+        """One page view, sent again with more in it when the visitor leaves the page. True when it was kept."""
+        if _BOT.search(agent or "bot"):
+            return False
+        try:
+            v = json.loads(raw)
+        except ValueError:
+            return False
+        if not isinstance(v, dict) or not _match(_ID, v.get("id")):
+            return False
+        visitor = self._visitor(address, agent)
+        if not self._run("SELECT 1 FROM views WHERE id=?", (v["id"],)) and not self._room(visitor):     # whoever knows the random id may add to it: a phone changes its address on the way
+            return False
+        page = v.get("p") if v.get("p") in self._paths else "/order" if str(v.get("p")).startswith("/order") else "other"
+        browser, system = device(agent)
+        fields = v.get("f") if isinstance(v.get("f"), dict) else {}
+        clicks = v.get("c") if isinstance(v.get("c"), list) else []
+        zone = _match(_ZONE, v.get("z"))
+        data = {"source": _match(_WORD, v.get("us")).lower(), "medium": _match(_WORD, v.get("um")).lower(), "campaign": _match(_WORD, v.get("uc")).lower(),
+                "referrer": _match(_HOST, v.get("r")).removeprefix("www."), "width": _num(v.get("w"), 10000), "touch": bool(v.get("t")), "language": _match(_LANG, v.get("l")), "zone": zone,
+                "in_us": bool(_US.fullmatch(zone)), "browser": browser, "system": system, "seconds": _num(v.get("s"), 7200), "scroll": _num(v.get("d"), 100),
+                "fields": {k: _num(s, 7200) for k, s in list(fields.items())[:40] if k in self._fields}, "last": v.get("last") if v.get("last") in self._fields else "",
+                "clicks": [c[:90] for c in clicks[:40] if isinstance(c, str)], "service": v.get("sv") if v.get("sv") in self._services else "", "sent": bool(v.get("b")),
+                "lcp": _num(v.get("lcp"), 60000), "ttfb": _num(v.get("tt"), 60000), "errors": _num(v.get("e"), 100), "marked": _num(v.get("bad"), 40)}
+        self._run("INSERT INTO views VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", (v["id"], int(self._clock()), visitor, page, json.dumps(data)))
+        return True
+
+    def step(self, name, kind, address, agent, **data):
+        """One step of an order, seen by the server itself."""
+        if name not in STEPS or _BOT.search(agent or "bot"):
+            return
+        visitor = self._visitor(address, agent)
+        if self._room(visitor) and self._run("SELECT 1 FROM views WHERE visitor=? LIMIT 1", (visitor,)):     # a browser that is not counted has no view
+            self._run("INSERT INTO steps VALUES (?,?,?,?,?)", (int(self._clock()), visitor, name, kind, json.dumps(data)))
+
+    def forget(self):
+        old = int(self._clock()) - KEEP
+        self._run("DELETE FROM views WHERE t<?", (old,)); self._run("DELETE FROM steps WHERE t<?", (old,))
+
+    # ------------------------------------------------------------------ the report
+    def report(self, days, kinds, orders=()):
+        """`kinds`: {page address: letter}. `orders`: (time, kind, status, cents) of every paid order, from the orders' own file: the truth about sales."""
+        now = int(self._clock())
+        old, new = (self._window(now - (n + 1) * days * 86400, now - n * days * 86400) for n in (1, 0))
+        out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
+               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds)}
+        views, steps = new
+        people = collections.defaultdict(list)
+        for v in views:
+            people[v["visitor"]].append(v)
+        done = collections.defaultdict(set)
+        for s in steps:
+            done[s["name"]].add(s["visitor"])
+        first = {p: vs[0] for p, vs in people.items()}
+        out["by_day"] = self._by_day(views, now, days)
+        out["funnel"] = self._funnel(people, done, kinds)
+        out["letters"] = self._letters(views, steps, kinds)
+        out["sources"] = self._groups(first, people, done, kinds, self._source)
+        out["first_pages"] = self._groups(first, people, done, kinds, lambda v: v["page"])
+        out["devices"] = self._groups(first, people, done, kinds, lambda v: v["system"])
+        out["browsers"] = self._groups(first, people, done, kinds, lambda v: v["browser"])
+        out["places"] = self._groups(first, people, done, kinds, lambda v: "US" if v["in_us"] else v["zone"] or "unknown")
+        out["languages"] = self._groups(first, people, done, kinds, lambda v: v["language"][:2] or "unknown")
+        out["pages"] = self._pages(views, people)
+        clicks = collections.Counter((v["page"], c) for v in views for c in set(v["clicks"]))
+        out["clicks"] = [{"page": p, "click": c, "views": n} for (p, c), n in clicks.most_common(40)]
+        wrong = collections.Counter((s["kind"], f) for s in steps if s["name"] == "bad_form" for f in s["fields"])
+        out["form_errors"] = [{"letter": k, "field": f, "times": n} for (k, f), n in wrong.most_common(30)]
+        speeds = [(v["system"], v["lcp"]) for v in views if v["lcp"]]
+        out["speed"] = [{"system": s, "views": len(x), "median_ms": round(statistics.median(x)), "slowest_tenth_ms": sorted(x)[int(len(x) * .9)]}
+                        for s in dict.fromkeys(n for n, _ in speeds) if (x := [ms for n, ms in speeds if n == s])]
+        out["script_errors"] = sum(v["errors"] for v in views)
+        sold = [o for o in orders if o[0] > now - days * 86400]
+        out["orders"] = {"paid": len(sold), "cents": sum(o[3] for o in sold), "by_letter": dict(collections.Counter(o[1] for o in sold)), "by_status": dict(collections.Counter(o[2] for o in sold))}
+        return out
+
+    def _window(self, start, end):
+        views = [{"t": t, "visitor": p, "page": page, **json.loads(d)} for t, p, page, d in self._run("SELECT t, visitor, page, data FROM views WHERE t>? AND t<=? ORDER BY t", (start, end))]
+        steps = [{"t": t, "visitor": p, "name": n, "kind": k, **json.loads(d)} for t, p, n, k, d in self._run("SELECT t, visitor, name, kind, data FROM steps WHERE t>? AND t<=? ORDER BY t", (start, end))]
+        return views, steps
+
+    @staticmethod
+    def _source(v):
+        return v["source"] or ("direct or unknown" if not v["referrer"] or "paypal." in v["referrer"] else v["referrer"])
+
+    @staticmethod
+    def _engaged(views):
+        """More than one page, ten seconds of attention, or a form touched."""
+        return len(views) > 1 or sum(v["seconds"] for v in views) >= 10 or any(v["fields"] for v in views)
+
+    def _totals(self, views, steps, kinds):
+        people = collections.defaultdict(list)
+        for v in views:
+            people[v["visitor"]].append(v)
+        n = len(people)
+        return {"visitors": n, "views": len(views), "engaged": sum(self._engaged(x) for x in people.values()),
+                "median_seconds": round(statistics.median(sum(v["seconds"] for v in x) for x in people.values())) if n else 0,
+                "started_a_form": sum(any(v["fields"] and v["page"] in kinds for v in x) for x in people.values()),
+                "paid": len({s["visitor"] for s in steps if s["name"] == "paid"})}
+
+    @staticmethod
+    def _by_day(views, now, days):
+        tz = ZoneInfo("America/New_York")
+        seen = collections.defaultdict(set)
+        for v in views:
+            seen[datetime.datetime.fromtimestamp(v["t"], tz).date()].add(v["visitor"])
+        last = datetime.datetime.fromtimestamp(now, tz).date()
+        return [{"day": d.isoformat(), "visitors": len(seen[d])} for d in (last - datetime.timedelta(n) for n in range(days - 1, -1, -1))]
+
+    @staticmethod
+    def _funnel(people, done, kinds):
+        """How many people got at least this far. Whoever did a later step also counts in the earlier ones, so a step never grows."""
+        reached = [("visited", set(people)), ("opened_a_letter_page", {p for p, vs in people.items() if any(v["page"] in kinds for v in vs)}),
+                   ("started_the_form", {p for p, vs in people.items() if any(v["page"] in kinds and v["fields"] for v in vs)}),
+                   ("read_the_finished_letter", done["letter_made"]), ("clicked_pay", done["pay_clicked"]), ("paid", done["paid"])]
+        for i in range(len(reached) - 2, -1, -1):
+            reached[i] = (reached[i][0], reached[i][1] | reached[i + 1][1])
+        return [{"step": name, "people": len(who)} for name, who in reached]
+
+    @staticmethod
+    def _letters(views, steps, kinds):
+        """Each letter: how many saw it, started, finished and paid, and the last field touched by those who left without sending."""
+        out = []
+        for page, kind in kinds.items():
+            seen = [v for v in views if v["page"] == page]
+            if not seen:
+                continue
+            by = {n: {s["visitor"] for s in steps if s["kind"] == kind and s["name"] == n} for n in ("letter_made", "pay_clicked", "paid")}
+            left = collections.Counter(v["last"] for v in seen if v["last"] and not v["sent"] and v["visitor"] not in by["letter_made"])
+            times = collections.defaultdict(list)
+            for v in seen:
+                for f, s in v["fields"].items():
+                    times[f].append(s)
+            out.append({"page": page, "people": len({v["visitor"] for v in seen}), "started": len({v["visitor"] for v in seen if v["fields"]}),
+                        **{n: len(who) for n, who in by.items()}, "left_at": dict(left.most_common(5)),
+                        "slow_fields": dict(sorted(((f, round(statistics.median(x))) for f, x in times.items()), key=lambda p: -p[1])[:5]),
+                        "service": dict(collections.Counter(s["service"] for s in steps if s["kind"] == kind and s["name"] == "letter_made"))})
+        return sorted(out, key=lambda x: (-x["started"], -x["people"]))
+
+    def _groups(self, first, people, done, kinds, name):
+        rows = collections.defaultdict(lambda: {"people": 0, "engaged": 0, "started": 0, "paid": 0})
+        for p, v in first.items():
+            row = rows[name(v)]
+            row["people"] += 1
+            row["engaged"] += self._engaged(people[p])
+            row["started"] += any(x["fields"] and x["page"] in kinds for x in people[p])
+            row["paid"] += p in done["paid"]
+        return [{"name": n, **r} for n, r in sorted(rows.items(), key=lambda x: -x[1]["people"])[:30]]
+
+    @staticmethod
+    def _pages(views, people):
+        last = collections.Counter(vs[-1]["page"] for vs in people.values())
+        by = collections.defaultdict(list)
+        for v in views:
+            by[v["page"]].append(v)
+        return [{"page": p, "people": len({v["visitor"] for v in x}), "views": len(x), "median_seconds": round(statistics.median(v["seconds"] for v in x)),
+                 "median_scroll": round(statistics.median(v["scroll"] for v in x)), "ended_here": last[p]} for p, x in sorted(by.items(), key=lambda y: -len(y[1]))[:60]]

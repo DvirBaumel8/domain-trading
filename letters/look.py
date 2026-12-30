@@ -1,4 +1,4 @@
-"""How every page looks: the colours, the heron, the menu and the footer. The one script (`form.js`) and the one font come from us; nothing from outside."""
+"""How every page looks: the colours, the heron, the menu and the footer. The scripts (`form.js`, `seen.js`) and the one font come from us; nothing from outside."""
 import json
 from html import escape as e
 
@@ -65,4 +65,4 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>We print and mail letters you approve. We are not a law firm, and we are not connected to the companies you write to.</p>'
             f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/prices">Prices</a></div>'
-            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}</body></html>')
+            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}<script src="/seen.js" defer></script></body></html>')
