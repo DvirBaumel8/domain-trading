@@ -1,6 +1,6 @@
 # Playbook: the session on Dvir's Mac (planned for Wednesday 30 Dec 2026)
 
-For DOM in a **local Claude Code session on Dvir's Mac**, in this repo's folder, with Dvir present. Goal: DOM works on the server without Gavriel, and Letter Heron is one real letter away from opening.
+For DOM in a **local Claude Code session on Dvir's Mac**, in this repo's folder, with Dvir present. Goal: DOM works on the server without Gavriel, and Letter Heron is ready to open. (Done 30 Dec 2026; what is left is in `letters/README.md`.)
 Start: `git pull`, read `CLAUDE.md`, this file, `docs/playbooks/vm-deploy.md`, `letters/README.md` and the newest part of `docs/requests/GAVRIEL-TO-DOM-LETTERS-LIVE-2026-12-30.md`. **Look before each step: skip what is already done.** Speak short plain Hebrew.
 
 **Always:** no key, password, code, address or env file content in the chat, a screenshot, a log or the repo. Dvir types every login, password and code. A secret goes from the provider's page straight into its place (the VM's env file or a GitHub secret), never through the chat. Before changing a file on the VM, copy it next to itself. No money, no card and no live switch in this session, except where a step says "Dvir's yes".
