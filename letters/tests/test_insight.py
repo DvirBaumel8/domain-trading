@@ -44,6 +44,13 @@ class Counting(unittest.TestCase):
             self.assertNotIn(word, kept)
         self.assertIn('"/order"', kept)
 
+    def test_search_words_keep_letters_only(self):
+        self.view(page="/", q="Refund 4111-1111 a@b.c", n=0)
+        row = json.loads(self.it._run("SELECT data FROM views")[0][0])
+        self.assertEqual((row["search"], row["hits"]), ("refund a b c", 0))
+        self.clock.t += 1
+        self.assertEqual(self.it.report(1, {})["searches"], [{"words": "refund a b c", "found": False, "times": 1}])
+
     def test_the_same_page_view_is_one_row_and_tomorrow_is_a_new_visitor(self):
         v = seen()
         for s in (2, 60):

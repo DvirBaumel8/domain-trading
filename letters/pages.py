@@ -1,5 +1,5 @@
 """The HTML. Every value typed by a person goes through `e`."""
-import datetime
+import datetime, string
 from html import escape as e
 
 import companies
@@ -39,6 +39,9 @@ def home(cfg):
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p></div>') if kinds else ""
     cheapest = dollars(min(config.prices("any").values()))
+    every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
+    search = ('<div hidden><form class="search" role="search"><label for="find">What do you want to send?</label><input id="find" type="search" maxlength="40" autocomplete="off" placeholder="Try: gym, landlord, refund, records">'
+              f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
     three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
         ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
         ("Read it, then pay once", "You see the finished letter and the whole price first. PayPal takes the payment."),
@@ -48,13 +51,13 @@ def home(cfg):
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
 <ul class="facts"><li>From {cheapest}, postage included</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
-{popular}
+{search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
 <h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact},
-                about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
+                script=True, about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
 
 
 FILL = {"from_name": "name", "from_line1": "address-line1", "from_line2": "address-line2", "from_city": "address-level2", "from_state": "address-level1", "from_zip": "postal-code", "email": "email"}
@@ -112,12 +115,13 @@ def form(cfg, kind, values, errors):
         names, accept = "a PDF, or photos of the pages", "application/pdf,.pdf,image/jpeg,image/png"
         if cfg.convert_url:
             names, accept = "a PDF, a Word file (.docx), or photos of the pages", accept + ",.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        words = (f'<div class="card"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
+        words = (f'<div class="card pick"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
+                 + f'<p id="file-said" role="status"></p><p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
+    live = _live(kind, k)
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
     title, about, more, asked = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "", "")
@@ -133,12 +137,30 @@ def form(cfg, kind, values, errors):
     trail = [("Home", "/"), ("Cancel by mail", "/cancel"), (title, k["path"])] if "slug" in k else []
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": name, "item": cfg.base_url + path} for i, (name, path) in enumerate(trail, 1)]} if trail else None
-    return page(cfg, k.get("search", title), f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>{facts}{top}
-<form method="post" action="{k["path"]}"{how}><div class="card"><h2>Who is it going to?</h2>{to}</div>
-<div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{words}
-<div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
-<button class="btn wide">See my letter</button></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True, data=data)
+    return page(cfg, k.get("search", title), f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>
+<ul class="facts dark"><li>From {dollars(min(prices.values()))}, postage included</li><li>You read it before you pay</li><li>No account</li></ul>{facts}{top}
+<form method="post" action="{k["path"]}"{how}{' class="beside"' if live else ""}><div>{words if letter.takes_file(kind) else ""}<div class="card"><h2>Who is it going to?</h2>{to}</div>
+<div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{"" if letter.takes_file(kind) else words}</div>{live}
+<div><div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
+<button class="btn wide">See my letter</button></div></form>
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}""", index=not errors, about=about, path=k["path"], script=True, data=data, wide=bool(live))
+
+
+def _live(kind, k):
+    """The letter as the customer fills it in, drawn by `form.js` in their own browser. Hidden without it. Not for a letter whose words depend on a law and a date."""
+    if letter.takes_file(kind) or "law" in k:
+        return ""
+
+    def spot(name):
+        label = k.get("labels", {}).get(name) or (k["company"] if name == "to_name" else letter.FIELDS[name][0])
+        return f'<span data-f="{name}" data-empty="[{e(label)}]"></span>'
+    if kind == "any":
+        words = '<p class="own"><span data-f="body" data-empty="[Your letter]"></span></p>'
+    else:
+        lines = [("", "To {to_name}:"), *k["lines"], ("", "Thank you,"), ("", "{from_name}")]
+        words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
+    sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
+    return f'<details id="live" class="live" hidden><summary>Your letter so far</summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
 
 
 def _guide(kind):

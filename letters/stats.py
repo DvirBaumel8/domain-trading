@@ -78,6 +78,7 @@ def page(brand, r):
             + f'<div class="two" style="margin-top:14px">{group("מאיפה הגיעו", "sources")}{group("העמוד הראשון", "first_pages")}{group("מכשיר", "devices")}{group("דפדפן", "browsers")}{group("איפה הם (לפי שעון)", "places")}{group("שפה", "languages")}</div>'
             + _table("עמודים", ("עמוד", "אנשים", "צפיות", "שניות", "גלילה %", "עזבו כאן"), [(p["page"], p["people"], p["views"], p["median_seconds"], p["median_scroll"], p["ended_here"]) for p in r["pages"]], 1, narrow=False)
             + f'<div class="two" style="margin-top:14px">{_table("על מה לחצו", ("עמוד", "לחיצה", "צפיות"), [(c["page"], c["click"], c["views"]) for c in r["clicks"]])}'
+            + _table("מה חיפשו", ("מילים", "נמצא?", "פעמים"), [(s["words"], "כן" if s["found"] else "לא", s["times"]) for s in r["searches"]])
             + _table("טעויות בטפסים", ("מכתב", "שדה", "פעמים"), [(f["letter"], _field(f["field"]), f["times"]) for f in r["form_errors"]])
             + _table("מהירות (אלפיות שנייה)", ("מכשיר", "צפיות", "חציון", "העשירית האיטית"), [(s["system"], s["views"], s["median_ms"], s["slowest_tenth_ms"]) for s in r["speed"]]) + "</div>"
             f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')

@@ -1,4 +1,4 @@
-// What visitors do on our pages, for us only (insight.py; the privacy page says it in plain words). No cookie, nothing typed, no private order link.
+// What visitors do on our pages, for us only (insight.py; the privacy page says it in plain words). No cookie, no private order link, nothing typed except the words in the letter search box.
 // Off when the browser asks not to be tracked, in an automated browser, and after a visit to a page with ?off=1.
 (() => {
   const q = new URLSearchParams(location.search);
@@ -21,7 +21,7 @@
     v = { id: crypto.randomUUID(), p: clean(location.pathname), r: fresh && host(document.referrer) !== location.host ? host(document.referrer) : '',
       us: q.get('utm_source') || '', um: q.get('utm_medium') || '', uc: q.get('utm_campaign') || '', w: innerWidth, h: innerHeight,
       t: matchMedia('(pointer: coarse)').matches ? 1 : 0, l: navigator.language, z: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      s: 0, d: 0, f: {}, last: '', c: [], sv: '', b: 0, lcp: 0, tt: 0, e: 0, bad: document.querySelectorAll('[aria-invalid]').length };
+      s: 0, d: 0, f: {}, last: '', c: [], sv: '', b: 0, q: '', n: 0, lcp: 0, tt: 0, e: 0, bad: document.querySelectorAll('[aria-invalid]').length };
   };
   start(true);
   let since = document.hidden ? 0 : Date.now(), field = '', at = 0, taps = [];
@@ -40,6 +40,7 @@
   addEventListener('focusout', leaveField);
   addEventListener('change', (ev) => { if (ev.target.name === 'service') v.sv = ev.target.value; });
   addEventListener('submit', () => { v.b = 1; });
+  document.getElementById('find')?.addEventListener('input', (ev) => { if (ev.target.value.length > 2) { v.q = ev.target.value; v.n = +ev.target.dataset.hits || 0; } });
   addEventListener('click', (ev) => {
     const el = ev.target.closest('a,button,summary'), now = Date.now();
     if (el && v.c.length < 40) v.c.push(label(el));

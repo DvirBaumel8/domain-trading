@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
+import html, datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 from html import escape as html_text
@@ -623,6 +623,32 @@ class Flow(unittest.TestCase):
         order(s)
         with self.assertRaises(Busy):
             order(s)
+
+
+class WhileWriting(unittest.TestCase):
+    def test_the_letter_on_the_screen_has_the_words_we_print(self):
+        """`form.js` fills the spots; with every field filled, the page must say what `letter.paragraphs` prints, for every letter."""
+        import re
+        v = {n: f"<{n}>" for n in letter.FIELDS}
+        for kind, k in letter.KINDS.items():
+            live = pages._live(kind, k)
+            if not live:
+                continue
+            with self.subTest(kind):
+                filled = re.sub(r'<span data-f="(\w+)"[^>]*></span>', r"&lt;\1&gt;", live.partition("</address><p")[2])
+                shown = [html.unescape(re.sub(r"<[^>]+>", "", p)) for p in re.findall(r"<p[^>]*>(.*?)</p>", "<p" + filled)]
+                self.assertEqual(shown, letter.paragraphs(kind, v))
+
+    def test_every_open_letter_can_be_found_on_the_home_page(self):
+        cfg = config.Config({"LETTERS_DB": ":memory:"})
+        found = pages.home(cfg).partition('id="found"')[2].partition("</ul>")[0]
+        for kind, k in letter.open_kinds(cfg).items():
+            if kind != "upload":
+                self.assertIn(f'href="{k["path"]}"', found)
+
+    def test_a_file_comes_first_where_people_came_with_a_file(self):
+        shown = pages.form(config.Config({"LETTERS_DB": ":memory:"}), "upload", {}, {})
+        self.assertLess(shown.index('id="file"'), shown.index('id="to_name"'))
 
 
 class Upload(unittest.TestCase):

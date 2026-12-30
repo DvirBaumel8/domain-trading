@@ -1,5 +1,5 @@
 """How people use the site: page views from `seen.js` and the steps of an order from `app.py`, in a file of their own, never in the orders' file.
-Never stored: an IP address, a user agent, anything a person typed, an order's link or id. A visitor is a hash that nobody can compute again the
+Never stored: an IP address, a user agent, anything a person typed (except the words in the letter search box), an order's link or id. A visitor is a hash that nobody can compute again the
 next day, because its key is thrown away. So a person who comes back tomorrow counts as new. Dvir and DOM read it on `/stats` (password)."""
 import collections, datetime, hashlib, hmac, json, re, secrets, sqlite3, statistics, threading, time
 from zoneinfo import ZoneInfo
@@ -32,6 +32,11 @@ def _num(x, top):
 
 def _match(rule, x):
     return x if isinstance(x, str) and rule.fullmatch(x) else ""
+
+
+def _search(x):
+    """The words of the letter search box: letters only, so no number of any kind is kept."""
+    return " ".join(re.sub(r"[^a-z]+", " ", x.lower()).split())[:40] if isinstance(x, str) else ""
 
 
 class Insight:
@@ -82,7 +87,7 @@ class Insight:
                 "referrer": _match(_HOST, v.get("r")).removeprefix("www."), "width": _num(v.get("w"), 10000), "touch": bool(v.get("t")), "language": _match(_LANG, v.get("l")), "zone": zone,
                 "in_us": bool(_US.fullmatch(zone)), "browser": browser, "system": system, "seconds": _num(v.get("s"), 7200), "scroll": _num(v.get("d"), 100),
                 "fields": {k: _num(s, 7200) for k, s in list(fields.items())[:40] if k in self._fields}, "last": v.get("last") if v.get("last") in self._fields else "",
-                "clicks": [c[:90] for c in clicks[:40] if isinstance(c, str)], "service": v.get("sv") if v.get("sv") in self._services else "", "sent": bool(v.get("b")),
+                "clicks": [c[:90] for c in clicks[:40] if isinstance(c, str)], "service": v.get("sv") if v.get("sv") in self._services else "", "sent": bool(v.get("b")), "search": _search(v.get("q")), "hits": _num(v.get("n"), 99),
                 "lcp": _num(v.get("lcp"), 60000), "ttfb": _num(v.get("tt"), 60000), "errors": _num(v.get("e"), 100), "marked": _num(v.get("bad"), 40)}
         self._run("INSERT INTO views VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", (v["id"], int(self._clock()), visitor, page, json.dumps(data)))
         return True
@@ -126,6 +131,8 @@ class Insight:
         out["pages"] = self._pages(views, people)
         clicks = collections.Counter((v["page"], c) for v in views for c in set(v["clicks"]))
         out["clicks"] = [{"page": p, "click": c, "views": n} for (p, c), n in clicks.most_common(40)]
+        asked = collections.Counter((v["search"], bool(v["hits"])) for v in views if v.get("search"))
+        out["searches"] = [{"words": w, "found": found, "times": n} for (w, found), n in asked.most_common(40)]
         wrong = collections.Counter((s["kind"], f) for s in steps if s["name"] == "bad_form" for f in s["fields"])
         out["form_errors"] = [{"letter": k, "field": f, "times": n} for (k, f), n in wrong.most_common(30)]
         speeds = [(v["system"], v["lcp"]) for v in views if v["lcp"]]
