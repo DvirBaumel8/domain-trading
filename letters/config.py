@@ -66,9 +66,9 @@ class Config:
         self.mails = bool(self.mail_key) or not self.live
         # Demo only: PayPal's sandbox (play money), to try the whole payment before going live. The printer stays the demo one.
         self.sandbox = ("", "") if self.live else (env.get("PAYPAL_SANDBOX_CLIENT_ID", ""), env.get("PAYPAL_SANDBOX_SECRET", ""))
-        # Each posted letter costs us money, so a runaway day stops here and waits for a person. Live: 20, set by Dvir on 30 Dec 2026.
+        # Each posted letter costs us money, so a runaway day stops here and waits for a person. Live: 5, set by Dvir on 30 Dec 2026 (after 20 and 1 the same day); `deploy/compose.yml` sets it on the server.
         # A demo letter costs nothing, so the demo default is higher and a day of checks is not blocked (work order 25, 29 Dec 2026).
-        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "20" if self.live else "50"))
+        self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5" if self.live else "50"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "200"))
         self.files_mb = int(env.get("LETTERS_FILES_MB", "500"))        # room for customers' files; full means "try later"
         if self.offer not in ("own", "plain", "all"):

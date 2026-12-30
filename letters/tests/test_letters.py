@@ -934,7 +934,7 @@ class Web(unittest.TestCase):
 
     def test_demo_cap_is_higher_than_live(self):
         self.assertEqual(config.Config({}).daily_letters, 50)
-        self.assertEqual(config.Config(LIVE).daily_letters, 20)     # Dvir, 30 Dec 2026
+        self.assertEqual(config.Config(LIVE).daily_letters, 5)     # Dvir, 30 Dec 2026
 
     def test_whole_order_in_demo(self):
         status, h, _ = self.ask("POST", "/cancel/gym", {**GOOD, "to_name": "<script>x</script>"})
