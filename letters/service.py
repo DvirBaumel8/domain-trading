@@ -1,5 +1,5 @@
 """What happens to an order. Money first, then exactly one letter. No HTTP pages and no SQL here."""
-import datetime, secrets
+import contextlib, datetime, secrets, threading
 
 import _libpath  # noqa: F401
 import opslog
@@ -38,7 +38,27 @@ def words_for(news, brand, page, tracking):
 class Service:
     def __init__(self, cfg, store, payments, printer, mail=None, look_up=None):
         self.cfg, self.store, self.payments, self.printer, self.mail, self._look_up = cfg, store, payments, printer, mail, look_up
-        self.ticked, self.turned_away = store.now(), 0
+        self.ticked, self.turned_away, self.broken = store.now(), 0, 0
+        self._locks = [threading.RLock() for _ in range(64)]
+
+    @contextlib.contextmanager
+    def _alone(self, order):
+        """One thing at a time for one order, on what is true now and not when the page was opened. Two tabs, a double click and the five-minute
+        work can meet: without this a payment could be taken twice (found by `tests/test_storm.py`). Holds while one process serves the site."""
+        with self._locks[int(order["id"][:8], 16) % len(self._locks)]:
+            now = self.store.by_link(order["link"])
+            yield now or {**order, "status": "gone"}
+
+    def _each(self, status, do, older_than=0):
+        """`do(order)` for every order in `status`, each one alone. An order that changed meanwhile is left out, and one that breaks does not stop the others."""
+        for order in self.store.in_status(status, older_than):
+            try:
+                with self._alone(order) as now:
+                    if now["status"] == status:
+                        do(now)
+            except Exception as e:
+                self.broken = self.store.now()
+                opslog.alert("order_work_failed", "The work on one order broke", order=order["id"], kind=type(e).__name__)
 
     def _full(self, why):
         """The site itself says "not now" to a customer: a person should know."""
@@ -104,6 +124,10 @@ class Service:
 
     def pay(self, order):
         """Address where the customer pays, or '' when there is nothing to pay any more."""
+        with self._alone(order) as order:
+            return self._pay(order)
+
+    def _pay(self, order):
         if order["status"] not in ("draft", "paying"):
             return ""
         try:
@@ -143,6 +167,10 @@ class Service:
 
     def paid(self, order):
         """The customer came back from paying. The return address proves nothing: the payment company is asked."""
+        with self._alone(order) as order:
+            self._paid(order)
+
+    def _paid(self, order):
         if order["status"] != "paying" or self.late(order):
             return
         try:
@@ -208,28 +236,33 @@ class Service:
 
     def tick(self):
         """Every few minutes: finish what stopped halfway, then erase old personal details."""
-        for order in self.store.in_status("paying", RETRY_AFTER):
-            try:
-                self._settle(order)
-            except (Unclear, Refused) as e:
-                opslog.log("payment_lookup_failed", "warning", order=order["id"], reason=str(e))
-        for order in self.store.in_status("sending", RETRY_AFTER):
-            if self.store.now() - order["sent_at"] > RETRY_UNTIL:
-                self._review(order, "no clear answer from the printer")
-            else:
-                self._post(order, again=True)
-        for order in self.store.in_status("refunding", RETRY_AFTER):
-            self._pay_back(order)
-        for order in self.store.in_status("paid"):
-            self.send(order)
-        for order in self.store.in_status("mailed"):
-            if order["result"].get("again") == "asked" and self.store.now() - order["result"]["again_at"] > RETRY_AFTER:
-                self._post_again(order)
-        self._track()
-        self._tell()
+        self._each("paying", self._look_for_money, RETRY_AFTER)
+        self._each("sending", self._ask_printer, RETRY_AFTER)
+        self._each("refunding", self._pay_back, RETRY_AFTER)
+        self._each("paid", self.send)
+        self._each("mailed", self._finish_again)
+        self._each("mailed", self._track)
+        self._each("mailed", self._tell)
+        self._each("refunded", self._tell)
         gone = self.store.forget(DRAFT_AGE, MAILED_AGE, FILE_AGE, CERTIFIED_AGE)
         self.ticked = self.store.now()
         return gone
+
+    def _look_for_money(self, order):
+        try:
+            self._settle(order)
+        except (Unclear, Refused) as e:
+            opslog.log("payment_lookup_failed", "warning", order=order["id"], reason=str(e))
+
+    def _ask_printer(self, order):
+        if self.store.now() - order["sent_at"] > RETRY_UNTIL:
+            self._review(order, "no clear answer from the printer")
+        else:
+            self._post(order, again=True)
+
+    def _finish_again(self, order):
+        if order["result"].get("again") == "asked" and self.store.now() - order["result"]["again_at"] > RETRY_AFTER:
+            self._post_again(order)
 
     def attention(self):
         """What a person should look at, as {code: since}; empty when all is well. Public on /health, so no order, name or number is in it.
@@ -248,6 +281,8 @@ class Service:
         found += [("payment_is_held", o["result"]["held"]) for o in self.store.in_status("paying") if o["result"].get("held")]
         if self.turned_away and now - self.turned_away < 86400:
             found.append(("customers_turned_away", self.turned_away))
+        if self.broken and now - self.broken < 86400:
+            found.append(("order_work_failed", self.broken))
         if now - self.ticked > STUCK:
             found.append(("background_work_stopped", self.ticked))
         first = {}
@@ -265,6 +300,10 @@ class Service:
     def again(self, order, files=None):
         """The customer says it never arrived. The printer's copy of the USPS steps decides, and the second letter goes at once. Returns what is
         wrong with the file, or ''. A customer's own file was erased long ago, so they add it again, with no more pages than they paid for."""
+        with self._alone(order) as order:
+            return self._again(order, files)
+
+    def _again(self, order, files):
         if self.second(order) != "open":
             return ""
         try:
@@ -309,37 +348,33 @@ class Service:
         opslog.alert("second_letter_needs_a_person", "A customer asked for a second letter", order=order["id"], reason=reason)
         return ""
 
-    def _tell(self):
+    def _tell(self, order):
         """Emails the customer who asked for it: mailed, the tracking number when it comes later, or the money going back. Each once;
         the order page stays the record, so an email that cannot be sent is only logged."""
-        for order in self.store.in_status("mailed") + self.store.in_status("refunded"):
-            result, to = order["result"], order["values"].get("email")
-            told = result.get("told", [])
-            news = "refunded" if order["status"] == "refunded" else "tracking" if result.get("tracking") else "mailed"
-            if not to or not self.mail or news in told or self.store.now() - order["changed"] > TRACK_FOR:
-                continue
-            page = f"{self.cfg.base_url}/order/{order['link']}"
-            try:
-                self.mail.send(to, *words_for(news, self.cfg.brand, page, result.get("tracking", "")), key=f"{order['id']}-{news}")
-            except Unclear as e:
-                opslog.log("email_unclear", "warning", order=order["id"], reason=str(e))       # the next tick asks again; the key stops a second copy
-                continue
-            except Refused as e:
-                opslog.log("email_refused", "warning", order=order["id"], reason=str(e))
-                result = {**result, "email_refused": self.store.now()}
-            self.store.note_result(order["id"], order["status"], {**result, "told": [*told, news]})
+        result, to = order["result"], order["values"].get("email")
+        told = result.get("told", [])
+        news = "refunded" if order["status"] == "refunded" else "tracking" if result.get("tracking") else "mailed"
+        if not to or not self.mail or news in told or self.store.now() - order["changed"] > TRACK_FOR:
+            return
+        page = f"{self.cfg.base_url}/order/{order['link']}"
+        try:
+            self.mail.send(to, *words_for(news, self.cfg.brand, page, result.get("tracking", "")), key=f"{order['id']}-{news}")
+        except Unclear as e:
+            return opslog.log("email_unclear", "warning", order=order["id"], reason=str(e))       # the next tick asks again; the key stops a second copy
+        except Refused as e:
+            opslog.log("email_refused", "warning", order=order["id"], reason=str(e))
+            result = {**result, "email_refused": self.store.now()}
+        self.store.note_result(order["id"], order["status"], {**result, "told": [*told, news]})
 
-    def _track(self):
-        """Certified letters mailed without a tracking number ask the printer again, for up to 4 days."""
-        for order in self.store.in_status("mailed"):
-            result = order["result"]
-            if (not config.SERVICES[order["service"]]["extra"] or result.get("tracking") or not result.get("letter_id", "").startswith("ltr_")
-                    or self.store.now() - result.get("again_at", order["sent_at"]) > TRACK_FOR):
-                continue
-            try:
-                number = self.printer.tracking(result["letter_id"])
-            except (Unclear, Refused) as e:
-                opslog.log("tracking_lookup_failed", "warning", order=order["id"], reason=str(e))
-                continue
-            if number:
-                self.store.note_result(order["id"], "mailed", {**result, "tracking": number})
+    def _track(self, order):
+        """A certified letter mailed without a tracking number asks the printer again, for up to 4 days."""
+        result = order["result"]
+        if (not config.SERVICES[order["service"]]["extra"] or result.get("tracking") or not result.get("letter_id", "").startswith("ltr_")
+                or self.store.now() - result.get("again_at", order["sent_at"]) > TRACK_FOR):
+            return
+        try:
+            number = self.printer.tracking(result["letter_id"])
+        except (Unclear, Refused) as e:
+            return opslog.log("tracking_lookup_failed", "warning", order=order["id"], reason=str(e))
+        if number:
+            self.store.note_result(order["id"], "mailed", {**result, "tracking": number})

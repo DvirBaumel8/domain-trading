@@ -73,6 +73,7 @@ Later, for the letters we write: the laws in `library.LAWS` read on their offici
 | `email_was_refused` | Resend refused an email. The order page still shows everything |
 | `payment_is_held` | PayPal has a customer's money and does not release it. In PayPal: Activity, open the payment, accept it. The usual cause is an account that does not hold US dollars: turn on the USD balance, or "accept and convert", once. The letter goes out by itself after that, and the customer is never asked to pay twice |
 | `customers_turned_away` | In the last day the site said "try later": the day's letters are full (`LETTERS_DAILY_CAP`), too many drafts in an hour, or no room for files. The log says which |
+| `order_work_failed` | The five-minute work broke on one order (the others went on). Look in the log for the kind, and at that order |
 | `background_work_stopped` | The five-minute work did not run for over an hour: restart the container |
 
 ## Next to the rivals (29 Dec 2026, eight sites read: PostalForm, CancelStamp, Postbye, Mailform, LetterStream, OnlineCertifiedMail, PieterPost, Send Certified Mail; Gavriel's neutral opinion: `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`)
