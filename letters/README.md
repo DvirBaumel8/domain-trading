@@ -42,7 +42,8 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 |---|---|---|
 | Site, terms, privacy, refunds, server image, deploy path | DOM | built 29 Dec 2026; terms and privacy say "Draft. Not in force" until the opening. The sitemap code is built, but the demo lists no pages and tells search engines to stay out (robots `Disallow: /`, `noindex`) until the opening |
 | Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com`, DNS on the VM |
-| PayPal account: personal on 30 Dec 2026; real payments need a business one (he said yes on 30 Dec and fills his own details), then live app keys straight into the server's env file | Dvir | open |
+| PayPal business account | Dvir | done 30 Dec 2026, "PayPal account optional" is on. Live app keys go straight into the server's env file only at the opening |
+| Emails to customers (Resend, free, 100 a day) | DOM | done 30 Dec 2026: letterheron.com verified, a send-only key on the server, one test email accepted; not yet seen in a real inbox |
 | A card without PayPal | DOM | works in the sandbox, 30 Dec 2026: a US card, no account, phone and computer width. We ask PayPal for the card form in English (`landing_page`, `locale`), because its login page hid the card button in one try. The buyer must switch off "Save info & create your PayPal account". Prove it with the first real payment; Allpay stays the second way |
 | Lob account (free; a card only for live letters, a separate yes) | Dvir | done 30 Dec 2026, free plan, test key on the server |
 | Prices in `config.py` | Dvir | approved 30 Dec 2026 |
