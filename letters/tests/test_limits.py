@@ -1,5 +1,5 @@
 """One address cannot shut the others out (`limits.py`, `app.Handler.body`)."""
-import os, socket, sys, threading, time, unittest
+import os, pathlib, socket, sys, tempfile, threading, time, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import app
@@ -47,6 +47,15 @@ class Drip(unittest.TestCase):
         finally:
             app.PATIENCE = was
             server.shutdown(); server.server_close()
+
+    def test_health_tells_how_full_and_how_slow_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = config.Config({"LETTERS_DB": f"{d}/l.sqlite3"})
+            pathlib.Path(cfg.db).write_bytes(b"x" * 2_500_000)
+            room = app.room(cfg)
+        self.assertEqual((room["orders_mb"], room["visits_mb"]), (2.5, 0))
+        self.assertTrue(all(isinstance(v, (int, float)) for v in room.values()))
+        self.assertGreater(room["disk_free_gb"], 0)
 
     def test_a_new_version_waits_for_the_customer_in_the_middle(self):
         class Slow(app.BaseHTTPRequestHandler):

@@ -62,7 +62,7 @@ Later, for the letters we write: the laws in `library.LAWS` read on their offici
 - **Our own visits:** open `/privacy?off=1` once in each browser of ours. Links we publish carry `?utm_source=<place>`.
 
 ## When something needs a person
-`/health` has `attention`: codes with the time of the newest one, no order, name or number (it is public). Empty is good. The daily `ops-health` run is red when it is not empty, and Dvir's cloud task looks at it four times a day and notifies his phone.
+`/health` has `room` (disk, sizes of the two databases, highest memory, the slowest 5% of pages; read by the weekly check, `docs/contract/ops-monitors.md`) and `attention`: codes with the time of the newest one, no order, name or number (it is public). Empty is good. The daily `ops-health` run is red when it is not empty, and Dvir's cloud task looks at it four times a day and notifies his phone.
 | Code | What to do |
 |---|---|
 | `order_needs_a_person` | Paid, and we do not know if it was mailed. Look for the order id in Lob; not there: refund by hand in PayPal. It clears when the details are erased (30 days) |

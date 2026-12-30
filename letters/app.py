@@ -2,7 +2,7 @@
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
     python3 app.py --tick          finish stuck orders and erase old details, once
     python3 app.py --tick-every 300    serve, and do that every 300 seconds (the server image)"""
-import argparse, json, pathlib, re, signal, threading, time
+import argparse, collections, json, os, pathlib, re, resource, shutil, signal, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -30,6 +30,7 @@ SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/he
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
 _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time
+_TOOK = collections.deque(maxlen=500)          # milliseconds our own work took for the last pages
 SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first seconds: who sends slower holds a place that others need
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 
@@ -47,6 +48,15 @@ def build(cfg):
 
 def watch(cfg):
     return insight.Insight(cfg.insight_db, [*SIMPLE, *letter.PATHS], [*letter.FIELDS, "service", "file"], config.SERVICES)
+
+
+def room(cfg):
+    """How full and how slow we are, for the weekly check (`scripts/weekly-check.ts`). Sizes only: `/health` is public."""
+    def size(path):
+        return round(sum(os.path.getsize(path + end) for end in ("", "-wal") if os.path.exists(path + end)) / 1e6, 1)
+    disk, took = shutil.disk_usage(os.path.dirname(cfg.db) or "."), sorted(_TOOK)
+    return {"disk_free_gb": round(disk.free / 1e9, 1), "disk_used_percent": round(100 * disk.used / disk.total), "orders_mb": size(cfg.db), "visits_mb": size(cfg.insight_db),
+            "memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1000), "slow_page_ms": round(took[len(took) * 95 // 100]) if took else 0}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -96,7 +106,9 @@ class Handler(BaseHTTPRequestHandler):
             self.say(500, "Something went wrong", "Please try again in a minute.")
 
     def do_GET(self):
+        start = time.perf_counter()
         self.handle_one("GET")
+        _TOOK.append((time.perf_counter() - start) * 1000)
 
     do_HEAD = do_GET
 
@@ -179,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/young-serif.woff2":
             return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
-            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention()}), "application/json")
+            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg)}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
         if get and path == "/sitemap.xml":

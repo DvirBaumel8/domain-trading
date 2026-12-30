@@ -12,6 +12,13 @@ Three free scheduled jobs, and the deploy job at the end. A green run writes not
 - **Green summary:** version, commit, response time in ms and tries.
 - **Letter Heron:** `GET https://letterheron.com/health` must be 200 with `ok: true` and an empty `attention` object (`{code: unix time}`, no customer data). What each code means: `letters/README.md`, "When something needs a person".
 
+## Weekly check (`scripts/weekly-check.ts`, `ops/weekly.jsonl`)
+- **What (Dvir, 31 Dec 2026):** is the database filling up, did anything get slower, is there a known security hole. Not a test of features: that is the weekly QA.
+- **When:** Sundays, a scheduled cloud session of DOM runs `npm run weekly-check`, reads the table, looks into every line marked `LOOK`, fixes what is small, and tells Dvir in two or three sentences.
+- **Reads:** per site the middle of 7 GETs; from Letter Heron's `/health` the field `room`: free disk (one server, so it is the disk of all sites), both database sizes, highest memory, the slowest 5% of pages; from GitHub the last week's runs on `main` (failed ones, time of each test job); `npm audit`; the size of the repo.
+- **Writes:** one row to `ops/weekly.jsonl`, which the next week is compared with. Sizes and times only.
+- **`LOOK` when:** a fixed limit is passed (`LIMITS` in the script), or a number is 1.5 times the middle of the last four weeks and the change is big enough to matter.
+
 ## `ops-inventory` (`.github/workflows/ops-inventory.yml`, `scripts/ops-inventory.ts`)
 - **What:** GoDaddy's 5 public inventory zips at `https://inventory.auctions.godaddy.com/<name>.json.zip` (`all_biddable_auctions`, `all_expiring_auctions`, `all_listings_ending_today`, `auctions_ending_today`, `closeout_listings`), saved byte for byte, plus `manifest.json`: `day`, `source`, `saved_at`, and per file `name, file, url, bytes, sha256, last_modified`. It fetches GoDaddy on its own, apart from the pre-filter (other files, no shared state; about 140 MB once a day).
 - **When:** cron `50 15-22 * * *` (UTC) and by hand. GoDaddy builds the files at about 14:45 UTC and GitHub starts this repo's scheduled runs 3-10 hours late, so it tries every hour; the first run that finds the day's files saves them.

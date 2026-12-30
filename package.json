@@ -22,6 +22,7 @@
     "vet": "tsx scripts/vet.ts",
     "godaddy": "NODE_USE_ENV_PROXY=1 tsx scripts/godaddy.ts",
     "godaddy:spend": "NODE_USE_ENV_PROXY=1 tsx scripts/godaddy.ts --spend",
+    "weekly-check": "NODE_USE_ENV_PROXY=1 tsx scripts/weekly-check.ts",
     "release": "tsx scripts/release.ts",
     "requests-index": "node tools/requests_index.mjs"
   },
