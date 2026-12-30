@@ -194,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg)}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
+        if get and path == "/llms.txt" and cfg.live:
+            return self.reply(200, info.machines(cfg), "text/plain; charset=utf-8", public=True)
         if get and path == "/sitemap.xml":
             return self.reply(200, pages.sitemap(cfg), "application/xml; charset=utf-8")
         if letter.PATHS.get(path) in letter.open_kinds(cfg):

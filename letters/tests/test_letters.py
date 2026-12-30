@@ -649,6 +649,16 @@ class WhileWriting(unittest.TestCase):
                 self.assertRegex(shown.pop(0), r"^[A-Z][a-z]+ \d+, 20\d\d$")
                 self.assertEqual(shown, letter.paragraphs(kind, v))
 
+    def test_an_assistant_reads_the_prices_on_sale_and_only_open_letters(self):
+        cfg = config.Config(LIVE)
+        text = info.machines(cfg)
+        for kind in ("any", "resign"):
+            for cents in config.prices(kind).values():
+                self.assertIn(info.dollars(cents), text)
+        for name, k in letter.KINDS.items():
+            if "group" in k:
+                self.assertEqual(f"]({cfg.base_url}{k['path']})" in text, name in letter.open_kinds(cfg), name)
+
     def test_a_sentence_that_ends_with_the_customers_words_has_one_full_stop(self):
         v = {"to_name": "X", "from_name": "Y", "account": "", "when": "May 1, 2027"}
         for note, line in (("$20 in June", "Charges after I cancelled: $20 in June."), ("$20.", "Charges after I cancelled: $20."), ("why?", "Charges after I cancelled: why?")):

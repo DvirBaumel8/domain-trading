@@ -30,6 +30,43 @@ def prices(cfg):
                 about="What it costs to print and mail a letter online: regular mail, Certified Mail and Return Receipt. One payment, no account, no subscription.")
 
 
+def machines(cfg):
+    """/llms.txt: what an AI assistant needs to answer "can you mail this for me?", with the prices that are on sale. Plain facts, no advice to the reader."""
+    kinds = letter.open_kinds(cfg).values()
+    ready = [k for k in kinds if "group" in k]
+    line = lambda kind: ", ".join(f"{config.SERVICES[s]['label']} {dollars(c)}" for s, c in sorted(config.prices(kind).items(), key=lambda x: x[1]))
+    links = "\n".join(f"- [{k['title']}]({cfg.base_url}{k['path']})" for k in ready)
+    return f"""# {cfg.brand}
+
+> {cfg.brand} prints a letter, a PDF or photos on paper and mails it by USPS, from one United States address to another. One payment, no account, no subscription. The customer sees the finished letter before paying.
+
+## Prices in US dollars, for one page, with printing, envelope and postage
+- Your own file or your own words: {line("any")}
+""" + (f"- A ready letter, written from the customer's answers: {line('resign')} (personal letters cost the same as your own words)\n" if ready else "") + f"""- Each more page of a file: {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages
+
+## How it works
+1. Open {cfg.base_url}/upload for a file, or {cfg.base_url}/letter for your own words{", or a ready letter below" if ready else ""}. Fill in both addresses.
+2. Read the finished letter and the whole price.
+3. Pay once, by card or with PayPal. A person has to approve the letter and pay on the page: there is no API.
+4. The printer hands the letter to USPS, normally within 2 business days. The order page shows each step, and the USPS tracking number for Certified Mail.
+
+## Limits
+- Both addresses must be in the United States. Printed in black on white, in US Letter size.
+- Files: PDF, {'JPG, PNG or .docx' if cfg.convert_url else 'JPG or PNG'}, up to 5 MB, up to {upload.MAX_PAGES} pages.
+- A letter printed from typed words ends with a typed name. For a signature by hand, sign the paper and upload a photo or a scan. Some offices accept only an original signature in ink, and a printed copy does not have one.
+- Regular mail has no tracking. No delivery day can be promised.
+- {cfg.brand} is not a law firm, gives no legal advice, and is not connected to the companies people write to.
+
+## If something goes wrong
+- A letter that is not mailed is paid back in full. A certified letter that USPS does not show as delivered after 30 days is mailed again once at our cost, if the customer asks by day 60 and the address was right. The full conditions: {cfg.base_url}/terms
+
+## Pages
+- [Prices]({cfg.base_url}/prices)
+- [Help]({cfg.base_url}/help)
+- [Contact]({cfg.base_url}/contact)
+""" + (f"\n## Ready letters\n{links}\n" if ready else "")
+
+
 HELP = (
     ("Your letter", (
         ("Do I need an account?", "No. You write or upload, read it, and pay once."),
