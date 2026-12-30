@@ -93,8 +93,10 @@ def terms(cfg):
 <li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>
 <h2>What you may send</h2><ul><li>Only letters you have the right to send, in your own name or with permission.</li>
 <li>Nothing illegal, false, threatening, harassing, hateful or sexual. No fraud, no fake bills, no pretending to be a person, a company or an office. No bulk advertising.</li>
+<li>Nothing copied from a credit report or received from a credit bureau: our printing company does not accept it.</li>
+<li>Nothing that harms or attacks our service or our printing company's.</li>
 <li>You may not use the service if United States law bars you or the person you write to from it.</li>
-<li>Our printing company checks mail too. Its rules for the mail it prints apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
+<li>Our printing company checks mail too. Its <a href="https://www.lob.com/AUP">rules for the mail it prints</a> apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
 <li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
 <h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
 <li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
@@ -106,7 +108,7 @@ def privacy(cfg):
 <li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
 <li><b>Your email,</b> only if you give it: for news about that letter and nothing else. We erase it together with the letter.</li>
 <li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. With Certified Mail it is about 65 days, because we may have to mail it again. We keep the price, the dates and the payment number, for our books.</li>
-<li><b>Who else gets it:</b> the printing company in the United States (Lob) gets the letter and both addresses, and USPS delivers it. PayPal handles your payment, and we never see your card. To check the address, the US Census Bureau gets the street, city, state and ZIP code the letter goes to, without any name. Resend delivers our emails to you. Each of them keeps data by its own rules.</li>
+<li><b>Who else gets it:</b> the printing company in the United States (Lob) and the print shops it works with get the letter and both addresses, and USPS delivers it. Lob keeps them for 90 days after printing, and copies may stay longer in its archives. PayPal handles your payment, and we never see your card. To check the address, the US Census Bureau gets the street, city, state and ZIP code the letter goes to, without any name. Resend delivers our emails to you. Each of them keeps data by its own rules.</li>
 <li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
 <li>No ads, no tracking, no cookies from us, and no selling of data.</li>
 <li>Please do not send a full Social Security, bank or card number unless a form needs it.</li>

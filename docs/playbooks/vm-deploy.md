@@ -16,10 +16,10 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 
 ## Made by hand on the VM (Gavriel, 25 Dec 2026)
-Not all in the repo yet (gap V-1 in `docs/internal/gaps.md`).
+Copies in `deploy/vm/host/` since 30 Dec 2026; the VM holds the live ones, so copy again after a change there.
 - **systemd:** `mem-floor.service` (`/usr/local/bin/mem-floor.py`, holds `FLOOR_GIB` GiB against Oracle's idle reclaim; nice 19, MemoryMax 6G; not in the repo). `ghl-tick.timer` and `audit-tick.timer` (every 5 minutes, POST `/cron/tick` to GHL App 1 and 2): same as `ghl-app/deploy/scheduler/` and `ghl-audit-app/deploy/scheduler/` (the GHL service file differs only in its user line). No cron jobs.
-- **Files not in the repo:** `/opt/ghl/compose.oracle.yml` (app on loopback 8080, Caddy `ghl-caddy-1` on 80/443), `/opt/ghl/Caddyfile` (one block per public host), `/etc/iptables/rules.v4` (in: 22, 80, 443, ICMP only). Docker network `web`. Many `.bak-*` copies next to live files.
-- **Deploy setup:** user `dom-deploy`, `/usr/local/sbin/dom-deploy`, sudoers line, `/etc/dom-deploy.conf`, clone `/opt/dom-deploy/src` are in place; `/home/dom-deploy/.ssh/authorized_keys` is **not** (waits for Dvir's public key, setup steps 5-8).
+- **Files made by hand (copies in `deploy/vm/host/`):** `/opt/ghl/compose.oracle.yml` (app on loopback 8080, Caddy `ghl-caddy-1` on 80/443), `/opt/ghl/Caddyfile` (one block per public host), `/etc/iptables/rules.v4` (in: 22, 80, 443, ICMP only). Docker network `web`. Many `.bak-*` copies next to live files.
+- **Deploy setup:** user `dom-deploy`, `/usr/local/sbin/dom-deploy`, sudoers line, `/etc/dom-deploy.conf`, clone `/opt/dom-deploy/src` are in place; and since 30 Dec 2026 `authorized_keys` and the 3 GitHub secrets too: automatic deploys work (Letters went up by itself the same day).
 - **Extra containers:** `avc-test-app-1` (`/opt/avc-test`, test.check.answertrackerai.com, Polar sandbox, $0): keep. `ghl-db-1` (old Postgres of GHL App 1, before SQLite on 19 Dec): keep as the fallback until an off-VM backup of `ghl-app.db` exists and a restore was tried; retiring it is Dvir's yes. `avc-preview-app-1` (`/opt/avc-preview`, the 4 Dec preview): not needed; DOM stops it (files kept) in a session with SSH.
 - **Backups: none automatic and none off the VM** (no timer, no boot-volume backup policy, no bucket). Manual copies before deploys sit on the same disk: `/opt/ghl/backups/`, `/opt/audit/backups/`. AVC orders live in the private orders repo on GitHub. No data restore was ever tried. Gap B-1.
 
@@ -46,7 +46,7 @@ Gavriel, on the VM (as the sudo user). Ask Dvir's yes for this setup first. Prin
    `command="/usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAA... dom-deploy`
 7. Gavriel gives Dvir the host key line: `ssh-keyscan -t ed25519 <public host name or IP>` (public data, safe to paste).
 8. Dvir, in GitHub: Settings → Environments → `oracle-vm` (created by the first run) → add the secrets `VM_DEPLOY_SSH_KEY` (the whole private file `dom-deploy`), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 7). Then he deletes the private file from his machine or keeps it only in his password manager. Optional: under the environment, "Deployment branches" = `main` only.
-9. Dry run: Actions → `deploy-vm` → Run workflow, product `api`, sha = the full live API commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
+9. Dry run: Actions → `deploy-vm` → Run workflow, product `letters`, sha = the full live Letters commit (not `api` until its next deploy: its image tag is a short sha, so dom-deploy would rebuild it and has no way back that one time). Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
 
 ### Steps 5 to 9 by DOM on Dvir's Mac (27 Dec 2026, replaces the hand work above)
 Why there: only that machine has the VM's SSH entry, and a cloud session's GitHub access cannot read or write environment secrets. Dvir asks for it in a local Claude Code session, is present, and does any GitHub login himself. DOM never prints or reads the private file.

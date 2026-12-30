@@ -1,0 +1,13 @@
+[Unit]
+Description=Memory floor keep-alive for Oracle Always Free idle-reclaim rule
+After=network.target
+[Service]
+Environment=FLOOR_GIB=2.8
+ExecStart=/usr/bin/python3 /usr/local/bin/mem-floor.py
+Nice=19
+CPUWeight=1
+MemoryMax=6G
+OOMScoreAdjust=900
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
