@@ -15,7 +15,7 @@ Three free scheduled jobs, and the deploy job at the end. A green run writes not
 ## Weekly check (`scripts/weekly-check.ts`, `ops/weekly.jsonl`)
 - **What (Dvir, 31 Dec 2026):** is the database filling up, did anything get slower, is there a known security hole. Not a test of features: that is the weekly QA.
 - **When:** Sundays, a scheduled cloud session of DOM runs `npm run weekly-check`, reads the table, looks into every line marked `LOOK`, fixes what is small, and tells Dvir in two or three sentences.
-- **Reads:** per site the middle of 7 GETs; from Letter Heron's `/health` the field `room`: free disk (one server, so it is the disk of all sites), both database sizes, highest memory, the slowest 5% of pages; from GitHub the last week's runs on `main` (failed ones, time of each test job); `npm audit`; the size of the repo.
+- **Reads:** per site the middle of 7 GETs (not the domain API: a cloud session cannot reach its address, and the daily `ops-health` does it); from Letter Heron's `/health` the field `room`: free disk (one server, so it is the disk of all sites), both database sizes, highest memory, the slowest 5% of pages; from GitHub the last week's runs on `main` (failed ones, time of each test job); `npm audit`; the size of the repo.
 - **Writes:** one row to `ops/weekly.jsonl`, which the next week is compared with. Sizes and times only.
 - **`LOOK` when:** a fixed limit is passed (`LIMITS` in the script), or a number is 1.5 times the middle of the last four weeks and the change is big enough to matter.
 

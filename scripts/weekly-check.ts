@@ -3,11 +3,11 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { API_BASE, AVC_BASE, GHL_BASE, LETTERS_BASE } from './ops-health.js';
+import { AVC_BASE, GHL_BASE, LETTERS_BASE } from './ops-health.js';
 
 const HISTORY = 'ops/weekly.jsonl';
 const SITES: Record<string, string> = {
-  letters_ms: `${LETTERS_BASE}/`, letters_order_ms: `${LETTERS_BASE}/letter`, avc_ms: `${AVC_BASE}/`, ghl_ms: `${GHL_BASE}/health`, api_ms: `${API_BASE}/health/ping`,
+  letters_ms: `${LETTERS_BASE}/`, letters_order_ms: `${LETTERS_BASE}/letter`, avc_ms: `${AVC_BASE}/`, ghl_ms: `${GHL_BASE}/health`,
 };
 export type Numbers = Record<string, number | null>;
 export interface Row { day: string; numbers: Numbers }
@@ -15,7 +15,7 @@ export interface Row { day: string; numbers: Numbers }
 /** A number past its limit is always looked at. `min` = too little of it. */
 export const LIMITS: Record<string, { max?: number; min?: number }> = {
   disk_free_gb: { min: 8 }, disk_used_percent: { max: 80 }, orders_mb: { max: 2500 }, visits_mb: { max: 500 }, memory_mb: { max: 1500 }, slow_page_ms: { max: 300 },
-  letters_ms: { max: 1500 }, letters_order_ms: { max: 1500 }, avc_ms: { max: 2000 }, ghl_ms: { max: 1500 }, api_ms: { max: 1500 },
+  letters_ms: { max: 1500 }, letters_order_ms: { max: 1500 }, avc_ms: { max: 2000 }, ghl_ms: { max: 1500 },
   failed_runs: { max: 3 }, holes_high: { max: 0 },
 };
 /** Smaller changes than this are noise, whatever their share. */
