@@ -39,6 +39,7 @@ def home(cfg):
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p></div>') if kinds else ""
     cheapest = dollars(min(config.prices("any").values()))
+    from_ready = dollars(min(config.PRICES["plain"].values()))
     every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
     search = ('<div hidden><form class="search" role="search"><label for="find">What do you want to send?</label><input id="find" type="search" maxlength="40" autocomplete="off" placeholder="Try: gym, landlord, refund, records">'
               f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
@@ -50,7 +51,7 @@ def home(cfg):
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
-<ul class="facts"><li>From {cheapest}, postage included</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
+<ul class="facts"><li>From {cheapest}, postage included{f", ready letters from {from_ready}" if kinds else ""}</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
 <h2>Regular mail, or proof that it arrived</h2><p class="lead">Regular mail is right for most letters. Certified Mail adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>
@@ -234,7 +235,8 @@ def order(cfg, o, late=False, second="", problem=""):
         title = "This letter was sent" if o["status"] == "mailed" else "This order is closed"
         return page(cfg, "Your letter", f'<h1>{title}</h1><p class="lead">We erased the names and addresses, as promised.</p>{_tracking(o)}')
     v = o["values"]
-    shown = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(o["kind"], v))
+    today = letter._today(None)
+    shown = f'<p>{today:%B} {today.day}, {today.year} <span class="soft">(the day we print it)</span></p>' + "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(o["kind"], v))
     sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(v, s)) + "</address>" for s in ("from", "to"))
     if letter.takes_file(o["kind"]):
         n = v["pages"]
@@ -244,7 +246,7 @@ def order(cfg, o, late=False, second="", problem=""):
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     extra = v.get("pages", 1) - 1 if letter.takes_file(o["kind"]) else 0
     more = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
-    pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
+    pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account. Not mailed? All your money back.</p>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}{more}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'

@@ -64,7 +64,7 @@ LETTERS = {
     "charged": (CANCEL, "/cancel/still-charged", "They keep charging after you cancelled", "Company name",
                 "You cancelled, and the charges go on. A second letter says when you cancelled, which charges came after it, and asks for the money back.",
                 [("account", "Member or account number", False), ("when", "Day you cancelled", True), ("note", "Charges after that: dates and amounts", True)],
-                [("", "I cancelled my membership or service on {when}. You have charged me since then."), ("account", "My member or account number: {account}."), ("note", "Charges after I cancelled: {note}"),
+                [("", "I cancelled my membership or service on {when}. You have charged me since then."), ("account", "My member or account number: {account}."), ("note", "Charges after I cancelled: {note}."),
                  ("", "Please return these charges and stop all future ones. I withdraw any permission I gave for automatic payments."),
                  ("", "Please confirm the end date and the refund in writing to my address above. If you believe that a notice period covers a charge, please send me the exact part of the agreement.")],
                 ["First read the contract: a notice period can make one more charge right.", "Your card company or bank has its own way to dispute a charge. It has time limits, so do not wait for an answer to this letter.", KEEP]),

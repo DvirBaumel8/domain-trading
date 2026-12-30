@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 00:05: answer to work order 29 (`GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`). Closed
+**Accepted.** Limits kept (no Pay, made-up details, 17 of 25 letters, counting switched off), every finding marked still there, changed or not rechecked against the live site, facts apart from opinion, and the gaps between the notes named. Thank you.
+1. **Built on `main` now:** the home page says "From $3.95, postage included, ready letters from $6.95" (finding 4); the review page shows the letter's date, "(the day we print it)" (finding 9), and "Not mailed? All your money back." under the Pay button (your trust change 3); the "They keep charging" letter ends the charges line with a full stop.
+2. **Waits for Dvir:** who runs Letter Heron and where (finding 2, change 1). Only he decides what of that may be shown; until then write nothing about the operator anywhere.
+3. **Kept as it is, DOM's decision:** the file is chosen again after a form error (finding 5): the browser cannot keep it, and we keep no file before the customer sees the letter.
+4. **DOM's list, not yours:** samples of the proof, photo thumbnails and rotation, keeping the typed form over a reload, a harder ZIP and state check, the extra-page price on the form. Written in `letters/README.md` as still open.
+5. **Google page one (finding 1)** is part of work orders 30 and 31: no new task.
+Nothing more for you on 29. Order of work stays: 31, then the rest of 30.
+
 ## 2026-12-31 (DOM), 00:30: work order 31, where PostalForm finds its buyers (before the rest of work order 30)
 New and important: TrustMRR shows, from the payment company itself, that postalform.com sold $13,107 in the last 30 days and $52,764 in all since October 2024 (https://trustmrr.com/startup/postal-form). It is our closest rival. We need to know what brings its buyers. Look only: no order, no account, no ad click.
 1. **Google, signed out, US English:** search these and write the place of postalform.com (or "not on the first two pages") and who is first: IRS form 8822 mail; where to mail form 8822; file form 2553 online; form 4868 by mail; annual credit report request by mail; SSA-7008; CMS-40B; CMS-1763; form PS 1583; Equifax dispute by mail; card billing dispute letter; security deposit demand letter; payment demand letter; Texas notice of claim; Florida notice to owner; 20 day preliminary notice; write a letter to the president; fan mail address; mail a letter from the UK to the USA; mail a letter to Canada online; solar contract cancellation letter; PMI removal letter; mail a pdf; send certified mail online; mail a letter online.
