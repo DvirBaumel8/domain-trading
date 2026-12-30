@@ -120,8 +120,12 @@ def form(cfg, kind, values, errors):
             words += '<p class="soft">For your privacy the browser does not keep the file. Please choose it again.</p>'
     mail = f("email") + '<p class="soft">We write only about this letter: when it is on its way, its tracking number, or your money back.</p>' if cfg.mails else ""
     top = '<p class="err" role="alert">Please fix the marked fields.</p>' if errors else ""
-    title, about, more = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "")
+    title, about, more, asked = _guide(kind) if kind in guides.GUIDES else (k["title"], k["intro"], "", "")
     facts = ""
+    if kind == "charged":           # people come here with a question first, and maybe with a letter after it
+        facts = f'<div class="card"><h2>What to do now</h2>{asked}</div><h2>Send the second letter</h2>'
+    elif asked:
+        more += f"<h2>Questions</h2>{asked}"
     if "slug" in k:
         about, facts, more = _company(kind)
     elif kind == "gym":
@@ -138,13 +142,13 @@ def form(cfg, kind, values, errors):
 
 
 def _guide(kind):
-    """(heading, search description, a sample letter and questions) for the letters people search for most."""
+    """(heading, search description, a sample letter, questions) for the letters people search for most."""
     title, about, answers, asked = guides.GUIDES[kind]
     values = {"account": "", "note": "", **guides.DANA, **answers}
     sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(values, s)) + "</address>" for s in ("from", "to"))
     words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
     return title, about, (f'<h2>Sample letter</h2><p class="soft">With made-up details. Yours is written from what you fill in, and you read it before you pay.</p>'
-                          f'<div class="letter">{sides}{words}</div><h2>Questions</h2>{questions(asked)}')
+                          f'<div class="letter">{sides}{words}</div>'), questions(asked)
 
 
 def _company(kind):
@@ -158,7 +162,7 @@ def _company(kind):
     values = {**guides.DANA, "to_name": c.get("sample", c["name"]), **letter.KINDS[kind]["start"], "account": "A-10234", "note": ""}
     words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
     return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">With a made-up name and number. Yours is written from what you fill in, and you read it before you pay.</p>'
-        f'<div class="letter">{words}</div><h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel">Other things to cancel by mail</a></p>')
+        f'<div class="letter">{words}</div><h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel/still-charged">Still charged after you cancelled? What to do</a></p><p><a href="/cancel">Other things to cancel by mail</a></p>')
 
 
 COUNTS = {"postmark": "Postmark", "arrival": "Arrival day", "": "Not said"}

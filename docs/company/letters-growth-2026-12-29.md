@@ -31,6 +31,8 @@ One sentence for the whole site: **the right letter, to the right address, with 
 5. **Built in the site:** titles in the words people type, sitemap, share picture, breadcrumb and business facts for search engines; Search Console and Bing in the Mac session. After 30 days live: improve the pages that sit in places 5 to 20, and add only next to what sold.
 **Honest time line:** first visits from small searches in 1 to 3 months, a real flow in 6 to 12, if at all.
 
+**Built 30 Dec:** `/cancel/still-charged`, for the searches "gym says it never received my cancellation letter", "company keeps charging after cancellation letter" and "proof of mailing a cancellation letter" (work order 26: weak first pages, almost no letter seller on them). It has a guide and a ready second letter.
+
 ## 4. Paid ads: only as a small, capped test
 What is left per letter, after printer, PayPal and currency: **about $10** on a $19.95 certified cancellation, $6 on a $7.95 letter, $5.50 on a $14.95 file, $3 on a $4.95 file.
 | If this share of visitors buys | Most we can pay for a click, $19.95 letter |

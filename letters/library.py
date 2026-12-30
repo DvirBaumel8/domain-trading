@@ -43,7 +43,7 @@ KEEP = "Keep the tracking number and a copy of the letter."
 
 def _cancel(thing, end="Please end it on the earliest date my agreement allows."):
     return [("", f"This letter is my written notice that I am cancelling my {thing}. {end}"), ("account", "My member or account number: {account}."),
-            ("", "Please stop all future charges to my payment method after that date, and withdraw any permission I gave for automatic payments."),
+            ("", "Please stop all future charges to my payment method after that date. I withdraw any permission I gave for automatic payments."),
             ("note", "{note}"),
             ("", "Please confirm the cancellation in writing to my address above, with the end date and any final amount. "
                  "If you believe a notice period or a fee applies, please send me the exact part of the agreement.")]
@@ -61,6 +61,13 @@ LETTERS = {
                 [("account", "Member or account number", False), ("note", "Anything to add", False)], _cancel("service"),
                 ["Use the address in your contract or on your latest bill.", "Add your account number, so they can find you at once.",
                  "Keep paying until the company confirms the end date, or ask your bank what your options are."]),
+    "charged": (CANCEL, "/cancel/still-charged", "They keep charging after you cancelled", "Company name",
+                "You cancelled, and the charges go on. A second letter says when you cancelled, which charges came after it, and asks for the money back.",
+                [("account", "Member or account number", False), ("when", "Day you cancelled", True), ("note", "Charges after that: dates and amounts", True)],
+                [("", "I cancelled my membership or service on {when}. You have charged me since then."), ("account", "My member or account number: {account}."), ("note", "Charges after I cancelled: {note}"),
+                 ("", "Please return these charges and stop all future ones. I withdraw any permission I gave for automatic payments."),
+                 ("", "Please confirm the end date and the refund in writing to my address above. If you believe that a notice period covers a charge, please send me the exact part of the agreement.")],
+                ["First read the contract: a notice period can make one more charge right.", "Your card company or bank has its own way to dispute a charge. It has time limits, so do not wait for an answer to this letter.", KEEP]),
     "insurance": (CANCEL, "/cancel/insurance", "Cancel an insurance policy by mail", "Insurance company name",
                   "For car, home or renters insurance. We print and mail your written request to end the policy on the day you choose.",
                   [("account", "Policy number", True), ("when", "End the policy on (for example February 1, 2027)", True), ("note", "Anything to add", False)],
