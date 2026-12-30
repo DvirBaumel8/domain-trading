@@ -115,8 +115,8 @@ export interface Inputs {
   usage: Usage | null;
   usageWhy?: string; // why the usage file is missing
   chromeVersion: string | null;
-  /** Does this live commit hold the same Letters code as main? null = cannot tell. */
-  lettersOnMain?: (sha: string) => boolean | null;
+  /** Does this live commit hold the same code as main for that site? null = cannot tell. */
+  codeOnMain?: (sha: string, surface: string) => boolean | null;
   today: string; // YYYY-MM-DD, Asia/Jerusalem
   fetchFn?: Fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -188,22 +188,22 @@ export async function check(inp: Inputs): Promise<Row[]> {
   if (!store) rows.push({ surface: 'apify Store list', field: 'read', expected: 'readable', live: 'unknown', status: 'UNKNOWN', note: storeWhy });
   if (!usage) rows.push({ surface: 'apify usage file', field: 'read', expected: `not older than ${STALE_DAYS} days`, live: 'unknown', status: 'UNKNOWN', note: usageWhy });
 
+  const commitRow = (e: Entry, live: string | null, why: string): Row => {
+    if (e.expected_commit !== 'main' || !live) return compare(e, 'commit', e.expected_commit, live, sameCommit, why);
+    const same = /^[0-9a-f]{40}$/.test(live) ? inp.codeOnMain?.(live, e.surface) ?? null : null;
+    return compare(e, 'commit', 'main', same === null ? null : same ? 'main' : live, (x, y) => x === y, `cannot compare ${live.slice(0, 8)} with main`);
+  };
   for (const e of entries.filter((x) => x.surface !== 'apify-actor')) {
     if (e.surface === 'domain-api') {
       const r = await getJson(fetchFn, `https://${e.host}/health/ping`, hosts, sleep);
       const b = 'error' in r ? null : obj(r.body);
       const why = 'error' in r ? `/health/ping: ${r.error}` : undefined;
-      rows.push(compare(e, 'version', e.expected_version, b ? str(b.version) : null, (x, y) => x === y, why ?? 'no version in the answer'));
-      rows.push(compare(e, 'commit', e.expected_commit, b ? str(b.commit) : null, sameCommit, why ?? 'no commit in the answer'));
+      if (e.expected_commit !== 'main') rows.push(compare(e, 'version', e.expected_version, b ? str(b.version) : null, (x, y) => x === y, why ?? 'no version in the answer'));
+      rows.push(commitRow(e, b ? str(b.commit) : null, why ?? 'no commit in the answer'));
     } else if (e.surface === 'letters') { // public /health: {"ok": true, "commit": "<sha>"}
       const r = await getJson(fetchFn, `https://${e.host}/health`, hosts, sleep);
       const b = 'error' in r ? null : obj(r.body);
-      const live = b ? str(b.commit) : null;
-      const why = 'error' in r ? `/health: ${r.error}` : 'no commit in the answer';
-      if (e.expected_commit === 'main' && live) {
-        const same = /^[0-9a-f]{40}$/.test(live) ? inp.lettersOnMain?.(live) ?? null : null;
-        rows.push(compare(e, 'commit', 'main', same === null ? null : same ? 'main' : live, (x, y) => x === y, `cannot compare ${live.slice(0, 8)} with main`));
-      } else rows.push(compare(e, 'commit', e.expected_commit, live, sameCommit, why));
+      rows.push(commitRow(e, b ? str(b.commit) : null, 'error' in r ? `/health: ${r.error}` : 'no commit in the answer'));
     } else if (e.surface === 'chrome-extension') {
       rows.push(compare(e, 'version (repo package)', e.expected_version, inp.chromeVersion, (x, y) => x === y, 'chrome-ext/manifest.json not readable'));
       rows.push({ surface: e.name, field: 'public (Web Store)', expected: String(e.expected_public), live: 'not checked', status: 'NOT CHECKED', note: 'no Store item id recorded; the Store has no public API without one' });
@@ -237,9 +237,16 @@ export function latestUsage(dir: string): { usage: Usage | null; why: string } {
   try { return { usage: JSON.parse(readFileSync(join(dir, last), 'utf8')) as Usage, why: '' }; } catch { return { usage: null, why: `${last} is not JSON` }; }
 }
 
-/** git diff over the paths dom-deploy builds Letters from: the same rule that lets it skip a deploy. */
-export function lettersOnMain(sha: string): boolean | null {
-  try { execFileSync('git', ['diff', '--quiet', sha, 'HEAD', '--', 'letters', 'libs/py/opslog'], { stdio: 'ignore' }); return true; }
+/** What each self-deploying site is built from: the PATHS of deploy/vm/dom-deploy.sh. */
+export const DEPLOY_PATHS: Record<string, string[]> = {
+  'domain-api': ['src', 'data', 'shared', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.build.json', 'deploy/domain-api'],
+  letters: ['letters', 'libs/py/opslog'],
+};
+
+export function codeOnMain(sha: string, surface: string): boolean | null {
+  const paths = DEPLOY_PATHS[surface];
+  if (!paths) return null;
+  try { execFileSync('git', ['diff', '--quiet', sha, 'HEAD', '--', ...paths], { stdio: 'ignore' }); return true; }
   catch (e) { return (e as { status?: number }).status === 1 ? false : null; }
 }
 
@@ -265,7 +272,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   else if (dir) ({ usage, why: usageWhy } = latestUsage(dir));
   let chromeVersion: string | null = null;
   try { chromeVersion = str(obj(JSON.parse(readFileSync(arg('--chrome-manifest') ?? 'chrome-ext/manifest.json', 'utf8'))).version); } catch { /* unknown */ }
-  const rows = await check({ manifest, usage, usageWhy, chromeVersion, lettersOnMain, today: israelDate() });
+  const rows = await check({ manifest, usage, usageWhy, chromeVersion, codeOnMain, today: israelDate() });
   const { text, exit } = render(rows, new Date().toISOString());
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);

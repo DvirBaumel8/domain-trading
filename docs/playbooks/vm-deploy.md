@@ -5,7 +5,7 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 ## What runs on the VM
 | App | Folder on VM | Public address | Live commit (manifest, 22 Dec) | Rollback |
 |---|---|---|---|---|
-| Domain API | `/opt/domain-api` | domain-trading-api.92.4.213.108.sslip.io | 7.12.0 `d41941fe` | previous image |
+| Domain API | `/opt/domain-api` | domain-trading-api.92.4.213.108.sslip.io | deploys itself since 30 Dec 2026 | previous image |
 | AI Visibility Check (AVC) | `/opt/avc` | check.answertrackerai.com | `2b95162a` | `0ef5e02d` |
 | GHL App 1 | `/opt/ghl` | answertrackerai.com | `8c9f623b` | `0ef5e02d` |
 | GHL App 2 | `/opt/audit` | audit.answertrackerai.com | unknown (inferred `bf7c516f`) | previous image |

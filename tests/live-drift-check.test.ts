@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, passthrough } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { allowedUrl, check, latestUsage, manifestProblems, render, STORE_URL, type Entry, type Fetch, type Manifest, type Usage } from '../scripts/live-drift-check.js';
+import { DEPLOY_PATHS, allowedUrl, check, latestUsage, manifestProblems, render, STORE_URL, type Entry, type Fetch, type Manifest, type Usage } from '../scripts/live-drift-check.js';
 import { mswServer } from './setup/network.js';
 
 const API_HOST = 'domain-trading-api.92.4.213.108.sslip.io';
@@ -163,7 +163,7 @@ describe('acceptance tests (mocked, $0)', () => {
     m.entries[0]!.expected_commit = 'main';
     for (const [same, status] of [[true, 'MATCH'], [false, 'MISMATCH'], [null, 'UNKNOWN']] as const) {
       const f = fake({ letters: { ok: true, commit: '31957a12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } });
-      const rows = await check({ manifest: m, usage: null, chromeVersion: null, today: '2026-12-19', fetchFn: f.fetchFn, sleep: noSleep, lettersOnMain: () => same });
+      const rows = await check({ manifest: m, usage: null, chromeVersion: null, today: '2026-12-19', fetchFn: f.fetchFn, sleep: noSleep, codeOnMain: () => same });
       expect(rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status }));
     }
     const gone = await run(m, null, {});
@@ -187,6 +187,11 @@ describe('the real manifest (ops/live-manifest.json)', () => {
     expect(p.expected_build).toBe('0.1.10');
     expect(p.known_drift ?? []).toEqual([]);
     expect(JSON.stringify(p)).not.toMatch(/waiting for Dvir/i);
+  });
+  it('the paths compared with main are the ones dom-deploy builds from', () => {
+    const sh = readFileSync('deploy/vm/dom-deploy.sh', 'utf8');
+    expect(sh).toContain(`api) PATHS=(${DEPLOY_PATHS['domain-api']!.join(' ')})`);
+    expect(sh).toContain(`letters) PATHS=(${DEPLOY_PATHS.letters!.join(' ')})`);
   });
   it('every unknown expected value carries its reason', () => {
     const raw = m.entries as unknown as Record<string, unknown>[];
