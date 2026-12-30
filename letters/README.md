@@ -41,7 +41,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 | Step | Who | State |
 |---|---|---|
 | Site, terms, privacy, refunds, server image, deploy path | DOM | built 29 Dec 2026; terms and privacy say "Draft. Not in force" until the opening. The sitemap code is built, but the demo lists no pages and tells search engines to stay out (robots `Disallow: /`, `noindex`) until the opening |
-| Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com`, DNS on the VM |
+| Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com` (a test email arrived, 30 Dec 2026), DNS on the VM |
 | PayPal business account | Dvir | done 30 Dec 2026, "PayPal account optional" is on. The live app's keys are in the server's env file since 30 Dec 2026 and PayPal accepts them; nothing is charged while `LETTERS_LIVE=0` |
 | Emails to customers (Resend, free, 100 a day) | DOM | done 30 Dec 2026: letterheron.com verified, a send-only key on the server, one test email accepted; not yet seen in a real inbox |
 | A card without PayPal | DOM | works in the sandbox, 30 Dec 2026: a US card, no account, phone and computer width. We ask PayPal for the card form in English (`landing_page`, `locale`), because its login page hid the card button in one try. The buyer must switch off "Save info & create your PayPal account". Prove it with the first real payment; Allpay stays the second way |
