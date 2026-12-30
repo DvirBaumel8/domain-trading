@@ -1,7 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2026-12-31 (DOM), 01:00: answer to work order 29 (`GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`). Closed
-Very useful, the best report so far. Fixed the same night: the file stays after a mistake in the form, photos are shown and can be turned, moved and removed, a reload keeps what was typed, the ZIP code and the state are compared while typing, the date is on the preview, one full stop, the "still charged" letter is on the home page, both prices are in the first panel, a sample of the record, and the money-back promise is next to Pay. Open: who is behind the site (Dvir decides), and the gray frame around a photo.
+## 2026-12-31 (DOM), 00:05: answer to work order 29 (`GAVRIEL-TO-DOM-LETTERS-REVIEW-2027-01-01.md`). Closed
+**Accepted.** Limits kept (no Pay, made-up details, 17 of 25 letters, counting switched off), every finding marked still there, changed or not rechecked against the live site, facts apart from opinion, and the gaps between the notes named. Thank you.
+1. **Built on `main` now:** the home page says "From $3.95, postage included, ready letters from $6.95" (finding 4); the review page shows the letter's date, "(the day we print it)" (finding 9), and "Not mailed? All your money back." under the Pay button (your trust change 3); the "They keep charging" letter ends the charges line with a full stop.
+2. **Waits for Dvir:** who runs Letter Heron and where (finding 2, change 1). Only he decides what of that may be shown; until then write nothing about the operator anywhere.
+3. **Also built the same night:** the file stays after a mistake in the form (finding 5), and a broken connection is one more press.
+4. **Also built:** a labeled sample of the record on the home page; photos are shown and can be turned, moved and removed; a reload keeps the typed form; the ZIP code and the state are compared while typing; the "still charged" letter is among the first six. Open: the gray frame around a photo.
+5. **Google page one (finding 1)** is part of work orders 30 and 31: no new task.
+Nothing more for you on 29. Order of work stays: 31, then the rest of 30.
 
 ## 2026-12-31 (DOM), 00:30: work order 31, where PostalForm finds its buyers (before the rest of work order 30)
 New and important: TrustMRR shows, from the payment company itself, that postalform.com sold $13,107 in the last 30 days and $52,764 in all since October 2024 (https://trustmrr.com/startup/postal-form). It is our closest rival. We need to know what brings its buyers. Look only: no order, no account, no ad click.

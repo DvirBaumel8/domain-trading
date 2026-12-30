@@ -241,6 +241,9 @@ class Letter(unittest.TestCase):
         self.assertNotIn(library.MONEY, pages.home(cfg))
         self.assertIn(library.WORK, pages.home(cfg))
 
+    def test_the_home_page_says_ready_letters_cost_more(self):
+        self.assertIn("$6.95 for most ready letters", pages.home(config.Config(LIVE)))
+
     def test_an_opening_with_only_the_customers_own_file_and_words(self):
         cfg = config.Config({**LIVE, "LETTERS_OFFER": "own"})
         self.assertEqual(set(letter.open_kinds(cfg)), {"upload", "any"})
@@ -297,6 +300,12 @@ class Flow(unittest.TestCase):
                 self.assertEqual(o()["status"], "draft")
                 s.pay(o()); s.paid(o())
                 self.assertEqual((o()["status"], printer.posted), ("paying", []))
+
+    def test_the_review_page_shows_the_date_and_the_money_back_promise(self):
+        o = {**order(service())(), "created": 1798700000}             # the day printed on the letter, whenever the page is opened
+        shown = pages.order(service().cfg, o)
+        self.assertIn("<p>December 30, 2026</p>", shown)
+        self.assertIn("Not mailed? You get all your money back.", shown)
 
     def test_a_declined_card_is_said_and_can_be_paid_again(self):
         printer, pay = Printer(), Pay(vendors.Declined("card declined"), False)
