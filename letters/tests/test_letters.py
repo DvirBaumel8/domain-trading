@@ -433,7 +433,7 @@ class Flow(unittest.TestCase):
         self.assertEqual(done()["values"]["to_name"], "Example Gym")          # certified: we may have to mail it again
         s.clock.t += 5 * 86400
         s.tick()
-        self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1995, "P1"))
+        self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1695, "P1"))
 
     def mailed(self, printer, days=31, **changes):
         s = service(printer=printer)
@@ -615,7 +615,7 @@ class Upload(unittest.TestCase):
         link, _, errors = s.draft("upload", {**self.ADDRESSES, "service": "certified"}, [pdf])
         self.assertEqual(errors, {})
         o = s.store.by_link(link)
-        self.assertEqual((o["cents"], o["values"]["pages"]), (1495 + 4 * config.EXTRA_PAGE, 5))
+        self.assertEqual((o["cents"], o["values"]["pages"]), (1195 + 4 * config.EXTRA_PAGE, 5))
         s.pay(o); s.paid(s.store.by_link(link))
         self.assertEqual(printer.posted[0][1], pdf)
         s.store._clock = lambda: Clock.t + 66 * 86400
@@ -654,7 +654,7 @@ class Upload(unittest.TestCase):
         self.assertEqual(errors, {})
         o = s.store.by_link(link)
         self.assertEqual(letter.address(o["values"], "to"), ["IRS Form SS-8 Determinations", "PO Box 630", "Stop 631", "Holtsville, NY 11742-0630"])
-        self.assertEqual(o["cents"], 1495 + 4 * config.EXTRA_PAGE)
+        self.assertEqual(o["cents"], 1195 + 4 * config.EXTRA_PAGE)
         self.assertIn("file", s.draft("form-irs-ss-8", {**mine, "service": "certified"}, [])[2])
         s.pay(o); s.paid(s.store.by_link(link))
         self.assertEqual(len(printer.posted), 1)
@@ -893,7 +893,7 @@ class Web(unittest.TestCase):
         body = self.ask("GET", page)[2].decode()
         self.assertIn("&lt;script&gt;", body)
         self.assertNotIn("<script>", body)
-        self.assertIn("Pay $19.95", body)
+        self.assertIn("Pay $16.95", body)
         self.assertEqual(self.ask("GET", page + "/letter.pdf")[1]["Content-Type"], "application/pdf")
         self.assertIn(b"500 Main St", self.ask("GET", page + "/edit")[2])
         paid = self.ask("POST", page + "/pay")[1]["Location"]
@@ -956,7 +956,7 @@ class Web(unittest.TestCase):
         status, h, _ = self.send_file(good, pdf)
         self.assertEqual(status, 303)
         page = self.ask("GET", h["Location"])[2]
-        for part in (b"Pay $5.20", b"2 pages", b"one side", b"Open your file"):
+        for part in (b"Pay $4.20", b"2 pages", b"one side", b"Open your file"):
             self.assertIn(part, page)
         self.assertEqual(self.ask("GET", h["Location"] + "/letter.pdf")[2], pdf)
         self.assertIn(b"US Letter size", self.send_file(good, own_pdf(size="A4"))[2])
@@ -973,14 +973,14 @@ class Web(unittest.TestCase):
         status, h, _ = self.send_file({**Upload.ADDRESSES, "service": "certified"}, own_pdf(2), "/form/va-21-4138")
         self.assertEqual(status, 303)
         body = self.ask("GET", h["Location"])[2]
-        for part in (b"Janesville, WI 53547-4444", b"Pay $15.20", b"Open your file"):
+        for part in (b"Janesville, WI 53547-4444", b"Pay $12.20", b"Open your file"):
             self.assertIn(part, body)
 
     def test_regular_letter_in_demo(self):
         status, h, _ = self.ask("POST", "/letter", {**GOOD, "service": "first_class", "body": "Hello\n\n<b>you</b>"})
         self.assertEqual(status, 303)
         body = self.ask("GET", h["Location"])[2]
-        for part in (b"Pay $4.95", b"First-Class", b"&lt;b&gt;you&lt;/b&gt;"):
+        for part in (b"Pay $3.95", b"First-Class", b"&lt;b&gt;you&lt;/b&gt;"):
             self.assertIn(part, body)
         self.assertIn(b"Hello\n\n&lt;b&gt;", self.ask("GET", h["Location"] + "/edit")[2])
         for path in letter.PATHS:

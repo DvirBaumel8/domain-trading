@@ -19,7 +19,7 @@ One sentence for the whole site: **the right letter, to the right address, with 
 **The neutral opinion (Gavriel and a second bot, 29 Dec, `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`): change, do not stop.** Easy to use and well written, but dearer than PostalForm and Mailform, nothing shows who is behind it, and the gym letter started on the dearest option. Estimate after 3 months on sale: 0 to 10 letters a month (the second bot: up to 30 to 60). What DOM did and proposes:
 - **Preselected option:** fixed 29 Dec. Every ready letter starts on Certified Mail, not on Return Receipt.
 - **"Draft. Not in force":** goes away by itself on the day of opening.
-- **Prices, proposed, waiting for Dvir:** own file $3.95, $11.95, $14.95 (now $4.95, $14.95, $17.95); ready letter $6.95, $16.95, $19.95 (now $7.95, $19.95, $22.95). Left per letter: about $2.30 to $2.80 on a file, $5 to $7.50 on a ready letter. That is near PostalForm on files and $2 to $3 under CancelStamp on cancellations.
+- **Prices, approved by Dvir on 30 Dec and set:** own file $3.95, $11.95, $14.95 (before: $4.95, $14.95, $17.95); ready letter $6.95, $16.95, $19.95 (before: $7.95, $19.95, $22.95). Left per letter: about $2.30 to $2.80 on a file, $5 to $7.50 on a ready letter. That is near PostalForm on files and $2 to $3 under CancelStamp on cancellations.
 - **Who is behind it:** a photo of a real letter we mailed, and the first real reviews. Never invented.
 
 ## 3. Google: win many small searches, not one big one
@@ -34,14 +34,14 @@ One sentence for the whole site: **the right letter, to the right address, with 
 **Built 30 Dec:** `/cancel/still-charged`, for the searches "gym says it never received my cancellation letter", "company keeps charging after cancellation letter" and "proof of mailing a cancellation letter" (work order 26: weak first pages, almost no letter seller on them). It has a guide and a ready second letter.
 
 ## 4. Paid ads: only as a small, capped test
-What is left per letter, after printer, PayPal and currency: **about $10** on a $19.95 certified cancellation, $6 on a $7.95 letter, $5.50 on a $14.95 file, $3 on a $4.95 file.
-| If this share of visitors buys | Most we can pay for a click, $19.95 letter |
+What is left per letter, after printer, PayPal and currency: **about $7.50** on a $16.95 certified cancellation, $5 on a $6.95 letter, $2.80 on an $11.95 file, $2.30 on a $3.95 file.
+| If this share of visitors buys | Most we can pay for a click, $16.95 letter |
 |---|---|
-| 3% | $0.30 |
-| 5% | $0.50 |
-| 8% | $0.80 |
+| 3% | $0.22 |
+| 5% | $0.37 |
+| 8% | $0.60 |
 - The average Google click costs about $5.42, and legal words $6.75 to $9.87 (2026 averages, read through search only). So broad ads lose money for certain.
-- **What to try, after the first 10 letters sold without ads:** exact phrases only ("[company] cancellation address", "mail cancellation letter for me"), people in the US only, at most $0.60 a click, $5 a day, $75 in all. Stop at $75, or after 100 clicks without a sale. The aim is to learn which words buy, not profit.
+- **What to try, after the first 10 letters sold without ads:** exact phrases only ("[company] cancellation address", "mail cancellation letter for me"), people in the US only, at most $0.40 a click, $5 a day, $75 in all. Stop at $75, or after 100 clicks without a sale. The aim is to learn which words buy, not profit.
 - A company name in an ad is allowed for an informational or reseller site if it is not confusing; the owner can complain. No official forms in ads: Google limits "government documents and services".
 - Every dollar and the start need Dvir's own yes for that action.
 
@@ -57,4 +57,4 @@ What is left per letter, after printer, PayPal and currency: **about $10** on a 
 | 30 days live | 300 Google showings a day, 3 letters sold | Fewer than 50 showings: the pages are wrong, not the number of pages |
 | 60 days | 10 letters, 1 in 30 visitors buys | Visitors and no buyers: price, trust or the wrong visitors |
 | 90 days | 30 letters a month | Fewer than 10 in all: stop building pages, keep the site running |
-**What thousands a month takes:** $2,000 left a month is about 250 letters, or about 8,000 visitors at 1 in 30. The biggest rival says it handles 24,410 cancellations a month, so the demand exists; our share is not proven.
+**What thousands a month takes:** $2,000 left a month is about 330 letters at $6 each, or about 10,000 visitors at 1 in 30. The biggest rival says it handles 24,410 cancellations a month, so the demand exists; our share is not proven.

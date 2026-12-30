@@ -44,7 +44,7 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 52 everyday lette
 | Name and .com (trademark search first), with a help address on it | DOM | done 29 Dec 2026: **Letter Heron**, letterheron.com, `help@letterheron.com`, DNS on the VM |
 | PayPal: he has an account (29 Dec). Is it a business one? App keys straight into the server's env file | Dvir | open |
 | Lob account (free; a card only for live letters, a separate yes) | Gavriel with Dvir at the login, work order 22 | approved 29 Dec 2026 |
-| Prices in `config.py` | Dvir's yes | open |
+| Prices in `config.py` | Dvir | approved 30 Dec 2026 |
 | Proofs with a Lob **test** key (free): `proof.py` renders 5 made-up letters (own words, files with text at the edges and fonts not inside the file, certified, 9 pages) | Gavriel runs it, DOM reads them | work order 22 |
 | One PayPal sandbox order (`PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET` in the demo's env file; play money, the printer stays the demo one): is a card offered without a PayPal account, does the receipt show the order page | DOM on Dvir's Mac, 30 Dec | needs the PayPal login |
 | Lob's terms text against our `/terms` ("substantively the same"; DOM could not open the page) | DOM, Dvir reads the page | open |
@@ -56,10 +56,10 @@ Later, for the letters we write: the laws in `library.LAWS` read on their offici
 ## Next to the rivals (29 Dec 2026, eight sites read: PostalForm, CancelStamp, Postbye, Mailform, LetterStream, OnlineCertifiedMail, PieterPost, Send Certified Mail; Gavriel's neutral opinion: `docs/requests/GAVRIEL-TO-DOM-NEUTRAL-LETTERS-2026-12-30.md`)
 Closed that night: a brand and a logo, a menu, prices in sight, Help, Contact, a picture of the letter, the steps of an order, a sample letter and questions on the six most searched letters, the browser fills in the sender's address.
 Closed next, on Dvir's word ("first close these gaps", the business name is the site's name): Letter Heron named in Terms and Contact; the ZIP code fills in city and state, and the address is checked before paying (`addresses.py`); an email when the letter leaves (`RESEND_API_KEY`; without it a live site does not ask for an email); photos and Word files; a "How did it go?" line on the order page.
-Closed after work order 25: a ready letter starts on Certified Mail ($19.95), not on the dearest choice with return receipt.
+Closed after work order 25: a ready letter starts on Certified Mail, not on the dearest choice with return receipt.
 Still open, by value (Gavriel and a second bot both say "change, do not open as it is"):
 1. **Trust:** no reviews (only from real customers, with their yes, never invented), no phone or street address, terms and privacy still a draft. Rivals show reviews, years in business or a named operator.
-2. **Price:** above the closest no-account rivals. One page, regular and certified: ours $4.95 and $14.95 (own file), $7.95 and $19.95 (ready letter); PostalForm $3.40 and $11.40; Mailform $2.99 and $11.98; CancelStamp $9.95 and $19.95; Postbye $23.99 then a subscription; with an account, LetterStream $1.27 and $8.63, Send Certified Mail $8.43 certified. Lob costs us about $1.10 a regular letter and $8.26 certified, before PayPal's fee. Prices are Dvir's decision (`config.py`).
+2. **Price:** lowered on 30 Dec 2026 with Dvir's yes: one page, regular, certified, certified with return receipt: $3.95, $11.95, $14.95 (own file), $6.95, $16.95, $19.95 (ready letter). Now near the closest no-account rivals and under CancelStamp; PostalForm $3.40 and $11.40; Mailform $2.99 and $11.98; CancelStamp $9.95 and $19.95; Postbye $23.99 then a subscription; with an account, LetterStream $1.27 and $8.63, Send Certified Mail $8.43 certified. Lob costs us about $1.10 a regular letter and $8.26 certified, before PayPal's fee. About $2.30 to $2.80 stays on a file and $5 to $7.50 on a ready letter. A price changes only with Dvir's yes (`config.py`).
 3. **Found:** company pages, 17 on `main`. CancelStamp's public sitemaps list 147 company pages and 79 guides (Gavriel, 29 Dec 2026). Faster mail: PostalForm, from $20.12.
 
 ## Server install (once, on the Oracle VM; the site runs only there)
