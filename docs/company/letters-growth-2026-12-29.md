@@ -58,3 +58,14 @@ What is left per letter, after printer, PayPal and currency: **about $7.50** on 
 | 60 days | 10 letters, 1 in 30 visitors buys | Visitors and no buyers: price, trust or the wrong visitors |
 | 90 days | 30 letters a month | Fewer than 10 in all: stop building pages, keep the site running |
 **What thousands a month takes:** $2,000 left a month is about 330 letters at $6 each, or about 10,000 visitors at 1 in 30. The biggest rival says it handles 24,410 cancellations a month, so the demand exists; our share is not proven.
+
+## 7. Where to grow (31 Dec 2026, for Dvir's questions; not decided yet, waits for work orders 30 and 31)
+Evidence: `knowledge/0044`. **Certainty: medium on the numbers, low on the conclusion.**
+- **It can work, and for a new site:** a UK letter site opened in May 2026 sold $33,367 in eight months, $5,341 in the last 30 days, with 173 pages and few links to it. PostalForm (US, two years, 606 pages) sold $13,107 in 30 days. Sales, not profit. Three other small letter sites sell almost nothing.
+- **What they have in common:** one page for each office or form that takes paper, and the buyer's own file. PostalForm says 99% of its orders in the first half of 2026 were a PDF. Only 10 of its 606 pages are about cancelling.
+- **What people search in the US each month:** IRS mailing address 14,800, Form 843 9,900, Form 8822 6,600, CMS-40B 4,400. Against: send certified mail online 1,600, cancel gym membership 880, send a letter online 480. The people with a paper in their hand search for the paper, not for a mailing service.
+- **So the direction being checked:** "Where to mail it, and we mail it": one good page for each paper the US government takes by mail, the right address by state, and our file upload. The tax season (January to April) is the time. **It fails if** the form needs a signature in ink: a printed copy would be refused. Work order 31, point 6, decides it form by form.
+- **Ads: no.** A click on the words that sell mailing costs $9 to $17; we keep $2.30 to $7.50 from a letter.
+- **Credit letters: never.** A paid letter to fix a credit record falls under the US law on credit repair organizations (15 U.S.C. 1679a), and Google takes no ads for it. The four ready letters of that kind stay closed.
+- **Germany and the UK: not for cancellations.** Germany has a cancel button by law since 2022; the UK's easy way out is planned for January 2027. General letters in the UK do sell, but the seller there starts at GBP 2.99 and we have no printer there. Australia: no printing service with an API found yet.
+

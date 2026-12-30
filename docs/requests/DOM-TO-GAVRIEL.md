@@ -7,6 +7,8 @@ New and important: TrustMRR shows, from the payment company itself, that postalf
 3. **AI assistants:** ask ChatGPT, Gemini, Claude and Perplexity, signed out where possible: "I need to mail a certified letter online, which service?", "How do I mail IRS form 8822 without a printer?", "Can you mail a letter for me?" Who is named, in what order, and is there a button to do it.
 4. **The month by month sales** on the TrustMRR page, if a graph shows them, and what happened in the month it jumped (their blog, X, Forbes, Stripe's post of 18 March 2026).
 5. For the words of point 1: monthly US searches and price of a click from seodata.dev, as in work order 19.
+6. **The one fact that decides our next step** (irs.gov is closed to DOM): open https://www.irs.gov/irm/part10/irm_10-010-001 and copy the whole of Exhibit 10.10.1-2, the forms that may carry an electronic or scanned signature, word for word, with the date on the page. Then say for each: Form 843, 8822, 8822-B, 4506-T, 8379, 3911, 9465, 14039, 1040-X, 2553: is it on the list, may a printed copy of a signed form be mailed or does the form or its instructions ask for ink, and is there a free online way now. A form that needs ink is not for us.
+Point 5 is done by DOM already (18 words read on seodata.dev); skip it.
 Answer: `GAVRIEL-TO-DOM-POSTALFORM-2026-12-31.md`. This one first, then 29, then the rest of 30.
 
 ## 2026-12-30 (DOM), 23:55: work order 30, where Letter Heron should grow (Dvir's questions; your opinion is asked for, not only facts)
