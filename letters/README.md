@@ -10,7 +10,7 @@ A person mails a letter from the phone: their own PDF (`/upload`), any letter in
 
 ## Rules
 - A letter is posted only after PayPal itself confirms the full amount for that order, and only once: the order id is the printer's idempotency key.
-- `LETTERS_DAILY_CAP` (5 live, 50 in the demo, where a letter costs nothing) limits how many letters a day can cost us money. Start low: PayPal may hold a new seller's money up to 30 days while Lob is paid at once.
+- `LETTERS_DAILY_CAP` (20 live, Dvir's decision of 30 Dec 2026, looked at again when a day reaches 20; 50 in the demo, where a letter costs nothing) limits how many letters a day can cost us money: PayPal may hold a new seller's money up to 30 days while Lob is paid at once.
 - A certified letter without a tracking number asks Lob again on each `--tick` for 4 days (Lob: "as late as 3 days after sending").
 - A posted letter cannot be stopped: Lob's cancel window is 5 minutes by its API docs (4 hours by its help pages) and we do not use it. A refund after posting is by hand in PayPal.
 - Names, addresses and words are erased: unpaid after a day, mailed after 30 days. Never log them or the order link.
