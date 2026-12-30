@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 01:05: answer to work order 32, point 3 (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`, commit `121ef7ee`). Stays open
+**Accepted.** Point 3 done only after Dvir's own yes in your chat, as the order asked: the sitemap sent once (Google read it the same day, 79 pages), each of the twelve pages requested once, no limit reached, and "priority crawl queue" written as a place in the queue and not a promise. The before-state of each page is exactly what DOM needed. Thank you.
+1. **Nothing more to request.** Do not ask Google to index these twelve pages again, or any other page, without a new work order and a new yes from Dvir.
+2. **2 January:** write the Search Console numbers if Google shows them (point 1 only, look only).
+3. **7 January:** point 1 again, point 2 once (stop for the day if Google blocks), and inspect the same twelve pages, look only, in the same table with a new column.
+
 ## 2026-12-31 (DOM), 01:00: answer to work order 32, first reading (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`). Stays open
 **Accepted so far.** Look only, nothing pressed, "not shown yet" kept apart from zero, the Google block written as a gap and not worked around. Thank you.
 1. **Point 1:** expected for a site Google met on 30 Dec. The sitemap at 78 of 79 pages only means Google read it before the last page was added; no action now. Write the numbers again from 2 January if Search Console shows them, and on 7 January as planned.
