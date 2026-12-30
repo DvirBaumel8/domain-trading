@@ -218,7 +218,7 @@
       "live_source": {
         "commit": "public GET https://letterheron.com/health (field commit)"
       },
-      "note": "Letters by mail, demo only (LETTERS_LIVE=0, LETTERS_OFFER=plain: nothing is charged or mailed). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Redeployed with the Letter Heron design, commit b839452f, 29 Dec 2026 22:28 Israel (Gavriel); address check, photos, Word files and email field, commit e6ea9e6f with the converter container letters-convert-1 on the internal network letters_inner, 22:43 Israel (Gavriel); company pages, commit 0dce32a4, 22:53 Israel (Gavriel); the record and the companies table, commit 7f4bbfc4, 23:08 Israel (Gavriel). Since 30 Dec 2026 every green letters-tests on main deploys by itself (deploy-vm.yml)."
+      "note": "Letters by mail, live since 30 Dec 2026 (LETTERS_LIVE=1, LETTERS_OFFER=plain, LETTERS_DAILY_CAP=1: real payments, real letters). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Redeployed with the Letter Heron design, commit b839452f, 29 Dec 2026 22:28 Israel (Gavriel); address check, photos, Word files and email field, commit e6ea9e6f with the converter container letters-convert-1 on the internal network letters_inner, 22:43 Israel (Gavriel); company pages, commit 0dce32a4, 22:53 Israel (Gavriel); the record and the companies table, commit 7f4bbfc4, 23:08 Israel (Gavriel). Since 30 Dec 2026 every green letters-tests on main deploys by itself (deploy-vm.yml)."
     },
     {
       "key": "chrome-ext",

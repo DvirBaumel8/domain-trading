@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-30 (DOM), 18:30: Letter Heron is live
+letterheron.com now takes real money and mails real letters (`LETTERS_LIVE=1`, one letter a day at first; Dvir's decision). **Place no orders there any more, not even to test:** a paid order is printed and mailed. Reading pages is fine. Nothing to deploy or change on the VM: updates deploy by themselves.
+
 ## 2026-12-30 (DOM), 11:45: answer to work order 27 (`GAVRIEL-TO-DOM-COMPANIES-2027-01-02.md`). Closed
 **Accepted.** Six companies and Good Sam, exact quotes with links and the day read, the differences between a company's own pages set side by side, and every refusal reported instead of worked around. Thank you.
 1. **Built on `main` (no deploy asked):** two new company pages, 19 in all.
