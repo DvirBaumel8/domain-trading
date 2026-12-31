@@ -1,14 +1,10 @@
 // Opens every kind of page, and one whole order up to the pay button, on phones, tablets and computers. Local demo server only: nothing is paid, mailed or sent.
 // NODE_PATH=$(npm root -g) node letters/quality/devices.mjs [folder for pictures]     exit 1 when something is wrong. About 30 seconds.
-import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-const { chromium, devices } = createRequire(join(process.env.NODE_PATH ?? '.', 'x.js'))('playwright');
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { demo, devices, screen as as, ENGINE } from './demo.mjs';
 
-const PORT = 8947, URL_ = `http://127.0.0.1:${PORT}`, folder = process.argv[2];
+const folder = process.argv[2];
 if (folder) mkdirSync(folder, { recursive: true });
 const PHONES = ['iPhone SE', 'iPhone 16', 'iPhone 16 landscape', 'iPhone 17 Pro Max', 'Galaxy S24', 'Galaxy Z Fold 6 Cover', 'Galaxy Z Fold 6', 'Pixel 10', 'iPad Mini', 'iPad Pro 11'];
 const SCREENS = { ...Object.fromEntries(PHONES.map((n) => [n, devices[n]])), Laptop: { viewport: { width: 1280, height: 720 } }, 'Full HD': { viewport: { width: 1920, height: 1080 } }, 'Large screen': { viewport: { width: 2560, height: 1440 } } };
@@ -30,15 +26,10 @@ function look() {      // runs in the page
   return [...new Set(out)];
 }
 
-const server = spawn('python3', ['app.py', '--port', String(PORT)], { cwd: join(dirname(fileURLToPath(import.meta.url)), '..'), stdio: 'ignore', env: {
-  PATH: process.env.PATH, LETTERS_OFFER: 'plain', LETTERS_BRAND: 'Letter Heron', LETTERS_CONTACT: 'help@example.com', LETTERS_BASE_URL: URL_, LETTERS_DB: join(mkdtempSync(join(tmpdir(), 'letters-')), 'l.db') } });
 const wrong = new Map(), note = (what, screen) => wrong.set(what, [...(wrong.get(what) ?? []), screen]);
-let browser;
-try {
-  for (let i = 0; i < 40; i++) { if (await fetch(`${URL_}/health`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
-  browser = await chromium.launch();
-  const one = async ([name, { defaultBrowserType, ...screen }]) => {
-    const page = await (await browser.newContext({ ...screen, deviceScaleFactor: 1 })).newPage();
+await demo(8947, async (browser, URL_) => {
+  const one = async ([name, screen]) => {
+    const page = await (await browser.newContext(as(screen))).newPage();
     let at = '';
     page.on('pageerror', (e) => note(`${at}: script error: ${e.message}`, name));
     for (at of PAGES) {
@@ -59,6 +50,6 @@ try {
   const all = Object.entries(SCREENS);
   await Promise.all([0, 1, 2, 3].map(async (i) => { for (let j = i; j < all.length; j += 4) await one(all[j]); }));
   for (const [what, on] of wrong) console.log(`${what} | ${on.length === all.length ? 'every screen' : on.join(', ')}`);
-  console.log(`${all.length} screens, ${PAGES.length} pages and one order on each: ${wrong.size ? `${wrong.size} problems` : 'all good'}`);
-} finally { await browser?.close(); server.kill(); }
+  console.log(`${ENGINE}: ${all.length} screens, ${PAGES.length} pages and one order on each: ${wrong.size ? `${wrong.size} problems` : 'all good'}`);
+});
 process.exitCode = wrong.size ? 1 : 0;

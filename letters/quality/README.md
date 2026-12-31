@@ -17,6 +17,8 @@ Last full pass: see the log at the end.
 | A2 | Unit tests: assistants, visitors, many buyers at once, limits | |
 | A3 | Code style | |
 | A4 | 13 screens (iPhone, Galaxy, fold, Pixel, iPad, laptop, large screen), 18 pages, one order up to the pay buttons (`devices.mjs`) | 1 Jan 2027: company links too small for a finger; the header broke into two lines on a narrow Galaxy |
+| A6 | Nine whole journeys of a customer, on a phone and a computer: pay, PDF, photos, a broken connection, a link from an assistant, no scripts (`journeys.mjs`). On GitHub also in the engines of Safari and Firefox, and red stops the deploy | 1 Jan 2027: until then nothing in a browser stopped a bad version |
+| A7 | 40 visitors at once for ten seconds (`load.py`) | 1 Jan 2027: 150 at once, 9,829 answers, none failed |
 | A5 | No price, address or rule that was not read again for half a year | a wrong address loses a customer's letter |
 
 ## B. The live site, looking only (`run.py live`)
@@ -29,7 +31,7 @@ Last full pass: see the log at the end.
 | B8 | Safety headers; `http` and `www` lead to the one address |
 | B9 | The server is well and no order waits for a person |
 | B10 | An AI assistant finds every door and all the tools |
-| B11 | Every page that we show Google says enough of its own (250 words). 1 Jan 2027: about 40 letter pages had 120 words; Google is asked to skip them until they are written |
+| B11 | Every page that we show Google says enough of its own (200 words). 1 Jan 2027: about 40 letter pages had 120 words; Google is asked to skip them until they are written |
 
 ## C. Needs eyes
 | | Check | How |
@@ -49,10 +51,11 @@ Last full pass: see the log at the end.
 ## D. On a date
 | | Check | When |
 |---|---|---|
-| D1 | On a real iPhone (Safari) and a real Android, up to the pay page | not done yet: our program only has Chrome. Once, then after a new design |
+| D1 | On a real iPhone (Safari) and a real Android, up to the pay page | Safari's engine is played on GitHub for every push since 1 Jan 2027; a real phone in a hand is not done yet. Once, then after a new design |
 | D2 | A real letter in the mail, photographed | not done yet: Dvir decides how |
 | D3 | A backup is restored on another machine | not done yet (`docs/internal/gaps.md`, B-1) |
 | D4 | Attack the upload and the forms on our own copy | after a change of `upload.py`, `app.py` or `limits.py` |
+| D6 | Break the money code on purpose and see that a test notices (`python3 letters/quality/mutants.py`) | monthly, and after a change of `service.py` or `vendors.py` |
 | D5 | USPS prices | `npm run weekly-check` says when they change |
 
 ## Log

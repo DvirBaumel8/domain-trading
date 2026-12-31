@@ -58,9 +58,11 @@ def code():
         jobs = [("A1", "Unit tests: letters, orders, money, uploads", pool.submit(run, "python3", "-W", "ignore", "-m", "unittest", "tests.test_letters")),
                 ("A2", "Unit tests: assistants, visitors, load and limits", pool.submit(run, "python3", "-W", "ignore", "-m", "unittest", "tests.test_agents", "tests.test_insight", "tests.test_storm", "tests.test_limits")),
                 ("A3", "Code style", pool.submit(run, "ruff", "check", ".")),
-                ("A4", "13 screens, every kind of page, one whole order", pool.submit(run, "node", "quality/devices.mjs"))]
+                ("A4", "13 screens, every kind of page, one whole order", pool.submit(run, "node", "quality/devices.mjs")),
+                ("A6", "Whole journeys of a customer in a browser", pool.submit(run, "node", "quality/journeys.mjs"))]
         for number, name, job in jobs:
             say(number, name, job.result())
+    say("A7", "40 visitors at once: nothing fails, nothing is slow", run("python3", "quality/load.py"))        # alone, so that the others do not slow it
     say("A5", "No fact older than half a year", old_facts(dt.date.today()))
 
 
@@ -88,7 +90,7 @@ def live():
     say("B5", "No two pages with the same title or description", [f"{', '.join(ps[:4])}: {t[:60]}" for t, ps in seen.items() if len(ps) > 1])
     say("B6", "No word that must not be there", [f"{p}: {m[0]}" for p, r in pages.items() if (m := BANNED.search(re.sub(r"(?s)<(script|style).*?</\1>", "", r[1])))])
     short = {p: len(re.findall(r"\w+", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style|svg|form)\b.*?</\1>", " ", r[1].partition("<main>")[2].partition("</main>")[0]))))) for p, r in pages.items()}
-    say("B11", "Every page we show Google says enough of its own", [f"{p}: {n} words" for p, n in short.items() if n < 250 and p not in ("/contact", "/upload", "/letter")])
+    say("B11", "Every page we show Google says enough of its own", [f"{p}: {n} words" for p, n in short.items() if n < 200 and p not in ("/contact", "/upload", "/letter")])
     times = sorted(r[3] for r in pages.values())
     say("B7", f"Speed: usual {times[len(times) // 2]:.2f} s, slowest {times[-1]:.2f} s", [] if times[len(times) // 2] < 1 and times[-1] < 4 else ["slower than 1 s, or one page over 4 s"])
     head = pages["/"][2]

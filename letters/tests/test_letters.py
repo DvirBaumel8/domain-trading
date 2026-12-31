@@ -1063,6 +1063,58 @@ class Vendors(unittest.TestCase):
         with self.assertRaises(vendors.Refused):
             self.paypal((400, {}))[0].create(self.O, "b", "c")
 
+    def test_what_a_real_answer_over_the_network_means(self):
+        """A clear no may return the money. An answer that is not clear must never do that: the letter may be in the mail."""
+        answers = {"/ok": (200, b'{"a": 1}'), "/empty": (204, b""), "/no": (422, b'{"b": 2}'), "/500": (500, b"{}"), "/503": (503, b"{}"), "/408": (408, b"{}"), "/429": (429, b"{}"), "/page": (200, b"<html>")}
+
+        class Far(app.BaseHTTPRequestHandler):
+            def do_GET(self):
+                status, raw = answers[self.path]
+                self.send_response(status)
+                if raw:
+                    self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *_):
+                pass
+        far = ThreadingHTTPServer(("127.0.0.1", 0), Far)
+        threading.Thread(target=far.serve_forever, daemon=True).start()
+        self.addCleanup(far.server_close)
+        self.addCleanup(far.shutdown)
+        base = f"http://127.0.0.1:{far.server_port}"
+        for path, said in (("/ok", (200, {"a": 1})), ("/empty", (204, {})), ("/no", (422, {"b": 2}))):
+            self.assertEqual(vendors.http("GET", base + path, {}), said)
+        for path in ("/500", "/503", "/408", "/429", "/page"):
+            with self.subTest(path), self.assertRaises(vendors.Unclear):
+                vendors.http("GET", base + path, {})
+        with self.assertRaises(vendors.Unclear):
+            vendors.http("GET", "http://127.0.0.1:9/", {}, timeout=2)        # nobody answers there
+
+    def test_half_an_answer_is_never_taken_for_a_yes(self):
+        link = [{"rel": "approve", "href": "https://www.paypal.com/x"}]
+        for answer in ((200, {"id": "P"}), (200, {"links": link}), (400, {"id": "P", "links": link})):
+            with self.subTest(answer), self.assertRaises(vendors.Refused):
+                self.paypal(answer)[0].create(self.O, "b", "c")
+        for login in ((401, {"access_token": "t"}), (200, {})):
+            with self.subTest(login), self.assertRaises(vendors.Refused):
+                vendors.PayPal("id", "secret", "Brand", lambda *a, r=login: r).create(self.O, "b", "c")
+        order_ = self.captured()
+        order_["purchase_units"][0]["payments"]["captures"][0]["id"] = "CAP1"
+        for answer in ((201, {"status": "FAILED"}), (400, {"status": "COMPLETED"})):
+            with self.subTest(answer), self.assertRaises(vendors.Refused):
+                self.paypal((200, order_), answer)[0].refund(self.O)
+        for status in (200, 201):
+            vendors.Resend("k", "Brand", "a@x.example", lambda *a, s=status: (s, {})).send("b@x.example", "s", "t", "key")
+        with self.assertRaises(vendors.Refused):
+            vendors.Resend("k", "Brand", "a@x.example", lambda *a: (403, {})).send("b@x.example", "s", "t", "key")
+
+    def test_the_tracking_number_and_the_day_come_from_the_printers_answer(self):
+        full = vendors.Lob("live_x", lambda *a: (200, {"id": "l", "tracking_number": "9407", "expected_delivery_date": "2027-01-09"})).post(self.O, b"%PDF")
+        self.assertEqual((full["tracking"], full["expected"]), ("9407", "2027-01-09"))
+        page = "x" * (110 - len("Printing and mailing one letter"))
+        self.assertIn(page, vendors.PayPal._words(page))
+
     def test_lob_request(self):
         seen = {}
 

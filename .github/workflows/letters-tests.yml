@@ -27,11 +27,40 @@ jobs:
       - name: Install dependencies
         working-directory: letters
         run: pip install -r requirements.txt
-      - name: Tests
+      - name: Tests, and how much of our code they walk through
         working-directory: letters
-        run: python3 -m unittest discover -s tests -t .
+        run: |
+          pip install -q coverage==7.11.0
+          coverage run --branch --source=. -m unittest discover -s tests -t .
+          coverage report --omit='tests/*,quality/*,clips/*,convert.py' --fail-under=88        # convert.py runs in a container of its own: see `image`
       - name: Logging library tests
         run: python3 -m unittest discover -s libs/py/opslog/tests -t libs/py
+
+  browser:
+    name: letters-browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]        # webkit is the engine of Safari and of every browser on an iPhone
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install
+        run: |
+          pip install -q -r letters/requirements.txt
+          mkdir -p /tmp/play && cd /tmp/play && npm init -y > /dev/null && npm install --silent playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }} > /dev/null
+      - name: Whole journeys of a customer, then every page on 13 screens
+        env:
+          BROWSER: ${{ matrix.browser }}
+          NODE_PATH: /tmp/play/node_modules
+        run: |
+          node letters/quality/journeys.mjs
+          node letters/quality/devices.mjs
 
   image:
     name: letters-image

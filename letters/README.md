@@ -59,7 +59,7 @@ Later, for the letters we write: the laws in `library.LAWS` read on their offici
 Only pages with enough of their own are shown to Google (`pages.full`): a guide, a company we read about, or the customer's own file. A short letter page stays on sale with `noindex`; write its guide in `guides.py` and it opens by itself. `/cancel-policies` (`policies.py`) is our page of facts to quote, counted from `companies.py`. No mass of new pages until the January core update is over.
 
 ## Quality list (`quality/README.md`, 1 Jan 2027)
-`python3 letters/quality/run.py` before and after every change: tests, 13 screens and one order (`quality/devices.mjs`; Chromium in the size of an iPhone, not Safari itself), and the live site, looking only. The rest of the list needs eyes. Every fault found adds a line.
+`python3 letters/quality/run.py` before and after every change: tests, 13 screens and one order (`quality/devices.mjs`; on GitHub also Safari's engine and Firefox), whole journeys (`journeys.mjs`), load (`load.py`), and the live site, looking only. The rest of the list needs eyes. Every fault found adds a line.
 
 ## Answers before the letter (`articles.py`, 31 Dec 2026)
 Six pages for people who ask Google first: the cost of a letter, the cost of Certified Mail, how long it takes, return receipt, proof of mailing, mailing online. The post office's own, cheaper way is always shown next to ours. USPS prices stand once in `USPS`, read on Notice 123 (effective October 4, 2026). `npm run weekly-check` compares that date every Sunday (`usps_prices_changed`): when it says 1, read the list and change `USPS`, `READ` and `EFFECTIVE`.

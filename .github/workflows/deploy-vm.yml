@@ -60,3 +60,6 @@ jobs:
           VM_DEPLOY_HOST: ${{ secrets.VM_DEPLOY_HOST }}
           VM_DEPLOY_KNOWN_HOSTS: ${{ secrets.VM_DEPLOY_KNOWN_HOSTS }}
         run: bash deploy/vm/deploy-client.sh "${{ steps.pick.outputs.product }}" "${{ steps.pick.outputs.sha }}"
+      - name: Look at the live letters site, every page, after its new version is up
+        if: steps.pick.outputs.product == 'letters'
+        run: python3 letters/quality/run.py live

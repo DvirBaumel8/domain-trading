@@ -1,0 +1,89 @@
+// Whole journeys of a customer in a real browser, on a phone and on a computer, against our own demo server. Nothing is paid, mailed or sent.
+// NODE_PATH=$(npm root -g) node letters/quality/journeys.mjs     exit 1 when one breaks. BROWSER=webkit|firefox: see demo.mjs. Every fault a customer can meet in the browser gets a journey here.
+import { demo, devices, screen, ENGINE } from './demo.mjs';
+
+const TO = { to_name: 'Example Property Management', to_line1: '500 Main St', to_zip: '75201', to_city: 'Dallas' }, FROM = { from_name: 'Dana Example', from_line1: '210 King St', from_zip: '94107', from_city: 'San Francisco' };
+const must = (yes, what) => { if (!yes) throw new Error(what); };
+const says = async (page, words) => { await page.getByText(words).first().waitFor({ timeout: 8000 }); };
+const fill = async (page, more = {}) => {
+  for (const [k, v] of Object.entries({ ...TO, ...FROM, ...more })) await page.fill(`[name=${k}]`, v);
+  await page.selectOption('[name=to_state]', 'TX'); await page.selectOption('[name=from_state]', 'CA');
+};
+const next = async (page) => { await Promise.all([page.waitForURL(/\/order\//), page.click('button.wide')]); };
+const file = async (page, base) => {        // a real PDF: one of our own letters
+  await page.goto(`${base}/letter`); await fill(page, { body: 'Hello' }); await next(page);
+  return Buffer.from(await (await page.request.get(`${page.url()}/letter.pdf`)).body());
+};
+
+const JOURNEYS = {
+  'a ready letter, read, paid by card and mailed': async (page, base) => {
+    await page.goto(`${base}/home/repair-request`);
+    await fill(page, { note: 'The kitchen sink has leaked since December 12.' });
+    await next(page);
+    for (const words of ['Example Property Management', 'Dana Example', 'The kitchen sink has leaked']) must((await page.textContent('.letter')).includes(words), `the letter to read lacks: ${words}`);
+    await page.click('button:has-text("by card")'); await page.waitForLoadState();
+    must(/\/order\//.test(page.url()), 'not back on the order after paying');
+    must(await page.locator('button:has-text("Pay $")').count() === 0, 'asked to pay twice');
+    must(/paid|printer|on its way/i.test(await page.textContent('h1')), `after paying it says: ${await page.textContent('h1')}`);
+  },
+  'the ZIP code fills in the city, and a wrong state is said': async (page, base) => {
+    await page.goto(`${base}/letter`);
+    await page.fill('[name=to_zip]', '78701');
+    await page.waitForFunction(() => document.querySelector('[name=to_city]').value === 'Austin');
+    must(await page.inputValue('[name=to_state]') === 'TX', 'the state was not filled in');
+    await page.selectOption('[name=to_state]', 'NY'); await says(page, 'Please check the ZIP code and the state');
+  },
+  'a reload in the middle keeps what was typed': async (page, base) => {
+    await page.goto(`${base}/letter`); await page.fill('[name=body]', 'Half a letter'); await page.waitForTimeout(700); await page.reload();
+    must(await page.inputValue('[name=body]') === 'Half a letter', 'the words were lost');
+  },
+  'a link from an AI assistant fills in the letter and leaves the address bar': async (page, base) => {
+    await page.goto(`${base}/letter#to_name=Acme&body=Please%20call%20me&service=certified`);
+    must(await page.inputValue('[name=body]') === 'Please call me' && await page.inputValue('[name=to_name]') === 'Acme', 'the letter is not in the form');
+    must(!page.url().includes('Acme'), 'the name stayed in the address bar');
+    must(await page.isChecked('[name=service][value=certified]'), 'the kind of mail was not chosen');
+  },
+  'a PDF, with the connection broken once': async (page, base) => {
+    const pdf = await file(page, base);
+    await page.goto(`${base}/upload`); await fill(page);
+    await page.setInputFiles('#file', { name: 'my letter.pdf', mimeType: 'application/pdf', buffer: pdf }); await says(page, 'Ready: my letter.pdf');
+    await page.route('**/upload', (r) => r.request().method() === 'POST' ? r.abort() : r.continue()); await page.click('button.wide'); await says(page, 'The connection broke');
+    await page.unroute('**/upload'); await next(page); await says(page, 'Your file, 1 page');
+  },
+  'two photos: turned, moved and one taken out': async (page, base) => {
+    await page.goto(base); const one = await page.screenshot(), two = await page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 380 } });
+    await page.goto(`${base}/upload`); await fill(page);
+    await page.setInputFiles('#file', [one, two, two].map((buffer, i) => ({ name: `page${i}.png`, mimeType: 'image/png', buffer })));
+    must(await page.locator('#photos li').count() === 3, 'the photos are not shown');
+    await page.click('[aria-label="Turn page 1"]'); await page.waitForFunction(() => document.getElementById('file').files[0].type === 'image/jpeg');
+    await page.click('[aria-label="Move page 2 earlier"]'); await page.click('[aria-label="Remove page 3"]');
+    must(await page.evaluate(() => [...document.getElementById('file').files].map((f) => f.name).join()) === 'page1.png,page0.png', 'the order of the pages is wrong');
+    await next(page); await says(page, 'Your file, 2 pages');
+  },
+  'a file we cannot print is said at once': async (page, base) => {
+    await page.goto(`${base}/upload`); await page.setInputFiles('#file', { name: 'song.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('x') }); await says(page, 'We cannot print song.mp3');
+  },
+  'a letter is found from the home page': async (page, base) => {
+    await page.goto(base); await page.fill('#find', 'gym'); await page.locator('#found a:visible', { hasText: /gym/i }).first().click(); await page.waitForURL(/gym|fitness/i);
+    must(await page.locator('form[method=post]').count() > 0, 'no form behind the link');
+  },
+  'everything works with scripts turned off': async (_, base, browser) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto(`${base}/letter`); await fill(page, { body: 'No scripts here' }); await next(page);
+    must((await page.textContent('.letter')).includes('No scripts here'), 'the letter is not shown'); await page.context().close();
+  },
+};
+
+let bad = 0, n = 0;
+await demo(8948, async (browser, base) => {
+  await Promise.all([['phone', devices['iPhone 16']], ['computer', { viewport: { width: 1280, height: 800 } }]].map(async ([on, size]) => {
+    for (const [name, walk] of Object.entries(JOURNEYS)) {
+      const context = await browser.newContext(screen(size)), page = await context.newPage(), errors = [];
+      page.setDefaultTimeout(10000); page.on('pageerror', (e) => errors.push(e.message)); n++;
+      try { await walk(page, base, browser); must(!errors.length, `script error: ${errors[0]}`); } catch (e) { bad++; console.log(`${on}: ${name}: ${e.message.split('\n')[0]}`); }
+      await context.close();
+    }
+  }));
+});
+console.log(`${ENGINE}: ${n} journeys, ${bad ? `${bad} broken` : 'all good'}`);
+process.exitCode = bad ? 1 : 0;
