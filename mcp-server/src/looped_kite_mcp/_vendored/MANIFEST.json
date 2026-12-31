@@ -14,17 +14,17 @@
           "sha256": "ea2bdf8edfd92d9af04502d13066e2d2a3a92fb84f5e590787392edfb740c8d3"
         },
         {
-          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "source": "apify-actors/shared/dns.py",
           "name": "unquote_txt",
           "sha256": "cbd8bff014c00a00ace206861d3e76a72eac32ad4fb1100cda5f0720f78510e4"
         },
         {
-          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "source": "apify-actors/shared/dns.py",
           "name": "parse_mx",
           "sha256": "9588551969deb38e1cba87b5fedab4781ec2e7b9e1f257b3de9f15272e765cbc"
         },
         {
-          "source": "apify-actors/bulk-dns-email-auth-checker/src/core.py",
+          "source": "apify-actors/shared/dns.py",
           "name": "is_null_mx",
           "sha256": "332efd55893ae1b1239fb4acf65c0d2368ec9e3a2acfef7cac25512880417df2"
         },

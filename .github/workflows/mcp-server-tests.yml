@@ -4,11 +4,11 @@ name: mcp-server-tests
 on:
   pull_request:
     paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
-            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+            'apify-actors/shared/ssrf_guard.py', 'apify-actors/shared/dns.py', '.github/workflows/mcp-server-tests.yml']
   push:
     branches: [main]
     paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
-            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+            'apify-actors/shared/ssrf_guard.py', 'apify-actors/shared/dns.py', '.github/workflows/mcp-server-tests.yml']
 
 permissions:
   contents: read

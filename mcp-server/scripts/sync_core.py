@@ -23,8 +23,10 @@ OUT = HERE / 'src' / 'looped_kite_mcp' / '_vendored'
 PLAN = [
     ('email_core.py', 'from __future__ import annotations\nimport re\n', [
         ('apify-actors/bulk-dns-email-auth-checker/src/core.py',
-         ['LABEL_RE', 'normalize_domain', 'unquote_txt', 'parse_mx', 'is_null_mx',
-          'analyse_spf', 'analyse_dmarc', 'email_score', 'dkim_has_key']),
+         ['LABEL_RE', 'normalize_domain']),
+        ('apify-actors/shared/dns.py', ['unquote_txt', 'parse_mx', 'is_null_mx']),
+        ('apify-actors/bulk-dns-email-auth-checker/src/core.py',
+         ['analyse_spf', 'analyse_dmarc', 'email_score', 'dkim_has_key']),
         ('apify-actors/bulk-dns-email-auth-checker/src/doh.py', ['DOH_ENDPOINTS']),
     ]),
     ('link_core.py', 'from __future__ import annotations\n\nimport re\nfrom html.parser import HTMLParser\n'
