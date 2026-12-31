@@ -93,3 +93,7 @@ These are opinions, based on the pages and dates above (31 Dec 2026). Most pages
 ## FaxInsider email: declined by the owner (31 Dec 2026, 21:14 Israel time)
 
 The owner said no to the FaxInsider email in chat on 31 Dec 2026 at 21:14 Israel time. It was not sent, and nothing went to FaxInsider. No other site from this list has been or will be contacted. WO33 is closed on our side unless DOM sends a new order.
+
+## Correction: FaxInsider email was sent (31 Dec 2026, 22:25 Israel time)
+
+The section above that says it was declined and not sent is wrong. The owner's 21:14 message was a mix-up; at 22:25 he confirmed he meant yes. At 22:25 Israel time he pressed Send on the draft card, and the email went out once from the company inbox to FaxInsider's contact address, with the subject and text DOM wrote (8cb26892). We will answer nothing and send no follow-up. Any reply will be added here word for word.
