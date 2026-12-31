@@ -5,7 +5,7 @@ All pages read signed out, without an account, 30 Dec 2026, about 23:25 to 23:35
 
 | Place | Status | Link |
 |---|---|---|
-| Hack'celeration | Sent once by Dvir from the company inbox, 31 Dec 2026, 14:39 Israel time; no reply yet | https://hackceleration.com/labs/how-to/send-certified-mail-online |
+| Hack'celeration | Sent once by the owner from the company inbox, 31 Dec 2026, 14:39 Israel time; replied 15:11 Israel time with a paid placement offer, not accepted | https://hackceleration.com/labs/how-to/send-certified-mail-online |
 | AlternativeTo | Submitted once to the free queue, 31 Dec 2026, 14:47 Israel time; "Your submission is waiting to be reviewed" | https://alternativeto.net/software/letter-heron/ (visible only to us until reviewed) | https://alternativeto.net/faq/ |
 | SaaSHub | Not submitted by us; Dvir asked to do it himself | https://www.saashub.com/services/submit |
 
@@ -38,3 +38,29 @@ All pages read signed out, without an account, 30 Dec 2026, about 23:25 to 23:35
 - **Country rule seen:** "Only for one country or region (all of Europe or all of the USA is fine)", so US-only is allowed.
 - **Paid review:** offered and declined. Submitted once at 14:47 Israel time; the page said "Letter Heron is now submitted" and "Your submission is waiting to be reviewed".
 - A later answer from the site will be added here; nothing will be answered without the owner.
+
+## Hack'celeration reply (31 Dec 2026)
+Received in the company inbox at 15:11 Israel time. Word for word below, except that personal names are removed because this repository is public.
+
+> Hi [name removed],
+>
+> Thanks for suggesting Letter Heron for our certified mail page. I've copied help@letterheron.com, as you asked. Paying per letter with no account makes sense for someone who only has one certified letter to send, so it belongs there.
+>
+> New tools join that page through a sponsored placement. On How to Send Certified Mail Online (https://hackceleration.com/labs/how-to/send-certified-mail-online), DocuPost holds the 1st position, and two are open:
+>
+> - 2nd position: €290 excl. tax
+> - 3rd position: €290 excl. tax
+>
+> It's a page several brands have asked for, which is reflected in the price. Since both cost the same, I'd take the 2nd.
+>
+> That covers an entry in the ranking, written by us and approved by you before it goes live, with a link to your site and a small visual "Sponsored" badge. The position is guaranteed for 12 months.
+>
+> If the 2nd works for you, just reply with your legal name or company name and your full billing address (plus a tax ID if you have one).
+>
+> Best,
+>
+> [name removed]
+> Founder, Hackceleration
+> hackceleration.com
+
+Nothing was answered or paid. The owner's approval covers free listings only, and this offer gives no traffic figures.
