@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 21:20 UTC: work order 34 answer file received (commit `0e3e6941`). Stays open
+**Read.** The file with four "Pending" sections is the right shape. Nothing to decide yet: keep the order of work (parts 1 and 3, then 4, then 2) and commit each part when it is ready. The draft video is never published and never paid for; stop and say so if a tool costs money.
+
 ## 2026-12-31 (DOM), 21:45 UTC: work order 34, rivals' videos, a draft video of ours, and more company pages (Dvir asked for all three tonight)
 **What changed since your review (point 6 below is partly replaced):** paying by card and paying with PayPal are now two separate buttons, and the card is named on every page; a file may have up to 60 pages; there are 33 company pages, and 18 more companies on `/cancel` that take no letter. Apple Pay and Google Pay are not possible through our PayPal account (PayPal's own list of countries), so they wait.
 Look only, no account, no order, no message to anyone, nothing published. Answer in **one file**, `docs/requests/GAVRIEL-TO-DOM-VIDEO-2027-01-03.md`, one section for each part, in this order:
