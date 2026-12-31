@@ -22,6 +22,7 @@ Checked by DOM on 26 Dec 2026 against each vendor's own documentation (links bel
 | Polar | **yes** (server) | Yes, scoped ([docs](https://polar.sh/docs/integrate/oat)) | **yes**, read and write are separate | In use |
 | Meta Model API (Muse) | no: a card and business details come first, Dvir decides (27 Dec 2026) | Yes, a plain key ([docs](https://dev.meta.ai/docs/quickstart)) | not checked | Only `META_MODEL_API_KEY` on the VM, for the AI report; off until one measured run |
 | Google Search Console | connector on Grok only | Yes, by OAuth, not a plain key ([docs](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing)) | not checked | Needs our own access before Grok ends (about 26 Jan) |
+| PayPal (Letter Heron) | **yes** (server): takes payments, returns money | Balances and payments received need one more permission on our app, "Transaction search"; without it the balance route answers 403 (31 Dec 2026). There is also an official connector for Claude, not installed: it can also make invoices and accept disputes | the connector: not checked | The permission first, once, by Dvir at developer.paypal.com; then `/health` says by itself if the account holds dollars |
 | GitHub, Oracle VM | **yes** | in use | n/a | In use |
 
 ## Still a browser after all this

@@ -307,6 +307,23 @@ class Flow(unittest.TestCase):
         self.assertIn("<p>December 30, 2026</p>", shown)
         self.assertIn("Not mailed? You get all your money back.", shown)
 
+    def test_the_seller_s_name_and_address_are_shown_only_to_a_sender_in_california(self):
+        env = {**LIVE, "LETTERS_SELLER_NAME": "Test <Seller>", "LETTERS_SELLER_ADDRESS": "1 Example Street, Exampletown"}
+        cfg, o = config.Config(env), order(service())()
+        def shown(state, status="draft", cfg=cfg):
+            return pages.order(cfg, {**o, "status": status, "values": {**o["values"], "from_state": state}})
+        for status in ("draft", "paying"):
+            html = shown("CA", status)
+            self.assertIn("Test &lt;Seller&gt;", html)
+            self.assertLess(html.index("1 Example Street"), html.index('/pay"'))
+            self.assertNotIn("Exampletown", shown("TX", status))
+        self.assertNotIn("Exampletown", shown("CA", "mailed"))
+        self.assertNotIn("customers in California", shown("CA", cfg=config.Config(LIVE)))
+        for page in (pages.home, info.contact_page, info.terms, info.machines):
+            self.assertNotIn("Exampletown", page(cfg))
+        with self.assertRaises(config.ConfigError):
+            config.Config({**LIVE, "LETTERS_SELLER_NAME": "Test"})
+
     def test_a_declined_card_is_said_and_can_be_paid_again(self):
         printer, pay = Printer(), Pay(vendors.Declined("card declined"), False)
         s = service(pay, printer)

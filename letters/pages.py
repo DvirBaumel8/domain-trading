@@ -271,6 +271,16 @@ STATUS = {
 }
 
 
+def seller(cfg, state):
+    """Above the pay button, for a sender in California (Dvir, 31 Dec 2026: the full name and address only to them). Nothing until the server has both."""
+    if state != "CA" or not all(cfg.seller):
+        return ""
+    name, address = cfg.seller
+    return (f'<div class="card"><h2>For customers in California</h2><p>The seller is <b>{e(name)}</b>, doing business as {e(cfg.brand)}.<br>{e(address)}</p>'
+            '<p>Money back: if we do not mail your letter, you get all your money back, to the way you paid. Once it is at the printer we cannot stop it. <a href="/terms">All the terms</a>.</p>'
+            f'<p>Want these details by email? Write to {contact(cfg, "", "Seller details, California")} and we send them to your address within 5 days.</p></div>')
+
+
 def order(cfg, o, late=False, second="", problem=""):
     base = f"/order/{o['link']}"
     if not o["values"]:
@@ -289,7 +299,7 @@ def order(cfg, o, late=False, second="", problem=""):
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     extra = v.get("pages", 1) - 1 if letter.takes_file(o["kind"]) else 0
     more = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
-    pay = (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
+    pay = seller(cfg, v["from_state"]) + (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
            f'<p class="cards"><b>Not mailed? You get all your money back.</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}{more}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):

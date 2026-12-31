@@ -192,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/young-serif.woff2":
             return self.reply(200, FONT, "font/woff2", keep=True)
         if get and path == "/health":
-            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg), "paypal_dollars": _FACTS["paypal_dollars"]}), "application/json")
+            return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg), "paypal_dollars": _FACTS["paypal_dollars"], **({"seller_details": "set"} if all(cfg.seller) else {})}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
         if get and path == "/llms.txt" and cfg.live:

@@ -65,6 +65,8 @@ class Config:
         self.lob_key = env.get("LOB_API_KEY", "")
         self.convert_url = env.get("LETTERS_CONVERT_URL", "")                  # the Word helper (`convert.py`); empty: Word files are not offered
         self.address_check = env.get("LETTERS_ADDRESS_CHECK", "0") == "1"      # ask the Census Bureau about the street (`addresses.py`)
+        # The seller's legal name and street address, for a sender in California only (`pages.seller`). They live in the server's env file (`deploy/seller.sh`), never here, in a log or on /health.
+        self.seller = (env.get("LETTERS_SELLER_NAME", "").strip(), env.get("LETTERS_SELLER_ADDRESS", "").strip())
         self.mail_key = env.get("RESEND_API_KEY", "")                          # email updates; without it a live site does not ask for an email
         self.mails = bool(self.mail_key) or not self.live
         # Demo only: PayPal's sandbox (play money), to try the whole payment before going live. The printer stays the demo one.
@@ -74,6 +76,8 @@ class Config:
         self.daily_letters = int(env.get("LETTERS_DAILY_CAP", "5" if self.live else "50"))
         self.hourly_drafts = int(env.get("LETTERS_HOURLY_DRAFTS", "600"))
         self.files_mb = int(env.get("LETTERS_FILES_MB", "2000"))        # room for customers' files; full means "try later"
+        if any(self.seller) and not all(self.seller):
+            raise ConfigError("LETTERS_SELLER_NAME and LETTERS_SELLER_ADDRESS go together")
         if self.offer not in ("own", "plain", "all"):
             raise ConfigError("LETTERS_OFFER is own, plain or all")
         if self.live:
