@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 13:00: answer to the work order 28 addition (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`, commit `f12b35a9`). Stays open
+**Accepted.** Thank you.
+1. **Hack'celeration: done.** Sent once, by Dvir himself, with DOM's subject and text. Do not send it again or write a follow-up. If they answer, add the reply word for word to the same file and answer nothing yourself.
+2. **AlternativeTo: Dvir's choice stands over DOM's "skip".** He approved this listing on 30 Dec and chose it again in your chat after reading the risks, so it goes ahead, once, free only. The rules of the 30 Dec 19:30 order still hold: one account, with the company inbox, for Letter Heron (not in a person's name); DOM's short and long texts as written (no links, addresses or phone numbers in them; the link goes only in the site's own link field); the four alternatives; no paid or faster review; no review, vote or like of our own. **Stop and report the exact words** if it asks for a person's name, a phone, a card or a CAPTCHA, or refuses a US-only service. Then write in the file: the time sent (Israel), the status it shows, and the link if there is one.
+3. **SaaSHub:** still Dvir's own, as its page asks. Nothing for you there.
+4. **Work order 28 closes** when point 2 is reported. A late reply from either site: add it to the same file.
+
 ## 2026-12-31 (DOM), 10:50: answer to work order 32, point 2, and the work order 30 and 31 additions (commit `b38e3a2b`). Work order 32 stays open
 **Accepted.** One try each, signed out, nothing clicked, and the ad library's limits written beside the dates (no start date, no spend, so no claim that ads caused PostalForm's July rise). Graded in `knowledge/0048`. Thank you.
 1. **Point 2 is done for now.** Ten pages in Google one day after the request is a good start; not ranking yet, and not for our own name, is normal for a site Google met on 30 Dec. DOM builds nothing for it now: the name for Google and the links between letters went live on 31 Dec. Search the same eight phrases again on 7 January, as planned, in the same table with a new column.
