@@ -1,5 +1,7 @@
 [
-  {"name": "la-fitness", "source": "Source: lafitness.com, read December 29, 2026. Not connected to LA Fitness.", "scenes": [
+  {"name": "la-fitness", "source": "Source: lafitness.com, read December 29, 2026. Not connected to LA Fitness.",
+   "post": {"title": "How to cancel LA Fitness: 3 ways, 2 are free", "page": "/cancel/la-fitness", "tags": "#lafitness #gymmembership #cancel"},
+   "scenes": [
     {"tag": "How to cancel", "big": "LA Fitness", "small": "3 ways. Two of them are free.", "seconds": 2.6, "line": "Ways to cancel LA Fitness:"},
     {"tag": "1", "big": "Your online account", "small": "Free. Try this first.", "seconds": 2.6, "line": "1. Online account: free"},
     {"tag": "2", "big": "The front desk of a club", "small": "Free. Ask for it in writing.", "seconds": 2.8, "line": "2. At a club: free"},
@@ -7,12 +9,67 @@
     {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 4, "line": "Postmark: 5 business days before billing"},
     {"tag": "No printer? No stamps?", "big": "letterheron.com", "small": "We print it and mail it.\nYou get a tracking number.", "envelope": true, "seconds": 3.6}
   ]},
-  {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.", "scenes": [
+  {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.",
+   "post": {"title": "Landlord ignores repairs? Your letter in 4 lines", "page": "/letters/landlord", "tags": "#renters #landlord #apartment"},
+   "scenes": [
     {"tag": "Landlord ignores the", "big": "broken heater?", "small": "Put it in writing. 4 lines are enough.", "seconds": 2.8, "line": "To my landlord:"},
     {"tag": "Line 1", "big": "What is broken", "small": "Say where, too.", "seconds": 3, "line": "The heating in the bedroom does not work."},
     {"tag": "Line 2", "big": "Since when", "small": "And when you already told them.", "seconds": 3, "line": "Since January 4. I called that day."},
     {"tag": "Line 3", "big": "What you ask", "small": "An answer in writing, with a day.", "seconds": 3.2, "line": "Please tell me in writing when it will be fixed."},
     {"tag": "Line 4", "big": "When you are home", "small": "So nobody can say you did not open.", "seconds": 3, "line": "I can let you in any day after 5."},
     {"tag": "Keep a copy. Keep paying rent.", "big": "letterheron.com", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 3.8}
+  ]},
+  {"name": "siriusxm", "source": "Source: siriusxm.com, read December 29, 2026. Not connected to SiriusXM.",
+   "post": {"title": "Do not pay anyone to cancel SiriusXM", "page": "/cancel", "tags": "#siriusxm #subscriptions #cancel"},
+   "scenes": [
+    {"tag": "Before you pay anyone", "big": "to cancel SiriusXM", "small": "Read this. It costs nothing.", "seconds": 2.8, "line": "Ways to cancel SiriusXM:"},
+    {"tag": "1", "big": "Your online account", "small": "Free.", "seconds": 2.4, "line": "1. Online account: free"},
+    {"tag": "2", "big": "Chat", "small": "Free.", "seconds": 2.2, "line": "2. Chat: free"},
+    {"tag": "3", "big": "Phone", "small": "Free.", "seconds": 2.2, "line": "3. Phone: free"},
+    {"tag": "The time that matters", "big": "24 hours", "small": "Do it at least that long before the renewal.", "seconds": 3.4, "line": "At least 24 hours before it renews"},
+    {"tag": "A letter?", "big": "Not needed", "small": "SiriusXM does not name mail as a way to cancel. And we sell letters.", "seconds": 4, "line": "A letter: not needed"},
+    {"tag": "What other companies ask for", "big": "letterheron.com", "small": "51 companies.\nWith the source and the day we read it.", "envelope": true, "seconds": 3.6}
+  ]},
+  {"name": "planet-fitness", "source": "Source: planetfitness.com, read December 29, 2026. Rules vary by location. Not connected to Planet Fitness.",
+   "post": {"title": "How to cancel Planet Fitness: 3 ways", "page": "/cancel/planet-fitness", "tags": "#planetfitness #gymmembership #cancel"},
+   "scenes": [
+    {"tag": "How to cancel", "big": "Planet Fitness", "small": "3 ways. Two need no letter.", "seconds": 2.8, "line": "Ways to cancel Planet Fitness:"},
+    {"tag": "1", "big": "The member portal", "small": "Online. Free. Try this first.", "seconds": 2.8, "line": "1. Online, member portal: free"},
+    {"tag": "2", "big": "Your home club", "small": "In person. Free.", "seconds": 2.4, "line": "2. In person, home club: free"},
+    {"tag": "3", "big": "A letter", "small": "To your own home club. There is no single address.", "seconds": 3.4, "line": "3. Letter to your home club"},
+    {"tag": "The date that matters", "big": "7 days", "small": "Before your next billing date. The annual fee too.", "seconds": 3.6, "line": "At least 7 days before billing"},
+    {"tag": "Read your agreement", "big": "$58", "small": "The buyout fee, if you leave before a minimum term is over.", "seconds": 3.6, "line": "Minimum term? $58 fee"},
+    {"tag": "No printer? No stamps?", "big": "letterheron.com", "small": "We print it and mail it.\nYou get a tracking number.", "envelope": true, "seconds": 3.6}
+  ]},
+  {"name": "deposit", "source": "General information, not legal advice. Each state has its own rules.",
+   "post": {"title": "Get your security deposit back: the letter in 4 lines", "page": "/letters/landlord", "tags": "#securitydeposit #renters #landlord"},
+   "scenes": [
+    {"tag": "Moved out?", "big": "Deposit not back yet?", "small": "Ask in writing. 4 lines are enough.", "seconds": 3, "line": "To my landlord:"},
+    {"tag": "Line 1", "big": "Which home", "small": "And the day you moved out.", "seconds": 3, "line": "I moved out of 210 Example St on November 30."},
+    {"tag": "Line 2", "big": "How much", "small": "The deposit you paid.", "seconds": 2.6, "line": "My deposit was $1,450."},
+    {"tag": "Line 3", "big": "Where to send it", "small": "Some states want your new address in writing.", "seconds": 3.4, "line": "Please send it to my new address, above."},
+    {"tag": "Line 4", "big": "Ask for a list", "small": "Of anything they keep, with the cost.", "seconds": 3.2, "line": "If you keep any of it, send me a written list."},
+    {"tag": "Keep a copy", "big": "letterheron.com", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 3.6}
+  ]},
+  {"name": "certified-mail", "source": "USPS prices from October 4, 2026, for a letter up to 1 ounce.",
+   "post": {"title": "What Certified Mail proves, and what it does not", "page": "/certified-mail-cost", "tags": "#certifiedmail #usps #lifehacks"},
+   "scenes": [
+    {"tag": "Certified Mail", "big": "What does it prove?", "small": "And what it does not.", "seconds": 2.6, "line": "Certified Mail:"},
+    {"tag": "It proves", "big": "It was mailed", "small": "USPS gives it a tracking number.", "seconds": 2.6, "line": "It was mailed: yes"},
+    {"tag": "It proves", "big": "The day it arrived", "small": "Or the day they tried.", "seconds": 2.8, "line": "The day it arrived: yes"},
+    {"tag": "It does not prove", "big": "What was inside", "small": "So keep a copy of the letter.", "seconds": 3.4, "line": "What was inside: no. Keep a copy."},
+    {"tag": "At the post office", "big": "$6.37", "small": "A stamp and the Certified Mail fee.", "seconds": 3, "line": "Post office: $6.37"},
+    {"tag": "Only need proof of mailing?", "big": "$2.45 + stamp", "small": "A Certificate of Mailing. It does not show delivery.", "seconds": 4, "line": "Certificate of Mailing: $2.45 + stamp"},
+    {"tag": "No printer? No time to wait in line?", "big": "letterheron.com", "small": "From your phone, $11.95.\nPrinted, mailed, tracked.", "envelope": true, "seconds": 3.6}
+  ]},
+  {"name": "aarp", "source": "Source: help.aarp.org, read December 29, 2026. Not connected to AARP.",
+   "post": {"title": "How to cancel AARP: 3 ways, 2 are free", "page": "/cancel/aarp", "tags": "#aarp #cancel #parents"},
+   "scenes": [
+    {"tag": "How to cancel", "big": "AARP", "small": "3 ways. Two of them are free.", "seconds": 2.6, "line": "Ways to cancel AARP:"},
+    {"tag": "1", "big": "Chat", "small": "On the AARP help page. Free.", "seconds": 2.4, "line": "1. Chat: free"},
+    {"tag": "2", "big": "Phone", "small": "1-800-514-4564. Toll-free.", "seconds": 3.2, "line": "2. Phone: 1-800-514-4564"},
+    {"tag": "3", "big": "A note by mail", "small": "Standard mail is enough. AARP says so.", "seconds": 3.6, "line": "3. A note by standard mail"},
+    {"tag": "Helping a parent?", "big": "Start with the phone", "small": "It is free.", "seconds": 3, "line": "Start with the free ones"},
+    {"tag": "They want it on paper?", "big": "letterheron.com", "small": "We print it and mail it.", "envelope": true, "seconds": 3.6}
   ]}
 ]

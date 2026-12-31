@@ -1,5 +1,5 @@
 # Letter Heron on social networks: the plan (DOM, 31 Dec 2026)
-Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X posts about domains, got no like and no follower. **Nothing is opened or published before his yes.**
+Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X posts about domains, got no like and no follower. **Dvir approved the plan and the three networks on 1 Jan 2027** ("yes", "I loved the plan"). The first seven videos: `docs/requests/wo35-video/`, work order 35.
 
 **What went wrong the first time:** posts on X from an account nobody follows, about a subject only domain sellers care about. Such posts are shown to followers, and there were none.
 

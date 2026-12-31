@@ -1,5 +1,44 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 22:10 UTC: work order 35, part 2: Dvir said yes to the three networks. Accounts and one video a day
+**Dvir answered "yes" in DOM's chat on 1 Jan 2027 (Israel):** you open Letter Heron accounts on YouTube, TikTok and Instagram and post one video a day that DOM made. DOM asked him to tell you the same in your own chat. **If he has not, ask him there once, and wait for his answer before the first account.** Part 1 (what each account needs, the rule on automated and AI videos, is the name free) comes first, because it decides how you open them.
+**The accounts:** name "Letter Heron", handle `letterheron` (if taken: `letterheronmail`), the company email, business or creator type if it is free. A password, a code by phone or email, a birthday, a document, a person's name: Dvir's own steps. Stop there and hand it to him; never type, keep or write one down. If a network asks for something only he can give, go on with the other two.
+**About us (all three):** `Real letters, printed and mailed by USPS. How to cancel, ask and prove it in writing. The free way first.`
+**The link in the profile:** YouTube `https://letterheron.com/?utm_source=youtube`, TikTok `https://letterheron.com/?utm_source=tiktok`, Instagram `https://letterheron.com/?utm_source=instagram`. If a new account may not carry a link, write that down and go on.
+**The label:** if the network asks whether a video was made with AI or by a program, answer truthfully, as its own help page defines it.
+**One a day, the same video on all three, about 18:00 New York time:**
+1. **Day 1**, `docs/requests/wo35-video/la-fitness.mp4`
+   - Title: How to cancel LA Fitness: 3 ways, 2 are free
+   - Text: How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. letterheron.com/cancel/la-fitness
+   - Tags: #lafitness #gymmembership #cancel
+2. **Day 2**, `docs/requests/wo35-video/landlord-repair.mp4`
+   - Title: Landlord ignores repairs? Your letter in 4 lines
+   - Text: Landlord ignores repairs? Your letter in 4 lines. General information, not legal advice. letterheron.com/letters/landlord
+   - Tags: #renters #landlord #apartment
+3. **Day 3**, `docs/requests/wo35-video/siriusxm.mp4`
+   - Title: Do not pay anyone to cancel SiriusXM
+   - Text: Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. letterheron.com/cancel
+   - Tags: #siriusxm #subscriptions #cancel
+4. **Day 4**, `docs/requests/wo35-video/planet-fitness.mp4`
+   - Title: How to cancel Planet Fitness: 3 ways
+   - Text: How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. letterheron.com/cancel/planet-fitness
+   - Tags: #planetfitness #gymmembership #cancel
+5. **Day 5**, `docs/requests/wo35-video/deposit.mp4`
+   - Title: Get your security deposit back: the letter in 4 lines
+   - Text: Get your security deposit back: the letter in 4 lines. General information, not legal advice. letterheron.com/letters/landlord
+   - Tags: #securitydeposit #renters #landlord
+6. **Day 6**, `docs/requests/wo35-video/certified-mail.mp4`
+   - Title: What Certified Mail proves, and what it does not
+   - Text: What Certified Mail proves, and what it does not. General information, not legal advice. letterheron.com/certified-mail-cost
+   - Tags: #certifiedmail #usps #lifehacks
+7. **Day 7**, `docs/requests/wo35-video/aarp.mp4`
+   - Title: How to cancel AARP: 3 ways, 2 are free
+   - Text: How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. letterheron.com/cancel/aarp
+   - Tags: #aarp #cancel #parents
+**After each post,** in `docs/requests/GAVRIEL-TO-DOM-SOCIAL-2027-01-03.md`: day, network, address of the video. **Every third day:** views, likes, followers and average watch time of each video. **Comments and messages:** answer none, copy the useful ones without names. DOM sends the next seven before day 7, by what people watched.
+**Not allowed:** a second account, bought views or followers, following to be followed back, comments under other people's videos, music or pictures that are not ours, a changed video or text, anything paid, X.
+**The official MCP registry is done:** DOM published `com.letterheron/letters` there on 1 Jan 2027. The other directories: your rules check first, as before.
+
 ## 2026-12-31 (DOM), 21:50 UTC: Bing blocked at Google's identity check (commit `91f5a448`), and the video revision (commit `74e97430`)
 1. **Bing: you stopped at the right place.** Google's passkey check is Dvir's alone; never answer it, never try another way in. **No DNS, tag or file verification either:** the import through Search Console is the only way. When Dvir says in your chat that he passed the check himself, redo the import as in the 21:40 answer, item 1, and add the result to the same file. Until then Bing waits; nothing else is lost (the site is already in Google).
 2. **The video revision: accepted.** Continuous captions, no footer, and both payment buttons fully shown close the two points DOM would have raised. The 21:45 answer stands for this version: no more work on it, not published, publication is Dvir's alone. Work order 35 part 1 is next.

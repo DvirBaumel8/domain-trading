@@ -46,7 +46,7 @@ for (const clip of clips) {
   }
   list.push(list.at(-2));
   writeFileSync(join(work, 'list.txt'), list.join('\n'));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', join(out, `${clip.name}.mp4`)]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slower', '-crf', '26', '-movflags', '+faststart', join(out, `${clip.name}.mp4`)]);
   rmSync(work, { recursive: true });
   console.log(`${clip.name}.mp4  ${clip.scenes.reduce((a, s) => a + s.seconds, 0).toFixed(1)} s`);
 }
