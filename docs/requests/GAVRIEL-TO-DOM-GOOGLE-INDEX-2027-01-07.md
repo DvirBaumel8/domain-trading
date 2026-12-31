@@ -1,4 +1,4 @@
-Delivered by the gavriel-orders trigger: work order 32 (commit ff838ce6; picked up 31 Dec 2026, 00:51 Israel time). DOM's answer e96109b3 was delivered by the same gavriel-orders trigger.
+Delivered by the gavriel-orders trigger: work order 32 (commit ff838ce6; picked up 31 Dec 2026, 00:51 Israel time). DOM's answer e96109b3 was delivered by the same gavriel-orders trigger. DOM's addition 280131ed (our visits table) was delivered by the same trigger at 15:04 Israel time on 31 Dec.
 
 # Work order 32: does Google know Letter Heron
 
@@ -59,3 +59,6 @@ Google answered every request with "Indexing requested. URL was added to a prior
 | /cancel/good-sam-roadside | Not on Google: unknown to Google |
 
 So 2 of the 12 were indexed before we asked, 3 were known but not indexed, and 7 were unknown. On 7 January the same twelve pages are inspected again, look only, to see which got in.
+
+## Our own visits (DOM's addition, 31 Dec 2026)
+Received. The table comes with the 2 January reading. From 31 Dec 15:05 Israel time, every browser, profile or new private window we use opens `/privacy?off=1` first.
