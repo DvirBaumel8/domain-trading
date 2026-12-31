@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import html, datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
+import csv, html, datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 from html import escape as html_text
@@ -23,6 +23,7 @@ import look
 import library
 import limits
 import pages
+import policies
 import proof
 import timeshare
 import upload
@@ -205,6 +206,34 @@ class Letter(unittest.TestCase):
         for field, bad in (("amount", "a lot"), ("vin", "123"), ("miles", "many")):
             key = {"amount": "owed"}.get(field, "warranty")
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
+
+    def test_google_is_shown_only_pages_with_enough_of_their_own(self):
+        cfg = config.Config(LIVE)
+        listed = pages.sitemap(cfg)
+        for kind, k in letter.open_kinds(cfg).items():
+            body = pages.form(cfg, kind, {}, {})
+            self.assertEqual("noindex" in body, not pages.full(kind), kind)
+            self.assertEqual(f"{k['path']}</loc>" in listed, pages.full(kind), kind)
+        self.assertIn("/cancel/la-fitness</loc><lastmod>2026-12-29</lastmod>", listed)
+        self.assertNotIn("/prices</loc><lastmod>", listed)          # no day kept: none is claimed
+
+    def test_every_company_page_is_reached_from_its_neighbours(self):
+        cfg = config.Config(LIVE)
+        shown = [k for k in letter.open_kinds(cfg).values() if "slug" in k]
+        links = "".join(pages._alike(cfg, k["slug"]) for k in shown)
+        for k in shown:
+            self.assertGreaterEqual(links.count(f'href="{k["path"]}"'), 2, k["path"])
+
+    def test_the_policy_table_counts_what_the_data_says(self):
+        body, lines = policies.show(config.Config(LIVE)), policies.table().splitlines()
+        n = len(companies.COMPANIES) + len(companies.NO_LETTER)
+        self.assertEqual(len(lines), n + 1)
+        online = sum(row["online_or_app"] == "yes" for row in csv.DictReader(lines))
+        self.assertIn(f"Only {online} of the {n}", body)
+        for name, how, _, _, ways in companies.NO_LETTER:
+            for way, words in (("phone", ("phone", "calls")), ("email", ("email",)), ("in person", ("branch", "store", "club", "office", "desk", "in person"))):
+                self.assertTrue(way not in ways or any(w in how.lower() for w in words), (name, way))
+        self.assertNotIn("letter", {w for *_, ways in companies.NO_LETTER for w in ways})
 
     def test_no_two_pages_share_a_title_or_a_description(self):
         cfg, seen = config.Config(LIVE), {}
@@ -902,7 +931,7 @@ class Upload(unittest.TestCase):
             self.assertIn(html_text(c["source"]), html)
             if "office" in c:
                 self.assertIn(html_text(c["office"][1]), html)
-        for name, how, source, read in companies.NO_LETTER:
+        for name, how, source, read, _ in companies.NO_LETTER:
             self.assertIn(source, html)
             self.assertNotIn(name, [c["name"] for c in companies.COMPANIES.values()])
             self.assertNotIn("letter", how)

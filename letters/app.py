@@ -22,6 +22,7 @@ import limits
 import look
 import mcp
 import pages
+import policies
 import stats
 import upload
 import vendors
@@ -32,7 +33,7 @@ opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "replay.js", "card.png"))
 MOVED = {"/faq": "/help"}
-SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/cancel-policies": policies.show, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
 FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/.well-known/ai-catalog.json": agents.catalog, "/mcp/server-card": agents.card, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
@@ -231,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.assistant(get, path)
         if get and path == "/llms.txt" and cfg.live:
             return self.reply(200, info.machines(cfg), "text/plain; charset=utf-8", public=True)
+        if get and path == policies.FILE:
+            return self.reply(200, policies.table(), "text/csv; charset=utf-8", public=True, anywhere=True)
         if get and path == "/sitemap.xml":
             return self.reply(200, pages.sitemap(cfg), "application/xml; charset=utf-8")
         if letter.PATHS.get(path) in letter.open_kinds(cfg):

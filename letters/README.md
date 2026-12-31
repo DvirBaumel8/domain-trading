@@ -55,6 +55,9 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 70 everyday lette
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
+## Google (`docs/company/google-2027-01.md`, 1 Jan 2027)
+Only pages with enough of their own are shown to Google (`pages.full`): a guide, a company we read about, or the customer's own file. A short letter page stays on sale with `noindex`; write its guide in `guides.py` and it opens by itself. `/cancel-policies` (`policies.py`) is our page of facts to quote, counted from `companies.py`. No mass of new pages until the January core update is over.
+
 ## Quality list (`quality/README.md`, 1 Jan 2027)
 `python3 letters/quality/run.py` before and after every change: tests, 13 screens and one order (`quality/devices.mjs`; Chromium in the size of an iPhone, not Safari itself), and the live site, looking only. The rest of the list needs eyes. Every fault found adds a line.
 

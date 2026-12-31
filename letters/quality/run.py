@@ -67,7 +67,7 @@ def code():
 def live():
     status, body, *_ = read("/sitemap.xml")
     paths = [u.removeprefix(SITE) or "/" for u in re.findall(r"<loc>(.*?)</loc>", body)]
-    say("B1", f"The site map answers ({len(paths)} pages)", [] if status == 200 and len(paths) > 100 else [f"{status}, {len(paths)} pages"])
+    say("B1", f"The site map answers ({len(paths)} pages)", [] if status == 200 and len(paths) > 80 else [f"{status}, {len(paths)} pages"])
     with futures.ThreadPoolExecutor(6) as pool:
         pages = dict(zip(paths, pool.map(read, paths)))
         links = {html.unescape(h).partition("#")[0].partition("?")[0] for p in pages.values() for h in re.findall(r'href="(/[^"]*)"', p[1])} - set(pages) - {""}
@@ -87,6 +87,8 @@ def live():
     say("B4", "Google basics: title, description, one heading, own address", wrong)
     say("B5", "No two pages with the same title or description", [f"{', '.join(ps[:4])}: {t[:60]}" for t, ps in seen.items() if len(ps) > 1])
     say("B6", "No word that must not be there", [f"{p}: {m[0]}" for p, r in pages.items() if (m := BANNED.search(re.sub(r"(?s)<(script|style).*?</\1>", "", r[1])))])
+    short = {p: len(re.findall(r"\w+", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style|svg|form)\b.*?</\1>", " ", r[1].partition("<main>")[2].partition("</main>")[0]))))) for p, r in pages.items()}
+    say("B11", "Every page we show Google says enough of its own", [f"{p}: {n} words" for p, n in short.items() if n < 250 and p not in ("/contact", "/upload", "/letter")])
     times = sorted(r[3] for r in pages.values())
     say("B7", f"Speed: usual {times[len(times) // 2]:.2f} s, slowest {times[-1]:.2f} s", [] if times[len(times) // 2] < 1 and times[-1] < 4 else ["slower than 1 s, or one page over 4 s"])
     head = pages["/"][2]

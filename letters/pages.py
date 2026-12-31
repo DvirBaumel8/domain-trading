@@ -101,6 +101,26 @@ BUY, SENT = ("Your details", "Read it", "Pay once"), ("Paid", "At the printer", 
 DONE = {"paid": 1, "sending": 2, "mailed": 3}
 
 
+def full(kind):
+    """A page with enough of its own to be shown by Google: a sample letter and questions, a company we read about, or your own file and words. The short ones stay on sale, and Google is asked to skip them until they are written
+    (1 Jan 2027: Google judges a new site as a whole; `docs/company/google-2027-01.md`)."""
+    return kind in guides.GUIDES or "slug" in letter.KINDS[kind] or kind in ("any", "upload")
+
+
+ALIKE = (("medical alert", "alarm"), ("contract", "plan"), ("AAA", "AARP", "camping", "Roadside", "LegalShield"), ("internet", "DISH", "lawn"), (" membership",))        # the last one: gyms and clubs, whatever they call it
+
+
+def _alike(cfg, slug):
+    """Six other companies of the same kind, each time in other words, so that every company page is reached from its neighbours."""
+    what = companies.COMPANIES[slug]["what"]
+    words = next(w for w in ALIKE if any(x in what for x in w))
+    near = [c for c in _shown(cfg) if next(w for w in ALIKE if any(x in c["what"] for x in w)) == words]
+    i = next(n for n, c in enumerate(near) if c["path"].endswith("/" + slug))
+    say = ("Cancel {name} by mail", "How to leave {name}", "{name}: where the letter goes", "{name}: every way to cancel", "Leaving {name}: notice and fees", "A cancellation letter to {name}")
+    links = "".join(f'<li><a href="{c["path"]}">{e(say[n].format(name=c["name"]))}</a></li>' for n, c in enumerate((near[i + 1:] + near[:i])[:6]))
+    return f'<h2>People also cancel</h2><ul class="list card">{links}<li><a href="/cancel-policies">How {len(companies.COMPANIES) + len(companies.NO_LETTER)} companies let you cancel, side by side</a></li></ul>'
+
+
 def _near(cfg, kind):
     """The next letters in the list, round and round: so every letter page is linked from others and not only from the home page."""
     names = [n for n, k in letter.open_kinds(cfg).items() if "group" in k and "slug" not in k]
@@ -153,6 +173,7 @@ def form(cfg, kind, values, errors):
         more += f"<h2>Questions</h2>{asked}"
     if "slug" in k:
         about, facts, more = _company(kind)
+        more += _alike(cfg, k["slug"])
     elif kind == "gym":
         more += _companies(cfg)
     trail = [("Home", "/"), ("Cancel by mail", "/cancel"), (title, k["path"])] if "slug" in k else []
@@ -164,7 +185,7 @@ def form(cfg, kind, values, errors):
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{"" if letter.takes_file(kind) else words}</div>{live}
 <div><div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></div></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}{_near(cfg, kind)}""", index=not errors, about=about, path=k["path"], script=True, data=data, wide=bool(live))
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}{_near(cfg, kind)}""", index=not errors and full(kind), about=about, path=k["path"], script=True, data=data, wide=bool(live))
 
 
 def _live(kind, k):
@@ -248,9 +269,10 @@ def _addresses(cfg):
             f"<li><b>{count(lambda c: c.get('proof'))} of {len(shown)}</b> ask for certified mail.</li>"
             f"<li><b>{count(lambda c: not c['counts'])} of {len(shown)}</b> do not say if a letter counts from the day you mail it or the day it arrives. Then send it early.</li></ul>")
     rows = "".join(f'<li><b><a href="{c["path"]}">{e(c["name"])}</a></b><br>{e(office(c))}<br><span class="soft"><a href="{e(c["source"])}" rel="nofollow">Its own page</a>, read {day(c["read"])}</span></li>' for c in shown)
-    none = "".join(f'<li><b>{e(name)}</b><br>{e(how)}<br><span class="soft"><a href="{e(source)}" rel="nofollow">Its own page</a>, read {day(read)}</span></li>' for name, how, source, read in companies.NO_LETTER)
+    none = "".join(f'<li><b>{e(name)}</b><br>{e(how)}<br><span class="soft"><a href="{e(source)}" rel="nofollow">Its own page</a>, read {day(read)}</span></li>' for name, how, source, read, _ in companies.NO_LETTER)
     return (f'<h2>What we found</h2>{said}<h2 id="addresses">Where to mail a cancellation letter</h2><p>The address each company gives for a cancellation. Your own agreement comes first.</p><ul class="list card places">{rows}</ul>'
             f'<h2 id="no-letter">Companies that name no letter</h2><p>We read these too. A letter is not among the ways they name, so use theirs. We have no ready letter for them.</p><ul class="list card places">{none}</ul>'
+            f'<p><a href="/cancel-policies">All {len(shown) + len(companies.NO_LETTER)} companies side by side: online, phone, email or letter</a></p>'
             f'<p class="soft">You may quote these lists with a link to this page. Something changed? Tell us: {contact(cfg, "", "A company changed its rules")}.</p>')
 
 
@@ -386,6 +408,10 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *articles.ARTICLES, *(["/cancel"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *articles.ARTICLES, *(["/cancel", "/cancel-policies"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for kind, k in letter.open_kinds(cfg).items() if full(kind))] if cfg.live else []
+    # The day something on the page really changed, and only where we keep that day: a date that is always new is worth nothing to Google.
+    read = f"{datetime.datetime.strptime(articles.READ, '%B %d, %Y'):%Y-%m-%d}"
+    days = {f"/cancel/{slug}": c["read"] for slug, c in companies.COMPANIES.items()} | dict.fromkeys(articles.ARTICLES, read)
+    days |= dict.fromkeys(("/cancel", "/cancel-policies"), max([c["read"] for c in companies.COMPANIES.values()] + [n[3] for n in companies.NO_LETTER]))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")
+            + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc>{f'<lastmod>{days[p]}</lastmod>' if p in days else ''}</url>" for p in paths) + "</urlset>\n")

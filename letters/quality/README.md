@@ -29,6 +29,7 @@ Last full pass: see the log at the end.
 | B8 | Safety headers; `http` and `www` lead to the one address |
 | B9 | The server is well and no order waits for a person |
 | B10 | An AI assistant finds every door and all the tools |
+| B11 | Every page that we show Google says enough of its own (250 words). 1 Jan 2027: about 40 letter pages had 120 words; Google is asked to skip them until they are written |
 
 ## C. Needs eyes
 | | Check | How |

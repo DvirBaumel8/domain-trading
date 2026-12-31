@@ -109,7 +109,7 @@ def find(cfg, about):
         points = score(k["title"], f"{k['intro']} {k.get('group', '')}")
         if points > 1:
             found.append((points, {"letter": kind, "title": k["title"], "what_it_is": k["intro"], "fields": _fields(kind), "mail": _mail(kind), "page": cfg.base_url + k["path"], **(_company(k["slug"]) if "slug" in k else {})}))
-    refuse = [(score(n, ""), {"company": n, "takes_no_letter": True, "how_to_cancel": how, "source": source, "read_on": read}) for n, how, source, read in companies.NO_LETTER]
+    refuse = [(score(n, ""), {"company": n, "takes_no_letter": True, "how_to_cancel": how, "source": source, "read_on": read}) for n, how, source, read, _ in companies.NO_LETTER]
     enough = max(2, 0.6 * max((points for points, _ in found + refuse), default=0))         # "Planet Fitness" is not every gym with "fitness" in its name
     none = [x for points, x in refuse if points >= enough]
     best = [x for points, x in sorted(found, key=lambda x: -x[0]) if points >= enough][:5]

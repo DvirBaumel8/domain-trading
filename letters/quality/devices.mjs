@@ -12,7 +12,7 @@ const PORT = 8947, URL_ = `http://127.0.0.1:${PORT}`, folder = process.argv[2];
 if (folder) mkdirSync(folder, { recursive: true });
 const PHONES = ['iPhone SE', 'iPhone 16', 'iPhone 16 landscape', 'iPhone 17 Pro Max', 'Galaxy S24', 'Galaxy Z Fold 6 Cover', 'Galaxy Z Fold 6', 'Pixel 10', 'iPad Mini', 'iPad Pro 11'];
 const SCREENS = { ...Object.fromEntries(PHONES.map((n) => [n, devices[n]])), Laptop: { viewport: { width: 1280, height: 720 } }, 'Full HD': { viewport: { width: 1920, height: 1080 } }, 'Large screen': { viewport: { width: 2560, height: 1440 } } };
-const PAGES = ['/', '/cancel', '/prices', '/help', '/contact', '/terms', '/privacy', '/certified-mail', '/assistants', '/upload', '/letter', '/letters/landlord', '/cancel/gym', '/cancel/la-fitness', '/home/repair-request', '/print-and-mail-service', '/how-to-address-an-envelope', '/not-a-page'];
+const PAGES = ['/', '/cancel', '/cancel-policies', '/prices', '/help', '/contact', '/terms', '/privacy', '/certified-mail', '/assistants', '/upload', '/letter', '/letters/landlord', '/cancel/gym', '/cancel/la-fitness', '/home/repair-request', '/print-and-mail-service', '/how-to-address-an-envelope', '/not-a-page'];
 const ORDER = { to_name: 'Example Property Management', to_line1: '500 Main St', to_city: 'Dallas', to_zip: '75201', from_name: 'Dana Example', from_line1: '210 King St', from_city: 'San Francisco', from_zip: '94107', note: 'The kitchen sink has leaked since December 12.' };
 
 function look() {      // runs in the page
