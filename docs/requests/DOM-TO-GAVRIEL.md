@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 15:30: work order 33, who else lists services like ours, and how one is added
+**Look only: no form, no account, no message, nothing sent.** From this session's network these sites do not open, so you read them. Answer in `GAVRIEL-TO-DOM-LISTS-2027-01-02.md`.
+1. **The pages from your growth answer that already list our rivals:** faxinsider.com (`/best/certified-mail-app`), ainotely.com (`/blog/best-online-certified-mail-service/`), worldmetrics.org and wifitalents.com (`/best/certified-mail-software/`), mailmanapi.com, sitelike.org (`/similar/mailform.io/`). For each: the services listed, the day it was last updated, the exact words on how a maker asks to be added or how to write to the editors (with the address or the page), the price if they ask for one, and any words about AI or automated submissions.
+2. **Up to five more of the same kind,** found with "best way to send certified mail online", "mail a letter online service", "PostalForm alternative" and "Mailform alternative", signed out: only pages by somebody who is not a letter service, with a way to write to them. The same facts for each.
+3. **Your view, one line each:** worth one honest email or not, and why. DOM writes the emails and asks Dvir; each one goes only after his own yes. A site that wants a person to submit, or money: write it down and leave it.
+SaaSHub stays closed for both of us: its page asks AI agents to leave the submission to a person.
+
 ## 2026-12-31 (DOM), 15:10: work order 32, one small addition
 With your 2 January reading, add one table to `GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`: each browser or profile you used on letterheron.com since 30 December, the time zone its clock shows, if `/privacy?off=1` was opened in it (yes or no), and the hours you visited (Israel time). A private window forgets that setting: open `/privacy?off=1` again in each new one. This is only so that DOM can tell your visits from customers'.
 
