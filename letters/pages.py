@@ -50,13 +50,13 @@ def home(cfg):
               f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
     three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
         ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
-        ("Read it, then pay once", "You see the finished letter and the whole price first. Pay by card or with PayPal. You do not need a PayPal account."),
+        ("Read it, then pay once", "You see the finished letter and the whole price first. Pay with a credit or debit card, or with PayPal. No PayPal account needed."),
         ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
     return page(cfg, f"{cfg.brand}: mail a letter online, from your phone", f"""<section class="hero"><div>
 <h1>Mail a real letter from your phone.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
-<ul class="facts"><li>{facts}</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
+<ul class="facts"><li>{facts}</li><li>Pay by credit or debit card, or PayPal</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
 <h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, from {dollars(sorted(own)[1])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
@@ -136,7 +136,7 @@ def form(cfg, kind, values, errors):
         words = (f'<div class="card pick"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, photos up to 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
+                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, or up to {upload.MAX_PHOTOS} photos, 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">Please choose your file again.</p>'
     live = _live(kind, k)
@@ -156,7 +156,7 @@ def form(cfg, kind, values, errors):
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": name, "item": cfg.base_url + path} for i, (name, path) in enumerate(trail, 1)]} if trail else None
     return page(cfg, k.get("search", title), f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>
-<ul class="facts dark"><li>From {dollars(min(prices.values()))}, postage included</li><li>You read it before you pay</li><li>No account</li></ul>{facts}{top}
+<ul class="facts dark"><li>From {dollars(min(prices.values()))}, postage included</li><li>Pay by card or PayPal</li><li>You read it before you pay</li><li>No account</li></ul>{facts}{top}
 <form method="post" action="{k["path"]}"{how}{' class="beside"' if live else ""}><div>{words if letter.takes_file(kind) else ""}<div class="card"><h2>Who is it going to?</h2>{to}</div>
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{"" if letter.takes_file(kind) else words}</div>{live}
 <div><div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
@@ -292,14 +292,15 @@ def order(cfg, o, late=False, second="", problem=""):
     if letter.takes_file(o["kind"]):
         n = v["pages"]
         made = f' We made a PDF from your {e(v["made"])}: open it and check every page.' if v.get("made") else ""
+        large = " It goes in a large flat envelope, not folded." if upload.flat(n, config.SERVICES[o["service"]]["extra"]) else ""
         shown = (f'<p><b>Your file, {n} page{"s" if n > 1 else ""}.</b>{made} Printed in black and white, on {"both sides" if n > upload.ONE_SIDED else "one side"}. '
-                 'The addresses go on a page of their own in front.</p>')
+                 f'The addresses go on a page of their own in front.{large}</p>')
     if not letter.takes_file(o["kind"]):
         shown = f'<p>{letter.written(letter.day(o["created"]))}</p>' + shown
     body = f'<div class="letter">{sides}{shown}</div><p><a href="{base}/letter.pdf">{"Open your file" if letter.takes_file(o["kind"]) else "Open as PDF"}</a></p>'
     extra = v.get("pages", 1) - 1 if letter.takes_file(o["kind"]) else 0
     more = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
-    pay = seller(cfg, v["from_state"]) + (f'<form method="post" action="{base}/pay"><button class="btn wide">Pay {dollars(o["cents"])} and mail it</button></form><p class="soft cards">By card or with PayPal. You do not need a PayPal account.</p>'
+    pay = seller(cfg, v["from_state"]) + (f'<form method="post" action="{base}/pay" class="ways"><button class="btn wide" name="way" value="card">Pay {dollars(o["cents"])} by card</button><button class="btn wide line" name="way" value="paypal">Pay {dollars(o["cents"])} with PayPal</button></form><p class="soft cards">Credit or debit card: no PayPal account needed. The card form is on the secure page of PayPal, and we never see your card number.</p>'
            f'<p class="cards"><b>Not mailed? You get all your money back.</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
            f'<p class="soft">{e(config.SERVICES[o["service"]]["label"])}{more}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):

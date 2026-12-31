@@ -43,7 +43,7 @@ class PayPal:
     def __init__(self, world):
         self.w = world
 
-    def create(self, order, back, cancel):
+    def create(self, order, back, cancel, card=True):
         def act():
             pid = f"P{len(self.w.payments)}"
             self.w.payments[pid] = {"order": order["id"], "approved": False, "captured": False, "refunded": False, "held": False}

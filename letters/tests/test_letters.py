@@ -85,7 +85,7 @@ class Pay(vendors.DemoPayments):
             raise a
         return a
 
-    def create(self, order, back, cancel):
+    def create(self, order, back, cancel, card=True):
         self.created += 1
         return f"P{self.created}", "https://www.paypal.com/checkoutnow?token=x"
 
@@ -714,12 +714,22 @@ class Upload(unittest.TestCase):
     ADDRESSES = {k: v for k, v in GOOD.items() if k not in ("account", "note", "service")}
 
     def test_only_files_we_can_print(self):
-        for pdf, count, word in ((own_pdf(3), 3, ""), (own_pdf(9), 9, ""), (own_pdf(turn=180), 1, ""), (own_pdf(10), 10, "up to 9"), (own_pdf(size="A4"), 1, "US Letter"),
+        for pdf, count, word in ((own_pdf(3), 3, ""), (own_pdf(60), 60, ""), (own_pdf(turn=180), 1, ""), (own_pdf(61), 61, "up to 60"), (own_pdf(size="A4"), 1, "US Letter"),
                                  (own_pdf(turn=90), 1, "US Letter"), (own_pdf(password="x"), 0, "password"), (b"", 0, "choose"), (b"PK\x03\x04 word", 0, "cannot read"),
                                  (b"%PDF-1.7 broken", 0, "could not open"), (own_pdf()[:300], 0, "could not open"), (b"%PDF-" + b"x" * upload.MAX_FILE, 0, "5 MB")):
             got, problem = upload.check(pdf)
             self.assertEqual((got, bool(problem)), (count, bool(word)), problem)
             self.assertIn(word, problem)
+
+    def test_more_than_six_sheets_go_flat(self):
+        self.assertEqual([upload.flat(n, c) for n, c in ((4, True), (9, True), (10, True), (11, False), (12, False), (60, False))], [False, False, True, False, True, True])
+
+    def test_thirty_photos_make_one_file_the_printer_takes(self):
+        out = io.BytesIO()
+        Image.effect_noise((1500, 2000), 40).save(out, "JPEG", quality=60)
+        pdf, pages_, _, problem = upload.prepare([out.getvalue()] * 30)
+        self.assertEqual((pages_, problem), (30, ""))
+        self.assertLessEqual(len(pdf), upload.MAX_FILE)
 
     def test_form_parts_keep_every_byte(self):
         raw = b"%PDF-\r\n--x\r\n\x00\xff\r\n"
@@ -740,7 +750,7 @@ class Upload(unittest.TestCase):
         self.assertEqual([im.size for im in images], [(1700, 2200)] * 3)
         self.assertEqual([im.convert("L").getpixel((850, 2050)) < 128 for im in images], [False, True, False])      # only the turned one is tall
         self.assertGreater(images[2].convert("L").getpixel((850, 300)), 250)                                        # see-through is white paper
-        for files, word in (([photo()] * 10, "up to 9 photos"), ([photo(), own_pdf()], "one file"), ([photo()[:200]], "could not open a photo"),
+        for files, word in (([photo()] * 31, "up to 30 photos"), ([photo(), own_pdf()], "one file"), ([photo()[:200]], "could not open a photo"),
                             ([b"\xff\xd8\xff" + b"0" * upload.MAX_PHOTO], "10 MB"), ([], "choose your file")):
             self.assertIn(word, upload.prepare(files)[3])
 
@@ -948,10 +958,12 @@ class Vendors(unittest.TestCase):
                 self.paypal(*answers)[0].refund(self.O)
 
     def test_the_buyer_lands_on_the_card_form_in_english(self):
-        p, calls = self.paypal((201, {"id": "PP1", "links": [{"rel": "payer-action", "href": "https://pay.example/x"}]}))
+        p, calls = self.paypal(*[(201, {"id": "PP1", "links": [{"rel": "payer-action", "href": "https://pay.example/x"}]})] * 2)
         self.assertEqual(p.create(self.O, "https://a.example/paid", "https://a.example/order"), ("PP1", "https://pay.example/x"))
         page = json.loads(calls[0][3])["payment_source"]["paypal"]["experience_context"]
         self.assertEqual((page["landing_page"], page["locale"]), ("GUEST_CHECKOUT", "en-US"))
+        p.create(self.O, "b", "c", card=False)          # the customer chose the PayPal button
+        self.assertEqual(json.loads(calls[1][3])["payment_source"]["paypal"]["experience_context"]["landing_page"], "LOGIN")
 
     def test_the_payment_record_holds_the_order_page(self):
         page = "https://foldedletters.example/order/" + "x" * 32

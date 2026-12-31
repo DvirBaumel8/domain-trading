@@ -2,7 +2,8 @@
 import json, os, re, struct, subprocess, sys, threading, urllib.error, urllib.request
 
 MAX_FILE = 5_000_000        # Lob: "File size under 5MB"
-ONE_SIDED, MAX_PAGES = 4, 9     # with the address page and the Certified Mail sheet, both stay inside 6 sheets, where the envelope and price change
+ONE_SIDED, MAX_PAGES = 4, 60    # Lob takes 120 pages on both sides. Over 6 sheets it uses a large flat envelope, $2.495 more (help.lob.com, 31 Dec 2026), and the extra pages pay for it
+MAX_PHOTOS = 30
 MAX_PHOTO = 10_000_000      # a phone photo; on paper it becomes about 0.4 MB
 SECONDS, MEMORY = 20, 512 * 2 ** 20
 _BUSY = threading.BoundedSemaphore(2)      # two files are opened at a time; the others wait their turn
@@ -35,6 +36,11 @@ def parts(content_type, body):
     return out
 
 
+def flat(pages, certified):
+    """More than 6 sheets, so not folded: the file, the address page in front, and the sheet that Certified Mail adds."""
+    return pages > ONE_SIDED and pages // 2 + 1 + bool(certified) > 6
+
+
 def _photo(data):
     return data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -45,8 +51,8 @@ def prepare(files, convert_url=""):
         return b"", 0, "", "Please choose your file."
     pdf, made = files[0], ""
     if all(_photo(f) for f in files):
-        if len(files) > MAX_PAGES:
-            return b"", 0, "", f"You can send up to {MAX_PAGES} photos."
+        if len(files) > MAX_PHOTOS:
+            return b"", 0, "", f"You can send up to {MAX_PHOTOS} photos."
         if any(len(f) > MAX_PHOTO for f in files):
             return b"", 0, "", "Each photo can be up to 10 MB."
         pdf, made = _run("photos", b"".join(struct.pack(">I", len(f)) + f for f in files)), "photos"
@@ -127,7 +133,11 @@ def _photos(data):
     import io
     from PIL import Image, ImageOps
     Image.MAX_IMAGE_PIXELS = 60_000_000
-    pages, at, dots = [], 0, 200
+    pages, at = [], 0
+    count = 0
+    while at < len(data):
+        at, count = at + 4 + struct.unpack_from(">I", data, at)[0], count + 1
+    at, dots = 0, 200 if count <= 10 else 150           # many photos still make one file that the printer takes
     while at < len(data):
         size = struct.unpack_from(">I", data, at)[0]
         photo = Image.open(io.BytesIO(data[at + 4:at + 4 + size]), formats=("JPEG", "PNG"))
@@ -143,8 +153,13 @@ def _photos(data):
         page = Image.new("L", (int(8.5 * dots), 11 * dots), 255)
         page.paste(photo, ((page.width - photo.width) // 2, dots // 2))
         pages.append(page)
-    out = io.BytesIO()
-    pages[0].save(out, "PDF", resolution=dots, save_all=True, append_images=pages[1:])
+    for size, quality in ((dots, 75), (dots, 50), (110, 50), (110, 30)):
+        if size < dots:
+            pages, dots = [p.resize((p.width * size // dots, p.height * size // dots)) for p in pages], size
+        out = io.BytesIO()
+        pages[0].save(out, "PDF", resolution=dots, save_all=True, append_images=pages[1:], quality=quality)
+        if out.tell() <= MAX_FILE:
+            break
     return out.getvalue()
 
 

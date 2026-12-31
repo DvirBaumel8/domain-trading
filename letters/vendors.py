@@ -45,7 +45,7 @@ def money(cents):
 
 
 class DemoPayments:
-    def create(self, order, back, cancel):
+    def create(self, order, back, cancel, card=True):
         return "demo-" + order["id"], back
 
     def capture(self, order):
@@ -86,8 +86,8 @@ class PayPal:
             return f"unknown: HTTP {status}"
         return "yes" if any(b.get("currency") == "USD" for b in d.get("balances") or []) else "no"
 
-    def create(self, order, back, cancel):
-        """(payment id, address where the customer approves)."""
+    def create(self, order, back, cancel, card=True):
+        """(payment id, address where the customer approves): the card form, or PayPal's login for a customer who chose PayPal."""
         status, d = self._call("POST", "/v2/checkout/orders", {
             "intent": "CAPTURE",
             "purchase_units": [{"custom_id": order["id"], "description": self._words(cancel),
@@ -95,7 +95,7 @@ class PayPal:
             "payment_source": {"paypal": {"experience_context": {
                 "brand_name": self._brand, "shipping_preference": "NO_SHIPPING", "user_action": "PAY_NOW",
                 # Straight to the card form, in English: PayPal's login page hid the card option in some sandbox tries (30 Dec 2026).
-                "landing_page": "GUEST_CHECKOUT", "locale": "en-US",
+                "landing_page": "GUEST_CHECKOUT" if card else "LOGIN", "locale": "en-US",
                 "return_url": back, "cancel_url": cancel}}},
         }, "create-" + uuid.uuid4().hex)
         link = next((x["href"] for x in d.get("links", []) if x.get("rel") in ("payer-action", "approve")), "")

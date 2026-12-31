@@ -15,7 +15,7 @@ KINDS = {
         "company": "Name of the person or company",
         "intro": "Choose a file from your phone or computer, or take photos of the pages: a form, a letter, copies. We print them, put them in an envelope and mail them.",
         "tips": ["We print your pages as they are, in black and white, and add one page in front with both addresses.",
-                 "Up to 9 pages. A PDF or a Word file must be US Letter size. From 5 pages we print on both sides.",
+                 "Up to 60 pages. A PDF or a Word file must be US Letter size. From 5 pages we print on both sides, and a long one goes in a large flat envelope.",
                  "Filled in a form? Open the saved file once more and check that your answers are in it.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
     },

@@ -293,9 +293,10 @@ class Handler(BaseHTTPRequestHandler):
         if not get and part == "/pay":
             if not self.limits.ok("pay", self.who()[0], limits.PAYS):
                 raise Busy()
+            card = (self.form() or {}).get("way") != "paypal"
             self.step("pay_clicked", order["kind"], service=order["service"])
             try:
-                return self.go(self.svc.pay(order) or here)
+                return self.go(self.svc.pay(order, card) or here)
             except (Busy, vendors.Unclear, vendors.Refused) as e:
                 self.step("pay_full" if isinstance(e, Busy) else "pay_not_opened", order["kind"])
                 raise

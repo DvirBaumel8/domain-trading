@@ -119,12 +119,12 @@ class Service:
         made = letter.FPDFLetter(order["kind"], v, letter.day(order["created"]), True, (f"{self.cfg.brand}: record of a mailed letter", rows))
         return made.bytes
 
-    def pay(self, order):
+    def pay(self, order, card=True):
         """Address where the customer pays, or '' when there is nothing to pay any more."""
         with self._alone(order) as order:
-            return self._pay(order)
+            return self._pay(order, card)
 
-    def _pay(self, order):
+    def _pay(self, order, card):
         if order["status"] not in ("draft", "paying"):
             return ""
         try:
@@ -137,7 +137,7 @@ class Service:
         if len(self.store.in_status("paid")) >= self.cfg.daily_letters:     # paid letters already wait for tomorrow: take no more money
             self._full("day_is_full")
         page = f"{self.cfg.base_url}/order/{order['link']}"
-        payment_id, url = self.payments.create(order, page + "/paid", page)
+        payment_id, url = self.payments.create(order, page + "/paid", page, card)
         return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id, result={}) else ""
 
     def late(self, order):

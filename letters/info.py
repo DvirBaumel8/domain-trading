@@ -21,8 +21,9 @@ def prices(cfg):
     table = "".join(f'<tr><th scope="row">{label}</th>' + "".join(f'<td data-name="{name}">{dollars(p[s])}</td>' for s, name in names.items()) + "</tr>" for label, p in rows)
     return page(cfg, "Prices: what it costs to mail a letter", f"""<h1>Pay once. Postage included.</h1>
 <p class="lead">Printing, the envelope and postage are in the price. No account, no subscription.</p>
+<p><b>Pay with a credit or debit card, or with PayPal.</b> No PayPal account needed.</p>
 <div class="scroll"><table><thead><tr><th>What you send</th>{"".join(f"<th>{n}</th>" for n in names.values())}</tr></thead><tbody>{table}</tbody></table></div>
-<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each extra page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.</p>
+<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each extra page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages. A long letter goes in a large flat envelope, at no extra charge.</p>
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
 <li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
@@ -55,7 +56,7 @@ def certified(cfg):
 <tr><th scope="row">Certified Mail: tracking number and delivery record</th><td data-name="Price">{dollars(p["certified"])}</td></tr>
 <tr><th scope="row">With Return Receipt: also the signature of the person who received it</th><td data-name="Price">{dollars(p["certified_receipt"])}</td></tr></tbody></table></div>
 <p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A letter we write from your answers costs more: see <a href=" + chr(34) + "/prices" + chr(34) + ">all prices</a>." if ready else ""}</p>
-<h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, by card or with PayPal. You do not need a PayPal account.</li>
+<h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, with a credit or debit card or with PayPal. No PayPal account needed.</li>
 <li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
 <h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
 {uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
@@ -79,7 +80,7 @@ def machines(cfg):
 ## How it works
 1. Open {cfg.base_url}/upload for a file, or {cfg.base_url}/letter for your own words{", or a ready letter below" if ready else ""}. Fill in both addresses.
 2. Read the finished letter and the whole price.
-3. Pay once, by card or with PayPal. A person has to approve the letter and pay on the page: there is no API.
+3. Pay once, with a credit or debit card (no PayPal account needed) or with PayPal. A person has to approve the letter and pay on the page: there is no API.
 4. The printer hands the letter to USPS, normally within 2 business days. The order page shows each step, and the USPS tracking number for Certified Mail.
 
 ## Limits
@@ -103,7 +104,7 @@ def machines(cfg):
 HELP = (
     ("Your letter", (
         ("Do I need an account?", "No. You write or upload, read it, and pay once."),
-        ("What kind of file can I send?", f"A PDF in US Letter size, photos of the pages (JPG or PNG), or a Word file (.docx), up to {upload.MAX_PAGES} pages. We turn photos and Word files into a PDF, and you check it before you pay. If the form does not offer Word, save the file as a PDF first."),
+        ("What kind of file can I send?", f"A PDF in US Letter size, photos of the pages (JPG or PNG), or a Word file (.docx), up to {upload.MAX_PAGES} pages or {upload.MAX_PHOTOS} photos. We turn photos and Word files into a PDF, and you check it before you pay. If the form does not offer Word, save the file as a PDF first."),
         ("Is it printed in color?", "No. We print in black on white paper."),
         ("Can it carry my signature?", "A letter that we print from your words ends with your typed name. If you need a real signature, sign your letter, take a photo or scan it, and use Mail a file."),
         ("Can I send it outside the United States?", "Not now. Both addresses must be in the United States."))),
@@ -124,7 +125,8 @@ HELP = (
     ("Privacy and safety", (
         ("Who can read my letter?", "The printing company gets it to print it, and anyone who has the private address of your order page can open it. Do not share that address."),
         ("How long do you keep it?", "A letter you did not pay for: about a day. A file you uploaded: a day after it is mailed. The words and addresses of a paid letter: about 30 days, and with Certified Mail about 65, in case we have to mail it again."),
-        ("Do you see my card?", "No. PayPal handles the payment."),
+        ("Can I pay by card, without PayPal?", "Yes. Press \"Pay by card\" and type a credit or debit card. You do not need a PayPal account. The card form is on PayPal's secure page, because PayPal processes our cards. If you do have PayPal, press that button instead."),
+        ("Do you see my card?", "No. PayPal handles the payment and we never get the card number."),
         ("Do you give legal advice?", "No. We print and mail what you approve. For advice on your rights, ask a lawyer or a free legal aid office."))),
 )
 

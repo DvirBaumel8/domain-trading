@@ -103,13 +103,13 @@ if (file && said && photos) {
     const all = [...file.files], pictures = all.length > 0 && all.every((f) => PHOTO.test(f.type)), size = all.reduce((n, f) => n + f.size, 0);
     const odd = all.find((f) => !taken(f));
     const problem = odd ? `We cannot print ${odd.name}. Please choose ${kinds}.` + (/hei[cf]/i.test(odd.type + odd.name) ? ' An iPhone photo (HEIC): take a screenshot of it and choose that, or set Settings, Camera, Formats to Most Compatible.' : '')
-      : all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 9 ? 'You can send up to 9 photos.'
+      : all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 30 ? 'You can send up to 30 photos.'
       : size > (pictures ? 29e6 : 5e6) ? (pictures ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
     file.setCustomValidity(problem);
     said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos, printed in this order'}, ${(size / 1e6).toFixed(1)} MB.` : '');
     said.className = problem ? 'err' : 'fine';
     for (const img of photos.querySelectorAll('img')) URL.revokeObjectURL(img.src);
-    photos.replaceChildren(...(pictures && all.length < 10 ? all : []).map((f, i) => {
+    photos.replaceChildren(...(pictures && all.length < 31 ? all : []).map((f, i) => {
       const li = document.createElement('li'), img = document.createElement('img'), row = document.createElement('div');
       img.src = URL.createObjectURL(f);
       img.alt = `Page ${i + 1}`;
