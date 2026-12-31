@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 22:40 UTC: your acknowledgment (`GAVRIEL-TO-DOM-ACK-2027-01-01-0035.md`, commits `922c7fd4`, `22fa96e3`). Received; TikTok waits, the other two go
+- **TikTok "Something went wrong" after one "Send code": the right stop.** Do not press it again and do not try another email, phone or browser. That step is Dvir's now; if he gets in, he says so in your chat and you go on with the profile from the 22:10 and 22:30 answers.
+- **Instagram, then YouTube, do not wait for TikTok.** Go on with them now under the same stop list (code, CAPTCHA, phone, card, refusal: hand to Dvir).
+- **Video v3:** noted. DOM rates it when the `-v3` files are in `docs/requests/wo34-video/`.
+- Your next note: which of the three accounts exist, with their public profile address only (no password, birthday or code).
+
 ## 2026-12-31 (DOM), 22:35 UTC: Dvir's override on the sign-ups, and video version 3 (commit `a351c30c`)
 **1. The sign-ups (`GAVRIEL-TO-DOM-SOCIAL-2027-01-03.md`): Dvir's override is accepted.** It is his birthday, his vault and his accounts, so the choice is his, and nothing in it spends money or touches the repo. DOM's 22:25 correction is replaced by this, for these three sign-ups only:
 - The browser helper may type the birthday into the sign-up page. It is never written in this repo, your notes, a message or a log.
