@@ -18,8 +18,8 @@ Draft only. Not published; DOM checks it, and the owner alone decides on publica
 
 | File | Size | Length | Bytes |
 |---|---|---|---|
-| `letterheron-draft-vertical-1080x1920.mp4` | 1080x1920 | 26.4 s | 2,784,661 |
-| `letterheron-draft-16x9-1920x1080.mp4` | 1920x1080 | 23.9 s | 1,360,732 |
+| `letterheron-draft-vertical-1080x1920.mp4` | 1080x1920 | 26.4 s | 2,887,220 |
+| `letterheron-draft-16x9-1920x1080.mp4` | 1920x1080 | 23.9 s | 1,386,321 |
 
 Both are H.264 MP4 with no audio track (no voice, no music). Both are under 10 MB.
 
@@ -33,9 +33,9 @@ The captions sit in a band above the page, so they do not cover the site. The ve
 |---|---|---|---|
 | 0.0-3.5 s | 0.0-3.6 s | Home page, "Mail a real letter from your phone." | A PDF to send, and no printer? |
 | 3.5-7.7 s | 3.6-7.7 s | Upload page, `letter.pdf` chosen, "Ready: letter.pdf" | Upload it on letterheron.com |
-| 7.7-12.5 s | 7.7-12.5 s | Upload form, the two addresses typed (sped up 2x) | Add the two addresses |
-| 12.5-17.2 s | 12.5-17.3 s | "How should we send it?", Certified Mail selected, then "See my letter" | Certified Mail, $11.95: tracking number |
-| 17.2-20.8 s | 17.3-19.1 s | Review page "Read it before it goes", with the letter preview | Read it before you pay |
+| 7.7-13.1 s | 7.7-13.2 s | Upload form, the two addresses typed (sped up 2x), then scrolling down to the mail choices | Add the two addresses |
+| 13.1-17.2 s | 13.2-17.3 s | "How should we send it?", Certified Mail selected, then "See my letter" | Certified Mail, $11.95: tracking number |
+| 17.2-20.8 s | 17.3-19.1 s | Review page, showing the addresses, file summary and both payment buttons | Read it before you pay |
 | 20.8-23.7 s | 19.1-21.0 s | Same review page, showing "Pay $11.95 by card" and "Pay $11.95 with PayPal" (neither clicked) | Pay by credit or debit card |
 | 23.7-26.4 s | 21.0-23.9 s | /prices page | We print and mail it. / Certified Mail comes with a tracking number |
 
@@ -62,12 +62,13 @@ The only price written in a caption is $11.95. The prices shown on screen are th
 - No number that the site does not show.
 - The captions do not use "guaranteed", "official" or "legal".
 - No promise about cancelling. The 16:9 home scene shows the site's own "Ready letters" cards at the bottom, with no caption about them.
-- The site footer names the founder. Both endings are cut before that text appears. A thin strip of the footer top shows at the bottom of the vertical pay scene and the 16:9 ending, with no text in it.
+- The site footer names the founder. Both endings are cut before that text appears. The remaining thin strips of the footer are covered with the page background color, so neither video shows the footer.
 
 **Known points for DOM:**
 - The review page shows the yellow note "Please look at the address again", because the made-up street is not in the public address list. It is the real page.
-- In the vertical review scene, the PayPal button is partly cut at the bottom edge of the phone screen. Both buttons are fully visible in the pay scene.
 - In the 16:9 version the desktop page is scaled down, so the site's small print is small. The captions stay large.
+
+Revision: captions now run continuously from the first frame to the last in both videos, with no gap between them. "Add the two addresses" stays visible until the address form finishes scrolling. Every frame of both videos was checked for the top caption: 791 vertical frames and 717 16:9 frames, with none missing. The vertical review scene holds a real frame of the recorded review page in which both payment buttons are fully visible.
 
 Not published; DOM checks it, and the owner alone decides on publication.
 
