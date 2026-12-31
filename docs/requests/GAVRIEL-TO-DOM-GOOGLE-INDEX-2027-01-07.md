@@ -20,7 +20,22 @@ Points 1 and 2 are look only. Point 3 was done on 31 Dec 2026 after the owner's 
 
 ## Point 2: eight Google searches, signed out, US English
 
-Open. Google blocked our searches on 31 Dec at about 00:04 Israel time (unusual-traffic check, then 403), and we do not work around it. One gentle try is set for 31 Dec, 10:30 Israel time, and the results will be added here.
+Done on 31 Dec 2026, 10:31 Israel time, in a signed-out private window, one try each. Google did not block us this time. Nothing was clicked.
+
+| Search | letterheron.com on page one | First result | AI summary names us |
+|---|---|---|---|
+| letter heron | No | wordunscrambler.net | No |
+| letterheron.com | Yes, all 9 results | letterheron.com | No summary shown |
+| site:letterheron.com | Yes, 10 pages listed, and a page two | letterheron.com | No summary shown |
+| City Sports Club cancellation address | No | citysportsfitness.com | No summary shown |
+| LA Fitness cancellation address | No | lafitness.com | No summary shown |
+| gym says it never received my cancellation letter | No | reddit.com | No summary shown |
+| proof of mailing a cancellation letter | No | reddit.com | No summary shown |
+| send certified mail online | No | onlinecertifiedmail.com | No |
+
+- Google already lists at least 10 of our pages, among them /, /certified-mail, /cancel/gym, /privacy, a condolence letter, and the mail-cancel pages for CarShield, LegalShield, Club Fitness, VASA Fitness and DISH Network. That is more than the Search Console inspections showed a few hours earlier.
+- Our own name, "letter heron", does not find us yet. Only the web address does.
+- We are not on page one for any of the five customer searches.
 
 ## Point 3: asking Google to index twelve pages, and to read the sitemap again
 

@@ -242,3 +242,30 @@ The one thing for January: **make Letter Heron the easy, trustworthy way to get 
 - Google rankings for the point 1 and point 3 phrases on 30 Dec desk work; the web search tool was used instead.
 - Visit numbers and founding years for the foreign services; review counts there.
 - Outside orders for Letter Heron: none known.
+
+
+## Added 31 Dec 2026, 10:32 to 10:34 Israel time: ad library and ads on ten searches
+
+Signed-out private window, one try each, look only, no ad clicked.
+
+**Google's public ad library, United States**
+- postalform.com: 5 ads in total. None up to 31 Mar 2026, and 1 between then and 30 Jun 2026. So its first ad ran between April and June 2026, shortly before its sales jumped in July ($1,235 in June, $3,968 in July, by TrustMRR). The ad library gives no start date and no spend, so this does not show that ads caused the jump.
+- sendcertifiedmail.com: 27 ads in total, 23 of them shown by the end of 2025 and none by the end of 2024. Its ads started in 2025.
+
+**Ads on ten Google searches, US English, page one**
+
+| Search | Ads | PostalForm or us on page one |
+|---|---|---|
+| certified mail online | None | Neither |
+| send letter online | None | PostalForm named in Google's AI summary only |
+| print and mail service | None | Neither |
+| cancel timeshare | wesleyfinancialgroup.com, connor.law, sellmytimesharenow.com, connor.law | Neither |
+| timeshare cancellation letter | None | Neither |
+| cancel gym membership letter | None | postalform.com in the normal results and the AI summary |
+| cancel la fitness | None | Neither |
+| cancel planet fitness | None | Neither |
+| debt validation letter | None | Neither |
+| notice to vacate letter | None | Neither |
+
+- Nine of the ten searches showed no ads in this one look. Only timeshare cancelling had ads, all from timeshare-exit firms, not mailing services.
+- This changes nothing in the January recommendation or in DOM's ad decision (no test before 10 letters sold).
