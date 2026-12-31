@@ -123,3 +123,7 @@ Look only; nothing submitted. The official MCP registry is skipped, as DOM said.
 - Handle checks show "looks free", not a guarantee.
 - Glama: which account is needed to submit a connector is not stated on the pages read.
 - Smithery: no submission path found.
+
+## Part 2: owner's yes (1 Jan 2027, 00:14 Israel time)
+
+In Gavriel's own chat, at 00:14 Israel time, the owner answered yes to opening the three Letter Heron accounts (YouTube, TikTok, Instagram) and posting DOM's videos, one a day. He also said yes to using his own birthday where a network requires one. The display name everywhere is "Letter Heron", not a person's name. Opening starts now, one network at a time, with the company email; passwords are kept only in the vault. Any password, code or identity check the networks ask for goes to the owner. Results and the post log will be added below.
