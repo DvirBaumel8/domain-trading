@@ -208,22 +208,27 @@ def _company(kind):
 COUNTS = {"postmark": "Postmark", "arrival": "Arrival day", "": "Not said"}
 
 
+def _shown(cfg):
+    """The company pages on sale, by name: with thirty of them a reader looks for a letter of the alphabet."""
+    kinds = [k for k in letter.open_kinds(cfg).values() if "slug" in k]
+    return sorted((companies.COMPANIES[k["slug"]] | {"path": k["path"]} for k in kinds), key=lambda c: c["name"].lower())
+
+
 def _companies(cfg):
-    shown = [k for k in letter.open_kinds(cfg).values() if "slug" in k]
+    shown = _shown(cfg)
     if not shown:
         return ""
     rows = ""
-    for k in shown:
-        c = companies.COMPANIES[k["slug"]]
+    for c in shown:
         free = ", ".join(c["ways"])
-        rows += f'<tr><th scope="row"><a href="{k["path"]}">{e(c["name"])}</a></th><td data-name="Free ways">{e(free[:1].upper() + free[1:]) or "None named"}</td><td data-name="Letter counts from">{COUNTS[c["counts"]]}</td></tr>'
+        rows += f'<tr><th scope="row"><a href="{c["path"]}">{e(c["name"])}</a></th><td data-name="Free ways">{e(free[:1].upper() + free[1:]) or "None named"}</td><td data-name="Letter counts from">{COUNTS[c["counts"]]}</td></tr>'
     return (f'<h2>What {len(shown)} companies ask for</h2><p>We read each company\'s own page or contract. The link shows the address, the fees, the source and the day we read it.</p>'
             f'<div class="card scroll"><table><thead><tr><th scope="col">Company</th><th scope="col">Free ways to cancel</th><th scope="col">A letter counts from</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def _addresses(cfg):
     """/cancel, for a person and for a site that wants to quote it: the address each company gives, its source and the day we read it, and who names no letter at all."""
-    shown = [companies.COMPANIES[k["slug"]] | {"path": k["path"]} for k in letter.open_kinds(cfg).values() if "slug" in k]
+    shown = _shown(cfg)
     if not shown:
         return ""
     def day(c):
@@ -252,9 +257,11 @@ def _links(kinds):
 
 def cancel(cfg):
     kinds = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.CANCEL and "slug" not in k]
-    ready = f"<h2>Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
+    ready = f"<h2 id=\"other\">Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
+    listed = _shown(cfg)
+    jump = f'<p><a href="#no-letter">{len(companies.NO_LETTER)} companies that take no letter</a>' + (' · <a href="#other">Not in the list? Any other company</a>' if kinds else "") + "</p>" if listed else ""
     return page(cfg, "Cancellation letter: where to mail it, by company, and we send it", f"""<h1>Cancel it in writing</h1>
-<p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{_companies(cfg)}{_addresses(cfg)}{ready}""",
+<p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{jump}{_companies(cfg)}{_addresses(cfg)}{ready}""",
                 index=True, path="/cancel", about="Where to mail a cancellation letter: the address each company gives, the free ways to cancel, and which companies name no letter. Read on their own pages.")
 
 

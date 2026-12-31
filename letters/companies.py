@@ -6,8 +6,7 @@ Facts are said in our own words and nothing is added from memory or from another
 `ways`: the free ways it names besides a letter. `counts`: the day a letter counts from, "postmark" or "arrival", only when its text says so.
 `proof`: the company asks for certified mail, so regular mail is not sold; "certified_receipt" when it asks for a return receipt too. No logos, and never a word that we are connected to them.
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
-First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Endurance (needs a notarized
-mileage statement), Frontier (a letter only after a breach), Medical Guardian (you return the device), SimpliSafe (takes a letter; its page gives no address), DIRECTV, ADT and Xfinity (no letter among their ways),
+First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Frontier (a letter only after a breach), DIRECTV, ADT and Xfinity (no letter among their ways),
 24 Hour Fitness and Crunch (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026.
 Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Onelife Fitness (front desk or email, no letter named), LawnStarter (cancelled in the app;
 its only address is for dispute rules), Veritas vehicle protection (no way to cancel named; only a corporate address). Read by DOM on 31 Dec 2026 and left out: HughesNet and Globe Life
@@ -16,17 +15,24 @@ import library
 
 # Companies whose own page names other ways and no letter: (name, what the page says, source, read). Shown on /cancel, so that nobody pays for a letter by mistake.
 NO_LETTER = (
+    ("AAA, Automobile Club of Southern California", "By phone or at a branch, before the day of your automatic payment.", "https://www.ace.aaa.com/content/dam/ace/pdf/CA-MemberGuide.pdf", "2026-12-31"),
     ("ADT", "By phone, or a form in your online account if you bought the system online. Not by email.", "https://help.adt.com/s/article/How-Do-I-Cancel-My-ADT-Monitoring", "2026-12-29"),
     ("Bay Alarm Medical", "By phone. After a death, in its app or online. The leased device has to go back.", "https://www.bayalarmmedical.com/cancellations/", "2026-12-31"),
     ("Brinks Home", "By phone. It then emails you a document to sign, and the account ends 30 days later.", "https://brinkshome.com/help-center/articles/360005024652-Brinks-Home-account-cancellation", "2026-12-31"),
     ("Choice Home Warranty", "By phone.", "https://www.choicehomewarranty.com/user-agreement/", "2026-12-31"),
+    ("Chuze Fitness", "In your online account or the app, or a form at any club, 10 days before the billing date.", "https://chuzefitness.com/about/faqs/", "2026-12-31"),
+    ("Cove", "By phone, 30 days before the next billing date.", "https://www.covesmart.com/terms/", "2026-12-31"),
     ("DIRECTV", "By phone. Online for service over the internet, and in some states for satellite too.", "https://www.directv.com/customer/cancel-help", "2026-12-29"),
     ("EarthLink", "By phone only. Its agreement says it does not accept email.", "https://www.earthlink.net/tcs/internet-service-agreement/", "2026-12-31"),
+    ("Endurance", "By phone first. It sends you its own form, which has to be notarized with your mileage.", "https://www.endurancewarranty.com/faq/my-contract/", "2026-12-31"),
+    ("Harvest Hosts", "In the member section of its website.", "https://support.harvesthosts.com/en/articles/6112018-how-do-i-cancel-my-membership", "2026-12-31"),
     ("LawnStarter", "In the app or your online account, at least 48 hours before the next service.", "https://www.lawnstarter.com/blog/lawnstarter/how-to-transfer-lawnstarter-service/", "2026-12-30"),
     ("Liberty Home Guard", "In your online account, by phone or by email.", "https://www.libertyhomeguard.com/faqs/", "2026-12-31"),
     ("Onelife Fitness", "At the front desk of the club, or by email to Member Services.", "https://www.onelifefitness.com/faq", "2026-12-30"),
+    ("Orkin", "By phone. If the first term is not over, the rest of it may be due.", "https://www.orkin.com/about/how-to-cancel-orkin-service", "2026-12-31"),
     ("SiriusXM", "In your online account, by chat or by phone, at least 24 hours before the renewal.", "https://www.siriusxm.com/help/manage-or-cancel-service", "2026-12-29"),
     ("Xfinity", "By phone, a call you schedule, or a visit to a store.", "https://www.xfinity.com/cancel", "2026-12-29"),
+    ("YouFit", "By phone, by email, with its online form, or at a club.", "https://youfit.com/member-policies", "2026-12-31"),
 )
 
 COMPANIES = {
@@ -375,6 +381,67 @@ COMPANIES = {
         "asked": (("Where do I find the administrator?", "On the first page, or under Administrator in the definitions."),
                   ("My contract asks for more papers", "Put your letter, the odometer statement and the contract in one PDF and use Mail a file. It takes up to 60 pages.")),
         "source": "https://carchex.com/wp-content/uploads/CarChex-Care-Powertrain-Term-1.pdf", "read": "2026-12-31"},
+    "fitness-connection": {
+        "ways": ("phone", "in person"), "counts": "arrival",
+        "name": "Fitness Connection", "what": "gym membership", "side": "Gym name", "proof": True,
+        "office": ("Fitness Connection", "2517 Midway Road", "", "Carrollton", "TX", "75006"),
+        "short": "You can cancel by phone, in person at your home club, or by certified mail. Phone and in person are free.",
+        "facts": (("Ways to cancel", "Member Services at 800-922-7898 (Monday to Friday, 8 AM to 6 PM Central), in person at your home club, or a written request by certified mail."),
+                  ("Where a letter goes", "Fitness Connection, 2517 Midway Road, Carrollton, TX 75006."),
+                  ("Which mail", "Certified mail. Fitness Connection names it, so we do not offer regular mail here."),
+                  ("When payments stop", "30 days after they receive your request. Payments due inside those 30 days are still taken.")),
+        "asked": (("How early should I order?", "The 30 days start when the letter arrives, not when you order. Allow about a week for printing and delivery, or call if a payment is close."),
+                  ("Does this cancel personal training too?", "No. The Elevate training plan is cancelled separately, with its own team. Ask your club.")),
+        "source": "https://fitnessconnection.com/faq/general-faqs", "read": "2026-12-31"},
+    "ufc-gym": {
+        "ways": ("in person", "online", "app"), "counts": "",
+        "name": "UFC GYM", "what": "gym membership", "side": "Name of your club", "sample": "UFC GYM, Example Street",
+        "short": "You can cancel in person at your club, by a letter to your club, with the online form on UFC GYM's contact page, or in the app where it is available. All but the letter are free.",
+        "facts": (("Ways to cancel", "Your club in person, a mailed notice to your club, the online form on the contact page, or the UFC GYM app in some places."),
+                  ("Where a letter goes", "To your own club. Its street address is on your agreement and on the club's page."),
+                  ("When it is done", "UFC GYM says a manager processes it and sends you a confirmation."),
+                  ("What decides the rest", "Your own agreement: the notice period, a fee and a first term are written there.")),
+        "asked": (("Which way is best?", "The online form is free and fast. A letter by Certified Mail is for when you want proof that you wrote, and when."),
+                  ("No confirmation came", "Write again, to the club by name, and ask for the end date in writing. Watch your bank statement until it comes.")),
+        "source": "https://www.ufcgym.com/contact", "read": "2026-12-31"},
+    "simplisafe": {
+        "ways": ("phone",), "counts": "",
+        "name": "SimpliSafe", "what": "alarm monitoring service", "side": "Company name",
+        "office": ("SimpliSafe, Inc.", "100 Summer Street", "3rd Floor", "Boston", "MA", "02110"),
+        "short": "You can cancel by phone or by a letter to SimpliSafe's main office. Phone is free. SimpliSafe may check with you that the request is really yours.",
+        "facts": (("Ways to cancel", "Customer Support by phone at 1-800-548-9508, regular mail or overnight delivery to the main office, or another way SimpliSafe offers in its app."),
+                  ("Where a letter goes", "SimpliSafe, Inc., 100 Summer Street, 3rd Floor, Boston, MA 02110. Its terms call this the mailing address and principal place of business."),
+                  ("When it is over", "After SimpliSafe has your notice and has confirmed that it came from you. Answer when they call or write."),
+                  ("What you still owe", "What was already due for the time you had the service. Billing is monthly, on the same day each month.")),
+        "asked": (("Regular or certified mail?", "The terms accept regular mail. Certified Mail adds a tracking number and proof of mailing."),
+                  ("What should the letter say?", "The name on the account, the address where the system is, and a phone number in the last field, so that they can confirm it with you.")),
+        "source": "https://simplisafe.com/legal/terms-of-service", "read": "2026-12-31"},
+    "medical-guardian": {
+        "ways": ("phone",), "counts": "",
+        "name": "Medical Guardian", "what": "medical alert service", "side": "Company name",
+        "office": ("Medical Guardian", "1818 Market Street, Suite 1200", "Attn: Cancellations", "Philadelphia", "PA", "19103"),
+        "short": "You can cancel by phone or by a letter to its cancellations department. Phone is free. If the device is leased, billing stops only when they have it back.",
+        "facts": (("Ways to cancel", "Member support by phone at 1-800-313-1191, or a mailed written notice."),
+                  ("Where a letter goes", "Medical Guardian, Attn: Cancellations, 1818 Market Street, Suite 1200, Philadelphia, PA 19103."),
+                  ("Where the device goes", "To another address: 106 Henderson Drive, Sharon Hill, PA 19079, at your cost. Processing can take up to 30 days."),
+                  ("If you do not return it", "A leased device that is not back within 30 days of your notice costs $350. A device you bought is yours, and this fee does not apply."),
+                  ("The first three months", "There is a minimum of three months, also if you cancel earlier.")),
+        "asked": (("Do I send the device with this letter?", "No. We print and mail paper only. Send the device yourself, with tracking, and keep the receipt."),
+                  ("I am doing this for my mother or father", "Write their name and account number in the letter, and say who you are in the last field.")),
+        "source": "https://www.medicalguardian.com/legal/terms", "read": "2026-12-31"},
+    "medical-alert": {
+        "ways": ("phone", "email"), "counts": "",
+        "name": "Medical Alert", "what": "medical alert service", "side": "Company name",
+        "office": ("Connect America.com, LLC", "3 Bala Plaza West", "Suite 200", "Bala Cynwyd", "PA", "19004"),
+        "short": "For medicalalert.com, run by Connect America. The service renews every month until one side gives written notice. Phone and email are free. The monthly charge stops only when the equipment is back.",
+        "facts": (("Ways to cancel", "Written notice, a call to 800-800-1003, or an email to CustomerRelations@medicalalert.com."),
+                  ("Where a letter goes", "Connect America.com, LLC, 3 Bala Plaza West, Suite 200, Bala Cynwyd, PA 19004. It is the address for notices in its terms."),
+                  ("Where the equipment goes", "To another address, after they confirm: 816 Park Way, Broomall, PA 19008."),
+                  ("When payments stop", "When they have all the equipment back."),
+                  ("If you cancel in the first three months", "Three months of monitoring are not refunded.")),
+        "asked": (("Do I send the equipment with this letter?", "No. We print and mail paper only. Send the equipment yourself, with tracking, and keep the receipt."),
+                  ("Is this my company?", "Many companies sell a medical alert. Look at the name on your bill: this page is only for medicalalert.com and Connect America.")),
+        "source": "https://www.medicalalert.com/support/terms/", "read": "2026-12-31"},
 }
 
 
