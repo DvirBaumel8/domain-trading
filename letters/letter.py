@@ -44,9 +44,9 @@ def takes_file(kind):
 
 def open_kinds(cfg):
     """What the site offers. A letter that names a law nobody has read on its official page is shown in the demo only."""
-    def offered(k):
-        return "group" not in k or cfg.offer == "all" or (cfg.offer == "plain" and k["group"] in library.PLAIN and "law" not in k)
-    return {name: k for name, k in KINDS.items() if offered(k) and not (cfg.live and library.unread(name))}
+    def offered(name, k):
+        return "group" not in k or cfg.offer == "all" or (cfg.offer == "plain" and "law" not in k and (k["group"] in library.PLAIN or name in library.OPENED))
+    return {name: k for name, k in KINDS.items() if offered(name, k) and not (cfg.live and library.unread(name))}
 
 
 STATES = ("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "

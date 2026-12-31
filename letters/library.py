@@ -14,6 +14,9 @@ PRICE_OF = {FAMILY: "plain", RECORDS: "plain", WORK: "plain", COMPANY: "plain", 
 # Everyday letters: they ask, cancel, thank or resign. Open from the first day. The other groups lean on a legal right (rent, debts, credit
 # reports, insurance claims; paid credit repair has a federal law of its own), and a timeshare letter has a last day by law: they wait for a legal read.
 PLAIN = (CANCEL, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)
+# Opened on 31 Dec 2026 after Dvir asked for letters for renters and for insurance: they only ask or tell, and name no law. The rest of those groups still waits.
+OPENED = ("moveout", "repair", "deposit", "nonrenew", "leasebreak", "roommate", "rentreceipt", "entry", "neighbor", "tree", "contractor",
+          "itemized", "medbill", "charity", "denial", "claim", "claimdenied", "owed")
 
 # Every law a letter names, on its official page (govinfo.gov: the yearly edition read; a later change is checked by hand). read: the day a person or DOM read that text itself. Without it the letter is demo
 # only: a live site does not show or sell it (`unread`).
@@ -33,6 +36,8 @@ LAWS = {
     "45 CFR 164.524": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-524.pdf", "read": "2026-12-29"},
     "45 CFR 164.526": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-526.pdf", "read": "2026-12-29"},
     "45 CFR 164.528": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec164-528.pdf", "read": "2026-12-29"},
+    "45 CFR 147.136": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec147-136.pdf", "read": "2026-12-31"},
+    "45 CFR 149.620": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec149-620.pdf", "read": "2026-12-31"},
     "20 U.S.C. 1232g": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title20/html/USCODE-2024-title20-chap31-subchapIII-part4-sec1232g.htm", "read": "2026-12-29"},
     "34 CFR 300.301": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title34-vol2/pdf/CFR-2025-title34-vol2-sec300-301.pdf", "read": "2026-12-29"},
     "5 U.S.C. 552": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title5/html/USCODE-2024-title5-partI-chap5-subchapII-sec552.htm", "read": "2026-12-29"},

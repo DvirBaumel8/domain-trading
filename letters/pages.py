@@ -10,7 +10,7 @@ import library
 import upload
 from look import HERON, contact, dollars, page, questions, steps
 
-POPULAR = ("gym", "charged", "resign", "service", "medical", "foia")       # shown first, when they are open
+POPULAR = ("gym", "deposit", "repair", "charged", "denial", "resign")       # shown first, when they are open
 START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
          ("When does it arrive?", "The printer hands it to USPS, normally within 2 business days. USPS then lists 1 to 5 days for First-Class Mail. It is an estimate."),
          ("What if you do not mail it?", "You get all your money back, to the way you paid."),
@@ -41,8 +41,9 @@ def home(cfg):
     official = (f'<div class="card"><h2>{library.FORMS}</h2><p>Fill in the official form and upload it. '
                 f'We know where it goes, and we mail it there.</p><ul class="list">{"".join(link(k) for k in official)}</ul></div>') if official else ""
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
+    topics = ", ".join(f'<a href="{p}">{e(guides.SUBJECTS[p][0][0].lower() + guides.SUBJECTS[p][0][1:])}</a>' for p in subjects(cfg))
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
-             f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p></div>') if kinds else ""
+             f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p><p class="soft">By subject: {topics}.</p></div>') if kinds else ""
     own, written = (list(config.prices(k).values()) for k in ("any", "gym"))
     facts = f"From {dollars(min(own))} for your own file or words" + (f", {dollars(min(written))} for most ready letters" if kinds else "") + ", postage included"
     every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
@@ -106,7 +107,8 @@ def _near(cfg, kind):
         return ""
     i = names.index(kind)
     links = "".join(f'<li><a href="{letter.KINDS[n]["path"]}">{e(letter.KINDS[n]["title"])}</a></li>' for n in (names[i + 1:] + names[:i])[:5])
-    return f'<h2>Other letters we mail</h2><ul class="list card">{links}<li><a href="/certified-mail">Send your own letter by Certified Mail</a></li></ul>'
+    more = "".join(f'<li><a href="{p}">All {e(s[0][0].lower() + s[0][1:])}</a></li>' for p, s in guides.SUBJECTS.items() if s[4] == letter.KINDS[kind]["group"])
+    return f'<h2>Other letters we mail</h2><ul class="list card">{links}{more}<li><a href="/certified-mail">Send your own letter by Certified Mail</a></li></ul>'
 
 
 def form(cfg, kind, values, errors):
@@ -255,6 +257,22 @@ def _links(kinds):
     return f'<ul class="list card">{"".join(f"""<li><a href="{k["path"]}">{e(k["title"])}</a></li>""" for k in kinds)}</ul>'
 
 
+def subject(cfg, path):
+    """All ready letters about one subject, for a person who does not know yet which one to send."""
+    heading, title, about, lead, group, asked = guides.SUBJECTS[path]
+    tiles = "".join(f'<a class="tile" href="{k["path"]}"><h3>{e(k["title"])}</h3><p>{e(k["intro"])}</p></a>' for k in letter.open_kinds(cfg).values() if k.get("group") == group)
+    others = "".join(f'<li><a href="{p}">{e(s[0])}</a></li>' for p, s in guides.SUBJECTS.items() if p != path)
+    return page(cfg, title, f"""<h1>{e(heading)}</h1><p class="lead">{e(lead)}</p><div class="grid">{tiles}</div>
+<h2>Good to know</h2>{questions(asked)}<h2>Not here?</h2><ul class="list card"><li><a href="/letter">Write your own words, and we mail them</a></li><li><a href="/upload">Mail a PDF or photos</a></li><li><a href="/cancel">Cancel a gym or a contract</a></li>{others}</ul>""",
+                index=True, path=path, about=about)
+
+
+def subjects(cfg):
+    """The subjects that have at least one open letter."""
+    groups = {k.get("group") for k in letter.open_kinds(cfg).values()}
+    return [p for p, s in guides.SUBJECTS.items() if s[4] in groups]
+
+
 def cancel(cfg):
     kinds = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.CANCEL and "slug" not in k]
     ready = f"<h2 id=\"other\">Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
@@ -367,6 +385,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

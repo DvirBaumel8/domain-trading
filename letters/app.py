@@ -13,6 +13,7 @@ import addresses
 import agents
 import config
 import info
+import guides
 import insight
 import letter
 import limits
@@ -53,7 +54,7 @@ def build(cfg):
 
 
 def watch(cfg):
-    return insight.Insight(cfg.insight_db, [*SIMPLE, *letter.PATHS], [*letter.FIELDS, "service", "file"], config.SERVICES)
+    return insight.Insight(cfg.insight_db, [*SIMPLE, *guides.SUBJECTS, *letter.PATHS], [*letter.FIELDS, "service", "file"], config.SERVICES)
 
 
 def room(cfg):
@@ -180,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
         cfg, get = self.svc.cfg, method == "GET"
         if get and path in SIMPLE:
             return self.reply(200, SIMPLE[path](cfg), public=True)
+        if get and path in guides.SUBJECTS and path in pages.subjects(cfg):
+            return self.reply(200, pages.subject(cfg, path), public=True)
         if get and path in MOVED:
             return self.reply(301, "", location=MOVED[path])
         if path == "/seen":

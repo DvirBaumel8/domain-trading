@@ -219,6 +219,7 @@ class Letter(unittest.TestCase):
                 for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*", words):
                     self.assertIn(law.rstrip("."), library.LAWS)
                 self.assertIn("Sample letter", pages.form(config.Config(LIVE), key, {}, {}))
+        self.assertLessEqual({k for k in guides.GUIDES if k not in ("debt", "credit")}, set(letter.open_kinds(config.Config(LIVE))))        # a long page for a letter that is not on sale helps nobody
         page = pages.form(config.Config(LIVE), "resign", {}, {})
         self.assertIn('<link rel="canonical" href="https://x.example/work/resignation-letter">', page)
         self.assertIn('<meta name="description"', page)
@@ -237,13 +238,29 @@ class Letter(unittest.TestCase):
         kinds = letter.open_kinds(cfg)
         for name in ("upload", "any", "gym", "resign", "foia", "thanks", "medical", "agencyfile"):
             self.assertIn(name, kinds)
-        for name in ("credit", "debt", "deposit", "denial", "pmi", "timeshare-fl"):
+        for name in ("credit", "debt", "card", "mortgage", "pmi", "timeshare-fl"):
             self.assertNotIn(name, kinds)
-        self.assertNotIn(library.MONEY, pages.home(cfg))
         self.assertIn(library.WORK, pages.home(cfg))
 
     def test_the_home_page_says_ready_letters_cost_more(self):
         self.assertIn("$6.95 for most ready letters", pages.home(config.Config(LIVE)))
+
+    def test_letters_opened_on_31_december_name_no_law(self):
+        for name in library.OPENED:
+            words = " ".join(text_ for _, text_ in library.LETTERS[name][6])
+            self.assertNotRegex(words, r"U\.S\.C\.|CFR|\bAct\b|\blaw\b", name)
+            self.assertIn(name, letter.open_kinds(config.Config(LIVE)))
+
+    def test_every_subject_page_lists_its_open_letters(self):
+        cfg = config.Config(LIVE)
+        self.assertEqual(pages.subjects(cfg), list(guides.SUBJECTS))
+        for path, (_, title, about, _, group, asked) in guides.SUBJECTS.items():
+            body = pages.subject(cfg, path)
+            self.assertLessEqual(len(title), 60); self.assertLessEqual(len(about), 160); self.assertGreaterEqual(len(asked), 3)
+            self.assertIn(path + "<", pages.sitemap(cfg))
+            for k in letter.open_kinds(cfg).values():
+                self.assertEqual(f'class="tile" href="{k["path"]}"' in body, k.get("group") == group, k["path"])
+        self.assertEqual(pages.subjects(config.Config({**LIVE, "LETTERS_OFFER": "own"})), [])
 
     def test_an_opening_with_only_the_customers_own_file_and_words(self):
         cfg = config.Config({**LIVE, "LETTERS_OFFER": "own"})
