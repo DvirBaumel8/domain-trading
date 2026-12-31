@@ -4,11 +4,292 @@ Delivered by the gavriel-orders trigger: work order 34 (commit 688ecb45).
 
 ## Part 1: rivals' videos
 
-Pending.
+Read on 31 Dec 2026 (late evening) and 1 Jan 2027 (after midnight), Israel time. YouTube video tables: views and dates come from each linked video page, read on 31 Dec 2026 at about 23:29–23:38 IST. Other data carry their own dates below. Everything was read without signing in.
+
+YouTube refused downloads with a bot check, so the opening of each YouTube video was read from the public preview frames on its page (usually one frame every 1 or 2 seconds). Videos hosted on the rivals' own sites were viewed directly. Requests to the viewer are taken from descriptions or captions unless stated otherwise. The tables list the most viewed videos checked and the videos used on each company's site, not every upload. "Not found" means not found in what was checked.
+
+### Overview
+
+| Rival | Own site | YouTube | TikTok | Instagram | Facebook | X |
+|---|---|---|---|---|---|---|
+| PostalForm | Animation in homepage sharing metadata | No official channel found | No profile found under the company name | Not found | Not found | 6 videos in the latest 25 posts |
+| Mailform | Yes | Yes | A profile with 0 videos | Linked from site; videos not read | Linked from site; videos not read | One animated GIF |
+| LetterStream | Yes | Yes | No profile found under the company name | Profile exists; no reels in the loaded posts | Yes, reels | No video in the latest 25 posts |
+| Online Certified Mail | No video found | Possibly related Letter Carrier channel | Not verified | Not verified | Not verified | No profile found under the company name |
+| Click2Mail | Yes | Yes | No profile found under the company name | Linked from site; videos not read | Linked from site; videos not read | 5 videos from 2019 |
+| PostalMethods | Yes | Yes | Not verified | Not verified | Linked from site; not read | No video in the latest 25 posts |
+| DocuPost | Yes | Yes | No confirmed company profile | Not verified | Yes, a reel | No video in the latest 25 posts |
+| CancelStamp | Yes | No official channel found | No profile found under the company name | Not found | Not found | No profile found under the company name |
+| Postbye | Yes | Yes | Yes | Yes | Profile exists | No video in the latest 25 posts |
+| PieterPost | Yes | Yes | A profile with 0 videos | Not verified | Not verified | No video in the latest 25 posts |
+
+### PostalForm
+
+The homepage https://postalform.com/ names https://postalform.com/og/home-loop-v1.mp4 in its sharing metadata: 8.0 s, silent, publication date and views not shown. Opening: a paper-style phone, a mail van and a mailbox under "We print it & mail it." No separate call to action in the video (read 31 Dec 2026). Another PostalForm page embeds a Pensacola News Journal report, https://www.youtube.com/watch?v=QYHpOUIzq9Y; it is not a PostalForm video. YouTube search found no PostalForm channel. Its X videos are listed below.
+
+
+### Mailform
+
+Own site: https://www.mailform.io/home.html and integration, FAQ and bulk-mail pages embed YouTube videos.
+
+YouTube channel: https://www.youtube.com/channel/UCO1g7su6BGAOnAMjgWfKNjg — 21 videos and 0 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [How to Send Mail Online with Mailform / Letters, Certified Mail, Postcards & More](https://www.youtube.com/watch?v=FlUMu4IQ9rU) | 117 s | 30 Jun 2025 | 23,276 | Mailform website: The fastest way to print and mail a document | Visit Mailform today | Not found |
+| [How to send a letter](https://www.youtube.com/watch?v=oHl3FY4CRMk) | 61 s | 19 Jan 2018 | 7,112 | Title How to send a letter and Mailform logo; at 3 s, Step 1. Write the letter | Upload the letter at mailform.io and get started | Not found |
+| [Save time and send multiple letters at the same time with Mailform](https://www.youtube.com/watch?v=_gpXSJdtyYo) | 171 s | 21 Jun 2022 | 6,327 | White screen, then the Mailform logo | Go to mailform.io, choose Many Letters, click Try It Out | /bulk-mail.html |
+| [How to Send Bulk Certified Mail](https://www.youtube.com/watch?v=53-4ZiJdRLw) | 137 s | 20 Sep 2017 | 4,587 | Mailform logo and title about sending bulk certified mail | Learn more about bulk certified mail on mailform.io | /faq.html |
+| [Easily Mail Google Docs via USPS First Class mail or Certified Mail](https://www.youtube.com/watch?v=A1l7ueVjGpI) | 94 s | 16 Jul 2016 | 3,022 | Red card: use Mailform to print and mail Google Docs | Links to Mailform pages | /apps/google-docs/ |
+| [Easily Mail your Quickbooks Invoices: Almost $1M in invoices sent!](https://www.youtube.com/watch?v=roNEYG6iAlI) | 87 s | 23 May 2016 | 873 | Red title card about mailing QuickBooks invoices | Links to Mailform pages | /hoa.html, /home.html and 1 more |
+| [Easily mail invoice from Harvest: almost $1m in invoices sent](https://www.youtube.com/watch?v=dnQv70rLVu4) | 92 s | 17 Aug 2016 | 393 | Red title card about mailing Harvest invoices | Links to Mailform pages | /apps/harvest/ |
+| [Easily mail FreshBooks invoices with Mailform](https://www.youtube.com/watch?v=llp6kcYfnho) | 285 s | 10 Apr 2020 | 393 | Red title card about mailing FreshBooks invoices | Sign up at mailform.io | /apps/freshbooks/ |
+| [Using Mailform with Google Drive](https://www.youtube.com/watch?v=oLI6LslZC7Y) | 178 s | 20 Nov 2020 | 310 | Red screen, then: Sign-up for Mailform using your Google Account | No explicit request in the description | /apps/google-drive/ |
+| [Easily mail Clio invoices with Mailform](https://www.youtube.com/watch?v=TgSdi7zKhvU) | 148 s | 3 Sep 2020 | 184 | Red screen, then: Log into your Clio account | Sign up at mailform.io | /apps/clio/ |
+| [Easily mail FreeAgent invoices. Almost $1m in invoices sent!](https://www.youtube.com/watch?v=MaIjCYzYKws) | 86 s | 18 Aug 2016 | 66 | Red title card about mailing FreeAgent invoices | Links to Mailform invoicing pages | /apps/freeagent/ |
+
+### LetterStream
+
+Own site: introductory video on https://www.letterstream.com/ and tutorials on https://www.letterstream.com/howtovideo/. Two videos linked from the tutorial page are now private: https://www.youtube.com/watch?v=akFuFjmzr2Q and https://www.youtube.com/watch?v=muGr_E8fNsQ.
+
+YouTube channel: https://www.youtube.com/channel/UCRUwzoXzvtDJ0H4Hu5DOn1A — 39 videos and 10 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [Create USPS Certified Mail - LetterStream](https://www.youtube.com/watch?v=BTUjmnC14aw) | 81 s | 6 Apr 2017 | 344,943 | White screen, then a cartoon character and MEET LINDA | Sign up with LetterStream; no minimums or monthly fees | Not found |
+| [How to Send Certified Mail Online with LetterStream](https://www.youtube.com/watch?v=SzXQZ1S2CKA) | 153 s | 7 Oct 2025 | 1,343 | LetterStream website: SEND REAL MAIL, NOW | Learn more on LetterStream's certified mail page | Not found |
+| [Send Your First Mailing - LetterStream](https://www.youtube.com/watch?v=XcYq0q_LvWc) | 162 s | 13 Feb 2025 | 902 | LetterStream website: SEND REAL MAIL, NOW | Create a free account and send the first letter today | /blog/how-to-send-your-first-letter-with-letterstream/ |
+| [How to Send a First-Class Letter Using LetterStream](https://www.youtube.com/watch?v=P4xC0cFuByE) | 166 s | 25 Sep 2025 | 787 | LetterStream website: SEND REAL MAIL, NOW | No explicit request in the description | Not found |
+| [LetterStream Introduction](https://www.youtube.com/watch?v=yB9z2idWYNI) | 62 s | 16 Jul 2025 | 581 | A man talking to camera in an office | No explicit request in the description | /, /cainational/ |
+| [LetterStream at the National Postal Forum / Booth #742](https://www.youtube.com/shorts/Ak9OYdXpfyA) (Short) | 57 s | 29 Apr 2026 | 126,133 | White screen, then LetterStream announces its National Postal Forum booth | Visit LetterStream's booth at the National Postal Forum | Not recorded |
+| [A Faster Way to Send Business Critical Mail / LetterStream](https://www.youtube.com/shorts/tGZA0eB4w6c) (Short) | Unknown | 16 Apr 2026 | 62,392 | Not viewed | Not recorded | Not recorded |
+| [Send Business Mail Online in Minutes / LetterStream](https://www.youtube.com/shorts/6vFbhHZBLI4) (Short) | Unknown | 16 Apr 2026 | 20,505 | Not viewed | Not recorded | Not recorded |
+| [LetterStream at CAI Annual Conference - Booth #323](https://www.youtube.com/shorts/d8-EgjIZajQ) (Short) | Unknown | 27 May 2026 | 7,902 | Not viewed | Not recorded | Not recorded |
+| [Send USPS Certified Mail Online – Fast & Easy with LetterStream!](https://www.youtube.com/shorts/nTDR976ATwQ) (Short) | Unknown | 7 Mar 2025 | 2,102 | Not viewed | Not recorded | Not recorded |
+| [Send USPS Certified Mail Online – Fast & Easy with LetterStream!](https://www.youtube.com/shorts/xsZaP8PevWw) (Short) | Unknown | 7 Mar 2025 | 1,646 | Not viewed | Not recorded | Not recorded |
+| [Send USPS Certified Mail Online – Fast & Easy with LetterStream!](https://www.youtube.com/shorts/3Q_7NXlUwOo) (Short) | Unknown | 17 Apr 2025 | 1,324 | Not viewed | Not recorded | Not recorded |
+| [Send USPS Certified Mail Online – Fast & Easy with LetterStream!](https://www.youtube.com/shorts/-CX5KfyMOaM) (Short) | Unknown | 17 Apr 2025 | 918 | Not viewed | Not recorded | Not recorded |
+| [Send Your First Mailing - LetterStream](https://www.youtube.com/shorts/ZDWpx0QzSD8) (Short) | 162 s | 17 Apr 2025 | 716 | LetterStream website recording inside a vertical frame | No explicit request in the description | Not recorded |
+| [Law Firms - Easily Send USPS Certified Mail Online / LetterStream](https://www.youtube.com/shorts/YdnqfKvWcBQ) (Short) | 54 s | 16 Apr 2026 | 202 | Text: There's a faster, easier way for law firms to send Certified Mail | No explicit request in the description | Not recorded |
+
+### Online Certified Mail
+
+Own site: no video found on https://www.onlinecertifiedmail.com/ or the other pages scanned there. That site links to LetterStream. The videos below belong to a YouTube channel named "Letter Carrier - Online Certified Mail"; their descriptions point to lettercarrier.org. It is not confirmed that the same operator runs both.
+
+YouTube channel: https://www.youtube.com/channel/UC5J9VTcigmxJO3cfSuBST0w — 4 videos and 1 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [Why You Need to Send Certified Mail Online - LetterCarrier](https://www.youtube.com/watch?v=-uwZ632CLhQ) | 50 s | 30 Apr 2020 | 30,332 | White screen, green exclamation mark, then mail envelopes and a phone | Go to lettercarrier.org or download the Google Play app | Not found |
+| [How to Send Certified Mail Online - LetterCarrier](https://www.youtube.com/watch?v=mNDRQ63xPVs) | 25 s | 22 May 2024 | 1,574 | Presenter beside a tracking example: SEND MAIL, ONLINE 24/7 | Go to lettercarrier.org or download the Google Play app | Not found |
+| [LetterCarrier - How To Use And Send Certified Mail Tutorial](https://www.youtube.com/watch?v=bMK1fJ281tU) | 143 s | 22 May 2024 | 177 | Letters and envelopes: WE Print, Fold & Mail QUICKLY | Go to lettercarrier.org or download the Google Play app | Not found |
+| [Letter Carrier: Send Certified Mail Online](https://www.youtube.com/shorts/GH2-u1YHrG8) (Short) | Unknown | 4 Sep 2022 | 2,899 | Not viewed | Not recorded | Not recorded |
+
+### Click2Mail
+
+Own site: "Mail Made Easy" on https://click2mail.com/, plus videos on the Zapier and Microsoft Word pages. A video linked from the postcard pages was removed by YouTube: https://www.youtube.com/watch?v=jE31MzJa2-I.
+
+YouTube channel: https://www.youtube.com/channel/UCHzi9c71brRxUFSIyMXQYNg — 90 videos and 1 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [Click2Mail](https://www.youtube.com/watch?v=3BiBjbPqPIE) | 99 s | 27 Apr 2022 | 372,438 | Person holding a phone and a bank card | No explicit request in the description | Not found |
+| [Click2Mail - Mail Made Easy](https://www.youtube.com/watch?v=Mn369ty0zK0) | 65 s | 17 Aug 2016 | 129,966 | Front of a brick house with columns, seen from a vehicle | Names Click2Mail.com; no explicit request | / |
+| [Quickletter by Click2Mail - Mail Real, Physical Letters via Email](https://www.youtube.com/watch?v=rZF7M33Qw18) | 244 s | 7 Sep 2023 | 84,225 | Blue card QUICKLETTER by Click2Mail and a stamp | No explicit request in the description | Not found |
+| [Mail a Letter: Upload a Document and List Workflow](https://www.youtube.com/watch?v=TeBX9-5vC1A) | 316 s | 11 Oct 2023 | 29,971 | Blue title card MAIL A LETTER at 0 s (next frame at 5 s) | No explicit request in the description | Not found |
+| [Click2Mail - Zapier Integration (Postcard Version)](https://www.youtube.com/watch?v=-U6kfnZBEX4) | 441 s | 14 Mar 2017 | 1,792 | Click2Mail Zapier integration title card at 0 s (next frame at 5 s) | No explicit request in the description | /zapier-tool |
+| [Click2Mail's Microsoft Add-in](https://www.youtube.com/watch?v=Z6KhxDLwpTc) | 364 s | 25 Oct 2017 | 1,481 | Blue card about sending Word documents as postal mail, at 0 s (next frame at 5 s) | No explicit request in the description | /mailfromword |
+| [Certified Letter Order Process - Upload Document, Upload List Workflow](https://www.youtube.com/watch?v=bM3_C5rsfp0) | 337 s | 26 Dec 2023 | 325 | Blue title card MAIL A CERTIFIED LETTER at 0 s (next frame at 5 s) | No explicit request in the description | Not found |
+| [Why Mail Matters](https://www.youtube.com/shorts/NZnQSpzY60g) (Short) | 11 s | 6 Nov 2019 | 102 | Not viewed | No explicit request in the description | Not recorded |
+
+### PostalMethods
+
+Own site: "What is PostalMethods?" on https://www.postalmethods.com/ and many other pages; tutorials at https://www.postalmethods.com/video-tutorials/.
+
+YouTube channel: https://www.youtube.com/channel/UC66A_JGFlEPG9jch2MsiS8A — 32 videos and 0 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [What is  PostalMethods?](https://www.youtube.com/watch?v=qRoKMW88wKo) | 82 s | 12 Sep 2018 | 1,256 | Cartoon of a man beside huge stacks of paper | Join now at postalmethods.com | / and many other pages (about, video tutorials) |
+| [How to Send a Certified Letter](https://www.youtube.com/watch?v=8dcRzgY0AMo) | 225 s | 17 Oct 2024 | 201 | PostalMethods portal screen for creating a letter | No explicit request in the description | /video-tutorials/ |
+| [General Overview of Postal Methods](https://www.youtube.com/watch?v=Jh9YirQwoKQ) | 718 s | 13 Nov 2024 | 127 | Title card: General Overview of Postal Methods, at 0 s (next frame at 5 s) | No explicit request in the description | /quicksend/, /video-tutorials/ |
+| [Postal Methods Fast Virtual Tour Promo](https://www.youtube.com/watch?v=gQk5-AaY_nc) | 275 s | 2 May 2025 | 45 | PostalMethods logo over many envelopes | No explicit request in the description | /quicksend/ |
+
+### DocuPost
+
+Own site: https://docupost.com/ has a hosted walkthrough and two YouTube customer videos. Case studies and integration pages embed more.
+
+Hosted walkthrough: https://docupost.com/media/2025/10/Untitled.mp4, 87.9 s, no audio. Publication date and views not shown (file metadata: 28 Oct 2025). Opens on the DocuPost dashboard with an on-screen caption; the end shows a letter and an order panel. No separate call to action was visible (read 31 Dec 2026).
+
+YouTube channel: https://www.youtube.com/channel/UCM51DfF_6b5-I7rXq3JOW4w — 45 videos and 4 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [What are your favorite DocuPost features?](https://www.youtube.com/watch?v=AQTGQIY4Jvs) | 165 s | 9 May 2025 | 318,726 | A lawyer talking to camera about sending certified mail without the post office | Check out docupost.com today | / |
+| [Send commitment free mail with DocuPost](https://www.youtube.com/watch?v=Sc3JVSSyHcs) | 41 s | 29 Apr 2025 | 118,783 | A lawyer talking to camera; no monthly contract | Get started at docupost.com | /case-studies/ (case study) |
+| [DocuPost - Send letters, checks and postcards online](https://www.youtube.com/watch?v=6Bosl5RxUkw) | 42 s | 4 Apr 2021 | 75,551 | Close-up of a printer, then hands working at a table | Get started at docupost.com | Not found |
+| [Turn mail from an expense to a revenue driver with DocuPost](https://www.youtube.com/watch?v=aUopgCB93mY) | 30 s | 28 Apr 2025 | 29,983 | A lawyer talking to camera about a cost to the law firm | Visit docupost.com today | /case-studies/ (case study) |
+| [Send certified mail without going to the post office](https://www.youtube.com/watch?v=DTY3honiOFQ) | 37 s | 29 Apr 2025 | 18,284 | A lawyer talking to camera about a time-consuming old process | Start sending certified mail today at docupost.com | Not found |
+| [Send Postal Mail Online with DocuPost (Quick demo)](https://www.youtube.com/watch?v=gwuxYBgoyH4) | 178 s | 1 Feb 2024 | 2,283 | DocuPost homepage: Mail letters and postcards online | Links to docupost.com | Not found |
+| [DocuPost Saves Us Money](https://www.youtube.com/watch?v=WTg9b0likGQ) | 32 s | 16 May 2025 | 542 | Customer talking to camera: DocuPost saves money | No explicit request in the description | /case-studies/ (case study) |
+| [Communicating better with customers: DocuPost](https://www.youtube.com/watch?v=SD1G8EVeTLk) | 24 s | 27 May 2025 | 366 | Customer talking to camera: DocuPost saves money | No explicit request in the description | /case-studies/ (case study) |
+| [DocuPost FileVine Integration Demo - Sent Postal Mail from FileVine](https://www.youtube.com/watch?v=wWz558_N6xA) | 244 s | 10 Nov 2025 | 204 | Black screen, then DocuPost and FileVine logos | Read more on DocuPost's FileVine page | /integrations/filevine/ |
+| [How to Mail a Letter Online (Step-by-Step Tutorial) / DocuPost](https://www.youtube.com/watch?v=-5sdGxyNVhs) | 88 s | 7 Dec 2025 | 159 | Screen recording of the DocuPost dashboard | Try DocuPost and send your first letter today | Not found |
+| [Streamlining Healthcare Communications with DocuPost](https://www.youtube.com/watch?v=3bJbHYVhlIU) | 42 s | 22 Apr 2025 | 141 | Healthcare customer talking to camera, with captions | Visit docupost.com | / |
+| [Send mail from anywhere](https://www.youtube.com/watch?v=4_yvU4ostOs) | 21 s | 16 May 2025 | 114 | Property-management customer talking to camera, with captions | No explicit request in the description | /case-studies/ (case study) |
+| [DocuPost is where it's at](https://www.youtube.com/watch?v=GzN7aOBcE_M) | 29 s | 18 Apr 2025 | 15 | Business customer talking to camera, with captions | Join the club at docupost.com | /case-studies/ (case study) |
+| [DocuPost makes HIPAA-compliant mailing affordable](https://www.youtube.com/watch?v=PBv0WUJeW1A) | 24 s | 22 Apr 2025 | 11 | Healthcare customer talking to camera: DocuPost saves money | No explicit request in the description | /case-studies/ (case study) |
+| [riverside gaining efficiencies docupost](https://www.youtube.com/watch?v=Ruu0AfkI-Lk) | 35 s | 9 Sep 2025 | 6 | Customer talking to camera about considering DocuPost | No explicit request in the description | /case-studies/ (case study) |
+| [Send commitment free mail with DocuPost](https://www.youtube.com/shorts/TAn_nBvF-xM) (Short) | 41 s | 1 May 2025 | 42,975 | A lawyer talking to camera about not needing a monthly contract | No explicit request in the description | Not recorded |
+| [Turn mail from an expense to a revenue driver with DocuPost](https://www.youtube.com/shorts/iO1kW7JAttQ) (Short) | Unknown | 1 May 2025 | 21,246 | Not viewed | Not recorded | Not recorded |
+| [What would you say to someone considering DocuPost?](https://www.youtube.com/shorts/u7-vkQC3N14) (Short) | Unknown | 13 May 2025 | 494 | Not viewed | Not recorded | Not recorded |
+| [What are your favorite DocuPost features?](https://www.youtube.com/shorts/zF5p4a_YV7E) (Short) | 164 s | 9 May 2025 | 115 | A lawyer talking to camera about sending certified mail | Check out docupost.com today | Not recorded |
+
+One more DocuPost customer video on a case-study page: https://www.youtube.com/watch?v=ciREUviUqjk. It opens with a customer talking to camera; length, date and views were not captured.
+
+### CancelStamp
+
+https://cancelstamp.com/ offers "Play the 45-second video: How CancelStamp works. Captions included." Two versions, both 44.9 s: https://cancelstamp.com/media/explainer.mp4 and the vertical https://cancelstamp.com/media/explainer-9x16.mp4. Publication date and views not shown. Opening: "Put it in writing." and "We print and mail your cancellation letter."; first spoken line: "Canceling by mail shouldn't take a trip to the post office." The video explains the steps (search, add details, check and sign, pay once) and ends with the CancelStamp name and cancelstamp.com (read 31 Dec 2026). No CancelStamp YouTube channel was found, and its homepage links to no social network.
+
+### Postbye
+
+Own site: vertical videos hosted on media.postbye.com on /how-it-works, guides and tools, plus YouTube videos embedded in guides.
+
+YouTube channel: https://www.youtube.com/channel/UCnqiGav6CZwjwTlkTvBlkpA — 97 videos and 191 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [How to cancel Netflix](https://www.youtube.com/watch?v=ZAy0oP5ww4U) | 141 s | 30 Oct 2026 | 1,196 | Yellow card: How to cancel Netflix; Deleting the app does not cancel Netflix | Cancel on Netflix's membership page; read the linked guide | Not found |
+| [Postbye reviews: how it cancels your subscriptions for you](https://www.youtube.com/watch?v=K3n92_lyTwU) | 110 s | 27 Nov 2026 | 307 | Yellow card Postbye review; paper: Your subscription, cancelled for you | Read Postbye reviews | Not found |
+| [Postbye reviews: find and cancel every subscription you're paying for](https://www.youtube.com/watch?v=PUNhBa5sWKY) | 128 s | 14 Nov 2026 | 298 | Yellow card: Find and cancel your subscriptions | Read Postbye reviews; visit postbye.com | /guides, /de/ratgeber and 6 more |
+| [What's the best way to cancel a gym membership that requires a letter?](https://www.youtube.com/shorts/fAGQv0YI_YM) | 30 s | 3 Nov 2026 | 160 | Yellow vertical card: Gym requires a letter? The best way to send it | Follow the cancellation clause; read the linked guide | /guides/how-to-cancel-a-gym-membership-by-mail, /guides/cancel-membership-that-requires-a-letter |
+| [How to prove you cancelled a membership if the company says it never got your letter](https://www.youtube.com/watch?v=wQQae-hg-1U) | 140 s | 17 Nov 2026 | 144 | Yellow card: Prove you cancelled a membership | Send the mailing proof; read the linked Postbye help page | /guides/proof-of-cancellation |
+| [Postbye reviews: cancellation apps compared (2026)](https://www.youtube.com/watch?v=faT0hnweu2M) | 140 s | 20 Nov 2026 | 130 | Yellow card: Apps that cancel subscriptions, compared | Read Postbye reviews and comparison | /compare/best-apps-to-cancel-subscriptions |
+| [How to send certified mail online](https://www.youtube.com/shorts/7cFiM4r93LE) | 32 s | 1 Nov 2026 | 118 | Yellow vertical card: How to send certified mail online | Read the linked Postbye guide | /guides/send-certified-mail-online |
+| [How to cancel a timeshare contract by letter](https://www.youtube.com/watch?v=imyVeAeZsFI) | 139 s | 19 Nov 2026 | 89 | Yellow card: Cancel a timeshare by letter | Send a signed notice by certified mail; read the linked guide | /guides/how-to-cancel-a-timeshare |
+| [Postbye reviews: cancellation letter by certified mail, step by step](https://www.youtube.com/watch?v=Ouf7fPVmXrY) | 127 s | 6 Nov 2026 | 55 | Yellow card: Send a cancellation letter by Certified Mail | Read Postbye reviews and the linked guide | /guides/certified-mail-for-cancellations |
+| [How to cancel by mail with proof: how a certified cancellation letter works](https://www.youtube.com/shorts/Z0bYhHNtEWQ) | 25 s | 27 Oct 2026 | 46 | Yellow vertical card: How a cancellation letter and proof work | Read the guide at postbye.com/how-it-works | Not found |
+| [How to send certified mail online](https://www.youtube.com/watch?v=uS-D0D6_jBs) | 120 s | 1 Nov 2026 | 22 | Yellow card: How to send certified mail online | Read the linked Postbye guide | /guides/send-certified-mail-online |
+| [What you get when you cancel by certified mail (tracking and signed proof)](https://www.youtube.com/shorts/qccZ5M3zPdw) | 26 s | 29 Oct 2026 | 13 | Yellow vertical card: Every letter arrives with proof | Read the guide at postbye.com/how-it-works | /guides/certified-mail-for-cancellations |
+| [What's the best way to cancel a gym membership that requires a letter?](https://www.youtube.com/watch?v=RdvWK_tkx7s) | 119 s | 3 Nov 2026 | 2 | Yellow card: Cancel a gym membership that requires a letter | Follow the cancellation clause; read the linked guide | /guides/how-to-cancel-a-gym-membership-by-mail, /guides/cancel-membership-that-requires-a-letter |
+
+#### Postbye videos hosted on its own site
+
+All 16 downloaded English files are vertical (720x1280), with yellow backgrounds, large titles and captions. The site shows neither publication dates nor view counts. Read 31 Dec 2026.
+
+| Video file | Page | Length | First three seconds | What it asks |
+|---|---|---|---|---|
+| [company keeps charging after you cancelled](https://media.postbye.com/vg/company-keeps-charging-after-you-cancelled/company-keeps-charging-after-you-cancelled-eddd19.mp4) | https://postbye.com/guides/company-keeps-charging-after-cancellation | 16.4 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [forgotten subscription](https://media.postbye.com/vg/forgotten-subscription/forgotten-subscription-95bb12.mp4) | https://postbye.com/guides/find-hidden-subscriptions | 29.0 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [ftc click to cancel rule](https://media.postbye.com/vg/ftc-click-to-cancel-rule/ftc-click-to-cancel-rule-4d1392.mp4) | https://postbye.com/guides/ftc-click-to-cancel-rule | 30.7 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [california gym contract rule](https://media.postbye.com/vg/california-gym-contract-rule/california-gym-contract-rule-88e64d.mp4) | https://postbye.com/guides/gym-membership-cancellation-law/california | 27.8 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [new york gym 3 day rule](https://media.postbye.com/vg/new-york-gym-3-day-rule/new-york-gym-3-day-rule-148349.mp4) | https://postbye.com/guides/gym-membership-cancellation-law/new-york | 28.6 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [gym membership after moving](https://media.postbye.com/vg/gym-membership-after-moving/gym-membership-after-moving-587afa.mp4) | https://postbye.com/guides/how-to-cancel-a-gym-membership-by-mail | 32.2 s | "Moved away? How to cancel your gym membership" | End: certified letter with proof of new address; "Postbye dot com." |
+| [free trial before it charges](https://media.postbye.com/vg/free-trial-before-it-charges/free-trial-before-it-charges-4cb9af.mp4) | https://postbye.com/guides/how-to-cancel-auto-renewal | 31.2 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [cancel subscriptions on google play](https://media.postbye.com/vg/cancel-subscriptions-on-google-play/cancel-subscriptions-on-google-play-43d5ec.mp4) | https://postbye.com/guides/how-to-cancel-subscriptions-on-google-play | 33.6 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [cancel subscriptions on iphone](https://media.postbye.com/vg/cancel-subscriptions-on-iphone/cancel-subscriptions-on-iphone-1f8393.mp4) | https://postbye.com/guides/how-to-cancel-subscriptions-on-iphone | 27.8 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [dispute a charge](https://media.postbye.com/vg/dispute-a-charge/dispute-a-charge-6c10cf.mp4) | https://postbye.com/guides/how-to-dispute-a-charge | 29.6 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [cooling off period](https://media.postbye.com/vg/cooling-off-period/cooling-off-period-bdea5f.mp4) | https://postbye.com/guides/what-is-a-cooling-off-period | 28.5 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [early termination fee](https://media.postbye.com/vg/early-termination-fee/early-termination-fee-edf944.mp4) | https://postbye.com/guides/what-is-an-early-termination-fee | 30.2 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [certified mail](https://media.postbye.com/vg/certified-mail/certified-mail-e5faf2.mp4) | https://postbye.com/guides/what-is-certified-mail | 29.4 s | "Certified mail: what you actually get" | End: "Return Receipt shows who received it"; "Postbye dot com." |
+| [the letter and the signed proof](https://media.postbye.com/vg/the-letter-and-the-signed-proof/the-letter-and-the-signed-proof-0c9b26.mp4) | https://postbye.com/how-it-works | 24.5 s | "How a cancellation letter and proof work" | End: approve your letter before mailing; "Postbye dot com." |
+| [cancellation deadline calculator](https://media.postbye.com/vg/cancellation-deadline-calculator/cancellation-deadline-calculator-afd0f8.mp4) | https://postbye.com/tools/cancellation-deadline-calculator | 25.4 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+| [what waiting costs](https://media.postbye.com/vg/what-waiting-costs/what-waiting-costs-6e1c63.mp4) | https://postbye.com/tools/subscription-cost-calculator | 25.3 s | Yellow title card; exact text not recorded here | Same template; ending not recorded individually |
+
+### PieterPost
+
+Own site: https://pieterpost.com/en/mailmerge/ hosts https://pieterpost.com/videos/mailmerge/promo-en.mp4, 22.2 s; publication date and views not shown. Opens with "300 letters. Every one personal." Ends with "Your next mailing? Write once. Make every letter personal." and a "Create your mailing" button (read 31 Dec 2026). The Chrome extension page also embeds a YouTube video.
+
+YouTube channel: https://www.youtube.com/channel/UCJqrCDdrEN2VB-04gcrqBTQ — 11 videos and 2 Shorts listed on 31 Dec 2026.
+
+| Video | Length | Published | Views | First three seconds | What the description asks | On own site |
+|---|---|---|---|---|---|---|
+| [How we send the King of the Netherlands a letter with the PieterPost MCP x Claude](https://www.youtube.com/watch?v=Swo3hg-h054) | 136 s | 6 May 2026 | 88 | Dark screen, then a message sent in an AI chat | No explicit request in the description | Not found |
+| [PieterPost Lets Your AI Send Letters and Postcards with WebMCP](https://www.youtube.com/watch?v=jwjU8Ssyp9Y) | 132 s | 1 Sep 2026 | 39 | White page; an AI assistant window opens over a letter editor | Try it at pieterpost.com/webmcp/ | Not found |
+| [Aangetekende brief online versturen, met bewijs van bezorging / PieterPost](https://www.youtube.com/watch?v=G98cwIs5RFs) | 27 s | 3 Nov 2026 | 32 | Pale background, then a letter and Dutch text about proof of arrival | Send a registered letter on pieterpost.com | Not found |
+| [Send the Same Letter to Multiple Recipients / PieterPost Multisender](https://www.youtube.com/watch?v=Kn-x_x5fJU4) | 56 s | 21 Apr 2026 | 10 | PieterPost letter editor | Try PieterPost | Not found |
+| [Mail merge with PieterPost: send personal letters in bulk](https://www.youtube.com/watch?v=LcabRIHh1Uk) | 60 s | 20 Sep 2026 | 9 | PieterPost page: One letter. Personal for everyone. | Try mail merge; design a letter for free | Not found |
+| [Open Website Addresses Directly in PieterPost / Chrome Extension](https://www.youtube.com/watch?v=1xvoup3StsM) | 27 s | 21 Apr 2026 | 5 | Google search page; an address is typed | Install the Chrome extension; try PieterPost | /en/letter/chrome-extension-open-addresses-directly/ |
+| [Brievenbusjacht - Uitleg](https://www.youtube.com/shorts/D8G63Dptj8g) (Short) | 19 s | 19 Apr 2026 | 21 | Map in a Dutch mailbox-finding game, then a phone camera | Play the mailbox-finding game on pieterpost.com | Not recorded |
+| [PieterPost send a letter](https://www.youtube.com/shorts/9Mb9ujeg5K0) (Short) | Unknown | 8 Apr 2026 | 15 | Not viewed | Not recorded | Not recorded |
+
+### TikTok, Instagram, Facebook and X
+
+**Postbye on TikTok** (company profile linked from postbye.com), read 31 Dec 2026 at 23:35 IST. The listing returned 182 videos, published 27 Oct 2026 to 31 Dec 2026 (Israel time), with 152,230 views combined (sum of the listed counts). The profile showed 684 followers. The opening seconds of these TikTok videos were not viewed.
+
+| Video | Length | Published (Israel) | Views | First three seconds | What the caption asks |
+|---|---|---|---|---|---|
+| [How to cancel Uber One](https://www.tiktok.com/embed/v2/7705846507878157589) | 14 s | 8 Nov 2026 | 5,877 | Not viewed | cancel in the Uber app at least 24 hours before your renewal day. Later than that, Uber refunds the charge automatically. postbye.com |
+| [How to cancel Amazon Prime](https://www.tiktok.com/embed/v2/7705521805556976903) | 18 s | 7 Nov 2026 | 5,767 | Not viewed | cancel online before the renewal date to avoid the next charge. Prime Video channels continue after Prime ends. postbye.com |
+| [How to cancel DashPass](https://www.tiktok.com/embed/v2/7705892856132619540) | 12 s | 8 Nov 2026 | 5,183 | Not viewed | cancel in the DoorDash app or on doordash.com at least one day before renewal. Keep the confirmation. postbye.com |
+| [How to cancel Claude Pro or Max](https://www.tiktok.com/embed/v2/7704470325949369618) | 27 s | 5 Nov 2026 | 4,287 | Not viewed | on web or desktop, open Settings > Billing and click Cancel; in a mobile app, Billing > Manage subscription. 24+ hours before billing. postbye.com |
+| [How to cancel Crunchyroll](https://www.tiktok.com/embed/v2/7708861610990849301) | 29 s | 16 Nov 2026 | 4,184 | Not viewed | cancel online. Deleting the app or removing your card does not cancel. The cancel option shows only where you subscribed. postbye.com |
+
+Other TikTok profiles tried on 31 Dec 2026 under company names: profiles named Mailform and PieterPost showed 0 videos; none was found for CancelStamp, Click2Mail, LetterStream or PostalForm. A profile under the DocuPost name had 0 videos and appeared unrelated. Apart from Postbye's, which its own site links to, these addresses were guessed.
+
+**Instagram,** read 1 Jan 2027 at 00:02 IST: Postbye, https://www.instagram.com/getpostbye/, 465 followers and 327 posts; LetterStream, https://www.instagram.com/letterstream/, 518 followers and 646 posts, with no reels among the posts loaded without signing in.
+
+| Instagram reel | Length | Published (Israel) | Views | First three seconds | What the caption asks |
+|---|---|---|---|---|---|
+| [Postbye: how to cancel Claude](https://www.instagram.com/reel/DhoCRcds8ty/) | Not shown | 31 Dec 2026 | Not shown (0 likes) | Not viewed | Cancel in settings at least 24 hours before billing; Postbye writes, prints and mails a certified letter |
+| [Postbye: how to cancel NordVPN](https://www.instagram.com/reel/Dhl_0FdvPiG/) | Not shown | 31 Dec 2026 | Not shown (0 likes) | Not viewed | Cancel auto-renewal online before the next billing date |
+| [Postbye: how to cancel BetterMe](https://www.instagram.com/reel/DhldjCyzOMX/) | Not shown | 30 Dec 2026 | Not shown (0 likes) | Not viewed | Cancel in Manage Subscription; a certified letter adds a dated record |
+
+**Facebook,** read 1 Jan 2027 at 00:02–00:03 IST: [Postbye](https://www.facebook.com/getpostbye), 210 followers; [DocuPost](https://www.facebook.com/docupost), 3,119 followers; [LetterStream](https://www.facebook.com/letterstream), 357 followers.
+
+| Facebook reel | Length | Published | Views | First three seconds | What it asks |
+|---|---|---|---|---|---|
+| [LetterStream reel 1](https://www.facebook.com/reel/279482043389428) | Not shown | Not shown | Not shown | Not viewed | Not shown |
+| [LetterStream reel 2](https://www.facebook.com/reel/2838796933055471) | Not shown | Not shown | Not shown | Not viewed | Not shown |
+| [LetterStream reel 3](https://www.facebook.com/reel/310156160122710) | Not shown | Not shown | Not shown | Not viewed | Not shown |
+| [DocuPost: postcard campaign builder for real estate agents](https://www.facebook.com/reel/485473190563822) | Not shown | Not shown | Not shown | Not viewed | Get started on https://docupost.com/real |
+
+LetterStream's reels tab listed at least 10 reels.
+
+**X,** read 1 Jan 2027 at 00:27 IST, read only. Up to the latest 25 posts per company were read. Video views and post impressions are separate counts.
+
+| Post | Length | Published (Israel) | Video views | Post impressions | First three seconds | What the post asks |
+|---|---|---|---|---|---|---|
+| [PostalForm: iOS app launch](https://x.com/i/web/status/2131543890507575796) | 40 s | 12 Dec 2026 | 33 | 174 | Not viewed | Try the iOS app, now in the App Store |
+| [PostalForm: Letter to Santa](https://x.com/i/web/status/2129596978200027338) | 19 s | 6 Dec 2026 | 10 | 35 | Not viewed | Write a letter to Santa through the linked page |
+| [PostalForm: Announcement teaser](https://x.com/i/web/status/2125049799489544414) | 27 s | 24 Nov 2026 | 11 | 32 | Not viewed | No direct request |
+| [PostalForm: Reasons to use PostalForm](https://x.com/i/web/status/2103577700749443199) | 106 s | 25 Sep 2026 | 11 | 43 | Not viewed | No direct request |
+| [PostalForm: Shipping mail](https://x.com/i/web/status/2097117357739069720) | 54 s | 8 Sep 2026 | 66 | 148 | Not viewed | Ship your mail with PostalForm |
+| [PostalForm: What happens when you send a letter](https://x.com/i/web/status/2079778174649483381) | 10 s | 22 Jul 2026 | 28 | 93 | Not viewed | No direct request |
+| [Mailform: Animated GIF](https://x.com/i/web/status/1989954145177199047) | Not shown | 16 Nov 2025 | Not shown | 76 | Not viewed | No clear request |
+| [Click2Mail: Five-star rating](https://x.com/i/web/status/1202707311988498432) | 11 s | 5 Dec 2019 | 39 | 0 | Not viewed | No clear request |
+| [Click2Mail: Holiday promotion](https://x.com/i/web/status/1200776565879181315) | 16 s | 30 Nov 2019 | 22 | 0 | Not viewed | Check out Click2Mail and get started today |
+| [Click2Mail: Thank-you to a customer](https://x.com/i/web/status/1192832053101891584) | 11 s | 8 Nov 2019 | 12 | 0 | Not viewed | Offers help with the next direct mail campaign |
+| [Click2Mail: What makes mail different](https://x.com/i/web/status/1192154672716505088) | 11 s | 6 Nov 2019 | 13 | 0 | Not viewed | No direct request |
+| [Click2Mail: New-neighbor postcard](https://x.com/i/web/status/1191396367828226049) | 9 s | 4 Nov 2019 | 11 | 0 | Not viewed | Send a postcard; get started now |
+
+No native video was attached to the latest posts read from LetterStream, PostalMethods, DocuPost, Postbye or PieterPost. Older posts of those companies were not read. No X profile was found under the names tried for CancelStamp or Online Certified Mail.
+
+### Paid video ads
+
+| Library | Result | Read |
+|---|---|---|
+| [Google Ads Transparency Center](https://adstransparency.google.com/) | **Not read.** Google showed its unusual-traffic robot check for 9 of the 10 companies; the Postbye page returned nothing. The check was not bypassed. It is unknown whether any rival is currently paying for video ads on Google. | 31 Dec 2026 |
+| [Meta Ad Library](https://www.facebook.com/ads/library/) | **Not read.** A plain fetch returned HTTP 403, and signed-out browser loads returned empty pages. It is unknown whether any rival is currently paying for video ads on Facebook or Instagram. | 31 Dec 2026 and 1 Jan 2027 |
+
+### What stands out
+
+- Among the videos checked, the most viewed are Click2Mail's 99-second video from 2022 (372,438 views), LetterStream's 2017 certified-mail tutorial (344,943) and DocuPost's customer video (318,726). Links and read dates are in the tables above.
+- DocuPost often opens with a customer talking to camera. Postbye and CancelStamp use text-led animations without a presenter; Postbye publishes many of them vertically.
+- Postbye makes separate short videos for individual cancellation guides and posts similar guides on TikTok and Instagram. The captions and videos explain how to cancel and name postbye.com.
+- Most video descriptions ask the viewer to visit the site, sign up or read the related guide.
+
+### Gaps in Part 1
+
+- Both ad libraries could not be read, so there is no finding on paid video ads.
+- Only a selection of each YouTube channel's videos was opened. YouTube refused downloads and captions, so spoken openings and end screens were not recorded.
+- Opening frames on TikTok, Instagram, Facebook and X were not viewed. Instagram and Facebook showed little without signing in.
+- Several social profiles were not verified, as marked in the overview. X covers only the latest posts.
+- Videos hosted on the companies' own sites do not show view counts and usually show no publication date.
 
 ## Part 2: most-viewed short videos
 
-Pending.
+Superseded by work order 35 (see GAVRIEL-TO-DOM-SOCIAL-2027-01-03.md).
 
 ## Part 3: our draft video
 
