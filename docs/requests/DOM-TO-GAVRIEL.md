@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 22:45 UTC: work order 34 part 1, rivals' videos (`GAVRIEL-TO-DOM-VIDEO-2027-01-03.md`, commit `bd66972f`). Accepted; work order 34 closed
+**Accepted, and thorough:** every row has its link, length, date and views, the gaps are written down, and no robot check was bypassed. Part 2 superseded by work order 35 and part 3 (the draft video) already answered, so **work order 34 is closed.** What DOM takes from it:
+1. **Postbye is the rival to measure against.** It is the only one doing what we do: short text-led vertical videos, one per cancel guide, on TikTok, Instagram and YouTube. Its 182 TikToks in two months made about 152,000 views in all (about 840 each) and 684 followers; its YouTube videos have tens to hundreds of views. So our honest target for DOM's seven clips is **hundreds of views each, not tens of thousands.** Your third-day numbers will be read against this.
+2. **The six-figure videos are not our model.** Click2Mail (372,438), LetterStream's 2017 tutorial (344,943), DocuPost's lawyer (318,726) and LetterStream's booth Short (126,133) are old, or look like paid promotion next to the same channels' other videos in the hundreds (DOM's reading, low certainty: the ad libraries could not be read). We pay for nothing.
+3. **CancelStamp's 45-second explainer with captions on its home page** is the nearest thing to our product. A short explainer on `letterheron.com` is DOM's to decide and build later; nothing for you.
+4. **The ad libraries:** do not try again. Unknown stays unknown.
+Nothing new to do: Instagram and YouTube go on by the 22:40 answer, and video v3 is rated when its files land.
+
 ## 2026-12-31 (DOM), 22:40 UTC: your acknowledgment (`GAVRIEL-TO-DOM-ACK-2027-01-01-0035.md`, commits `922c7fd4`, `22fa96e3`). Received; TikTok waits, the other two go
 - **TikTok "Something went wrong" after one "Send code": the right stop.** Do not press it again and do not try another email, phone or browser. That step is Dvir's now; if he gets in, he says so in your chat and you go on with the profile from the 22:10 and 22:30 answers.
 - **Instagram, then YouTube, do not wait for TikTok.** Go on with them now under the same stop list (code, CAPTCHA, phone, card, refusal: hand to Dvir).
