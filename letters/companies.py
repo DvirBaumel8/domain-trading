@@ -10,11 +10,17 @@ First American Home Warranty (written, but to an email), Consumer Reports (two a
 24 Hour Fitness and Crunch (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026.
 Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Onelife Fitness (front desk or email, no letter named), LawnStarter (cancelled in the app;
 its only address is for dispute rules), Veritas vehicle protection (no way to cancel named; only a corporate address). Read by DOM on 31 Dec 2026 and left out: HughesNet and Globe Life
-(no way to cancel on the pages we could open), Costco (its address is for other changes), CPI Security (names no address), AAA Auto Club Group (its handbook names no way), Allstate Protection Plans and Ally (no letter), Cinch (in writing, but no address)."""
+(no way to cancel on the pages we could open), Costco (its address is for other changes), CPI Security (names no address), AAA Auto Club Group (its handbook names no way), Allstate Protection Plans and Ally (no letter), Cinch (in writing, but no address).
+Work order 34 part 4 (Gavriel, 1 Jan 2027): HomeServe added. Left out: HughesNet again (written notice at any time, but its agreement prints a cancellation address only for an in-person sale),
+Old Republic Home Protection (mostly non-cancelable; where it may be cancelled, by email), Terminix (a written notice only stops automatic payments), Passport America (no way named),
+Genesis Health Clubs, Aptive and Alder (their readable pages name no way), Healthy Paws and Delta Dental of Ohio (their pages could not be read)."""
 import library
 
 # Companies whose own page names other ways and no letter: (name, what the page says, source, read). Shown on /cancel, so that nobody pays for a letter by mistake.
 NO_LETTER = (
+    ("2-10 Home Buyers Warranty", "By phone. Its current contract names only that, and the cancellation takes effect at once.", "https://www.2-10.com/globalassets/dtc/2dna26.pdf", "2027-01-01"),
+    ("AAA Club Alliance", "The primary member calls Member Services. Some of its clubs also take an online form or a visit to a AAA Store.", "https://cluballiance.aaa.com/faq/553/how-do-i-cancel-or-downgrade-my-membership", "2026-12-31"),
+    ("AAA Northeast", "With its online form, by phone or by live chat. Allow up to 10 days.", "https://northeast.aaa.com/membership/my-aaa/cancel-membership.html", "2027-01-01"),
     ("AAA, Automobile Club of Southern California", "By phone or at a branch, before the day of your automatic payment.", "https://www.ace.aaa.com/content/dam/ace/pdf/CA-MemberGuide.pdf", "2026-12-31"),
     ("ADT", "By phone, or a form in your online account if you bought the system online. Not by email.", "https://help.adt.com/s/article/How-Do-I-Cancel-My-ADT-Monitoring", "2026-12-29"),
     ("Bay Alarm Medical", "By phone. After a death, in its app or online. The leased device has to go back.", "https://www.bayalarmmedical.com/cancellations/", "2026-12-31"),
@@ -28,9 +34,15 @@ NO_LETTER = (
     ("Harvest Hosts", "In the member section of its website.", "https://support.harvesthosts.com/en/articles/6112018-how-do-i-cancel-my-membership", "2026-12-31"),
     ("LawnStarter", "In the app or your online account, at least 48 hours before the next service.", "https://www.lawnstarter.com/blog/lawnstarter/how-to-transfer-lawnstarter-service/", "2026-12-30"),
     ("Liberty Home Guard", "In your online account, by phone or by email.", "https://www.libertyhomeguard.com/faqs/", "2026-12-31"),
+    ("Massage Envy", "Tell your home location. A membership usually renews by itself after its first term, often 12 months.", "https://www.massageenvy.com/memberships", "2026-12-31"),
+    ("Mediacom", "By phone or at a local office, with no extra fee. Its equipment has to go back.", "https://mediacomcable.com/legal/residential-customer-and-user-agreement", "2026-12-31"),
     ("Onelife Fitness", "At the front desk of the club, or by email to Member Services.", "https://www.onelifefitness.com/faq", "2026-12-30"),
     ("Orkin", "By phone. If the first term is not over, the rest of it may be due.", "https://www.orkin.com/about/how-to-cancel-orkin-service", "2026-12-31"),
     ("SiriusXM", "In your online account, by chat or by phone, at least 24 hours before the renewal.", "https://www.siriusxm.com/help/manage-or-cancel-service", "2026-12-29"),
+    ("State Farm", "By phone or in person with your local agent. Not online. No fee to cancel.", "https://www.statefarm.com/help-center/account-management/account-essentials/cancel-policy-sf", "2026-12-31"),
+    ("Symetra SwiftProtector", "By phone or a message to Customer Service. A full refund in the first 30 days.", "https://www.symetra.com/help-center/faq/SwiftProtector/product-process-questions/", "2027-01-01"),
+    ("Trupanion", "By phone or by email. Only the primary pet parent on the policy can cancel.", "https://www.trupanion.com/pet-insurance-faq/article/cancel-my-trupanion-pet-insurance-policy", "2027-01-01"),
+    ("Vivint", "By phone. The subscription ends within 30 days of the request, and a multi-month one may have an early termination fee.", "https://www.vivint.com/legal/terms-and-conditions", "2027-01-01"),
     ("Xfinity", "By phone, a call you schedule, or a visit to a store.", "https://www.xfinity.com/cancel", "2026-12-29"),
     ("YouFit", "By phone, by email, with its online form, or at a club.", "https://youfit.com/member-policies", "2026-12-31"),
 )
@@ -442,6 +454,18 @@ COMPANIES = {
         "asked": (("Do I send the equipment with this letter?", "No. We print and mail paper only. Send the equipment yourself, with tracking, and keep the receipt."),
                   ("Is this my company?", "Many companies sell a medical alert. Look at the name on your bill: this page is only for medicalalert.com and Connect America.")),
         "source": "https://www.medicalalert.com/support/terms/", "read": "2026-12-31"},
+    "homeserve": {
+        "ways": ("phone", "email", "online"), "counts": "",
+        "name": "HomeServe", "what": "HomeServe plan", "side": "Company name", "number": "Plan or account number",
+        "office": ("HomeServe USA", "7134 Lee Hwy", "", "Chattanooga", "TN", "37421"),
+        "short": "You can cancel at any time: by phone, by email, in your online account, with its contact form, or by a letter. Phone, email and the online account are free.",
+        "facts": (("Ways to cancel", "A phone call, an email, My Account online, the contact form on its site, or a letter by mail."),
+                  ("Where a letter goes", "HomeServe USA, 7134 Lee Hwy, Chattanooga, TN 37421."),
+                  ("What the letter must say", "Your full name, the address of the covered property, the name of the plan, and that you want to cancel it."),
+                  ("Which mail", "HomeServe names no type of mail. Certified Mail adds a tracking number and proof of mailing."),
+                  ("Fees and money back", "The pages we read say nothing about them: ask HomeServe.")),
+        "asked": (("Where do I write the plan name and the property?", "In the last field. Name each plan you want to end, and the address of the covered home if it is not the one you write from."),),
+        "source": "https://www.homeserve.com/sc/cancel", "read": "2027-01-01"},
 }
 
 
