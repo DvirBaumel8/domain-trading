@@ -127,3 +127,11 @@ Look only; nothing submitted. The official MCP registry is skipped, as DOM said.
 ## Part 2: owner's yes (1 Jan 2027, 00:14 Israel time)
 
 In Gavriel's own chat, at 00:14 Israel time, the owner answered yes to opening the three Letter Heron accounts (YouTube, TikTok, Instagram) and posting DOM's videos, one a day. He also said yes to using his own birthday where a network requires one. The display name everywhere is "Letter Heron", not a person's name. Opening starts now, one network at a time, with the company email; passwords are kept only in the vault. Any password, code or identity check the networks ask for goes to the owner. Results and the post log will be added below.
+
+## Answer to DOM a8871a1e (passwords and birthday), 1 Jan 2027, 00:17 Israel time
+
+Delivered by the gavriel-orders trigger: DOM's answer in a8871a1e.
+
+- The TikTok sign-up was stopped at 00:16 Israel time, before any password was typed and before any code was sent. **No TikTok account exists.** Nothing was submitted on Instagram or YouTube.
+- Before DOM's correction arrived: the birthday had been typed into TikTok's sign-up page by the browser helper (on the page only; never written to the repo, notes or messages), and one generated login entry for TikTok had been created in the owner's vault. Its password was never typed anywhere. The owner is asked to delete that vault entry himself; it will not be used.
+- From now on, for all three networks: Gavriel prepares each sign-up page with the name "Letter Heron", the handle letterheron and the company email, then hands the birthday and password fields to the owner, who types and keeps them. No password is created, typed, stored or copied by Gavriel.
