@@ -11,6 +11,7 @@ _BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|python|cu
 _ID, _WORD, _HOST = re.compile(r"[0-9a-f-]{36}"), re.compile(r"[A-Za-z0-9_.-]{1,40}"), re.compile(r"[a-z0-9.-]{1,80}(:\d+)?")
 _ZONE, _LANG = re.compile(r"[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}|UTC"), re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})*")
 _US = re.compile(r"America/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Boise|Anchorage|Juneau|Sitka|Nome|Adak|Menominee|Indiana/.*|Kentucky/.*|North_Dakota/.*)|Pacific/Honolulu")
+_OURS = ("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")        # the clock of the company's own people: a customer mails from the United States, so these are us, also when a browser forgot ?off=1
 _SCHEMA = """CREATE TABLE IF NOT EXISTS views (id TEXT PRIMARY KEY, t INTEGER NOT NULL, visitor TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS steps (t INTEGER NOT NULL, visitor TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -108,9 +109,9 @@ class Insight:
     def report(self, days, kinds, orders=()):
         """`kinds`: {page address: letter}. `orders`: (time, kind, status, cents) of every paid order, from the orders' own file: the truth about sales."""
         now = int(self._clock())
-        old, new = (self._window(now - (n + 1) * days * 86400, now - n * days * 86400) for n in (1, 0))
+        (old, _), (new, ours) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
         out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
-               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds)}
+               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours}
         views, steps = new
         people = collections.defaultdict(list)
         for v in views:
@@ -149,6 +150,12 @@ class Insight:
         return views, steps
 
     @staticmethod
+    def _outside(views, steps):
+        """Without us: ((views, steps) of everybody else, how much was ours). Every number in the report is of the others."""
+        us = {v["visitor"] for v in views if v["zone"] in _OURS}
+        return ([v for v in views if v["visitor"] not in us], [s for s in steps if s["visitor"] not in us]), {"visitors": len(us), "views": sum(v["visitor"] in us for v in views)}
+
+    @staticmethod
     def _source(v):
         return v["source"] or ("direct or unknown" if not v["referrer"] or "paypal." in v["referrer"] else v["referrer"])
 
@@ -162,7 +169,7 @@ class Insight:
         for v in views:
             people[v["visitor"]].append(v)
         n = len(people)
-        return {"visitors": n, "views": len(views), "engaged": sum(self._engaged(x) for x in people.values()),
+        return {"visitors": n, "in_us": sum(any(v["in_us"] for v in x) for x in people.values()), "views": len(views), "engaged": sum(self._engaged(x) for x in people.values()),
                 "median_seconds": round(statistics.median(sum(v["seconds"] for v in x) for x in people.values())) if n else 0,
                 "started_a_form": sum(any(v["fields"] and v["page"] in kinds for v in x) for x in people.values()),
                 "paid": len({s["visitor"] for s in steps if s["name"] == "paid"})}

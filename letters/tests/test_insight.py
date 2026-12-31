@@ -72,6 +72,15 @@ class Counting(unittest.TestCase):
         self.assertTrue(self.view(s=-5, d=10 ** 9, f=[], c="x", w=None))
         self.assertLessEqual(sum(self.view(address="flood") for _ in range(insight.MAX_VISITOR + 20)), insight.MAX_VISITOR)
 
+    def test_we_are_counted_apart_by_the_clock_of_the_browser(self):
+        self.view(address="203.0.113.1", z="Asia/Jerusalem"); self.it.step("letter_made", "gym", "203.0.113.1", PHONE)
+        self.view(address="203.0.113.2"); self.view(address="203.0.113.3", z="Europe/London")
+        self.clock.t += 1
+        r = self.it.report(1, {"/cancel/gym": "gym"})
+        self.assertEqual((r["ours"], r["totals"]["visitors"], r["totals"]["in_us"]), ({"visitors": 1, "views": 1}, 2, 1))
+        self.assertEqual([s["people"] for s in r["funnel"]], [2, 2, 0, 0, 0, 0])
+        self.assertIn("הורדנו 1 מבקרים", stats.page("X", r))
+
     def test_the_report_follows_a_person_to_the_payment(self):
         self.view(page="/", us="hackceleration", c=["/cancel/gym"])
         self.view(f={"to_name": 9, "account": 30}, last="account", b=1)

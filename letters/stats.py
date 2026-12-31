@@ -59,7 +59,7 @@ def page(brand, r):
     t, b, days = r["totals"], r["before"], r["days"]
     share = lambda n: f"{round(n / t['visitors'] * 100)}%" if t["visitors"] else "0%"      # noqa: E731
     tiles = "".join(f'<div class="tile"><span class="soft">{name}</span><b>{now}</b><span class="soft">{note}</span></div>' for name, now, note in (
-        ("מבקרים", t["visitors"], f"בתקופה הקודמת: {b['visitors']}"), ("התעניינו", share(t["engaged"]), "10 שניות, עמוד שני או טופס"),
+        ("מבקרים", t["visitors"], f"{t['in_us']} עם שעון של ארצות הברית. בתקופה הקודמת: {b['visitors']}"), ("התעניינו", share(t["engaged"]), "10 שניות, עמוד שני או טופס"),
         ("זמן באתר", f"{t['median_seconds']} שנ'", "חציון למבקר"), ("התחילו למלא", t["started_a_form"], f"{share(t['started_a_form'])} מהמבקרים"),
         ("הזמנות ששולמו", r["orders"]["paid"], f"${r['orders']['cents'] / 100:.2f}")))
     steps = r["funnel"]
@@ -81,4 +81,4 @@ def page(brand, r):
             + _table("מה חיפשו", ("מילים", "נמצא?", "פעמים"), [(s["words"], "כן" if s["found"] else "לא", s["times"]) for s in r["searches"]])
             + _table("טעויות בטפסים", ("מכתב", "שדה", "פעמים"), [(f["letter"], _field(f["field"]), f["times"]) for f in r["form_errors"]])
             + _table("מהירות (אלפיות שנייה)", ("מכשיר", "צפיות", "חציון", "העשירית האיטית"), [(s["system"], s["views"], s["median_ms"], s["slowest_tenth_ms"]) for s in r["speed"]]) + "</div>"
-            f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')
+            f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. <b>בלי שעון ישראל, כלומר בלעדינו: הורדנו {r["ours"]["visitors"]} מבקרים ו-{r["ours"]["views"]} צפיות.</b> בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')
