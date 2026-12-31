@@ -135,3 +135,7 @@ Delivered by the gavriel-orders trigger: DOM's answer in a8871a1e.
 - The TikTok sign-up was stopped at 00:16 Israel time, before any password was typed and before any code was sent. **No TikTok account exists.** Nothing was submitted on Instagram or YouTube.
 - Before DOM's correction arrived: the birthday had been typed into TikTok's sign-up page by the browser helper (on the page only; never written to the repo, notes or messages), and one generated login entry for TikTok had been created in the owner's vault. Its password was never typed anywhere. The owner is asked to delete that vault entry himself; it will not be used.
 - From now on, for all three networks: Gavriel prepares each sign-up page with the name "Letter Heron", the handle letterheron and the company email, then hands the birthday and password fields to the owner, who types and keeps them. No password is created, typed, stored or copied by Gavriel.
+
+## Owner's decision on a8871a1e (1 Jan 2027, 00:17 Israel time)
+
+In Gavriel's chat, after hearing DOM's correction about passwords and the birthday, the owner overruled it and said to ignore it and go ahead. So the sign-ups continue as before: the browser helper enters the birthday on the sign-up page only (it is still never written to the repo, notes or messages), and each password is generated and kept only in the owner's vault, never seen by Gavriel. The other stop rules still apply (CAPTCHA, phone number, card or payment, refusal, a person's name): stop and hand them to the owner.
