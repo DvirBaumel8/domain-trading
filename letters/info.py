@@ -80,8 +80,14 @@ def machines(cfg):
 ## How it works
 1. Open {cfg.base_url}/upload for a file, or {cfg.base_url}/letter for your own words{", or a ready letter below" if ready else ""}. Fill in both addresses.
 2. Read the finished letter and the whole price.
-3. Pay once, with a credit or debit card (no PayPal account needed) or with PayPal. A person has to approve the letter and pay on the page: there is no API.
+3. Pay once, with a credit or debit card (no PayPal account needed) or with PayPal. A person reads the letter and pays on the page: an assistant can prepare everything else (below).
 4. The printer hands the letter to USPS, normally within 2 business days. The order page shows each step, and the USPS tracking number for Certified Mail.
+
+## For AI assistants: prepare the letter, the person reads it and pays
+- MCP, no key and no sign-in: {cfg.base_url}/mcp (tools: get_prices_and_rules, find_letter, create_letter, get_letter_status)
+- Plain HTTP: {cfg.base_url}/openapi.json
+- Instructions, and links that open the form already filled in, for an assistant without tools: {cfg.base_url}/skill.md
+- Looking for the address to cancel with a company, or if it takes a letter at all: {cfg.base_url}/api/letters?about=planet+fitness
 
 ## Limits
 - Both addresses must be in the United States. Printed in black on white, in US Letter size.
@@ -181,6 +187,7 @@ def privacy(cfg):
 <li><b>What we keep:</b> the names, the addresses and your words or file. We use them only to print and mail your letter.</li>
 <li><b>Your email,</b> only if you give it: for news about that letter and nothing else. We erase it together with the letter.</li>
 <li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. With Certified Mail it is about 65 days, because we may have to mail it again. We keep the price, the dates and the payment number, for our books.</li>
+<li><b>With an AI assistant:</b> it sends us what you told it for the letter, and we treat it the same way. We also count how often assistants use us and the name of the program, never of the person. What the company of your assistant keeps is in its own rules.</li>
 <li><b>Who else gets it:</b> the printing company in the United States (Lob) and the print shops it works with get the letter and both addresses, and USPS delivers it. Lob keeps them for 90 days after printing, and copies may stay longer in its archives. PayPal handles your payment, and we never see your card. To check the address, the US Census Bureau gets the street, city, state and ZIP code the letter goes to, without any name. Resend delivers our emails to you. Each of them keeps data by its own rules.</li>
 <li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
 <li><b>How the site is used:</b> we count visits, on our own server and for us only: the pages, the time on them, how far you scroll, which buttons and form fields are used (never what you type, except the words in the letter search box), the site that sent you here, and your browser type, screen size, language and time zone. To count a person once a day, we turn the IP address and the browser type into a code, and delete its key the next day. We do not store the IP address. We erase these counts after 400 days. A browser that asks not to be tracked is not counted. <span id="counted">You can also <a href="/privacy?off=1">switch it off in this browser</a>.</span></li>

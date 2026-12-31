@@ -2,7 +2,7 @@
     python3 app.py                 serve (demo unless LETTERS_LIVE=1)
     python3 app.py --tick          finish stuck orders and erase old details, once
     python3 app.py --tick-every 300    serve, and do that every 300 seconds (the server image)"""
-import argparse, collections, json, os, pathlib, re, resource, shutil, signal, threading, time
+import argparse, collections, contextlib, json, os, pathlib, re, resource, shutil, signal, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl
 
@@ -10,12 +10,14 @@ import _libpath  # noqa: F401
 import opslog
 
 import addresses
+import agents
 import config
 import info
 import insight
 import letter
 import limits
 import look
+import mcp
 import pages
 import stats
 import upload
@@ -25,9 +27,11 @@ from store import Store
 
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
-FONT, FORM_JS, SEEN_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "card.png"))
+FONT, FORM_JS, SEEN_JS, AGENT_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "card.png"))
 MOVED = {"/faq": "/help"}
-SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people}
+# For assistants: how to reach us, in each form one may look for.
+FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
 _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time
@@ -201,6 +205,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps({"ok": True, "commit": cfg.commit, "attention": self.svc.attention(), "room": room(cfg), "paypal_dollars": _FACTS["paypal_dollars"], **({"seller_details": "set"} if all(cfg.seller) else {})}), "application/json")
         if get and path == "/robots.txt":
             return self.reply(200, pages.robots(cfg), "text/plain; charset=utf-8")
+        if get and path == "/agent.js":
+            return self.reply(200, AGENT_JS, "text/javascript; charset=utf-8", keep=True)
+        if get and path in FOUND:
+            return self.reply(200, json.dumps(FOUND[path](cfg), indent=1), "application/json", public=True)
+        if get and path == "/skill.md":
+            return self.reply(200, agents.skill(cfg), "text/markdown; charset=utf-8", public=True)
+        if path == "/mcp" or path.startswith("/api/"):
+            return self.assistant(get, path)
         if get and path == "/llms.txt" and cfg.live:
             return self.reply(200, info.machines(cfg), "text/plain; charset=utf-8", public=True)
         if get and path == "/sitemap.xml":
@@ -217,6 +229,73 @@ class Handler(BaseHTTPRequestHandler):
         if not order:
             return self.say(404, "We cannot find that page", "Unpaid letters are erased after about a day.")
         return self.order(get, order, m[2] or "")
+
+    def assistant(self, get, path):
+        """An AI assistant asks, over MCP or plain HTTP. It gets JSON for every answer, mistakes too."""
+        svc, size = self.svc, self.headers.get("Content-Length", "0")
+        def wrong(status, code, message, details=None):
+            return self.reply(status, json.dumps({"error": {"code": code, "message": message, "details": details or {}}}), "application/json")
+        if not size.isdigit() or int(size) > agents.MAX_BODY:
+            self.close_connection = True
+            return wrong(413, "too_big", "The request can be up to 8 MB.")
+        if not self.limits.ok("assistant", self.who()[0], limits.ASSISTANT) or not self.limits.ok("assistants", "", limits.ASSISTANTS):
+            self.close_connection = True
+            return wrong(429, "too_many_tries", "Please try again in a minute.")
+        large = int(size) > MAX_BODY
+        if large and not _UPLOADS.acquire(timeout=20):
+            self.close_connection = True
+            return wrong(429, "too_many_tries", "Please try again in a minute.")
+        try:
+            raw = self.body(int(size))
+        finally:
+            if large:
+                _UPLOADS.release()
+        def use(name, args):
+            if name == "create_letter" and (not self.limits.ok("draft-assistant", self.who()[0], limits.ASSISTANT_DRAFTS) or not self.limits.ok("drafts-assistants", "", limits.ASSISTANTS_DRAFTS)):
+                raise mcp.Problem("Too many letters right now. Please try again in an hour. Nothing was charged.", code="try_later")
+            fine = False
+            try:
+                with _OPENING if large else contextlib.nullcontext():
+                    out = agents.call(svc, name, args)
+                fine = True
+                return out
+            finally:
+                self.note(name if fine else name + "_problem")
+        if path == "/mcp":
+            if get:
+                return self.reply(405, "", "text/plain; charset=utf-8")
+            status, out = mcp.answer(raw, agents.server(svc.cfg), agents.RULES, agents.tools(), use)
+            if name := mcp.client(raw):
+                self.note("connected", name)
+            return self.reply(status, json.dumps(out) if out else "", "application/json")
+        asked, code = dict(parse_qsl(self.path.partition("?")[2], max_num_fields=20)), re.fullmatch(r"/api/letters/([A-Za-z0-9_-]{32})", path)
+        try:
+            if get and path == "/api/info":
+                out = use("get_prices_and_rules", {})
+            elif get and path == "/api/letters":
+                out = use("find_letter", asked)
+            elif get and code:
+                out = use("get_letter_status", {"letter_url": code[1]})
+            elif not get and path == "/api/letters":
+                args = json.loads(raw.decode("utf-8"))
+                if not isinstance(args, dict):
+                    raise ValueError
+                out = use("create_letter", args)
+            else:
+                return wrong(404, "not_found", "There is nothing here. See /openapi.json.")
+        except mcp.Problem as e:
+            return wrong({"not_found": 404, "try_later": 429}.get(e.code, 400), e.code, str(e), {"fields": e.fields})
+        except (ValueError, RecursionError):
+            return wrong(400, "not_json", "The body must be a JSON object.")
+        return self.reply(200, json.dumps(out), "application/json")
+
+    def note(self, what, who=""):
+        """Counting never stands in the way: what assistants do, and the name a program gives itself."""
+        try:
+            if self.seen:
+                self.seen.assistant(what, who)
+        except Exception as e:
+            opslog.log("count_failed", "warning", kind=type(e).__name__)
 
     def who(self):
         """(address, browser) of the visitor: Caddy adds the address it saw as the last one."""
@@ -305,6 +384,8 @@ class Handler(BaseHTTPRequestHandler):
             now = self.svc.store.by_link(order["link"])
             if order["status"] == "paying" and (now["status"] != "paying" or now["result"].get("declined")):
                 self.step("card_declined" if now["status"] == "paying" else "paid", order["kind"], service=order["service"])
+                if now["status"] != "paying" and order["values"].get("assistant"):
+                    self.note("paid")
         return self.go(here)
 
 

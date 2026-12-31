@@ -252,7 +252,7 @@ class Letter(unittest.TestCase):
         self.assertNotIn("ready letter", home)
         self.assertNotIn("noindex", home)
         self.assertIn("help@x.example", home)
-        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 7)
+        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 8)
         self.assertNotIn("ready letter", info.prices(cfg))
         for text_ in (info.terms(cfg), info.privacy(cfg)):
             self.assertNotIn("Draft", text_)

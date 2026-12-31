@@ -2,6 +2,8 @@
 import contextlib, ipaddress, threading, time
 
 DRAFTS, UPLOADS, PAYS, VIEWS, STATS = (40, 3600), (15, 3600), (40, 3600), (600, 3600), (60, 3600)      # so many, in so many seconds
+# AI assistants: many people come from the few addresses of one company, so an address has more room, and all of them together have an end, below the site's own (`LETTERS_HOURLY_DRAFTS`).
+ASSISTANT, ASSISTANTS, ASSISTANT_DRAFTS, ASSISTANTS_DRAFTS = (120, 60), (600, 60), (100, 3600), (300, 3600)
 AT_ONCE = 2                 # uploads of one address at the same moment
 _MANY = 50_000              # addresses remembered before the old ones are dropped
 

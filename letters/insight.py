@@ -15,6 +15,7 @@ _OURS = ("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")        # the clock of the 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS views (id TEXT PRIMARY KEY, t INTEGER NOT NULL, visitor TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS steps (t INTEGER NOT NULL, visitor TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS assistants (t INTEGER NOT NULL, what TEXT NOT NULL, who TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS views_t ON views(t); CREATE INDEX IF NOT EXISTS steps_t ON steps(t);"""
 
 
@@ -101,9 +102,14 @@ class Insight:
         if self._room(visitor) and self._run("SELECT 1 FROM views WHERE visitor=? LIMIT 1", (visitor,)):     # a browser that is not counted has no view
             self._run("INSERT INTO steps VALUES (?,?,?,?,?)", (int(self._clock()), visitor, name, kind, json.dumps(data)))
 
+    def assistant(self, what, who=""):
+        """One thing an AI assistant did here: no visitor, no detail of the letter. `who`: the name a program gives itself."""
+        if self._run("SELECT COUNT(*) FROM assistants WHERE t>?", (int(self._clock()) - 86400,))[0][0] < MAX_DAY:
+            self._run("INSERT INTO assistants VALUES (?,?,?)", (int(self._clock()), what[:40], re.sub(r"[^\w .-]", "", who)[:40]))
+
     def forget(self):
         old = int(self._clock()) - KEEP
-        self._run("DELETE FROM views WHERE t<?", (old,)); self._run("DELETE FROM steps WHERE t<?", (old,))
+        self._run("DELETE FROM views WHERE t<?", (old,)); self._run("DELETE FROM steps WHERE t<?", (old,)); self._run("DELETE FROM assistants WHERE t<?", (old,))
 
     # ------------------------------------------------------------------ the report
     def report(self, days, kinds, orders=()):
@@ -111,7 +117,8 @@ class Insight:
         now = int(self._clock())
         (old, _, _), (new, ours, machines) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
         out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
-               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours, "machines": machines}
+               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours, "machines": machines,
+               "assistants": {name: dict(self._run(f"SELECT {column}, COUNT(*) FROM assistants WHERE t>? AND {column}<>'' GROUP BY 1 ORDER BY 2 DESC LIMIT 20", (now - days * 86400,))) for name, column in (("did", "what"), ("programs", "who"))}}
         views, steps = new
         people = collections.defaultdict(list)
         for v in views:

@@ -34,6 +34,18 @@ if (typed) {
   });
 }
 
+// A link from an AI assistant can carry the letter after the #. That part never reaches our server: the browser puts it into the form, and the person reads it.
+if (typed && location.hash.includes('=')) {
+  const given = new URLSearchParams(location.hash.slice(1));
+  for (const box of typed.querySelectorAll('input:not([type=file]):not([type=radio]),select,textarea')) {
+    const text = given.get(box.name);
+    if (text) box.value = box.maxLength > 0 ? text.slice(0, box.maxLength) : text;
+  }
+  for (const box of typed.querySelectorAll('input[name=service]')) if (box.value === given.get('service')) box.checked = true;
+  history.replaceState(null, '', location.pathname + location.search);        // names and words do not stay in the address bar
+  typed.dispatchEvent(new Event('input'));
+}
+
 const asked = new URLSearchParams(location.search).get('service');      // from the Certified Mail page
 if (asked) for (const box of document.querySelectorAll('input[name=service]')) if (box.value === asked) box.checked = true;
 

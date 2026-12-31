@@ -78,6 +78,7 @@ def page(brand, r):
             + _table("המכתבים", ("עמוד", "ראו", "מילאו", "מכתב מוכן", "לחצו תשלום", "שילמו", "איפה עזבו", "שדות איטיים (שנ')"),
                      [(x["page"], x["people"], x["started"], x["letter_made"], x["pay_clicked"], x["paid"], _counts(x["left_at"]), _counts(x["slow_fields"])) for x in r["letters"]])
             + f'<div class="two" style="margin-top:14px">{group("מאיפה הגיעו", "sources")}{group("העמוד הראשון", "first_pages")}{group("מכשיר", "devices")}{group("דפדפן", "browsers")}{group("איפה הם (לפי שעון)", "places")}{group("שפה", "languages")}</div>'
+            + f'<div class="two" style="margin-top:14px">{_table("מה עשו עוזרי AI", ("פעולה", "פעמים"), list(r["assistants"]["did"].items()), 1)}{_table("אילו תוכנות התחברו", ("תוכנה", "פעמים"), list(r["assistants"]["programs"].items()), 1)}</div>'
             + _table("עמודים", ("עמוד", "אנשים", "צפיות", "שניות", "גלילה %", "עזבו כאן"), [(p["page"], p["people"], p["views"], p["median_seconds"], p["median_scroll"], p["ended_here"]) for p in r["pages"]], 1, narrow=False)
             + f'<div class="two" style="margin-top:14px">{_table("על מה לחצו", ("עמוד", "לחיצה", "צפיות"), [(c["page"], c["click"], c["views"]) for c in r["clicks"]])}'
             + _table("מה חיפשו", ("מילים", "נמצא?", "פעמים"), [(s["words"], "כן" if s["found"] else "לא", s["times"]) for s in r["searches"]])

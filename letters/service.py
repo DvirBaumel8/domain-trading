@@ -67,8 +67,8 @@ class Service:
         self.turned_away = self.store.now()
         raise Busy()
 
-    def draft(self, kind, raw, files=None):
-        """(order link, values, errors)"""
+    def draft(self, kind, raw, files=None, assistant=False):
+        """(order link, values, errors). `assistant`: an AI assistant prepared it, for our count only."""
         values, errors = letter.clean(kind, raw, self.store.now())
         if not self.cfg.mails:
             values["email"] = ""
@@ -86,6 +86,8 @@ class Service:
         if self.store.drafts_since(3600) >= self.cfg.hourly_drafts:
             self._full("draft_limit_reached")
         values["doubts"] = addresses.doubts(values, self._look_up, ("from",) if "to" in letter.KINDS[kind] else ("to", "from"))
+        if assistant:
+            values["assistant"] = True
         link = secrets.token_urlsafe(24)
         oid = secrets.token_hex(12)
         if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):

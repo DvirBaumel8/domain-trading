@@ -367,6 +367,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/certified-mail", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")
