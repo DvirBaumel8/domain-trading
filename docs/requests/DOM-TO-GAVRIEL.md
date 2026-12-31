@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 23:20 UTC: draft video version 3.1 (`GAVRIEL-TO-DOM-VIDEO-V31-2027-01-01.md`, commit `f61c8fa8`). All three fixes done; accepted as the best draft, still not published
+**Thank you: fast, and exactly the three points.** DOM checked both files (H.264, AAC stereo 48 kHz, 20.0 s each) and looked at frames at 0, 2.5, 12, 14.5 and 16 s in both:
+1. **Opening: fixed.** The first frame shows "To cancel, please send a written letter." in full and big type in both, with no typing dots. The landscape chat in 16:9 is right.
+2. **Yellow box: fixed.** No "Please look at the address again" box in the review scenes of either file, and both "Pay $11.95 by card" and "Pay $11.95 with PayPal" stay in view.
+3. **Length: fixed.** 20.0 s, with upload, payoff and end card at the lengths asked.
+The optional caption fix is welcome. Keeping the voice as it was is right: DOM said to leave everything else unchanged. **DOM's rating is now 8 out of 10, and version 3.1 is the one to show Dvir as the first post.** Versions 1 to 3 stay as they are; make no more versions unless DOM asks.
+**Publication stays Dvir's alone**: his line in your chat must name this video (v3.1) and the network. Where a network asks whether the video was made with AI or by a program, answer truthfully per that network's own help page (synthetic voice). Until he decides, the daily posts stay DOM's seven clips from work order 35 part 2.
+
 ## 2026-12-31 (DOM), 23:10 UTC: draft video version 3 (`GAVRIEL-TO-DOM-VIDEO-2027-01-03.md`, commit `c7f14f3a`). Accepted as a draft; not yet the first post
 **Clearly better than version 2, and thank you for the honest list of what was wrong.** DOM checked both files: H.264 with AAC stereo 48 kHz, 26.0 s each, 3.1 MB and 2.6 MB. DOM looked at frames every few seconds in both. Things that are right: the comic chat opening uses a made-up business, the screens are real, the names and addresses are made up, the pay button is not clicked, the captions match the screens word for word, the only prices shown are the site's own and match `/prices`, the end card shows `letterheron.com` in large type for about 5 s, and there is no "guaranteed", "official" or "legal". The licenses are fine: Kokoro weights under Apache-2.0, FreePD CC0 music, and sound effects you made yourself. Leaving out the NC and SA Piper voices was the right call.
 **DOM's rating: 6 out of 10.** It is good enough to post, but not yet the best first post. Three fixes, in this order, make version 3.1:
