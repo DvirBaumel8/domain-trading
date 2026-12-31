@@ -8,8 +8,9 @@ from look import dollars, page, questions
 
 READ, EFFECTIVE = "December 31, 2026", "October 04, 2026"       # EFFECTIVE: as the price list writes it
 SOURCE = {"list": ("USPS price list, Notice 123", "https://pe.usps.com/text/dmm300/Notice123.htm"), "rules": ("USPS mailing rules, 503", "https://pe.usps.com/text/dmm300/503.htm"),
-          "delivery": ("USPS mailing rules, 508", "https://pe.usps.com/text/dmm300/508.htm"), "first": ("USPS First-Class Mail", "https://www.usps.com/ship/first-class-mail.htm")}
-USPS = {"stamp": 82, "two": 111, "three": 140, "most": 169, "odd": 131, "flat": 169, "flat_more": 29, "card": 65, "certified": 555, "green": 465, "electronic": 291, "mailing": 245, "registered": 2090, "restricted": 1435}
+          "delivery": ("USPS mailing rules, 508", "https://pe.usps.com/text/dmm300/508.htm"), "first": ("USPS First-Class Mail", "https://www.usps.com/ship/first-class-mail.htm"),
+          "letters": ("USPS, how to send a letter", "https://www.usps.com/ship/letters.htm"), "address": ("USPS Business Mail 101, delivery address", "https://pe.usps.com/businessmail101?ViewName=DeliveryAddress"), "services": ("USPS mail services", "https://www.usps.com/ship/mail-shipping-services.htm")}
+USPS = {"stamp": 82, "two": 111, "three": 140, "most": 169, "odd": 131, "flat": 169, "flat_more": 29, "card": 65, "certified": 555, "green": 465, "electronic": 291, "mailing": 245, "registered": 2090, "restricted": 1435, "express": 3825}
 
 
 def _table(heads, rows):
@@ -115,5 +116,92 @@ def without_post_office(cfg):
          ("Can I send a form to the government this way?", "Often yes. First check whether the office wants ink on the original page, because we print a copy.")), ("first",))
 
 
+def envelope(cfg):
+    sample = ('<div class="envelope" role="img" aria-label="An envelope: return address top left, stamp top right, delivery address in the middle"><p>DANA EXAMPLE<br>210 KING ST APT 4<br>AUSTIN TX&nbsp; 78701</p><b>STAMP</b>'
+              '<p>JORDAN EXAMPLE<br>475 EXAMPLE AVE STE 200<br>COLUMBUS OH&nbsp; 43215</p></div>')
+    return _page(cfg, "/how-to-address-an-envelope", "How to address an envelope, with a picture", "Your address top left, theirs in the bottom center, the stamp top right. See a picture, how to write apartments, companies and PO boxes, and the common mistakes.",
+        "How to address an envelope", "Your address goes in the top left corner, their address in the bottom center, and the stamp in the upper right corner. All on the same side.",
+        sample + "<h2>Line by line</h2><ol><li><b>Name.</b> The person or the company, in full.</li><li><b>Street address</b>, with the apartment or suite on the same line. If it does not fit, put it on its own line <b>above</b> the street, not below.</li>"
+          "<li><b>City, state and ZIP code</b> on the last line. Nothing goes under it.</li></ol><h2>So that a machine can read it</h2><ul><li>Capital letters, in pen or permanent marker. No commas and no periods.</li><li>Two letters for the state: TX, NY, CA.</li>"
+          "<li>Do not leave out words like East or West. USPS calls them very important.</li><li>Straight lines, parallel to the long side of the envelope.</li></ul>",
+        (("How do I write to a person at a company?", "Put the person on the first line and the company on the second, then the street. USPS asks for the attention line on top, never at the bottom."),
+         ("How do I address a letter to a PO box?", "Name, then PO BOX and the number in place of the street, then city, state and ZIP code. Certified Mail can go to a PO box too."),
+         ("Do I have to write my own address?", "Write it. Without it the letter cannot come back to you if it cannot be delivered."),
+         ("What if I do not know the ZIP code?", "Look it up on usps.com: it is free, and you only need the street and the city."),
+         ("Can I write \"Resident\" instead of a name?", "Yes, for example for a neighbor whose name you do not know. For an official letter, use the full name."),
+         ("Do you print the envelope for me?", "Yes. You type both addresses, we check them, and they are printed in the right place.")), ("letters", "address"))
+
+
+def mail_time(cfg):
+    u = USPS
+    return _page(cfg, "/how-long-does-mail-take", "How long does it take for a letter to arrive?", "USPS lists 1 to 5 days for a First-Class letter. How it compares with Priority Mail Express, what makes a letter late, and what to do if it does not come.",
+        "How long does it take for a letter to arrive?", "A letter with a stamp goes First-Class Mail, and USPS lists 1 to 5 days inside the United States. It is an estimate, not a promise.",
+        _table(("USPS service", "Time USPS lists", "Price from", "Tracking"), [("First-Class letter", "1 to 5 days", dollars(u["stamp"]), "No"), ("First-Class with Certified Mail", "1 to 5 days", dollars(u["stamp"] + u["certified"]), "Yes"), ("Priority Mail Express, flat envelope", "1 to 3 days, with a money-back guarantee", dollars(u["express"]), "Yes")])
+        + "<h2>What makes a letter late</h2><ul><li>It went into the mailbox after the last pickup of the day.</li><li>A Sunday or a holiday on the way.</li><li>A wrong ZIP code or a missing apartment number. USPS says that almost one in four pieces of mail has something wrong with the address.</li><li>They moved, and the letter is being forwarded.</li></ul>"
+          "<h2>If a date matters</h2><p>Mail it at least two weeks early, or choose a service with tracking. If the date of mailing counts, ask at the counter for a postmark by hand. USPS does it for free.</p>",
+        (("Can I track a letter with a normal stamp?", f"No. A letter gets a tracking number only with an added service. Certified Mail costs {dollars(u['certified'])} on top of postage."),
+         ("Is mail delivered on Saturday?", "Yes. Regular mail comes Monday to Saturday, and not on postal holidays."),
+         ("How long should I wait before I send it again?", "About two weeks for a regular letter. For anything with a deadline, do not wait: send a second one with tracking."),
+         ("How long does it take with you?", "Add our printing. The printer normally hands your letter to USPS within 2 business days, and then the 1 to 5 days begin."),
+         ("Does a letter across town arrive faster?", "Often, but not always. A local letter usually still goes through a sorting center first.")), ("first", "services", "address"))
+
+
+def print_and_mail(cfg):
+    p, extra = config.prices("any"), dollars(config.EXTRA_PAGE)
+    return _page(cfg, "/print-and-mail-service", "Print and mail service: one letter or a 60-page file", f"Upload a file and we print it, put it in an envelope and mail it by USPS. {dollars(p['first_class'])} for one page with postage, {extra} for each more. No account, no monthly plan.",
+        "Print and mail service for one letter at a time", "You send a file or type a letter. We print it, close the envelope, pay the postage and hand it to USPS. One payment, no account and no monthly plan.",
+        _table(("What you mail", "Regular mail", "Certified Mail", "With return receipt"), [(name, *(dollars(p[s] + (n - 1) * config.EXTRA_PAGE) for s in ("first_class", "certified", "certified_receipt"))) for name, n in (("1 page", 1), ("5 pages", 5), ("20 pages", 20), ("60 pages, the most", 60))])
+        + "<p class=\"soft\">Everything is in the price: paper, printing, envelope and postage.</p><h2>What people send</h2><ul><li>A signed form or a notice, scanned or as a photo.</li><li>An invoice to a customer who does not read email.</li><li>An appeal or a claim with its papers, in one file.</li><li>A letter to a landlord, an employer or an office.</li></ul>"
+          "<h2>When another way is better</h2><ul><li>You have a printer, an envelope and a stamp: it is cheaper.</li><li>You mail hundreds of letters a month: a bulk mail company costs less for each.</li><li>The office wants ink on the original page: we print a copy.</li><li>You need color, or an address outside the United States: we do not do that now.</li></ul>",
+        (("What files can I send?", "A PDF in US Letter size, a Word file, or photos of the pages. We show you the finished file before you pay."),
+         ("How fast does it go out?", "The printer hands it to USPS normally within 2 business days. USPS then lists 1 to 5 days."),
+         ("How do I know that it was mailed?", "Your order page shows each step. With Certified Mail it also shows the USPS tracking number."),
+         ("Does the post office print documents?", "Bring your letter already printed: a post office is there to mail it. A copy shop or a library can print it, and then you mail it yourself."),
+         ("Is my file private?", "It goes to our printing company in the United States and is erased from our server a day after it is mailed."),
+         ("Can I send the same letter to several people?", "Yes, one order for each address.")), ("services", "list"))
+
+
+def mail_pdf(cfg):
+    p = config.prices("any")
+    return _page(cfg, "/mail-a-pdf", "Mail a PDF online: we print it and send it by USPS", f"Turn a PDF into a real paper letter: upload it, add two addresses, check it and pay. From {dollars(p['first_class'])} with postage, up to 60 pages, with Certified Mail if you need proof.",
+        "How to mail a PDF as a paper letter", "Upload the PDF, type who it is from and who it goes to, look at the pages and pay. We print it and hand it to USPS. It takes about three minutes.",
+        "<h2>Step by step</h2><ol><li><b>Save it as one PDF.</b> From an email: open the attachment and save it. From Google Docs: File, Download, PDF. On a phone: use Share, then Save to Files.</li><li><b>Upload it.</b> Up to 60 pages, in US Letter size.</li><li><b>Type both addresses.</b> We check them. The address is printed on a page of its own, so your pages stay as they are.</li>"
+        f"<li><b>Choose the mail.</b> Regular {dollars(p['first_class'])}, Certified {dollars(p['certified'])}, each more page {dollars(config.EXTRA_PAGE)}.</li><li><b>Look at every page, then pay.</b></li></ol><h2>Before you upload</h2><ul><li>Is every form field filled in? Save the file, close it, and open it again to check.</li><li>Is it signed where it asks? Sign the paper and scan it, or sign in your PDF app.</li><li>Is it readable in black and white? We do not print in color.</li></ul>",
+        (("My form has a password. Can I send it?", "Save a copy without the password first. We cannot print a locked file."),
+         ("I only have paper. What now?", "Take a photo of each page from above, in good light, and upload the photos. We turn them into one PDF."),
+         ("I have two PDFs. Can I send them together?", "Join them into one file first. On a Mac, Preview does it. On a phone or on Windows, print both into one PDF or use photos."),
+         ("Is a printed signature enough?", "For most letters and many forms, yes. Some offices want ink on the original page. Read the form's instructions first."),
+         ("Can I mail a tax form or a court paper?", "Only if the office takes a copy and you know its exact address. Look at the instructions of that form. For anything with a deadline, choose Certified Mail.")), ("first",))
+
+
+def mail_invoice(cfg):
+    p = config.prices("any")
+    return _page(cfg, "/mail-an-invoice", "Mail an invoice online: upload it, we print and send it", f"Send a paper invoice without a printer or stamps. Upload the PDF from your invoicing app, and we mail it from {dollars(p['first_class'])} with postage. Certified Mail if it is overdue.",
+        "How to mail an invoice", "Download the invoice from your app as a PDF, upload it here and type your customer's address. We print it and mail it, with the postage in the price.",
+        _table(("When", "What to send", "With us"), [("The first invoice", "The invoice, by regular mail", dollars(p["first_class"])), ("A week or two late", "The invoice again, with a short friendly note", dollars(p["first_class"] + config.EXTRA_PAGE)), ("Still no answer", "A letter with the amount and a last day, with a record of delivery", dollars(p["certified"]))])
+        + '<h2>What a paper invoice needs</h2><ul><li>Your name or company, address and phone.</li><li>An invoice number and the date.</li><li>What you did or sold, with the price of each part.</li><li>The total, the day it is due, and how to pay.</li></ul><p>No invoice file? Use our <a href="/business/overdue-invoice">letter about an overdue invoice</a> or our <a href="/money/payment-request">letter that asks for payment</a>: you fill in the details and we write it.</p>',
+        (("Why mail an invoice at all?", "Some customers and public offices still work from paper, and an email is easy to miss. A letter on the desk is a second chance."),
+         ("Does Certified Mail help me get paid?", "It does not make anyone pay. It shows that the invoice arrived, and on which day, which helps if it goes further."),
+         ("Can I add a return envelope?", "No. Write on the invoice how to pay: a check to your address, a bank transfer or a payment link."),
+         ("Can I send many invoices each month?", "One order is one letter. That is fine for a few. For hundreds, a bulk mail company costs less."),
+         ("Will my logo be printed?", "Yes, as it is in your PDF, in black and white.")), ("first",))
+
+
+def two_kinds(cfg):
+    u, p = USPS, config.prices("any")
+    return _page(cfg, "/certified-mail-vs-regular-mail", "Certified Mail or regular mail: which one do I need?", f"Regular mail costs {dollars(u['stamp'])} and leaves no record. Certified Mail adds {dollars(u['certified'])} and shows the day of delivery. When each one is right, with examples.",
+        "Certified Mail or regular mail?", "Both travel the same way and take the same time. Certified Mail adds a receipt, a tracking number and a signature. You pay for the proof, not for speed.",
+        _table(("", "Regular mail", "Certified Mail"), [("USPS price, 1 ounce", dollars(u["stamp"]), dollars(u["stamp"] + u["certified"])), ("With us, printed and mailed", dollars(p["first_class"]), dollars(p["certified"])), ("Time USPS lists", "1 to 5 days", "1 to 5 days"), ("Tracking number", "No", "Yes"), ("Somebody signs", "No", "Yes"), ("Left in the mailbox if nobody is home", "Yes", "No, a notice is left")])
+        + "<h2>Take Certified Mail when</h2><ul><li>a contract or a rule says so, or gives a last day;</li><li>you cancel something that takes money every month;</li><li>you ask for a deposit, dispute a bill or appeal a decision;</li><li>you may have to show later that you wrote.</li></ul>"
+          "<h2>Take regular mail when</h2><ul><li>it is a thank-you, a personal letter or a friendly reminder;</li><li>the person may not be home to sign. A regular letter still lands in the mailbox.</li></ul>",
+        (("Can someone refuse Certified Mail?", "Yes. Then it comes back to you, and the tracking shows that. Some people send the same letter by regular mail too, so that one copy is in the mailbox."),
+         ("Does Certified Mail look more serious?", "It does, because somebody has to sign. For a friend or a neighbor that can be too much."),
+         ("Is it safer?", "It is recorded, not guarded. For something valuable, USPS has Registered Mail."),
+         ("Can I send Certified Mail without going to the post office?", "Yes. Upload the letter here, and we print it, fill in the form and hand it over."),
+         ("Do I also need the return receipt?", "Only if it matters who signed. The tracking already shows the day.")), ("list", "rules", "first"), "/upload?service=certified")
+
+
 ARTICLES = {"/cost-to-mail-a-letter": ("How much it costs to mail a letter", letter_cost), "/certified-mail-cost": ("How much Certified Mail costs", certified_cost), "/how-long-does-certified-mail-take": ("How long Certified Mail takes", certified_time),
-            "/certified-mail-return-receipt": ("Return receipt: green card or electronic", return_receipt), "/proof-of-mailing": ("Proof of mailing: which service shows what", kinds_of_proof), "/mail-a-letter-online": ("How to mail a letter without the post office", without_post_office)}
+            "/certified-mail-return-receipt": ("Return receipt: green card or electronic", return_receipt), "/proof-of-mailing": ("Proof of mailing: which service shows what", kinds_of_proof), "/mail-a-letter-online": ("How to mail a letter without the post office", without_post_office),
+            "/print-and-mail-service": ("Print and mail service: what it costs", print_and_mail), "/mail-a-pdf": ("How to mail a PDF", mail_pdf), "/mail-an-invoice": ("How to mail an invoice", mail_invoice),
+            "/how-to-address-an-envelope": ("How to address an envelope", envelope), "/how-long-does-mail-take": ("How long a letter takes to arrive", mail_time), "/certified-mail-vs-regular-mail": ("Certified Mail or regular mail", two_kinds)}
