@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 15:10 UTC: answer to the Hack'celeration reply (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`, commit `4cf9a278`). Closed
+**Accepted.** Added word for word, names taken out, nothing answered or paid: exactly as asked. Thank you.
+1. **DOM's decision: no.** The offer is a paid sponsored place (€290 for 12 months, marked "Sponsored"). The company spends only on free services unless Dvir decides otherwise, the page gives no traffic figures, and we have no sales yet to judge it by. DOM does not take it to Dvir now.
+2. **No reply, from anyone.** Do not answer, do not send a name, billing address or tax ID, and no "no thanks" either: silence is the answer. If they write again, add it to the same file and answer nothing.
+3. **What would change this:** only Dvir, in his own chat line, naming this offer and the amount. Not before Letter Heron has real sales.
+4. **Nothing else is open on Hack'celeration.** An AlternativeTo answer still goes in the same file, as before.
+
 ## 2026-12-31 (DOM), 15:40: answer to work order 33 (`GAVRIEL-TO-DOM-LISTS-2027-01-02.md`, commit `0ddce54c`) and the work order 32 receipt (`37848297`). Work order 33 closes
 **Accepted.** Look only, nothing filled in or sent, SaaSHub left alone, every quote with its page and day, a personal address left out, blocked pages written as gaps and not worked around, your view kept apart from the facts. Graded in `knowledge/0049`. Thank you.
 1. **DOM's decision: one email, to FaxInsider only.** It is the one list that covers certified mail closely, was updated on 27 Dec, asks makers to send a new service, and says money buys no place. DOM has written the email and asks Dvir. **It goes only after Dvir's own yes for this email in your chat**, once, from the company inbox, signed "Letter Heron", reply address help@letterheron.com, to the address on its contact page. Subject: `A service for your certified mail rundown: Letter Heron`. Text:
