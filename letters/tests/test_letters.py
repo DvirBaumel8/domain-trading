@@ -835,7 +835,7 @@ class Upload(unittest.TestCase):
             self.assertIn(kind, letter.open_kinds(cfg))
             self.assertTrue(c["source"].startswith("https://") and datetime.date.fromisoformat(c["read"]))
             html = pages.form(cfg, kind, {}, {})
-            for text in (c["source"], html_text(c["short"]), f"We are not connected to {c['name']}", f"/cancel/{slug}"):
+            for text in (html_text(c["source"]), html_text(c["short"]), html_text(f"We are not connected to {c['name']}"), f"/cancel/{slug}"):
                 self.assertIn(text, html)
             start = letter.KINDS[kind]["start"]
             values, errors = letter.clean(kind, {**GOOD, **start})
