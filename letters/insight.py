@@ -168,11 +168,12 @@ class Insight:
         calls = [r for r in tools if r["what"] not in ("opened", "pay_clicked", "paid")]
         talks = collections.defaultdict(list)
         for r in calls:
-            talks[r["caller"]].append(r)
-        return {"did": dict(collections.Counter(r["what"] for r in tools)), "programs": dict(collections.Counter(r["who"] for r in calls)),
+            if r["caller"] and r["what"] != "connected":            # whoever only connects is a directory that lists us, or a scanner (since 1 Jan 2027, when we entered the official registry)
+                talks[r["caller"]].append(r)
+        return {"did": dict(collections.Counter(r["what"] for r in tools)), "programs": dict(collections.Counter(r["who"] for r in calls if r["what"] != "connected" and r["who"])), "only_connected": dict(collections.Counter(r["who"] for r in calls if r["what"] == "connected" and r["who"]).most_common(40)),
                 "funnel": [{"step": "read_for_a_person", "count": sum(r["what"] == "read_for_a_person" for r in rows)}, {"step": "asked", "count": len(talks)}, {"step": "prepared", "count": sum(r["what"] == "create_letter" for r in rows)},
                            *({"step": s, "count": len({(r["caller"], r["letter"]) for r in rows if r["what"] == s})} for s in person)],
-                "searches": [{"words": x["words"], "found": x["letter"], "times": x["times"]} for x in count(("find_letter",), "words", "letter")], "problems": count({r["what"] for r in rows if r["what"].endswith("_problem")}, "what", "words"),
+                "searches": [{"words": x["words"], "found": x["letter"], "times": x["times"]} for x in count(("find_letter",), "words", "letter") if x["words"]], "problems": count({r["what"] for r in rows if r["what"].endswith("_problem")}, "what", "words"),
                 "why_not": count(("tell_us_why_not",), "words", "letter"), "letters": count(("create_letter",), "letter"), "reads": count(reads, "what", "who", "letter"),
                 "talks": [{"time": datetime.datetime.fromtimestamp(x[0]["t"], ZoneInfo("Asia/Jerusalem")).strftime("%d.%m %H:%M"), "who": x[0]["who"], "steps": [" ".join(filter(None, (r["what"], r["letter"], r["words"]))) for r in x[:20]]}
                           for x in sorted(talks.values(), key=lambda x: -x[0]["t"])[:20]]}

@@ -75,6 +75,7 @@ def _assistants(a):
                 _table("מה עוזרים חיפשו", ("מילים", "המכתב שמצאו", "פעמים"), [(x["words"], x["found"] or "לא נמצא", x["times"]) for x in a["searches"]], 2),
                 _table("איפה עוזרים נתקעו", ("פעולה", "מה היה חסר", "פעמים"), [(x["what"].removesuffix("_problem"), x["words"], x["times"]) for x in a["problems"]], 2),
                 _table("אילו תוכנות", ("תוכנה", "פעולות"), list(a["programs"].items()), 1),
+                _table("מדריכים וסורקים שרק התחברו", ("שם", "פעמים"), list(a["only_connected"].items()), 1, "רשימות של שירותים לעוזרי AI, שמצאו אותנו לבד."),
                 _table("אילו עמודים תוכנות AI קראו", ("תוכנה", "למה", "עמוד", "פעמים"), [(x["who"], "מישהו שאל" if x["what"] == "read_for_a_person" else "ללמוד את האתר", x["letter"], x["times"]) for x in a["reads"]], 3))
             + _table("השיחות האחרונות של עוזרים", ("מתי (ישראל)", "תוכנה", "מה עשה, לפי הסדר"), [(x["time"], x["who"], " > ".join(x["steps"])) for x in a["talks"]]))
 

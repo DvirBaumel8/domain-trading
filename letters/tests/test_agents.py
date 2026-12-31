@@ -110,6 +110,9 @@ class Letters(Base):
         self.assertIn({"what": "create_letter_problem", "words": "unknown_letter, letter", "times": 1}, r["problems"])
         self.assertEqual(r["reads"], [{"what": "read_for_a_person", "who": "ChatGPT-User", "letter": "/cancel/gym", "times": 1}])
         self.assertEqual(len(r["talks"]), 1)
+        self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "some-directory", "version": "1"}})
+        r = self.seen.report(1, {})["assistants"]
+        self.assertEqual((r["only_connected"], "some-directory" in r["programs"]), ({"some-directory": 1}, False))
         self.assertNotIn("Miller", json.dumps(r))
         self.assertIn("ChatGPT-User", stats.page("X", self.seen.report(1, {})))
 
