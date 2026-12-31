@@ -1,5 +1,5 @@
 // Opens every kind of page, and one whole order up to the pay button, on phones, tablets and computers. Local demo server only: nothing is paid, mailed or sent.
-// NODE_PATH=$(npm root -g) node letters/devices.mjs [folder for pictures]     exit 1 when something is wrong. About 30 seconds.
+// NODE_PATH=$(npm root -g) node letters/quality/devices.mjs [folder for pictures]     exit 1 when something is wrong. About 30 seconds.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,7 +30,7 @@ function look() {      // runs in the page
   return [...new Set(out)];
 }
 
-const server = spawn('python3', ['app.py', '--port', String(PORT)], { cwd: dirname(fileURLToPath(import.meta.url)), stdio: 'ignore', env: {
+const server = spawn('python3', ['app.py', '--port', String(PORT)], { cwd: join(dirname(fileURLToPath(import.meta.url)), '..'), stdio: 'ignore', env: {
   PATH: process.env.PATH, LETTERS_OFFER: 'plain', LETTERS_BRAND: 'Letter Heron', LETTERS_CONTACT: 'help@example.com', LETTERS_BASE_URL: URL_, LETTERS_DB: join(mkdtempSync(join(tmpdir(), 'letters-')), 'l.db') } });
 const wrong = new Map(), note = (what, screen) => wrong.set(what, [...(wrong.get(what) ?? []), screen]);
 let browser;

@@ -206,6 +206,13 @@ class Letter(unittest.TestCase):
             key = {"amount": "owed"}.get(field, "warranty")
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
 
+    def test_no_two_pages_share_a_title_or_a_description(self):
+        cfg, seen = config.Config(LIVE), {}
+        bodies = {k["path"]: pages.form(cfg, kind, {}, {}) for kind, k in letter.open_kinds(cfg).items()} | {p: show(cfg) for p, (_, show) in articles.ARTICLES.items()} | {p: pages.subject(cfg, p) for p in guides.SUBJECTS}
+        for path, body in bodies.items():
+            for words in (re.search("<title>(.*?)</title>", body)[1], re.search('name="description" content="(.*?)"', body)[1]):
+                self.assertEqual(seen.setdefault(words, path), path, words)
+
     def test_a_personal_letter_does_not_sound_like_an_office(self):
         for kind, k in letter.KINDS.items():
             if k.get("lines"):

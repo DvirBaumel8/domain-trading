@@ -163,7 +163,7 @@ def print_and_mail(cfg):
 
 def mail_pdf(cfg):
     p = config.prices("any")
-    return _page(cfg, "/mail-a-pdf", "Mail a PDF online: we print it and send it by USPS", f"Turn a PDF into a real paper letter: upload it, add two addresses, check it and pay. From {dollars(p['first_class'])} with postage, up to 60 pages, with Certified Mail if you need proof.",
+    return _page(cfg, "/mail-a-pdf", "How to mail a PDF as a paper letter, step by step", f"Turn a PDF into a real paper letter: upload it, add two addresses, check it and pay. From {dollars(p['first_class'])} with postage, up to 60 pages, with Certified Mail if you need proof.",
         "How to mail a PDF as a paper letter", "Upload the PDF, type who it is from and who it goes to, look at the pages and pay. We print it and hand it to USPS. It takes about three minutes.",
         "<h2>Step by step</h2><ol><li><b>Save it as one PDF.</b> From an email: open the attachment and save it. From Google Docs: File, Download, PDF. On a phone: use Share, then Save to Files.</li><li><b>Upload it.</b> Up to 60 pages, in US Letter size.</li><li><b>Type both addresses.</b> We check them. The address is printed on a page of its own, so your pages stay as they are.</li>"
         f"<li><b>Choose the mail.</b> Regular {dollars(p['first_class'])}, Certified {dollars(p['certified'])}, each more page {dollars(config.EXTRA_PAGE)}.</li><li><b>Look at every page, then pay.</b></li></ol><h2>Before you upload</h2><ul><li>Is every form field filled in? Save the file, close it, and open it again to check.</li><li>Is it signed where it asks? Sign the paper and scan it, or sign in your PDF app.</li><li>Is it readable in black and white? We do not print in color.</li></ul>",

@@ -139,7 +139,7 @@ GUIDES = {
          ("What should I add?", "A copy of the agreement, the invoice or the messages. Put it all in one PDF and use Mail a PDF."),
          ("What if they do not pay?", "Small claims court is made for this, usually without a lawyer. Each state has a highest amount and a time limit. Your proof that the letter was delivered goes with the papers."),
          ("Can I use it to collect for somebody else?", "No. Collecting debts for others has its own rules. This letter is for money that is owed to you.")]),
-    "complaint": ("Refund request letter: write it and mail it", "The company does not answer? See a sample letter that says what went wrong and asks for your money back, and we print and mail it.",
+    "complaint": ("Complaint letter to a company: write it and mail it", "The company does not answer? See a sample letter that says what went wrong and asks for your money back, and we print and mail it.",
         {"to_name": "Example Store, Customer Relations", "account": "Order 55-1023", "note": "The washing machine I bought on October 2, 2026 stopped working on October 20. I called on October 21 and November 4, and nobody came.", "amount": "640"},
         [("Does a paper letter work better than an email?", "Nobody can promise that. But it goes to a person at the head office, it has a date, and with Certified Mail you can show that it was delivered."),
          ("Where do I send it?", "To customer relations at the head office. The address is usually on the company's website, under Contact or Legal, or on your receipt."),
