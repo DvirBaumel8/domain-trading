@@ -178,7 +178,7 @@ def _live(kind, k):
     if kind == "any":
         words = f'<p>{letter.written(letter.day(time.time()))}</p><p class="own"><span data-f="body" data-empty="[Your letter]"></span></p>'
     else:
-        lines = [("", letter.written(letter.day(time.time()))), ("", "To {to_name}:"), *k["lines"], ("", "Thank you,"), ("", "{from_name}")]
+        lines = [("", letter.written(letter.day(time.time()))), ("", letter.manners(kind)[0]), *k["lines"], ("", letter.manners(kind)[1]), ("", "{from_name}")]
         words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
     sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
     return f'<details id="live" class="live" hidden><summary>Your letter so far</summary><div class="letter" aria-live="off">{sides}{words}</div></details>'

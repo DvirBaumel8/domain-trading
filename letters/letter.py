@@ -144,6 +144,11 @@ def _stop(text, filled):
     return filled + "." if re.search(r": \{\w+\}$", text) and filled[-1].isalnum() else filled
 
 
+def manners(kind):
+    """How the letter opens and closes. A letter to a friend or a grieving family is not a letter to an office."""
+    return ("Dear {to_name},", "Warmly,") if KINDS[kind].get("group") == library.PEOPLE else ("To {to_name}:", "Thank you,")
+
+
 def paragraphs(kind, v):
     """The words. The customer's own, or a plain notice in the customer's name: no legal claims and no advice."""
     if takes_file(kind):
@@ -153,7 +158,8 @@ def paragraphs(kind, v):
     if "law" in KINDS[kind]:
         return [f"To {v['to_name']}:", *_timeshare(timeshare.LAWS[KINDS[kind]["law"]], v), "Thank you,", v["from_name"]]
     lines = [_stop(text, text.format(**v)) for field, text in KINDS[kind]["lines"] if not field or v[field]]
-    return [f"To {v['to_name']}:", *lines, "Thank you,", v["from_name"]]
+    first, last = manners(kind)
+    return [first.format(**v), *lines, last, v["from_name"]]
 
 
 def _timeshare(law, v):

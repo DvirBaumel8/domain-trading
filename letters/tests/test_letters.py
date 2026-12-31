@@ -206,6 +206,13 @@ class Letter(unittest.TestCase):
             key = {"amount": "owed"}.get(field, "warranty")
             self.assertIn(field, letter.clean(key, {**GOOD, **full, field: bad})[1])
 
+    def test_a_personal_letter_does_not_sound_like_an_office(self):
+        for kind, k in letter.KINDS.items():
+            if k.get("lines"):
+                self.assertEqual(letter.manners(kind)[1] == "Warmly,", k["group"] == library.PEOPLE, kind)
+        warm = letter.paragraphs("condolence", {**guides.DANA, **guides.GUIDES["condolence"][2]})
+        self.assertEqual((warm[0], warm[-2]), ("Dear Morgan and family,", "Warmly,"))
+
     def test_the_guides_show_a_letter_we_would_really_print(self):
         for key, (title, about, answers, questions) in guides.GUIDES.items():
             with self.subTest(key):
