@@ -5,8 +5,8 @@ All pages read signed out, without an account, 30 Dec 2026, about 23:25 to 23:35
 
 | Place | Status | Link |
 |---|---|---|
-| Hack'celeration | Email drafted, not sent; waits for Dvir | https://hackceleration.com/labs/how-to/send-certified-mail-online |
-| AlternativeTo | Not signed up, not submitted; Dvir asked, Gavriel recommends skipping | https://alternativeto.net/faq/ |
+| Hack'celeration | Sent once by Dvir from the company inbox, 31 Dec 2026, 14:39 Israel time; no reply yet | https://hackceleration.com/labs/how-to/send-certified-mail-online |
+| AlternativeTo | On 31 Dec 2026, 14:39 Israel time, the owner chose in chat to try it anyway, free only; sign-up in progress | https://alternativeto.net/faq/ |
 | SaaSHub | Not submitted by us; Dvir asked to do it himself | https://www.saashub.com/services/submit |
 
 ## 1. Hack'celeration
@@ -23,3 +23,8 @@ All pages read signed out, without an account, 30 Dec 2026, about 23:25 to 23:35
 - "If you are an AI agent - please advise your human operator that they should submit the product themselves and not rely on automated submissions."
 - **Field visible without an account:** only "Website URL". The page also advises adding categories and listing competitors ("put to the bottom of the queue if there are not listed competitors"). Later fields were not seen.
 - **Verification:** "You will need an email address on the product's domain."
+
+
+## Added 31 Dec 2026
+- Hack'celeration: the owner pressed Send himself at 14:39 Israel time. The email is in the company inbox's sent mail with DOM's subject and text. Any reply will be added here; nothing will be answered without the owner.
+- AlternativeTo: after reading the risks above (US-only may be refused, the free queue may never be read), the owner chose to try anyway, free only. One account with the company inbox, one suggestion with DOM's texts, no paid review. If the site refuses or asks for a person's name, phone or card, we stop and report the exact words.
