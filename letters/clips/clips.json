@@ -1,0 +1,18 @@
+[
+  {"name": "la-fitness", "source": "Source: lafitness.com, read December 29, 2026. Not connected to LA Fitness.", "scenes": [
+    {"tag": "How to cancel", "big": "LA Fitness", "small": "3 ways. Two of them are free.", "seconds": 2.6, "line": "Ways to cancel LA Fitness:"},
+    {"tag": "1", "big": "Your online account", "small": "Free. Try this first.", "seconds": 2.6, "line": "1. Online account: free"},
+    {"tag": "2", "big": "The front desk of a club", "small": "Free. Ask for it in writing.", "seconds": 2.8, "line": "2. At a club: free"},
+    {"tag": "3", "big": "A letter", "small": "PO Box 54170\nIrvine, CA 92619", "note": "LA Fitness recommends registered or certified mail.", "seconds": 4, "line": "3. Letter: PO Box 54170, Irvine, CA 92619"},
+    {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 4, "line": "Postmark: 5 business days before billing"},
+    {"tag": "No printer? No stamps?", "big": "letterheron.com", "small": "We print it and mail it.\nYou get a tracking number.", "envelope": true, "seconds": 3.6}
+  ]},
+  {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.", "scenes": [
+    {"tag": "Landlord ignores the", "big": "broken heater?", "small": "Put it in writing. 4 lines are enough.", "seconds": 2.8, "line": "To my landlord:"},
+    {"tag": "Line 1", "big": "What is broken", "small": "Say where, too.", "seconds": 3, "line": "The heating in the bedroom does not work."},
+    {"tag": "Line 2", "big": "Since when", "small": "And when you already told them.", "seconds": 3, "line": "Since January 4. I called that day."},
+    {"tag": "Line 3", "big": "What you ask", "small": "An answer in writing, with a day.", "seconds": 3.2, "line": "Please tell me in writing when it will be fixed."},
+    {"tag": "Line 4", "big": "When you are home", "small": "So nobody can say you did not open.", "seconds": 3, "line": "I can let you in any day after 5."},
+    {"tag": "Keep a copy. Keep paying rent.", "big": "letterheron.com", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 3.8}
+  ]}
+]

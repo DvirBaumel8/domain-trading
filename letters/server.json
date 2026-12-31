@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.letterheron/letters",
+  "title": "Letter Heron",
+  "description": "Mail a real letter or PDF in the US by USPS. The person reads it and pays; no key needed.",
+  "version": "1.0.0",
+  "websiteUrl": "https://letterheron.com/assistants",
+  "remotes": [{"type": "streamable-http", "url": "https://letterheron.com/mcp"}]
+}

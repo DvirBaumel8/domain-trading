@@ -64,7 +64,10 @@ Six pages for people who ask Google first: the cost of a letter, the cost of Cer
 - **Files** come as base64, up to 5 MB. The server never fetches a web address that an assistant sends.
 - **Limits** (`limits.py`): one address 120 calls a minute and 100 letters an hour, all assistants together 600 and 300, below the site's own hourly end, so a flood of them leaves the form open for people.
 - **Counts:** `/stats` shows what assistants did and which programs connected, never a name, an address or a word of a letter.
-- **Not listed anywhere yet:** the official MCP registry, and the directories of ChatGPT and Claude, need an account and Dvir's yes.
+- **Not listed anywhere yet:** `server.json` is ready for the official MCP registry (proof of the domain by a file on our own site, no account). It is published only after Dvir's yes. The other places, the directories of ChatGPT and Claude, also need an account.
+
+## Short videos (`clips/`)
+`NODE_PATH=$(npm root -g) node letters/clips/make.mjs <folder> [name]` turns `clips.json` into upright videos of about 20 seconds (needs playwright and ffmpeg, $0). It stops when words do not fit. Facts only from `companies.py` and `guides.py`. The plan: `docs/company/social-2027.md`. Nothing is published without Dvir's yes.
 
 ## What visitors do (`insight.py`, `seen.js`, `stats.py`; Dvir, 30 Dec 2026: "as professional as possible")
 - **Kept, in a file of its own** (`/data/insight.sqlite3`, 400 days): each page view (page, source or `utm_source`, time, scroll, fields touched and seconds in each, last field, clicks, device, language, time zone, load speed) and the steps the server sees (`bad_form`, `letter_made`, `pay_clicked`, `pay_full`, `pay_not_opened`, `paid`, `card_declined`, `came_back_unpaid`).
