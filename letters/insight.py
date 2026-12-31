@@ -170,7 +170,7 @@ class Insight:
         for r in calls:
             if r["caller"] and r["what"] != "connected":            # whoever only connects is a directory that lists us, or a scanner (since 1 Jan 2027, when we entered the official registry)
                 talks[r["caller"]].append(r)
-        return {"did": dict(collections.Counter(r["what"] for r in tools)), "programs": dict(collections.Counter(r["who"] for r in calls if r["what"] != "connected" and r["who"])), "only_connected": dict(collections.Counter(r["who"] for r in calls if r["what"] == "connected" and r["who"]).most_common(40)),
+        return {"did": dict(collections.Counter(r["what"] for r in tools)), "programs": dict(collections.Counter(r["who"] for r in calls if r["caller"] in talks and r["who"])), "only_connected": dict(collections.Counter(r["who"] for r in calls if r["caller"] not in talks and r["who"]).most_common(40)),
                 "funnel": [{"step": "read_for_a_person", "count": sum(r["what"] == "read_for_a_person" for r in rows)}, {"step": "asked", "count": len(talks)}, {"step": "prepared", "count": sum(r["what"] == "create_letter" for r in rows)},
                            *({"step": s, "count": len({(r["caller"], r["letter"]) for r in rows if r["what"] == s})} for s in person)],
                 "searches": [{"words": x["words"], "found": x["letter"], "times": x["times"]} for x in count(("find_letter",), "words", "letter") if x["words"]], "problems": count({r["what"] for r in rows if r["what"].endswith("_problem")}, "what", "words"),

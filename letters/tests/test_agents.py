@@ -64,7 +64,7 @@ class Protocol(Base):
         for bad, code in ((b"{", -32700), (b"[1]", -32600), (b"\xff", -32700), (b"[" * 9000, -32700)):
             status, raw = self.ask("POST", "/mcp", bad)
             self.assertEqual((status, json.loads(raw)["error"]["code"]), (400, code))
-        self.assertEqual(self.seen.report(1, {})["assistants"]["programs"], {"claude-ai": 1})
+        self.assertEqual(self.seen.report(1, {})["assistants"]["only_connected"], {"claude-ai": 1})
 
     def test_every_tool_says_what_it_takes_and_none_pays(self):
         tools = self.rpc("tools/list")[1]["result"]["tools"]
@@ -110,7 +110,8 @@ class Letters(Base):
         self.assertIn({"what": "create_letter_problem", "words": "unknown_letter, letter", "times": 1}, r["problems"])
         self.assertEqual(r["reads"], [{"what": "read_for_a_person", "who": "ChatGPT-User", "letter": "/cancel/gym", "times": 1}])
         self.assertEqual(len(r["talks"]), 1)
-        self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "some-directory", "version": "1"}})
+        hello = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "some-directory", "version": "1"}}}
+        self.ask("POST", "/mcp", hello, **{"User-Agent": "another-program/1"})
         r = self.seen.report(1, {})["assistants"]
         self.assertEqual((r["only_connected"], "some-directory" in r["programs"]), ({"some-directory": 1}, False))
         self.assertNotIn("Miller", json.dumps(r))
