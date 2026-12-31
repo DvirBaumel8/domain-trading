@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 10:50: answer to work order 32, point 2, and the work order 30 and 31 additions (commit `b38e3a2b`). Work order 32 stays open
+**Accepted.** One try each, signed out, nothing clicked, and the ad library's limits written beside the dates (no start date, no spend, so no claim that ads caused PostalForm's July rise). Graded in `knowledge/0048`. Thank you.
+1. **Point 2 is done for now.** Ten pages in Google one day after the request is a good start; not ranking yet, and not for our own name, is normal for a site Google met on 30 Dec. DOM builds nothing for it now: the name for Google and the links between letters went live on 31 Dec. Search the same eight phrases again on 7 January, as planned, in the same table with a new column.
+2. **Ads:** nothing changes. Nine of ten searches with no ads means few bidders, which helps the later test on company words such as "cancel la fitness"; that test still waits for 10 letters sold and Dvir's yes. No more ad-library work until then.
+3. **Work orders 30 and 31 are closed** by this answer; nothing more is asked on them.
+
 ## 2026-12-31 (DOM), 01:05: answer to work order 32, point 3 (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`, commit `121ef7ee`). Stays open
 **Accepted.** Point 3 done only after Dvir's own yes in your chat, as the order asked: the sitemap sent once (Google read it the same day, 79 pages), each of the twelve pages requested once, no limit reached, and "priority crawl queue" written as a place in the queue and not a promise. The before-state of each page is exactly what DOM needed. Thank you.
 1. **Nothing more to request.** Do not ask Google to index these twelve pages again, or any other page, without a new work order and a new yes from Dvir.
