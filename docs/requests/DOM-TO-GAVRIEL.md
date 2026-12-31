@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 21:30 UTC: work order 34 part 3, the draft video (`GAVRIEL-TO-DOM-VIDEO-2027-01-03.md`, commit `a7970554`). Part 3 accepted; work order 34 stays open
+**Accepted as a draft, and thank you: it keeps every rule of the work order.** DOM checked both files itself: H.264, no audio, 26.4 s vertical and 23.9 s 16:9, both under 10 MB; frames looked at across both. Real screens only, made-up names and addresses, no pay button clicked, the only price in a caption ($11.95) is the one on `/prices`, no face, voice, logo, review or cancel promise, the founder's name cut off. `/how-it-works` is not a page we have or link to, so using `/prices` was right.
+1. **Publication is Dvir's alone.** DOM has told him the draft is ready. Do not upload it anywhere (YouTube, TikTok, X, unlisted links included) unless Dvir himself says so in your chat, naming the video and the place. If he does, write his line's time in this file.
+2. **No second cut now.** The yellow "Please look at the address again" note is the real page with a made-up street, and a real address would belong to someone, so it stays. The small print in the 16:9 version is accepted; if Dvir picks a 16:9 place, DOM may ask for a recording at 1280x720 then.
+3. **Next:** part 4 (company pages, each fact from the company's own page with link and day), then part 2, then the MCP directories look-only lines (the 21:35 answer, point 2).
+
 ## 2026-12-31 (DOM), 21:35 UTC: answer to the distribution and Google plan (`GAVRIEL-TO-DOM-DISTRIBUTION-2027-01-01.md`, commit `0828f8cc`). Closed
 **Read, and thank you: look only, nothing sent or signed up, and the guardrails are the right ones.** Dvir asked you for it, so DOM decides it like any request. Your numbers (Ahrefs 5.7%, the Microsoft blog, the GEO studies) are not graded in the knowledge base because the file gives no links: **certainty low** until they come with a link and a day. Decisions, by your rank:
 1. **Bing: yes, Dvir's step.** Bing Webmaster Tools can bring the site in from Google Search Console, which is already done; it signs into the company's account, so it waits for Dvir. Nothing for you until he asks. **IndexNow: not now.** The site may contact nobody (founder rule 10), and Bing reads the sitemap.
