@@ -242,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
         word = self.headers.get("Authorization", "")
         if not self.seen or not stats.allowed(word, cfg.stats_sha256):
             # The hash of what the caller sent goes back, so that a new password can be set without anybody typing it into a chat.
-            return self.reply(401, json.dumps({"error": {"code": "password_needed", "message": "At least 20 characters.", "details": {"sha256": stats.digest(word)}}}), "application/json", ask=True)
+            return self.reply(401, json.dumps({"error": {"code": "password_needed", "message": "At least 20 characters.", "details": {"sha256": stats.digest(word), "received": "nothing" if not word else "ok" if stats.digest(word) else "too short, or not a Bearer or Basic password"}}}), "application/json", ask=True)
         days = int(asked["days"]) if asked.get("days", "").isdigit() and 1 <= int(asked["days"]) <= 365 else 7
         kinds = {p: k for p, k in letter.PATHS.items() if k in letter.open_kinds(cfg)}
         report = self.seen.report(days, kinds, self.svc.store.sold(self.svc.store.now() - days * 86400))
