@@ -580,7 +580,7 @@ LETTERS = {
                 ["Tell your bank, your insurance and the tax offices separately."]),
     # Personal
     "thanks": (PEOPLE, "/personal/thank-you", "Mail a thank-you letter", "Name",
-               "A real letter in the mailbox. Type it on your phone and we do the rest.",
+               "A real letter in the mailbox. Type it here and we do the rest.",
                [("note", "What you thank them for", True)], [("", "{note}"), ("", "It meant a lot to me, and I wanted to tell you on paper.")],
                ["Name one small detail. It makes the letter yours.", "Regular mail is enough."]),
     "condolence": (PEOPLE, "/personal/condolence", "Mail a condolence letter", "Name",

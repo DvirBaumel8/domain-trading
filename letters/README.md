@@ -55,6 +55,9 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 70 everyday lette
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
+## Every screen (`devices.mjs`, 1 Jan 2027)
+`NODE_PATH=$(npm root -g) node letters/devices.mjs [folder for pictures]` opens 18 pages and one order up to the pay button on 13 screens (iPhone, Galaxy, a folding phone, Pixel, iPad, laptop to large screen), $0, about 30 seconds. It fails on a page wider than the screen, a link too small for a finger, a field an iPhone zooms in on, tiny text or a script error. Run it after a change of `look.py` or `pages.py`; the weekly QA runs it too. Limit: it is Chromium in the size of an iPhone, not Safari itself.
+
 ## Answers before the letter (`articles.py`, 31 Dec 2026)
 Six pages for people who ask Google first: the cost of a letter, the cost of Certified Mail, how long it takes, return receipt, proof of mailing, mailing online. The post office's own, cheaper way is always shown next to ours. USPS prices stand once in `USPS`, read on Notice 123 (effective October 4, 2026). `npm run weekly-check` compares that date every Sunday (`usps_prices_changed`): when it says 1, read the list and change `USPS`, `READ` and `EFFECTIVE`.
 

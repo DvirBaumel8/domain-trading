@@ -23,7 +23,7 @@ KINDS = {
         "path": "/letter", "fields": ("body",),
         "title": "Mail any letter", "search": "Mail a letter online: type it, we print and send it",
         "company": "Name of the person or company",
-        "intro": "Type your letter on your phone. We print it, put it in an envelope and mail it.",
+        "intro": "Type your letter here. We print it, put it in an envelope and mail it.",
         "tips": ["Write it the way it should read. We print your words and add nothing.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
     },

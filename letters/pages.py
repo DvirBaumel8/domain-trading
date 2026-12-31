@@ -261,7 +261,7 @@ def _links(kinds):
 def subject(cfg, path):
     """All ready letters about one subject, for a person who does not know yet which one to send."""
     heading, title, about, lead, group, asked = guides.SUBJECTS[path]
-    tiles = "".join(f'<a class="tile" href="{k["path"]}"><h3>{e(k["title"])}</h3><p>{e(k["intro"])}</p></a>' for k in letter.open_kinds(cfg).values() if k.get("group") == group)
+    tiles = "".join(f'<a class="tile" href="{k["path"]}"><h2>{e(k["title"])}</h2><p>{e(k["intro"])}</p></a>' for k in letter.open_kinds(cfg).values() if k.get("group") == group)
     others = "".join(f'<li><a href="{p}">{e(s[0])}</a></li>' for p, s in guides.SUBJECTS.items() if p != path)
     return page(cfg, title, f"""<h1>{e(heading)}</h1><p class="lead">{e(lead)}</p><div class="grid">{tiles}</div>
 <h2>Good to know</h2>{questions(asked)}<h2>Not here?</h2><ul class="list card"><li><a href="/letter">Write your own words, and we mail them</a></li><li><a href="/upload">Mail a PDF or photos</a></li><li><a href="/cancel">Cancel a gym or a contract</a></li>{others}</ul>""",
