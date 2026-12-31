@@ -73,6 +73,8 @@ def page(brand, r):
             f'<div class="two">{_table("מהכניסה ועד התשלום", ("שלב", "אנשים", "מהשלב הקודם"), funnel, 1)}'
             f'<section><h2>מבקרים לפי יום</h2><p class="soft">הכי הרבה ביום: {max(d["visitors"] for d in r["by_day"])}</p><div class="days" role="img" aria-label="מבקרים לפי יום">{chart}</div>'
             f'<div class="ends soft"><span>{r["by_day"][0]["day"]}</span><span>{r["by_day"][-1]["day"]}</span></div></section></div>'
+            + _table("הכניסות האחרונות", ("מתי (ישראל)", "שעון", "מאיפה", "מכשיר", "עמוד ראשון", "עמודים", "שניות", "טופס"),
+                     [(x["time"], x["place"], x["source"], x["device"], x["first_page"], x["pages"], x["seconds"], "כן" if x["form"] else "לא") for x in r["latest"]])
             + _table("המכתבים", ("עמוד", "ראו", "מילאו", "מכתב מוכן", "לחצו תשלום", "שילמו", "איפה עזבו", "שדות איטיים (שנ')"),
                      [(x["page"], x["people"], x["started"], x["letter_made"], x["pay_clicked"], x["paid"], _counts(x["left_at"]), _counts(x["slow_fields"])) for x in r["letters"]])
             + f'<div class="two" style="margin-top:14px">{group("מאיפה הגיעו", "sources")}{group("העמוד הראשון", "first_pages")}{group("מכשיר", "devices")}{group("דפדפן", "browsers")}{group("איפה הם (לפי שעון)", "places")}{group("שפה", "languages")}</div>'
@@ -81,4 +83,4 @@ def page(brand, r):
             + _table("מה חיפשו", ("מילים", "נמצא?", "פעמים"), [(s["words"], "כן" if s["found"] else "לא", s["times"]) for s in r["searches"]])
             + _table("טעויות בטפסים", ("מכתב", "שדה", "פעמים"), [(f["letter"], _field(f["field"]), f["times"]) for f in r["form_errors"]])
             + _table("מהירות (אלפיות שנייה)", ("מכשיר", "צפיות", "חציון", "העשירית האיטית"), [(s["system"], s["views"], s["median_ms"], s["slowest_tenth_ms"]) for s in r["speed"]]) + "</div>"
-            f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. <b>בלי שעון ישראל, כלומר בלעדינו: הורדנו {r["ours"]["visitors"]} מבקרים ו-{r["ours"]["views"]} צפיות.</b> בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')
+            f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. <b>בלי שעון ישראל, כלומר בלעדינו: הורדנו {r["ours"]["visitors"]} מבקרים ו-{r["ours"]["views"]} צפיות. הורדנו גם {r["machines"]["visitors"]} כניסות שנראות כמו רובוטים.</b> בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')

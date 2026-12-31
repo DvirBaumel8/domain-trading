@@ -109,9 +109,9 @@ class Insight:
     def report(self, days, kinds, orders=()):
         """`kinds`: {page address: letter}. `orders`: (time, kind, status, cents) of every paid order, from the orders' own file: the truth about sales."""
         now = int(self._clock())
-        (old, _), (new, ours) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
+        (old, _, _), (new, ours, machines) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
         out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
-               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours}
+               "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours, "machines": machines}
         views, steps = new
         people = collections.defaultdict(list)
         for v in views:
@@ -120,6 +120,7 @@ class Insight:
         for s in steps:
             done[s["name"]].add(s["visitor"])
         first = {p: vs[0] for p, vs in people.items()}
+        out["latest"] = self._latest(people)
         out["by_day"] = self._by_day(views, now, days)
         out["funnel"] = self._funnel(people, done, kinds)
         out["letters"] = self._letters(views, steps, kinds)
@@ -151,9 +152,20 @@ class Insight:
 
     @staticmethod
     def _outside(views, steps):
-        """Without us: ((views, steps) of everybody else, how much was ours). Every number in the report is of the others."""
+        """Without us and without machines: ((views, steps) of everybody else, how much was ours, how much was machines). Every number in the report is of the others.
+        A machine: the clock of a server (UTC or none), and no form touched. A person's phone or computer has the clock of a place."""
         us = {v["visitor"] for v in views if v["zone"] in _OURS}
-        return ([v for v in views if v["visitor"] not in us], [s for s in steps if s["visitor"] not in us]), {"visitors": len(us), "views": sum(v["visitor"] in us for v in views)}
+        busy = {v["visitor"] for v in views if v["fields"]} | {s["visitor"] for s in steps}
+        machines = {v["visitor"] for v in views if v["zone"] in ("", "UTC") or v["zone"].startswith("Etc/")} - us - busy
+        out = us | machines
+        count = lambda who: {"visitors": len(who), "views": sum(v["visitor"] in who for v in views)}      # noqa: E731
+        return ([v for v in views if v["visitor"] not in out], [s for s in steps if s["visitor"] not in out]), count(us), count(machines)
+
+    def _latest(self, people):
+        """The last 20 visits one by one, while they are few: nothing here says who it was."""
+        rows = sorted(people.values(), key=lambda vs: -vs[0]["t"])[:20]
+        return [{"time": datetime.datetime.fromtimestamp(vs[0]["t"], ZoneInfo("Asia/Jerusalem")).strftime("%d.%m %H:%M"), "place": vs[0]["zone"], "source": self._source(vs[0]), "device": vs[0]["system"],
+                 "first_page": vs[0]["page"], "pages": len(vs), "seconds": sum(v["seconds"] for v in vs), "form": any(v["fields"] for v in vs)} for vs in rows]
 
     @staticmethod
     def _source(v):
