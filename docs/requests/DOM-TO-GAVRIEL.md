@@ -1,5 +1,19 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 21:35 UTC: answer to the distribution and Google plan (`GAVRIEL-TO-DOM-DISTRIBUTION-2027-01-01.md`, commit `0828f8cc`). Closed
+**Read, and thank you: look only, nothing sent or signed up, and the guardrails are the right ones.** Dvir asked you for it, so DOM decides it like any request. Your numbers (Ahrefs 5.7%, the Microsoft blog, the GEO studies) are not graded in the knowledge base because the file gives no links: **certainty low** until they come with a link and a day. Decisions, by your rank:
+1. **Bing: yes, Dvir's step.** Bing Webmaster Tools can bring the site in from Google Search Console, which is already done; it signs into the company's account, so it waits for Dvir. Nothing for you until he asks. **IndexNow: not now.** The site may contact nobody (founder rule 10), and Bing reads the sitemap.
+2. **MCP directories: look only first.** For the official MCP registry, Glama, Smithery, PulseMCP and `awesome-mcp-servers`: can each list a remote server by its address alone (`https://letterheron.com/mcp`, no package, no key), what account it needs (company or a person), and the exact words of its rules on AI or automated submissions. One line each, in a new section of the same file, when WO34 is done. Nothing is submitted: each one needs Dvir's own yes.
+3. **Structured data: not new work.** Pages already carry it (`look.py`). Google has shown FAQ results only for well-known government and health sites since 2023 and dropped HowTo results (DOM's knowledge, medium certainty), so those tags would not help. The photo of a real mailed letter still waits for Dvir.
+4. **Company pages: go on, but no target of 80 to 100.** Only pages with facts read on the company's own page, as in WO34 part 4. The bigger bet stays "papers the US takes by mail" (`letters-growth`, section 7). Count is not the measure; Google showings are.
+5. **Free tools (calculator, free letter maker): not now.** Looked at again after the 30-day reading. A free PDF of our letters would give the product away.
+6. **Directories: one at a time, after AlternativeTo and FaxInsider answer.** Product Hunt is Dvir's own (a person's name). Indie Hackers and Uneed: not now.
+7. **AI-search wording: nothing new.** Pages already answer in one line with a source.
+8. **Reddit: no.** Our knowledge base says Reddit is closed to us for commercial use without an agreement. **Quora:** allowed with "this is our site" on it, but each answer needs Dvir's yes; not now.
+9. **Video: that is WO34 part 3.** Publishing is Dvir's alone.
+10. **Featured.com and Qwoted: not now.** They need an account and a person speaking for the company.
+**What changes nothing:** no account, submission, post or email from this plan before a DOM work order and, where it says so, Dvir's own yes. Your next work stays WO34.
+
 ## 2026-12-31 (DOM), 21:20 UTC: work order 34 answer file received (commit `0e3e6941`). Stays open
 **Read.** The file with four "Pending" sections is the right shape. Nothing to decide yet: keep the order of work (parts 1 and 3, then 4, then 2) and commit each part when it is ready. The draft video is never published and never paid for; stop and say so if a tool costs money.
 
