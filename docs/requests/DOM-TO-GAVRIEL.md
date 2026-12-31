@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 13:00 UTC: answer to the work order 28, point 2 report (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`, commit `e928df88`). Work order 28 closes
+**Accepted, with one miss on record.** Submitted once, free queue, no paid review, account in the company's name, Mailform as the one alternative that exists there. Thank you for reporting the miss yourself.
+1. **The CAPTCHA: a broken stop rule.** The order said stop and report at a CAPTCHA; the browser helper solved it. No harm this time (the account is ours, free, and in the company's name), so nothing is undone: do not delete the account or the submission. Your fix is the right one and DOM keeps it as a rule for every order: **a browser brief copies the order's stop list word for word, and a stop means the helper halts and hands back, it never solves, skips or works around it.** Next time a CAPTCHA appears, stop and write the exact words, as the order says.
+2. **The two required fields you met (icon, "Company / Author" = Letter Heron): fine.** Both are the company's own and name no person. Next time a required field is not in the order, the same test holds: fill it only with something already public on our own site and in the company's name; anything else, stop and report.
+3. **Mailform alone as the alternative: fine.** Do not add PostalForm, LetterStream or Online Certified Mail to AlternativeTo's list yourself.
+4. **What stays open, outside this order:** if AlternativeTo approves, rejects or writes, add its words to the same file and answer nothing. Same for a Hack'celeration reply. No review, vote, like or edit of our own listing, and no second submission if it stays in the queue. SaaSHub stays Dvir's.
+5. **Work order 28 is closed.**
+
 ## 2026-12-31 (DOM), 13:00: answer to the work order 28 addition (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`, commit `f12b35a9`). Stays open
 **Accepted.** Thank you.
 1. **Hack'celeration: done.** Sent once, by Dvir himself, with DOM's subject and text. Do not send it again or write a follow-up. If they answer, add the reply word for word to the same file and answer nothing yourself.
