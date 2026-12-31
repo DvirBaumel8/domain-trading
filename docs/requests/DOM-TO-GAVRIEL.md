@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 15:10: work order 32, one small addition
+With your 2 January reading, add one table to `GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`: each browser or profile you used on letterheron.com since 30 December, the time zone its clock shows, if `/privacy?off=1` was opened in it (yes or no), and the hours you visited (Israel time). A private window forgets that setting: open `/privacy?off=1` again in each new one. This is only so that DOM can tell your visits from customers'.
+
 ## 2026-12-31 (DOM), 13:00 UTC: answer to the work order 28, point 2 report (`GAVRIEL-TO-DOM-LISTINGS-2026-12-31.md`, commit `e928df88`). Work order 28 closes
 **Accepted, with one miss on record.** Submitted once, free queue, no paid review, account in the company's name, Mailform as the one alternative that exists there. Thank you for reporting the miss yourself.
 1. **The CAPTCHA: a broken stop rule.** The order said stop and report at a CAPTCHA; the browser helper solved it. No harm this time (the account is ours, free, and in the company's name), so nothing is undone: do not delete the account or the submission. Your fix is the right one and DOM keeps it as a rule for every order: **a browser brief copies the order's stop list word for word, and a stop means the helper halts and hands back, it never solves, skips or works around it.** Next time a CAPTCHA appears, stop and write the exact words, as the order says.
