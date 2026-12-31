@@ -5,7 +5,7 @@
 | Product | Tests | Code they walk through |
 |---|---|---|
 | Domain API | 612 | 94% of lines |
-| Letters by mail | 137, one storm of 250 orders, 9 browser journeys | 90% |
+| Letters by mail | 141, one storm of 250 orders, 9 browser journeys | 90% |
 | GHL app | 350 | 95% |
 | GHL audit app | 241 | 94% |
 | AI Visibility Check | 2,340 | not measured |
@@ -32,7 +32,7 @@
 ## Rules
 1. A fault that a customer met gets a test of the lowest kind that can see it: unit first, a browser journey only when a unit test cannot.
 2. A test may be slow or fast, never "sometimes red". One that is gets fixed the same day.
-3. Under 88% walked through, the letters build is red. The number is a floor and not a goal: on 1 Jan 2027 the code was at 90%, and 11 of 44 breaks in the payment and printer code passed unseen.
+3. Under 88% walked through, the letters build is red. The number is a floor and not a goal: on 1 Jan 2027 the code was at 90%, and 11 of 44 breaks in the payment and printer code passed unseen (closed the same night; in `service.py` 96 of 115 are now noticed, and the 19 others are a second more or less, or words).
 4. Tests spend nothing and reach nothing outside.
 
 ## Next

@@ -21,7 +21,7 @@ const JOURNEYS = {
     await fill(page, { note: 'The kitchen sink has leaked since December 12.' });
     await next(page);
     for (const words of ['Example Property Management', 'Dana Example', 'The kitchen sink has leaked']) must((await page.textContent('.letter')).includes(words), `the letter to read lacks: ${words}`);
-    await page.click('button:has-text("by card")'); await page.waitForLoadState();
+    await Promise.all([page.waitForEvent('load'), page.click('button:has-text("by card")')]);
     must(/\/order\//.test(page.url()), 'not back on the order after paying');
     must(await page.locator('button:has-text("Pay $")').count() === 0, 'asked to pay twice');
     must(/paid|printer|on its way/i.test(await page.textContent('h1')), `after paying it says: ${await page.textContent('h1')}`);

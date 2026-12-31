@@ -41,7 +41,7 @@ await demo(8947, async (browser, URL_) => {
     await page.goto(`${URL_}/home/repair-request`);
     for (const [k, v] of Object.entries(ORDER)) await page.fill(`[name=${k}]`, v);
     await page.selectOption('[name=to_state]', 'TX'); await page.selectOption('[name=from_state]', 'CA');
-    await page.click('button.wide'); await page.waitForLoadState();
+    await Promise.all([page.waitForURL(/\/order\//), page.click('button.wide')]);
     for (const w of await page.evaluate(look)) note(`order: ${w}`, name);
     if (await page.locator('button:has-text("Pay $")').count() !== 2) note('order: the two pay buttons are not there', name);
     if (folder) await page.screenshot({ path: join(folder, `${name}-order.png`), fullPage: true });

@@ -509,6 +509,51 @@ class Flow(unittest.TestCase):
         s.clock.t += 27 * 3600; s.ticked = s.clock.t
         self.assertEqual(list(s.attention()), ["paid_letter_waits_too_long"])
 
+    def test_somebody_is_told_each_time_money_or_a_letter_needs_a_look(self):
+        """Broken on purpose, 1 Jan 2027: no test noticed when one of these messages was taken out."""
+        def told(pay=None, printer=None, later=0):
+            s = service(pay or Pay(), printer or Printer())
+            o = order(s)
+            with mock.patch("opslog.alert") as alert:
+                s.pay(o()); s.paid(o())
+                if later:
+                    s.clock.t += later; s.tick()
+            return [c.args[0] for c in alert.call_args_list], s
+        self.assertEqual(told()[0], [])
+        self.assertEqual(told(printer=Printer(vendors.Refused("no")))[0], ["letter_refund_started"])
+        self.assertEqual(told(printer=Printer(vendors.Unclear("x")), later=21 * 3600)[0], ["letter_needs_a_person"])
+        held = vendors.Held("wait")
+        self.assertEqual(told(pay=Pay(held, held), later=700)[0], ["payment_is_held"])        # once, not on every look
+        codes, s = told(printer=Printer(vendors.Unclear("x"), ValueError("a fault of our own")), later=700)
+        self.assertEqual(codes, ["order_work_failed"])
+        self.assertIn("order_work_failed", s.attention())
+        s.clock.t += 86400
+        self.assertNotIn("order_work_failed", s.attention())
+
+    def test_opening_the_return_address_again_asks_paypal_nothing(self):
+        s = service()
+        o = order(s); s.pay(o()); s.paid(o())
+        with mock.patch.object(s.payments, "capture") as capture:
+            s.paid(o())
+        capture.assert_not_called()
+
+    def test_a_full_day_is_news_for_one_day(self):
+        s = service()
+        s.cfg.daily_letters = 0
+        with self.assertRaises(Busy):
+            s.pay(order(s)())
+        s.clock.t += 86400
+        self.assertNotIn("customers_turned_away", s.attention())
+
+    def test_a_second_letter_is_told_too(self):
+        for answer, code in ((None, "second_letter_mailed"), (vendors.Refused("no"), "second_letter_needs_a_person")):
+            with self.subTest(code):
+                s, o = self.mailed(Printer(None, answer))
+                with mock.patch("opslog.alert") as alert:
+                    s.again(o())
+                self.assertEqual([c.args[0] for c in alert.call_args_list], [code])
+                self.assertEqual("second_letter_needs_a_person" in s.attention(), bool(answer))
+
     def test_no_new_money_while_paid_letters_wait_for_tomorrow(self):
         s = service(LETTERS_DAILY_CAP="1")
         a, b, c = order(s), order(s), order(s)
