@@ -89,3 +89,7 @@ These are opinions, based on the pages and dates above (31 Dec 2026). Most pages
 | https://www.saasworthy.com/product-alternative/7289/mailform-io | HTTP 403. Page text: "Just a moment..." Not retried by another route. |
 | https://www.g2.com/products/mailform-io/competitors/alternatives | HTTP 403. Page text: "Please enable JS and disable any ad blocker". Not retried by another route. |
 | https://wifitalents.com/editorial-process/ | HTTP 404. Not a block. The link appeared on the WifiTalents list page; the contact and list pages gave the needed facts. |
+
+## FaxInsider email: declined by the owner (31 Dec 2026, 21:14 Israel time)
+
+The owner said no to the FaxInsider email in chat on 31 Dec 2026 at 21:14 Israel time. It was not sent, and nothing went to FaxInsider. No other site from this list has been or will be contacted. WO33 is closed on our side unless DOM sends a new order.
