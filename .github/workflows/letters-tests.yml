@@ -45,6 +45,7 @@ jobs:
           docker run -d --name letters --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v letters-data:/data -p 127.0.0.1:8095:8080 letters:test
           for i in $(seq 20); do curl -fsS 127.0.0.1:8095/health && break; sleep 1; done
           curl -fsS 127.0.0.1:8095/health | grep -q "$GITHUB_SHA"
+          curl -fsS 127.0.0.1:8095/mcp/server-card | grep -q com.letterheron/letters       # a data file that is not in the allow-list is missing only here
           page=$(curl -fsS -o /dev/null -w '%{redirect_url}' 127.0.0.1:8095/letter -d 'to_name=A&to_line1=1 Main St&to_city=Austin&to_state=TX&to_zip=78701&from_name=B&from_line1=2 Main St&from_city=Austin&from_state=TX&from_zip=78701&body=Hello&service=first_class')
           curl -fsS "$page/letter.pdf" -o letter.pdf
           test "$(head -c 5 letter.pdf)" = '%PDF-'

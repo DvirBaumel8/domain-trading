@@ -34,7 +34,7 @@ FONT, FORM_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() 
 MOVED = {"/faq": "/help"}
 SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
-FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
+FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/.well-known/ai-catalog.json": agents.catalog, "/mcp/server-card": agents.card, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
 _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked at the same time
@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False, frames=False):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False, frames=False, anywhere=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         if self.svc.cfg.base_url.startswith("https://"):
@@ -86,6 +86,8 @@ class Handler(BaseHTTPRequestHandler):
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "SAMEORIGIN" if public else "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
                      ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors " + ("'self'" if public else "'none'") + ("; frame-src 'self'" if frames else ""))):
             self.send_header(k, v)
+        if anywhere:         # what we publish for assistants may be read from any page; it holds nothing private
+            self.send_header("Access-Control-Allow-Origin", "*")
         if location:
             self.send_header("Location", location)
         if ask:
@@ -220,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
         if get and path == "/agent.js":
             return self.reply(200, AGENT_JS, "text/javascript; charset=utf-8", keep=True)
         if get and path in FOUND:
-            return self.reply(200, json.dumps(FOUND[path](cfg), indent=1), "application/json", public=True)
+            return self.reply(200, json.dumps(FOUND[path](cfg), indent=1), "application/json", public=True, anywhere=True)
         if get and path == "/.well-known/mcp-registry-auth":
             return self.reply(200, agents.REGISTRY_PROOF + "\n", "text/plain; charset=utf-8")
         if get and path == "/skill.md":

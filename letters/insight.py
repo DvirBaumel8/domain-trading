@@ -156,7 +156,7 @@ class Insight:
 
     def read(self, page, address, agent):
         """An AI company's program read a page: because a person asked it now, or to learn the site."""
-        if page in self._paths or page in ("/skill.md", "/llms.txt", "/openapi.json", "/.well-known/mcp.json", "/.well-known/poppy.json"):
+        if page in self._paths or page in ("/skill.md", "/llms.txt", "/openapi.json", "/.well-known/mcp.json", "/.well-known/poppy.json", "/.well-known/ai-catalog.json", "/mcp/server-card"):
             if what := "read_for_a_person" if _ASKED.search(agent or "") else "read_to_learn" if _LEARNS.search(agent or "") else "":
                 self.assistant(what, address, agent, letter=page)
 

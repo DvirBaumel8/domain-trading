@@ -1,5 +1,5 @@
 """The door for AI assistants: MCP, plain HTTP and the files that lead to them, on a real local server with demo vendors."""
-import base64, http.client, json, os, re, sys, threading, unittest
+import base64, http.client, json, os, pathlib, re, sys, threading, unittest
 from http.server import ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -206,6 +206,15 @@ class Found(Base):
         self.assertEqual(sorted(op["operationId"] for p in spec["paths"].values() for op in p.values()), sorted(t["name"] for t in agents.tools()))
         card = json.loads(self.ask("GET", "/.well-known/poppy.json")[1])
         self.assertEqual((card["protocol_version"], card["organization"]["domain"]), ("1.0", "letters.example"))
+
+    def test_the_catalog_names_one_server_and_its_card_matches_the_registry(self):
+        entry = json.loads(self.ask("GET", "/.well-known/ai-catalog.json")[1])["entries"][0]
+        self.assertEqual((entry["identifier"], entry["type"], "data" in entry), ("urn:air:letters.example:letters:mcp", "application/mcp-server-card+json", False))
+        card = json.loads(self.ask("GET", entry["url"].removeprefix("https://letters.example"))[1])
+        own = json.loads((pathlib.Path(agents.__file__).parent / "server.json").read_text())
+        self.assertEqual((card["name"], card["version"], card["description"]), (own["name"], own["version"], own["description"]))
+        self.assertRegex(card["name"], r"^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$")
+        self.assertLessEqual(len(card["description"]), 100)
 
     def test_the_registry_proof_is_a_public_key_and_nothing_else(self):
         status, raw = self.ask("GET", "/.well-known/mcp-registry-auth")

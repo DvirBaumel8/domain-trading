@@ -4,7 +4,7 @@ One definition of what an assistant can do (`tools()`), given out in each form i
 `/skill.md`, `/llms.txt`, Personal Agent Protocol (`/.well-known/poppy.json`), tools inside our own pages (`agent.js`), and links that fill in a form (`form.js`).
 
 An assistant finds the right letter, checks the details and prepares it. A person reads it and pays, on the order page: no tool here takes money or mails anything."""
-import base64, binascii, re
+import base64, binascii, json, pathlib, re
 
 import companies
 import config
@@ -227,6 +227,22 @@ def manifest(cfg):
     return {**server(cfg), "description": f"{cfg.brand} prints letters, PDFs and photos and mails them by USPS. Prepares a letter; the person reads it and pays.", "protocol": "mcp", "protocol_version": mcp.VERSIONS[0],
             "endpoint": cfg.base_url + "/mcp", "transport": {"type": "streamable-http", "endpoint": cfg.base_url + "/mcp"}, "authentication": {"type": "none"},
             "documentation_url": cfg.base_url + "/assistants", "skill_url": cfg.base_url + "/skill.md", "openapi_url": cfg.base_url + "/openapi.json", "tools": [{"name": t["name"], "description": t["description"]} for t in tools()]}
+
+
+def card(cfg):
+    """`/mcp/server-card`: what `server.json` says in the official registry, where the MCP standard wants it (SEP-2127)."""
+    own = json.loads((pathlib.Path(__file__).parent / "server.json").read_text())
+    return {"$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json", **{k: own[k] for k in ("name", "version", "title", "description")}, "websiteUrl": cfg.base_url + "/assistants",
+            "remotes": [{"type": "streamable-http", "url": cfg.base_url + "/mcp", "supportedProtocolVersions": list(mcp.VERSIONS)}]}
+
+
+def catalog(cfg):
+    """`/.well-known/ai-catalog.json` (AI Catalog 0.9): the list an assistant or a directory asks a site for."""
+    return {"specVersion": "0.9", "host": {"displayName": cfg.brand, "documentationUrl": cfg.base_url + "/assistants", "logoUrl": cfg.base_url + "/icon.svg"}, "entries": [{
+        "identifier": f"urn:air:{cfg.base_url.partition('://')[2]}:letters:mcp", "displayName": cfg.brand, "type": "application/mcp-server-card+json", "url": cfg.base_url + "/mcp/server-card",
+        "description": "Prints a letter, a PDF or photos and mails it in the United States by USPS, regular or Certified Mail. The assistant prepares it, and the person reads it and pays.",
+        "tags": ["mail", "letters", "certified-mail", "print-and-mail", "usps"],
+        "representativeQueries": ["mail this PDF to my landlord by certified mail", "write and send a letter to cancel my gym membership", "send a real paper letter for me", "how much does it cost to print and mail a letter"]}]}
 
 
 def poppy(cfg):

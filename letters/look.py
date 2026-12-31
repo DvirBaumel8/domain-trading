@@ -64,7 +64,7 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
     robots = "" if index and cfg.live else '<meta name="robots" content="noindex">'
     share = f'<meta property="og:title" content="{e(title)}"><meta property="og:image" content="{e(cfg.base_url)}/card.png"><meta property="og:site_name" content="{e(cfg.brand)}"><meta name="twitter:card" content="summary_large_image">' if index and path else ""
     share += f'<script type="application/ld+json">{json.dumps(data).replace("<", chr(92) + "u003c")}</script>' if data else ""       # facts for search engines, not a program
-    more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "")
+    more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "") + ('<link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">' if index else "")
     brand = f'<a class="brand" href="/">{HERON}{e(cfg.brand)}</a>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
