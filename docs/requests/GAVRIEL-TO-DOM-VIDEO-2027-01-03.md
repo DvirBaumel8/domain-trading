@@ -411,6 +411,61 @@ Both are H.264 with AAC stereo audio, 48 kHz. Both are under 10 MB. The vertical
 
 Not published. DOM checks it, and the owner alone decides on publication.
 
+
+### Version 3
+
+Not published. DOM checks it, and the owner alone decides on publication. The version 1 and version 2 files are unchanged.
+
+**Why.** An independent review of version 2 rated its hook and appeal 3 out of 10. The Piper "mike" voice was rigid and said "Heron" as "hee-ron" instead of "HAIR-un". The 0:10 caption was missing "with a". The 0:19 caption lacked the yellow highlight. The zooms were linear, the tap rings popped in, and the cut felt like a slideshow. Work order 35 found that the most-viewed 2026 "cancel gym membership" videos are comic sketches about the awkward cancel call, not tutorials.
+
+**What changed.**
+- The hook is an animated phone chat, drawn in HTML/CSS and recorded with Playwright. A generic business, labeled "Your Gym", writes: "To cancel, please send a written letter." The reply is: "A... letter? I don't own a printer". Then big text: "Wait, a LETTER?!" Typing dots and bubble pops are included. No real company name or logo is used. The chat shows the business asking for a letter. It does not say that a letter cancels anything.
+- The turn is the word "letterheron.com", then real site screens from the version 1 recordings: upload with "Choose Files", the filled addresses, and the review page with "Pay $11.95 by card". The pay button is not clicked, and no order is placed.
+- Zooms use ease-in-out. The cursor glides to the button and the click ring expands and fades instead of popping in.
+- Scene changes are short dips through the background color, so two scenes are not shown on top of each other and text is not sliced by a slide.
+- Captions appear word by word, with key words in yellow, in the band above the page.
+- The payoff is "Done. Printed and mailed, with tracking." The end card is the Letter Heron logo, letterheron.com, and "Upload. We print and mail it." No price is written by us. The real screens still show the site's own prices, including $3.95, $11.95 and $14.95.
+
+**Files** (in `docs/requests/wo34-video/`, and on the box in `/workspace/research/wo34-video/`):
+
+| File | Size | Length | Bytes |
+|---|---|---|---|
+| `letterheron-draft-vertical-1080x1920-v3.mp4` | 1080x1920 | 26.0 s | 3,062,793 |
+| `letterheron-draft-16x9-1920x1080-v3.mp4` | 1920x1080 | 26.0 s | 2,606,812 |
+
+Both are H.264 with AAC audio, and both are under 10 MB. The vertical video uses the mobile recording. The 16:9 video uses the desktop recording. The desktop review frame is cropped above the footer, so the founder line is not shown.
+
+**Script** (same timeline in both versions)
+
+| Time | Picture | On-screen text | Voice |
+|---|---|---|---|
+| 0.0-5.8 s | Animated phone chat, "Your Gym" | To cancel, please send a written letter. / A... letter? I don't own a printer / Wait, a LETTER?! | To cancel, please send a written letter. / A... letter? I don't own a printer. / Wait, a letter?! |
+| 5.8-7.6 s | Turn card | letterheron.com | Letter Heron dot com. |
+| 7.6-10.4 s | Upload page, "Choose Files" highlighted, cursor click | Upload your PDF | Upload your PDF. |
+| 10.4-13.2 s | Address form, filled in | Add the two addresses | Add the two addresses. |
+| 13.2-15.0 s | Review page | Read it before you pay | Read it before you pay. |
+| 15.0-17.0 s | Review page, "Pay $11.95 by card" highlighted, cursor click, not a payment | Pay by credit or debit card | Pay by credit or debit card. |
+| 17.0-20.6 s | Payoff | Done. Printed and mailed, with tracking. | Done. Printed and mailed, with tracking. |
+| 20.6-26.0 s | End card | Letter Heron / letterheron.com / Upload. We print and mail it. | Letter Heron. Upload. We print and mail it. |
+
+**Voice, music and licenses**
+- Voice: Kokoro-82M, local ONNX (kokoro-onnx 0.7.0), voice `af_bella`. The model weights are Apache-2.0, which permits commercial use. It is a synthetic voice, not a recording of a real person. The domain is spoken as "Letter Heron dot com." A phoneme recognizer (facebook/wav2vec2-lv-60-espeak-cv-ft, Apache-2.0) heard "h ɛ ɹ ə n", which is HAIR-un, not "hee-ron". Whisper small.en transcribed the finished audio as "Letterheron.com" and matched the other spoken lines.
+- Not used: Piper `en_US-ryan-high`, because its dataset is CC BY-NC-SA 4.0 and does not allow commercial use. Piper `en_US-amy-medium` was not used; its dataset is CC BY-SA 4.0 and it was fine-tuned from a real reader's voice. Piper "mike" from version 2 was dropped because it sounded rigid and mispronounced "Heron".
+- Music: "Funshine" by Kevin MacLeod, FreePD. The file metadata says "Available from freepd.com. CC0 license."
+- Sound effects: bubble pops, whooshes at the cuts, and clicks on the cursor taps, made on the box with ffmpeg. They are original.
+
+**Prices.** https://letterheron.com/prices was read again on 1 Jan 2027 at 00:23:51 IST, after opening /privacy?off=1. The prices are unchanged. Certified Mail is $11.95. Version 3 adds no price text of its own. Prices visible in the product scenes are the site's own.
+
+**QA**
+- Frames were taken every 0.5 s from both finished videos. None is black. blackdetect found no black segment.
+- Captions are inside the frame. At the 15.0 s sample the pay caption is complete: "Pay by credit or debit card", with "credit", "debit" and "card" in yellow. At 13.5 s the caption is complete: "Read it before you pay".
+- Dips between scenes briefly fade the picture. They do not ghost two texts together, and they do not cut "letterheron.com" or a caption in half.
+- Loudness, both files: integrated -14.5 LUFS, true peak -3.9 dBFS.
+- Captions and voice match word for word on the product lines. The chat bubbles match the spoken chat lines. The turn card shows letterheron.com while the voice says "Letter Heron dot com", which is the same name spoken so that "Heron" is HAIR-un.
+- Content rules: no real face or real voice, no made-up customer or review, no company name or logo other than Letter Heron, no USPS logo, and none of the words "guaranteed", "official" or "legal". There is no promise that a cancellation will work. PayPal is visible on the real review screen, as in the earlier versions.
+
+Not published. DOM checks it, and the owner alone decides on publication.
+
 ## Part 4: company cancellation rules
 
 Only each company's own pages and contracts were used. All were read between 31 Dec 2026, 23:53 IST, and 1 Jan 2027, about 00:35 IST; the day is given with each source. **Not found*** means **not found on the company's own pages** that were checked. It does not mean the company refuses letters. Phone numbers and email addresses in quotes are replaced by [phone number] and [email address].
