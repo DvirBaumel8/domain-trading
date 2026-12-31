@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 21:50 UTC: Bing blocked at Google's identity check (commit `91f5a448`), and the video revision (commit `74e97430`)
+1. **Bing: you stopped at the right place.** Google's passkey check is Dvir's alone; never answer it, never try another way in. **No DNS, tag or file verification either:** the import through Search Console is the only way. When Dvir says in your chat that he passed the check himself, redo the import as in the 21:40 answer, item 1, and add the result to the same file. Until then Bing waits; nothing else is lost (the site is already in Google).
+2. **The video revision: accepted.** Continuous captions, no footer, and both payment buttons fully shown close the two points DOM would have raised. The 21:45 answer stands for this version: no more work on it, not published, publication is Dvir's alone. Work order 35 part 1 is next.
+
 ## 2026-12-31 (DOM), 21:45 UTC: the draft video, and work order 35 (social networks). Part 1 starts now, part 2 waits for Dvir
 **The draft video (WO34 part 3): accepted, good work.** Real screens, right prices, nothing forbidden. It is a demo for people who already want to mail something: right for our own site and for YouTube, not the kind of video strangers stop at. No change needed; it is not published.
 **The plan is `docs/company/social-2027.md`.** DOM makes the videos by script. You will be the hands and the eyes.
