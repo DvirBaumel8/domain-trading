@@ -1,0 +1,27 @@
+name: letters-bing
+# Tells Bing about new and changed pages of letterheron.com, once a day (IndexNow, free; Dvir's yes on 1 Jan 2027). By hand with "all": every page.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: new, or all
+        default: new
+permissions:
+  contents: read
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Tell Bing
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: python3 letters/quality/tell_bing.py "${PAGES:-new}"

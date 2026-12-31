@@ -29,7 +29,7 @@ PRICES = {      # approved by Dvir, 30 Dec 2026. A letter we write costs more th
 def prices(kind):
     """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it (with return receipt, only that way)."""
     if kind in library.LETTERS:
-        return PRICES[library.PRICE_OF.get(library.LETTERS[kind][0], "written")]
+        return PRICES["plain" if kind in library.REGULAR_FIRST else library.PRICE_OF.get(library.LETTERS[kind][0], "written")]
     found = PRICES[kind.split("-")[0]]
     proof = companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof")
     if proof:
@@ -38,6 +38,7 @@ def prices(kind):
     return {"certified_receipt": found["certified_receipt"]} if law and law.get("receipt") else found
 
 
+INDEXNOW = "b6ad9e6d69c4dc912bd2ea66fb0703b6"     # not a secret: `/<this>.txt` shows it, so that Bing knows that the news about our pages comes from us (`quality/tell_bing.py`)
 EXTRA_PAGE = 25     # each page of an uploaded file after the first. Lob: $0.101, and the same for the address page
 STATS_SHA256 = "c795c1a054aa835f369619bae86eb5ad4e8176249df8fbb737eaae177a8a6c8e"      # of the password for /stats; empty: nobody gets in
 LIVE_NEEDS = ("LETTERS_BASE_URL", "LETTERS_BRAND", "LETTERS_CONTACT", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")

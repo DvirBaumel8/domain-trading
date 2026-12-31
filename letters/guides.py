@@ -1,6 +1,9 @@
 """Longer pages for the letters people search for most (search demand: knowledge/0039). A guide adds to a letter's page: a search description, a
 sample of the finished letter with made-up details, and questions with answers. Data only. Rules as in `library.py`: plain facts, no legal advice,
 say so when there is another way, a law only if it is in `library.LAWS`. A price is never written here."""
+import datetime
+
+import guides_more
 import library
 
 DANA = {"from_name": "Dana Example", "from_line1": "210 King St", "from_line2": "", "from_city": "San Francisco", "from_state": "CA", "from_zip": "94107",
@@ -317,6 +320,25 @@ GUIDES = {
          ("Do we get money back from a private school?", "Look at the contract. Many ask for early notice, and some for the whole year. Send this letter by Certified Mail then."),
          ("How do I get the records?", "The letter asks the school to prepare them. For a copy for yourself, we have a letter that asks for school records.")]),
 }
+GUIDES |= guides_more.GUIDES
+
+# Written, and shown to Google from this day (UTC): a new site is judged as a whole, so they come in three steps and not all in one night. People and assistants read them at once.
+OPENS = {
+    "2027-01-08": ("lessons", "homeservice", "donation", "roommate", "rentreceipt", "entry", "tree", "personnel", "policycopy", "agencyfile", "reference", "leaveboard", "badproduct", "endcontract"),
+    "2027-01-15": ("storage", "bankaccount", "cardaccount", "bureaudeath", "vet", "clientfile", "data", "address", "junkmail", "invoicedetail", "official", "w9", "bizmove", "leaserule"),
+}
+
+
+def shown(kind, today=None):
+    """A guide that Google may show today."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    return kind in GUIDES and all(day <= today for day, kinds in OPENS.items() if kind in kinds)
+
+
+def since(kind):
+    """The day the page got its guide, for the site map. '' for the guides from before 2027."""
+    return next((day for day, kinds in OPENS.items() if kind in kinds), "2027-01-01") if kind in guides_more.GUIDES else ""
+
 
 # One page for a whole subject: address: (heading, search title, description, first words, group, what to know first)
 SUBJECTS = {

@@ -191,6 +191,8 @@ class Handler(BaseHTTPRequestHandler):
         cfg, get = self.svc.cfg, method == "GET"
         if get and path in SIMPLE:
             return self.reply(200, SIMPLE[path](cfg), public=True)
+        if get and path == f"/{config.INDEXNOW}.txt":
+            return self.reply(200, config.INDEXNOW, "text/plain; charset=utf-8", keep=True)
         if get and path in guides.SUBJECTS and path in pages.subjects(cfg):
             return self.reply(200, pages.subject(cfg, path), public=True)
         if get and path in MOVED:

@@ -201,7 +201,7 @@ class Letter(unittest.TestCase):
                 longest = {f: "x" * letter.FIELDS[f][1] for f in names & {"account", "when", "note", "extra"}}
                 self.assertEqual(set(letter.clean(key, {**base, **{f: full[f] for f in names}, **longest})[1]), set())     # still one page
                 words = " ".join(text_ for _, text_ in lines)
-                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*", words):
+                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*(?:-\d+)?", words):
                     self.assertIn(law.rstrip("."), library.LAWS)                    # every law named has its official page
         for field, bad in (("amount", "a lot"), ("vin", "123"), ("miles", "many")):
             key = {"amount": "owed"}.get(field, "warranty")
@@ -260,13 +260,36 @@ class Letter(unittest.TestCase):
                 self.assertGreaterEqual(len(questions), 5)
                 words = about + " ".join(q + a for q, a in questions)
                 self.assertNotRegex(words, r"\$\d")                                # prices live in config.py only
-                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*", words):
+                for law in re.findall(r"\d+ (?:U\.S\.C\.|CFR) [\w.]+(?:\(\w+\))*(?:-\d+)?", words):
                     self.assertIn(law.rstrip("."), library.LAWS)
                 self.assertIn("Sample letter", pages.form(config.Config(LIVE), key, {}, {}))
         self.assertLessEqual({k for k in guides.GUIDES if k not in ("debt", "credit")}, set(letter.open_kinds(config.Config(LIVE))))        # a long page for a letter that is not on sale helps nobody
         page = pages.form(config.Config(LIVE), "resign", {}, {})
         self.assertIn('<link rel="canonical" href="https://x.example/work/resignation-letter">', page)
         self.assertIn('<meta name="description"', page)
+
+    def test_written_guides_open_for_google_on_their_day(self):
+        waiting = [k for kinds in guides.OPENS.values() for k in kinds]
+        self.assertEqual(len(waiting), len(set(waiting)))
+        self.assertLessEqual(set(waiting), set(guides.GUIDES))
+        self.assertEqual([guides.shown("storage", d) for d in ("2027-01-14", "2027-01-15")], [False, True])
+        self.assertTrue(guides.shown("insurance", "2027-01-01"))
+        for kind in letter.open_kinds(config.Config(LIVE)):          # none is for sale without a page of its own
+            self.assertTrue(kind in guides.GUIDES or "slug" in letter.KINDS[kind] or kind in ("any", "upload"), kind)
+
+    def test_regular_mail_is_chosen_first_where_nobody_needs_proof(self):
+        """Dvir, 1 Jan 2027: a page that says "from" the low price must not choose the high one for no reason. The prices stay the same."""
+        self.assertLessEqual(library.REGULAR_FIRST, set(library.LETTERS))
+        for kind in library.LETTERS:
+            if kind in library.REGULAR_FIRST:
+                self.assertEqual((next(iter(config.prices(kind))), config.prices(kind)), ("first_class", config.PRICES["written"]), kind)
+        for kind in ("gym", "deposit", "insurance", "leasebreak", "denial"):          # a date or money hangs on it
+            self.assertEqual(next(iter(config.prices(kind))), "certified", kind)
+
+    def test_bing_finds_our_name_on_the_site_and_the_day_of_each_guide(self):
+        page = pages.sitemap(config.Config(LIVE))
+        self.assertRegex(page, r"/cancel/insurance</loc><lastmod>2027-01-01<")
+        self.assertRegex(config.INDEXNOW, r"^[0-9a-f]{32}$")
 
     def test_a_letter_with_an_unread_law_is_demo_only(self):
         demo, live = config.Config({}), config.Config({**LIVE, "LETTERS_OFFER": "all"})

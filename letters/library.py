@@ -13,6 +13,9 @@ PRICE_OF = {FAMILY: "plain", RECORDS: "plain", WORK: "plain", COMPANY: "plain", 
 
 # Everyday letters: they ask, cancel, thank or resign. Open from the first day. The other groups lean on a legal right (rent, debts, credit
 # reports, insurance claims; paid credit repair has a federal law of its own), and a timeshare letter has a last day by law: they wait for a legal read.
+# Regular mail is chosen first: a question or a kind word, where no date and no money hangs on proof. The customer can always choose Certified Mail (Dvir, 1 Jan 2027).
+REGULAR_FIRST = {"lessons", "homeservice", "donation", "bankaccount", "cardaccount", "repair", "roommate", "rentreceipt", "entry", "neighbor", "tree", "rentincrease", "permission",
+                 "payplan", "itemized", "charity", "withdrawschool", "childcare", "official"}
 PLAIN = (CANCEL, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)
 # Opened on 31 Dec 2026 after Dvir asked for letters for renters and for insurance: they only ask or tell, and name no law. The rest of those groups still waits.
 OPENED = ("moveout", "repair", "deposit", "nonrenew", "leasebreak", "roommate", "rentreceipt", "entry", "neighbor", "tree", "contractor",
@@ -42,8 +45,20 @@ LAWS = {
     "34 CFR 300.301": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title34-vol2/pdf/CFR-2025-title34-vol2-sec300-301.pdf", "read": "2026-12-29"},
     "5 U.S.C. 552": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title5/html/USCODE-2024-title5-partI-chap5-subchapII-sec552.htm", "read": "2026-12-29"},
     "42 U.S.C. 3604(f)(3)(B)": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap45-subchapI-sec3604.htm", "read": "2026-12-29"},
+    "12 CFR 1005.10": {"url": "https://www.govinfo.gov/content/pkg/CFR-2026-title12-vol8/pdf/CFR-2026-title12-vol8-sec1005-10.pdf", "read": "2027-01-01"},
+    "50 U.S.C. 3956": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title50/html/USCODE-2024-title50-chap50-subchapIII-sec3956.htm", "read": "2027-01-01"},
+    "49 U.S.C. 14706": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title49/html/USCODE-2024-title49-subtitleIV-partB-chap147-sec14706.htm", "read": "2027-01-01"},
+    "49 CFR 370.5": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/pdf/CFR-2025-title49-vol5-sec370-5.pdf", "read": "2027-01-01"},
+    "49 CFR 370.9": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/pdf/CFR-2025-title49-vol5-sec370-9.pdf", "read": "2027-01-01"},
+    "49 U.S.C. 42305": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title49/html/USCODE-2024-title49-subtitleVII-partA-subpartii-chap423-sec42305.htm", "read": "2027-01-01"},
+    "26 CFR 1.501(r)-1": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol9/pdf/CFR-2025-title26-vol9-sec1-501r-1.pdf", "read": "2027-01-01"},
+    "26 CFR 1.501(r)-6": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol9/pdf/CFR-2025-title26-vol9-sec1-501r-6.pdf", "read": "2027-01-01"},
+    "15 U.S.C. 1681j": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title15/html/USCODE-2024-title15-chap41-subchapIII-sec1681j.htm", "read": "2027-01-01"},
+    "29 U.S.C. 255": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title29/html/USCODE-2024-title29-chap9-sec255.htm", "read": "2027-01-01"},
+    "26 U.S.C. 3406": {"url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleC-chap24-sec3406.htm", "read": "2027-01-01"},
+    "31 CFR 10.28": {"url": "https://www.govinfo.gov/content/pkg/CFR-2025-title31-vol1/pdf/CFR-2025-title31-vol1-sec10-28.pdf", "read": "2027-01-01"},
 }
-KEEP = "Keep the tracking number and a copy of the letter."
+KEEP = "Keep a copy of the letter, and the tracking number if you chose Certified Mail."
 
 
 def _cancel(thing, end="Please end it on the earliest date my agreement allows."):

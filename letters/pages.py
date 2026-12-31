@@ -104,7 +104,7 @@ DONE = {"paid": 1, "sending": 2, "mailed": 3}
 def full(kind):
     """A page with enough of its own to be shown by Google: a sample letter and questions, a company we read about, or your own file and words. The short ones stay on sale, and Google is asked to skip them until they are written
     (1 Jan 2027: Google judges a new site as a whole; `docs/company/google-2027-01.md`)."""
-    return kind in guides.GUIDES or "slug" in letter.KINDS[kind] or kind in ("any", "upload")
+    return guides.shown(kind) or "slug" in letter.KINDS[kind] or kind in ("any", "upload")
 
 
 ALIKE = (("medical alert", "alarm"), ("contract", "plan"), ("AAA", "AARP", "camping", "Roadside", "LegalShield"), ("internet", "DISH", "lawn"), (" membership",))        # the last one: gyms and clubs, whatever they call it
@@ -413,5 +413,6 @@ def sitemap(cfg):
     read = f"{datetime.datetime.strptime(articles.READ, '%B %d, %Y'):%Y-%m-%d}"
     days = {f"/cancel/{slug}": c["read"] for slug, c in companies.COMPANIES.items()} | dict.fromkeys(articles.ARTICLES, read)
     days |= dict.fromkeys(("/cancel", "/cancel-policies"), max([c["read"] for c in companies.COMPANIES.values()] + [n[3] for n in companies.NO_LETTER]))
+    days |= {letter.KINDS[k]["path"]: guides.since(k) for k in letter.open_kinds(cfg) if guides.since(k)}
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc>{f'<lastmod>{days[p]}</lastmod>' if p in days else ''}</url>" for p in paths) + "</urlset>\n")
