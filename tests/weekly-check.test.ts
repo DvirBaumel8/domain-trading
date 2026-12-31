@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { table, why } from '../scripts/weekly-check.js';
+import { changed, table, why } from '../scripts/weekly-check.js';
 
 describe('weekly check', () => {
   it('looks at a number past its limit, or that could not be read', () => {
@@ -14,6 +14,12 @@ describe('weekly check', () => {
     expect(why('orders_mb', 0.3, [0.1])).toBe('');
     expect(why('disk_free_gb', 12, [40, 41])).toBe('was 41');
     expect(why('disk_free_gb', 80, [40])).toBe('');
+  });
+  it('notices a new USPS price list', () => {
+    const ours = 'READ, EFFECTIVE = "December 31, 2026", "October 04, 2026"       # EFFECTIVE: as the list writes it';
+    expect(changed('<p>Effective&nbsp;<b>October 04, 2026</b></p>', ours)).toBe(0);
+    expect(changed('Effective January 17, 2027', ours)).toBe(1);
+    expect(changed('<html>closed</html>', ours)).toBeNull();
   });
   it('marks the line and shows last week', () => {
     const out = table({ day: '2027-01-10', numbers: { ghl_ms: 400, visits_mb: 900 } }, [{ day: '2027-01-03', numbers: { ghl_ms: 390, visits_mb: 20 } }]);

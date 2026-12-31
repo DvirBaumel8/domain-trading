@@ -27,7 +27,7 @@ def prices(cfg):
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
 <li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
-<p><a href="/certified-mail">How to send Certified Mail online</a></p>
+<p><a href="/certified-mail">How to send Certified Mail online</a> · <a href="/cost-to-mail-a-letter">What a stamp costs</a> · <a href="/mail-a-letter-online">Mail a letter without the post office</a></p>
 <p><a class="btn" href="/upload">Mail a file</a></p><p><a href="/letter">Or write a letter</a></p>""", index=True, path="/prices",
                 about="What it costs to print and mail a letter online: regular mail, Certified Mail and Return Receipt. One payment, no account, no subscription.")
 
@@ -59,7 +59,7 @@ def certified(cfg):
 <h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, with a credit or debit card or with PayPal. No PayPal account needed.</li>
 <li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
 <h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
-{uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
+{uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a href="/certified-mail-cost">What Certified Mail costs at the post office</a> · <a href="/how-long-does-certified-mail-take">How long it takes</a> · <a href="/certified-mail-return-receipt">Return receipt</a> · <a href="/proof-of-mailing">Which proof do I need?</a></p><p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
                 about="Send USPS Certified Mail online: upload a PDF or photos, or type your letter. We print and mail it, and you get the tracking number. No account.")
 
 

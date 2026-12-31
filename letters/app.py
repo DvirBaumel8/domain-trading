@@ -11,6 +11,7 @@ import opslog
 
 import addresses
 import agents
+import articles
 import config
 import info
 import guides
@@ -30,7 +31,7 @@ opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, SEEN_JS, AGENT_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "card.png"))
 MOVED = {"/faq": "/help"}
-SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people}
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
 FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000

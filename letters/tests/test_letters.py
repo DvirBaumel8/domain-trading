@@ -11,6 +11,7 @@ from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
 import addresses
+import articles
 import app
 import companies
 import config
@@ -251,6 +252,18 @@ class Letter(unittest.TestCase):
             self.assertNotRegex(words, r"U\.S\.C\.|CFR|\bAct\b|\blaw\b", name)
             self.assertIn(name, letter.open_kinds(config.Config(LIVE)))
 
+    def test_articles_say_where_and_when_they_were_read(self):
+        cfg = config.Config(LIVE)
+        for path, (_, show) in articles.ARTICLES.items():
+            body = show(cfg)
+            title, about = re.search("<title>(.*?)</title>", body)[1], re.search('name="description" content="(.*?)"', body)[1]
+            self.assertLessEqual(len(title), 65, path); self.assertLessEqual(len(about), 165, path)
+            self.assertIn(articles.READ, body); self.assertIn("usps.com", body); self.assertIn(path + "<", pages.sitemap(cfg))
+            self.assertIn(f'rel="canonical" href="https://x.example{path}"', body)
+        cost = articles.certified_cost(cfg)
+        for price in ("$6.37", "$9.28", "$11.02", "$11.95", "$14.95"):         # USPS alone, with each receipt, and ours
+            self.assertIn(price, cost)
+
     def test_every_subject_page_lists_its_open_letters(self):
         cfg = config.Config(LIVE)
         self.assertEqual(pages.subjects(cfg), list(guides.SUBJECTS))
@@ -269,7 +282,7 @@ class Letter(unittest.TestCase):
         self.assertNotIn("ready letter", home)
         self.assertNotIn("noindex", home)
         self.assertIn("help@x.example", home)
-        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 8)
+        self.assertEqual(pages.sitemap(cfg).count("<loc>"), 8 + len(articles.ARTICLES))
         self.assertNotIn("ready letter", info.prices(cfg))
         for text_ in (info.terms(cfg), info.privacy(cfg)):
             self.assertNotIn("Draft", text_)

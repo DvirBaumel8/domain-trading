@@ -2,6 +2,7 @@
 import datetime, string, time
 from html import escape as e
 
+import articles
 import companies
 import config
 import guides
@@ -385,6 +386,6 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *(["/cancel"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
+    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *articles.ARTICLES, *(["/cancel"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for k in letter.open_kinds(cfg).values())] if cfg.live else []
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{e(cfg.base_url + p)}</loc></url>" for p in paths) + "</urlset>\n")

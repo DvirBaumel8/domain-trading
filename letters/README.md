@@ -55,6 +55,9 @@ The customer's own PDF (`/upload`), own words (`/letter`), and 70 everyday lette
 
 Later, for the letters we write: the laws in `library.LAWS` read on their official pages (all 19 read on 29 Dec, work order 19, on govinfo.gov yearly editions; the medical records rule changes on 19 Jan 2027 (91 FR 74965): answer in 15 days, not 30; our letter names no deadline), and a legal read (also California 6400, Arizona 7-208, Tennessee 23-3-101).
 
+## Answers before the letter (`articles.py`, 31 Dec 2026)
+Six pages for people who ask Google first: the cost of a letter, the cost of Certified Mail, how long it takes, return receipt, proof of mailing, mailing online. The post office's own, cheaper way is always shown next to ours. USPS prices stand once in `USPS`, read on Notice 123 (effective October 4, 2026). `npm run weekly-check` compares that date every Sunday (`usps_prices_changed`): when it says 1, read the list and change `USPS`, `READ` and `EFFECTIVE`.
+
 ## AI assistants (`agents.py`, `mcp.py`, `agent.js`; Dvir, 31 Dec 2026: "maximum support", without a browser)
 - **What an assistant can do:** see prices and rules, find a ready letter or a company's cancellation address (or hear that the company takes no letter), prepare a letter or a file, and ask where a letter is. **It cannot pay:** the person reads the letter and pays on the order page. Payment by an assistant would need another payment company, and that is Dvir's decision.
 - **One definition, every form:** `tools()` in `agents.py` feeds `POST /mcp` (no key, versions 2025-03-26 to 2025-11-25), `GET/POST /api/...` with `/openapi.json`, `/skill.md`, `/llms.txt`, `/.well-known/mcp.json`, `/.well-known/poppy.json` with `/agent/tasks`, and WebMCP in `agent.js`. An assistant without tools makes a link: what comes after `#` in `/letter#to_name=...` fills in the form in the browser and never reaches the server (`form.js`). The page for people is `/assistants`.

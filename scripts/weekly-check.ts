@@ -16,7 +16,7 @@ export interface Row { day: string; numbers: Numbers }
 export const LIMITS: Record<string, { max?: number; min?: number }> = {
   disk_free_gb: { min: 8 }, disk_used_percent: { max: 80 }, orders_mb: { max: 2500 }, visits_mb: { max: 500 }, memory_mb: { max: 1500 }, slow_page_ms: { max: 300 },
   letters_ms: { max: 1500 }, letters_order_ms: { max: 1500 }, avc_ms: { max: 2000 }, ghl_ms: { max: 1500 },
-  failed_runs: { max: 3 }, holes_high: { max: 0 },
+  failed_runs: { max: 3 }, holes_high: { max: 0 }, usps_prices_changed: { max: 0 },
 };
 /** Smaller changes than this are noise, whatever their share. */
 const step = (name: string): number => (name.endsWith('_ms') ? 200 : name.endsWith('_mb') ? 50 : name.endsWith('_min') ? 2 : 5);
@@ -62,6 +62,12 @@ function run(cmd: string, args: string[]): string {
 }
 const json = (text: string): any => { try { return JSON.parse(text); } catch { return null; } };
 
+/** 1 when the USPS price list has another first day than the one our pages were written from (`letters/articles.py`), null when either is not found. */
+export function changed(list: string, ours: string): number | null {
+  const [now, then] = [/Effective\s+(\w+ \d+, \d{4})/.exec(list.replace(/<[^>]+>|&nbsp;/g, ' ').replace(/\s+/g, ' '))?.[1], /"(\w+ \d+, \d{4})"\s+# EFFECTIVE/.exec(ours)?.[1]];
+  return now && then ? Number(now !== then) : null;
+}
+
 async function measure(): Promise<Numbers> {
   const out: Numbers = {};
   for (const [name, url] of Object.entries(SITES)) out[name] = await speed(url);
@@ -83,6 +89,8 @@ async function measure(): Promise<Numbers> {
     if (took.length) out[`${name}_min`] = middle(took);
   }
   const audit = json(run('npm', ['audit', '--json']))?.metadata?.vulnerabilities;
+  out.usps_prices_changed = await fetch('https://pe.usps.com/text/dmm300/Notice123.htm', { signal: AbortSignal.timeout(20_000) }).then((r) => r.text())
+    .then((list) => changed(list, readFileSync('letters/articles.py', 'utf8'))).catch(() => null);
   out.holes_high = audit ? audit.high + audit.critical : null;
   out.repo_mb = Math.round(run('git', ['ls-files', '-z']).split('\0').reduce((sum, f) => sum + (f && existsSync(f) ? readFileSync(f).length : 0), 0) / 1e5) / 10;
   return out;
