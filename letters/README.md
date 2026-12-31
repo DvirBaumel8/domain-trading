@@ -64,6 +64,7 @@ Six pages for people who ask Google first: the cost of a letter, the cost of Cer
 - **Files** come as base64, up to 5 MB. The server never fetches a web address that an assistant sends.
 - **Limits** (`limits.py`): one address 120 calls a minute and 100 letters an hour, all assistants together 600 and 300, below the site's own hourly end, so a flood of them leaves the form open for people.
 - **Counts:** `/stats` shows what assistants did and which programs connected, never a name, an address or a word of a letter.
+- **Sent to PulseMCP on 1 Jan 2027** (Dvir's yes): they read `/.well-known/ai-catalog.json` again by themselves, so a change is made only there.
 - **Listed in the official MCP registry since 1 Jan 2027** as `com.letterheron/letters` (Dvir's yes), from `server.json`. The proof is `/.well-known/mcp-registry-auth` (`agents.REGISTRY_PROOF`, public half only). A new version: raise `version`, make a new key pair, put its public half there, deploy, then `mcp-publisher login http` and `publish`; the private half is thrown away.
 - **Not listed yet:** the directories of ChatGPT and Claude, also need an account.
 
