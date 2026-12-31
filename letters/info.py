@@ -22,7 +22,7 @@ def prices(cfg):
     return page(cfg, "Prices: what it costs to mail a letter", f"""<h1>Pay once. Postage included.</h1>
 <p class="lead">Printing, the envelope and postage are in the price. No account, no subscription.</p>
 <div class="scroll"><table><thead><tr><th>What you send</th>{"".join(f"<th>{n}</th>" for n in names.values())}</tr></thead><tbody>{table}</tbody></table></div>
-<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each more page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.</p>
+<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each extra page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.</p>
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
 <li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
@@ -55,7 +55,7 @@ def certified(cfg):
 <tr><th scope="row">Certified Mail: tracking number and delivery record</th><td data-name="Price">{dollars(p["certified"])}</td></tr>
 <tr><th scope="row">With Return Receipt: also the signature of the person who received it</th><td data-name="Price">{dollars(p["certified_receipt"])}</td></tr></tbody></table></div>
 <p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A letter we write from your answers costs more: see <a href=" + chr(34) + "/prices" + chr(34) + ">all prices</a>." if ready else ""}</p>
-<h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, by card or with PayPal.</li>
+<h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, by card or with PayPal. You do not need a PayPal account.</li>
 <li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
 <h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
 {uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
@@ -84,7 +84,7 @@ def machines(cfg):
 
 ## Limits
 - Both addresses must be in the United States. Printed in black on white, in US Letter size.
-- Files: PDF, {'JPG, PNG or .docx' if cfg.convert_url else 'JPG or PNG'}, up to 5 MB, up to {upload.MAX_PAGES} pages.
+- Files: PDF, {'JPG, PNG or .docx' if cfg.convert_url else 'JPG or PNG'}, up to 5 MB (photos up to 30 MB together), up to {upload.MAX_PAGES} pages.
 - A letter printed from typed words ends with a typed name. For a signature by hand, sign the paper and upload a photo or a scan. Some offices accept only an original signature in ink, and a printed copy does not have one.
 - Regular mail has no tracking. No delivery day can be promised.
 - {cfg.brand} is not a law firm, gives no legal advice, and is not connected to the companies people write to.
@@ -170,7 +170,8 @@ def terms(cfg):
 <li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
 <h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
 <li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
-<h2>Contact</h2><p>{contact(cfg)}. We answer within 2 business days.</p>""", index=True)
+<h2>Contact</h2><p>{contact(cfg)}. We answer within 2 business days.</p>""", index=True, path="/terms",
+                about=f"The terms of {cfg.brand}: what you buy, when your letter is mailed, and when you get your money back.")
 
 
 def privacy(cfg):
@@ -184,4 +185,5 @@ def privacy(cfg):
 <li>No ads, no cookies from us, no outside company that follows you here, and no selling of data.</li>
 <li>Please do not send a full Social Security, bank or card number unless a form needs it.</li>
 <li>Want us to erase your letter sooner, or a question? Write to {contact(cfg)}.</li></ul>
-<p class="soft">City names by ZIP code: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>""", index=True)
+<p class="soft">City names by ZIP code: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>""", index=True, path="/privacy",
+                about=f"What {cfg.brand} keeps about your letter, who else gets it, and when we erase it.")

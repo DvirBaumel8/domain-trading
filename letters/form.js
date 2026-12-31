@@ -81,6 +81,10 @@ if (wrong) { wrong.focus({ preventScroll: true }); wrong.parentElement.scrollInt
 
 const file = document.getElementById('file'), said = document.getElementById('file-said'), photos = document.getElementById('photos');
 if (file && said && photos) {
+  // What the server takes, read from the page's own list, so that a wrong file is said at once and not after both addresses.
+  const PHOTO = /^image\/(jpeg|png)$/, allowed = file.accept.toLowerCase().split(',');
+  const taken = (f) => allowed.includes(f.type.toLowerCase()) || allowed.includes('.' + f.name.toLowerCase().split('.').pop());
+  const kinds = allowed.includes('.docx') ? 'a PDF, a Word file (.docx), or JPG or PNG photos' : 'a PDF, or JPG or PNG photos';
   const put = (all) => { const box = new DataTransfer(); all.forEach((f) => box.items.add(f)); file.files = box.files; look(); };
   const turn = async (photo) => {                    // a quarter turn to the right, in the browser
     const from = await createImageBitmap(photo), size = Math.min(1, 2600 / Math.max(from.width, from.height)), canvas = document.createElement('canvas');
@@ -96,8 +100,10 @@ if (file && said && photos) {
     return b;
   };
   const look = () => {
-    const all = [...file.files], pictures = all.length > 0 && all.every((f) => f.type.startsWith('image/')), size = all.reduce((n, f) => n + f.size, 0);
-    const problem = all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 9 ? 'You can send up to 9 photos.'
+    const all = [...file.files], pictures = all.length > 0 && all.every((f) => PHOTO.test(f.type)), size = all.reduce((n, f) => n + f.size, 0);
+    const odd = all.find((f) => !taken(f));
+    const problem = odd ? `We cannot print ${odd.name}. Please choose ${kinds}.` + (/hei[cf]/i.test(odd.type + odd.name) ? ' An iPhone photo (HEIC): take a screenshot of it and choose that, or set Settings, Camera, Formats to Most Compatible.' : '')
+      : all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 9 ? 'You can send up to 9 photos.'
       : size > (pictures ? 29e6 : 5e6) ? (pictures ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
     file.setCustomValidity(problem);
     said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos, printed in this order'}, ${(size / 1e6).toFixed(1)} MB.` : '');

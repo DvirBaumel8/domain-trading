@@ -50,7 +50,7 @@ def home(cfg):
               f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
     three = "".join(f'<div class="tile"><span class="num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate((
         ("Write it or upload it", "Type your letter, fill in a ready one, or choose a PDF or photos. Add the two addresses."),
-        ("Read it, then pay once", "You see the finished letter and the whole price first. PayPal takes the payment."),
+        ("Read it, then pay once", "You see the finished letter and the whole price first. Pay by card or with PayPal. You do not need a PayPal account."),
         ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
     return page(cfg, f"{cfg.brand}: mail a letter online, from your phone", f"""<section class="hero"><div>
 <h1>Mail a real letter from your phone.</h1>
@@ -130,13 +130,13 @@ def form(cfg, kind, values, errors):
               + '<p class="soft">The mailing address printed in the official form. It is the same for everyone.</p>')
     if letter.takes_file(kind):
         bad, how = errors.get("file"), ' enctype="multipart/form-data"'
-        names, accept = "a PDF, or photos of the pages", "application/pdf,.pdf,image/jpeg,image/png"
+        names, accept = "a PDF, or photos of the pages", "application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png"
         if cfg.convert_url:
             names, accept = "a PDF, a Word file (.docx), or photos of the pages", accept + ",.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         words = (f'<div class="card pick"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
-                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages, 5 MB. One photo is one page, so take them straight from above in good light. The first page is in the price; each more is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
+                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, photos up to 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">Please choose your file again.</p>'
     live = _live(kind, k)
@@ -196,9 +196,9 @@ def _company(kind):
     c = companies.COMPANIES[letter.KINDS[kind]["slug"]]
     day = datetime.date.fromisoformat(c["read"])
     rows = "".join(f"<dt>{e(name)}</dt><dd>{e(text)}</dd>" for name, text in c["facts"])
-    facts = (f'<div class="card"><h2>The short answer</h2><p>{e(c["short"])}</p><dl>{rows}</dl><p class="soft">Source: <a href="{e(c["source"])}" rel="nofollow">'
+    facts = (f'<div class="card"><h2>The short answer</h2><p>{e(c["short"])}</p><p><a href="#send">Skip to the letter</a></p><dl>{rows}</dl><p class="soft">Source: <a href="{e(c["source"])}" rel="nofollow">'
              f'{e(c["name"])}</a>, read {day:%B} {day.day}, {day.year}. It may have changed, and your own agreement comes first. We are not connected to {e(c["name"])}.</p></div>'
-             "<h2>Send the letter</h2>")
+             '<h2 id="send">Send the letter</h2>')
     values = {**guides.DANA, "to_name": c.get("sample", c["name"]), **letter.KINDS[kind]["start"], "account": "A-10234", "note": ""}
     words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
     return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">With a made-up name and number. Yours is written from what you fill in, and you read it before you pay.</p>'

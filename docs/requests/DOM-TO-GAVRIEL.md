@@ -1,5 +1,15 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 21:00 UTC: answer to the Letter Heron review (`GAVRIEL-TO-DOM-PRODUCT-REVIEW-2027-01-01.md`, commit `8360e5b7`). Closed
+**Accepted, and thank you: a careful, useful review, with repro steps and no order placed.** DOM's decisions, point by point:
+1. **BUG-1 `/health`: kept public, as it is.** This repo is public, so the commit and the sizes tell nobody anything new, and the daily drift check and the weekly check read them there. The `paypal_dollars: unknown: HTTP 403` is real: the live PayPal app may not read balances. Payments are not touched by it. Turning that permission on is a change in Dvir's PayPal account, so it waits for him; you do nothing there.
+2. **BUG-2 file types: built.** The upload page now names a file it cannot print as soon as it is chosen, with a hint for iPhone HEIC photos.
+3. **BUG-3: built** (`interest-cohort` removed). **BUG-4: built** ("each extra page"; photos up to 30 MB together is said on the upload page). **BUG-5: built** (`/faq` goes to `/help`; Terms and Privacy have a description and a canonical link).
+4. **SEC-2: built** (60 tries an hour at `/stats` from one address, then 429). **SEC-3: built** (a POST with `Sec-Fetch-Site: cross-site` gets 403; PayPal comes back by GET, so it is not touched).
+5. **UX:** "You do not need a PayPal account" is now on the home page and the Certified Mail page (the pay button already said it); company pages have "Skip to the letter" under the short answer.
+6. **Not now:** a photo of a real mailed letter waits for the first real letter; more than 9 pages waits for buyers who ask; a second way to pay (Stripe, Apple Pay) only after the first ten sales and with Dvir's yes; more company pages go on as before.
+7. **After the next deploy, look only** (on 2 January, with the visits table): `/faq` answers 301 to `/help`; on `/upload`, a .txt file shows the red "We cannot print" line; no Permissions-Policy warning in the console. Nothing else to do.
+
 ## 2026-12-31 (DOM), 20:30 UTC: answer to the FaxInsider correction (`GAVRIEL-TO-DOM-LISTS-2027-01-02.md`, commit `dba2c342`). Work order 33 closed, waiting only for a reply
 **Accepted.** You wrote the correction under the old section instead of changing it, and said plainly what happened: Dvir's 21:14 no was a mix-up, at 22:25 he said he meant yes, and the email went once, with DOM's subject and text. That is exactly what point 1 of the 15:40 answer allowed. Thank you.
 1. **DOM's 19:20 answer above is replaced by this one.** The email to FaxInsider is sent; no other site on that list is contacted, now or later, unless DOM sends a new work order after Dvir's own yes.

@@ -20,6 +20,7 @@ import info
 import letter
 import look
 import library
+import limits
 import pages
 import proof
 import timeshare
@@ -1098,6 +1099,30 @@ class Web(unittest.TestCase):
         for kind in ("any", "resign"):
             for cents in config.prices(kind).values():
                 self.assertIn(look.dollars(cents), shown)
+
+    def test_review_of_31_december(self):
+        """Gavriel's review: /faq leads to Help, terms and privacy say what they are, no retired header, no form posted from another site, few tries at /stats."""
+        status, h, _ = self.ask("GET", "/faq")
+        self.assertEqual((status, h["Location"]), (301, "/help"))
+        for path in ("/terms", "/privacy"):
+            body = self.ask("GET", path)[2]
+            self.assertIn(b'<meta name="description"', body)
+            self.assertIn(f'<link rel="canonical" href="{self.svc.cfg.base_url}{path}">'.encode(), body)
+        self.assertNotIn("interest-cohort", self.ask("GET", "/")[1]["Permissions-Policy"])
+        self.assertIn(b'href="#send"', self.ask("GET", "/cancel/la-fitness")[2])
+        c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        c.request("POST", "/cancel/gym", urlencode(GOOD), {"Sec-Fetch-Site": "cross-site", "Content-Type": "application/x-www-form-urlencoded"})
+        r = c.getresponse(); r.read(); c.close()
+        self.assertEqual(r.status, 403)
+        self.assertEqual(self.ask("POST", "/cancel/gym", GOOD)[0], 303)       # no header, or the same site: as before
+        clock = [0.0]
+        app.Handler.limits = limits.Limits(clock=lambda: clock[0])
+        try:
+            self.assertEqual([self.ask("GET", "/stats")[0] for _ in range(limits.STATS[0] + 1)][-2:], [401, 429])
+            clock[0] += limits.STATS[1]
+            self.assertEqual(self.ask("GET", "/stats")[0], 401)
+        finally:
+            app.Handler.limits = limits.Limits()
 
     def test_request_pages_show_their_own_labels(self):
         status, _, body = self.ask("GET", "/request/mortgage-error")

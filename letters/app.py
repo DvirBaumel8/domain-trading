@@ -26,6 +26,7 @@ from store import Store
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, SEEN_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "card.png"))
+MOVED = {"/faq": "/help"}
 SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000
 _UPLOADS = threading.BoundedSemaphore(12)      # files coming in at the same time; more wait outside
@@ -74,7 +75,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         if self.svc.cfg.base_url.startswith("https://"):
             self.send_header("Strict-Transport-Security", "max-age=31536000")
-        for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
+        for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
                      ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
             self.send_header(k, v)
@@ -114,6 +115,9 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":       # a form on another site; PayPal comes back by GET
+            self.close_connection = True
+            return self.reply(403, "")
         self.handle_one("POST")
 
     def body(self, size, keep=True):
@@ -172,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
         cfg, get = self.svc.cfg, method == "GET"
         if get and path in SIMPLE:
             return self.reply(200, SIMPLE[path](cfg), public=True)
+        if get and path in MOVED:
+            return self.reply(301, "", location=MOVED[path])
         if path == "/seen":
             return self.look(get)
         if get and path == "/seen.js":
@@ -240,6 +246,8 @@ class Handler(BaseHTTPRequestHandler):
     def stats(self):
         cfg, asked = self.svc.cfg, dict(parse_qsl(self.path.partition("?")[2]))
         word = self.headers.get("Authorization", "")
+        if not self.limits.ok("stats", self.who()[0], limits.STATS):
+            return self.reply(429, json.dumps({"error": {"code": "too_many_tries", "message": "Please try again in an hour.", "details": {}}}), "application/json")
         if not self.seen or not stats.allowed(word, cfg.stats_sha256):
             # The hash of what the caller sent goes back, so that a new password can be set without anybody typing it into a chat.
             return self.reply(401, json.dumps({"error": {"code": "password_needed", "message": "At least 20 characters.", "details": {"sha256": stats.digest(word), "received": "nothing" if not word else "ok" if stats.digest(word) else "too short, or not a Bearer or Basic password"}}}), "application/json", ask=True)

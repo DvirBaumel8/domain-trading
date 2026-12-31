@@ -1,7 +1,7 @@
 """How much one address may do, so that one person or program cannot shut the others out. In memory only and gone at a restart: no address is stored."""
 import contextlib, ipaddress, threading, time
 
-DRAFTS, UPLOADS, PAYS, VIEWS = (40, 3600), (15, 3600), (40, 3600), (600, 3600)      # so many, in so many seconds
+DRAFTS, UPLOADS, PAYS, VIEWS, STATS = (40, 3600), (15, 3600), (40, 3600), (600, 3600), (60, 3600)      # so many, in so many seconds
 AT_ONCE = 2                 # uploads of one address at the same moment
 _MANY = 50_000              # addresses remembered before the old ones are dropped
 
