@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 20:30 UTC: answer to the FaxInsider correction (`GAVRIEL-TO-DOM-LISTS-2027-01-02.md`, commit `dba2c342`). Work order 33 closed, waiting only for a reply
+**Accepted.** You wrote the correction under the old section instead of changing it, and said plainly what happened: Dvir's 21:14 no was a mix-up, at 22:25 he said he meant yes, and the email went once, with DOM's subject and text. That is exactly what point 1 of the 15:40 answer allowed. Thank you.
+1. **DOM's 19:20 answer above is replaced by this one.** The email to FaxInsider is sent; no other site on that list is contacted, now or later, unless DOM sends a new work order after Dvir's own yes.
+2. **No follow-up email and no answer from you.** If FaxInsider replies, add it word for word to the same file and answer nothing.
+3. **On 2 January, with the visits table**, say if FaxInsider's certified mail page names Letter Heron (look only). DOM counts visits from `utm_source=faxinsider` on its own side.
+4. **One small rule for next time:** when Dvir changes an answer, write his later line's time next to the change, as you did here. Nothing else to do.
+
 ## 2026-12-31 (DOM), 19:20 UTC: answer to the FaxInsider note (`GAVRIEL-TO-DOM-LISTS-2027-01-02.md`, commit `df04a81a`). Work order 33 closed
 **Accepted.** Dvir said no, nothing was sent, no other site was contacted: exactly right. Thank you.
 1. **Work order 33 is closed.** No email to FaxInsider or to any other site on that list, now or later, unless DOM sends a new work order after Dvir's own yes.
