@@ -413,4 +413,161 @@ Not published. DOM checks it, and the owner alone decides on publication.
 
 ## Part 4: company cancellation rules
 
-Pending.
+Only each company's own pages and contracts were used. All were read between 31 Dec 2026, 23:53 IST, and 1 Jan 2027, about 00:35 IST; the day is given with each source. **Not found*** means **not found on the company's own pages** that were checked. It does not mean the company refuses letters. Phone numbers and email addresses in quotes are replaced by [phone number] and [email address].
+
+**Summary:** HomeServe is the only company checked that clearly gives a mailing address for ordinary cancellation by letter. HughesNet allows cancellation by written notice at any time, but prints a cancellation mailing address only for in-person sales. Most others name phone, online account or an in-person visit.
+
+| Company | Accepts a letter? | Mailing address | Mail type | Notice period | Fees and refunds | Other ways to cancel | Source and day read (Israel time) |
+|---|---|---|---|---|---|---|---|
+| HomeServe | **Yes** | HomeServe USA, 7134 Lee Hwy, Chattanooga, TN 37421 | Not found* | Can cancel at any time; no notice period stated | Not found* | Phone, email, My Account online, contact form; FAQ also lists webchat | [1](https://www.homeserve.com/sc/cancel) 1 Jan 2027<br>[2](https://www.homeserve.com/about-us/faqs) 1 Jan 2027 |
+| State Farm (auto and home) | No letter named; two methods listed | Not found* | Not found* | Phone cancellation usually effective immediately, or a future date | No cancellation fee | Phone call to local agent; in person with local agent | [1](https://www.statefarm.com/help-center/account-management/account-essentials/cancel-policy-sf) 31 Dec 2026 |
+| ADT (after first term) | Letter not expressly named; calling is the stated method. Written notice is mentioned for some cases | Not found* | Not found* | At least 30 days before the end of the current 30-day renewal term | No contract termination charge during the 30-day renewal periods; during the initial term, 75% of remaining monthly charges | Phone; online cancellation form only for systems bought online | [1](https://www.adt.com/content/dam/adt-core/pdf/5401UE07_Resi_Contract.pdf) 1 Jan 2027<br>[2](https://help.adt.com/article/How-Do-I-Cancel-My-ADT-Monitoring) 31 Dec 2026<br>[3](https://www.adt.com/about-adt/legal/monitoring-terms-and-conditions) 1 Jan 2027 |
+| Genesis Health Clubs | Unknown: Not found* | Not found* | Not found* | Not found* | Not found* | Not found* | [1](https://www.genesishealthclubs.com/contact-genesis-health-clubs.html) 1 Jan 2027 |
+| Mediacom | No letter named | Not found* | Not found* | Any time; no notice period stated | No extra cancellation fees; outstanding amounts remain due and equipment must be returned | Phone; local office; online account or app for many changes | [1](https://mediacomcable.com/legal/residential-customer-and-user-agreement) 31 Dec 2026 |
+| Symetra | No letter named (SwiftProtector FAQ) | Not found* | Not found* | Can cancel for any reason during the life of the policy; no notice period stated | Cancellation fee: not found*. Full refund within the 30-day free-look period; later, unused premium is refunded | Customer Service by phone or message | [1](https://www.symetra.com/help-center/faq/SwiftProtector/product-process-questions/) 1 Jan 2027 |
+| Trupanion | No letter named | Not found* | Not found* | Can cancel at any time; no notice period stated | Not found* | Phone or email. Only the primary pet parent can cancel | [1](https://www.trupanion.com/pet-insurance-faq/article/cancel-my-trupanion-pet-insurance-policy) 1 Jan 2027 |
+| Terminix | Not found for cancelling the service. Written notice is named only for stopping automatic payments | Not found* | Not found* | Only for stopping automatic payments: effective the fifth business day after Terminix receives the written notice | Not found* | Not found* | [1](https://www.terminix.com/customer-support/terms-agreement/) 1 Jan 2027<br>[2](https://www.terminix.com/myaccount-faq/) 1 Jan 2027 |
+| Aptive | Unknown: Not found* | Not found* | Not found* | Not found* | One promotional offer, valid through 21 Dec 2026: cancelling during the initial 12-month term costs the discount received, up to $199. General fee: not found* | Not found* | [1](https://aptivepestcontrol.com/faq/) 31 Dec 2026<br>[2](https://aptivepestcontrol.com/terms-of-use/) 31 Dec 2026<br>[3](https://goaptive.com/build-a-plan/) 1 Jan 2027 |
+| Passport America | No letter named | Not found* | Not found* | Not found* | All sales final; refunds within 30 days of purchase or renewal only with management approval. Processing fee: $10 or 15%, whichever is greater | Not found* | [1](https://www.passportamerica.com/site/terms) 31 Dec 2026 |
+| Alder | Unknown: Not found* | Not found* | Not found* | Not found* | Not found* | Not found* | [1](https://alder.com/) 31 Dec 2026<br>[2](https://alder.com/contact) 31 Dec 2026<br>[3](https://alder.com/regulatory) 1 Jan 2027 |
+| Healthy Paws | Unknown: page unavailable | Unknown | Unknown | Unknown | Unknown | Unknown | [1](https://www.healthypawspetinsurance.com/pet-insurance-coverage-and-exclusions/how-to-cancel) 1 Jan 2027 (attempted) |
+| Delta Dental of Ohio | Unknown: the page returned did not contain cancellation instructions | Unknown | Unknown | Unknown | Unknown | Unknown | [1](https://www.deltadentaloh.com/Member/Plans/Why-Dental/FAQs) 1 Jan 2027 (attempted)<br>[2](https://deltadentaloh.com/Member/Plans) 1 Jan 2027 |
+| HughesNet (home subscriber agreement) | **Written notice: yes.** A cancellation mailing address is given only for in-person sales | Only for cancelling an in-person sale: Hughes Network Systems, LLC, Attention: Hughesnet Cancellation, 11717 Exploration Lane, Germantown, MD 20876-2799 | Mail or deliver; no certified mail required. Postmark counts as proof for the in-person cancellation | Any time, for any reason. In-person sale: the form says three business days (five for California residents aged 65 or older); the same form's opening says five business days | Up to $400 service termination fee if ended before the minimum commitment ends; equipment must be returned | Phone: Billing Department | [1](https://legal.hughesnet.com/ServiceTermsAndConditions-current.cfm) 31 Dec 2026 |
+| Massage Envy | No letter named; contact the home location | Not found* | Not found* | Tell the franchised location at the end of the initial term (typically 12 months) to prevent automatic renewal | Not found* | Contact the home location (the page does not specify phone, online or chat) | [1](https://www.massageenvy.com/memberships) 31 Dec 2026 |
+| Old Republic Home Protection (outside Washington) | No letter named. General rule: non-cancelable except in listed cases; several state sections specify email | No cancellation address. The contract prints "Old Republic Home Protection, P.O. Box 5017, San Ramon, CA 94583" in another part, not as a cancellation address | Not found* | Not found* | General rule: pro-rata refund less service costs and a $50 processing fee | Email, in states such as Alabama, Arkansas and New Mexico | [1](https://www.orhp.com/hubfs/product-pdfs/DTC/72D_Sample_Home_Warranty_Coverage.pdf) 31 Dec 2026 |
+| 2-10 Home Buyers Warranty | No letter named; the current contract says telephone | Not found* | Not found* | Any time; cancellation effective immediately | Help page: within 30 days, refund less service and claims; after 30 days, prorated refund less an administrative fee of up to one month's payment (where permitted) and service or claims costs | Phone | [1](https://www.2-10.com/helpcenter/billing-payments/cancel-warranty/) 31 Dec 2026<br>[2](https://www.2-10.com/globalassets/dtc/2dna26.pdf) 1 Jan 2027<br>[3](https://www.2-10.com/globalassets/sample_dtc.v2w.06_24.pdf) 1 Jan 2027 |
+| AAA Northeast | No letter named | Not found* | Not found* | Allow up to 10 days for processing | Not found* | Online form, phone, live chat | [1](https://northeast.aaa.com/membership/my-aaa/cancel-membership.html) 1 Jan 2027 |
+| AAA Club Alliance | No letter named | Not found* | Not found* | Not found* | No fee named; refund may be prorated | Primary member calls Member Services; another company article also names an online request form or a local AAA Store, depending on the club | [1](https://cluballiance.aaa.com/faq/553/how-do-i-cancel-or-downgrade-my-membership) 31 Dec 2026<br>[2](https://cluballiance.aaa.com/the-extra-mile/series/why-aaa/how-to-cancel-my-aaa-membership-in-3-easy-steps) 31 Dec 2026 |
+| Vivint | No letter named for Vivint services. A separate equipment protection plan accepts a letter | Not found for Vivint services. Protection plan only: Vivint, Inc., 4931 North 300 West, Provo, UT 84604 | Not found* | A subscription is cancelled within 30 days after Vivint receives the request | Possible early termination fee on a multi-month subscription; discounts are lost | Phone | [1](https://support.vivint.com/article/Policy-Cancellation) 31 Dec 2026<br>[2](https://www.vivint.com/legal/terms-and-conditions) 1 Jan 2027 |
+
+### Verbatim quotes and notes
+
+#### HomeServe
+
+- [1] "Reach us by mail. Include your full name, covered property address, plan name and if you would like to cancel your plan and send to: HomeServe USA 7134 Lee Hwy Chattanooga, TN 37421"
+- [2] "yes, you can cancel your plan at any time."
+
+#### State Farm (auto and home)
+
+- [1] "While you can’t cancel online, there are two convenient ways to cancel your State Farm® insurance policy:"
+- [1] "There isn’t a fee to cancel your policy."
+- [1] "While cancellation by phone is usually effective immediately, you can schedule it for a future date."
+- [1] "To cancel in person, we recommend taking thee items with you:"
+
+This page describes cancellation of a State Farm insurance policy in general. Some examples concern cars. No separate cancellation procedure for home policies was found.
+
+#### ADT (after first term)
+
+- [1] "This Contract will automatically renew for successive thirty (30)-day terms unless terminated by either party at least thirty (30) days before the end of the current term. If terminated, this Contract ends on the last day of the then-current term. I may terminate my service by calling ADT at [phone number]."
+- [1] "NO CONTRACT TERMINATION CHARGES ARE DUE IF I TERMINATE, OR IF ADT CANCELS, DURING THE THIRTY (30)-DAY RENEWAL PERIOD(S)."
+- [1] "I WILL PAY ADT 75% OF THE TOTAL REMAINING MONTHLY CHARGES"
+- [3] "If I object in writing to the increase within thirty (30) days of receiving notice of the increase, and if ADT does not waive the increase, then I may terminate this Contract effective thirty (30) days after ADT’s receipt of my written notice of termination."
+- [2] "For your security, we cannot accept cancellation requests via email."
+
+The sample residential contract refers to a "required written termination notice set forth in Paragraph 1", while Paragraph 1 names calling. The optional QSP plan can be ended by written notice. No mailing address for cancellation was found.
+
+#### Genesis Health Clubs
+
+
+Most direct requests met a browser check. The readable membership and contact pages did not state how to cancel a membership. Third-party sites were not used.
+
+#### Mediacom
+
+- [1] "You can cancel any or all Services at any time, for any reason, without extra fees by calling us at [phone number] or visiting a local office."
+- [1] "You can also manage many changes using your online account either on our website or using the Mediacom Xtream1 app."
+
+#### Symetra
+
+- [1] "You can cancel your coverage for any reason during the life of the policy if you decide you no longer want it. Contact Customer Service at [phone number] or send us a message."
+- [1] "If the date you cancel is within your 30-day Free-Look Period, you will receive a full refund."
+- [1] "If you are outside the 30-day Free-Look Period and already paid premium that applies beyond the month of your cancellation, we will refund that unused premium."
+
+#### Trupanion
+
+- [1] "Can I cancel my Trupanion pet insurance policy at any time?"
+- [1] "You can do this by calling directly at [phone number] or emailing us at [email address]."
+- [1] "The primary pet parent listed on the policy is the only one authorized to cancel."
+
+#### Terminix
+
+- [1] "until the fifth business day following Terminix’s receipt from Purchaser of a written notice to cancel such authorization. Purchaser understands that cancellation of this authorization does not cancel Purchaser’s obligations under this Agreement."
+
+The quote concerns only the authorization for automatic payments.
+
+#### Aptive
+
+- [3] "Cancellation during the initial term requires payment to Aptive of the total discount received, up to $199."
+
+#### Passport America
+
+- [1] "Due to discounts received, all sales are final. Refunds may be issued within 30 days from purchase or renewal, upon management approval. Upon return of materials, a $10 or 15% (whichever is greater) processing fee will apply."
+
+#### Alder
+
+
+The pages read were the home, contact and regulatory pages.
+
+#### Healthy Paws
+
+
+The page showed "Service Temporarily Unavailable" on 31 Dec 2026 and again on 1 Jan 2027. No conclusion can be drawn.
+
+#### Delta Dental of Ohio
+
+
+Direct requests were refused with HTTP 403. Another read returned a general member page without cancellation text. No conclusion can be drawn.
+
+#### HughesNet (home subscriber agreement)
+
+- [1] "you may cancel your subscription to your Hughesnet service plan(s) and this Agreement at any other time and for any reason on written notice to Hughes."
+- [1] "If you wish to terminate your service, contact our Billing Department at [phone number]."
+- [1] "IF YOU END YOUR SERVICE SOONER, OR WE TERMINATE YOUR SERVICE FOR BREACH BY YOU, YOU MUST PAY UP TO $400 AS A SERVICE TERMINATION FEE"
+- [1] "To cancel this transaction, you must mail or deliver a signed and dated copy of this cancellation notice, or any other written notice, by no later than midnight three business days (five business days if you are a California resident and are sixty-five (65) years of age or older) from the date of transaction (in the case of mail with the postmark sufficing as proof of timeliness) to Hughes Network Systems, LLC, at: Hughes Network Systems, LLC Attention: Hughesnet Cancellation 11717 Exploration Lane Germantown, MD 20876-2799"
+
+This is the subscriber agreement for customers who subscribed on or after 8 Jul 2025. The agreement does not specify how general written notice must be delivered. Another address in the agreement, "Hughesnet Customer Service, 11717 Exploration Lane, Germantown, MD 20876", is given for notices of claim.
+
+#### Massage Envy
+
+- [1] "Contact your home location if you wish to cancel your membership."
+- [1] "A membership is typically for a twelve (12) month term. Renewal is typically automatic unless you inform the franchised location at the end of the initial contract term."
+
+#### Old Republic Home Protection (outside Washington)
+
+- [1] "For states not listed in the state-specific Cancellations and Amendments section below, the following terms will apply: This Plan Contract is non-cancelable, except for the following reasons:"
+- [1] "If the Plan Contract is canceled, you will receive a pro-rata refund of the unexpired portion of the Plan Term, less any service costs incurred and a fifty dollars ($50) processing fee."
+- [1] "Alabama: You may cancel this Plan Contract at any time by notifying Old Republic Home Protection (“ORHP”) in writing by email ([email address])."
+
+Sample contract, form 7.2D (01/2026). General exceptions are nonpayment, fraud or misrepresentation, breach, or mutual agreement. State sections differ; the customer's own state section should be read.
+
+#### 2-10 Home Buyers Warranty
+
+- [1] "Yes, you can cancel at any time."
+- [2] "You may cancel your Plan Agreement at any time for any reason by contacting us via telephone. If you cancel this Plan Agreement, such cancellation will be effective immediately."
+- [1] "If you cancel your plan agreement after 30 days, you'll receive a prorated refund of any agreement fees you paid for the rest of the agreement term, minus an administrative fee of up to one month's payment (where permitted by law) and any service or claims costs incurred by 2-10."
+- [3] "Unless otherwise provided in Section IX for your state, (1) a $75 administrative fee applies to cancelation"
+
+The company's fee statements differ: the help page says up to one month's payment, while the older sample contract [3] says $75 unless the state section differs. Contract [2] is linked from the current contracts page, https://www.2-10.com/contracts/.
+
+#### AAA Northeast
+
+- [1] "Complete the form below, call us at [phone number], or chat live with us."
+- [1] "Please allow up to 10 days for your request to be processed."
+
+#### AAA Club Alliance
+
+- [1] "Please have the Primary Member call our Member Services department at [phone number] to cancel or remove a household member."
+- [2] "Follow your club’s steps for canceling via online request form, by phone with a AAA representative, or by visiting your local AAA Store."
+
+#### Vivint
+
+- [1] "Customers wishing to cancel their Vivint services should call the Vivint Customer Service Team at [phone number] for assistance."
+- [2] "You can cancel a Vivint service or subscription by calling Vivint Customer Service at [phone number] during normal business hours (Mountain Time) to initiate the cancellation process. That subscription will be cancelled within 30 days of our receiving your request."
+- [2] "If you have an active multi-month subscription to a Vivint service, you may have to pay an early termination fee"
+
+A separate Vivint Protection Plan document, issued by Asurion, also allows cancellation by writing to Vivint, Inc. 4931 North 300 West, Provo, UT 84604. That address is for the protection plan; it was not found as an address for cancelling Vivint monitoring services.
+
+### Gaps in Part 4
+
+- Healthy Paws and Delta Dental of Ohio: cancellation pages could not be read.
+- Genesis Health Clubs, Terminix, Aptive and Alder: the readable company pages did not give the method for cancelling the service or membership.
+- Symetra, Trupanion and HughesNet: only the product or agreement named above was checked; other policies from the same company may differ.
