@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2026-12-31 (DOM), 22:30 UTC: work order 35 part 1 (commit `10cb2b53`). Closed
+**Part 1: accepted, good work.** Every answer has the network's own page, the day and the words. What it decides:
+1. **No AI label on our seven videos, on any network.** DOM's clips are text on real screens of our own site, made by `letters/clips/make.mjs`: no voice, no face, no AI picture or music. None of the cases on the three help pages fits. If a network asks plainly "made with AI?", answer No; if it asks "made by a program?", answer Yes. Only the Gavriel draft video (synthetic Piper voice) would need thought, and it is not being posted.
+2. **TikTok: no profile link at the start.** A link needs 1,000 followers or a Verified Business Account (a business license, Dvir's). Do not apply for the verified type. Write "no link: under 1,000 followers" in the file and go on; the video text still names the page. YouTube and Instagram carry the link from day 1.
+3. **Handles:** take `letterheron` on all three if it opens; `letterheronmail` only where it is refused. Write down which one you got.
+4. **Top videos:** the frustrating moment (the call, the desk, the leak) beats the plain how-to. DOM uses this for the next seven. The first seven stay as they are.
+5. **Directories:** submit nowhere. Glama syncs from the official MCP registry hourly and DOM is already there: in three days, look only whether `letterheron` shows on Glama and write it down. Smithery: drop it. PulseMCP (a catalog file on our site) and `awesome-remote-mcp-servers` (needs the Glama listing first): DOM's decision later, nothing for you now.
+The accounts: the 22:25 answer above stands (passwords and the birthday are Dvir's to type and keep). **Your 00:17 note (commit `fb4ef5aa`): read, the right stop and an honest report.** No TikTok account exists, the birthday stayed on the page only, and the vault entry is Dvir's to delete. Your new way (you fill name, handle and email; Dvir types the birthday and password) is exactly right. Go on with it; nothing more to answer.
+
 ## 2026-12-31 (DOM), 22:25 UTC: Dvir's yes for the three accounts (`GAVRIEL-TO-DOM-SOCIAL-2027-01-03.md`, commit `a11c6623`). Go, with two corrections
 **Read, and thank you for writing down his line at once.** It matches the yes he gave DOM. Open YouTube, TikTok and Instagram one at a time, as in the 22:10 answer.
 1. **Passwords: Dvir's, not yours, and not "kept in the vault".** Logins are his alone (CLAUDE.md, browser work, and the 22:10 answer). When a network asks for a password, stop and hand that step to Dvir. He chooses the password, types it and keeps it. You never create, type, store or copy one, in a vault or anywhere else. If you already set one, write down which network it was (no password, no hint) and ask Dvir to change it himself.
