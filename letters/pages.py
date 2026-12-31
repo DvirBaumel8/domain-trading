@@ -221,6 +221,31 @@ def _companies(cfg):
             f'<div class="card scroll"><table><thead><tr><th scope="col">Company</th><th scope="col">Free ways to cancel</th><th scope="col">A letter counts from</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
+def _addresses(cfg):
+    """/cancel, for a person and for a site that wants to quote it: the address each company gives, its source and the day we read it, and who names no letter at all."""
+    shown = [companies.COMPANIES[k["slug"]] | {"path": k["path"]} for k in letter.open_kinds(cfg).values() if "slug" in k]
+    if not shown:
+        return ""
+    def day(c):
+        d = datetime.date.fromisoformat(c)
+        return f"{d:%b} {d.day}, {d.year}"
+    def office(c):
+        if "office" not in c:
+            return "No single address: use the one in your agreement or of your own club"
+        name, line1, line2, city, state, code = c["office"]
+        return ", ".join(x for x in (name, line2, line1, f"{city}, {state} {code}") if x)
+    count = lambda test: sum(1 for c in shown if test(c))
+    said = (f"<ul><li><b>{count(lambda c: c['ways'])} of {len(shown)}</b> name a free way to cancel, so look there first.</li>"
+            f"<li><b>{count(lambda c: 'office' not in c)} of {len(shown)}</b> give no single mailing address. The head office you find in a search can be the wrong place.</li>"
+            f"<li><b>{count(lambda c: c.get('proof'))} of {len(shown)}</b> ask for certified mail.</li>"
+            f"<li><b>{count(lambda c: not c['counts'])} of {len(shown)}</b> do not say if a letter counts from the day you mail it or the day it arrives. Then send it early.</li></ul>")
+    rows = "".join(f'<li><b><a href="{c["path"]}">{e(c["name"])}</a></b><br>{e(office(c))}<br><span class="soft"><a href="{e(c["source"])}" rel="nofollow">Its own page</a>, read {day(c["read"])}</span></li>' for c in shown)
+    none = "".join(f'<li><b>{e(name)}</b><br>{e(how)}<br><span class="soft"><a href="{e(source)}" rel="nofollow">Its own page</a>, read {day(read)}</span></li>' for name, how, source, read in companies.NO_LETTER)
+    return (f'<h2>What we found</h2>{said}<h2 id="addresses">Where to mail a cancellation letter</h2><p>The address each company gives for a cancellation. Your own agreement comes first.</p><ul class="list card places">{rows}</ul>'
+            f'<h2 id="no-letter">Companies that name no letter</h2><p>We read these too. A letter is not among the ways they name, so use theirs. We have no ready letter for them.</p><ul class="list card places">{none}</ul>'
+            f'<p class="soft">You may quote these lists with a link to this page. Something changed? Tell us: {contact(cfg, "", "A company changed its rules")}.</p>')
+
+
 def _links(kinds):
     return f'<ul class="list card">{"".join(f"""<li><a href="{k["path"]}">{e(k["title"])}</a></li>""" for k in kinds)}</ul>'
 
@@ -228,9 +253,9 @@ def _links(kinds):
 def cancel(cfg):
     kinds = [k for k in letter.open_kinds(cfg).values() if k.get("group") == library.CANCEL and "slug" not in k]
     ready = f"<h2>Any other company</h2><p>You add the address from your contract or your last bill.</p>{_links(kinds)}" if kinds else ""
-    return page(cfg, "Cancellation letters: we write, print and mail it for you", f"""<h1>Cancel it in writing</h1>
-<p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{_companies(cfg)}{ready}""",
-                index=True, path="/cancel", about="Cancel a gym, a service or a contract by mail. What each company says about cancelling, where the letter goes, and a ready letter we print and mail.")
+    return page(cfg, "Cancellation letter: where to mail it, by company, and we send it", f"""<h1>Cancel it in writing</h1>
+<p class="lead">Many companies let you cancel online for free: try that first. When they ask for a letter, or you want proof, we print and mail it.</p>{_companies(cfg)}{_addresses(cfg)}{ready}""",
+                index=True, path="/cancel", about="Where to mail a cancellation letter: the address each company gives, the free ways to cancel, and which companies name no letter. Read on their own pages.")
 
 
 DECLINED = ("Your card was declined", "Nothing was charged and nothing was mailed. Try again, with another card if you can.")

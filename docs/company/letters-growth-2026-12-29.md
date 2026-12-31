@@ -39,6 +39,8 @@ One sentence for the whole site: **the right letter, to the right address, with 
 - **Wrong with us and fixed the same night:** 42 letter pages had one link to them, from the home page; now each has at least six. Google had no fact that says our name is "Letter Heron"; now the home page says it. There was no page for "send certified mail online" (about 1,600 US searches a month, the closest search to what we sell); now `/certified-mail`. The titles of the file, own-words and cancel pages had no search words; now they do.
 - **Not built, on purpose:** many pages for "mail a PDF": eight rivals fill that first page, and near-copies of one page are what Google calls doorway pages. The file page itself is the page for that search.
 - **What to expect:** our own name, in days to weeks. A small exact search ("City Sports Club cancellation address"), 1 to 3 months. "Send certified mail online", a year or not at all, without links from other sites. Links are now the weakest part: we have none. Hack'celeration and SaaSHub are the first two.
+- **Something to link to, built 31 Dec:** `/cancel` is now a list to quote: the mailing address each of 19 companies gives, its source, the day we read it, and six companies that name no letter at all. 16 of the 19 name a free way, 5 give no single address, 12 do not say which day a letter counts from.
+- **First reading, 31 Dec:** Google lists at least 10 of our pages one day after the opening; none is on page one yet for the five customer searches, nor for "letter heron" (work order 32).
 - **Next number:** pages in Google's index, 7 January (work order 32).
 
 ## 4. Paid ads: only as a small, capped test

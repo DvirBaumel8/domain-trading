@@ -823,6 +823,18 @@ class Upload(unittest.TestCase):
         self.assertEqual(list(config.prices("company-club-fitness")), ["certified_receipt"])   # Club Fitness asks for a return receipt
         self.assertIn('value="Box 1210"', pages.form(cfg, "company-club-fitness", {}, {}))
 
+    def test_the_address_list_has_every_source_and_sells_nothing_to_companies_that_name_no_letter(self):
+        cfg = config.Config(LIVE)
+        html = pages.cancel(cfg)
+        for c in companies.COMPANIES.values():
+            self.assertIn(html_text(c["source"]), html)
+            if "office" in c:
+                self.assertIn(html_text(c["office"][1]), html)
+        for name, how, source, read in companies.NO_LETTER:
+            self.assertIn(source, html)
+            self.assertNotIn(name, [c["name"] for c in companies.COMPANIES.values()])
+            self.assertNotIn("letter", how)
+
     def test_companies_table_says_free_ways_and_which_day_counts(self):
         html = pages.cancel(config.Config(LIVE))
         self.assertIn(f"What {len(companies.COMPANIES)} companies ask for", html)

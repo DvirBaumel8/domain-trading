@@ -13,6 +13,16 @@ Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Oneli
 its only address is for dispute rules), Veritas vehicle protection (no way to cancel named; only a corporate address)."""
 import library
 
+# Companies whose own page names other ways and no letter: (name, what the page says, source, read). Shown on /cancel, so that nobody pays for a letter by mistake.
+NO_LETTER = (
+    ("ADT", "By phone, or a form in your online account if you bought the system online. Not by email.", "https://help.adt.com/s/article/How-Do-I-Cancel-My-ADT-Monitoring", "2026-12-29"),
+    ("DIRECTV", "By phone. Online for service over the internet, and in some states for satellite too.", "https://www.directv.com/customer/cancel-help", "2026-12-29"),
+    ("LawnStarter", "In the app or your online account, at least 48 hours before the next service.", "https://www.lawnstarter.com/blog/lawnstarter/how-to-transfer-lawnstarter-service/", "2026-12-30"),
+    ("Onelife Fitness", "At the front desk of the club, or by email to Member Services.", "https://www.onelifefitness.com/faq", "2026-12-30"),
+    ("SiriusXM", "In your online account, by chat or by phone, at least 24 hours before the renewal.", "https://www.siriusxm.com/help/manage-or-cancel-service", "2026-12-29"),
+    ("Xfinity", "By phone, a call you schedule, or a visit to a store.", "https://www.xfinity.com/cancel", "2026-12-29"),
+)
+
 COMPANIES = {
     "la-fitness": {
         "ways": ("online", "in person"), "counts": "postmark",
