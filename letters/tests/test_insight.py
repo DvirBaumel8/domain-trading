@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import app
 import config
 import insight
+import journey
 import stats
 from tests.test_letters import GOOD
 
@@ -47,9 +48,9 @@ class Counting(unittest.TestCase):
     def test_search_words_keep_letters_only(self):
         self.view(page="/", q="Refund 4111-1111 a@b.c", n=0)
         row = json.loads(self.it._run("SELECT data FROM views")[0][0])
-        self.assertEqual((row["search"], row["hits"]), ("refund a b c", 0))
+        self.assertEqual((row["search"], row["hits"]), ("refund", 0))
         self.clock.t += 1
-        self.assertEqual(self.it.report(1, {})["searches"], [{"words": "refund a b c", "found": False, "times": 1}])
+        self.assertEqual(self.it.report(1, {})["searches"], [{"words": "refund", "found": False, "times": 1}])
 
     def test_the_same_page_view_is_one_row_and_tomorrow_is_a_new_visitor(self):
         v = seen()
@@ -63,6 +64,26 @@ class Counting(unittest.TestCase):
         self.view()
         self.assertEqual(len({r[0] for r in self.it._run("SELECT visitor FROM views")}), 2)
         self.assertEqual(len(self.it._run("SELECT * FROM salt")), 1)
+
+    def test_the_path_through_a_page_keeps_only_our_own_words(self):
+        self.view(tr=[[1, "s", 0, 0], [5, "m", 500, 300], [9, "f", 0, 0, "account"], [30, "o", 1, 0, "account"], [31, "o", 1, 0, "Dana Miller"], [40, "x", 500, 900, "p, The short answer"], [50, "k", 2000, -4, "button: Continue"],
+                      [51, "z", 1, 1], ["a", "k"], "junk", [60, "s", 0, 1200, "Dana Miller"]], ht=2000, h=800)
+        self.assertNotIn("Dana", self.all_text() + json.dumps(self.it._run("SELECT * FROM trails")))
+        self.clock.t += 1
+        latest = self.it.report(1, {})
+        self.assertEqual(latest["dead_clicks"], [{"page": "/cancel/gym", "where": "p, The short answer", "times": 1}])
+        views = self.it.visit(latest["latest"][0]["visit"])
+        self.assertEqual([(t, w) for t, w, _ in journey.story(views[0])], [(1, "f"), (3, "o"), (4, "x"), (5, "k"), (6, "s")])
+        self.assertIn("100%", journey.story(views[0])[-1][2])
+        page = journey.visit(views, 1, {"/cancel/gym"})
+        self.assertIn("/cancel/gym", page)
+        self.assertNotIn("/cancel/gym&quot;", journey.visit(views, 1, set()))                  # a page that is not public is never framed
+        self.assertEqual(len(self.it.paths("/cancel/gym", True, 1)), 1)
+        self.assertEqual(self.it.paths("/cancel/gym", False, 1), [])
+        self.assertIn("data-replay", journey.click_map("/cancel/gym", True, self.it.paths("/cancel/gym", True, 1), 1, {"/cancel/gym"}))
+        self.clock.t += insight.KEEP_TRAILS + 5
+        self.it.forget()
+        self.assertEqual(self.it._run("SELECT (SELECT COUNT(*) FROM trails), (SELECT COUNT(*) FROM views)")[0], (0, 1))
 
     def test_bots_floods_and_broken_answers_are_refused(self):
         self.assertFalse(self.view(agent="Googlebot/2.1"))
@@ -145,6 +166,12 @@ class Site(unittest.TestCase):
         status, headers, body = self.ask("GET", "/stats?days=abc", Authorization="Bearer " + WORD)
         self.assertEqual((status, headers["Cache-Control"]), (200, "no-store"))
         self.assertIn("שילמו".encode(), body)
+        visit = report["latest"][0]["visit"]
+        self.assertEqual(report["latest"][0]["steps"][0]["page"], "/cancel/gym")
+        self.assertEqual(self.ask("GET", f"/stats?visit={visit}")[0], 401)
+        for path, wanted in ((f"/stats?visit={visit}", 200), ("/stats?visit=" + "0" * 16, 404), ("/stats?map=/cancel/gym", 200), ("/stats?map=/nowhere", 200)):
+            self.assertEqual(self.ask("GET", path, Authorization="Bearer " + WORD)[0], wanted, path)
+        self.assertEqual([self.ask("GET", p)[1]["X-Frame-Options"] for p in ("/cancel/gym", page, "/stats")], ["SAMEORIGIN", "DENY", "DENY"])        # only our own site may frame a page, and never a customer's letter
 
     def test_a_broken_counter_never_stops_a_customer(self):
         was, self.handler.seen = self.handler.seen, object()

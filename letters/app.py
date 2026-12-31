@@ -16,6 +16,7 @@ import config
 import info
 import guides
 import insight
+import journey
 import letter
 import limits
 import look
@@ -29,7 +30,7 @@ from store import Store
 
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
-FONT, FORM_JS, SEEN_JS, AGENT_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "card.png"))
+FONT, FORM_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "replay.js", "card.png"))
 MOVED = {"/faq": "/help"}
 SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
@@ -76,14 +77,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False, frames=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         if self.svc.cfg.base_url.startswith("https://"):
             self.send_header("Strict-Transport-Security", "max-age=31536000")
         for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
-                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors 'none'")):
+                     ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "SAMEORIGIN" if public else "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors " + ("'self'" if public else "'none'") + ("; frame-src 'self'" if frames else ""))):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
@@ -117,6 +118,11 @@ class Handler(BaseHTTPRequestHandler):
         start = time.perf_counter()
         self.handle_one("GET")
         _TOOK.append((time.perf_counter() - start) * 1000)
+        try:
+            if self.seen:
+                self.seen.read(self.path.partition("?")[0], *self.who())
+        except Exception as e:
+            opslog.log("count_failed", "warning", kind=type(e).__name__)
 
     do_HEAD = do_GET
 
@@ -190,6 +196,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.look(get)
         if get and path == "/seen.js":
             return self.reply(200, SEEN_JS, "text/javascript; charset=utf-8", keep=True)
+        if get and path == "/replay.js":
+            return self.reply(200, REPLAY_JS, "text/javascript; charset=utf-8", keep=True)
         if get and path == "/stats":
             return self.stats()
         if get and path == "/style.css":
@@ -259,20 +267,20 @@ class Handler(BaseHTTPRequestHandler):
         def use(name, args):
             if name == "create_letter" and (not self.limits.ok("draft-assistant", self.who()[0], limits.ASSISTANT_DRAFTS) or not self.limits.ok("drafts-assistants", "", limits.ASSISTANTS_DRAFTS)):
                 raise mcp.Problem("Too many letters right now. Please try again in an hour. Nothing was charged.", code="try_later")
-            fine = False
             try:
                 with _OPENING if large else contextlib.nullcontext():
                     out = agents.call(svc, name, args)
-                fine = True
-                return out
-            finally:
-                self.note(name if fine else name + "_problem")
+            except mcp.Problem as e:
+                self.note(name + "_problem", *agents.trace(name, args, problem=e))
+                raise
+            self.note(name, *agents.trace(name, args, out))
+            return out
         if path == "/mcp":
             if get:
                 return self.reply(405, "", "text/plain; charset=utf-8")
             status, out = mcp.answer(raw, agents.server(svc.cfg), agents.RULES, agents.tools(), use)
             if name := mcp.client(raw):
-                self.note("connected", name)
+                self.note("connected", who=name)
             return self.reply(status, json.dumps(out) if out else "", "application/json")
         asked, code = dict(parse_qsl(self.path.partition("?")[2], max_num_fields=20)), re.fullmatch(r"/api/letters/([A-Za-z0-9_-]{32})", path)
         try:
@@ -282,11 +290,11 @@ class Handler(BaseHTTPRequestHandler):
                 out = use("find_letter", asked)
             elif get and code:
                 out = use("get_letter_status", {"letter_url": code[1]})
-            elif not get and path == "/api/letters":
+            elif not get and path in ("/api/letters", "/api/feedback"):
                 args = json.loads(raw.decode("utf-8"))
                 if not isinstance(args, dict):
                     raise ValueError
-                out = use("create_letter", args)
+                out = use("create_letter" if path == "/api/letters" else "tell_us_why_not", args)
             else:
                 return wrong(404, "not_found", "There is nothing here. See /openapi.json.")
         except mcp.Problem as e:
@@ -295,11 +303,11 @@ class Handler(BaseHTTPRequestHandler):
             return wrong(400, "not_json", "The body must be a JSON object.")
         return self.reply(200, json.dumps(out), "application/json")
 
-    def note(self, what, who=""):
-        """Counting never stands in the way: what assistants do, and the name a program gives itself."""
+    def note(self, what, letter="", words="", who=""):
+        """Counting never stands in the way: what assistants do, what became of their letters, and the name a program gives itself."""
         try:
             if self.seen:
-                self.seen.assistant(what, who)
+                self.seen.assistant(what, *self.who(), who=who, letter=letter, words=words)
         except Exception as e:
             opslog.log("count_failed", "warning", kind=type(e).__name__)
 
@@ -338,8 +346,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, json.dumps({"error": {"code": "password_needed", "message": "At least 20 characters.", "details": {"sha256": stats.digest(word), "received": "nothing" if not word else "ok" if stats.digest(word) else "too short, or not a Bearer or Basic password"}}}), "application/json", ask=True)
         days = int(asked["days"]) if asked.get("days", "").isdigit() and 1 <= int(asked["days"]) <= 365 else 7
         kinds = {p: k for p, k in letter.PATHS.items() if k in letter.open_kinds(cfg)}
+        shown = {*SIMPLE, *kinds, *pages.subjects(cfg)}
+        if re.fullmatch(r"[0-9a-f]{16}", asked.get("visit", "")):
+            views = self.seen.visit(asked["visit"])
+            if not views:
+                return self.say(404, "Not found", "This visit is not here any more.")
+            return self.reply(200, json.dumps(journey.facts(views)), "application/json") if "json" in asked else self.reply(200, journey.visit(views, days, shown), frames=True)
+        if asked.get("map") in shown:
+            phone = asked.get("phone", "1") == "1"
+            return self.reply(200, journey.click_map(asked["map"], phone, self.seen.paths(asked["map"], phone, days), days, shown), frames=True)
         report = self.seen.report(days, kinds, self.svc.store.sold(self.svc.store.now() - days * 86400))
         if "json" in asked:
+            for x in report["latest"]:
+                x["steps"] = journey.facts(self.seen.visit(x["visit"]))
             return self.reply(200, json.dumps(report), "application/json")
         return self.reply(200, stats.page(cfg.brand, report))
 
@@ -360,6 +379,8 @@ class Handler(BaseHTTPRequestHandler):
         if get and not part:
             if order["status"] == "paying":
                 self.step("came_back_unpaid", order["kind"])
+            if order["status"] == "draft" and order["values"].get("assistant"):
+                self.note("opened", order["kind"])
             return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order), self.svc.second(order)))
         if get and part == "/letter.pdf" and order["values"]:
             pdf = self.svc.pdf(order, preview=True)
@@ -380,6 +401,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise Busy()
             card = (self.form() or {}).get("way") != "paypal"
             self.step("pay_clicked", order["kind"], service=order["service"])
+            if order["values"].get("assistant"):
+                self.note("pay_clicked", order["kind"])
             try:
                 return self.go(self.svc.pay(order, card) or here)
             except (Busy, vendors.Unclear, vendors.Refused) as e:
@@ -391,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
             if order["status"] == "paying" and (now["status"] != "paying" or now["result"].get("declined")):
                 self.step("card_declined" if now["status"] == "paying" else "paid", order["kind"], service=order["service"])
                 if now["status"] != "paying" and order["values"].get("assistant"):
-                    self.note("paid")
+                    self.note("paid", order["kind"])
         return self.go(here)
 
 

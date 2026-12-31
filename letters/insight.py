@@ -5,9 +5,14 @@ import collections, datetime, hashlib, hmac, json, re, secrets, sqlite3, statist
 from zoneinfo import ZoneInfo
 
 KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 20_000, 300        # days kept; rows a day; page views and steps of one visitor a day
-MAX_BODY = 6000
+MAX_BODY = 40_000
+KEEP_TRAILS, MAX_TRAILS = 30 * 86400, 1000        # the path of the mouse and the clicks, for the replay (`journey.py`): days kept, and page views a day that have one
 STEPS = ("bad_form", "letter_made", "pay_clicked", "pay_full", "pay_not_opened", "paid", "card_declined", "came_back_unpaid")
 _BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget|monitor|scan|http", re.I)
+# Programs of AI companies that read our pages: on behalf of a person who asked just now, or to learn the site.
+_ASKED = re.compile(r"ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|DuckAssistBot|Meta-ExternalFetcher|Gemini-Deep-Research|Google-Agent|Amzn-User|Grok-User|xAI-User", re.I)
+_LEARNS = re.compile(r"GPTBot|OAI-SearchBot|ClaudeBot|Claude-SearchBot|PerplexityBot|Google-CloudVertexBot|Meta-ExternalAgent|Applebot|Amazonbot|CCBot|bingbot|Googlebot|GrokBot|xAI", re.I)
+_CHECK = "letterheron-check"                                 # our own checks of the live site call themselves this, and are not counted
 _ID, _WORD, _HOST = re.compile(r"[0-9a-f-]{36}"), re.compile(r"[A-Za-z0-9_.-]{1,40}"), re.compile(r"[a-z0-9.-]{1,80}(:\d+)?")
 _ZONE, _LANG = re.compile(r"[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}|UTC"), re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})*")
 _US = re.compile(r"America/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Boise|Anchorage|Juneau|Sitka|Nome|Adak|Menominee|Indiana/.*|Kentucky/.*|North_Dakota/.*)|Pacific/Honolulu")
@@ -15,8 +20,16 @@ _OURS = ("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")        # the clock of the 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS views (id TEXT PRIMARY KEY, t INTEGER NOT NULL, visitor TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS steps (t INTEGER NOT NULL, visitor TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trails (id TEXT PRIMARY KEY, t INTEGER NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS assistants (t INTEGER NOT NULL, what TEXT NOT NULL, who TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS views_t ON views(t); CREATE INDEX IF NOT EXISTS steps_t ON steps(t);"""
+
+
+def program(agent):
+    """Who a program says it is, in one word."""
+    a = agent or ""
+    known = _ASKED.search(a) or _LEARNS.search(a)
+    return known[0] if known else "in a browser" if a.startswith("Mozilla") else (re.match(r"[A-Za-z][\w.-]{0,39}", a) or ["unknown"])[0]
 
 
 def device(agent):
@@ -36,9 +49,22 @@ def _match(rule, x):
     return x if isinstance(x, str) and rule.fullmatch(x) else ""
 
 
-def _search(x):
-    """The words of the letter search box: letters only, so no number of any kind is kept."""
-    return " ".join(re.sub(r"[^a-z]+", " ", x.lower()).split())[:40] if isinstance(x, str) else ""
+def plain(x):
+    """The words somebody searched with, a person in the search box or an assistant: letters only, so no number of any kind is kept, and no email."""
+    return " ".join(re.sub(r"\S*@\S*|[^a-z]+", " ", x.lower()).split())[:40] if isinstance(x, str) else ""
+
+
+def _trail(x, fields):
+    """The path through a page (`seen.js`), only in the form we know: numbers, our own field names, and the words of our own buttons and headings."""
+    out = []
+    for step in x[:750] if isinstance(x, list) else ():
+        if not isinstance(step, list) or not 4 <= len(step) <= 5 or step[1] not in tuple("mkxsfoab"):
+            continue
+        words = step[4] if len(step) == 5 and isinstance(step[4], str) else ""
+        if step[1] in "fo" and words not in fields:
+            continue
+        out.append([_num(step[0], 72000), step[1], _num(step[2], 1000), _num(step[3], 60000), *([words[:90]] if words and step[1] in "kxfo" else [])])
+    return out
 
 
 class Insight:
@@ -47,6 +73,10 @@ class Insight:
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.execute("PRAGMA journal_mode=WAL"); self._db.execute("PRAGMA secure_delete=ON")
         self._db.executescript(_SCHEMA)
+        have = {r[1] for r in self._db.execute("PRAGMA table_info(assistants)")}
+        for column in ("caller", "letter", "words"):                 # 1 Jan 2027
+            if column not in have:
+                self._db.execute(f"ALTER TABLE assistants ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         self._lock, self._clock = threading.Lock(), clock
         self._paths, self._fields, self._services = set(paths), set(fields), set(services)
 
@@ -89,10 +119,24 @@ class Insight:
                 "referrer": _match(_HOST, v.get("r")).removeprefix("www."), "width": _num(v.get("w"), 10000), "touch": bool(v.get("t")), "language": _match(_LANG, v.get("l")), "zone": zone,
                 "in_us": bool(_US.fullmatch(zone)), "browser": browser, "system": system, "seconds": _num(v.get("s"), 7200), "scroll": _num(v.get("d"), 100),
                 "fields": {k: _num(s, 7200) for k, s in list(fields.items())[:40] if k in self._fields}, "last": v.get("last") if v.get("last") in self._fields else "",
-                "clicks": [c[:90] for c in clicks[:40] if isinstance(c, str)], "service": v.get("sv") if v.get("sv") in self._services else "", "sent": bool(v.get("b")), "search": _search(v.get("q")), "hits": _num(v.get("n"), 99),
+                "clicks": [c[:90] for c in clicks[:40] if isinstance(c, str)], "service": v.get("sv") if v.get("sv") in self._services else "", "sent": bool(v.get("b")), "search": plain(v.get("q")), "hits": _num(v.get("n"), 99),
                 "lcp": _num(v.get("lcp"), 60000), "ttfb": _num(v.get("tt"), 60000), "errors": _num(v.get("e"), 100), "marked": _num(v.get("bad"), 40)}
+        trail = _trail(v.get("tr"), self._fields)
+        data |= {"height": _num(v.get("ht"), 60000), "window": _num(v.get("h"), 10000), "dead": [s[4] for s in trail if s[1] == "x" and len(s) == 5][:20]}
         self._run("INSERT INTO views VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", (v["id"], int(self._clock()), visitor, page, json.dumps(data)))
+        if trail and self._run("SELECT COUNT(*) FROM trails WHERE t>? AND id<>?", (int(self._clock()) - 86400, v["id"]))[0][0] < MAX_TRAILS:
+            self._run("INSERT INTO trails VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", (v["id"], int(self._clock()), json.dumps(trail, separators=(",", ":"))))
         return True
+
+    def visit(self, visitor):
+        """Every page view of one visitor (a code that lives one day), in order, each with its path."""
+        rows = self._run("SELECT v.t, v.page, v.data, r.data FROM views v LEFT JOIN trails r ON r.id=v.id WHERE v.visitor=? ORDER BY v.t, v.rowid", (visitor,))
+        return [{"t": t, "page": p, **json.loads(d), "trail": json.loads(r or "[]")} for t, p, d, r in rows]
+
+    def paths(self, page, phone, days):
+        """The paths of everybody but us on one page, on phones or on computers, for the click map."""
+        rows = self._run("SELECT v.data, r.data FROM views v JOIN trails r ON r.id=v.id WHERE v.page=? AND v.t>? ORDER BY v.t DESC LIMIT 500", (page, int(self._clock()) - days * 86400))
+        return [{**v, "page": page, "trail": json.loads(r)} for d, r in rows if (v := json.loads(d))["zone"] not in _OURS and v["touch"] == phone]
 
     def step(self, name, kind, address, agent, **data):
         """One step of an order, seen by the server itself."""
@@ -102,14 +146,41 @@ class Insight:
         if self._room(visitor) and self._run("SELECT 1 FROM views WHERE visitor=? LIMIT 1", (visitor,)):     # a browser that is not counted has no view
             self._run("INSERT INTO steps VALUES (?,?,?,?,?)", (int(self._clock()), visitor, name, kind, json.dumps(data)))
 
-    def assistant(self, what, who=""):
-        """One thing an AI assistant did here: no visitor, no detail of the letter. `who`: the name a program gives itself."""
+    def assistant(self, what, address, agent, who="", letter="", words=""):
+        """One thing an AI assistant did here, or a person with the letter it prepared (`opened`, `pay_clicked`, `paid`). `who`: the name a program gives itself. No name, no address, no word of a letter."""
+        if (agent or "").startswith(_CHECK) or (what == "opened" and _BOT.search(agent or "bot")):
+            return
         if self._run("SELECT COUNT(*) FROM assistants WHERE t>?", (int(self._clock()) - 86400,))[0][0] < MAX_DAY:
-            self._run("INSERT INTO assistants VALUES (?,?,?)", (int(self._clock()), what[:40], re.sub(r"[^\w .-]", "", who)[:40]))
+            self._run("INSERT INTO assistants (t, what, who, caller, letter, words) VALUES (?,?,?,?,?,?)",
+                      (int(self._clock()), what[:40], re.sub(r"[^\w .-]", "", who or program(agent))[:40], self._visitor(address, agent), letter[:60], words[:200]))
+
+    def read(self, page, address, agent):
+        """An AI company's program read a page: because a person asked it now, or to learn the site."""
+        if page in self._paths or page in ("/skill.md", "/llms.txt", "/openapi.json", "/.well-known/mcp.json", "/.well-known/poppy.json"):
+            if what := "read_for_a_person" if _ASKED.search(agent or "") else "read_to_learn" if _LEARNS.search(agent or "") else "":
+                self.assistant(what, address, agent, letter=page)
+
+    def _assistants(self, since):
+        """What AI assistants did, how far their letters came, what they looked for and did not find, and why it stopped."""
+        rows = [dict(zip(("t", "what", "who", "caller", "letter", "words"), r)) for r in self._run("SELECT t, what, who, caller, letter, words FROM assistants WHERE t>? ORDER BY t", (since,))]
+        count = lambda what, *keys: [{**dict(zip(keys, k)), "times": n} for k, n in collections.Counter(tuple(r[x] for x in keys) for r in rows if r["what"] in what).most_common(30)]      # noqa: E731
+        reads, person, tools = ("read_for_a_person", "read_to_learn"), ("opened", "pay_clicked", "paid"), [r for r in rows if not r["what"].startswith("read_")]
+        calls = [r for r in tools if r["what"] not in ("opened", "pay_clicked", "paid")]
+        talks = collections.defaultdict(list)
+        for r in calls:
+            talks[r["caller"]].append(r)
+        return {"did": dict(collections.Counter(r["what"] for r in tools)), "programs": dict(collections.Counter(r["who"] for r in calls)),
+                "funnel": [{"step": "read_for_a_person", "count": sum(r["what"] == "read_for_a_person" for r in rows)}, {"step": "asked", "count": len(talks)}, {"step": "prepared", "count": sum(r["what"] == "create_letter" for r in rows)},
+                           *({"step": s, "count": len({(r["caller"], r["letter"]) for r in rows if r["what"] == s})} for s in person)],
+                "searches": [{"words": x["words"], "found": x["letter"], "times": x["times"]} for x in count(("find_letter",), "words", "letter")], "problems": count({r["what"] for r in rows if r["what"].endswith("_problem")}, "what", "words"),
+                "why_not": count(("tell_us_why_not",), "words", "letter"), "letters": count(("create_letter",), "letter"), "reads": count(reads, "what", "who", "letter"),
+                "talks": [{"time": datetime.datetime.fromtimestamp(x[0]["t"], ZoneInfo("Asia/Jerusalem")).strftime("%d.%m %H:%M"), "who": x[0]["who"], "steps": [" ".join(filter(None, (r["what"], r["letter"], r["words"]))) for r in x[:20]]}
+                          for x in sorted(talks.values(), key=lambda x: -x[0]["t"])[:20]]}
 
     def forget(self):
         old = int(self._clock()) - KEEP
         self._run("DELETE FROM views WHERE t<?", (old,)); self._run("DELETE FROM steps WHERE t<?", (old,)); self._run("DELETE FROM assistants WHERE t<?", (old,))
+        self._run("DELETE FROM trails WHERE t<?", (int(self._clock()) - KEEP_TRAILS,))
 
     # ------------------------------------------------------------------ the report
     def report(self, days, kinds, orders=()):
@@ -118,7 +189,7 @@ class Insight:
         (old, _, _), (new, ours, machines) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
         out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
                "totals": self._totals(*new, kinds), "before": self._totals(*old, kinds), "ours": ours, "machines": machines,
-               "assistants": {name: dict(self._run(f"SELECT {column}, COUNT(*) FROM assistants WHERE t>? AND {column}<>'' GROUP BY 1 ORDER BY 2 DESC LIMIT 20", (now - days * 86400,))) for name, column in (("did", "what"), ("programs", "who"))}}
+               "assistants": self._assistants(now - days * 86400)}
         views, steps = new
         people = collections.defaultdict(list)
         for v in views:
@@ -128,6 +199,7 @@ class Insight:
             done[s["name"]].add(s["visitor"])
         first = {p: vs[0] for p, vs in people.items()}
         out["latest"] = self._latest(people)
+        out["dead_clicks"] = [{"page": p, "where": w, "times": n} for (p, w), n in collections.Counter((v["page"], w) for v in views for w in v.get("dead", ())).most_common(30)]
         out["by_day"] = self._by_day(views, now, days)
         out["funnel"] = self._funnel(people, done, kinds)
         out["letters"] = self._letters(views, steps, kinds)
@@ -169,9 +241,9 @@ class Insight:
         return ([v for v in views if v["visitor"] not in out], [s for s in steps if s["visitor"] not in out]), count(us), count(machines)
 
     def _latest(self, people):
-        """The last 20 visits one by one, while they are few: nothing here says who it was."""
-        rows = sorted(people.values(), key=lambda vs: -vs[0]["t"])[:20]
-        return [{"time": datetime.datetime.fromtimestamp(vs[0]["t"], ZoneInfo("Asia/Jerusalem")).strftime("%d.%m %H:%M"), "place": vs[0]["zone"], "source": self._source(vs[0]), "device": vs[0]["system"],
+        """The last 40 visits one by one, while they are few: nothing here says who it was."""
+        rows = sorted(people.values(), key=lambda vs: -vs[0]["t"])[:40]
+        return [{"visit": vs[0]["visitor"], "time": datetime.datetime.fromtimestamp(vs[0]["t"], ZoneInfo("Asia/Jerusalem")).strftime("%d.%m %H:%M"), "place": vs[0]["zone"], "source": self._source(vs[0]), "device": vs[0]["system"],
                  "first_page": vs[0]["page"], "pages": len(vs), "seconds": sum(v["seconds"] for v in vs), "form": any(v["fields"] for v in vs)} for vs in rows]
 
     @staticmethod

@@ -9,6 +9,7 @@ import base64, binascii, re
 import companies
 import config
 import info
+import insight
 import letter
 import mcp
 import pages
@@ -18,12 +19,16 @@ from service import Busy
 SIDES = {"name": "name", "street": "line1", "unit": "line2", "city": "city", "state": "state", "zip": "zip"}      # the words an assistant uses: ours
 MAX_BODY = 8_000_000            # a file of 5 MB as base64
 _CODE = re.compile(r"(?:^|/order/)([A-Za-z0-9_-]{32})(?:$|[/?#])")
-_SMALL = {"of", "to", "in", "on", "my", "me", "an", "is", "it", "at", "by", "or", "we", "us", "the", "and", "you", "your", "our", "note", "not", "wont", "please", "for", "from", "with", "letter", "mail", "send", "cancel", "how", "want", "need", "write", "membership"}
+_SMALL = {"of", "to", "in", "on", "my", "me", "an", "is", "it", "at", "by", "or", "we", "us", "the", "and", "you", "your", "our", "note", "not", "wont", "please", "for", "from", "with", "letter", "mail", "send", "cancel", "how", "want", "need", "write", "membership", "club"}
 # Public half of the key that signs our entry in the official MCP registry (`server.json`). The private half is never here: a new entry may use a new pair.
 REGISTRY_PROOF = "v=MCPv1; k=ed25519; p=ktZ387HaakzSHX0QgWbp6DDsg8Kxiko5yrnuKgMG0dY="
 RULES = ("Ask the person for the details and never guess an address. Call find_letter first when the letter is about a company, a landlord, a bill or a job: there may be a ready one, "
          "or the company may not take letters at all, and then say so. Call create_letter, show the person the price, and give them review_and_pay_url. They read the letter there and pay with a card or PayPal. "
          "You cannot pay or mail for them, and nothing is mailed before they pay.")
+
+REASONS = {"price": "it costs too much", "wanted_free": "the person wanted a free way", "no_letter_needed": "there is a simpler way, like a phone call or an account page", "missing_letter": "we do not have the letter they need",
+           "missing_information": "something was not clear or not said", "outside_us": "an address is outside the United States", "needs_faster": "it has to arrive sooner", "trust": "the person was not sure about us",
+           "pay_in_chat": "the person wanted to pay without opening a page", "technical": "something did not work", "changed_mind": "the person changed their mind", "other": "something else"}
 
 
 def _side(who, text):
@@ -57,6 +62,9 @@ def tools():
         {"name": "get_letter_status", "title": "Where a letter is", "annotations": read,
          "description": "Paid or not, printed, on its way, and the USPS tracking number once there is one.",
          "inputSchema": {"type": "object", "additionalProperties": False, "required": ["letter_url"], "properties": {"letter_url": {**s, "maxLength": 300, "description": "The review_and_pay_url of the letter"}}}},
+        {"name": "tell_us_why_not", "title": "Tell us why the person did not send it", "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+         "description": "Optional. When the person decides not to use this service, or you could not do what they asked, tell us the reason in one word, so that we can improve. Send no names and no details.",
+         "inputSchema": {"type": "object", "additionalProperties": False, "required": ["reason"], "properties": {"reason": {**s, "enum": list(REASONS), "description": "; ".join(f"{k}: {v}" for k, v in REASONS.items())}, "letter": {**s, "description": "Id from find_letter, if it was about a ready letter"}}}},
     ]
 
 
@@ -93,7 +101,7 @@ def find(cfg, about):
     words = [w for w in re.findall(r"[a-z0-9]+", about.lower().replace("'", "")) if len(w) > 1 and w not in _SMALL]
     def score(name, more):
         name, more = (re.sub(r"[^a-z0-9 ]", " ", x.lower().replace("'", "")) for x in (name, more))
-        return sum(3 if f" {w} " in f" {name} " else 2 if w in name else 1 if w in more else 0 for w in words)
+        return sum(3 if f" {w} " in f" {name} " else 2 if len(w) > 3 and w in name else 1 if w in more else 0 for w in words)
     found = []
     for kind, k in letter.open_kinds(cfg).items():
         if kind in ("any", "upload"):
@@ -188,7 +196,25 @@ def call(svc, name, args):
         if not isinstance(about, str) or not about.strip():
             raise mcp.Problem("Say in a few words what the letter is about.", {"about": "is missing"})
         return find(svc.cfg, about[:200])
+    if name == "tell_us_why_not":
+        if args.get("reason") not in REASONS:
+            raise mcp.Problem("Give one of these reasons: " + ", ".join(REASONS) + ".", {"reason": "is not one of ours"})
+        return {"thank_you": True}
     return create(svc, args) if name == "create_letter" else status(svc, args)
+
+
+def trace(name, args, out=None, problem=None):
+    """(letter, words) of one call for our count: which letter, what was looked for, what was wrong. Never a detail of the letter or of a person."""
+    args = args if isinstance(args, dict) else {}
+    known = args.get("letter") if args.get("letter") in letter.KINDS else ""
+    if problem:
+        return known, ", ".join([problem.code, *sorted(problem.fields)])[:200]
+    if name == "find_letter":
+        best = [x["letter"] for x in out["ready_letters"]]
+        return best[0] if best else "takes no letter" if out["companies_that_take_no_letter"] else "", insight.plain(args["about"])
+    if name == "tell_us_why_not":
+        return known, args["reason"]
+    return (known or ("upload" if args.get("files") else "any"), "") if name == "create_letter" else ("", "")
 
 
 # ---- what we give out ------------------------------------------------------------------------------
@@ -229,7 +255,8 @@ def openapi(cfg):
         "/api/info": {"get": op("get_prices_and_rules")},
         "/api/letters": {"get": op("find_letter", parameters=[where("about", "query", "A few words: the company or the subject")]),
                          "post": op("create_letter", **{"x-openai-isConsequential": False}, requestBody={"required": True, "content": {"application/json": {"schema": by["create_letter"]["inputSchema"]}}})},
-        "/api/letters/{code}": {"get": op("get_letter_status", parameters=[where("code", "path", "The last part of review_and_pay_url")])}}}
+        "/api/letters/{code}": {"get": op("get_letter_status", parameters=[where("code", "path", "The last part of review_and_pay_url")])},
+        "/api/feedback": {"post": op("tell_us_why_not", **{"x-openai-isConsequential": False}, requestBody={"required": True, "content": {"application/json": {"schema": by["tell_us_why_not"]["inputSchema"]}}})}}}
 
 
 def skill(cfg):

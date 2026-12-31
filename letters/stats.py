@@ -33,6 +33,14 @@ def allowed(header, wanted):
     return bool(wanted) and hmac.compare_digest(digest(header), wanted)
 
 
+class Link(tuple):
+    """(address, words): a cell of a table that leads somewhere."""
+
+
+def _cell(c):
+    return f'<a href="{e(c[0])}"><bdi>{e(c[1])}</bdi></a>' if isinstance(c, Link) else f"<bdi>{e(str(c))}</bdi>"
+
+
 def _table(title, heads, rows, bar=None, note="", narrow=True):
     """Rows of cells; `bar` is the column whose size is also drawn."""
     if not rows:
@@ -41,18 +49,34 @@ def _table(title, heads, rows, bar=None, note="", narrow=True):
     head = "".join(f"<th>{h}</th>" for h in heads) + ("<th></th>" if bar is not None else "")
     body = ""
     for r in rows:
-        cells = "".join(f'<td{" class=n" if isinstance(c, int) else ""}><bdi>{e(str(c))}</bdi></td>' for c in r)
+        cells = "".join(f'<td{" class=n" if isinstance(c, int) else ""}>{_cell(c)}</td>' for c in r)
         body += f"<tr>{cells}" + (f'<td class="bar"><i style="width:{round(r[bar] / top * 100) if top else 0}%"></i></td>' if bar is not None else "") + "</tr>"
     return f'<section{"" if narrow else " class=wide-only"}><h2>{title}</h2>{f"<p class=soft>{note}</p>" if note else ""}<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></section>'
 
 
-def _field(name):
+def field(name):
     side, _, rest = name.partition("_")
     return f"{FIELD[rest]} ({'שולח' if side == 'from' else 'נמען'})" if rest in FIELD else FIELD.get(name, name)
 
 
 def _counts(d):
-    return ", ".join(f"{_field(k)} {n}" for k, n in d.items()) or "-"
+    return ", ".join(f"{field(k)} {n}" for k, n in d.items()) or "-"
+
+
+ASSISTANT = {"read_for_a_person": "קראו עמוד שלנו כי מישהו שאל", "asked": "עוזרים שהשתמשו בכלים שלנו", "prepared": "מכתבים שהכינו", "opened": "אנשים שפתחו את המכתב", "pay_clicked": "לחצו על תשלום", "paid": "שילמו"}
+WHY = {"price": "יקר מדי", "wanted_free": "רצה בחינם", "no_letter_needed": "יש דרך פשוטה יותר", "missing_letter": "אין לנו את המכתב", "missing_information": "חסר מידע", "outside_us": "כתובת מחוץ לארצות הברית", "needs_faster": "צריך מהר יותר",
+       "trust": "לא סמך עלינו", "pay_in_chat": "רצה לשלם בתוך השיחה", "technical": "תקלה", "changed_mind": "התחרט", "other": "אחר"}
+
+
+def _assistants(a):
+    two = lambda *tables: f'<div class="two" style="margin-top:14px">{"".join(tables)}</div>'      # noqa: E731
+    return (two(_table("עוזרי AI: מהשאלה ועד התשלום", ("שלב", "כמה"), [(ASSISTANT[s["step"]], s["count"]) for s in a["funnel"]], 1),
+                _table("למה לא שלחו", ("סיבה", "מכתב", "פעמים"), [(WHY.get(x["words"], x["words"]), x["letter"] or "-", x["times"]) for x in a["why_not"]], 2, "העוזר מסמן סיבה אחת מרשימה, אם הוא רוצה."),
+                _table("מה עוזרים חיפשו", ("מילים", "המכתב שמצאו", "פעמים"), [(x["words"], x["found"] or "לא נמצא", x["times"]) for x in a["searches"]], 2),
+                _table("איפה עוזרים נתקעו", ("פעולה", "מה היה חסר", "פעמים"), [(x["what"].removesuffix("_problem"), x["words"], x["times"]) for x in a["problems"]], 2),
+                _table("אילו תוכנות", ("תוכנה", "פעולות"), list(a["programs"].items()), 1),
+                _table("אילו עמודים תוכנות AI קראו", ("תוכנה", "למה", "עמוד", "פעמים"), [(x["who"], "מישהו שאל" if x["what"] == "read_for_a_person" else "ללמוד את האתר", x["letter"], x["times"]) for x in a["reads"]], 3))
+            + _table("השיחות האחרונות של עוזרים", ("מתי (ישראל)", "תוכנה", "מה עשה, לפי הסדר"), [(x["time"], x["who"], " > ".join(x["steps"])) for x in a["talks"]]))
 
 
 def page(brand, r):
@@ -73,15 +97,16 @@ def page(brand, r):
             f'<div class="two">{_table("מהכניסה ועד התשלום", ("שלב", "אנשים", "מהשלב הקודם"), funnel, 1)}'
             f'<section><h2>מבקרים לפי יום</h2><p class="soft">הכי הרבה ביום: {max(d["visitors"] for d in r["by_day"])}</p><div class="days" role="img" aria-label="מבקרים לפי יום">{chart}</div>'
             f'<div class="ends soft"><span>{r["by_day"][0]["day"]}</span><span>{r["by_day"][-1]["day"]}</span></div></section></div>'
-            + _table("הכניסות האחרונות", ("מתי (ישראל)", "שעון", "מאיפה", "מכשיר", "עמוד ראשון", "עמודים", "שניות", "טופס"),
-                     [(x["time"], x["place"], x["source"], x["device"], x["first_page"], x["pages"], x["seconds"], "כן" if x["form"] else "לא") for x in r["latest"]])
+            + _table("הכניסות האחרונות: לחיצה על השעה מראה את כל הביקור", ("מתי (ישראל)", "שעון", "מאיפה", "מכשיר", "עמוד ראשון", "עמודים", "שניות", "טופס"),
+                     [(Link((f"/stats?visit={x['visit']}&days={days}", x["time"])), x["place"], x["source"], x["device"], x["first_page"], x["pages"], x["seconds"], "כן" if x["form"] else "לא") for x in r["latest"]])
             + _table("המכתבים", ("עמוד", "ראו", "מילאו", "מכתב מוכן", "לחצו תשלום", "שילמו", "איפה עזבו", "שדות איטיים (שנ')"),
                      [(x["page"], x["people"], x["started"], x["letter_made"], x["pay_clicked"], x["paid"], _counts(x["left_at"]), _counts(x["slow_fields"])) for x in r["letters"]])
             + f'<div class="two" style="margin-top:14px">{group("מאיפה הגיעו", "sources")}{group("העמוד הראשון", "first_pages")}{group("מכשיר", "devices")}{group("דפדפן", "browsers")}{group("איפה הם (לפי שעון)", "places")}{group("שפה", "languages")}</div>'
-            + f'<div class="two" style="margin-top:14px">{_table("מה עשו עוזרי AI", ("פעולה", "פעמים"), list(r["assistants"]["did"].items()), 1)}{_table("אילו תוכנות התחברו", ("תוכנה", "פעמים"), list(r["assistants"]["programs"].items()), 1)}</div>'
-            + _table("עמודים", ("עמוד", "אנשים", "צפיות", "שניות", "גלילה %", "עזבו כאן"), [(p["page"], p["people"], p["views"], p["median_seconds"], p["median_scroll"], p["ended_here"]) for p in r["pages"]], 1, narrow=False)
+            + _assistants(r["assistants"])
+            + _table("לחצו על משהו שלא מגיב", ("עמוד", "איפה", "פעמים"), [(x["page"], x["where"], x["times"]) for x in r["dead_clicks"]], 2, "אנשים חשבו שזה כפתור או קישור.")
+            + _table("עמודים: לחיצה על עמוד מראה את מפת הלחיצות", ("עמוד", "אנשים", "צפיות", "שניות", "גלילה %", "עזבו כאן"), [(Link((f"/stats?map={p['page']}&days={days}", p["page"])) if p["page"] not in ("/order", "other") else p["page"], p["people"], p["views"], p["median_seconds"], p["median_scroll"], p["ended_here"]) for p in r["pages"]], 1, narrow=False)
             + f'<div class="two" style="margin-top:14px">{_table("על מה לחצו", ("עמוד", "לחיצה", "צפיות"), [(c["page"], c["click"], c["views"]) for c in r["clicks"]])}'
             + _table("מה חיפשו", ("מילים", "נמצא?", "פעמים"), [(s["words"], "כן" if s["found"] else "לא", s["times"]) for s in r["searches"]])
-            + _table("טעויות בטפסים", ("מכתב", "שדה", "פעמים"), [(f["letter"], _field(f["field"]), f["times"]) for f in r["form_errors"]])
+            + _table("טעויות בטפסים", ("מכתב", "שדה", "פעמים"), [(f["letter"], field(f["field"]), f["times"]) for f in r["form_errors"]])
             + _table("מהירות (אלפיות שנייה)", ("מכשיר", "צפיות", "חציון", "העשירית האיטית"), [(s["system"], s["views"], s["median_ms"], s["slowest_tenth_ms"]) for s in r["speed"]]) + "</div>"
             f'<p class="soft">עודכן {r["until"]}. תקלות סקריפט: {r["script_errors"]}. <b>בלי שעון ישראל, כלומר בלעדינו: הורדנו {r["ours"]["visitors"]} מבקרים ו-{r["ours"]["views"]} צפיות. הורדנו גם {r["machines"]["visitors"]} כניסות שנראות כמו רובוטים.</b> בלי דפדפנים שביקשו לא להיספר ובלי בוטים מוכרים. מי שחוזר ביום אחר נספר שוב.</p></main></body></html>')

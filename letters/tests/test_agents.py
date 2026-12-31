@@ -10,6 +10,7 @@ import config
 import letter
 import limits
 import mcp
+import stats
 from tests.test_letters import own_pdf
 
 ME = {"name": "Dana Miller", "street": "12 Oak St", "city": "Austin", "state": "TX", "zip": "78701"}
@@ -67,11 +68,11 @@ class Protocol(Base):
 
     def test_every_tool_says_what_it_takes_and_none_pays(self):
         tools = self.rpc("tools/list")[1]["result"]["tools"]
-        self.assertEqual([t["name"] for t in tools], ["get_prices_and_rules", "find_letter", "create_letter", "get_letter_status"])
+        self.assertEqual([t["name"] for t in tools], ["get_prices_and_rules", "find_letter", "create_letter", "get_letter_status", "tell_us_why_not"])
         for t in tools:
             self.assertFalse(t["inputSchema"]["additionalProperties"], t["name"])
             self.assertFalse(t["annotations"]["destructiveHint"])
-        self.assertEqual([t["name"] for t in tools if not t["annotations"]["readOnlyHint"]], ["create_letter"])
+        self.assertEqual([t["name"] for t in tools if not t["annotations"]["readOnlyHint"]], ["create_letter", "tell_us_why_not"])
 
     def test_another_website_cannot_use_a_visitors_browser(self):
         self.assertEqual(self.ask("POST", "/mcp", {}, **{"Sec-Fetch-Site": "cross-site"})[0], 403)
@@ -85,15 +86,32 @@ class Letters(Base):
         self.assertEqual(made["to"], ["Example Gym", "500 Main St", "Suite 4", "Dallas, TX 75201"])
         self.assertIn("Please end my membership.", made["text"])
         page = made["review_and_pay_url"].removeprefix("https://letters.example")
-        self.assertIn(b"Read it before it goes", self.ask("GET", page)[1])
+        self.assertIn(b"Read it before it goes", self.ask("GET", page, **{"User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/143.0 Safari/537.36"})[1])
         self.assertEqual(self.ask("GET", page + "/letter.pdf")[1][:5], b"%PDF-")
         self.assertEqual(self.tool("get_letter_status", {"letter_url": made["review_and_pay_url"]})[0]["paid"], False)
         self.ask("POST", page + "/pay", b"way=card")
         self.ask("GET", page + "/paid")
         now, _ = self.tool("get_letter_status", {"letter_url": made["review_and_pay_url"]})
         self.assertEqual((now["status"], now["paid"]), ("mailed", True))
-        did = self.seen.report(1, {})["assistants"]["did"]
-        self.assertEqual((did["create_letter"], did["get_letter_status"], did["paid"]), (1, 2, 1))
+        report = self.seen.report(1, {})["assistants"]
+        self.assertEqual((report["did"]["create_letter"], report["did"]["get_letter_status"], report["did"]["paid"]), (1, 2, 1))
+        self.assertEqual({s["step"]: s["count"] for s in report["funnel"]}, {"read_for_a_person": 0, "asked": 1, "prepared": 1, "opened": 1, "pay_clicked": 1, "paid": 1})
+
+    def test_we_learn_why_an_assistant_did_not_send_and_keep_no_detail(self):
+        self.tool("find_letter", {"about": "Zebra 4111 Dana@example.com"})
+        self.tool("create_letter", {"letter": "nothing", "from": {}, "to": {}, "mail": "certified"})
+        self.assertFalse(self.tool("tell_us_why_not", {"reason": "price", "letter": "deposit"})[1])
+        self.assertTrue(self.tool("tell_us_why_not", {"reason": "Dana Miller said no"})[1])
+        for agent in ("Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)", "letterheron-check"):
+            self.ask("GET", "/cancel/gym", None, **{"User-Agent": agent})
+        r = self.seen.report(1, {})["assistants"]
+        self.assertEqual(r["searches"], [{"words": "zebra", "times": 1, "found": ""}])
+        self.assertEqual(r["why_not"], [{"words": "price", "letter": "deposit", "times": 1}])
+        self.assertIn({"what": "create_letter_problem", "words": "unknown_letter, letter", "times": 1}, r["problems"])
+        self.assertEqual(r["reads"], [{"what": "read_for_a_person", "who": "ChatGPT-User", "letter": "/cancel/gym", "times": 1}])
+        self.assertEqual(len(r["talks"]), 1)
+        self.assertNotIn("Miller", json.dumps(r))
+        self.assertIn("ChatGPT-User", stats.page("X", self.seen.report(1, {})))
 
     def test_a_company_letter_uses_the_companys_own_address(self):
         found, _ = self.tool("find_letter", {"about": "cancel my LA Fitness membership"})
