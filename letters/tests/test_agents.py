@@ -185,6 +185,11 @@ class Found(Base):
         card = json.loads(self.ask("GET", "/.well-known/poppy.json")[1])
         self.assertEqual((card["protocol_version"], card["organization"]["domain"]), ("1.0", "letters.example"))
 
+    def test_the_registry_proof_is_a_public_key_and_nothing_else(self):
+        status, raw = self.ask("GET", "/.well-known/mcp-registry-auth")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(base64.b64decode(re.fullmatch(rb"v=MCPv1; k=ed25519; p=([A-Za-z0-9+/]{43}=)\n", raw)[1])), 32)
+
     def test_the_example_in_the_instructions_works(self):
         example = json.loads(agents.skill(self.svc.cfg).split("```json\n")[1].split("```")[0])
         self.assertFalse(self.tool("create_letter", example)[1])

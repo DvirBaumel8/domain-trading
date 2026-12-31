@@ -213,6 +213,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, AGENT_JS, "text/javascript; charset=utf-8", keep=True)
         if get and path in FOUND:
             return self.reply(200, json.dumps(FOUND[path](cfg), indent=1), "application/json", public=True)
+        if get and path == "/.well-known/mcp-registry-auth":
+            return self.reply(200, agents.REGISTRY_PROOF + "\n", "text/plain; charset=utf-8")
         if get and path == "/skill.md":
             return self.reply(200, agents.skill(cfg), "text/markdown; charset=utf-8", public=True)
         if path == "/mcp" or path.startswith("/api/"):

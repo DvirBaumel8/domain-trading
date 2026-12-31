@@ -19,6 +19,8 @@ SIDES = {"name": "name", "street": "line1", "unit": "line2", "city": "city", "st
 MAX_BODY = 8_000_000            # a file of 5 MB as base64
 _CODE = re.compile(r"(?:^|/order/)([A-Za-z0-9_-]{32})(?:$|[/?#])")
 _SMALL = {"of", "to", "in", "on", "my", "me", "an", "is", "it", "at", "by", "or", "we", "us", "the", "and", "you", "your", "our", "note", "not", "wont", "please", "for", "from", "with", "letter", "mail", "send", "cancel", "how", "want", "need", "write", "membership"}
+# Public half of the key that signs our entry in the official MCP registry (`server.json`). The private half is never here: a new entry may use a new pair.
+REGISTRY_PROOF = "v=MCPv1; k=ed25519; p=ktZ387HaakzSHX0QgWbp6DDsg8Kxiko5yrnuKgMG0dY="
 RULES = ("Ask the person for the details and never guess an address. Call find_letter first when the letter is about a company, a landlord, a bill or a job: there may be a ready one, "
          "or the company may not take letters at all, and then say so. Call create_letter, show the person the price, and give them review_and_pay_url. They read the letter there and pay with a card or PayPal. "
          "You cannot pay or mail for them, and nothing is mailed before they pay.")
