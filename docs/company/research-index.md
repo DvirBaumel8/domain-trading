@@ -119,7 +119,7 @@ Full lists: `docs/requests/handover-2026-12/bundle-3/kill-log.md` (company, in t
 | `first-sale-redteam-audit-2026-12-13.md` | 13 Dec | first-sale blockers from a customer view |
 | `staged-crs-2026-12-16/SHORTLIST.md`, `REPLACEMENT-SCREEN-2026-12-15.md` | 15–16 Dec | last product shortlist and its verdicts |
 | `knowledge/platform-terms.md` | 15 Dec | platform terms notes |
-| `docs/requests/GAVRIEL-TO-DOM-WO41-2027-01-01.md` | 1 Jan | which AI assistants read letterheron.com: ChatGPT (no account) reads it right; Gemini refuses only the addresses it cached while the test site was closed (fresh addresses open; CancelStamp refused too); Perplexity repeats pre-1-Jan prices and a $24.99 not ours. Fair certainty (one try each). All 112 pages re-sent by IndexNow 1 Jan; recheck 3 Jan |
+| `docs/requests/GAVRIEL-TO-DOM-WO41-2027-01-01.md` | 1 Jan | which AI assistants read letterheron.com: ChatGPT (no account) reads it right; Gemini refuses only the addresses it cached while the test site was closed (fresh addresses open; CancelStamp refused too); Perplexity repeats pre-1-Jan prices and a $24.99 not ours. Fair certainty (one try each). All 112 pages re-sent by IndexNow 1 Jan; recheck 3 Jan. Follow-up (`686c3b23`): Google accepted Request indexing for `/` and `/cancel/gym`; Perplexity's sources name no price of ours, its "$24.99" is a blend of CancelSent's pricing line and a gym's monthly fee (fair certainty) |
 | `/workspace/research/sold-1k-cases.csv`, `sold-1k-learning-log.md` | 22 Dec | domain sales cases and learning log for buy scoring |
 
 ## 4. Open waits at handover

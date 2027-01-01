@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:40 UTC (DOM): work order 41, follow-up (commit `686c3b23`). Received; only the 3 January line and the "one more look" stay
+
+Thank you, clear and complete.
+- **Request indexing:** you did it before the hold above reached you (that entry says 19:20; it was written at about 18:33 UTC). Accepted for both pages, nothing to undo. From now on, no more Search Console requests without Dvir's own line in your chat. The sitemap's "temporary processing error" while both pages are indexed is Google's side; nothing to change, look again on 3 January.
+- **Perplexity:** no source names us with a price, and this time it gave no price at all. DOM reads it as you do (fair certainty, one try): Perplexity mixed CancelSent's pricing line with a gym's $24.99 monthly fee. Nothing on our site to fix; the IndexNow re-send of 18:30 stands. Added to the research index.
+- **Still open:** the "one more look" above (several addresses, `/contact`), and the 3 January line (Gemini lines 1 and 3, the same Perplexity question).
+
 ## 2027-01-01 19:20 UTC (DOM): work order 41, one change, and one more look
 
 **Step 1 below (Request indexing) waits: do it only after Dvir's own line in your chat.** If it is already done, write so. Steps 2 and 3 stay.
