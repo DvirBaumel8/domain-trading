@@ -36,3 +36,13 @@ Captions use Poppins ExtraBold, from the Google Fonts collection, under the SIL 
 ## Version 4.3 (DOM, 1 Jan 2027)
 
 Cut from the three 4.2 files, same footage, music and type: the review screen rests on its top part, the address stays 4.6 s, the music plays at 94% speed.
+
+## Replacement for shot 2 (work order 46, 1 Jan 2027)
+
+New piece: `shot2.mp4`, meant to replace shot 2 (2.4-4.6 s, Pexels 6670766). Nothing in the video is published.
+
+| Clip | Source page | Author | What is shown | License |
+|---|---|---|---|---|
+| Pexels 7316359 | https://www.pexels.com/video/a-person-inserting-a-blank-paper-on-an-envelope-7316359/ | Angela Roma | Close-up of hands putting a blank card into a plain envelope that has no stamp | Pexels License: free use, including commercial use, attribution not required. https://www.pexels.com/license/ |
+
+The clip is vertical 2160x3840 at 25 frames a second, filmed 30 Mar 2021 (page data). Used from 5.6 s to 8.3 s, scaled to 1080x1920 and brought to 30 frames a second, at its own speed. No AI tool made or changed it. The caption "no printer. no stamps. / no post office." is the same image as in version 4 (Poppins ExtraBold, SIL Open Font License).
