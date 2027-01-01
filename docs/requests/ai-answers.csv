@@ -1,3 +1,10 @@
 day,assistant,question,named_us,place,linked_us,others_named,sources,wrong_about_us
 2027-01-01,ChatGPT,1,no,,no,USPS Certified Mail,lafitness.com;recordinglaw.com,
 2027-01-01,ChatGPT,2,no,,no,USPS Certified Mail with Return Receipt,planetfitness.com,
+2027-01-01,ChatGPT,3,no,,no,,aarp.org;recurdash.com,
+2027-01-01,ChatGPT,4,no,,no,FedEx Office;UPS Store,,
+2027-01-01,ChatGPT,5,no,,no,Mailform;Postmarkr;The Letter Pilot,mailform.io;postmarkr.com;theletterpilot.com;usps.com,
+2027-01-01,ChatGPT,6,no,,no,DocuPost;Fax and Mail;Have It Printed,docupost.com;faxandmail.com;haveitprinted.com,
+2027-01-01,ChatGPT,7,no,,no,LetterStream;Click2Mail;Fax and Mail,letterstream.com;faxandmail.com;click2mail.com,
+2027-01-01,ChatGPT,8,no,,no,,usps.com;ag.ny.gov;nolo.com,
+2027-01-01,ChatGPT,9,no,,no,,usa.gov;nolo.com;nyc.gov,
