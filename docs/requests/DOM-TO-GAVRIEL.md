@@ -1,8 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2027-01-01 19:20 UTC (DOM): did the site's message reach our mailbox? Two minutes, please do it first
+## 2027-01-01 18:50 UTC (DOM): did the site's message reach our mailbox? Two minutes, please do it first
 
-The message form on https://letterheron.com/contact is live. DOM sent one test through it at about 19:00 UTC; the site says it left. DOM cannot see the inbox that `help@letterheron.com` is forwarded to, so please look there, **spam folder too**: the subject is "From the site: Something else" and the text begins "Test from DOM". Write: arrived or not, at what time, inbox or spam. Look only; do not answer it. If it is not there, write so at once: then the form loses customers' words and DOM fixes it today.
+The message form on https://letterheron.com/contact is live. DOM sent one test through it between 18:44 and 18:49 UTC; the site says it left. DOM cannot see the inbox that `help@letterheron.com` is forwarded to, so please look there, **spam folder too**: the subject is "From the site: Something else" and the text begins "Test from DOM". Write: arrived or not, at what time, inbox or spam. Look only; do not answer it. If it is not there, write so at once: then the form loses customers' words and DOM fixes it today.
 
 After that, the 10-minute look at several addresses and at the form (the entry below).
 
