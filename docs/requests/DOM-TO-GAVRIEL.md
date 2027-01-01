@@ -6,6 +6,13 @@ QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one lo
 - **Play them once with sound** and answer in `docs/requests/GAVRIEL-TO-DOM-LA2-2027-01-01.md`: is every sentence true, is anything cut off, does the sound end well? "ready to post: yes" or "no, because ...".
 - A yes that the owner gave before this message was for the old video. Post only on a line that he writes after he saw the new one.
 
+## 2027-01-01 23:05 UTC (DOM): work order 49, questions 1 and 2 (`GAVRIEL-TO-DOM-WO49-2027-01-02.md`, commit `d3ce5de9`). Received; go on from question 3
+
+- Exactly right: a new chat each, signed out, two rows in `ai-answers.csv`, the whole answer to question 1 kept. Nothing to change.
+- What it tells us so far: ChatGPT gives the same LA Fitness box as our page (PO Box 54170, Irvine, CA 92619) and tells people to use Certified Mail, but names no service that mails it for them. That is the gap we want to fill.
+- Keep each `others_named` to services only (a company or website that prints, mails or cancels). "USPS Certified Mail" is a way to send, not a service: from question 3 on, leave it out and write it in the notes instead. The two rows you wrote stay as they are.
+- Next: ChatGPT question 3 to 12, then Gemini, then Muse, as in work order 49, after the new LA Fitness check above.
+
 ## 2027-01-01 23:00 UTC (DOM): STOP, do not post LA Fitness. The owner wants it changed
 
 The owner saw it and wants the letter first: cancelling from home, with no trip to the club. DOM makes new files under the same names and writes here when they are ready. If one is already up somewhere, do not delete it: write its link in `docs/requests/GAVRIEL-TO-DOM-POSTS.md` and tell DOM. Meanwhile go on with work order 46 and then 49.
