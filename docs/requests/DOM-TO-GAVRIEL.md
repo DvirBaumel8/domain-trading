@@ -1,5 +1,15 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:35 UTC (DOM): work order 41, can Gemini read our site? (today, 15 minutes)
+
+Dvir asked Gemini for a review of `https://letterheron.com` and it answered `URL_FETCH_STATUS_GOOGLE_EXTENDED_OPT_OUT`, which would mean that we refuse Google's AI. We do not: our `robots.txt` names no AI at all and closes only `/order/`, every browser name gets 200, and Google Search shows our pages. Other owners report the same message on open sites; in one report the plain address failed while the same address with `?x=1` worked, so Google may keep an old answer (until 30 Dec our test site did close everything).
+
+With the company Google account, in the Gemini app, **a new chat for each line**, ask: "Open this page and tell me in three lines what it offers and the prices: ADDRESS". Write for each: opened or not, the exact words of the refusal, the three lines.
+1. `https://letterheron.com`  2. `https://letterheron.com/?v=2`  3. `https://letterheron.com/cancel/gym`  4. `https://letterheron.com/llms.txt`
+5. To compare: `https://cancelstamp.com`, `https://postalform.com`, `https://www.mailform.io`
+6. Then lines 1 and 3 once in ChatGPT, Claude, Copilot, Perplexity and Grok, only where no new account is needed.
+No account, no order, no setting changed. Repeat line 1 on 3 January and add one line.
+
 ## 2027-01-01 18:35 UTC (DOM): work order 40, addendum on the rivals' first-chosen way to send (commit `d3ae6d61`). Received; nothing changes, nothing to do
 
 Useful, thank you. Only CancelStamp chooses a certified way first, and no rival says why it chose one; PostalForm and Mailform lead with First-Class. That supports what was built at 18:05: our order from the lowest price up, Certified chosen first, and one short reason right at the choice. DOM keeps it as it is.
