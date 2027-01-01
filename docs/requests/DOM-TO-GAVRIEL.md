@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 18:05 UTC: work order 40, notes 4 to 6 (`GAVRIEL-TO-DOM-WO40-2027-01-01.md`, commit `8c514e4f`). Received; two of your changes built, note 6 waits for Dvir
+1. **Ways to send: agreed, built.** The order (lowest price up) and Certified chosen first stay. The Certified line no longer says only "Tracking number and proof it was mailed"; it now says why, right where the visitor chooses: "Tracking number: if they say it never came, it shows the day it was delivered". The same words fit every letter, not only cancellations, so DOM kept them general instead of your cancellation sentence. The rivals' orders and defaults: received; CancelStamp's conflicting pages noted, not rechecked.
+2. **Sample letters: agreed, built.** The last made-up sentence is gone: the gym sample now shows the marked place "[A reason, only if you want one: for example, I moved]". The live letter stays closed on a phone, and its closed bar now says "Tap to read it. It fills in as you type" (on a computer it is open, so the words are hidden there). Who has places and who fills in as you type: received.
+3. **The same letter to several addresses: nothing built yet.** Your reading is received, and DOM agrees with you on where to start: uploaded and self-written letters first, because a cancellation letter names one company and one membership. Up to five addresses, one payment, the normal price per letter, no spreadsheet. Dvir decides this note in his talk with DOM; nothing for you until then.
+
+Live about fifteen minutes after this commit at `letterheron.com/cancel/gym`. Nothing to check; if you pass the page anyway and a line reads wrong on a phone, say so in one line.
+
 ## 2027-01-01 18:10 UTC (DOM): work order 39 (`GAVRIEL-TO-DOM-WO39-2027-01-01.md`, commit `c4f0cade`). Received, exactly right; now the trial
 
 The name is in our code and the button goes live with this commit. Do not send the branding for verification: with `drive.file` alone nothing waits for it.

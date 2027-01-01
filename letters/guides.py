@@ -28,7 +28,7 @@ GUIDES = {
          ("Can I ask online instead?", "Often yes, and it is free: many agencies take requests through foia.gov or their own site. A letter is for people who want paper, or for an office that is easier to reach by mail."),
          ("Does it work for a city or a state?", "No. This law covers federal agencies. States and cities have their own public records laws. For those, use Mail any letter.")]),
     "gym": ("Gym cancellation letter: write it and mail it", "A clear gym cancellation letter with proof of delivery. See a sample, fill in your details, and we print it and send it by Certified Mail.",
-        {"to_name": "Example Gym, Austin", "account": "A-10234", "note": "I moved to another city in January."},
+        {"to_name": "Example Gym, Austin", "account": "A-10234", "note": "[A reason, only if you want one: for example, I moved]"},
         [("What does a gym cancellation letter need?", "Your name as it is on the membership, your member number, a clear sentence that you are cancelling, and a request to stop the payments and confirm in writing."),
          ("Where do I send it?", "To the address your contract gives for cancellations. For many gyms that is your home club, not head office. If the contract does not say, call and ask for the address."),
          ("Where does a letter to LA Fitness go?", "LA Fitness says on its website that you can mail written notice to P.O. Box 54170, Irvine, CA 92619, cancel at a club, or cancel in your online account. It recommends certified or registered mail (page read December 29, 2026)."),

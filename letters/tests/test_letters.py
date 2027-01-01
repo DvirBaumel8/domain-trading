@@ -1367,6 +1367,14 @@ class Web(unittest.TestCase):
                 self.assertIn('<span class="mine">[Your full name]</span>', sample, kind)
                 self.assertNotRegex(sample, "[\ue000\ue001]")
         self.assertNotIn("Example", pages.home(cfg).partition("<main>")[2])
+        gym = pages.form(cfg, "gym", {}, {}).partition("<h2>Sample letter</h2>")[2]
+        self.assertIn('<span class="mine">[A reason, only if you want one: for example, I moved]</span>', gym)     # Gavriel, work order 40: no made-up sentence
+        self.assertNotIn("another city", gym)
+
+    def test_the_live_letter_says_tap_on_a_phone_and_certified_says_why(self):
+        page = pages.form(config.Config(LIVE), "gym", {}, {})
+        self.assertIn('<span class="tap">Tap to read it. </span>', page)
+        self.assertIn("if they say it never came, it shows the day it was delivered", page)
 
     def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
         for path, to in (("/cancel/la-fitness", "#start"), ("/upload", "#start"), ("/", "/upload"), ("/certified-mail-cost", "/upload")):

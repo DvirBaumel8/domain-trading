@@ -205,7 +205,7 @@ def _live(kind, k):
         lines = [("", letter.written(letter.day(time.time()))), ("", letter.manners(kind)[0]), *k["lines"], ("", letter.manners(kind)[1]), ("", "{from_name}")]
         words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
     sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
-    return f'<details id="live" class="live" hidden><summary>Your letter so far <small>It fills in as you type</small></summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
+    return f'<details id="live" class="live" hidden><summary>Your letter so far <small><span class="tap">Tap to read it. </span>It fills in as you type</small></summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
 
 
 MARKED = 'The <span class="mine">marked</span> parts are yours: you fill them in above, and you read the whole letter before you pay.'
