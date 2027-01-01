@@ -56,7 +56,7 @@ def old_facts(today):
 def code():
     with futures.ThreadPoolExecutor(5) as pool:
         jobs = [("A1", "Unit tests: letters, orders, money, uploads", pool.submit(run, "python3", "-W", "ignore", "-m", "unittest", "tests.test_letters")),
-                ("A2", "Unit tests: assistants, visitors, load and limits", pool.submit(run, "python3", "-W", "ignore", "-m", "unittest", "tests.test_agents", "tests.test_insight", "tests.test_storm", "tests.test_limits")),
+                ("A2", "Unit tests: assistants, visitors, load and limits", pool.submit(run, "python3", "-W", "ignore", "-m", "unittest", "tests.test_agents", "tests.test_insight", "tests.test_posts", "tests.test_storm", "tests.test_limits")),
                 ("A3", "Code style", pool.submit(run, "ruff", "check", ".")),
                 ("A4", "13 screens, every kind of page, one whole order", pool.submit(run, "node", "quality/devices.mjs")),
                 ("A6", "Whole journeys of a customer in a browser", pool.submit(run, "node", "quality/journeys.mjs"))]

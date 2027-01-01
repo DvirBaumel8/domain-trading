@@ -1,5 +1,5 @@
 // Short upright videos (1080x1920, no sound) in our own colours, made from words in clips.json. Free, no account, nothing is published.
-// NODE_PATH=$(npm root -g) node letters/clips/make.mjs <out folder> [name]   needs playwright and ffmpeg. One file for each network: only the address at the end differs (`posts.json`), so that we know which post brought a visitor.
+// NODE_PATH=$(npm root -g) node letters/clips/make.mjs <out folder> [name] [network]   needs playwright and ffmpeg. One file for each network: only the address at the end differs (`posts.json`), so that we know which post brought a visitor.
 // `line` in a scene is written on the sheet of paper, one more with each scene.
 // Every fact comes from a page we read (companies.py, guides.py). No logo, no made-up person, no promise.
 import { createRequire } from 'node:module';
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const here = new URL('.', import.meta.url), [out = '.', only] = process.argv.slice(2);
+const here = new URL('.', import.meta.url), [out = '.', only, just] = process.argv.slice(2);
 const clips = JSON.parse(readFileSync(new URL('clips.json', here), 'utf8')).filter((c) => !only || c.name === only);
 const { networks, posts } = JSON.parse(readFileSync(new URL('../posts.json', here), 'utf8'));
 const font = readFileSync(new URL('../young-serif.woff2', here)).toString('base64');
@@ -28,7 +28,7 @@ const css = `@font-face{font-family:Y;src:url(data:font/woff2;base64,${font})}*{
 
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 mkdirSync(out, { recursive: true });
-for (const clip of clips) for (const [network, number] of Object.entries(networks)) {
+for (const clip of clips) for (const [network, number] of Object.entries(networks).filter(([n]) => !just || n === just)) {
   const address = `letterheron.com/${posts.find((p) => p.id === clip.name).code}${number}`, name = `${clip.name}-${network}`;
   const work = mkdtempSync(join(tmpdir(), 'clip-')), list = [];
   for (const [i, s] of clip.scenes.entries()) {

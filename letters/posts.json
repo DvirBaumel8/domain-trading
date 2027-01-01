@@ -3,10 +3,10 @@
  "posts": [
   {"id": "video-4.2", "code": "mail", "page": "/", "title": "Mail a PDF from your phone", "tags": "#certifiedmail #usps #lifehacks"},
   {"id": "la-fitness", "code": "lafitness", "page": "/cancel/la-fitness", "title": "How to cancel LA Fitness: 3 ways, 2 are free", "tags": "#lafitness #gymmembership #cancel"},
-  {"id": "landlord-repair", "code": "repair", "page": "/letters/landlord", "title": "Landlord ignores repairs? Your letter in 4 lines", "tags": "#renters #landlord #apartment"},
+  {"id": "landlord-repair", "code": "repair", "page": "/home/repair-request", "title": "Landlord ignores repairs? Your letter in 4 lines", "tags": "#renters #landlord #apartment"},
   {"id": "siriusxm", "code": "radio", "page": "/cancel", "title": "Do not pay anyone to cancel SiriusXM", "tags": "#siriusxm #subscriptions #cancel"},
   {"id": "planet-fitness", "code": "planet", "page": "/cancel/planet-fitness", "title": "How to cancel Planet Fitness: 3 ways", "tags": "#planetfitness #gymmembership #cancel"},
-  {"id": "deposit", "code": "deposit", "page": "/letters/landlord", "title": "Get your security deposit back: the letter in 4 lines", "tags": "#securitydeposit #renters #landlord"},
+  {"id": "deposit", "code": "deposit", "page": "/home/security-deposit", "title": "Get your security deposit back: the letter in 4 lines", "tags": "#securitydeposit #renters #landlord"},
   {"id": "certified-mail", "code": "proof", "page": "/certified-mail-cost", "title": "What Certified Mail proves, and what it does not", "tags": "#certifiedmail #usps #lifehacks"},
   {"id": "aarp", "code": "aarp", "page": "/cancel/aarp", "title": "How to cancel AARP: 3 ways, 2 are free", "tags": "#aarp #cancel #parents"}
  ]}

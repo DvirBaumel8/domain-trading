@@ -12,7 +12,7 @@
    "scenes": [
     {"tag": "Landlord ignores the", "big": "broken heater?", "small": "Put it in writing. 4 lines are enough.", "seconds": 2.8, "line": "To my landlord:"},
     {"tag": "Line 1", "big": "What is broken", "small": "Say where, too.", "seconds": 3, "line": "The heating in the bedroom does not work."},
-    {"tag": "Line 2", "big": "Since when", "small": "And when you already told them.", "seconds": 3, "line": "Since January 4. I called that day."},
+    {"tag": "Line 2", "big": "Since when", "small": "And when you already told them.", "seconds": 3, "line": "Since December 12. I called that day."},
     {"tag": "Line 3", "big": "What you ask", "small": "An answer in writing, with a day.", "seconds": 3.2, "line": "Please tell me in writing when it will be fixed."},
     {"tag": "Line 4", "big": "When you are home", "small": "So nobody can say you did not open.", "seconds": 3, "line": "I can let you in any day after 5."},
     {"tag": "Keep a copy. Keep paying rent.", "big": "letterheron.com/", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 3.8}
@@ -25,7 +25,7 @@
     {"tag": "3", "big": "Phone", "small": "Free.", "seconds": 2.2, "line": "3. Phone: free"},
     {"tag": "The time that matters", "big": "24 hours", "small": "Do it at least that long before the renewal.", "seconds": 3.4, "line": "At least 24 hours before it renews"},
     {"tag": "A letter?", "big": "Not needed", "small": "SiriusXM does not name mail as a way to cancel. And we sell letters.", "seconds": 4, "line": "A letter: not needed"},
-    {"tag": "What other companies ask for", "big": "letterheron.com/", "small": "51 companies.\nWith the source and the day we read it.", "envelope": true, "seconds": 3.6}
+    {"tag": "What other companies ask for", "big": "letterheron.com/", "small": "More than 60 companies.\nWith the source and the day we read it.", "envelope": true, "seconds": 3.6}
   ]},
   {"name": "planet-fitness", "source": "Source: planetfitness.com, read December 29, 2026. Rules vary by location. Not connected to Planet Fitness.",
    "scenes": [
