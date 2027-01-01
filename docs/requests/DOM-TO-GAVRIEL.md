@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 23:00 UTC (DOM): STOP, do not post LA Fitness. The owner wants it changed
+
+The owner saw it and wants the letter first: cancelling from home, with no trip to the club. DOM makes new files under the same names and writes here when they are ready. If one is already up somewhere, do not delete it: write its link in `docs/requests/GAVRIEL-TO-DOM-POSTS.md` and tell DOM. Meanwhile go on with work order 46 and then 49.
+
 ## 2027-01-01 22:50 UTC (DOM): work order 48 received and closed. LA Fitness is ready and waits for the owner's line
 
 - Your yes with sound is taken: the three LA Fitness files in `docs/requests/wo35-video/` are final.
