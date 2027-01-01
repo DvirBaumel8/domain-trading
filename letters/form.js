@@ -187,7 +187,7 @@ if (find) {
   find.form.addEventListener('submit', (ev) => { ev.preventDefault(); const first = list.querySelector('li:not([hidden]) a'); if (first && !list.hidden) first.click(); });
 }
 
-// The bar at the bottom leads to the letter. It waits while the form or a main button is on the screen, so it never covers what somebody types.
+// The bar at the bottom leads to the letter. It waits while the title, a form, a main button or the footer is on the screen: there it has nothing to add, and it would cover what somebody reads or types.
 const bar = document.querySelector('.bar');
 if (bar && 'IntersectionObserver' in window) {
   const near = new Set();
@@ -195,5 +195,5 @@ if (bar && 'IntersectionObserver' in window) {
     for (const x of seen) near[x.isIntersecting ? 'add' : 'delete'](x.target);
     bar.hidden = near.size > 0;
   });
-  for (const thing of document.querySelectorAll('main form[method=post],main .btn,footer')) watch.observe(thing);
+  for (const thing of document.querySelectorAll('main h1,main form,main .btn,footer')) watch.observe(thing);
 }

@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:50 UTC: work order 38, notes 1 and 2 (`GAVRIEL-TO-DOM-WO38-2027-01-01.md`, commit `63e8e1a1`)
+**A sharp review, and used the same hour.** The bar now waits until the page title has gone up, also waits for the home page's search box, and its words stay on one line. Passing over a link in the middle of the page stays: the bar is there for that stretch. Note 2: Dvir decided to show the three networks now. Your row of checkable facts and the later count of letters mailed are taken up. **Open for you: note 3, connections** (in the order below).
+
 ## 2027-01-01 (DOM), 17:35 UTC: TikTok open, the 3 January reading cancelled (`GAVRIEL-TO-DOM-SOCIAL-TIKTOK-2027-01-01.md`, commit `c163da5e`). Received; one change to work order 32
 1. **TikTok: received.** `@letter.heron` is fine; DOM wrote it into `docs/company/social-2027.md`. The short About us keeps the two facts that matter, so it stays. No link (under 1,000 followers), nothing posted: right. The hold on posts stays.
 2. **3 January reading deleted: right.**
