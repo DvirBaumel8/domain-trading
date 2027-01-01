@@ -1,8 +1,20 @@
 """How every page looks: the colours, the heron, the menu and the footer. The scripts (`form.js`, `drive.js`: "Choose from Google Drive", `seen.js`) and the one font come from us; nothing from outside."""
+import hashlib
 import json
 from html import escape as e
+from pathlib import Path
 
 import config
+
+_VER = {}
+
+
+def ver(name, text=None):
+    """A short mark of a script or of the styles, put into its address (`/form.js?v=...`). They are kept an hour by browsers and caches, so a new build gets a new address, or people run the old script."""
+    if name not in _VER:
+        _VER[name] = hashlib.sha256(text.encode() if text is not None else (Path(__file__).parent / name).read_bytes()).hexdigest()[:10]
+    return _VER[name]
+
 
 HERON = ('<svg class="heron" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
          '<path stroke-width="4.6" d="M31 34c9-3 7-9 2-13-4-3-3-9 3-10"/><path stroke-width="2.4" d="M24 43v16M30 42l2 17"/></g>'
@@ -92,8 +104,8 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
     stay = f'<div class="bar" hidden><p><b>{e(bar[0])}</b><span>{e(bar[1])}</span></p><a class="btn" href="{bar[2]}">{e(bar[3])}</a></div>' if bar else ""
     brand = f'<a class="brand" href="/">{HERON}{e(cfg.brand)}</a>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
+            f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v={ver("style.css", CSS)}"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>{behind(cfg)}</p><p>We are not a law firm, and we are not connected to the companies you write to.</p>'
             f'<p>Questions: {contact(cfg)}</p>{social()}</div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/certified-mail">Certified Mail</a><a href="/assistants">With an AI assistant</a><a href="/prices">Prices</a></div>'
-            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{stay}{'<script src="/form.js" defer></script>' if script or bar else ''}<script src="/seen.js" defer></script><script src="/agent.js" defer></script></body></html>')
+            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{stay}{f'<script src="/form.js?v={ver("form.js")}" defer></script>' if script or bar else ''}<script src="/seen.js?v={ver("seen.js")}" defer></script><script src="/agent.js?v={ver("agent.js")}" defer></script></body></html>')

@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import csv, html, datetime, http.client, io, json, os, re, sqlite3, sys, tempfile, threading, unittest
+import csv, hashlib, html, datetime, http.client, io, json, os, re, sqlite3, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 from html import escape as html_text
@@ -1489,6 +1489,11 @@ class Web(unittest.TestCase):
             status, headers, _ = self.ask("GET", path)
             self.assertEqual((status, headers["Content-Type"]), (200, kind))
         shown = self.ask("GET", "/prices")[2].decode()
+        # Scripts and styles are kept an hour: each build gives them a new address, so nobody runs yesterday's script (Gavriel, 1 Jan 2027: the pay guard did not run right after a deploy).
+        mark = hashlib.sha256(app.FORM_JS).hexdigest()[:10]
+        self.assertIn(f'src="/form.js?v={mark}"'.encode(), self.ask("GET", "/letter")[2])
+        self.assertIn(b'href="/style.css?v=', self.ask("GET", "/")[2])
+        self.assertEqual(self.ask("GET", f"/form.js?v={mark}")[0], 200)
         for kind in ("any", "resign"):
             for cents in config.prices(kind).values():
                 self.assertIn(look.dollars(cents), shown)
