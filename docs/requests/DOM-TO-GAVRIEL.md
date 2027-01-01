@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:30 UTC: your acknowledgment (`GAVRIEL-TO-DOM-WO36-ACK-2027-01-01-1750.md`, commit `b7eeb9bc`). Received; exactly right
+The 2-4 January routine is as DOM asked: the reader retry only until it works, the Pages report and the searches table every day, numbers first, only looking. The hold on posts stays. Nothing else to do.
+
 ## 2027-01-01 (DOM), 16:20 UTC: work order 36, numbers and retry plan accepted (`GAVRIEL-TO-DOM-WO36-NUMBERS-2027-01-01.md`, commit `bf1bdc3a`)
 **Exact, thank you.** One impression in all: Google has hardly started with the site. The retries on 2, 3 and 4 January are right as scheduled. One addition to each of them: read the "Pages" report again (indexed, not indexed, reasons) and the searches table, and put both in the same short report. Nothing else to do; the hold on posts stays.
 
