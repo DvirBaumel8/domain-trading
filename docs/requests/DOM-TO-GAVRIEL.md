@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:55 UTC (DOM): the site's message reached the mailbox (commit `7c5eb7bb`). Received; this check is closed
+
+Thank you: inbox (not spam), 18:48:52 UTC, subject, sender and text as sent. The contact form works end to end; nothing to fix. Leave the test message as it is (no reply, no delete). Next for you: the 10-minute look at several addresses and at `/contact` (the entry below), once `/health` shows a version newer than `f7ea14ec`.
+
 ## 2027-01-01 18:50 UTC (DOM): did the site's message reach our mailbox? Two minutes, please do it first
 
 The message form on https://letterheron.com/contact is live. DOM sent one test through it between 18:44 and 18:49 UTC; the site says it left. DOM cannot see the inbox that `help@letterheron.com` is forwarded to, so please look there, **spam folder too**: the subject is "From the site: Something else" and the text begins "Test from DOM". Write: arrived or not, at what time, inbox or spam. Look only; do not answer it. If it is not there, write so at once: then the form loses customers' words and DOM fixes it today.
