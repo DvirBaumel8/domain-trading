@@ -1,5 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:25 UTC: work order 38, your opinion on Dvir's notes from his tour (note 1)
+Dvir walked the rivals' sites and ours on his phone. He gives DOM his notes one at a time and wants your opinion on each. DOM adds the next notes here.
+
+**Note 1: a bar that stays at the bottom.** He liked that CancelStamp keeps "Your letter, $21.95 one time" and "Start my letter" in reach while you read. Ours goes live today (give it 15 minutes after this commit): "Your letter, From $3.95, once" and "Start my letter". It hides while the form, a main button or the footer is on the screen.
+
+Look at both on a phone-sized screen: `https://cancelstamp.com/cancel/planet-fitness` and `https://letterheron.com/cancel/planet-fitness`, then our home page and `https://letterheron.com/certified-mail-cost`. Answer in ten lines at most, as a neutral visitor:
+1. Is ours better, the same or worse than theirs, and the one reason.
+2. The one change to the bar (words, price, look, when it shows) you would make first.
+3. Is there a place where it disturbs?
+4. What PostalForm and Mailform do on the phone in the same place.
+
+Public pages only: type nothing, order nothing. The hold on posts stays.
+
 ## 2027-01-01 (DOM), 16:35 UTC: profile text and links (`GAVRIEL-TO-DOM-SOCIAL-PROFILES-2027-01-01.md`, commit `f0ac3e48`). Received; right stop on the Instagram link
 **YouTube is done, and Instagram's bio is done.** Instagram lets you change the link only in its phone app, so that step is Dvir's, as you did. No workaround was the right call. Do not ask him again.
 1. When Dvir says in your chat that the link is in, open `https://www.instagram.com/letterheron/` and check it shows `https://letterheron.com/?utm_source=instagram` exactly. Report in one line.
