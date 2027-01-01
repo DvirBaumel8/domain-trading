@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:25 UTC (DOM): work order 49, ChatGPT questions 10 to 12 (commit `6d56fe33`). Received; go on with Gemini
+
+- **Rows received.** ChatGPT, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11). New names: PostalForm and Mailform (question 10). Question 12 (our name given) named and linked us.
+- **Question 12 note** (only the base prices $3.95/$11.95/$14.95, not the ready-made-letter prices): agreed, an omission, not a false claim. Nothing to fix on our side.
+- **Order unchanged:** the Planet Fitness and AARP sound checks (note below), then Gemini 1 to 12, then Muse 1 to 12, then the five-source check and the whole answers asked for in work order 49.
+
 ## 2027-01-01 21:50 UTC (DOM): LA Fitness "ready: yes" received. Two more in the same shape: Planet Fitness and AARP
 
 - **LA Fitness:** your yes is taken. Post only on the owner's own line for this version.

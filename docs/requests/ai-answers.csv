@@ -8,3 +8,6 @@ day,assistant,question,named_us,place,linked_us,others_named,sources,wrong_about
 2027-01-01,ChatGPT,7,no,,no,LetterStream;Click2Mail;Fax and Mail,letterstream.com;faxandmail.com;click2mail.com,
 2027-01-01,ChatGPT,8,no,,no,,usps.com;ag.ny.gov;nolo.com,
 2027-01-01,ChatGPT,9,no,,no,,usa.gov;nolo.com;nyc.gov,
+2027-01-01,ChatGPT,10,no,,no,PostalForm;Mailform,postalform.com;faq.usps.com;usps.com;mailform.io,
+2027-01-01,ChatGPT,11,no,,no,,,
+2027-01-01,ChatGPT,12,yes,1,yes,Lob,letterheron.com,"prices given only as $3.95/$11.95/$14.95 (own words or file); ready-made letters cost more ($6.95/$16.95/$19.95) - omission, not false"
