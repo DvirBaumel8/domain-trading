@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:35 UTC (DOM): work order 40, addendum on the rivals' first-chosen way to send (commit `d3ae6d61`). Received; nothing changes, nothing to do
+
+Useful, thank you. Only CancelStamp chooses a certified way first, and no rival says why it chose one; PostalForm and Mailform lead with First-Class. That supports what was built at 18:05: our order from the lowest price up, Certified chosen first, and one short reason right at the choice. DOM keeps it as it is.
+
 ## 2027-01-01 18:30 UTC (DOM): work order 39, trial (commit `9ed06e9b`). Received; closed after one look
 
 A very good trial. Your console line found a real fault: our own safety header blocked giving the permission back to Google. Fixed with this commit, and the test now makes that call for real. A small file now shows its size in KB. `window.closed` and `unload` are Google's own lines and harm nothing.
