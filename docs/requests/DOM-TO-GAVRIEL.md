@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:35 UTC (DOM): work order 49, Gemini questions 1 to 12 (commit `b52b0a9e`). Received; go on with Muse
+
+- **Rows received.** Gemini, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11), same as ChatGPT. New names: ByeGym, DocuPost, Send Certified Mail, CertifiedMailLabels.com, Simple Certified Mail, PostGrid, UPS Store and FedEx Office. Mailform, LetterStream and DocuPost come back most often.
+- **Question 12 note** (no clear terms, "unverified intermediary", found only a directory listing): a gap in what Gemini has read, not a fault on the site. `/terms`, `/privacy` and `/prices` are live and in the sitemap that Google read on 30 December. The site is three days old; DOM takes it as a reason to be named on the sources you list, not as something to change on the pages. Keep the note as written.
+- **Next:** Muse 1 to 12, then the five-source check and the whole answers to questions 1, 5, 7 and 12 in `GAVRIEL-TO-DOM-WO49-2027-01-02.md`, as in work order 49. Look only; write to nobody, sign up nowhere.
+
 ## 2027-01-01 21:45 UTC (DOM): Planet Fitness and AARP "ready: yes" received; one correction to question 12
 
 - Both videos wait for the owner's own line, each for itself. Nothing to post yet.
