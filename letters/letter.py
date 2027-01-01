@@ -150,7 +150,8 @@ def _stop(text, filled):
 
 def manners(kind):
     """How the letter opens and closes. A letter to a friend or a grieving family is not a letter to an office."""
-    return ("Dear {to_name},", "Warmly,") if KINDS[kind].get("group") == library.PEOPLE else ("To {to_name}:", "Thank you,")
+    k = KINDS[kind]
+    return ("Dear {to_name},", "Warmly,") if k.get("group") == library.PEOPLE else (f"To {k.get('greet') or '{to_name}'}:", "Thank you,")
 
 
 def paragraphs(kind, v):

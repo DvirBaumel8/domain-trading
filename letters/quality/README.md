@@ -46,6 +46,7 @@ Last full pass: see the log at the end.
 | C8 | Look at the pictures of A4 | `node letters/quality/devices.mjs <folder>` |
 | C9 | Plain English: short sentences, no legal advice, no promise we cannot keep, a law only if it was read | read three pages picked at random |
 | C10 | Every company page against the company's own page | ten a month, the oldest first |
+| C12 | **Each post and video against the page it leads to**, before it goes out: the short address opens the page that answers it, every number and date is true on the day of posting, the last picture is readable | open all its short addresses on a phone; 1 Jan 2027: two led to a list in place of the letter |
 | C11 | What a screen reader gets | axe on three pages: 1 Jan 2027, clean |
 
 ## D. On a date
@@ -62,4 +63,5 @@ Last full pass: see the log at the end.
 ## Log
 | Day | Who | What failed |
 |---|---|---|
+| 1 Jan 2027, evening, before the first post | DOM | C12 (two videos led to a list, one had a date still to come, one a wrong number of companies: fixed), D6 (the check itself left out the tests of several addresses; four tests added) |
 | 1 Jan 2027 | DOM | B5 (two pairs of titles, fixed), A4 (links and header, fixed), C1 (condolence, fixed), C3 (fixed), C2 open |

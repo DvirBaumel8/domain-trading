@@ -7,6 +7,6 @@
   {"id": "siriusxm", "code": "radio", "page": "/cancel", "title": "Do not pay anyone to cancel SiriusXM", "tags": "#siriusxm #subscriptions #cancel"},
   {"id": "planet-fitness", "code": "planet", "page": "/cancel/planet-fitness", "title": "How to cancel Planet Fitness: 3 ways", "tags": "#planetfitness #gymmembership #cancel"},
   {"id": "deposit", "code": "deposit", "page": "/home/security-deposit", "title": "Get your security deposit back: the letter in 4 lines", "tags": "#securitydeposit #renters #landlord"},
-  {"id": "certified-mail", "code": "proof", "page": "/certified-mail-cost", "title": "What Certified Mail proves, and what it does not", "tags": "#certifiedmail #usps #lifehacks"},
+  {"id": "certified-mail", "code": "proof", "page": "/proof-of-mailing", "title": "What Certified Mail proves, and what it does not", "tags": "#certifiedmail #usps #lifehacks"},
   {"id": "aarp", "code": "aarp", "page": "/cancel/aarp", "title": "How to cancel AARP: 3 ways, 2 are free", "tags": "#aarp #cancel #parents"}
  ]}

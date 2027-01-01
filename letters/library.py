@@ -62,7 +62,7 @@ KEEP = "Keep a copy of the letter, and the tracking number if you chose Certifie
 
 
 def _cancel(thing, end="Please end it on the earliest date my agreement allows."):
-    return [("", f"This letter is my written notice that I am cancelling my {thing}. {end}"), ("account", "My member or account number: {account}."),
+    return [("", f"This letter is my written notice that I am canceling my {thing}. {end}"), ("account", "My member or account number: {account}."),
             ("", "Please stop all future charges to my payment method after that date. I withdraw any permission I gave for automatic payments."),
             ("note", "{note}"),
             ("", "Please confirm the cancellation in writing to my address above, with the end date and any final amount. "
@@ -72,7 +72,7 @@ def _cancel(thing, end="Please end it on the earliest date my agreement allows."
 # key: group, path, title, name of the other side, intro, fields (name, label, needed), lines, tips
 LETTERS = {
     "gym": (CANCEL, "/cancel/gym", "Cancel a gym membership by mail", "Gym name",
-            "Many gyms only accept a cancellation in writing. Fill in a few details and we print the letter, put it in an envelope and mail it.",
+            "Some gyms ask for a cancellation in writing. Fill in a few details and we print the letter, put it in an envelope and mail it.",
             [("account", "Member or account number", False), ("note", "Anything to add", False)], _cancel("membership"),
             ["Use the address your contract gives for cancellations. It is often your home club, not head office.",
              "Check your contract for a notice period, so you know which charge is the last one.", "Keep the tracking number. It shows when the letter was delivered."]),
@@ -81,10 +81,10 @@ LETTERS = {
                 [("account", "Member or account number", False), ("note", "Anything to add", False)], _cancel("service"),
                 ["Use the address in your contract or on your latest bill.", "Add your account number, so they can find you at once.",
                  "Keep paying until the company confirms the end date, or ask your bank what your options are."]),
-    "charged": (CANCEL, "/cancel/still-charged", "They keep charging after you cancelled", "Company name",
-                "You cancelled, and the charges go on. A second letter says when you cancelled, which charges came after it, and asks for the money back.",
-                [("account", "Member or account number", False), ("when", "Day you cancelled", True), ("note", "Charges after that: dates and amounts", True)],
-                [("", "I cancelled my membership or service on {when}. You have charged me since then."), ("account", "My member or account number: {account}."), ("note", "Charges after I cancelled: {note}"),
+    "charged": (CANCEL, "/cancel/still-charged", "They keep charging after you canceled", "Company name",
+                "You canceled, and the charges go on. A second letter says when you canceled, which charges came after it, and asks for the money back.",
+                [("account", "Member or account number", False), ("when", "Day you canceled", True), ("note", "Charges after that: dates and amounts", True)],
+                [("", "I canceled my membership or service on {when}. You have charged me since then."), ("account", "My member or account number: {account}."), ("note", "Charges after I canceled: {note}"),
                  ("", "Please return these charges and stop all future ones. I withdraw any permission I gave for automatic payments."),
                  ("", "Please confirm the end date and the refund in writing to my address above. If you believe that a notice period covers a charge, please send me the exact part of the agreement.")],
                 ["First read the contract: a notice period can make one more charge right.", "Your card company or bank has its own way to dispute a charge. It has time limits, so do not wait for an answer to this letter.", KEEP]),
@@ -234,7 +234,7 @@ LETTERS = {
     "alarm": (CANCEL, "/cancel/home-security", "Cancel a home security or alarm contract by mail", "Alarm company name",
               "Many alarm contracts renew by themselves unless you write in time. We print and mail your notice.",
               [("account", "Account number", True), ("note", "Address of the home, if it is not yours above", False)],
-              [("", "This letter is my written notice that I am cancelling the monitoring contract on my account number {account}, and that I do not agree to any renewal."), ("note", "The home it covers: {note}"),
+              [("", "This letter is my written notice that I am canceling the monitoring contract on my account number {account}, and that I do not agree to any renewal."), ("note", "The home it covers: {note}"),
                ("", "Please end it on the earliest date the contract allows, stop automatic payments after that date, and confirm the end date and any final amount in writing.")],
               ["Check the contract for how many days before the renewal you must write.", "Ending in the middle of a term can cost money. Read that part first.", KEEP]),
     "storage": (CANCEL, "/cancel/storage-unit", "Cancel a storage unit by mail", "Storage company name",
@@ -246,7 +246,7 @@ LETTERS = {
     "lessons": (CANCEL, "/cancel/classes-lessons", "Cancel classes or lessons by mail", "School or studio name",
                 "Dance, martial arts, music, a course. We print and mail your written cancellation.",
                 [("account", "Student name", True), ("note", "The class, and the last day you want", True)],
-                [("", "This letter is my written notice that I am cancelling this enrollment."), ("", "Student: {account}. The class and the last day: {note}"),
+                [("", "This letter is my written notice that I am canceling this enrollment."), ("", "Student: {account}. The class and the last day: {note}"),
                  ("", "Please stop automatic payments, return anything I paid for later dates if the agreement says so, and confirm in writing.")],
                 ["Check the agreement for a notice period.", KEEP]),
     "homeservice": (CANCEL, "/cancel/lawn-pest-service", "Cancel lawn, pest or cleaning service by mail", "Service company name",

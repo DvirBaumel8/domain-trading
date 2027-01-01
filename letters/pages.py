@@ -44,7 +44,7 @@ def home(cfg):
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
     topics = ", ".join(f'<a href="{p}">{e(guides.SUBJECTS[p][0][0].lower() + guides.SUBJECTS[p][0][1:])}</a>' for p in subjects(cfg))
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
-             f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p><p class="soft">By subject: {topics}.</p></div>') if kinds else ""
+             f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Canceling a gym or a contract? See what the company asks for.</a></p><p class="soft">By subject: {topics}.</p></div>') if kinds else ""
     facts = f"From {dollars(min(config.PRICES.values()))}, postage included" + (". A ready letter costs no more" if kinds else "")
     every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
     search = ('<div hidden><form class="search" role="search"><label for="find">What do you want to send?</label><input id="find" type="search" maxlength="40" autocomplete="off" placeholder="Try: gym, landlord, refund, records">'
@@ -54,7 +54,7 @@ def home(cfg):
         ("Read it, then pay once", "You see the finished letter and the whole price first. Pay with a credit or debit card, or with PayPal. No PayPal account needed."),
         ("We print and mail it", "Your order page shows each step, and the USPS tracking number for Certified Mail.")), 1))
     return page(cfg, f"{cfg.brand}: mail a letter online, from your phone", f"""<section class="hero"><div>
-<h1>Mail a real letter from your phone.</h1>
+<h1>Mail a real letter from your phone<span class="large"> or computer</span>.</h1>
 <p class="lead">{"Send a PDF or photos, write your own words, or fill in a ready letter." if kinds else "Send a PDF or photos, or write your own words."} We print it and hand it to USPS. No printer, no stamps, no post office.</p>
 <div class="go"><a class="btn" href="/upload">Mail a file</a><a class="btn two" href="/letter">Write a letter</a></div>
 <ul class="facts"><li>{facts}</li><li>Pay by credit or debit card, or PayPal</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
@@ -198,7 +198,7 @@ def _live(kind, k):
 
     def spot(name):
         label = k.get("labels", {}).get(name) or (k["company"] if name == "to_name" else letter.FIELDS[name][0])
-        return f'<span data-f="{name}" data-empty="[{e(label)}]"></span>'
+        return f'<span data-f="{name}" data-empty="[{e(label.split(", if ")[0])}]"></span>'
     if kind == "any":
         words = f'<p>{letter.written(letter.day(time.time()))}</p><p class="own"><span data-f="body" data-empty="[Your letter]"></span></p>'
     else:
@@ -216,7 +216,8 @@ def _sample(kind, values, sides=True):
     k = letter.KINDS[kind]
 
     def place(name):
-        return f"[{k.get('labels', {}).get(name) or (k['company'] if name == 'to_name' else letter.FIELDS[name][0])}]"
+        label = k.get("labels", {}).get(name) or (k["company"] if name == "to_name" else letter.FIELDS[name][0])
+        return f"[{label.split(', if ')[0]}]"
     may = {n for n in k["fields"] if not letter.FIELDS[n][2] and n not in k.get("need", ())}         # what may stay empty needs no example: it would read as words we add
     mine = {n: v if v.startswith("[") else place(n) if n in may | {"from_name", "account"} or "Example" in v else v for n, v in values.items() if v}
     own = {**values, **{n: f"\ue000{v}\ue001" for n, v in mine.items() if n != "signed"}}
@@ -242,7 +243,7 @@ def _company(kind):
              '<h2 id="send">Send the letter</h2>')
     values = {**guides.DANA, "to_name": c.get("sample", c["name"]), **letter.KINDS[kind]["start"], "account": "A-10234", "note": ""}
     return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">{MARKED}</p>{_sample(kind, values, sides=False)}'
-        f'<h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel/still-charged">Still charged after you cancelled? What to do</a></p><p><a href="/cancel">Other things to cancel by mail</a></p>')
+        f'<h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel/still-charged">Still charged after you canceled? What to do</a></p><p><a href="/cancel">Other things to cancel by mail</a></p>')
 
 
 COUNTS = {"postmark": "Postmark", "arrival": "Arrival day", "": "Not said"}
@@ -398,7 +399,7 @@ def order(cfg, o, late=False, second="", problem="", there=(), more=({}, {})):
     names = [e(x["values"]["to_name"]) for x in there]
     goes = f'<p class="cards">You pay for <b>{len(there)} letter{"s" if many else ""}</b>, to {", ".join(names[:-1]) + " and " if many else ""}{names[-1]}.</p>' if o["kind"] in config.SEVERAL else ""
     pay = seller(cfg, v["from_state"]) + goes + (f'<form method="post" action="{base}/pay" class="ways"><button class="btn wide" name="way" value="card">Pay {dollars(total)} by card</button><button class="btn wide line" name="way" value="paypal">Pay {dollars(total)} with PayPal</button></form><p class="soft cards">Credit or debit card: no PayPal account needed. The card form is on the secure page of PayPal, and we never see your card number.</p>'
-           f'<p class="cards"><b>{"If one of the letters is not mailed, you get its whole price back." if many else "Not mailed? You get all your money back."}</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
+           f'<p class="cards"><b>{"If one of the letters is not mailed, you get its whole price back." if many else "Not mailed? You get all your money back."}</b>{" Not delivered after 30 days? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost, if you ask by day 60." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
            f'<p class="soft">{each}{e(config.SERVICES[o["service"]]["label"])}{pages_}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'

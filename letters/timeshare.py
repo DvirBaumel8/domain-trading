@@ -1,4 +1,4 @@
-"""The law of each state on cancelling a new timeshare contract, and whether our mail can still make the date. No network, no storage."""
+"""The law of each state on canceling a new timeshare contract, and whether our mail can still make the date. No network, no storage."""
 import datetime
 
 import library

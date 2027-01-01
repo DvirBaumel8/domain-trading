@@ -1,5 +1,6 @@
 """Do the tests really guard the money? Breaks one small thing at a time in a copy of our code, and lists every break that no test notices.
-    python3 letters/quality/mutants.py [files, service.py vendors.py]        about a minute for each file; once a month, and after a change of how money moves"""
+    python3 letters/quality/mutants.py [files, service.py vendors.py]        about five minutes for each file, so run it in the background; once a month, and after a change of how money moves
+    python3 letters/quality/mutants.py service.py:310 vendors.py:109         only these lines, after a test was added"""
 import ast
 import concurrent.futures as futures
 import os
@@ -11,7 +12,7 @@ import tempfile
 import threading
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-TESTS = ("tests.test_letters.Flow", "tests.test_letters.Vendors", "tests.test_letters.Upload", "tests.test_letters.Web")
+TESTS = ("tests.test_letters.SeveralAddresses", "tests.test_letters.Flow", "tests.test_letters.Vendors", "tests.test_letters.Upload", "tests.test_letters.Web")
 SWAP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
 
 
@@ -64,7 +65,7 @@ def main(files):
             shutil.copy(HERE / file, at / file)
         return bool(done), f"{file}:{line}  {what}"
     try:
-        jobs = [(f, b) for f in files for b in breaks((HERE / f).read_text())]
+        jobs = [(f, b) for f, _, line in (x.partition(":") for x in files) for b in breaks((HERE / f).read_text()) if line in ("", str(b[0]))]
         with futures.ThreadPoolExecutor(os.cpu_count() or 2) as pool:
             all_ = list(pool.map(noticed, jobs))
     finally:

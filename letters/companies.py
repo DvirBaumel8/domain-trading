@@ -1,4 +1,4 @@
-"""Companies people want to leave, one page each: what the company itself says about cancelling, and where a letter goes. Data only.
+"""Companies people want to leave, one page each: what the company itself says about canceling, and where a letter goes. Data only.
 
 Rules: a company is here only when DOM or Gavriel read its own page or contract (`source`, `read`), and that text accepts a written cancellation.
 Facts are said in our own words and nothing is added from memory or from another site. The other ways to cancel come first, also when they are free.
@@ -8,11 +8,11 @@ Facts are said in our own words and nothing is added from memory or from another
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Frontier (a letter only after a breach), DIRECTV, ADT and Xfinity (no letter among their ways),
 24 Hour Fitness and Crunch (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026.
-Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Onelife Fitness (front desk or email, no letter named), LawnStarter (cancelled in the app;
+Also left out (work order 27, Gavriel, 30 Dec 2026): Sport and Health, now Onelife Fitness (front desk or email, no letter named), LawnStarter (canceled in the app;
 its only address is for dispute rules), Veritas vehicle protection (no way to cancel named; only a corporate address). Read by DOM on 31 Dec 2026 and left out: HughesNet and Globe Life
 (no way to cancel on the pages we could open), Costco (its address is for other changes), CPI Security (names no address), AAA Auto Club Group (its handbook names no way), Allstate Protection Plans and Ally (no letter), Cinch (in writing, but no address).
 Work order 34 part 4 (Gavriel, 1 Jan 2027): HomeServe added. Left out: HughesNet again (written notice at any time, but its agreement prints a cancellation address only for an in-person sale),
-Old Republic Home Protection (mostly non-cancelable; where it may be cancelled, by email), Terminix (a written notice only stops automatic payments), Passport America (no way named),
+Old Republic Home Protection (mostly non-cancelable; where it may be canceled, by email), Terminix (a written notice only stops automatic payments), Passport America (no way named),
 Genesis Health Clubs, Aptive and Alder (their readable pages name no way), Healthy Paws and Delta Dental of Ohio (their pages could not be read)."""
 import library
 
@@ -52,11 +52,11 @@ COMPANIES = {
         "ways": ("online", "in person"), "counts": "postmark",
         "name": "LA Fitness", "what": "gym membership", "side": "Gym name",
         "office": ("LA Fitness", "PO Box 54170", "", "Irvine", "CA", "92619"),
-        "short": "You can cancel by letter, at the front desk of a club, or in your online account. The online account is free.",
+        "short": "You can cancel by letter, at the front desk of a club, or in your online account. The front desk and the online account are free.",
         "facts": (("Ways to cancel", "A mailed written notice, in person at a club, or your online account. Your agreement may give more ways."),
                   ("Where a letter goes", "PO Box 54170, Irvine, CA 92619."),
                   ("Which mail", "LA Fitness recommends registered or certified mail, and keeping a record."),
-                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and LA Fitness says it refunds it."),
+                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and LA Fitness says it returns that payment."),
                   ("Possible fee", "If your agreement has a first term of three months or more and you want to end before it is over, a termination fee applies.")),
         "asked": (("Can I still use the gym after I cancel?", "Yes, for the time you already paid for. LA Fitness says prepaid dues are used up first."),
                   ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date.")),
@@ -105,7 +105,7 @@ COMPANIES = {
         "facts": (("Ways to cancel", "A mailed written notice, in person at a club, or your online account. In some states also by email: see your agreement."),
                   ("Where a letter goes", "PO Box 54170, Irvine, CA 92619. It is the same box as LA Fitness."),
                   ("Which mail", "City Sports Club recommends registered or certified mail, and keeping a record."),
-                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and the club says it refunds it."),
+                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and the club says it returns that payment."),
                   ("Possible fee", "If your agreement has a first term of three months or more and you want to end before it is over, a termination fee applies.")),
         "asked": (("Is PO Box 51355 the right one?", "No. The club gives that box for payments. Cancellations go to PO Box 54170."),
                   ("How early should I order?", "The printer needs up to 2 business days before USPS has your letter. Order at least 8 business days before your next billing date."),
@@ -121,7 +121,7 @@ COMPANIES = {
                   ("New member?", "Outside Minnesota: if Life Time gets your notice within 7 days of the start of the membership, it refunds the joining fee and dues. Minnesota and Connecticut members have their own first days, and Connecticut gives an address in Stamford for them: see the club policy.")),
         "asked": (("I joined this week. Is a letter fast enough?", "Often not: outside Minnesota, the 7 days count until Life Time receives your notice. Cancel in person or online."),
                   ("Can I cancel for my whole family?", "The primary member or an authorized partner can end the membership. Any member who is 18 or older can remove themselves."),
-                  ("What about the Chanhassen head office?", "Life Time asks for the notice at your own club. Its head office in Chanhassen, Minnesota is not the address it gives for cancelling.")),
+                  ("What about the Chanhassen head office?", "Life Time asks for the notice at your own club. Its head office in Chanhassen, Minnesota is not the address it gives for canceling.")),
         "source": "https://www.lifetime.life/policy/guest-and-club-policy.html", "read": "2026-12-29"},
     "planet-fitness": {
         "ways": ("in person", "online"), "counts": "",
@@ -202,7 +202,7 @@ COMPANIES = {
         "short": "LegalShield wants a cancellation in writing. Its own help page says email is the easiest way, and email is free.",
         "facts": (("Ways to cancel", "An email or a letter with your name, membership number and phone number. One of its pages also gives a phone number, 1-844-714-8494."),
                   ("Where a letter goes", "LegalShield, One Pre-Paid Way, Ada, OK 74820."),
-                  ("Yearly plan?", "It can be cancelled any time after your first 12 months.")),
+                  ("Yearly plan?", "It can be canceled any time after your first 12 months.")),
         "asked": (("Why does it ask for writing?", "LegalShield says it wants to be sure that nobody but you changes your plan."),
                   ("What should I add?", "Your phone number, in the last field. LegalShield asks for it.")),
         "source": "https://www.legalshield.com/legalshield-how-cancel-your-plan", "read": "2026-12-29"},
@@ -227,26 +227,26 @@ COMPANIES = {
                   ("Where a letter goes", "AAA Membership Services, 600 SW Market St, Portland, OR 97201."),
                   ("When it counts", "On the day AAA receives your letter."),
                   ("Money back", "Not if you used roadside service in this membership year, or pay in monthly installments. Other limits are in the club's terms.")),
-        "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it cancelled. Our letter says all three when you fill in the number."),
+        "asked": (("What does the letter have to say?", "The name on the membership, the membership number, and that you want it canceled. Our letter says all three when you fill in the number."),
                   ("I found another AAA address in Oregon", "Directories show other offices, in Salem, Tualatin and Portland. For a cancellation the club's terms name AAA Membership Services, 600 SW Market St, Portland.")),
         "source": "https://info.oregon.aaa.com/membership-terms-conditions/", "read": "2026-12-29"},
     "thousand-trails": {
         "ways": (), "counts": "postmark",
         "name": "Thousand Trails", "what": "camping membership", "side": "Company name",
         "office": ("MHC Thousand Trails LP", "6500 Pinecrest Drive, Suite 300", "Attention: Contract Processing", "Plano", "TX", "75024"),
-        "short": "A new Region Park Pass or Zone Park Pass is cancelled by a letter, within 30 days of signing. Later, tell them in writing before the yearly renewal.",
+        "short": "A new Region Park Pass or Zone Park Pass is canceled by a letter, within 30 days of signing. Later, tell them in writing before the yearly renewal.",
         "facts": (("New pass", "Send the letter so that it is postmarked by midnight of the 30th day after you signed, and before a stay of more than two nights in a row."),
                   ("Where a letter goes", "MHC Thousand Trails Limited Partnership, 6500 Pinecrest Drive, Suite 300, Plano, TX 75024, Attention: Contract Processing."),
                   ("Which mail", "Ordinary mail is enough, says Thousand Trails, but it recommends certified mail with return receipt."),
                   ("Stop the renewal", "A pass renews every year. Give notice at least 30 days before it ends. The address above is the one for new passes: check your agreement for the renewal address.")),
         "asked": (("My 30 days are almost over", "Do not use us for the last days. Take the letter to a post office yourself and ask for a postmark."),
-                  ("What about Two North Riverside Plaza, Chicago?", "Thousand Trails gives the Chicago office on its contact page for buying a membership. For cancelling a new pass, its membership page names Plano.")),
+                  ("What about Two North Riverside Plaza, Chicago?", "Thousand Trails gives the Chicago office on its contact page for buying a membership. For canceling a new pass, its membership page names Plano.")),
         "source": "https://thousandtrails.com/membership-info", "read": "2026-12-29"},
     "good-sam-roadside": {
         "ways": (), "counts": "",
         "name": "Good Sam Roadside", "what": "Good Sam Roadside Assistance membership", "side": "Company name",
         "office": ("Good Sam Roadside Assistance", "PO Box 6888", "", "Englewood", "CO", "80155-6888"),
-        "short": "Good Sam's Platinum brochure says a membership can be cancelled at any time, for any reason, with a written notice.",
+        "short": "Good Sam's Platinum brochure says a membership can be canceled at any time, for any reason, with a written notice.",
         "facts": (("Ways to cancel", "A written notice. The brochure does not name another way, but you can call 1-800-865-6899 and ask."),
                   ("Where a letter goes", "Good Sam Platinum Roadside Assistance, PO Box 6888, Englewood, CO 80155-6888. The brochure gives it for general inquiries, not for cancellations by name."),
                   ("Money back", "The unused part of your term, less what Good Sam paid for roadside help you used."),
@@ -285,7 +285,7 @@ COMPANIES = {
         "facts": (("Ways to cancel", "A mailed written notice, in person at a club, or your online account. In some states your agreement also lets you cancel by email."),
                   ("Where a letter goes", "PO Box 54170, Irvine, CA 92619."),
                   ("Which mail", "Club Studio recommends registered or certified mail, and keeping a record."),
-                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and Club Studio says it refunds it."),
+                  ("When payments stop", "A notice postmarked at least 5 business days before your next billing date should mean no more billing. Closer than that, you may be billed once more, and Club Studio says it returns that payment."),
                   ("Possible fee", "If your agreement has a first term of three months or more and you want to end before it is over, a termination fee applies."),
                   ("Only going away?", "You can freeze the membership for $50 a month for each person instead.")),
         "asked": (("Why is it the same address as LA Fitness?", "Club Studio's own page gives this PO box, and so does LA Fitness's page. The letter below says Club Studio. Add your member number, so that it reaches the right account."),
@@ -328,7 +328,7 @@ COMPANIES = {
                   ("If a term is still running", "There is a $59 buyout, and your letter must say that you cancel under the buyout option. Moving 25 miles away or a medical reason need proof."),
                   ("What to write in it", "Your 10-digit agreement number and the reason. The rules ask for the exact reason.")),
         "asked": (("Where do I write the reason?", "In the last field of the form below. One short sentence is enough."),
-                  ("My account is behind", "The rules say the account must be current before it can be cancelled. Pay what is open first, or ask the club.")),
+                  ("My account is behind", "The rules say the account must be current before it can be canceled. Pay what is open first, or ask the club.")),
         "source": "https://client2.abcfinancial.com/abcLiveDocsTemp/_clients/cancel_policies/08211CAN.pdf", "read": "2026-12-31"},
     "hotworx": {
         "ways": ("in person",), "counts": "",
@@ -377,7 +377,7 @@ COMPANIES = {
                   ("Where a letter goes", "Toco Warranty Corporation, 7324 Southwest Freeway, Suite 1900, Houston, TX 77074. In Florida the administrator is Northcoast Warranty Services, 800 Superior Avenue E, 21st Floor, Cleveland, OH 44114."),
                   ("What to add", "The mileage. The contract asks for an odometer statement, or a notarized one, with the reading on that day."),
                   ("Money back", "All of it in the first 30 days if you made no claim. Later, the unused days, less a $100 fee and, where allowed, the claims paid. Your state may have its own rules."),
-                  ("Who can cancel", "Only the person named on the Registration Page. A cancelled contract cannot be started again.")),
+                  ("Who can cancel", "Only the person named on the Registration Page. A canceled contract cannot be started again.")),
         "asked": (("Where do I write the mileage?", "In the last field, for example: \"The odometer shows 84,210 miles today.\" If you have a signed odometer statement, put it in one PDF with your own letter and use Mail a file."),
                   ("Do I need a notary?", "The contract says \"an odometer or notarized statement\". Ask Toco at (855) 298-8626 which one it accepts for yours.")),
         "source": "https://www.tocowarranty.com/pdf-doc/toco-plan.pdf", "read": "2026-12-31"},
@@ -403,7 +403,7 @@ COMPANIES = {
                   ("Which mail", "Certified mail. Fitness Connection names it, so we do not offer regular mail here."),
                   ("When payments stop", "30 days after they receive your request. Payments due inside those 30 days are still taken.")),
         "asked": (("How early should I order?", "The 30 days start when the letter arrives, not when you order. Allow about a week for printing and delivery, or call if a payment is close."),
-                  ("Does this cancel personal training too?", "No. The Elevate training plan is cancelled separately, with its own team. Ask your club.")),
+                  ("Does this cancel personal training too?", "No. The Elevate training plan is canceled separately, with its own team. Ask your club.")),
         "source": "https://fitnessconnection.com/faq/general-faqs", "read": "2026-12-31"},
     "ufc-gym": {
         "ways": ("in person", "online", "app"), "counts": "",
@@ -475,10 +475,11 @@ def kinds():
         "title": f"Cancel {c['name']} by mail",
         "search": f"How to cancel {c['name']}{': address and ready letter' if 'office' in c else ' by mail: where to send it'}",
         "about": f"How to cancel {c['name']}: the ways the company accepts, where a letter goes and when payments stop. We print and mail the letter for you.",
-        "intro": f"What {c['name']} says about cancelling, and a ready letter that we print and mail for you.",
+        "intro": f"What {c['name']} says about canceling, and a ready letter that we print and mail for you.",
         "start": dict(zip(("to_name", "to_line1", "to_line2", "to_city", "to_state", "to_zip"), c["office"])) if "office" in c else {},
         "fields": ("account", "note"), "need": (), "labels": {"account": c.get("number", "Member number"), "note": "Anything to add"},
         "lines": library._cancel(c["what"]),
+        "greet": c["name"] if "office" in c and not set(c["name"].lower().split()) & set(c["office"][0].lower().split()) else "",          # the mail goes to a firm that opens it for them: "To AARP:", not to that firm
         "tips": ["Your own agreement comes first. If it gives another address or another way, follow it.",
                  f"Write your name as {c['name']} has it, and add your number, so they find you at once.",
                  "Watch your bank statement until the company confirms the end date in writing.", library.KEEP],

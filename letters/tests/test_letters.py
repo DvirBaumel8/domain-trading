@@ -456,6 +456,21 @@ class Flow(unittest.TestCase):
                 self.assertEqual((o()["status"], bool(o()["result"].get("held"))), (status, False))
                 self.assertNotIn("payment_is_held", s.attention())
 
+    def test_a_payment_that_is_held_only_later_is_not_asked_for_twice(self):
+        pay = Pay(vendors.Unclear("timeout"), vendors.Held("PENDING_REVIEW"))
+        s = service(pay)
+        o = order(s); s.pay(o()); s.paid(o())
+        s.clock.t += 700; s.tick()
+        self.assertIn("payment_is_held", s.attention())
+        self.assertEqual((s.pay(o()), pay.created), ("", 1))
+
+    def test_a_disk_that_fills_up_calls_a_person(self):
+        s = service()
+        for db, free, called in (("/tmp/x.sqlite3", 1, True), ("/tmp/x.sqlite3", 10 ** 12, False), (":memory:", 1, False)):
+            s.cfg.db = db
+            with mock.patch("service.shutil.disk_usage", return_value=mock.Mock(free=free)):
+                self.assertEqual("disk_almost_full" in s.attention(), called)
+
     def test_a_full_day_calls_a_person(self):
         s = service()
         o = order(s)
@@ -712,7 +727,10 @@ class Flow(unittest.TestCase):
         s, o = self.mailed(printer)
         s.again(o())
         self.assertEqual(s.second(o()), "asked")
-        s.clock.t += 601
+        s.clock.t += 60
+        s.tick()
+        self.assertEqual(len(printer.posted), 2)          # the printer gets ten minutes before we ask again
+        s.clock.t += 541
         s.tick()
         self.assertEqual((s.second(o()), printer.posted[1][0]), ("mailed", printer.posted[2][0]))
         printer = Printer(None, vendors.Refused("bad address"))
@@ -952,7 +970,7 @@ class WhileWriting(unittest.TestCase):
 
     def test_a_sentence_that_ends_with_the_customers_words_has_one_full_stop(self):
         v = {"to_name": "X", "from_name": "Y", "account": "", "when": "May 1, 2027"}
-        for note, line in (("$20 in June", "Charges after I cancelled: $20 in June."), ("$20.", "Charges after I cancelled: $20."), ("why?", "Charges after I cancelled: why?")):
+        for note, line in (("$20 in June", "Charges after I canceled: $20 in June."), ("$20.", "Charges after I canceled: $20."), ("why?", "Charges after I canceled: why?")):
             self.assertIn(line, letter.paragraphs("charged", {**v, "note": note}))
 
     def test_every_open_letter_can_be_found_on_the_home_page(self):
@@ -1240,6 +1258,15 @@ class Vendors(unittest.TestCase):
         self.assertIn(page, vendors.PayPal._words(page))
         self.assertLessEqual(len(vendors.PayPal._words(page)), 127)
         self.assertNotIn("http", vendors.PayPal._words(page + "y" * 60))
+        self.assertIn("one letter", vendors.PayPal._words(page))
+        self.assertIn("3 letters", vendors.PayPal._words(page, 3))
+
+    def test_a_reply_goes_to_us_or_to_the_visitor_who_wrote(self):
+        sent = []
+        mail = vendors.Resend("k", "X", "help@x.example", lambda method, url, headers, body: sent.append(json.loads(body)["reply_to"]) or (200, {}))
+        mail.send("a@b.co", "s", "t", "k1")
+        mail.send("help@x.example", "s", "t", "k2", answer="a@b.co")
+        self.assertEqual(sent, ["X <help@x.example>", "a@b.co"])
 
     def test_a_declined_card_is_its_own_answer(self):
         p, calls = self.paypal((422, {"name": "UNPROCESSABLE_ENTITY", "details": [{"issue": "INSTRUMENT_DECLINED"}]}))
@@ -1434,6 +1461,7 @@ class Web(unittest.TestCase):
         self.assertEqual(sent[0][0], self.svc.cfg.contact)
         self.assertEqual((sent[0][1], sent[0][4], sent[0][3] == sent[1][3]), ("From the site: My letter or my payment", "a@b.co", True))
         self.assertIn("Where is it?", sent[0][2])
+        self.assertIn("Answer to: a@b.co", sent[0][2])
         self.assertEqual(self.ask("GET", "/contact/sent")[0], 200)
         for wrong, field in (({**good, "message": " "}, b"message-e"), ({**good, "email": "a@b.co, c@d.co"}, b"email-e")):
             status, _, body = self.ask("POST", "/contact", wrong)
