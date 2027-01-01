@@ -28,7 +28,9 @@ const JOURNEYS = {
   },
   'the bar at the bottom leads to the letter and never covers the form': async (page, base) => {
     const bar = page.locator('.bar'), low = (y) => page.evaluate((to) => scrollTo(0, to), y);
-    await page.goto(`${base}/cancel/planet-fitness`); await bar.waitFor({ state: 'visible' });
+    await page.goto(`${base}/cancel/planet-fitness`); await page.waitForTimeout(300); must(await bar.isHidden(), 'the bar shows before any scroll');
+    await page.evaluate(() => { const form = document.querySelector('#start').getBoundingClientRect(), f = form.top + scrollY;
+      scrollTo(0, f - 2 * innerHeight > innerHeight / 2 ? f - 2 * innerHeight : form.bottom + scrollY + 10); });     // above the form on a phone, below it on a computer await bar.waitFor({ state: 'visible' });
     await bar.locator('a').click(); await bar.waitFor({ state: 'hidden' });
     must(await page.evaluate(() => Math.abs(document.querySelector('#start').getBoundingClientRect().top) < 60), 'the bar did not lead to the form');
     await low(1e6); await bar.waitFor({ state: 'hidden' });            // the footer stays free

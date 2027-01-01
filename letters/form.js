@@ -187,13 +187,15 @@ if (find) {
   find.form.addEventListener('submit', (ev) => { ev.preventDefault(); const first = list.querySelector('li:not([hidden]) a'); if (first && !list.hidden) first.click(); });
 }
 
-// The bar at the bottom leads to the letter. It waits while the form or a main button is on the screen, so it never covers what somebody types.
+// The bar at the bottom leads to the letter. It waits for a little scroll, and while the form, a main button, the search, a table or the footer is on the screen, so it never covers what somebody types or reads.
 const bar = document.querySelector('.bar');
 if (bar && 'IntersectionObserver' in window) {
   const near = new Set();
+  const show = () => { bar.hidden = near.size > 0 || scrollY < innerHeight / 2; };
   const watch = new IntersectionObserver((seen) => {
     for (const x of seen) near[x.isIntersecting ? 'add' : 'delete'](x.target);
-    bar.hidden = near.size > 0;
+    show();
   });
-  for (const thing of document.querySelectorAll('main form[method=post],main .btn,footer')) watch.observe(thing);
+  for (const thing of document.querySelectorAll('main form[method=post],main .btn,main .search,main .scroll,footer')) watch.observe(thing);
+  addEventListener('scroll', show, { passive: true });
 }
