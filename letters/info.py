@@ -76,6 +76,8 @@ def machines(cfg):
 ## Prices in US dollars, for one page, with printing, envelope and postage
 - Your own file or your own words: {line("any")}
 """ + (f"- A ready letter, written from the customer's answers: {line('resign')} (the same as the customer's own words)\n" if ready else "") + f"""- Each more page of a file: {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages
+- The same letter or file to more people: up to {config.MOST_ADDRESSES} addresses in one payment, each at the full price
+- These prices are for every letter since January 1, 2027. A higher price for a ready letter, seen somewhere else, is an old one.
 
 ## How it works
 1. Open {cfg.base_url}/upload for a file, or {cfg.base_url}/letter for your own words{", or a ready letter below" if ready else ""}. Fill in both addresses.
@@ -121,6 +123,7 @@ HELP = (
         ("I lost my order page", "Its address is also in your PayPal payment record. If you cannot find it, write to us and tell us the day and the amount you paid."))),
     ("Addresses", (
         ("Do you check the address?", "Yes, before you pay. We compare the ZIP code with the city and the state, and look for the street in the public address list of the US Census Bureau. If something does not fit, we ask you to look again. A check cannot promise delivery."),
+        ("Can I send the same letter to several people?", "Yes, your own words or your own file: up to five addresses in one payment, each at the full price. Add them on the page where you read your letter."),
         ("It says my address was not found, but it is right", "Go on. The public list has no PO boxes and misses some new buildings."))),
     ("Changes and money back", (
         ("Can I stop or change a letter?", "Before you pay, yes, as often as you like. After you pay, no: it goes to print."),

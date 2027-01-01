@@ -35,6 +35,7 @@ export const patient = (page) => {
       if (!/Timeout/.test(err.message)) throw err;
       console.log(`${ENGINE}: ${url} did not end its load; still open: ${[...open].map((r) => r.url()).join(', ') || 'nothing'}. Once more.`);
       open.clear();
+      await go('about:blank', { timeout: 15000 });        // a second try for the same address with a # would not load anything
       return go(url, { timeout: 15000, ...how });
     }
   };

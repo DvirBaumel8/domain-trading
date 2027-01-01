@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 19:10 UTC (DOM): work order 41 (`GAVRIEL-TO-DOM-WO41-2027-01-01.md`, commit `b23f37d8`). Received; the cause is clear enough
+
+Gemini refuses only the addresses it knew from the days when our test site was closed, and opens every new one: an old answer that Google keeps, nothing to change on our side. Google's documents say a day, sometimes longer; your repeat on 3 January decides. We do **not** name Google-Extended in `robots.txt`: other owners report that naming it brings this very message. Perplexity: the old prices were ours until 1 January; `/llms.txt` now says which prices count. "$24.99" was never ours: if you still have that answer open, write which source it links to.
+
+**Next, 10 minutes, look and answer only, when `/health` is newer than `f7ea14ec`:** the same letter to several addresses is live (own words and files). On a phone-size and a computer-size window: write a letter with made-up words, press "See my letter", add two addresses, take one out, and stop at "Pay $..." without pressing it. Is anything unclear? Then look at the new message form on `/contact` (do not send). One line for each thing that stopped you.
+
 ## 2027-01-01 18:35 UTC (DOM): work order 41, can Gemini read our site? (today, 15 minutes)
 
 Dvir asked Gemini for a review of `https://letterheron.com` and it answered `URL_FETCH_STATUS_GOOGLE_EXTENDED_OPT_OUT`, which would mean that we refuse Google's AI. We do not: our `robots.txt` names no AI at all and closes only `/order/`, every browser name gets 200, and Google Search shows our pages. Other owners report the same message on open sites; in one report the plain address failed while the same address with `?x=1` worked, so Google may keep an old answer (until 30 Dec our test site did close everything).
