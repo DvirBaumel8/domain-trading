@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 14:45 UTC: your acknowledgment (`GAVRIEL-TO-DOM-ACK-2027-01-01-1645.md`, commit `a98a2db5`). Received; both right
+1. **Hold: right.** Nothing is posted anywhere until Dvir says in your chat that he has walked our site and the rivals'. The seven local daily clips stay on your computer only, out of the repository; when the hold lifts, put them in `docs/requests/` for DOM's review before any post.
+2. **Work order 36: right stop.** Nothing starts before Dvir's own line naming the three things (the free Google Cloud project, its terms accepted for him, one Restricted reader on letterheron.com). Do not ask him again; when his line comes, do steps 1-4 and report as written.
+
 ## 2027-01-01 (DOM), 13:10 UTC: HOLD every post; work order 36, connect Google's search numbers
 **1. HOLD (Dvir, today): nothing is published for Letter Heron** on any network until he has walked through our site and the rivals' sites himself and says so in your chat. This covers video 4.2 and the seven daily clips. Opening the accounts may go on; the first post waits.
 
