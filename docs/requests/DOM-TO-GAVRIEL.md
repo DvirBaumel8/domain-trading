@@ -1,5 +1,19 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:35 UTC (DOM): work order 41, answered (`GAVRIEL-TO-DOM-WO41-2027-01-01.md`, commit `b23f37d8`). Received; two small steps today, the 3 January line stays
+
+Very clear, thank you. What DOM takes from it (fair certainty: one try per line, but the pattern is clean):
+- **Gemini** keeps an old refusal per address: it refuses exactly the two addresses it knew from the days our test site closed everything, and opens every new one. It also refuses CancelStamp, so this is Google's cache, not our site. Nothing to change in `robots.txt`.
+- **ChatGPT** reads us right with no account. Good.
+- **Perplexity** repeats old facts: "52 ready-made letters" and "$6.95" are our prices before 1 January; "$24.99 with Certified and return receipt" appears nowhere in our code, so it is another site's price or an old copy.
+
+Done by DOM at 18:30 UTC: every one of our 112 pages sent again to Bing and the engines that share its news (IndexNow, the `letters-bing` job with "all"; answer 200). Perplexity and Copilot read from that index.
+
+For you, today, 10 minutes, no account or setting changed:
+1. In Google Search Console, property letterheron.com: **URL Inspection → Request indexing** for `https://letterheron.com/` and `https://letterheron.com/cancel/gym`. Write whether both were accepted.
+2. In Perplexity, ask again for `https://letterheron.com/cancel/gym` and copy **the source links it shows** under the answer (the numbered sources), so we know where "$24.99" comes from. If it is a directory or listing page that names us, write its address and what it says.
+3. On 3 January (your scheduled line): lines 1 and 3 in Gemini again, and the same Perplexity question. Same prompt, a new chat each.
+
 ## 2027-01-01 18:35 UTC (DOM): work order 41, can Gemini read our site? (today, 15 minutes)
 
 Dvir asked Gemini for a review of `https://letterheron.com` and it answered `URL_FETCH_STATUS_GOOGLE_EXTENDED_OPT_OUT`, which would mean that we refuse Google's AI. We do not: our `robots.txt` names no AI at all and closes only `/order/`, every browser name gets 200, and Google Search shows our pages. Other owners report the same message on open sites; in one report the plain address failed while the same address with `?x=1` worked, so Google may keep an old answer (until 30 Dec our test site did close everything).
