@@ -26,6 +26,20 @@ const JOURNEYS = {
     must(await page.locator('button:has-text("Pay $")').count() === 0, 'asked to pay twice');
     must(/paid|printer|on its way/i.test(await page.textContent('h1')), `after paying it says: ${await page.textContent('h1')}`);
   },
+  'the same letter to three addresses: one added, one taken out, one changed after': async (page, base) => {
+    await page.goto(`${base}/letter`); await fill(page, { body: 'To whom it may concern' }); await next(page);
+    for (const [name, street] of [['North Management', '12 Elm St'], ['City Housing', '14 Elm St']]) {
+      await page.click('#who summary'); await page.fill('#who [name=to_name]', name); await page.fill('#who [name=to_line1]', street); await page.fill('#who [name=to_zip]', '78701');
+      await page.waitForFunction(() => document.querySelector('#who [name=to_city]').value === 'Austin');
+      await Promise.all([page.waitForEvent('load'), page.click('#who .btn')]); await page.locator('.who', { hasText: name }).waitFor();
+    }
+    await says(page, 'Pay $11.85 by card');
+    await Promise.all([page.waitForEvent('load'), page.click('[aria-label="Remove City Housing"]')]); await says(page, 'Pay $7.90 by card');
+    await page.click('text=Change it'); await page.fill('[name=body]', 'Better words'); await next(page);
+    must((await page.textContent('.letter')).includes('Better words'), 'the change is lost'); await says(page, 'Pay $7.90 by card');
+    await Promise.all([page.waitForEvent('load'), page.click('button:has-text("by card")')]); await says(page, 'The 2 letters in your order');
+    await page.click('text=North Management'); must(/on its way/i.test(await page.textContent('h1')), 'the second letter has no page of its own');
+  },
   'the bar at the bottom leads to the letter and never covers the form': async (page, base) => {
     const bar = page.locator('.bar'), low = (y) => page.evaluate((to) => scrollTo(0, to), y);
     await page.goto(`${base}/cancel/planet-fitness`); await page.waitForTimeout(300); must(await bar.isHidden(), 'the bar shows before any scroll');

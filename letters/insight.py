@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 20_000, 300        # days kept; rows a day; page views and steps of one visitor a day
 MAX_BODY = 40_000
 KEEP_TRAILS, MAX_TRAILS = 30 * 86400, 1000        # the path of the mouse and the clicks, for the replay (`journey.py`): days kept, and page views a day that have one
-STEPS = ("bad_form", "letter_made", "pay_clicked", "pay_full", "pay_not_opened", "paid", "card_declined", "came_back_unpaid")
+STEPS = ("bad_form", "letter_made", "address_added", "pay_clicked", "pay_full", "pay_not_opened", "paid", "card_declined", "came_back_unpaid")
 _BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget|monitor|scan|http", re.I)
 # Programs of AI companies that read our pages: on behalf of a person who asked just now, or to learn the site.
 _ASKED = re.compile(r"ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|DuckAssistBot|Meta-ExternalFetcher|Gemini-Deep-Research|Google-Agent|Amzn-User|Grok-User|xAI-User", re.I)

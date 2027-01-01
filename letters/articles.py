@@ -158,7 +158,7 @@ def print_and_mail(cfg):
          ("How do I know that it was mailed?", "Your order page shows each step. With Certified Mail it also shows the USPS tracking number."),
          ("Does the post office print documents?", "Bring your letter already printed: a post office is there to mail it. A copy shop or a library can print it, and then you mail it yourself."),
          ("Is my file private?", "It goes to our printing company in the United States and is erased from our server a day after it is mailed."),
-         ("Can I send the same letter to several people?", "Yes, one order for each address.")), ("services", "list"))
+         ("Can I send the same letter to several people?", "Yes, up to five addresses in one payment, each at the full price. Add them on the page where you read your letter.")), ("services", "list"))
 
 
 def mail_pdf(cfg):

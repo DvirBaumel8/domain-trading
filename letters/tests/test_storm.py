@@ -46,7 +46,7 @@ class PayPal:
     def create(self, order, back, cancel, card=True):
         def act():
             pid = f"P{len(self.w.payments)}"
-            self.w.payments[pid] = {"order": order["id"], "approved": False, "captured": False, "refunded": False, "held": False}
+            self.w.payments[pid] = {"order": order["id"], "approved": False, "captured": False, "refunded": False, "held": False, "cents": order["cents"], "back": {}}
             return pid, "https://www.paypal.com/x"
         return self.w.weather(act)
 
@@ -77,7 +77,11 @@ class PayPal:
             p = self.w.payments[order["payment_id"]]
             if not p["captured"]:
                 raise vendors.Refused("no payment")
-            p["refunded"] = True
+            if order["share"]:
+                p["back"][order["id"]] = order["cents"]        # the same letter twice is one refund, as at PayPal
+                assert sum(p["back"].values()) <= p["cents"], "more money back than was paid"
+            else:
+                p["refunded"] = True
         return self.w.weather(act)
 
 
@@ -137,7 +141,17 @@ class Storm(unittest.TestCase):
         self.assertEqual([store.by_link(x)["status"] for x in links], ["sending", "mailed", "mailed"])
         self.assertIn("order_work_failed", s.attention())
 
-    def one(self, seed):
+    def test_several_addresses_in_one_payment(self):
+        """Each letter on its own: printed once, or its price back, or a person is told; and all of them or none are paid."""
+        ends = {}
+        for seed in range(ORDERS // 2):
+            with self.subTest(seed=seed):
+                for status in self.one(10_000 + seed, 1 + seed % 4):
+                    ends[status] = ends.get(status, 0) + 1
+        self.assertGreater(ends.get("mailed", 0), ORDERS // 4)
+        self.assertGreater(ends.get("refunded", 0), 0)
+
+    def one(self, seed, more=0):
         """One order from the first page to the end; the status it ends in."""
         clock, w = Clock(), World(seed)
         store = Store(":memory:", clock)
@@ -145,6 +159,12 @@ class Storm(unittest.TestCase):
         s.pdf = lambda order, preview: b"%PDF-"
         link, _, errors = s.draft("gym", GOOD)
         self.assertFalse(errors)
+        if more:
+            link = s.draft("any", {**GOOD, "body": "Hello", "service": "first_class"})[0]
+            for i in range(more):
+                self.assertEqual(s.also(store.by_link(link), {"to_name": f"Number {i}", "to_line1": f"{i} Elm St", "to_city": "Dallas", "to_state": "TX", "to_zip": "75201"}), ({}, {}))
+            links = [o["link"] for o in store.together(store.by_link(link))]
+            self.assertEqual(len(links), 1 + more)
 
         def do(f, *args):
             try:
@@ -175,6 +195,8 @@ class Storm(unittest.TestCase):
         for _ in range(200):
             clock.t += 900
             s.tick()
+        if more:
+            return self.several(w, [store.by_link(x) for x in links])
         o = store.by_link(link)
         status = o["status"] if o else "gone"
         taken = [p for p in w.payments.values() if p["captured"]]
@@ -187,6 +209,27 @@ class Storm(unittest.TestCase):
         if kept:
             self.assertTrue(letters and status == "mailed" or status == "review", f"money without a letter, {status}")
         return status
+
+    def several(self, w, orders):
+        if not all(orders):
+            self.assertEqual(orders, [None] * len(orders), "an address without the order that pays for it")
+            self.assertFalse(w.printed)
+            return []
+        taken = [p for p in w.payments.values() if p["captured"]]
+        self.assertLessEqual(len(taken), 1)
+        for o in orders:
+            printed = len(w.printed.get(o["id"], []))
+            self.assertLessEqual(printed, 1, f"printed twice, {o['status']}")
+            if not taken:
+                self.assertIn(o["status"], ("paying", "waiting", "draft"))
+                self.assertEqual(printed, 0)
+            elif o["status"] != "review":
+                back = o["id"] in taken[0]["back"]
+                self.assertEqual((o["status"], printed, back), ("mailed", 1, False) if printed else ("refunded", 0, True))
+        if taken:
+            self.assertEqual(taken[0]["cents"], sum(o["cents"] for o in orders))
+            self.assertFalse(taken[0]["refunded"], "the whole payment went back for one letter")
+        return [o["status"] for o in orders]
 
 
 if __name__ == "__main__":

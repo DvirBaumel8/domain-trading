@@ -42,6 +42,7 @@ def prices(kind):
 
 
 INDEXNOW = "b6ad9e6d69c4dc912bd2ea66fb0703b6"     # not a secret: `/<this>.txt` shows it, so that Bing knows that the news about our pages comes from us (`quality/tell_bing.py`)
+SEVERAL, MOST_ADDRESSES = ("any", "upload"), 5      # the same letter to more people in one payment, each at the full price (Dvir, 1 Jan 2027). Own words and own files only: a cancellation names one company and one membership
 EXTRA_PAGE = 25     # each page of an uploaded file after the first. Lob: $0.101, and the same for the address page
 STATS_SHA256 = "c795c1a054aa835f369619bae86eb5ad4e8176249df8fbb737eaae177a8a6c8e"      # of the password for /stats; empty: nobody gets in
 LIVE_NEEDS = ("LETTERS_BASE_URL", "LETTERS_BRAND", "LETTERS_CONTACT", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "LOB_API_KEY")

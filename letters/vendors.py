@@ -90,7 +90,7 @@ class PayPal:
         """(payment id, address where the customer approves): the card form, or PayPal's login for a customer who chose PayPal."""
         status, d = self._call("POST", "/v2/checkout/orders", {
             "intent": "CAPTURE",
-            "purchase_units": [{"custom_id": order["id"], "description": self._words(cancel),
+            "purchase_units": [{"custom_id": order["id"], "description": self._words(cancel, order.get("letters", 1)),
                                 "amount": {"currency_code": "USD", "value": money(order["cents"])}}],
             "payment_source": {"paypal": {"experience_context": {
                 "brand_name": self._brand, "shipping_preference": "NO_SHIPPING", "user_action": "PAY_NOW",
@@ -104,22 +104,27 @@ class PayPal:
         return d["id"], link
 
     @staticmethod
-    def _words(page):
+    def _words(page, letters=1):
         """PayPal keeps at most 127 characters. The order page is in it so that a customer who closed the page can find it again."""
-        words = "Printing and mailing one letter"
+        words = f"Printing and mailing {'one letter' if letters == 1 else f'{letters} letters'}"
         return f"{words}. Your order: {page}" if len(words) + len(page) <= 110 else words
 
     def refund(self, order):
-        """Returns the whole payment. True when PayPal says it is on its way back. Asking again never refunds twice."""
+        """Returns the whole payment, or the letter's own price when it is a `share` of a payment for several. True when PayPal says it is on its way back.
+        Asking again never refunds twice: the same request id, and a share is looked for among the refunds PayPal already has (`invoice_id`)."""
         pid = urllib.parse.quote(order["payment_id"], safe="")
         status, d = self._call("GET", f"/v2/checkout/orders/{pid}")
-        captures = [c for unit in d.get("purchase_units", []) for c in unit.get("payments", {}).get("captures", [])] if status == 200 else []
+        had = [unit.get("payments", {}) for unit in d.get("purchase_units", [])] if status == 200 else []
+        captures = [c for p in had for c in p.get("captures", [])]
+        if order.get("share") and any(order["id"] in (r.get("invoice_id"), r.get("custom_id")) and r.get("status") in ("COMPLETED", "PENDING") for p in had for r in p.get("refunds", [])):
+            return True
         if any(c.get("status") == "REFUNDED" for c in captures):
             return True
-        paid = next((c["id"] for c in captures if c.get("status") == "COMPLETED"), "")
+        paid = next((c["id"] for c in captures if c.get("status") in ("COMPLETED", "PARTIALLY_REFUNDED")), "")
         if not paid:
             raise Refused(f"refund: no payment found, HTTP {status}")
-        status, d = self._call("POST", f"/v2/payments/captures/{urllib.parse.quote(paid, safe='')}/refund", {}, "refund-" + order["id"])
+        body = {"amount": {"currency_code": "USD", "value": money(order["cents"])}, "invoice_id": order["id"], "custom_id": order["id"]} if order.get("share") else {}
+        status, d = self._call("POST", f"/v2/payments/captures/{urllib.parse.quote(paid, safe='')}/refund", body, "refund-" + order["id"])
         if status not in (200, 201) or d.get("status") not in ("COMPLETED", "PENDING"):
             raise Refused(f"refund HTTP {status}")
         return True

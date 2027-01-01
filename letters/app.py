@@ -45,7 +45,7 @@ SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first 
 # What the upload page may also load, for "Choose from Google Drive" and only there: Google's sign-in, its file window, and the file itself.
 _DRIVE = (" https://ssl.gstatic.com; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com https://oauth2.googleapis.com/revoke"
           "; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://content.googleapis.com")
-_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
+_ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid|/also|/without)?")
 
 
 def build(cfg):
@@ -382,18 +382,21 @@ class Handler(BaseHTTPRequestHandler):
         link, values, errors = self.svc.draft(kind, raw, files)
         if errors:
             self.step("bad_form", kind, fields=list(errors))
-            return self.reply(422, pages.form(self.svc.cfg, kind, {**values, "service": raw.get("service", "")}, errors))
+            return self.reply(422, pages.form(self.svc.cfg, kind, {**values, "service": raw.get("service", ""), "with": raw.get("with", "")}, errors))
         self.step("letter_made", kind, service=raw.get("service", ""))
         return self.go("/order/" + link)
 
     def order(self, get, order, part):
         here = "/order/" + order["link"]
+        there = self.svc.store.together(order)
+        if order["status"] == "waiting" and part != "/letter.pdf":        # not paid yet: everything about it is on the page of the order that pays
+            return self.go("/order/" + there[0]["link"])
         if get and not part:
             if order["status"] == "paying":
                 self.step("came_back_unpaid", order["kind"])
             if order["status"] == "draft" and order["values"].get("assistant"):
                 self.note("opened", order["kind"])
-            return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order), self.svc.second(order)))
+            return self.reply(200, pages.order(self.svc.cfg, order, self.svc.late(order), self.svc.second(order), there=there))
         if get and part == "/letter.pdf" and order["values"]:
             pdf = self.svc.pdf(order, preview=True)
             if not pdf:
@@ -402,11 +405,23 @@ class Handler(BaseHTTPRequestHandler):
         if get and part == "/record.pdf" and order["values"] and order["status"] == "mailed":
             return self.reply(200, self.svc.record(order), "application/pdf")
         if get and part == "/edit" and order["status"] == "draft":
-            return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"]}, {}))
+            return self.reply(200, pages.form(self.svc.cfg, order["kind"], {**order["values"], "service": order["service"], "with": order["link"]}, {}))
+        if not get and part in ("/also", "/without"):
+            raw = self.form() or {}
+            if part == "/without":
+                self.svc.without(order, raw.get("letter", ""))
+                return self.go(here + "#who")
+            if not self.limits.ok("draft", self.who()[0], limits.DRAFTS):
+                raise Busy()
+            values, errors = self.svc.also(order, raw)
+            if errors:
+                return self.reply(422, pages.order(self.svc.cfg, order, there=there, more=(values, errors)))
+            self.step("address_added", order["kind"], service=order["service"])
+            return self.go(here + "#who")
         if not get and part == "/again":
             def ask(_, files):
                 problem = self.svc.again(order, files)
-                return self.reply(422, pages.order(self.svc.cfg, order, False, "open", problem)) if problem else self.go(here)
+                return self.reply(422, pages.order(self.svc.cfg, order, False, "open", problem, there)) if problem else self.go(here)
             return self.with_file(ask) if letter.takes_file(order["kind"]) and self.svc.second(order) == "open" else ask({}, None)
         if not get and part == "/pay":
             if not self.limits.ok("pay", self.who()[0], limits.PAYS):

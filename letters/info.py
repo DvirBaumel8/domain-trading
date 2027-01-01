@@ -36,6 +36,7 @@ CERTIFIED = (
     ("Do I need Return Receipt too?", "Take it when a contract or a law asks for it, or when it matters who signed. You then get the signature of the person who received the letter. It is electronic, not the green card."),
     ("Is it cheaper at the post office?", "Yes. At the counter you pay USPS only, but you print the letter, fill in the Certified Mail form and stand in line. Here you pay for all of that to be done for you."),
     ("What if nobody signs?", "USPS leaves a notice and keeps the letter for a while. If it is refused or not collected, the tracking says so. That record can still help you: it shows that you wrote and when."),
+    ("Can I send the same letter to several people?", "Yes, your own words or your own file. On the page where you read it, press \"Send the same letter to someone else too\". Up to five addresses in one payment, each at the full price, each in its own envelope and with its own tracking number if you chose Certified Mail."),
     ("Can I send it to a PO box?", "Yes, Certified Mail goes to PO boxes in the United States."),
     ("Can it carry my own signature?", "Yes. Sign the letter, take a photo or scan it, and upload that. The printed copy shows your signature."),
 )
@@ -160,11 +161,11 @@ def _draft(cfg):
 def terms(cfg):
     return page(cfg, "Terms", f"""<h1>Terms</h1>{_draft(cfg)}
 <h2>Who we are</h2><p>{who(cfg)} When you pay, the agreement is between you and {e(cfg.brand)}.</p>
-<h2>What you buy</h2><ul><li>One letter, printed and handed to USPS for you. The price on the button is the whole price: printing, envelope and postage. You pay once. There is no subscription.</li>
+<h2>What you buy</h2><ul><li>One letter, printed and handed to USPS for you, or the same letter to up to five addresses, each in its own envelope and at its own price. The price on the button is the whole price: printing, envelope and postage. You pay once. There is no subscription.</li>
 <li>You choose the words, the file and the addresses, and you check them before you pay. We print them as they are.</li>
 <li>Your letter usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days. USPS decides how long delivery takes.</li></ul>
 <h2>Changes and money back</h2><ul><li>Once you pay, the letter goes to print and we cannot stop or change it.</li>
-<li>If we do not mail your letter, you get all your money back, to the way you paid.</li>
+<li>If we do not mail your letter, you get all your money back, to the way you paid. In an order for several addresses this goes for each letter: you get back the whole price of the one we did not mail.</li>
 <li>If we made a mistake in printing, write to us within 60 days and we mail it again or return your money.</li>
 <li id="second"><b>Not delivered? We mail it again.</b> If you paid for Certified Mail and, 30 days after mailing, USPS does not show the letter as delivered, we print and mail the same letter once more at our cost. Ask on your order page between day 30 and day 60. This does not cover an address that was wrong, or a letter that the other side refused or did not collect. It is one time for each letter, and it does not return the price.</li>
 <li>We cannot return money for a wrong address, for a delay or loss at USPS, or because the other side did not agree with your letter.</li></ul>

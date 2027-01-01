@@ -26,13 +26,15 @@ class Busy(Exception):
     pass
 
 
-def words_for(news, brand, page, tracking):
-    """(subject, text) of one email. No name, no address and no word of the letter: an email can be read on the way."""
+def words_for(news, brand, page, tracking, which=(1, 1)):
+    """(subject, text) of one email. No name, no address and no word of the letter: an email can be read on the way. `which`: letter 2 of 3, when one payment was for several."""
     subject, first = {
         "mailed": ("Your letter is on its way to USPS", "Your letter is printed and on its way to USPS."),
         "tracking": ("Your letter is on its way: tracking number", f"Your letter is printed and on its way to USPS.\nUSPS tracking number: {tracking}\nFollow it at https://tools.usps.com/go/TrackConfirmAction?tLabels={tracking}"),
-        "refunded": ("We could not mail your letter. Your money is on its way back", "We could not mail your letter, so we returned the whole payment, to the way you paid. Your bank may take a few days to show it."),
+        "refunded": ("We could not mail your letter. Your money is on its way back", f"We could not mail your letter, so we returned {'its price' if which[1] > 1 else 'the whole payment'}, to the way you paid. Your bank may take a few days to show it."),
     }[news]
+    if which[1] > 1:
+        subject, first = f"{subject} (letter {which[0]} of {which[1]})", f"This is about letter {which[0]} of the {which[1]} in your order.\n\n{first}"
     return subject, f"{first}\n\nYour order page: {page}\nAnyone with this address can open the page, so please keep it to yourself.\n\nA question, or something to tell us about how it went? Just reply.\n\n{brand}\n"
 
 
@@ -93,7 +95,46 @@ class Service:
         if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
             self._full("no_room_for_files")
         self.store.add(oid, link, kind, service, cents, values)
+        before = self.store.by_link(raw.get("with", ""))         # the customer changed a letter that already had more addresses: they come along
+        if before and before["status"] == "draft" and before["kind"] == kind:
+            now = self.store.by_link(link)
+            for copy in self.store.together(before)[1:]:
+                self._also(now, copy["values"])
         return link, values, {}
+
+    def also(self, order, raw):
+        """The same letter to one more address, in the same payment. (values, errors) of that address."""
+        with self._alone(order) as order:
+            return self._also(order, raw)
+
+    def _also(self, order, raw):
+        there = self.store.together(order)
+        if order["status"] != "draft" or order["lead"] or order["kind"] not in config.SEVERAL or len(there) >= config.MOST_ADDRESSES:
+            return {}, {}
+        given = {k: str(raw.get(k, "")) for k in letter.FIELDS if k.startswith("to_")}
+        values, errors = letter.clean(order["kind"], {**order["values"], **given}, self.store.now())
+        to, errors = {k: values[k] for k in given}, {k: v for k, v in errors.items() if k in given}
+        if not errors and any(letter.address(x["values"], "to") == letter.address(to, "to") for x in there):
+            errors["to_line1"] = "This address is already in your order."
+        if errors:
+            return to, errors
+        if self.store.drafts_since(3600) >= self.cfg.hourly_drafts:
+            self._full("draft_limit_reached")
+        oid = secrets.token_hex(12)
+        if letter.takes_file(order["kind"]) and not self.store.add_file(oid, self.store.file(order["id"]), self.cfg.files_mb * 1_000_000):
+            self._full("no_room_for_files")
+        self.store.add_copy(oid, secrets.token_urlsafe(24), order, {**order["values"], **to, "doubts": addresses.doubts(to, self._look_up, ("to",))})
+        return {}, {}
+
+    def without(self, order, link):
+        with self._alone(order) as order:
+            if order["status"] == "draft":
+                self.store.drop_copy(link, order)
+
+    def _bill(self, order):
+        """What the payment company sees: one payment for every letter in the order. Nothing can be added once it was asked to take money."""
+        there = self.store.together(order)
+        return {**order, "cents": sum(x["cents"] for x in there), "letters": len(there)}
 
     def pdf(self, order, preview):
         if letter.takes_file(order["kind"]):
@@ -136,10 +177,11 @@ class Service:
             return ""
         if self.late(order):
             return ""
-        if len(self.store.in_status("paid")) >= self.cfg.daily_letters:     # paid letters already wait for tomorrow: take no more money
+        bill = self._bill(order)
+        if len(self.store.in_status("paid")) + bill["letters"] > self.cfg.daily_letters:     # the line would be longer than tomorrow: take no more money
             self._full("day_is_full")
         page = f"{self.cfg.base_url}/order/{order['link']}"
-        payment_id, url = self.payments.create(order, page + "/paid", page, card)
+        payment_id, url = self.payments.create(bill, page + "/paid", page, card)
         return url if self.store.move(order["id"], order["status"], "paying", payment_id=payment_id, result={}) else ""
 
     def late(self, order):
@@ -149,14 +191,14 @@ class Service:
     def _settle(self, order):
         """paying -> paid when the money is already there. Raises Held while PayPal still keeps it, and the order page then offers no second payment."""
         try:
-            if not self.payments.lookup(order):
+            if not self.payments.lookup(self._bill(order)):
                 if order["result"].get("held"):         # PayPal gave it back to the customer
                     self.store.note_result(order["id"], "paying", {})
                 return False
         except Held as e:
             self._held(order, str(e))
             raise
-        self.store.move(order["id"], "paying", "paid")
+        self.store.paid(order["id"])
         return True
 
     def _held(self, order, reason):
@@ -168,12 +210,16 @@ class Service:
         """The customer came back from paying. The return address proves nothing: the payment company is asked."""
         with self._alone(order) as order:
             self._paid(order)
+        for copy in self.store.together(order)[1:]:         # after the lock of the first one: nobody ever holds two
+            with self._alone(copy) as now:
+                if now["status"] == "paid":
+                    self.send(now)
 
     def _paid(self, order):
         if order["status"] != "paying" or self.late(order):
             return
         try:
-            if not self.payments.capture(order):
+            if not self.payments.capture(self._bill(order)):
                 return
         except Declined:
             opslog.log("card_declined", "info", order=order["id"])
@@ -185,7 +231,7 @@ class Service:
         except (Unclear, Refused) as e:
             opslog.log("capture_not_confirmed", "warning", order=order["id"], reason=str(e))
             return                                  # `tick` asks again
-        self.store.move(order["id"], "paying", "paid")
+        self.store.paid(order["id"])
         self.send(order)
 
     def send(self, order):
@@ -214,14 +260,14 @@ class Service:
         return self._review(order, reason) if again else self._refund(order, reason, "sending")
 
     def _refund(self, order, reason, was):
-        """The letter was surely not posted: the customer gets the whole payment back, without waiting for a person."""
+        """The letter was surely not posted: the customer gets its whole price back, without waiting for a person."""
         if self.store.move(order["id"], was, "refunding", result={"reason": reason}):
             opslog.alert("letter_refund_started", "A paid letter was not posted and is refunded", order=order["id"], reason=reason)
             self._pay_back(order)
 
     def _pay_back(self, order):
         try:
-            self.payments.refund(order)
+            self.payments.refund({**order, "share": len(self.store.together(order)) > 1})       # one of several letters: only its own price goes back
         except Unclear as e:
             opslog.log("refund_unclear", "warning", order=order["id"], reason=str(e))       # `tick` asks again
         except Refused as e:
@@ -358,8 +404,9 @@ class Service:
         if not to or not self.mail or news in told or self.store.now() - order["changed"] > TRACK_FOR:
             return
         page = f"{self.cfg.base_url}/order/{order['link']}"
+        there = [x["id"] for x in self.store.together(order)]
         try:
-            self.mail.send(to, *words_for(news, self.cfg.brand, page, result.get("tracking", "")), key=f"{order['id']}-{news}")
+            self.mail.send(to, *words_for(news, self.cfg.brand, page, result.get("tracking", ""), (there.index(order["id"]) + 1, len(there))), key=f"{order['id']}-{news}")
         except Unclear as e:
             return opslog.log("email_unclear", "warning", order=order["id"], reason=str(e))       # the next tick asks again; the key stops a second copy
         except Refused as e:

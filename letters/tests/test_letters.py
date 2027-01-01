@@ -1,5 +1,5 @@
 """Offline tests: demo vendors, recorded-shape fakes for PayPal and Lob, a real server on a free local port."""
-import csv, html, datetime, http.client, io, json, os, re, sys, tempfile, threading, unittest
+import csv, html, datetime, http.client, io, json, os, re, sqlite3, sys, tempfile, threading, unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlencode
 from html import escape as html_text
@@ -28,7 +28,7 @@ import proof
 import timeshare
 import upload
 import vendors
-from service import Busy, Service
+from service import Busy, Service, words_for
 from store import Store
 
 GOOD = {"from_name": "Dana Miller", "from_line1": "12 Oak St", "from_line2": "", "from_city": "Austin", "from_state": "tx", "from_zip": "78701",
@@ -800,6 +800,115 @@ class Flow(unittest.TestCase):
             order(s)
 
 
+TWO = {"to_name": "North Management", "to_line1": "12 Elm St", "to_city": "Austin", "to_state": "TX", "to_zip": "78701"}
+
+
+class SeveralAddresses(unittest.TestCase):
+    """The same letter to up to five addresses in one payment (Dvir, 1 Jan 2027)."""
+    def start(self, s, n=1, kind="any", **more):
+        link, _, errors = s.draft(kind, {**GOOD, "body": "Hello", "service": "certified", **more})
+        self.assertFalse(errors)
+        for i in range(n):
+            self.assertEqual(s.also(s.store.by_link(link), {**TWO, "to_line1": f"{i + 12} Elm St"}), ({}, {}))
+        return lambda: s.store.together(s.store.by_link(link))
+
+    def test_one_payment_for_all_and_each_letter_on_its_own(self):
+        pay, printer = Pay(), Printer()
+        s = service(pay, printer)
+        bills = []
+        create, capture = pay.create, pay.capture
+        pay.create = lambda order, *a: bills.append((order["cents"], order["letters"])) or create(order, *a)
+        pay.capture = lambda order: bills.append((order["cents"], order["letters"])) or capture(order)
+        there = self.start(s, 2)
+        s.pay(there()[0]); s.paid(there()[0])
+        self.assertEqual(bills, [(3 * 1195, 3)] * 2)
+        self.assertEqual([x["status"] for x in there()], ["mailed"] * 3)
+        self.assertEqual({x["payment_id"] for x in there()}, {"P1"})
+        self.assertEqual(len({x["created"] for x in there()}), 1)
+        self.assertEqual(len(s.store.sold(0)), 3)
+
+    def test_one_address_refused_by_the_printer_gets_only_its_own_price_back(self):
+        pay, printer = Pay(), Printer()
+        s = service(pay, printer)
+        there, asked = self.start(s, 2), []
+        post = printer.post
+        bad = there()[1]["id"]
+
+        def choosy(order, pdf):
+            if order["id"] == bad:
+                raise vendors.Refused("bad address")
+            return post(order, pdf)
+        printer.post = choosy
+        pay.refund = lambda order: asked.append((order["id"], order["cents"], order["share"])) or True
+        s.pay(there()[0]); s.paid(there()[0])
+        self.assertEqual([x["status"] for x in there()], ["mailed", "refunded", "mailed"])
+        self.assertEqual(asked, [(bad, 1195, True)])
+
+    def test_five_at_most_no_address_twice_and_only_own_words_and_files(self):
+        s = service()
+        there = self.start(s, 4)
+        self.assertEqual(s.also(there()[0], {**TWO, "to_line1": "99 Elm St"}), ({}, {}))
+        self.assertEqual(len(there()), 5)
+        there = self.start(s, 1)
+        self.assertIn("to_line1", s.also(there()[0], {**TWO, "to_line1": "12 Elm St"})[1])
+        self.assertIn("to_zip", s.also(there()[0], {**TWO, "to_zip": "1"})[1])
+        self.assertEqual(len(there()), 2)
+        gym = order(s)
+        s.also(gym(), TWO)
+        self.assertEqual(len(s.store.together(gym())), 1)
+
+    def test_nothing_is_added_or_taken_out_once_the_payment_page_was_opened(self):
+        s = service()
+        there = self.start(s, 1)
+        s.pay(there()[0])
+        s.also(there()[0], {**TWO, "to_line1": "99 Elm St"}); s.without(there()[0], there()[1]["link"])
+        self.assertEqual([x["status"] for x in there()], ["paying", "waiting"])
+
+    def test_a_changed_letter_keeps_its_other_addresses(self):
+        s = service()
+        there = self.start(s, 2)
+        link = s.draft("any", {**GOOD, "body": "Better words", "service": "first_class", "with": there()[0]["link"]})[0]
+        now = s.store.together(s.store.by_link(link))
+        self.assertEqual([(x["values"]["body"], x["cents"]) for x in now], [("Better words", 395)] * 3)
+
+    def test_more_letters_than_the_day_has_room_for_are_not_sold(self):
+        s = service(LETTERS_DAILY_CAP="3")
+        there = self.start(s, 3)
+        with self.assertRaises(Busy):
+            s.pay(there()[0])
+        self.assertEqual([x["status"] for x in there()], ["draft", *["waiting"] * 3])
+        s.without(there()[0], there()[3]["link"])
+        s.pay(there()[0]); s.paid(there()[0])
+        self.assertEqual([x["status"] for x in there()], ["mailed"] * 3)
+
+    def test_each_address_keeps_its_own_file_and_unpaid_ones_are_erased_together(self):
+        s = service()
+        link, _, errors = s.draft("upload", {**GOOD, "service": "first_class"}, [own_pdf(2)])
+        self.assertFalse(errors)
+        s.also(s.store.by_link(link), TWO)
+        one, two = s.store.together(s.store.by_link(link))
+        self.assertEqual((s.store.file(one["id"]), two["cents"]), (s.store.file(two["id"]), 420))
+        s.clock.t += 2 * 86400
+        s.tick()
+        self.assertEqual(s.store._run("SELECT (SELECT COUNT(*) FROM orders) + (SELECT COUNT(*) FROM files)")[0][0], 0)
+
+    def test_an_old_database_learns_about_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = sqlite3.connect(d + "/l.db")
+            old.execute("CREATE TABLE orders (id TEXT PRIMARY KEY, link TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, service TEXT NOT NULL, cents INTEGER NOT NULL, details TEXT NOT NULL, status TEXT NOT NULL, "
+                        "payment_id TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}', created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0)")
+            old.execute("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed) VALUES ('a', 'b', 'any', 'certified', 1195, '{}', 'mailed', 1, 1)")
+            old.commit(); old.close()
+            for _ in range(2):
+                self.assertEqual([x["lead"] for x in Store(d + "/l.db").together(Store(d + "/l.db").by_link("b"))], [""])
+
+    def test_the_email_says_which_letter_it_is_about(self):
+        subject, words = words_for("refunded", "X", "https://x.example/order/a", "", (2, 3))
+        self.assertIn("(letter 2 of 3)", subject)
+        self.assertIn("returned its price", words)
+        self.assertIn("returned the whole payment", words_for("refunded", "X", "p", "")[1])
+
+
 class WhileWriting(unittest.TestCase):
     def test_the_letter_on_the_screen_has_the_words_we_print(self):
         """`form.js` fills the spots; with every field filled, the page must say what `letter.paragraphs` prints, for every letter."""
@@ -1105,6 +1214,19 @@ class Vendors(unittest.TestCase):
             with self.assertRaises(vendors.Refused):
                 self.paypal(*answers)[0].refund(self.O)
 
+    def test_a_share_returns_the_price_of_one_letter_once(self):
+        mine, paid = {**self.O, "share": True}, self.captured(status="PARTIALLY_REFUNDED")
+        paid["purchase_units"][0]["payments"]["captures"][0]["id"] = "CAP1"
+        paid["purchase_units"][0]["payments"]["refunds"] = [{"id": "R1", "invoice_id": "another", "status": "COMPLETED"}]
+        p, calls = self.paypal((200, paid), (201, {"status": "COMPLETED"}))
+        self.assertTrue(p.refund(mine))
+        body = json.loads(calls[1][3])
+        self.assertEqual((body["amount"], body["invoice_id"]), ({"currency_code": "USD", "value": vendors.money(self.O["cents"])}, self.O["id"]))
+        paid["purchase_units"][0]["payments"]["refunds"].append({"id": "R2", "invoice_id": self.O["id"], "status": "PENDING"})
+        p, calls = self.paypal((200, paid))
+        self.assertTrue(p.refund(mine))
+        self.assertEqual(len(calls), 1)
+
     def test_the_buyer_lands_on_the_card_form_in_english(self):
         p, calls = self.paypal(*[(201, {"id": "PP1", "links": [{"rel": "payer-action", "href": "https://pay.example/x"}]})] * 2)
         self.assertEqual(p.create(self.O, "https://a.example/paid", "https://a.example/order"), ("PP1", "https://pay.example/x"))
@@ -1295,6 +1417,29 @@ class Web(unittest.TestCase):
         self.assertEqual(self.ask("GET", page + "/paid")[1]["Location"], page)
         self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
         self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
+
+    def test_the_same_letter_to_two_addresses_on_the_page(self):
+        page = self.ask("POST", "/letter", {**GOOD, "body": "Hello", "service": "certified"})[1]["Location"]
+        self.assertIn("Send the same letter to someone else too", self.ask("GET", page)[2].decode())
+        status, _, body = self.ask("POST", page + "/also", {**TWO, "to_zip": ""})
+        self.assertEqual((status, b"North Management" in body), (422, True))
+        self.assertEqual(self.ask("POST", page + "/also", TWO)[1]["Location"], page + "#who")
+        body = self.ask("GET", page)[2].decode()
+        self.assertIn("This letter goes to 2 addresses", body)
+        self.assertIn("Pay $23.90 by card", body)
+        self.assertIn(f'name="with" value="{page[7:]}"', self.ask("GET", page + "/edit")[2].decode())
+        two = re.search(r'name="letter" value="([^"]+)"', body)[1]
+        self.assertEqual(self.ask("GET", f"/order/{two}")[1]["Location"], page)          # not paid: back to the one that pays
+        self.assertEqual(self.ask("POST", f"/order/{two}/pay")[1]["Location"], page)
+        self.assertEqual(self.ask("GET", f"/order/{two}/letter.pdf")[0], 200)
+        self.ask("POST", page + "/pay"); self.ask("GET", page + "/paid")
+        self.assertIn("The 2 letters in your order", self.ask("GET", page)[2].decode())
+        self.assertIn("DEMO-NOT-MAILED", self.ask("GET", f"/order/{two}")[2].decode())
+        other = self.ask("POST", "/letter", {**GOOD, "body": "Hello", "service": "certified"})[1]["Location"]
+        self.ask("POST", other + "/also", TWO)
+        two = re.search(r'name="letter" value="([^"]+)"', self.ask("GET", other)[2].decode())[1]
+        self.ask("POST", other + "/without", {"letter": two})
+        self.assertIn("Pay $11.95 by card", self.ask("GET", other)[2].decode())
 
     def test_the_pages_people_read_before_they_trust_us(self):
         home = self.ask("GET", "/")[2]

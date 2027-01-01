@@ -76,7 +76,7 @@ def prices_and_rules(cfg):
     return {
         "service": cfg.brand, "what_it_does": "Prints a letter, a PDF or photos on paper and mails it by USPS, between two United States addresses.",
         "own_words_or_file": _mail("any"), "ready_letter": _mail("company"), "each_extra_page_of_a_file_usd": config.EXTRA_PAGE / 100, "price_includes": "printing, envelope and postage, for one page",
-        "payment": "Once, by the person, on the review page: credit or debit card (no PayPal account needed) or PayPal. No account, no subscription.",
+        "payment": "Once, by the person, on the review page (own words or an own file: there the person can add up to four more addresses for the same letter, each at the full price): credit or debit card (no PayPal account needed) or PayPal. No account, no subscription.",
         "time": "The printer hands it to USPS normally within 2 business days. No delivery day can be promised.",
         "money_back": "A letter that is not mailed is paid back in full.", "limits": [
             "United States addresses only, both of them.", f"A file has up to {upload.MAX_PAGES} pages, black and white. A typed letter fits on one page.",
@@ -181,10 +181,11 @@ def status(svc, args):
     order = svc.store.by_link(code[1]) if code else None
     if not order:
         raise mcp.Problem("There is no such letter. An unpaid letter is erased after about a day.", {"letter_url": "is not known"}, "not_found")
+    there = svc.store.together(order)
     number = order["result"].get("tracking") or ""
-    title, text = (("Waiting for the person to read and pay", "Give them review_and_pay_url again.") if order["status"] == "draft" else
+    title, text = (("Waiting for the person to read and pay", "Give them review_and_pay_url again.") if order["status"] in ("draft", "waiting") else
                    pages.HELD if order["status"] == "paying" and order["result"].get("held") else pages.STATUS[order["status"]])
-    return {"status": order["status"], "in_words": title, "more": text, "paid": order["status"] not in ("draft", "paying"), "tracking_number": number,
+    return {"status": order["status"], "in_words": title, "more": text, "paid": order["status"] not in ("draft", "waiting", "paying"), "tracking_number": number, **({"letters_in_this_order": [{"to": x["values"].get("to_name", ""), "status": x["status"], "tracking_number": x["result"].get("tracking") or ""} for x in there]} if len(there) > 1 else {}),
             "tracking_url": f"https://tools.usps.com/go/TrackConfirmAction?tLabels={number}" if number.isdigit() else "", "review_and_pay_url": f"{svc.cfg.base_url}/order/{order['link']}"}
 
 

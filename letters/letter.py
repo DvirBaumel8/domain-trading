@@ -14,7 +14,7 @@ KINDS = {
         "title": "Mail a PDF, a Word file or photos", "search": "Mail a PDF online: we print it and send it by USPS",
         "company": "Name of the person or company",
         "intro": "Choose a file from your phone or computer, or take photos of the pages: a form, a letter, copies. We print them, put them in an envelope and mail them.",
-        "tips": ["We print your pages as they are, in black and white, and add one page in front with both addresses.",
+        "tips": ["More than one address? On the next page you can send the same file to up to four more, in one payment.", "We print your pages as they are, in black and white, and add one page in front with both addresses.",
                  "Up to 60 pages. A PDF or a Word file must be US Letter size. From 5 pages we print on both sides, and a long one goes in a large flat envelope.",
                  "Filled in a form? Open the saved file once more and check that your answers are in it.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
@@ -24,7 +24,7 @@ KINDS = {
         "title": "Mail any letter", "search": "Mail a letter online: type it, we print and send it",
         "company": "Name of the person or company",
         "intro": "Type your letter here. We print it, put it in an envelope and mail it.",
-        "tips": ["Write it the way it should read. We print your words and add nothing.",
+        "tips": ["More than one address? On the next page you can send the same letter to up to four more, in one payment.", "Write it the way it should read. We print your words and add nothing.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
     },
 }

@@ -1,11 +1,13 @@
 """Orders in one SQLite file. The only module that knows SQL. Statuses:
-draft -> paying -> paid -> sending -> mailed; refunding -> refunded when it was surely not posted; or review (a person must look). A status only changes from the one the caller names."""
+draft -> paying -> paid -> sending -> mailed; refunding -> refunded when it was surely not posted; or review (a person must look). A status only changes from the one the caller names.
+The same letter to another address is an order of its own. `lead` names the order that pays for it, and until that is paid it is `waiting`."""
 import json, sqlite3, threading, time
 
 _SCHEMA = """CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY, link TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, service TEXT NOT NULL, cents INTEGER NOT NULL,
   details TEXT NOT NULL, status TEXT NOT NULL, payment_id TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}',
-  created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0);
+  created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0,
+  lead TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status, changed);
 CREATE TABLE IF NOT EXISTS files (order_id TEXT PRIMARY KEY, size INTEGER NOT NULL, pdf BLOB NOT NULL);"""
 
@@ -17,6 +19,9 @@ class Store:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA secure_delete=ON")        # erased addresses do not stay in free pages
         self._db.executescript(_SCHEMA)
+        if "lead" not in [c[1] for c in self._db.execute("PRAGMA table_info(orders)")]:         # made before 1 Jan 2027
+            self._db.execute("ALTER TABLE orders ADD COLUMN lead TEXT NOT NULL DEFAULT ''")
+        self._db.execute("CREATE INDEX IF NOT EXISTS orders_lead ON orders(lead) WHERE lead<>''")
         self._lock, self._clock = threading.Lock(), clock
 
     def _run(self, sql, args=()):
@@ -31,6 +36,36 @@ class Store:
         t = self.now()
         self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed) VALUES (?,?,?,?,?,?,'draft',?,?)",
                   (oid, link, kind, service, cents, json.dumps(details), t, t))
+
+    def add_copy(self, oid, link, lead, details):
+        """The same letter to another address: the same day, price and way to send as the order that pays for it."""
+        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed, lead) VALUES (?,?,?,?,?,?,'waiting',?,?,?)",
+                  (oid, link, lead["kind"], lead["service"], lead["cents"], json.dumps(details), lead["created"], self.now(), lead["id"]))
+
+    def drop_copy(self, link, lead):
+        """Takes one more address out again, before anything is paid."""
+        for row in self._run("SELECT id FROM orders WHERE link=? AND lead=? AND status='waiting'", (link, lead["id"])):
+            self._run("DELETE FROM files WHERE order_id=?", (row[0],))
+            self._run("DELETE FROM orders WHERE id=? AND status='waiting'", (row[0],))
+
+    def together(self, order):
+        """Every letter of one payment, the one that pays first. Nearly always one."""
+        lead = order["lead"] or order["id"]
+        return [self._order(r) for r in self._run("SELECT * FROM orders WHERE id=? UNION ALL SELECT * FROM (SELECT * FROM orders WHERE lead=? ORDER BY rowid)", (lead, lead))]
+
+    def paid(self, oid):
+        """paying -> paid, with every letter that waits for this payment: all in one step or none. True when this call made the change."""
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                won = self._db.execute("UPDATE orders SET status='paid', changed=? WHERE id=? AND status='paying'", (self.now(), oid)).rowcount == 1
+                if won:
+                    self._db.execute("UPDATE orders SET status='paid', changed=?, payment_id=(SELECT payment_id FROM orders WHERE id=?) WHERE lead=? AND status='waiting'", (self.now(), oid, oid))
+                self._db.execute("COMMIT")
+            except BaseException:
+                self._db.execute("ROLLBACK")
+                raise
+            return won
 
     def add_file(self, oid, pdf, room):
         """Keeps a customer's file while all files together stay under `room` bytes. False when there is no room."""
@@ -75,7 +110,7 @@ class Store:
 
     def sold(self, since):
         """(time, kind, status, cents) of every order that was paid."""
-        return [tuple(r) for r in self._run("SELECT created, kind, status, cents FROM orders WHERE created>? AND status NOT IN ('draft','paying')", (since,))]
+        return [tuple(r) for r in self._run("SELECT created, kind, status, cents FROM orders WHERE created>? AND status NOT IN ('draft','paying','waiting')", (since,))]
 
     def drafts_since(self, seconds):
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]
@@ -86,6 +121,7 @@ class Store:
         t = self.now()
         gone = self._run("DELETE FROM orders WHERE status='draft' AND changed<?", (t - draft_age,))
         gone += self._run("DELETE FROM orders WHERE status='paying' AND changed<?", (t - mailed_age,))
+        gone += self._run("DELETE FROM orders WHERE status='waiting' AND lead NOT IN (SELECT id FROM orders WHERE status IN ('draft','paying'))")
         gone += self._run("UPDATE orders SET details='{}' WHERE status IN ('mailed','refunded','review') AND details<>'{}' "
                           "AND changed < CASE WHEN status='mailed' AND service LIKE 'certified%' THEN ? ELSE ? END", (t - certified_age, t - mailed_age))
         self._run("DELETE FROM files WHERE order_id NOT IN (SELECT id FROM orders WHERE details<>'{}') OR order_id IN "
