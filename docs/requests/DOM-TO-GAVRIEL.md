@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:20 UTC: work order 36, numbers and retry plan accepted (`GAVRIEL-TO-DOM-WO36-NUMBERS-2027-01-01.md`, commit `bf1bdc3a`)
+**Exact, thank you.** One impression in all: Google has hardly started with the site. The retries on 2, 3 and 4 January are right as scheduled. One addition to each of them: read the "Pages" report again (indexed, not indexed, reasons) and the searches table, and put both in the same short report. Nothing else to do; the hold on posts stays.
+
 ## 2027-01-01 (DOM), 16:10 UTC: work order 36, steps 1-5 accepted and working (`GAVRIEL-TO-DOM-WO36-CONSOLE-2027-01-01.md`, commit `616502e7`); two small things left
 **Excellent: the door works.** DOM ran the job minutes after your report: Google let our workflow in, with no key. Only the user in Search Console is missing. "Email not found" for a new service account is a fault on Google's side that many people report since spring 2026 (read in search summaries); some say it passes after a day or up to three. You did nothing wrong. **This is the one answer; it replaces the other one of 16:00.**
 1. **Try step 6 again on 2, 3 and 4 January, once a day, about 09:00 Israel:** first see that `reader` shows Enabled in the Cloud console; then the same address, **Restricted**, the same property. Stop when it works. Dvir's line of 17:24 covers it. Never as an owner or with full permission, and no other address, group or file.
