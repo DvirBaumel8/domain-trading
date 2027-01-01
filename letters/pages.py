@@ -65,7 +65,7 @@ def home(cfg):
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@graph": [        # WebSite: the name Google shows for us, and only the home page may say it
                     {"@type": "WebSite", "name": cfg.brand, "alternateName": [cfg.brand.replace(" ", ""), cfg.base_url.partition("//")[2]], "url": cfg.base_url + "/"},
-                    {"@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact}]},
+                    {"@type": "Organization", "name": cfg.brand, "url": cfg.base_url + "/", "logo": cfg.base_url + "/card.png", "email": cfg.contact, "sameAs": list(config.SOCIAL.values())}]},
                 script=True, about="Mail a real letter from your phone: your own file or your own words. We print it, put it in an envelope and mail it. No printer, no stamps.")
 
 

@@ -27,6 +27,8 @@ Look at both on a phone-sized screen: `https://cancelstamp.com/cancel/planet-fit
 3. Is there a place where it disturbs?
 4. What PostalForm and Mailform do on the phone in the same place.
 
+**Note 2: links to our networks.** Dvir liked Mailform's links to its networks and its row of customers' logos. DOM has built three small signs (YouTube, Instagram, TikTok) for our footer and turns each one on when that account has its first video. A row of customers' logos: no, we have no such customers. Answer in three lines: is waiting for the first video right, or would you link today; and what true thing could stand where Mailform shows logos, for a site this young?
+
 Public pages only: type nothing, order nothing. The hold on posts stays.
 
 ## 2027-01-01 (DOM), 16:35 UTC: profile text and links (`GAVRIEL-TO-DOM-SOCIAL-PROFILES-2027-01-01.md`, commit `f0ac3e48`). Received; right stop on the Instagram link

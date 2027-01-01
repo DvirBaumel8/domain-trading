@@ -22,3 +22,5 @@ Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X pos
 **Measured, on our side too:** each profile link carries its own mark (`utm_source=tiktok`, `youtube`, `instagram`), so `/stats` shows who came and who paid. After 30 videos: go on with the series that brought visits. Fewer than 100 visits from all three together: stop, and write down why.
 
 **X and "building in public":** later, with real numbers (letters mailed, delivery days). With no sales yet there is nothing true to show.
+
+**On the site (1 Jan 2027, Dvir's tour):** the footer can show our three accounts. A network is turned on in `letters/config.py`, `SOCIAL_SHOWN`, in the same hour that its first video is up. Google is told of all three already (`sameAs` on the home page).

@@ -1323,6 +1323,16 @@ class Web(unittest.TestCase):
         self.assertNotIn("interest-cohort", self.ask("GET", "/")[1]["Permissions-Policy"])
         self.assertIn(b'href="#send"', self.ask("GET", "/cancel/la-fitness")[2])
 
+    def test_our_accounts_are_said_to_google_and_shown_once_they_have_something_in_them(self):
+        home = self.ask("GET", "/")[2].decode()
+        self.assertIn('"sameAs": ["https://www.youtube.com/@letterheron"', home)
+        self.assertEqual('class="social"' in home, bool(config.SOCIAL_SHOWN))
+        with mock.patch.object(config, "SOCIAL_SHOWN", tuple(config.SOCIAL)):
+            for path in ("/", "/help", "/cancel/la-fitness"):
+                foot = self.ask("GET", path)[2].decode().split("<footer>")[1]
+                for name, url in config.SOCIAL.items():
+                    self.assertIn(f'<a href="{url}" rel="me noopener" aria-label="{name}">', foot)
+
     def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
         for path, to in (("/cancel/la-fitness", "#start"), ("/upload", "#start"), ("/", "/upload"), ("/certified-mail-cost", "/upload")):
             bar = self.ask("GET", path)[2].decode().split('<div class="bar" hidden>')[1].split("</div>")[0]

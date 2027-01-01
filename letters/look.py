@@ -31,6 +31,7 @@ label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,selec
 summary{font:400 18px var(--head);padding:13px 0;cursor:pointer}details{border-top:1px solid var(--line)}details p{margin:0 0 16px}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list li:first-child{border:0}.list a{display:block;padding:11px 0}.list.card{padding:8px 20px}
 .row{display:grid;grid-template-columns:120px 92px 1fr;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{accent-color:var(--deep);flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font-style:normal;font-weight:650;font-size:18px}
 .bar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0000001a}.bar[hidden]{display:none}.bar p{margin:0;line-height:1.3}.bar b,.bar span{display:block}.bar span{font-size:15px;color:var(--soft);white-space:nowrap}.bar .btn{white-space:nowrap}@media(max-width:760px){.bar{justify-content:space-between}.bar .btn{flex:0 1 210px;text-align:center;padding:14px 12px}}
+.social{display:flex;gap:10px}footer .social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px #7fa8a1;color:#fff}footer .social a:hover{background:#1d5350}.social svg{width:24px;height:24px}
 .look{background:#fff3cf;border-color:#e0c36a}.look ul{margin:6px 0}.err{color:var(--bad);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.cards{text-align:center;margin:10px 0 0}.demo{background:#ffe9a8;color:#3a2c00;padding:8px 18px;text-align:center;font-size:15px}
 .letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}address{font-style:normal}
 .steps{display:flex;list-style:none;padding:0;margin:0 0 24px;gap:8px}.steps li{flex:1;margin:0;border-top:5px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}.steps .on{border-color:var(--coral);color:var(--ink);font-weight:600}
@@ -63,6 +64,18 @@ def steps(names, done):
     return '<ol class="steps">' + "".join(f'<li{" class=on" if i < done else ""}>{e(n)}</li>' for i, n in enumerate(names)) + "</ol>"
 
 
+SIGNS = {        # drawn here in one line style, so that they sit with the heron
+    "YouTube": '<rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="m10.200 9.300 5 2.700-5 2.700z" fill="currentColor"/>',
+    "Instagram": '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.800" cy="7.200" r=".7" fill="currentColor"/>',
+    "TikTok": '<path d="M13.500 3.500v11.300a3.700 3.700 0 1 1-3.700-3.700M13.500 3.500c.3 2.800 2.200 4.700 5 4.900"/>'}
+
+
+def social():
+    links = "".join(f'<a href="{e(config.SOCIAL[n])}" rel="me noopener" aria-label="{n}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">{SIGNS[n]}</svg></a>'
+                    for n in config.SOCIAL_SHOWN)
+    return f'<p class="social">{links}</p>' if links else ""
+
+
 NO_BAR = ("/help", "/contact", "/terms", "/privacy", "/assistants", "/cancel", "/cancel-policies")      # people come here to read, to ask or to pick from a list
 
 
@@ -80,5 +93,5 @@ def page(cfg, title, body, index=False, about="", path="", wide=False, script=Fa
             f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>{behind(cfg)}</p><p>We are not a law firm, and we are not connected to the companies you write to.</p>'
-            f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/certified-mail">Certified Mail</a><a href="/assistants">With an AI assistant</a><a href="/prices">Prices</a></div>'
+            f'<p>Questions: {contact(cfg)}</p>{social()}</div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/certified-mail">Certified Mail</a><a href="/assistants">With an AI assistant</a><a href="/prices">Prices</a></div>'
             f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{stay}{'<script src="/form.js" defer></script>' if script or bar else ''}<script src="/seen.js" defer></script><script src="/agent.js" defer></script></body></html>')
