@@ -1,5 +1,5 @@
 """What happens to an order. Money first, then exactly one letter. No HTTP pages and no SQL here."""
-import contextlib, os, secrets, shutil, threading
+import contextlib, hashlib, os, secrets, shutil, threading
 
 import _libpath  # noqa: F401
 import opslog
@@ -394,6 +394,21 @@ class Service:
         self.store.note_result(order["id"], "mailed", {**order["result"], "again": "person", "person_at": self.store.now()})
         opslog.alert("second_letter_needs_a_person", "A customer asked for a second letter", order=order["id"], reason=reason)
         return ""
+
+    def message(self, raw):
+        """A visitor wrote to us on the contact page: an email to our own mailbox, never to anybody else, and nothing is kept here. Returns what is wrong, {} when it left."""
+        words, answer, about = raw.get("message", "").strip(), raw.get("email", "").strip(), raw.get("about", "")
+        errors = {}
+        if not words or len(words) > config.MESSAGE:
+            errors["message"] = "Please write your message." if not words else f"Up to {config.MESSAGE} characters, please."
+        if answer and not letter.is_email(answer):
+            errors["email"] = "Please check your email address."
+        if errors or raw.get("website"):           # a field no person sees: a program filled it in
+            return errors
+        label = config.ABOUT.get(about, config.ABOUT["other"])
+        key = hashlib.sha256("\n".join((label, answer, words, str(self.store.now() // 86400))).encode()).hexdigest()          # a double click is one message
+        self.mail.send(self.cfg.contact, f"From the site: {label}", f"{words}\n\n--\nAbout: {label}\nAnswer to: {answer or 'no answer wanted'}\n", key="message-" + key[:40], answer=answer)
+        return {}
 
     def _tell(self, order):
         """Emails the customer who asked for it: mailed, the tracking number when it comes later, or the money going back. Each once;

@@ -40,6 +40,11 @@ const JOURNEYS = {
     await Promise.all([page.waitForEvent('load'), page.click('button:has-text("by card")')]); await says(page, 'The 2 letters in your order');
     await page.click('text=North Management'); must(/on its way/i.test(await page.textContent('h1')), 'the second letter has no page of its own');
   },
+  'a message to us from the contact page': async (page, base) => {
+    await page.goto(`${base}/contact?about=went#write`); must(await page.inputValue('#about') === 'went', 'the subject is not chosen');
+    await page.fill('#message', 'It went well'); must(!(await page.isVisible('#website')), 'the trap for programs is on the screen');
+    await Promise.all([page.waitForURL(/\/contact\/sent/), page.click('#write .btn')]); await says(page, 'we have your message');
+  },
   'the bar at the bottom leads to the letter and never covers the form': async (page, base) => {
     const bar = page.locator('.bar'), low = (y) => page.evaluate((to) => scrollTo(0, to), y);
     await page.goto(`${base}/cancel/planet-fitness`); await page.waitForTimeout(300); must(await bar.isHidden(), 'the bar shows before any scroll');

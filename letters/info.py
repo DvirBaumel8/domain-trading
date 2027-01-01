@@ -143,15 +143,28 @@ def help_page(cfg):
                 index=True, path="/help", about="Answers about mailing a letter online: files, delivery times, tracking, refunds and privacy.")
 
 
-def contact_page(cfg):
-    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>
-<div class="card"><h2>{contact(cfg)}</h2><p>For an order, tell us the day you paid, the amount and what went wrong. Please never send a card number, a password or a Social Security number.</p></div>
-<ul class="list card"><li>{contact(cfg, "Ask about my letter", "My letter")}</li><li>{contact(cfg, "Erase my letter sooner", "Erase my letter")}</li>
-<li>{contact(cfg, "Report a letter sent in my name", "Misuse")}</li></ul>
-<h2>Who we are</h2><p>{behind(cfg)} It is delivered by USPS. We are not part of USPS or of any government office.</p>
+def contact_page(cfg, values=None, errors=None):
+    values, errors = values or {}, errors or {}
+
+    def bad(name):
+        return f'<p class="err" id="{name}-e">{e(errors[name])}</p>' if name in errors else ""
+
+    def mark(name):
+        return f' aria-invalid="true" aria-describedby="{name}-e"' if name in errors else ""
+    options = "".join(f'<option value="{k}"{" selected" if k == values.get("about") else ""}>{e(v)}</option>' for k, v in config.ABOUT.items())
+    write = f"""<form class="card" id="write" method="post" action="/contact">{f'<p class="err" role="alert">{e(errors["all"])}</p>' if "all" in errors else ""}
+<div><label for="about">What is it about?</label><select id="about" name="about">{options}</select></div>
+<div><label for="message">Your message</label><textarea id="message" name="message" rows="6" maxlength="{config.MESSAGE}" required{mark("message")}>
+{e(values.get("message", ""))}</textarea>{bad("message")}</div>
+<div><label for="email">Your email, if you want an answer (optional)</label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" value="{e(values.get("email", ""))}"{mark("email")}>{bad("email")}</div>
+<div hidden><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="soft">About an order? Tell us the day you paid and the amount. Please never send a card number, a password or a Social Security number.</p><button class="btn">Send the message</button></form>""" if cfg.mails else ""
+    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>{write}
+<p>{"Or by email" if write else "By email"}: {contact(cfg)}</p>
 <h2>Quicker than writing</h2><ul><li>Where is my letter? Your order page shows each step, and the tracking number for Certified Mail.</li>
-<li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>""",
-                index=True, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.")
+<li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>
+<h2>Who we are</h2><p>{behind(cfg)} It is delivered by USPS. We are not part of USPS or of any government office.</p>""",
+                index=not errors, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.", script=bool(write))
 
 
 def _draft(cfg):
@@ -194,6 +207,7 @@ def privacy(cfg):
 <li><b>For how long:</b> we erase an unpaid letter after about a day. We erase a file you uploaded a day after it was mailed or refunded, and the words and the addresses of a paid letter about 30 days after. With Certified Mail it is about 65 days, because we may have to mail it again. We keep the price, the dates and the payment number, for our books.</li>
 <li><b>With an AI assistant:</b> it sends us what you told it for the letter, and we treat it the same way. We also count how often assistants use us: the name of the program, the words it searched with, which letter it chose, what went wrong, and whether the letter was opened and paid. Never a name, an address or the text of a letter. What the company of your assistant keeps is in its own rules.</li>
 {DRIVE if cfg.drive else ''}<li><b>Who else gets it:</b> the printing company in the United States (Lob) and the print shops it works with get the letter and both addresses, and USPS delivers it. Lob keeps them for 90 days after printing, and copies may stay longer in its archives. PayPal handles your payment, and we never see your card. To check the address, the US Census Bureau gets the street, city, state and ZIP code the letter goes to, without any name. Resend delivers our emails to you. Each of them keeps data by its own rules.</li>
+<li><b>A message from the contact page</b> comes to our mailbox as an email, through Resend, with your email address only if you typed it, and we use it only to read and answer you. The site itself keeps no copy.</li>
 <li><b>Your order page</b> has a private address, and it is also written in your payment record at PayPal so that you can find it. Anyone you give it to can read the letter.</li>
 <li><b>How the site is used:</b> we count visits, on our own server and for us only: the pages, the time on them, how far you scroll, where you click or tap and how the mouse moves, which form fields are used and whether they were filled in (never what you type, except the words in the letter search box), the site that sent you here, and your browser type, screen size, language and time zone. To count a person once a day, we turn the IP address and the browser type into a code, and delete its key the next day. We do not store the IP address. We erase the path of clicks and mouse after 30 days, and these counts after 400 days. A browser that asks not to be tracked is not counted. <span id="counted">You can also <a href="/privacy?off=1">switch it off in this browser</a>.</span></li>
 <li>No ads, no cookies from us, no outside company that follows you here, and no selling of data.</li>

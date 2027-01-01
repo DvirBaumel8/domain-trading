@@ -157,7 +157,7 @@ class PayPal:
 
 
 class DemoMail:
-    def send(self, to, subject, text, key):
+    def send(self, to, subject, text, key, answer=""):
         pass
 
 
@@ -168,8 +168,9 @@ class Resend:
     def __init__(self, key, brand, sender, send=http):
         self._key, self._from, self._send = key, f"{brand} <{sender}>", send
 
-    def send(self, to, subject, text, key):
-        body = json.dumps({"from": self._from, "to": [to], "reply_to": self._from, "subject": subject, "text": text}).encode()
+    def send(self, to, subject, text, key, answer=""):
+        """`answer`: where a reply goes when it is not to us: a visitor wrote to us from the contact page."""
+        body = json.dumps({"from": self._from, "to": [to], "reply_to": answer or self._from, "subject": subject, "text": text}).encode()
         status, _ = self._send("POST", self.API, {"Authorization": "Bearer " + self._key, "Content-Type": "application/json", "Idempotency-Key": key,
                                                   "User-Agent": "letters/1.0"}, body)
         if status not in (200, 201):

@@ -49,6 +49,10 @@ if (typed && location.hash.includes('=')) {
 const asked = new URLSearchParams(location.search).get('service');      // from the Certified Mail page
 if (asked) for (const box of document.querySelectorAll('input[name=service]')) if (box.value === asked) box.checked = true;
 
+// "How did it go?" on the order page opens the contact page on the right subject.
+const about = document.getElementById('about'), subject = new URLSearchParams(location.search).get('about');
+if (about && [...about.options].some((o) => o.value === subject)) about.value = subject;
+
 // The letter so far. Nothing leaves the page: the words are already here, and the fields are put into them.
 const live = document.getElementById('live');
 if (live) {

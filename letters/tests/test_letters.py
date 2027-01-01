@@ -1418,6 +1418,41 @@ class Web(unittest.TestCase):
         self.assertIn(b"DEMO-NOT-MAILED", self.ask("GET", page)[2])
         self.assertEqual(self.ask("POST", page + "/pay")[1]["Location"], page)
 
+    def test_a_message_from_the_contact_page_reaches_only_our_own_mailbox(self):
+        sent, was = [], self.svc.mail
+        self.addCleanup(setattr, self.svc, "mail", was)
+
+        class Mail:
+            def send(self, to, subject, text, key, answer=""):
+                sent.append((to, subject, text, key, answer))
+        self.svc.mail = Mail()
+        app.Handler.limits = limits.Limits()
+        self.assertIn(b'action="/contact"', self.ask("GET", "/contact")[2])
+        good = {"about": "letter", "message": "Where is it?\nThanks", "email": "a@b.co"}
+        for _ in range(2):
+            self.assertEqual(self.ask("POST", "/contact", good)[1]["Location"], "/contact/sent")
+        self.assertEqual(sent[0][0], self.svc.cfg.contact)
+        self.assertEqual((sent[0][1], sent[0][4], sent[0][3] == sent[1][3]), ("From the site: My letter or my payment", "a@b.co", True))
+        self.assertIn("Where is it?", sent[0][2])
+        self.assertEqual(self.ask("GET", "/contact/sent")[0], 200)
+        for wrong, field in (({**good, "message": " "}, b"message-e"), ({**good, "email": "a@b.co, c@d.co"}, b"email-e")):
+            status, _, body = self.ask("POST", "/contact", wrong)
+            self.assertEqual((status, field in body), (422, True))
+        self.assertEqual(self.ask("POST", "/contact", {**good, "website": "x"})[0], 303)          # a program: thanked, not sent
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(self.ask("POST", "/contact", good)[0], 429)
+        app.Handler.limits = limits.Limits()
+
+        class Broken:
+            def send(self, *a, **k):
+                raise vendors.Unclear("x")
+        self.svc.mail = Broken()
+        status, _, body = self.ask("POST", "/contact", {**good, "message": "<b>Keep me</b>"})
+        self.assertEqual((status, b"&lt;b&gt;Keep me" in body, b"did not leave" in body), (502, True, True))
+        app.Handler.limits = limits.Limits()
+        quiet = config.Config(LIVE)
+        self.assertNotIn('action="/contact"', info.contact_page(quiet))          # live without an email key: the address only
+
     def test_the_same_letter_to_two_addresses_on_the_page(self):
         page = self.ask("POST", "/letter", {**GOOD, "body": "Hello", "service": "certified"})[1]["Location"]
         self.assertIn("Send the same letter to someone else too", self.ask("GET", page)[2].decode())

@@ -72,6 +72,10 @@ FIELDS = {
 }
 
 
+def is_email(text):
+    return len(text) <= FIELDS["email"][1] and bool(_SHAPES["email"][0].fullmatch(text))
+
+
 def clean(kind, raw, now=None):
     """(values, errors): every field trimmed and checked. `errors` maps a field to a sentence for the customer."""
     values, errors = {}, {}

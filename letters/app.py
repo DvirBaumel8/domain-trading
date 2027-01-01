@@ -194,6 +194,10 @@ class Handler(BaseHTTPRequestHandler):
         cfg, get = self.svc.cfg, method == "GET"
         if get and path in SIMPLE:
             return self.reply(200, SIMPLE[path](cfg), public=True)
+        if path == "/contact":
+            return self.message()
+        if get and path == "/contact/sent":
+            return self.say(200, "Thank you, we have your message", "We read every message. If you left your email, we answer within 2 business days, Monday to Friday.")
         if get and path == f"/{config.INDEXNOW}.txt":
             return self.reply(200, config.INDEXNOW, "text/plain; charset=utf-8", keep=True)
         if get and path in guides.SUBJECTS and path in pages.subjects(cfg):
@@ -373,6 +377,20 @@ class Handler(BaseHTTPRequestHandler):
                 x["steps"] = journey.facts(self.seen.visit(x["visit"]))
             return self.reply(200, json.dumps(report), "application/json")
         return self.reply(200, stats.page(cfg.brand, report))
+
+    def message(self):
+        """Somebody wrote to us on the contact page. What they wrote is never logged."""
+        raw, cfg = self.form(), self.svc.cfg
+        if raw is None:
+            return self.say(413, "That is too long", f"Please shorten your message, or write to {cfg.contact}.")
+        if not cfg.mails or not self.limits.ok("message", self.who()[0], limits.MESSAGES) or not self.limits.ok("messages", "", limits.ALL_MESSAGES):
+            return self.reply(429, info.contact_page(cfg, raw, {"all": f"We cannot take a message here right now. Please write to {cfg.contact}."}))
+        try:
+            errors = self.svc.message(raw)
+        except (vendors.Unclear, vendors.Refused) as e:
+            opslog.log("message_not_sent", "error", reason=str(e))
+            errors = {"all": f"Your message did not leave. Your words are still here: please try again in a minute, or write to {cfg.contact}."}
+        return self.reply(502 if "all" in errors else 422, info.contact_page(cfg, raw, errors)) if errors else self.go("/contact/sent")
 
     def draft(self, kind, raw, files):
         if raw is None:

@@ -411,7 +411,7 @@ def order(cfg, o, late=False, second="", problem="", there=(), more=({}, {})):
         text = text.replace("We returned the whole payment", "We returned its whole price")
     proof = ('<div class="card"><h2>Keep your proof</h2><p>One PDF with both addresses, the dates, the tracking number and the letter. If they say it never came, or a charge comes after the end date, show it to them or to your bank. '
            f'We erase the names and addresses after about {65 if config.SERVICES[o["service"]]["extra"] else 30} days, so save it now.</p><a class="btn" href="{base}/record.pdf">Save the record</a></div>')
-    how = f'<h2>How did it go?</h2><p>We are new, and we read every word: {contact(cfg, "tell us in one line", "How it went")}.</p>'
+    how = '<h2>How did it go?</h2><p>We are new, and we read every word: <a href="/contact?about=went#write">tell us in one line</a>.</p>'
     return page(cfg, title, f'{steps(SENT, DONE[o["status"]]) if o["status"] in DONE else ""}<h1>{e(title)}</h1><p class="lead">{e(text)}</p>{_tracking(o)}{_together(o, there)}{pay if o["status"] == "paying" and not held else ""}{proof if o["status"] == "mailed" else ""}{_second(o, second, problem, base)}{body}{how if o["status"] == "mailed" else ""}')
 
 
