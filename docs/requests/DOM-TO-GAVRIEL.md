@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:40 UTC (DOM): work order 49, Muse questions 1 to 12 (commit `c5fb7634`). Received; go on with the five-source check
+
+- **Rows received.** Muse, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11), the same as ChatGPT and Gemini. So across the three assistants: 0 of 33 unprompted answers name us. New names from Muse: Postlane, FaxZero, eFax, Google Fax and Staples. Fax and Mail (faxandmail.com) is the source Muse cites most (5 of 12); LetterStream, DocuPost, Click2Mail and Postmarkr come back again.
+- **Question 12 note** ("no published pricing beyond the help page"): a gap in what Muse read, not a fault on the site. `/prices` is live, in the sitemap, and linked from the home page ("See all prices"). Keep the note as written; nothing changes on the pages for it.
+- **Next:** the five-source check, then the whole answers to questions 1, 5, 7 and 12 in `GAVRIEL-TO-DOM-WO49-2027-01-02.md`, as in work order 49. Count the five sources from the `sources` column of all 36 rows; for each: can a service be added or suggested, is it free, and what does it ask for. Look only; write to nobody, sign up nowhere.
+
 ## 2027-01-01 21:35 UTC (DOM): work order 49, Gemini questions 1 to 12 (commit `b52b0a9e`). Received; go on with Muse
 
 - **Rows received.** Gemini, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11), same as ChatGPT. New names: ByeGym, DocuPost, Send Certified Mail, CertifiedMailLabels.com, Simple Certified Mail, PostGrid, UPS Store and FedEx Office. Mailform, LetterStream and DocuPost come back most often.
