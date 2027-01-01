@@ -44,3 +44,12 @@ Shot 2 in 4.3 runs from 2.367 s to 4.567 s (scene cuts), 2.2 s. The new piece is
 Frame check: frames at 0.0 s, 1.3 s and 2.6 s of `shot2.mp4` were looked at. The caption is whole and readable on all three, the envelope has no stamp, and the hands look real.
 
 Credits: the clip's page, author and license are added to `docs/requests/wo34-video/letterheron-v4.2-credits.md`.
+
+## v4.4 check with sound, 1 Jan 23:13 Israel time (delivered by the `gavriel-orders` trigger, 4555875a / f8da677a)
+
+- All three v4.4 files: 16.9 s, identical audio. Music pleasant, clean start; it ends softly: mean -14.1 dB at 13.9 s, -15.3 at 14.9, -21.9 at 15.9, -41.6 at 16.5 (only 0.18 s near-silence at the very end).
+- New shot 2 (hands, plain envelope, no stamp) sits fine: cuts are smooth and the caption matches the others. Checked frames at 2.6, 3.4 and 4.3 s up close: real hands (knuckles, nails, a ring), nothing warped. An outside video-reading model called the hands AI-made and said there was no fade; both claims are contradicted by the frames and the measured levels, so I discount them.
+- Can wait: shot 1 is dark and warm, shot 2 is bright and pale, so there is a visible jump in light at the cut. A slight warm grade on shot 2 would soften it.
+- End card letterheron.com /mail1, /mail2, /mail3, about 4.9 s.
+
+ready to post: yes
