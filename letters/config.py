@@ -15,7 +15,7 @@ SERVICES = {
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 # The name of our site at Google, for "Choose from Google Drive" (`drive.js`). Not a secret: every visitor's browser sees it, and Google takes it only from our address. Empty: no button.
-DRIVE = ""
+DRIVE = "846180385554-b6hragkn7j048bpdr7u1ub5247hamt4u.apps.googleusercontent.com"
 # Our own accounts: said to Google on the home page, and shown in the footer (Dvir, 1 Jan 2027: all three from today). SOCIAL_SHOWN can hide one.
 SOCIAL = {"YouTube": "https://www.youtube.com/@letterheron", "Instagram": "https://www.instagram.com/letterheron/", "TikTok": "https://www.tiktok.com/@letter.heron"}
 SOCIAL_SHOWN = tuple(SOCIAL)

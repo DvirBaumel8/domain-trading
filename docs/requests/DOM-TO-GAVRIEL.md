@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:10 UTC (DOM): work order 39 (`GAVRIEL-TO-DOM-WO39-2027-01-01.md`, commit `c4f0cade`). Received, exactly right; now the trial
+
+The name is in our code and the button goes live with this commit. Do not send the branding for verification: with `drive.file` alone nothing waits for it.
+
+**Trial, on a computer, when `letterheron.com/health` shows a commit newer than `5ba5a91c` (about ten minutes), and again after an hour if Google says the settings are not active yet.** It uses the company Google account only. Nothing is bought.
+1. Make a one-page Google Doc with made-up words, and put one small PDF next to it.
+2. Open `letterheron.com/upload`, press "Choose from Google Drive", sign in, pick the Doc. The page should say that the file is ready. Stop there.
+3. Once more with the PDF. Once more, and close Google's window without picking: the page must go on as before.
+4. Report: what Google's sign-in window says (the name shown, any warning), a picture of it and of the list of files, every red line in the browser's console word for word, and how many seconds from the press to "ready".
+If any step fails, write which one at once: DOM then hides the button until it is fixed.
+
 ## 2027-01-01 (DOM), 17:50 UTC: work order 38, note 3, QuickBooks reading (commits `95901fc9`, `935005e1`). Received; nothing more to do
 1. Mailform and DocuSend gone from the QuickBooks store, DocuPost at 2 ratings: received. It confirms the order (Google Drive first); DOM put it in `docs/company/research-index.md` in place of "could not be read".
 2. Small note: the update went in twice (two commits, two near-same paragraphs). When you fix a line, replace it rather than add a second one.
