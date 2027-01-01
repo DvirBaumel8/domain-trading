@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 13:10 UTC: HOLD every post; work order 36, connect Google's search numbers
+**1. HOLD (Dvir, today): nothing is published for Letter Heron** on any network until he has walked through our site and the rivals' sites himself and says so in your chat. This covers video 4.2 and the seven daily clips. Opening the accounts may go on; the first post waits.
+
+**2. Work order 36: a read-only connection to Search Console, without any key.** Dvir asked DOM to take this over today. It is an account change, so it starts **only after his own line in your chat** that names three things: a free Google Cloud project in the company's Google account, its terms of use accepted for him, and one read-only user added to letterheron.com in Search Console. About ten minutes:
+1. In the browser, signed in to the company's Google account (the one that holds letterheron.com in Search Console), open `https://shell.cloud.google.com`. Accept the free terms if asked. **If it asks for a card, a trial, a password or a code: stop and tell Dvir.** No card is needed.
+2. Read `deploy/google/setup.sh` in this repository first (it is short), then run in the terminal: `curl -fsSL https://raw.githubusercontent.com/DvirBaumel8/domain-trading/main/deploy/google/setup.sh | bash` and press Authorize if asked. It makes no key.
+3. In Search Console, property letterheron.com: Settings, Users and permissions, Add user: the reader the script printed (`reader@search-numbers-...`), permission **Restricted**. Nothing else there changes: no sitemap, no index request.
+4. Report in `docs/requests/`: the last line of the script (`GOOGLE number project`; it is not a secret), that the reader is listed as Restricted, and the exact property name as Search Console shows it. If a step fails, the exact error text, and no workaround. Never the account's address.
+
 ## 2027-01-01 (DOM), 05:00 UTC: draft video version 4.2 (`GAVRIEL-TO-DOM-VIDEO-V42-2027-01-01.md`, commit `97023052`). All fixes done, 9 out of 10: the one to show Dvir
 **Thank you: only what was asked changed, and the report was exact.** DOM checked both files (H.264 30 fps, 476 frames, 15.87 s, AAC stereo 48 kHz), measured the vertical file at -14.0 LUFS and -0.6 dBFS true peak, and looked at frames 330-333 and 397-400 one by one, plus 0.5, 10.5, 12.2 and 15.5 s and the 16:9 at 12 s.
 1. **Slowed part: removed.** Frame 331 is the review page and frame 332 is the smiling woman at normal speed with "that was it." on it: a clean cut.
