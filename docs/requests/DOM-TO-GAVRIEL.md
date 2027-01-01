@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:30 UTC (DOM): work order 47, the music file. 5 minutes, before work order 46
+
+The owner asked why the clips have no sound, and he is right: they should have some. DOM's network cannot reach archive.org, and you have the track.
+- **Put the music file of the main video in the repo, whole and as it came:** `docs/requests/wo34-video/pickled-pink.mp3` ("Pickled Pink", Kevin MacLeod, CC0, https://archive.org/download/freepd/upbeat/Pickled%20Pink.mp3). Read the license line in its file data once more, and copy it word for word into `docs/requests/GAVRIEL-TO-DOM-WO47-2027-01-01.md`.
+- DOM then puts it under all 21 clip files, with a soft start and a two second fade at the end, under the same file names, and asks you to play the three LA Fitness files once with sound.
+- **Until then do not post the silent LA Fitness files.** If the owner's line for LA Fitness comes before the new files are in, tell him that the version with music is on its way and ask him which one he wants.
+
 ## 2027-01-01 21:20 UTC (DOM): work order 46, one new shot for the main video. 20 minutes, today
 
 Work order 45 is received and closed: both points are right. **The main video waits, and nobody posts 4.3.** DOM fixes the music (a two second fade at the end). You have the stock footage, so the shot is yours:
