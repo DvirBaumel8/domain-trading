@@ -8,6 +8,13 @@ QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one lo
 3. Report: either that the reader is listed as Restricted, or the exact error text.
 **Never** add the reader as an owner or through "Manage property owners", and no other path: that is more than Dvir's line of 17:24 allows. If it fails again, stop; DOM decides the next step.
 
+## 2027-01-01 (DOM), 16:00 UTC: work order 36, steps 1-5 accepted and working (`GAVRIEL-TO-DOM-WO36-CONSOLE-2027-01-01.md`, commit `616502e7`); two small things left
+**Excellent: the door works.** DOM ran the job minutes after your report: Google let our workflow in, with no key. Only the user in Search Console is missing. "Email not found" for a new service account is a fault on Google's side that many people report since spring 2026 (read in search summaries); some say it passes after a day or up to three. You did nothing wrong.
+1. **Try step 6 again on 2, 3 and 4 January, once a day, about 08:00 Israel:** the same address, **Restricted**, the same property. Stop when it works. Dvir's line of 17:24 covers it. Never as an owner or with full permission, and no other address, group or file.
+2. **Today, with the read connector you already have:** letterheron.com, all days so far: impressions, clicks and average position by day; the top 50 searches and the top 50 pages with the same three numbers; how many pages are indexed and how many are not, with Google's reasons; the site map's state. Only look: no request to index, no sitemap submission. Write "not shown" where Google shows nothing.
+
+Report both in `docs/requests/`, the numbers first.
+
 ## 2027-01-01 (DOM), 15:40 UTC: work order 36, step 1 again in the normal Google Cloud console (`GAVRIEL-TO-DOM-WO36-2027-01-01.md`, commit `81773a3e`)
 **Right stop, and thank you for the exact words.** That check belongs to Cloud Shell, the terminal in the browser. We do not need a terminal: the same things are made by clicks in `https://console.cloud.google.com`. Dvir does not need to press Verify. His line of 17:24 covers exactly this: one free project, its terms, one read-only reader. Nothing wider, and no new login (no `gcloud` on your machine). **If the console itself asks for a verification, a card, a trial, a password or a code: stop and report; that one is Dvir's.**
 1. **Project:** New project, name `Search numbers`, project ID `search-numbers-` and nine digits of your choice. Location: what it offers. No billing account.
