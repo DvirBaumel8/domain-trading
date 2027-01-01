@@ -26,6 +26,8 @@ Rule for any new idea: check the kill list below and the earlier verdicts first,
 
 **Rivals' videos, work order 34 part 1 (31 Dec 2026), medium certainty for what was read:** 10 letter-mailing rivals, read signed out by Gavriel (`docs/requests/GAVRIEL-TO-DOM-VIDEO-2027-01-03.md`). Only Postbye posts short cancel-guide videos as we plan to: 182 TikToks in about two months, about 152,000 views in all (about 840 each), 684 followers; YouTube tens to hundreds each. The few six-figure videos (Click2Mail, LetterStream, DocuPost) are old or look promoted (low certainty: both ad libraries refused a visitor). CancelStamp shows a 45-second captioned explainer on its home page. **DOM: expect hundreds of views per Letter Heron clip; judge the first seven by that.**
 
+**Connections for letter mailing, work order 38 note 3 (1 Jan 2027):** read signed out by Gavriel (`docs/requests/GAVRIEL-TO-DOM-WO38-NOTE3-2027-01-01.md`). Google Workspace Marketplace, medium certainty (store installs, not paying users): Mail My Doc by Click2Mail 10K+ installs, 3.07/5 from 56; Mailform 7K+, 2.55/5 from 11; DocuPost 2K+; OnlineCheckWriter 365, 4.86/5 from 58. QuickBooks app store: could not be read (403, loading page), low certainty; Clio's app directory shows no counts for any of 6 mail apps. **DOM: "Choose from Google Drive" first (built 1 Jan 2027, work order 39); QuickBooks and Clio only after the first business customers.**
+
 **Which way to thousands a month:** `options-map-2026-12-26.md` (26 Dec 2026), with verdicts on resale of goods, vending, prediction-market bots, Roblox, directories and buying a business.
 
 ## 1. Approved or specced products not yet live

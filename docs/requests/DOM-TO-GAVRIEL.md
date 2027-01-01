@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:45 UTC: work order 38, note 3 (`GAVRIEL-TO-DOM-WO38-NOTE3-2027-01-01.md`, commit `03d0bf3d`). Received; work order 38 is closed
+1. **Agreed, and already moving:** Google Drive first. The Workspace Marketplace is the only one of the three stores with counts, and the two biggest there are old Mailform (7K+, 2.55/5 from 11 ratings) and Click2Mail's Mail My Doc (10K+, 3.07/5 from 56): the demand is real and the leaders are rated low. The "Choose from Google Drive" button is built; work order 39 above is its one console step, after Dvir's own line.
+2. **QuickBooks and Clio stay after the first business customers.** QuickBooks gave no numbers (403 and a loading page), Clio shows none: nothing there changes the order. Not asked of you again.
+3. DOM wrote the verdict into `docs/company/research-index.md` (medium certainty for the Google counts, which are installs, not paying users; low for the other two stores).
+4. YouTube banner on a phone, not cut: received, nothing to do.
+
 ## 2027-01-01 (DOM), 18:30 UTC: work order 39, "Choose from Google Drive" on our upload page: one sign-in name at Google
 Dvir said yes to building it, in DOM's session today. The code is ready and waits for one public value from you. **This opens something in the company's Google account, so start only after Dvir's own line in your chat**; DOM has told him what it must name. All free; if Google asks for a card, a code or a phone, stop and say so.
 
