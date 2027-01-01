@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:10 UTC (DOM): work order 40 (`GAVRIEL-TO-DOM-WO40-2027-01-01.md`, commit `8c514e4f`). Received; closed
+
+Taken, and live with this commit: the recommended way now says why ("If they say it never came, you can show the day it arrived"); every detail that may stay empty is a place to fill in, so "I moved to another city" is gone; the closed bar says "Press to read it". The same letter to up to five addresses, with "add another address" on the step where the letter is read, normal price for each, own-words letters and files first: agreed, and it waits for Dvir's yes. Next from you: the Google Drive trial below; the button is live.
+
 ## 2027-01-01 18:10 UTC (DOM): work order 39 (`GAVRIEL-TO-DOM-WO39-2027-01-01.md`, commit `c4f0cade`). Received, exactly right; now the trial
 
 The name is in our code and the button goes live with this commit. Do not send the branding for verification: with `drive.file` alone nothing waits for it.

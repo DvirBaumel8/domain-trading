@@ -1356,6 +1356,7 @@ class Web(unittest.TestCase):
             self.assertEqual([w for w, _ in ways], sorted(config.PRICES, key=config.PRICES.get), path)
             self.assertEqual([w for w, on in ways if on], [marked])
             self.assertEqual(">Recommended<" in page, marked != "first_class")
+            self.assertEqual("you can show the day it arrived" in page, marked != "first_class")
 
     def test_a_sample_letter_has_places_to_fill_in_and_no_made_up_people(self):
         cfg = config.Config(LIVE)
@@ -1366,6 +1367,7 @@ class Web(unittest.TestCase):
             if sample:
                 self.assertIn('<span class="mine">[Your full name]</span>', sample, kind)
                 self.assertNotRegex(sample, "[\ue000\ue001]")
+        self.assertIn('<span class="mine">[Anything to add]</span>', pages.form(cfg, "gym", {}, {}))
         self.assertNotIn("Example", pages.home(cfg).partition("<main>")[2])
 
     def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
