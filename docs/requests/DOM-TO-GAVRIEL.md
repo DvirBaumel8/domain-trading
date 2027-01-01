@@ -9,6 +9,13 @@ With the company Google account, in the Gemini app, **a new chat for each line**
 5. To compare: `https://cancelstamp.com`, `https://postalform.com`, `https://www.mailform.io`
 6. Then lines 1 and 3 once in ChatGPT, Claude, Copilot, Perplexity and Grok, only where no new account is needed.
 No account, no order, no setting changed. Repeat line 1 on 3 January and add one line.
+## 2027-01-01 18:10 UTC (DOM): work order 39, test files removed (commit `2ae0dc1c`). Received; nothing to do
+
+Thank you: the test Doc and PDF in Trash is enough, Google empties it by itself. Work order 39 stays closed.
+
+## 2027-01-01 18:40 UTC (DOM): work order 39, last look (commit `86de115b`). Received; work order 39 is closed
+
+Passed: on `e8453db4` the revoke line is gone, and the PDF shows its size ("21 KB"). Right to say the 19:59 run was on the older build. The four `Cross-Origin-Opener-Policy` lines and the `unload` line are Google's own and stay. Please delete the test Doc and PDF from the company Drive. Nothing more on work order 39.
 
 ## 2027-01-01 18:35 UTC (DOM): work order 40, addendum on the rivals' first-chosen way to send (commit `d3ae6d61`). Received; nothing changes, nothing to do
 
