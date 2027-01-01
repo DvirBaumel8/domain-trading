@@ -1,5 +1,5 @@
 """Longer pages for the letters people search for most (search demand: knowledge/0039). A guide adds to a letter's page: a search description, a
-sample of the finished letter with made-up details, and questions with answers. Data only. Rules as in `library.py`: plain facts, no legal advice,
+sample of the finished letter, and questions with answers. Data only. Rules as in `library.py`: plain facts, no legal advice,
 say so when there is another way, a law only if it is in `library.LAWS`. A price is never written here."""
 import datetime
 

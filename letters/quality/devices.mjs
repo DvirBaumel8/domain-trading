@@ -2,7 +2,7 @@
 // NODE_PATH=$(npm root -g) node letters/quality/devices.mjs [folder for pictures]     exit 1 when something is wrong. About 30 seconds.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { demo, devices, screen as as, ENGINE } from './demo.mjs';
+import { demo, devices, screen as as, patient, ENGINE } from './demo.mjs';
 
 const folder = process.argv[2];
 if (folder) mkdirSync(folder, { recursive: true });
@@ -29,7 +29,7 @@ function look() {      // runs in the page
 const wrong = new Map(), note = (what, screen) => wrong.set(what, [...(wrong.get(what) ?? []), screen]);
 await demo(8947, async (browser, URL_) => {
   const one = async ([name, screen]) => {
-    const page = await (await browser.newContext(as(screen))).newPage();
+    const page = patient(await (await browser.newContext(as(screen))).newPage());
     page.setDefaultNavigationTimeout(60000);
     let at = '';
     page.on('pageerror', (e) => note(`${at}: script error: ${e.message}`, name));

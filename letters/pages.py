@@ -19,16 +19,16 @@ START = (("How do I know what you will print?", "You read the finished letter, w
          ("Do I need an account?", "No. You pay once, and nothing renews."))
 
 
-# What a customer keeps, as `Service.record` writes it. Made-up details, and it says so.
-RECORD = """<figure class="card record"><figcaption class="soft">Sample of the record you keep, with made-up details</figcaption><dl><dt>From</dt><dd>Dana Example, 210 King St, San Francisco, CA 94107</dd>
-<dt>To</dt><dd>Example Company, 475 Example Ave, Austin, TX 78701</dd><dt>Given to the printer</dt><dd>January 12, 2027</dd><dt>USPS tracking number</dt><dd>Yours, with each step on usps.com</dd><dt>The letter</dt><dd>On the next page, word for word</dd></dl></figure>"""
+# What a customer keeps, as `Service.record` writes it. No made-up people (Dvir, 1 Jan 2027: "Example Gym" looks silly).
+RECORD = """<figure class="card record"><figcaption class="soft">The record you keep</figcaption><dl><dt>From</dt><dd>Your name and address</dd>
+<dt>To</dt><dd>The name and address you wrote to</dd><dt>Given to the printer</dt><dd>The date</dd><dt>USPS tracking number</dt><dd>Yours, with each step on usps.com</dd><dt>The letter</dt><dd>On the next page, word for word</dd></dl></figure>"""
 
 
 def _art():
     """A letter and its envelope, drawn with the page's own shapes."""
-    return (f'<div class="art" aria-hidden="true"><div class="sheet"><p>Dana Example<br>210 King St<br>San Francisco, CA 94107</p><p>To Example Company:</p>'
+    return (f'<div class="art" aria-hidden="true"><div class="sheet"><p>Your name<br>Your street<br>Your city</p><p>To the manager:</p>'
             f'<p>This letter is my notice that I am resigning from my position as store manager. My last day of work will be February 12, 2027.</p></div>'
-            f'<div class="env">Dana Example<br>210 King St<b>Example Company<br>475 Example Ave<br>Austin, TX 78701</b><i>{HERON}</i></div></div>')
+            f'<div class="env">Your name<br>Your street<b>Who gets it<br>Their street<br>Their city</b><i>{HERON}</i></div></div>')
 
 
 def home(cfg):
@@ -141,9 +141,11 @@ def form(cfg, kind, values, errors):
     def side(s):
         return _field(s + "_name", values, errors, k["company"] if s == "to" else "") + f(s + "_line1", s + "_line2") + f'<div class="row">{f(s + "_zip", s + "_state", s + "_city")}</div>'
     prices = config.prices(kind)
-    chosen = values.get("service") or next(iter(prices))
-    options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>'
-                      f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in prices.items())
+    best = next(iter(prices))           # the one marked at the start; the list itself always goes from the lowest price to the highest (Dvir, 1 Jan 2027)
+    chosen = values.get("service") or best
+    tag = '<em class="pick-me">Recommended</em>' if best != "first_class" else ""
+    options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>{tag if s == best else ""}'
+                      f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in sorted(prices.items(), key=lambda x: x[1]))
     words = f'<div class="card">{f("body")}</div>' if kind == "any" else ""
     how = ""
     to = side("to")
@@ -203,17 +205,30 @@ def _live(kind, k):
         lines = [("", letter.written(letter.day(time.time()))), ("", letter.manners(kind)[0]), *k["lines"], ("", letter.manners(kind)[1]), ("", "{from_name}")]
         words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
     sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
-    return f'<details id="live" class="live" hidden><summary>Your letter so far</summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
+    return f'<details id="live" class="live" hidden><summary>Your letter so far <small>It fills in as you type</small></summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
+
+
+MARKED = 'The <span class="mine">marked</span> parts are yours: you fill them in above, and you read the whole letter before you pay.'
+
+
+def _sample(kind, values, sides=True):
+    """The finished letter as an example. Names, addresses and numbers are places to fill in and not made-up people; what a person would say in their own words stays an example. Everything that is theirs is marked."""
+    k = letter.KINDS[kind]
+
+    def place(name):
+        return f"[{k.get('labels', {}).get(name) or (k['company'] if name == 'to_name' else letter.FIELDS[name][0])}]"
+    mine = {n: place(n) if n in ("from_name", "account") or "Example" in v else v for n, v in values.items() if v}
+    own = {**values, **{n: f"\ue000{v}\ue001" for n, v in mine.items() if n != "signed"}}
+    words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, own))
+    top = "".join(f"<address>{who}<br>{where}</address>" for who, where in ((own["from_name"], "\ue000[Your address]\ue001"), (e(own["to_name"]), "\ue000[Their address]\ue001"))) if sides else ""
+    return f'<div class="letter">{top}{words}</div>'.replace("\ue000", '<span class="mine">').replace("\ue001", "</span>")
 
 
 def _guide(kind):
     """(heading, search description, a sample letter, questions) for the letters people search for most."""
     title, about, answers, asked = guides.GUIDES[kind]
     values = {"account": "", "note": "", **guides.DANA, **answers}
-    sides = "".join("<address>" + "<br>".join(e(x) for x in letter.address(values, s)) + "</address>" for s in ("from", "to"))
-    words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
-    return title, about, (f'<h2>Sample letter</h2><p class="soft">With made-up details. Yours is written from what you fill in, and you read it before you pay.</p>'
-                          f'<div class="letter">{sides}{words}</div>'), questions(asked)
+    return title, about, f'<h2>Sample letter</h2><p class="soft">{MARKED}</p>{_sample(kind, values)}', questions(asked)
 
 
 def _company(kind):
@@ -225,9 +240,8 @@ def _company(kind):
              f'{e(c["name"])}</a>, read {day:%B} {day.day}, {day.year}. It may have changed, and your own agreement comes first. We are not connected to {e(c["name"])}.</p></div>'
              '<h2 id="send">Send the letter</h2>')
     values = {**guides.DANA, "to_name": c.get("sample", c["name"]), **letter.KINDS[kind]["start"], "account": "A-10234", "note": ""}
-    words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, values))
-    return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">With a made-up name and number. Yours is written from what you fill in, and you read it before you pay.</p>'
-        f'<div class="letter">{words}</div><h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel/still-charged">Still charged after you cancelled? What to do</a></p><p><a href="/cancel">Other things to cancel by mail</a></p>')
+    return letter.KINDS[kind]["about"], facts, (f'<h2>Sample letter</h2><p class="soft">{MARKED}</p>{_sample(kind, values, sides=False)}'
+        f'<h2>Questions</h2>{questions(c["asked"])}<p><a href="/cancel/still-charged">Still charged after you cancelled? What to do</a></p><p><a href="/cancel">Other things to cancel by mail</a></p>')
 
 
 COUNTS = {"postmark": "Postmark", "arrival": "Arrival day", "": "Not said"}

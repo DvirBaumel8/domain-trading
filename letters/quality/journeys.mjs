@@ -1,6 +1,6 @@
 // Whole journeys of a customer in a real browser, on a phone and on a computer, against our own demo server. Nothing is paid, mailed or sent.
 // NODE_PATH=$(npm root -g) node letters/quality/journeys.mjs     exit 1 when one breaks. BROWSER=webkit|firefox: see demo.mjs. Every fault a customer can meet in the browser gets a journey here.
-import { demo, devices, screen, ENGINE } from './demo.mjs';
+import { demo, devices, screen, patient, ENGINE } from './demo.mjs';
 
 const TO = { to_name: 'Example Property Management', to_line1: '500 Main St', to_zip: '75201', to_city: 'Dallas' }, FROM = { from_name: 'Dana Example', from_line1: '210 King St', from_zip: '94107', from_city: 'San Francisco' };
 const must = (yes, what) => { if (!yes) throw new Error(what); };
@@ -107,7 +107,7 @@ let bad = 0, n = 0;
 await demo(8948, async (browser, base) => {
   await Promise.all([['phone', devices['iPhone 16']], ['computer', { viewport: { width: 1280, height: 800 } }]].map(async ([on, size]) => {
     for (const [name, walk] of Object.entries(JOURNEYS)) {
-      const context = await browser.newContext(screen(size)), page = await context.newPage(), errors = [];
+      const context = await browser.newContext(screen(size)), page = patient(await context.newPage()), errors = [];
       page.setDefaultTimeout(10000); page.on('pageerror', (e) => errors.push(e.message)); n++;
       try { await walk(page, base, browser); must(!errors.length, `script error: ${errors[0]}`); } catch (e) { bad++; console.log(`${on}: ${name}: ${e.message.split('\n')[0]}`); }
       await context.close();

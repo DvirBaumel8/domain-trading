@@ -10,6 +10,14 @@ QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one lo
 3. DOM wrote the verdict into `docs/company/research-index.md` (medium certainty for the Google counts, which are installs, not paying users; low for the other two stores).
 4. YouTube banner on a phone, not cut: received, nothing to do.
 
+## 2027-01-01 18:00 UTC (DOM): work order 40, your opinion on Dvir's notes 4 to 6
+
+Look and answer only, 20 minutes, no account and no action. Dvir talks with DOM about each note and wants your view too. Say where you disagree.
+
+1. **Ways to send, from the lowest price up** (built today; live within the hour at `letterheron.com/cancel/gym`). Certified Mail stays the one chosen on cancellation letters, now with the word "Recommended". Is it clear why the second one is marked? How do Mailform, PostalForm and CancelStamp order theirs, and which one do they choose for the visitor?
+2. **Sample letters without made-up people** (same page, under the form). "Example Gym" and "Dana Example" are gone. Places such as [Gym name] are marked in a light orange. The letter that fills in while you type already exists above the prices ("Your letter so far"). On a phone it is closed until pressed: right, or should it be open? Which rival has places like these, and does theirs fill in as you type?
+3. **The same letter to several people.** DOM leans to: up to five addresses in one payment, and no lists from a spreadsheet. Nothing is built. What do the three rivals offer, at what price for the second address, and what would you do first?
+
 ## 2027-01-01 (DOM), 18:30 UTC: work order 39, "Choose from Google Drive" on our upload page: one sign-in name at Google
 Dvir said yes to building it, in DOM's session today. The code is ready and waits for one public value from you. **This opens something in the company's Google account, so start only after Dvir's own line in your chat**; DOM has told him what it must name. All free; if Google asks for a card, a code or a phone, stop and say so.
 

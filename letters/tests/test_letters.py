@@ -1349,6 +1349,25 @@ class Web(unittest.TestCase):
                 self.assertNotIn("google", h["Content-Security-Policy"])
                 self.assertEqual(h["Cross-Origin-Opener-Policy"], "same-origin")
 
+    def test_the_ways_to_send_go_from_the_lowest_price_up_and_the_marked_one_says_why(self):
+        for path, marked in (("/cancel/la-fitness", "certified"), ("/letter", "first_class"), ("/upload", "first_class")):
+            page = self.ask("GET", path)[2].decode()
+            ways = re.findall(r'name="service" value="(\w+)"( checked)?', page)
+            self.assertEqual([w for w, _ in ways], sorted(config.PRICES, key=config.PRICES.get), path)
+            self.assertEqual([w for w, on in ways if on], [marked])
+            self.assertEqual(">Recommended<" in page, marked != "first_class")
+
+    def test_a_sample_letter_has_places_to_fill_in_and_no_made_up_people(self):
+        cfg = config.Config(LIVE)
+        for kind in letter.open_kinds(cfg):
+            page = pages.form(cfg, kind, {}, {})
+            sample = page.partition("<h2>Sample letter</h2>")[2].partition("<h2>")[0]
+            self.assertNotIn("Example", page.partition("<main>")[2].partition("</main>")[0], kind)
+            if sample:
+                self.assertIn('<span class="mine">[Your full name]</span>', sample, kind)
+                self.assertNotRegex(sample, "[\ue000\ue001]")
+        self.assertNotIn("Example", pages.home(cfg).partition("<main>")[2])
+
     def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
         for path, to in (("/cancel/la-fitness", "#start"), ("/upload", "#start"), ("/", "/upload"), ("/certified-mail-cost", "/upload")):
             bar = self.ask("GET", path)[2].decode().split('<div class="bar" hidden>')[1].split("</div>")[0]

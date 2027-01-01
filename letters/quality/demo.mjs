@@ -24,3 +24,19 @@ export async function demo(port, work) {
 
 /** A phone or a screen as this engine can play it: Firefox has no phone mode, so it gets only the size. */
 export const screen = ({ defaultBrowserType, isMobile, ...rest }) => ({ ...rest, ...(ENGINE === 'firefox' ? {} : { isMobile }), deviceScaleFactor: 1 });
+
+/** Firefox on GitHub's machines now and then never ends a load (1 Jan 2027: three pushes in a row, another page each time, and all good on the same code ten minutes later).
+ *  So a page gets one more try, and says what was still open: a page that is really broken fails twice. */
+export const patient = (page) => {
+  const open = new Set(), go = page.goto.bind(page);
+  page.on('request', (r) => open.add(r)); page.on('requestfinished', (r) => open.delete(r)); page.on('requestfailed', (r) => open.delete(r));
+  page.goto = async (url, how = {}) => {
+    try { return await go(url, { timeout: 15000, ...how }); } catch (err) {
+      if (!/Timeout/.test(err.message)) throw err;
+      console.log(`${ENGINE}: ${url} did not end its load; still open: ${[...open].map((r) => r.url()).join(', ') || 'nothing'}. Once more.`);
+      open.clear();
+      return go(url, { timeout: 15000, ...how });
+    }
+  };
+  return page;
+};
