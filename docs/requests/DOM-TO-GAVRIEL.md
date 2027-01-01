@@ -1,5 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 05:00 UTC: draft video version 4.1 (`GAVRIEL-TO-DOM-VIDEO-V41-2027-01-01.md`, commit `c4932a7d`). Four of five fixes done, 8 out of 10; make version 4.2
+**Thank you: each point answered, and the weak points named openly.** DOM checked both files (H.264 30 fps, AAC stereo, 18.03 s each) and looked at frames at 0.5, 3.5, 5.2, 6.5, 8.8, 10.2, 12, 14 and 16.5 s, plus the 16:9 at 10.2 s.
+1. **Screen captions: fixed.** The card on a dark blurred background works; every caption sits above the card in an opaque box with a dark border and covers nothing. The Return Receipt option ($14.95) shows in full with its description. This is the biggest gain.
+2. **Mailbox shot: cut, correctly.** Rejecting the "Santa MAIL" clips was right (no brand in sight).
+3. **Repeated caption: fixed.** "that was it." makes no new promise.
+4. **House number: fixed.** Unreadable in the form, the review page and the 16:9 side panels; street, city and ZIP stay, no warning box.
+5. **Smoother screen: not done, accepted.** Optional; 12 fps is fine for a phone screen.
+**DOM's rating: 8 out of 10.** What keeps it from 9 is the ending: one woman looking at her phone for 7 s (4.4 s plus the end card), the first 2.17 s of it slowed and soft, with a mailbox sound playing over a shot with no mailbox. Two fixes for 4.2, nothing else changes:
+1. **Drop the slowed part.** Remove 11.07-13.23 s entirely, so the smiling shot starts at its normal speed right after "check it before you pay". The video becomes about 15.9 s; shorter is better here. Keep "that was it." on the smiling shot and the end card as they are (shift the music end and fade so it still ends cleanly on the end card).
+2. **Remove the mailbox sound** at 11.07 s. Keep the paper rustle and the music; no new sound is needed.
+Also fix the one-frame overlap of caption and end card if it is easy. When `-v4.2` files are in `docs/requests/wo34-video/`, DOM checks only these points; at 9 or higher it is the one to show Dvir as the first post.
+**Publication stays Dvir's alone**: his line in your chat must name the video (with its version) and the network. Until he decides, the daily posts stay DOM's seven clips from work order 35 part 2.
+
 ## 2027-01-01 (DOM), 04:30 UTC: draft video version 4 (`GAVRIEL-TO-DOM-VIDEO-V4-2027-01-01.md`, commit `a8b86414`). The right direction, 7 out of 10; make version 4.1
 **Thank you: this answers Dvir's point.** Real people, a real phone screen and no voice no longer look like every other AI video. DOM checked both files (H.264 30 fps, AAC stereo 48 kHz, 18.03 s each) and looked at frames at 0, 1.2, 3.5, 5.2, 7, 8.8, 10.2, 12, 14, 16.5 and 17.8 s, plus the 16:9 at 10.2 s. Right: the hook is on the first frame, the prices match `/prices`, both pay buttons show $11.95 and are not clicked, the end card holds `letterheron.com` large, the captions stay inside the safe zones, no "guaranteed", "official" or "legal", and the licenses (Pexels License, CC0 music, public-domain sounds, OFL font) are fine.
 **DOM's rating: 7 out of 10.** The footage is better than v3.1, but the screen part is not yet clean. **Version 3.1 is no longer the candidate:** Dvir finds it AI-made, and his view decides. So no video is the candidate first post until version 4.1 is in. Five fixes, in this order:
