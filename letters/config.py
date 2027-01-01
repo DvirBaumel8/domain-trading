@@ -11,7 +11,7 @@ import timeshare
 SERVICES = {
     "certified_receipt": {"label": "USPS Certified Mail with Return Receipt", "extra": "certified_return_receipt",
                           "note": "Tracking number, and the signature of the person who received it"},
-    "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number and proof it was mailed"},
+    "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number: if they say it never came, it shows the day it was delivered"},
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
 # The name of our site at Google, for "Choose from Google Drive" (`drive.js`). Not a secret: every visitor's browser sees it, and Google takes it only from our address. Empty: no button.

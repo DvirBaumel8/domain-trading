@@ -118,7 +118,7 @@ if (file && said && photos) {
       : all.length > 1 && !pictures ? 'Please choose one file, or only photos.' : pictures && all.length > 30 ? 'You can send up to 30 photos.'
       : size > (pictures ? 29e6 : 5e6) ? (pictures ? 'These photos are too big together: up to 30 MB.' : 'The file can be up to 5 MB.') : '';
     file.setCustomValidity(problem);
-    said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos, printed in this order'}, ${(size / 1e6).toFixed(1)} MB.` : '');
+    said.textContent = problem || (all.length ? `Ready: ${all.length === 1 ? all[0].name : all.length + ' photos, printed in this order'}, ${size < 1e5 ? Math.ceil(size / 1e3) + ' KB' : (size / 1e6).toFixed(1) + ' MB'}.` : '');
     said.className = problem ? 'err' : 'fine';
     for (const img of photos.querySelectorAll('img')) URL.revokeObjectURL(img.src);
     photos.replaceChildren(...(pictures && all.length < 31 ? all : []).map((f, i) => {

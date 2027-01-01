@@ -144,9 +144,8 @@ def form(cfg, kind, values, errors):
     best = next(iter(prices))           # the one marked at the start; the list itself always goes from the lowest price to the highest (Dvir, 1 Jan 2027)
     chosen = values.get("service") or best
     tag = '<em class="pick-me">Recommended</em>' if best != "first_class" else ""
-    why = ". If they say it never came, you can show the day it arrived" if tag else ""
     options = "".join(f'<label class="opt"><input type="radio" name="service" value="{s}"{" checked" if s == chosen else ""}><span><b>{e(config.SERVICES[s]["label"])}</b>{tag if s == best else ""}'
-                      f'<span class="soft">{e(config.SERVICES[s]["note"])}{why if s == best else ""}</span></span><i>{dollars(cents)}</i></label>' for s, cents in sorted(prices.items(), key=lambda x: x[1]))
+                      f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in sorted(prices.items(), key=lambda x: x[1]))
     words = f'<div class="card">{f("body")}</div>' if kind == "any" else ""
     how = ""
     to = side("to")
@@ -206,7 +205,7 @@ def _live(kind, k):
         lines = [("", letter.written(letter.day(time.time()))), ("", letter.manners(kind)[0]), *k["lines"], ("", letter.manners(kind)[1]), ("", "{from_name}")]
         words = "".join(f'<p{f""" data-if="{field}\"""" if field else ""}>' + "".join(e(text) + (spot(name) if name else "") for text, name, _, _ in string.Formatter().parse(line)) + "</p>" for field, line in lines)
     sides = "".join(f'<address data-side="{s}" data-empty="[{who}]"></address>' for s, who in (("from", "Your name and address"), ("to", "Name and address of who gets it")))
-    return f'<details id="live" class="live" hidden><summary>Your letter so far <small>It fills in as you type<span>. Press to read it</span></small></summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
+    return f'<details id="live" class="live" hidden><summary>Your letter so far <small><span class="tap">Tap to read it. </span>It fills in as you type</small></summary><div class="letter" aria-live="off">{sides}{words}</div></details>'
 
 
 MARKED = 'The <span class="mine">marked</span> parts come from you, and some show an example. You fill them in above, and you read the whole letter before you pay.'
@@ -219,7 +218,7 @@ def _sample(kind, values, sides=True):
     def place(name):
         return f"[{k.get('labels', {}).get(name) or (k['company'] if name == 'to_name' else letter.FIELDS[name][0])}]"
     may = {n for n in k["fields"] if not letter.FIELDS[n][2] and n not in k.get("need", ())}         # what may stay empty needs no example: it would read as words we add
-    mine = {n: place(n) if n in may | {"from_name", "account"} or "Example" in v else v for n, v in values.items() if v}
+    mine = {n: v if v.startswith("[") else place(n) if n in may | {"from_name", "account"} or "Example" in v else v for n, v in values.items() if v}
     own = {**values, **{n: f"\ue000{v}\ue001" for n, v in mine.items() if n != "signed"}}
     words = "".join(f"<p>{e(p)}</p>" for p in letter.paragraphs(kind, own))
     top = "".join(f"<address>{who}<br>{where}</address>" for who, where in ((own["from_name"], "\ue000[Your address]\ue001"), (e(own["to_name"]), "\ue000[Their address]\ue001"))) if sides else ""

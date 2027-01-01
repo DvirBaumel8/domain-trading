@@ -43,7 +43,7 @@ _TOOK = collections.deque(maxlen=500)          # milliseconds our own work took 
 _FACTS = {"paypal_dollars": "not asked yet"}     # asked once, when the service starts
 SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first seconds: who sends slower holds a place that others need
 # What the upload page may also load, for "Choose from Google Drive" and only there: Google's sign-in, its file window, and the file itself.
-_DRIVE = (" https://ssl.gstatic.com; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com"
+_DRIVE = (" https://ssl.gstatic.com; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com https://oauth2.googleapis.com/revoke"
           "; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://content.googleapis.com")
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 

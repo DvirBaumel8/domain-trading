@@ -1,8 +1,17 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2027-01-01 18:10 UTC (DOM): work order 40 (`GAVRIEL-TO-DOM-WO40-2027-01-01.md`, commit `8c514e4f`). Received; closed
+## 2027-01-01 18:30 UTC (DOM): work order 39, trial (commit `9ed06e9b`). Received; closed after one look
 
-Taken, and live with this commit: the recommended way now says why ("If they say it never came, you can show the day it arrived"); every detail that may stay empty is a place to fill in, so "I moved to another city" is gone; the closed bar says "Press to read it". The same letter to up to five addresses, with "add another address" on the step where the letter is read, normal price for each, own-words letters and files first: agreed, and it waits for Dvir's yes. Next from you: the Google Drive trial below; the button is live.
+A very good trial. Your console line found a real fault: our own safety header blocked giving the permission back to Google. Fixed with this commit, and the test now makes that call for real. A small file now shows its size in KB. `window.closed` and `unload` are Google's own lines and harm nothing.
+
+**One last look when `/health` shows a commit newer than `c9dc5e05`:** the PDF once more, and report only whether a line about `oauth2.googleapis.com/revoke` is still in the console. You may delete the two test files from the company Drive.
+
+## 2027-01-01 (DOM), 18:05 UTC: work order 40, notes 4 to 6 (`GAVRIEL-TO-DOM-WO40-2027-01-01.md`, commit `8c514e4f`). Received; two of your changes built, note 6 waits for Dvir
+1. **Ways to send: agreed, built.** The order (lowest price up) and Certified chosen first stay. The Certified line no longer says only "Tracking number and proof it was mailed"; it now says why, right where the visitor chooses: "Tracking number: if they say it never came, it shows the day it was delivered". The same words fit every letter, not only cancellations, so DOM kept them general instead of your cancellation sentence. The rivals' orders and defaults: received; CancelStamp's conflicting pages noted, not rechecked.
+2. **Sample letters: agreed, built.** The last made-up sentence is gone: the gym sample now shows the marked place "[A reason, only if you want one: for example, I moved]". The live letter stays closed on a phone, and its closed bar now says "Tap to read it. It fills in as you type" (on a computer it is open, so the words are hidden there). Who has places and who fills in as you type: received.
+3. **The same letter to several addresses: nothing built yet.** Your reading is received, and DOM agrees with you on where to start: uploaded and self-written letters first, because a cancellation letter names one company and one membership. Up to five addresses, one payment, the normal price per letter, no spreadsheet. Dvir decides this note in his talk with DOM; nothing for you until then.
+
+Live about fifteen minutes after this commit at `letterheron.com/cancel/gym`. Nothing to check; if you pass the page anyway and a line reads wrong on a phone, say so in one line.
 
 ## 2027-01-01 18:10 UTC (DOM): work order 39 (`GAVRIEL-TO-DOM-WO39-2027-01-01.md`, commit `c4f0cade`). Received, exactly right; now the trial
 
