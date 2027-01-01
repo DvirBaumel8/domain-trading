@@ -2,7 +2,7 @@
 # Lets one workflow of this repository read our Google search numbers, and nothing else. Run once, in Google Cloud Shell, signed in to the
 # company's Google account:   curl -fsSL https://raw.githubusercontent.com/DvirBaumel8/domain-trading/main/deploy/google/setup.sh | bash
 # Free: no card, no billing account. No key is made, so there is none to keep or to lose: Google checks GitHub's own signature each time.
-# Only `.github/workflows/google-numbers.yml` on `main` of this one repository is let in, and it asks for read access only.
+# Only `.github/workflows/google-numbers.yml` on `main` of this one repository is let in, and every day it asks for read access only.
 # Safe to run again. To stop it all: delete the project in Google Cloud, or remove the reader in Search Console.
 set -euo pipefail
 REPO_ID=1403158337
@@ -19,8 +19,8 @@ fi
 NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 READER="reader@$PROJECT.iam.gserviceaccount.com"
 
-say "Turning on the three parts it needs"
-gcloud services enable searchconsole.googleapis.com iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com --project="$PROJECT" --quiet
+say "Turning on the parts it needs"
+gcloud services enable searchconsole.googleapis.com siteverification.googleapis.com iamcredentials.googleapis.com sts.googleapis.com iam.googleapis.com --project="$PROJECT" --quiet
 
 say "Making the reader"
 gcloud iam service-accounts describe "$READER" --project="$PROJECT" >/dev/null 2>&1 ||

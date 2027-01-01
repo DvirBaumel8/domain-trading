@@ -42,6 +42,22 @@ class GoogleNumbersTest(unittest.TestCase):
         self.assertEqual((got["days"], got["pages"], got["countries"]), ([], [], []))
         self.assertNotIn("other", got["site_maps"][0])
 
+    def test_becoming_an_owner_and_stopping_are_steps_by_hand_and_never_part_of_the_daily_reading(self):
+        asked = []
+
+        def ask(url, body=None, token=None, method=None):
+            asked.append((method or ("GET" if body is None else "POST"), url, body))
+            return {"token": "google-site-verification=abc"}
+        self.assertEqual(g.owner("word", "t", ask), "google-site-verification=abc")
+        g.owner("on", "t", ask)
+        g.owner("off", "t", ask)
+        self.assertEqual([m for m, _, _ in asked], ["POST", "POST", "PUT", "DELETE"])
+        self.assertTrue(asked[3][1].endswith("/webResource/dns%3A%2F%2Fletterheron.com"))
+        self.assertEqual(asked[1][2], {"site": {"type": "INET_DOMAIN", "identifier": "letterheron.com"}})
+        with self.assertRaises(SystemExit):
+            g.owner("else", "t", ask)
+        self.assertIn("default: ''", JOB.read_text())
+
     def test_the_setup_lets_in_exactly_the_job_that_exists(self):
         text = SETUP.read_text()
         self.assertTrue(JOB.exists())

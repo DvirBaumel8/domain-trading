@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '11 6 * * *'
   workflow_dispatch:
+    inputs:
+      owner:
+        description: 'empty to read; or by hand: word, on, off (google_numbers.py, owner)'
+        default: ''
 permissions:
   contents: write
   id-token: write
@@ -18,7 +22,9 @@ jobs:
         with:
           python-version: '3.13'
       - name: Read the numbers
-        run: python3 letters/quality/google_numbers.py "$RUNNER_TEMP/search"
+        env:
+          OWNER: ${{ inputs.owner }}
+        run: python3 letters/quality/google_numbers.py "$RUNNER_TEMP/search" "$OWNER"
       - name: Keep them on their branch
         run: |
           [ -d "$RUNNER_TEMP/search" ] || exit 0
