@@ -14,9 +14,9 @@ SERVICES = {
     "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number and proof it was mailed"},
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
-# Our own accounts. Google hears of all of them (the home page says they are ours); the footer shows only those in SOCIAL_SHOWN: one with nothing in it looks worse than none.
+# Our own accounts: said to Google on the home page, and shown in the footer (Dvir, 1 Jan 2027: all three from today). SOCIAL_SHOWN can hide one.
 SOCIAL = {"YouTube": "https://www.youtube.com/@letterheron", "Instagram": "https://www.instagram.com/letterheron/", "TikTok": "https://www.tiktok.com/@letter.heron"}
-SOCIAL_SHOWN = ()
+SOCIAL_SHOWN = tuple(SOCIAL)
 PRICES = {"first_class": 395, "certified": 1195, "certified_receipt": 1495}      # one price list for every letter (Dvir, 1 Jan 2027: a ready letter cost up to $5 more until then)
 REGULAR, PROOF, RECEIPT = ("first_class", "certified", "certified_receipt"), ("certified", "certified_receipt", "first_class"), ("certified_receipt", "certified")
 ORDER = {       # what is on sale, and the first is the one chosen

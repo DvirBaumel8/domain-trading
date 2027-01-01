@@ -57,6 +57,7 @@ Last full pass: see the log at the end.
 | D4 | Attack the upload and the forms on our own copy | after a change of `upload.py`, `app.py` or `limits.py` |
 | D6 | Break the money code on purpose and see that a test notices (`python3 letters/quality/mutants.py`) | monthly, and after a change of `service.py` or `vendors.py` |
 | D5 | USPS prices | `npm run weekly-check` says when they change |
+| D7 | **A row of our customers, like Mailform's** ("Thousands of happy customers use Mailform, including": four logos). Dvir asked for it on 1 Jan 2027 for the day we have customers | when the first businesses have ordered: ask each one in writing, show only those that said yes, with a true number. Looked at after 20 paid orders, and then monthly |
 
 ## Log
 | Day | Who | What failed |

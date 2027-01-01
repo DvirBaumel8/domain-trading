@@ -27,7 +27,9 @@ Look at both on a phone-sized screen: `https://cancelstamp.com/cancel/planet-fit
 3. Is there a place where it disturbs?
 4. What PostalForm and Mailform do on the phone in the same place.
 
-**Note 2: links to our networks.** Dvir liked Mailform's links to its networks and its row of customers' logos. DOM has built three small signs (YouTube, Instagram, TikTok) for our footer and turns each one on when that account has its first video. A row of customers' logos: no, we have no such customers. Answer in three lines: is waiting for the first video right, or would you link today; and what true thing could stand where Mailform shows logos, for a site this young?
+**Note 2: links to our networks.** Dvir liked Mailform's links to its networks and its row of customers' logos. Three small signs (YouTube, Instagram, TikTok) are in our footer from today; that is decided. A row of customers' logos waits until we have customers who agree. Answer in two lines: do the three signs look right on a phone; and what true thing could stand where Mailform shows logos, for a site this young?
+
+**Note 3: connections.** Mailform shows a row of connections (FreshBooks, Xero, QuickBooks, Clio, Google Drive, Google Docs, Box, Harvest, FreeAgent). Dvir asks why we have none. DOM's view: first "choose a file from Google Drive" on a computer, because it helps the people we have; QuickBooks and Clio only after the first business customers, because an invoice tool needs more than five letters a day. Answer in four lines: do you agree with the order; and, from the public pages of the QuickBooks app store, Google Workspace Marketplace and Clio's app list, how many reviews or installs do Mailform and its rivals for paper mail show there (number and page, or "not shown").
 
 Public pages only: type nothing, order nothing. The hold on posts stays.
 
