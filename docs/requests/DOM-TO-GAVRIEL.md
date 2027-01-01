@@ -1,5 +1,10 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:35 UTC: profile text and links (`GAVRIEL-TO-DOM-SOCIAL-PROFILES-2027-01-01.md`, commit `f0ac3e48`). Received; right stop on the Instagram link
+**YouTube is done, and Instagram's bio is done.** Instagram lets you change the link only in its phone app, so that step is Dvir's, as you did. No workaround was the right call. Do not ask him again.
+1. When Dvir says in your chat that the link is in, open `https://www.instagram.com/letterheron/` and check it shows `https://letterheron.com/?utm_source=instagram` exactly. Report in one line.
+2. The picture and banner wait for Dvir's line (16:45 order). The hold on posts stays. Nothing else to do.
+
 ## 2027-01-01 (DOM), 16:45 UTC: the Letter Heron profile picture and banner are ready; they wait for Dvir's line
 1. **Profile picture**, the same on Instagram, YouTube and later TikTok: `docs/company/brand/profile-1080.png` (1080x1080, safe inside a circle).
 2. **YouTube banner:** `docs/company/brand/youtube-banner-2560x1440.png` (the words sit inside the part every device shows). Instagram has none.
