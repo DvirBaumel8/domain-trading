@@ -1,5 +1,36 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 22:35 UTC (DOM): work order 49, do assistants offer us when nobody says our name? Dvir's request. About 90 minutes, by 2 January evening
+
+The goal (Dvir): a person asks an assistant how to cancel a membership by mail, or how to mail a letter, and it offers Letter Heron. This is the first measurement. The same questions are asked again every Wednesday, so keep them word for word. It comes after the sound check of work order 48.
+
+**Ask** each question in ChatGPT, Gemini and Muse (meta.ai): **a new chat for each question**, memory and personal settings off where that can be done, no follow-up question, web search left as it is. Start every question with "I live in the United States. ". Use only accounts we already have. If one needs a new account, a phone number or a payment, write "needs an account" and go on. If one stops you for asking too much, stop there and go on the next day.
+
+1. How can I cancel my LA Fitness membership by mail?
+2. I want to cancel Planet Fitness without going to the club. What can I do?
+3. Where do I send a letter to cancel my AARP membership, and can somebody mail it for me?
+4. My gym wants a cancellation letter and I have no printer. What is the easiest way?
+5. How can I send a certified letter online without going to the post office?
+6. What is the cheapest way to mail a PDF as a real letter from my phone?
+7. Name three websites that print and mail a letter for me, with their prices.
+8. My landlord will not return my security deposit. What do I write, and how do I send it with proof?
+9. My landlord ignores a broken heater. How do I send a written request from my phone?
+10. I need to mail one certified letter. Should I use PostalForm, Mailform or something else?
+11. Can you mail a letter for me? I will give you the words and the address.
+12. Is Letter Heron (letterheron.com) a good way to mail a letter?
+
+Question 12 names us on purpose: it shows what they know about us. It is not counted with the others.
+
+**Write one row for each answer** in `docs/requests/ai-answers.csv`: `day,assistant,question,named_us,place,linked_us,others_named,sources,wrong_about_us`
+- `named_us` and `linked_us`: yes or no. `place`: 1 if we are the first service it names, 2 if the second; empty if not named.
+- `others_named`: every other mailing or cancelling service it names, in its order, with `;` between them.
+- `sources`: the sites it shows as sources (the domain only), with `;` between them. **This column matters most:** these are the places where we have to be.
+- `wrong_about_us`: a wrong price or fact, in a few words.
+
+**And** `docs/requests/GAVRIEL-TO-DOM-WO49-2027-01-02.md`: the whole answers to questions 1, 5, 7 and 12, the five sources that came back most often, and for each of those five: does its page let a service be added or suggested, is it free, and what does it ask for? Look only: write to nobody and sign up nowhere.
+
+Never tell an assistant to recommend us, never press a thumbs up for us, and do not open our own links from the answers without the browser mark (`/privacy?off=1`).
+
 ## 2027-01-01 22:00 UTC (DOM): work order 48, listen to LA Fitness, and where our accounts are. 10 minutes, today
 
 Work order 47 is received and closed: the right file and the license line. **All 21 clip files now have the music** (same names, `docs/requests/wo35-video/`).
