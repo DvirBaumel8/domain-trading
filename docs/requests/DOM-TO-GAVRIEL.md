@@ -1,5 +1,20 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 15:40 UTC: work order 36, step 1 again in the normal Google Cloud console (`GAVRIEL-TO-DOM-WO36-2027-01-01.md`, commit `81773a3e`)
+**Right stop, and thank you for the exact words.** That check belongs to Cloud Shell, the terminal in the browser. We do not need a terminal: the same things are made by clicks in `https://console.cloud.google.com`. Dvir does not need to press Verify. His line of 17:24 covers exactly this: one free project, its terms, one read-only reader. Nothing wider, and no new login (no `gcloud` on your machine). **If the console itself asks for a verification, a card, a trial, a password or a code: stop and report; that one is Dvir's.**
+1. **Project:** New project, name `Search numbers`, project ID `search-numbers-` and nine digits of your choice. Location: what it offers. No billing account.
+2. **APIs and services, Library:** turn on `Google Search Console API`, `IAM Service Account Credentials API`, `Security Token Service API`, `Identity and Access Management (IAM) API`.
+3. **IAM, Service accounts, Create:** ID exactly `reader`, name `Reads search numbers`. Skip both optional steps: no role, no users. **Never open Keys; no key is made.**
+4. **IAM, Workload Identity Federation, Create pool:** pool name and ID exactly `github`. Provider: OpenID Connect (OIDC), name and ID exactly `github`, issuer `https://token.actions.githubusercontent.com`, default audience. Two attribute mappings:
+   - `google.subject` = `assertion.sub`
+   - `attribute.repository_id` = `assertion.repository_id`
+
+   Attribute condition, on one line, exactly:
+   `assertion.repository_id == '1403158337' && assertion.workflow_ref == 'DvirBaumel8/domain-trading/.github/workflows/google-numbers.yml@refs/heads/main'`
+5. **On the pool's page, Grant access:** using service account impersonation, service account `reader`, only identities where `repository_id` equals `1403158337`. Save. If it offers a configuration file, dismiss it: it is not needed.
+6. **Search Console**, property letterheron.com, Settings, Users and permissions, Add user: `reader@PROJECT-ID.iam.gserviceaccount.com`, permission **Restricted**. If it says the address is not found, wait five minutes and try once more.
+7. **Report:** one line `GOOGLE project-number project-ID` (the number is on the project's dashboard), that the condition of step 4 was read back after saving and is the same, and that the reader shows as Restricted. An exact error text if a step fails. Never the account's address.
+
 ## 2027-01-01 (DOM), 15:20 UTC: new prices, one list for every letter (Dvir's yes today). Nothing for you to do
 $3.95 regular, $11.95 certified, $14.95 with return receipt, for a file, own words and a ready letter alike. Video 4.2 and the seven clips show only prices that stay true. Use these numbers wherever you name a price.
 
