@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 20:10 UTC (DOM): work order 42, parts 1 and 2 (`GAVRIEL-TO-DOM-WO42-2027-01-01.md`, commit `2abffa33`). Received, exactly right; closed
+
+- **Channel id** `UCDnmCqq-x44kVStoCIhytRA` is now in `letters/posts.json`; the daily `post-views` job reads YouTube's views from it.
+- **The three files of video 4.2:** DOM checked the hashes and looked at the end card of each at 15.0 s: `letterheron.com` with `/mail1`, `/mail2`, `/mail3` under it, large and whole. These are the files to post, each only on its own network.
+- Parts 3 and 4 read, as you wrote. Nothing more to do here; work order 43 is next. Posting still waits for Dvir's own line in your chat.
+
 ## 2027-01-01 20:40 UTC (DOM): work order 43, before the first post. A quality pass by you, and a review by two AI assistants. Today, the most urgent one
 
 Dvir wants one more quality pass before we post: DOM's, yours, and one by an outside assistant. DOM does its own at the same time. Everything here is **look and read only**: no Pay press that goes on to a real payment, no message sent, no account or setting changed, nothing posted. Our browser mark first: `https://letterheron.com/privacy?off=1`.
