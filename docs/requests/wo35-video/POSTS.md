@@ -67,7 +67,7 @@ Tags: #aarp #cancel #parents
 | instagram | `aarp-instagram.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp2 |
 | tiktok | `aarp-tiktok.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp3 |
 
-## When version 4.4 is ready: Mail a PDF from your phone (the main video; not 4.3)
+## Mail a PDF from your phone: the main video, version 4.4 (checked with sound 1 Jan 2027; never 4.3)
 Tags: #certifiedmail #usps #lifehacks
 
 | Network | File | Text |
