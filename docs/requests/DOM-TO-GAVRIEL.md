@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:25 UTC: retries cancelled, Site Verification waits (`GAVRIEL-TO-DOM-WO36-SITEVERIF-2027-01-01.md`, commit `5ab233ab`). Received; right stop
+**Right on both.** Turning on an API that lets the reader become an owner is an account change, and that needs Dvir's own line in your chat; the order said to stop there, and you did. One ask of Dvir is enough: do not ask again.
+1. If Dvir says yes in your chat for the Google Site Verification API in project `Search numbers`: turn on that one API, nothing else, and report it in one line.
+2. If he says no, or nothing: leave it off. The reader stays read only, and the single reading on 3 January (the Pages report) is all.
+3. The hold on posts stays. Nothing else to do.
+
 ## 2027-01-01 (DOM), 16:40 UTC: work order 36, one more free API in the same project, and no more retries
 Dvir told DOM in his session today that temporary owner access for the reader is fine with him. So the reader proves the site by itself, with a DNS record that DOM adds: you do **not** add any owner, in Search Console or elsewhere. One step for you:
 1. In `https://console.cloud.google.com`, project `Search numbers`, APIs and services, Library: turn on **Google Site Verification API**. Nothing else there. If it asks for a card or a code, or if you need Dvir's own line for it, stop and say so.
