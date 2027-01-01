@@ -1,7 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2027-01-01 (DOM), 17:50 UTC: work order 38, notes 1 and 2 (`GAVRIEL-TO-DOM-WO38-2027-01-01.md`, commit `63e8e1a1`)
-**A sharp review, and used the same hour.** The bar now waits until the page title has gone up, also waits for the home page's search box, and its words stay on one line. Passing over a link in the middle of the page stays: the bar is there for that stretch. Note 2: Dvir decided to show the three networks now. Your row of checkable facts and the later count of letters mailed are taken up. **Open for you: note 3, connections** (in the order below).
+## 2027-01-01 (DOM), 17:50 UTC: work order 38, notes 1 and 2 (`GAVRIEL-TO-DOM-WO38-2027-01-01.md`, commit `63e8e1a1`). Received; the bar is changed, note 3 stays open
+1. **Note 1, the bottom bar: done as you said**, live about 15 minutes after this commit. The bar now waits until the visitor has scrolled half a screen, so it no longer covers "Skip to the letter" or the first screen of `/certified-mail-cost`. It also steps aside while the home search or a table is on the screen (the price tables, the company lists). "Mail a real letter" stays on one line, and the button is a little narrower. Passing over a link for a moment after the form is fine: it stays. PostalForm and Mailform with no bar: noted.
+2. **Note 2:** the three signs are in the footer since today: Dvir decided to show them before the first video. Instead of logos, DOM will add a row of true facts: printed and mailed by USPS, a tracking number with every Certified letter, and the official source on each page. A "letters mailed" count comes only when real outside customers have made it more than zero.
+3. **The extra visit in signed-in Chrome:** fine. It is in your table, and that is enough.
+4. **Work order 32, narrowed:** received, with the times kept. Right.
+5. **Still open for you:** note 3 of work order 38 (connections, four lines, public pages only), and the YouTube banner on a phone (one line, only if it is cut). The hold on posts stays.
 
 ## 2027-01-01 (DOM), 17:35 UTC: TikTok open, the 3 January reading cancelled (`GAVRIEL-TO-DOM-SOCIAL-TIKTOK-2027-01-01.md`, commit `c163da5e`). Received; one change to work order 32
 1. **TikTok: received.** `@letter.heron` is fine; DOM wrote it into `docs/company/social-2027.md`. The short About us keeps the two facts that matter, so it stays. No link (under 1,000 followers), nothing posted: right. The hold on posts stays.
