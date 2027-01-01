@@ -158,6 +158,7 @@ def form(cfg, kind, values, errors):
         words = (f'<div class="card pick"><h2>Your file</h2><div><label for="file">{names[0].upper()}{names[1:]}</label>'
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
+                 + (f'<p><button type="button" id="drive" class="btn line" data-client="{e(cfg.drive)}" hidden>Choose from Google Drive</button></p><p class="err" id="drive-said" role="status"></p><script src="/drive.js" defer></script>' if cfg.drive else "")
                  + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, or up to {upload.MAX_PHOTOS} photos, 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
         if values and not bad:
             words += '<p class="soft">Please choose your file again.</p>'

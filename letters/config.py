@@ -14,6 +14,8 @@ SERVICES = {
     "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number and proof it was mailed"},
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
+# The name of our site at Google, for "Choose from Google Drive" (`drive.js`). Not a secret: every visitor's browser sees it, and Google takes it only from our address. Empty: no button.
+DRIVE = ""
 # Our own accounts: said to Google on the home page, and shown in the footer (Dvir, 1 Jan 2027: all three from today). SOCIAL_SHOWN can hide one.
 SOCIAL = {"YouTube": "https://www.youtube.com/@letterheron", "Instagram": "https://www.instagram.com/letterheron/", "TikTok": "https://www.tiktok.com/@letter.heron"}
 SOCIAL_SHOWN = tuple(SOCIAL)
@@ -66,6 +68,7 @@ class Config:
         self.paypal_secret = env.get("PAYPAL_SECRET", "")
         self.lob_key = env.get("LOB_API_KEY", "")
         self.convert_url = env.get("LETTERS_CONVERT_URL", "")                  # the Word helper (`convert.py`); empty: Word files are not offered
+        self.drive = env.get("LETTERS_DRIVE", DRIVE)
         self.address_check = env.get("LETTERS_ADDRESS_CHECK", "0") == "1"      # ask the Census Bureau about the street (`addresses.py`)
         # The seller's legal name and street address, for a sender in California only (`pages.seller`). They live in the server's env file (`deploy/seller.sh`), never here, in a log or on /health.
         self.seller = (env.get("LETTERS_SELLER_NAME", "").strip(), env.get("LETTERS_SELLER_ADDRESS", "").strip())

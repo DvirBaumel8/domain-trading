@@ -1333,6 +1333,22 @@ class Web(unittest.TestCase):
                 for name, url in config.SOCIAL.items():
                     self.assertIn(f'<a href="{url}" rel="me noopener" aria-label="{name}">', foot)
 
+    def test_google_drive_is_offered_only_when_set_and_only_the_upload_page_lets_google_in(self):
+        with mock.patch.object(self.svc.cfg, "drive", ""):
+            _, h, body = self.ask("GET", "/upload")
+            self.assertNotIn(b"Google Drive", body + self.ask("GET", "/privacy")[2])
+            self.assertNotIn("google", h["Content-Security-Policy"])
+        with mock.patch.object(self.svc.cfg, "drive", "7-x.apps.googleusercontent.com"):
+            _, h, body = self.ask("GET", "/upload")
+            self.assertIn(b'data-client="7-x.apps.googleusercontent.com"', body)
+            self.assertIn("https://apis.google.com", h["Content-Security-Policy"])
+            self.assertEqual(h["Cross-Origin-Opener-Policy"], "same-origin-allow-popups")
+            self.assertIn(b"A file from your Google Drive", self.ask("GET", "/privacy")[2])
+            for path in ("/", "/letter", "/cancel/la-fitness"):
+                h = self.ask("GET", path)[1]
+                self.assertNotIn("google", h["Content-Security-Policy"])
+                self.assertEqual(h["Cross-Origin-Opener-Policy"], "same-origin")
+
     def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
         for path, to in (("/cancel/la-fitness", "#start"), ("/upload", "#start"), ("/", "/upload"), ("/certified-mail-cost", "/upload")):
             bar = self.ask("GET", path)[2].decode().split('<div class="bar" hidden>')[1].split("</div>")[0]

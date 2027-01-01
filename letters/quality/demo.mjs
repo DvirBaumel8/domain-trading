@@ -13,7 +13,7 @@ export const { devices } = playwright, ENGINE = process.env.BROWSER || 'chromium
 export async function demo(port, work) {
   const base = `http://127.0.0.1:${port}`;
   const server = spawn('python3', ['app.py', '--port', String(port)], { cwd: join(dirname(fileURLToPath(import.meta.url)), '..'), stdio: 'ignore', env: {
-    PATH: process.env.PATH, HOME: process.env.HOME, LETTERS_OFFER: 'plain', LETTERS_BRAND: 'Letter Heron', LETTERS_CONTACT: 'help@example.com', LETTERS_BASE_URL: base, LETTERS_DB: join(mkdtempSync(join(tmpdir(), 'letters-')), 'l.db') } });
+    PATH: process.env.PATH, HOME: process.env.HOME, LETTERS_OFFER: 'plain', LETTERS_DRIVE: '1-demo.apps.googleusercontent.com', LETTERS_BRAND: 'Letter Heron', LETTERS_CONTACT: 'help@example.com', LETTERS_BASE_URL: base, LETTERS_DB: join(mkdtempSync(join(tmpdir(), 'letters-')), 'l.db') } });
   let browser;
   try {
     for (let i = 0; i < 60; i++) { if (await fetch(`${base}/health`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }

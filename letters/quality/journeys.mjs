@@ -38,6 +38,23 @@ const JOURNEYS = {
     await page.goto(`${base}/`); await bar.waitFor({ state: 'hidden' });
     await low(1500); await bar.waitFor({ state: 'visible' });
   },
+  'a file from Google Drive (a stand-in for Google)': async (page, base) => {
+    const pdf = await file(page, base), asked = [];
+    await page.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = Object.assign(window.google || {}, { accounts: { oauth2: {
+      initTokenClient: (c) => ({ requestAccessToken: () => { window.scope = c.scope; c.callback({ access_token: 'tok' }); } }), revoke: (t) => { window.back = t; } } } });` }));
+    await page.route('https://apis.google.com/js/api.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.gapi = { load: (n, done) => { const me = () => new Proxy({}, { get: (o, k) => k === 'then' ? undefined : (x) => { if (k === 'setCallback') o.cb = x; if (k === 'setVisible') o.cb({ action: 'picked', docs: [window.doc] }); return p; } }), p = me();
+      window.google = Object.assign(window.google || {}, { picker: { DocsView: function () { return me(); }, PickerBuilder: function () { return p; }, ViewId: {}, DocsViewMode: {}, Feature: {}, Action: { PICKED: 'picked', CANCEL: 'cancel' } } }); done(); } };` }));
+    await page.route('https://www.googleapis.com/drive/**', (r) => { asked.push([r.request().url(), r.request().headers().authorization]); return r.fulfill({ contentType: 'application/pdf', body: pdf, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); });
+    await page.goto(`${base}/upload`);
+    const button = page.locator('#drive');
+    if (await page.evaluate(() => !matchMedia('(pointer: fine)').matches)) return must(await button.isHidden(), 'the button is for a computer');
+    must(await page.evaluate(() => !document.querySelector('script[src*="google"]')), 'Google was loaded before the button was pressed');
+    await page.evaluate(() => { window.doc = { id: 'a1', name: 'To my landlord', mimeType: 'application/vnd.google-apps.document' }; });
+    await button.click(); await says(page, 'Ready: To my landlord.pdf');
+    must(asked.at(-1)[0].endsWith('/a1/export?mimeType=application%2Fpdf') && asked.at(-1)[1] === 'Bearer tok', `asked Google for ${asked.at(-1)}`);
+    must(await page.evaluate(() => window.back === 'tok' && window.scope.endsWith('/drive.file')), 'the permission was not given back, or was too wide');
+    await fill(page); await next(page); await says(page, 'Dana Example');
+  },
   'the ZIP code fills in the city, and a wrong state is said': async (page, base) => {
     await page.goto(`${base}/letter`);
     await page.fill('[name=to_zip]', '78701');

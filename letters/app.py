@@ -31,7 +31,7 @@ from store import Store
 
 opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
-FONT, FORM_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "seen.js", "agent.js", "replay.js", "card.png"))
+FONT, FORM_JS, DRIVE_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "drive.js", "seen.js", "agent.js", "replay.js", "card.png"))
 MOVED = {"/faq": "/help"}
 SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/cancel-policies": policies.show, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
@@ -42,6 +42,9 @@ _OPENING = threading.BoundedSemaphore(3)       # files being opened and checked 
 _TOOK = collections.deque(maxlen=500)          # milliseconds our own work took for the last pages
 _FACTS = {"paypal_dollars": "not asked yet"}     # asked once, when the service starts
 SLOWEST, PATIENCE = 16_000, 20                 # bytes a second after the first seconds: who sends slower holds a place that others need
+# What the upload page may also load, for "Choose from Google Drive" and only there: Google's sign-in, its file window, and the file itself.
+_DRIVE = (" https://ssl.gstatic.com; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com"
+          "; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://content.googleapis.com")
 _ORDER = re.compile(r"/order/([A-Za-z0-9_-]{32})(/letter\.pdf|/record\.pdf|/again|/edit|/pay|/paid)?")
 
 
@@ -78,14 +81,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # the request line holds the private order link
         pass
 
-    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False, frames=False, anywhere=False):
+    def reply(self, status, body, kind="text/html; charset=utf-8", location="", keep=False, ask=False, public=False, frames=False, anywhere=False, drive=False):
         raw = body if isinstance(body, bytes) else body.encode()
         self.send_response(status)
         if self.svc.cfg.base_url.startswith("https://"):
             self.send_header("Strict-Transport-Security", "max-age=31536000")
-        for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"), ("Cross-Origin-Opener-Policy", "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "no-referrer"),
+        for k, v in (("Content-Type", kind), ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"), ("Cross-Origin-Opener-Policy", "same-origin-allow-popups" if drive else "same-origin"), ("Content-Length", str(len(raw))), ("Referrer-Policy", "strict-origin-when-cross-origin" if drive else "no-referrer"),
                      ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "SAMEORIGIN" if public else "DENY"), ("Cache-Control", "public, max-age=3600" if keep else "no-cache" if public else "no-store"),
-                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors " + ("'self'" if public else "'none'") + ("; frame-src 'self'" if frames else ""))):
+                     ("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:" + (_DRIVE if drive else "; script-src 'self'; connect-src 'self'") + "; form-action 'self' https://www.paypal.com" + (" https://www.sandbox.paypal.com" if all(self.svc.cfg.sandbox) else "") + "; base-uri 'none'; frame-ancestors " + ("'self'" if public else "'none'") + ("; frame-src 'self'" if frames else ""))):
             self.send_header(k, v)
         if anywhere:         # what we publish for assistants may be read from any page; it holds nothing private
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -209,6 +212,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, look.CSS, "text/css; charset=utf-8", keep=True)
         if get and path == "/form.js":
             return self.reply(200, FORM_JS, "text/javascript; charset=utf-8", keep=True)
+        if get and path == "/drive.js":
+            return self.reply(200, DRIVE_JS, "text/javascript; charset=utf-8", keep=True)
         if get and (z := re.fullmatch(r"/zip/(\d{5})", path)):
             found = addresses.place(z[1])
             return self.reply(200 if found else 404, json.dumps(dict(zip(("city", "state"), found)) if found else {}), "application/json", keep=True)
@@ -241,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
         if letter.PATHS.get(path) in letter.open_kinds(cfg):
             kind = letter.PATHS[path]
             if get:
-                return self.reply(200, pages.form(cfg, kind, {}, {}), public=True)          # not no-store: then a reload loses what was typed
+                return self.reply(200, pages.form(cfg, kind, {}, {}), public=True, drive=bool(cfg.drive) and letter.takes_file(kind))          # not no-store: then a reload loses what was typed
             if not letter.takes_file(kind):
                 return self.draft(kind, self.form(), None)
             return self.with_file(lambda fields, files: self.draft(kind, fields, files))

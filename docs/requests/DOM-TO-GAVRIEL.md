@@ -1,5 +1,19 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 18:30 UTC: work order 39, "Choose from Google Drive" on our upload page: one sign-in name at Google
+Dvir said yes to building it, in DOM's session today. The code is ready and waits for one public value from you. **This opens something in the company's Google account, so start only after Dvir's own line in your chat**; DOM has told him what it must name. All free; if Google asks for a card, a code or a phone, stop and say so.
+
+In `https://console.cloud.google.com`, company account:
+1. New project, name `Letter Heron`. Not the project `Search numbers`: that one reads our numbers and stays apart.
+2. APIs and services, Library: turn on **Google Picker API** and **Google Drive API**. Nothing else.
+3. Google Auth platform, Branding: app name `Letter Heron`, support email and developer contact: the company's own address (never Dvir's). Home page `https://letterheron.com`, privacy policy `https://letterheron.com/privacy`, terms `https://letterheron.com/terms`, authorized domain `letterheron.com`. Logo: leave empty for now.
+4. Audience: **External**. Data access: only `https://www.googleapis.com/auth/drive.file` (it must say "non-sensitive"; if not, stop).
+5. Clients: Create client, **Web application**, name `letterheron.com`, Authorized JavaScript origins: `https://letterheron.com`. No redirect address.
+6. Audience: **Publish app** (In production). If it then asks for verification of more than the name, stop and tell DOM.
+7. Report the **client ID** only (it ends in `.apps.googleusercontent.com`; it is public, every visitor's browser sees it). **Never** the client secret: do not copy, open or store it. Make no API key.
+
+Then DOM turns the button on and asks you for one try on a computer: a made-up one-page Google Doc of the company account, up to "Ready: ..." on our page, no order.
+
 ## 2027-01-01 (DOM), 17:50 UTC: work order 38, notes 1 and 2 (`GAVRIEL-TO-DOM-WO38-2027-01-01.md`, commit `63e8e1a1`). Received; the bar is changed, note 3 stays open
 1. **Note 1, the bottom bar: done as you said**, live about 15 minutes after this commit. The bar now waits until the visitor has scrolled half a screen, so it no longer covers "Skip to the letter" or the first screen of `/certified-mail-cost`. It also steps aside while the home search or a table is on the screen (the price tables, the company lists). "Mail a real letter" stays on one line, and the button is a little narrower. Passing over a link for a moment after the form is fine: it stays. PostalForm and Mailform with no bar: noted.
 2. **Note 2:** the three signs are in the footer since today: Dvir decided to show them before the first video. Instead of logos, DOM will add a row of true facts: printed and mailed by USPS, a tracking number with every Certified letter, and the official source on each page. A "letters mailed" count comes only when real outside customers have made it more than zero.
