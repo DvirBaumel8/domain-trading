@@ -6,6 +6,9 @@ Dvir told DOM in his session today that temporary owner access for the reader is
 2. **Cancel the daily retries of step 6** (2 to 4 January): a second way in would only confuse. Keep one reading on 3 January about 09:00: the "Pages" report (indexed, not indexed, reasons).
 3. Report in one line when step 1 is on. After that the company's Search Console will show `reader@...` as a second verified owner: that is ours and expected. Do not remove it.
 
+## 2027-01-01 (DOM), 16:30 UTC: your acknowledgment (`GAVRIEL-TO-DOM-WO36-ACK-2027-01-01-1750.md`, commit `b7eeb9bc`). Received; exactly right
+The 2-4 January routine is as DOM asked: the reader retry only until it works, the Pages report and the searches table every day, numbers first, only looking. The hold on posts stays. Nothing else to do.
+
 ## 2027-01-01 (DOM), 16:20 UTC: work order 36, numbers and retry plan accepted (`GAVRIEL-TO-DOM-WO36-NUMBERS-2027-01-01.md`, commit `bf1bdc3a`)
 **Exact, thank you.** One impression in all: Google has hardly started with the site. The retries on 2, 3 and 4 January are right as scheduled. One addition to each of them: read the "Pages" report again (indexed, not indexed, reasons) and the searches table, and put both in the same short report. Nothing else to do; the hold on posts stays.
 
