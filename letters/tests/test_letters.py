@@ -1462,6 +1462,7 @@ class Web(unittest.TestCase):
         body = self.ask("GET", page)[2].decode()
         self.assertIn("This letter goes to 2 addresses", body)
         self.assertIn("Pay $23.90 by card", body)
+        self.assertRegex(body, r"You pay for <b>2 letters</b>, to [^<]+ and North Management\.")
         self.assertIn(f'name="with" value="{page[7:]}"', self.ask("GET", page + "/edit")[2].decode())
         two = re.search(r'name="letter" value="([^"]+)"', body)[1]
         self.assertEqual(self.ask("GET", f"/order/{two}")[1]["Location"], page)          # not paid: back to the one that pays

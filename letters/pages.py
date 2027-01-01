@@ -353,8 +353,8 @@ SHORT = {"paying": "waiting for the payment", "waiting": "waiting for the paymen
 def _who_gets_it(o, there, more):
     """Before paying: everybody who gets this letter, and a place for one more."""
     base, (values, errors) = f"/order/{o['link']}", more
-    rows = "".join(f'<li><span><b>{e(x["values"]["to_name"])}</b><br>{e(", ".join(letter.address(x["values"], "to")[1:]))}{"".join(f"<br><em>{e(d)}</em>" for d in x["values"].get("doubts", []) if x["lead"])}</span><i>{dollars(x["cents"])}</i>'
-                   + (f'<form method="post" action="{base}/without"><button class="link" name="letter" value="{x["link"]}" aria-label="Remove {e(x["values"]["to_name"])}">Remove</button></form>' if x["lead"] else "") + "</li>" for x in there)
+    rows = "".join(f'<li><span><b>{e(x["values"]["to_name"])}</b><br>{e(", ".join(letter.address(x["values"], "to")[1:-1]))}, {e(letter.address(x["values"], "to")[-1]).replace(" ", "&nbsp;")}</span><i>{dollars(x["cents"])}</i>'
+                   + (f'<form method="post" action="{base}/without"><button class="link" name="letter" value="{x["link"]}" aria-label="Remove {e(x["values"]["to_name"])}">Remove</button></form>' if x["lead"] else "") + "".join(f"<em>{e(d)}</em>" for d in x["values"].get("doubts", []) if x["lead"]) + "</li>" for x in there)
     listed = f'<h2>This letter goes to {len(there)} addresses</h2><ul class="who">{rows}</ul><p class="soft">The same words, each in its own envelope. Only the name and the address at the top change.</p>' if len(there) > 1 else ""
     add = ""
     if len(there) < config.MOST_ADDRESSES:
@@ -395,15 +395,17 @@ def order(cfg, o, late=False, second="", problem="", there=(), more=({}, {})):
     pages_ = f": {dollars(o['cents'] - extra * config.EXTRA_PAGE)} for the first page and {dollars(config.EXTRA_PAGE)} for {'one more' if extra == 1 else f'each of the {extra} more'}" if extra > 0 else ""
     total, many = sum(x["cents"] for x in there), len(there) > 1
     each = f"{len(there)} letters, {dollars(o['cents'])} each. " if many else ""
-    pay = seller(cfg, v["from_state"]) + (f'<form method="post" action="{base}/pay" class="ways"><button class="btn wide" name="way" value="card">Pay {dollars(total)} by card</button><button class="btn wide line" name="way" value="paypal">Pay {dollars(total)} with PayPal</button></form><p class="soft cards">Credit or debit card: no PayPal account needed. The card form is on the secure page of PayPal, and we never see your card number.</p>'
-           f'<p class="cards"><b>{"A letter is not mailed? You get its whole price back." if many else "Not mailed? You get all your money back."}</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
+    names = [e(x["values"]["to_name"]) for x in there]
+    goes = f'<p class="cards">You pay for <b>{len(there)} letter{"s" if many else ""}</b>, to {", ".join(names[:-1]) + " and " if many else ""}{names[-1]}.</p>' if o["kind"] in config.SEVERAL else ""
+    pay = seller(cfg, v["from_state"]) + goes + (f'<form method="post" action="{base}/pay" class="ways"><button class="btn wide" name="way" value="card">Pay {dollars(total)} by card</button><button class="btn wide line" name="way" value="paypal">Pay {dollars(total)} with PayPal</button></form><p class="soft cards">Credit or debit card: no PayPal account needed. The card form is on the secure page of PayPal, and we never see your card number.</p>'
+           f'<p class="cards"><b>{"If one of the letters is not mailed, you get its whole price back." if many else "Not mailed? You get all your money back."}</b>{" Does it not arrive? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
            f'<p class="soft">{each}{e(config.SERVICES[o["service"]]["label"])}{pages_}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":
         again = v.get("doubts", [])
         body = (f'<div class="card look" role="status"><b>Please look at the address again</b><ul>{"".join(f"<li>{e(d)}</li>" for d in again)}</ul>'
-                f'If it is right, just go on. If not, <a href="{base}/edit">change it</a>.</div>' if again else "") + body
+                f'If it is right, just go on. If not, <a href="{base}/edit">change&nbsp;it</a>.</div>' if again else "") + body
         return page(cfg, "Check your letter", script=True, body=f'{steps(BUY, 2)}<h1>Read it before it goes</h1><p class="lead">{"Check both addresses and open your file once more." if letter.takes_file(o["kind"]) else "These are the exact words we will print."} Something wrong? <a href="{base}/edit">Change it</a>.</p>{body}{_who_gets_it(o, there, more) if o["kind"] in config.SEVERAL else ""}{pay}')
     held = o["status"] == "paying" and o["result"].get("held")
     title, text = HELD if held else DECLINED if o["status"] == "paying" and o["result"].get("declined") else STATUS[o["status"]]

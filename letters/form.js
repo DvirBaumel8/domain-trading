@@ -53,6 +53,27 @@ if (asked) for (const box of document.querySelectorAll('input[name=service]')) i
 const about = document.getElementById('about'), subject = new URLSearchParams(location.search).get('about');
 if (about && [...about.options].some((o) => o.value === subject)) about.value = subject;
 
+// An address that was typed but not added would not get the letter. So nobody pays before saying what to do with it.
+const more = document.querySelector('form[action$="/also"]'), pay = document.querySelector('form[action$="/pay"]');
+if (more && pay) {
+  const boxes = () => [...more.querySelectorAll('input,select')];
+  let stop;
+  pay.addEventListener('submit', (event) => {
+    stop?.remove();
+    if (!boxes().some((b) => b.value.trim())) return;
+    event.preventDefault();
+    const way = event.submitter, button = (text, act) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn line'; b.textContent = text; b.addEventListener('click', act); return b; };
+    stop = document.createElement('div');
+    stop.className = 'card look';
+    stop.setAttribute('role', 'alert');
+    const words = document.createElement('p');
+    words.textContent = 'You typed one more address, but it is not added yet. It would not get the letter.';
+    stop.append(words, button('Add it', () => { more.closest('details').open = true; stop.remove(); more.requestSubmit(); }), ' ', button('Pay without it', () => { for (const b of boxes()) b.value = ''; stop.remove(); pay.requestSubmit(way); }));
+    pay.before(stop);
+    stop.scrollIntoView({ block: 'center' });
+  });
+}
+
 // The letter so far. Nothing leaves the page: the words are already here, and the fields are put into them.
 const live = document.getElementById('live');
 if (live) {

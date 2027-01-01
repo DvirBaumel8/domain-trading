@@ -120,7 +120,7 @@ HELP = (
         ("When does it go out?", "It usually goes to the printer minutes after you pay, and on a busy day by the next day. The printer hands it to USPS, normally within 2 business days."),
         ("When does it arrive?", "USPS lists 1 to 5 days for First-Class Mail, after it has the letter. It is an estimate and nobody can promise a day. If a date matters, leave time."),
         ("How do I follow it?", "Your order page shows each step. If you give your email, we also write to you when the letter is on its way. With Certified Mail it also shows the USPS tracking number, usually within 3 days of mailing. Regular mail has no tracking."),
-        ("I lost my order page", "Its address is also in your PayPal payment record. If you cannot find it, write to us and tell us the day and the amount you paid."))),
+        ("I lost my order page", "If you paid with a PayPal account, its address is in the payment record there. If you paid by card or cannot find it, write to us: the day, the amount, and who the letter went to."))),
     ("Addresses", (
         ("Do you check the address?", "Yes, before you pay. We compare the ZIP code with the city and the state, and look for the street in the public address list of the US Census Bureau. If something does not fit, we ask you to look again. A check cannot promise delivery."),
         ("Can I send the same letter to several people?", "Yes, your own words or your own file: up to five addresses in one payment, each at the full price. Add them on the page where you read your letter."),
@@ -159,13 +159,13 @@ def contact_page(cfg, values=None, errors=None):
 <div><label for="about">What is it about?</label><select id="about" name="about">{options}</select></div>
 <div><label for="message">Your message</label><textarea id="message" name="message" rows="6" maxlength="{config.MESSAGE}" required{mark("message")}>
 {e(values.get("message", ""))}</textarea>{bad("message")}</div>
-<div><label for="email">Your email, if you want an answer (optional)</label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" value="{e(values.get("email", ""))}"{mark("email")}>{bad("email")}</div>
+<div><label for="email">Your email, if you want an answer (optional)</label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" value="{e(values.get("email", ""))}"{mark("email")}><p class="soft">Without it we read your message, but cannot answer.</p>{bad("email")}</div>
 <div hidden><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<p class="soft">About an order? Tell us the day you paid and the amount. Please never send a card number, a password or a Social Security number.</p><button class="btn">Send the message</button></form>""" if cfg.mails else ""
-    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>{write}
+<p class="soft">About an order? Tell us the day you paid, the amount and who the letter went to. Please never send a card number, a password or a Social Security number.</p><button class="btn">Send the message</button></form>""" if cfg.mails else ""
+    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message. {"Leave your email and we" if write else "We"} answer within 2 business days, Monday to Friday.</p>{write}
 <p>{"Or by email" if write else "By email"}: {contact(cfg)}</p>
 <h2>Quicker than writing</h2><ul><li>Where is my letter? Your order page shows each step, and the tracking number for Certified Mail.</li>
-<li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>
+<li>Lost the page? If you paid with a PayPal account, its address is in the payment record there. If you paid by card, write to us above.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>
 <h2>Who we are</h2><p>{behind(cfg)} It is delivered by USPS. We are not part of USPS or of any government office.</p>""",
                 index=not errors, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.", script=bool(write))
 

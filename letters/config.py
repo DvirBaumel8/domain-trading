@@ -42,7 +42,7 @@ def prices(kind):
 
 
 INDEXNOW = "b6ad9e6d69c4dc912bd2ea66fb0703b6"     # not a secret: `/<this>.txt` shows it, so that Bing knows that the news about our pages comes from us (`quality/tell_bing.py`)
-ABOUT = {"before": "A question before I send", "letter": "My letter or my payment", "went": "How it went", "erase": "Erase my letter sooner", "misuse": "A letter was sent in my name", "other": "Something else"}      # on the contact page
+ABOUT = {"before": "A question before I send", "letter": "My letter or my payment", "went": "How it went with my letter", "erase": "Erase my letter sooner", "misuse": "A letter was sent in my name", "other": "Something else"}      # on the contact page
 SEVERAL, MOST_ADDRESSES = ("any", "upload"), 5      # the same letter to more people in one payment, each at the full price (Dvir, 1 Jan 2027). Own words and own files only: a cancellation names one company and one membership
 MESSAGE = 3000          # characters of a message to us
 EXTRA_PAGE = 25     # each page of an uploaded file after the first. Lob: $0.101, and the same for the address page

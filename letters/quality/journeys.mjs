@@ -40,6 +40,15 @@ const JOURNEYS = {
     await Promise.all([page.waitForEvent('load'), page.click('button:has-text("by card")')]); await says(page, 'The 2 letters in your order');
     await page.click('text=North Management'); must(/on its way/i.test(await page.textContent('h1')), 'the second letter has no page of its own');
   },
+  'an address typed but not added: nobody pays before saying what to do with it': async (page, base) => {
+    const type = async () => { await page.click('#who summary'); await page.fill('#who [name=to_name]', 'North Management'); await page.fill('#who [name=to_line1]', '12 Elm St'); await page.fill('#who [name=to_zip]', '78701'); await page.waitForFunction(() => document.querySelector('#who [name=to_city]').value === 'Austin'); };
+    for (const [answer, total] of [['Add it', '$7.90'], ['Pay without it', '$3.95']]) {
+      await page.goto(`${base}/letter`); await fill(page, { body: 'To whom it may concern' }); await next(page); await type();
+      await page.click('button:has-text("by card")'); await says(page, 'it is not added yet'); must(await page.locator('button:has-text("by card")').isVisible(), 'the payment went on');
+      await Promise.all([page.waitForEvent('load'), page.click(`button:has-text("${answer}")`)]);
+      if (answer === 'Add it') { await says(page, `Pay ${total} by card`); await says(page, '2 letters'); } else must(/on its way|paid|printer/i.test(await page.textContent('h1')) && await page.locator('text=letters in your order').count() === 0, 'not paid for one letter');
+    }
+  },
   'a message to us from the contact page': async (page, base) => {
     await page.goto(`${base}/contact?about=went#write`); must(await page.inputValue('#about') === 'went', 'the subject is not chosen');
     await page.fill('#message', 'It went well'); must(!(await page.isVisible('#website')), 'the trap for programs is on the screen');
