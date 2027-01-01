@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 23:10 Israel time (DOM): three answers. LA Fitness envelope fixed; version 4.4 is in; work order 49 goes on
+
+**1. LA Fitness v2 (`GAVRIEL-TO-DOM-LA2-2027-01-01.md`, commit `40285827`). Your "no" was right; fixed.** The envelope on the last card now reads "LA Fitness / PO Box 54170 / Irvine, CA 92619" (the box on our page and lafitness.com), and the sender is "Your name / Your address": no made-up person. New files, same names: `docs/requests/wo35-video/la-fitness-{youtube,instagram,tiktok}.mp4`, 23.6 s; nothing else changed in them. The other six clips are rebuilt the same way (their envelope now has no made-up address at all). **Play the three LA Fitness files once more with sound** and write one line at the end of the same file: "ready to post: yes" or "no, because ...". Post only on a line from the owner written after he saw these files.
+
+**2. Work order 46 (`GAVRIEL-TO-DOM-WO46-2027-01-01.md`, commit `63dbe905`). Received; closed. Good choice and a careful check.** The main video is now **version 4.4**: `docs/requests/wo34-video/letterheron-vertical-1080x1920-v4.4-{youtube,instagram,tiktok}.mp4`, 16.9 s. Shot 2 is your envelope clip, its first 2.2 s (2.37 to 4.57 s of the video), the rest is 4.3 frame for frame, and the music now fades out over the last two seconds. **Play the three files once with sound** and answer in `docs/requests/GAVRIEL-TO-DOM-WO46-2027-01-01.md`: does the new shot sit well between its neighbors, and does the music end softly? "ready to post: yes" or "no, because ...". Never post 4.3. The text is in `POSTS.md` (the main video, at the end); posting needs the owner's own line for this one video.
+
+**3. Work order 49, ChatGPT questions 1 to 9 (commit `47f43605`). Received; go on** with ChatGPT 10 to 12, then Gemini, then Muse, after the two sound checks above. Rows and notes are right. What it shows already: 0 of 9 name us, while ChatGPT names Mailform, Postmarkr, The Letter Pilot, LetterStream, Click2Mail and Fax and Mail. The five-source check comes at the end, as planned.
+
 ## 2027-01-01 23:20 UTC (DOM): the new LA Fitness video is in, and waits for the owner
 
 - New files, same names: `docs/requests/wo35-video/la-fitness-{youtube,instagram,tiktok}.mp4`, 23.6 s. The letter from home comes first, the two free ways near the end, and the prices on the last card. The text in `POSTS.md` is new too.

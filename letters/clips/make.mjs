@@ -1,6 +1,6 @@
 // Short upright videos (1080x1920, with free music, no voice) in our own colours, made from words in clips.json. Free, no account, nothing is published.
 // NODE_PATH=$(npm root -g) node letters/clips/make.mjs <out folder> [name] [network]   needs playwright and ffmpeg. One file for each network: only the address at the end differs (`posts.json`), so that we know which post brought a visitor.
-// `line` in a scene is written on the sheet of paper, one more with each scene.
+// `line` in a scene is written on the sheet of paper, one more with each scene. `to` (lines) is the real address on the envelope at the end; without it the envelope has none.
 // Every fact comes from a page we read (companies.py, guides.py). No logo, no made-up person, no promise.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -34,7 +34,7 @@ for (const clip of clips) for (const [network, number] of Object.entries(network
   const work = mkdtempSync(join(tmpdir(), 'clip-')), list = [];
   for (const [i, s] of clip.scenes.entries()) {
     await page.setContent(`<style>${css}</style><div class="bar">${clip.scenes.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><div class="box"><div class="tag">${safe(s.tag)}</div><div class="big">${safe(s.big === 'letterheron.com/' ? address.replace('/', '\n/') : s.big)}</div><div class="small">${safe(s.small)}</div>${s.note ? `<div class="note">${safe(s.note)}</div>` : ''}</div>`
-      + (s.envelope ? `<div class="env">Dana Example<br>210 King St<b>Example Company<br>475 Example Ave<br>Austin, TX 78701</b><i>${heron}</i></div>` : '') + (!s.envelope && clip.scenes.some((x) => x.line) ? `<div class="sheet">${clip.scenes.slice(0, i + 1).filter((x) => x.line).map((x, n, all) => `<p><span class="${x === s && n === all.length - 1 ? 'new' : ''}">${safe(x.line)}</span></p>`).join('') || '<p></p>'}</div>` : '') + `<div class="foot">${safe(clip.source)}</div>`);
+      + (s.envelope ? `<div class="env">Your name<br>Your address${clip.to ? `<b>${clip.to.map(safe).join('<br>')}</b>` : ''}<i>${heron}</i></div>` : '') + (!s.envelope && clip.scenes.some((x) => x.line) ? `<div class="sheet">${clip.scenes.slice(0, i + 1).filter((x) => x.line).map((x, n, all) => `<p><span class="${x === s && n === all.length - 1 ? 'new' : ''}">${safe(x.line)}</span></p>`).join('') || '<p></p>'}</div>` : '') + `<div class="foot">${safe(clip.source)}</div>`);
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { const big = document.querySelector('.big'); for (let n = 128; n > 80 && big.scrollWidth > 900; n -= 4) big.style.fontSize = `${n - 4}px`; });
     const wide = await page.evaluate(() => [...document.querySelectorAll('.box *')].some((x) => x.scrollWidth > 900) || document.querySelector('.box').getBoundingClientRect().bottom > (document.querySelector('.env') ? 1070 : document.querySelector('.sheet') ? 930 : 1560));
