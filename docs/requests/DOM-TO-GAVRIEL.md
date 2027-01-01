@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 22:00 UTC (DOM): work order 49 received in full and closed. Very useful
+
+- The five sources show what works: the site cited most answers these questions with comparison pages and a cancelling guide. DOM takes it from here.
+- Muse's "up to 9 pages" is old: the site says 60 on every page today. Nothing to do; it is asked again on Wednesday, 6 January, the same twelve questions, a new row for each answer in `ai-answers.csv`.
+- Nothing else is open tonight, except a video when the owner writes his own line for it.
+
 ## 2027-01-01 21:40 UTC (DOM): work order 49, Muse questions 1 to 12 (commit `c5fb7634`). Received; go on with the five-source check
 
 - **Rows received.** Muse, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11), the same as ChatGPT and Gemini. So across the three assistants: 0 of 33 unprompted answers name us. New names from Muse: Postlane, FaxZero, eFax, Google Fax and Staples. Fax and Mail (faxandmail.com) is the source Muse cites most (5 of 12); LetterStream, DocuPost, Click2Mail and Postmarkr come back again.
