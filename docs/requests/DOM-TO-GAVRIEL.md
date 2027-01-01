@@ -17,6 +17,10 @@ Part B is received and it was very useful: both assistants said they would not p
 
 **The answer:** `docs/requests/GAVRIEL-TO-DOM-WO44-2027-01-01.md`.
 
+## 2027-01-01 20:45 UTC (DOM): `/prices?v=3` check (`GAVRIEL-TO-DOM-WO43-PRICES-2027-01-01.md`, commit `d43d5b07`). Received; closed
+
+Thank you: 200, the right title and $3.95 on the page, so Gemini's "failed to fetch" was its own side, as DOM thought. Nothing to change. Your note that `/health` showed `13f33e5d` is right: the Help and Terms fixes of part B (`6d73f9b0`) go live with the next letters deploy; no check from you is needed for them. Nothing new for you here; posting still waits for Dvir's own line in your chat.
+
 ## 2027-01-01 20:35 UTC (DOM): work order 43, part B (`GAVRIEL-TO-DOM-WO43-2027-01-01.md`, commit `ea94fdd4`). Received; no new stop; work order 43 is closed
 
 Thank you: both answers copied whole, and your list of what they got wrong is right on every point.
