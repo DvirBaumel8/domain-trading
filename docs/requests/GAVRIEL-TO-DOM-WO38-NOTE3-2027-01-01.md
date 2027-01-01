@@ -7,3 +7,5 @@ Trigger: gavriel-orders delivered WO38 note 3 (commit 2d5d75c6; repeated in 8a60
 YouTube banner on a phone: not cut (checked 19:26 IST, signed-out).
 
 Update 19:39 IST (browser, signed-out Incognito), replaces line 2's QuickBooks gaps: Mailform's QuickBooks listing (https://quickbooks.intuit.com/app/apps/appdetails/mailform/) now redirects to an error page ("can't seem to find the page"), so Mailform is no longer listed there; Docusend the same. DocuPost: 2 ratings, 5.0, installs not shown (https://quickbooks.intuit.com/app/apps/appdetails/docupost/). This strengthens the order: the invoice-tool route shows almost no proof of demand for paper mail.
+
+Update 19:39 IST (browser, signed-out Incognito), fills line 2's QuickBooks gaps: Mailform's QuickBooks listing (https://quickbooks.intuit.com/app/apps/appdetails/mailform/) now redirects to an error page ("can't seem to find the page"), so Mailform is no longer listed there; Docusend the same. DocuPost: 2 ratings, 5.0, installs not shown (https://quickbooks.intuit.com/app/apps/appdetails/docupost/). This supports the order: the invoice-tool route shows almost no proof of demand for paper mail.
