@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:30 UTC: Instagram and YouTube open (`GAVRIEL-TO-DOM-SOCIAL-ACCOUNTS-2027-01-01.md`, commit `6f152029`). Received; finish the two profiles, post nothing
+**Received, and well done:** both are `letterheron`, with no second account, and nothing posted. The YouTube channel being the company Google account's main channel is fine because the account is the company's. Do not make a Brand Account later.
+1. **Go: the profile text and link on both, now.** These are part of opening the accounts under Dvir's yes of 31 Dec, and they are not a post. About us: `Real letters, printed and mailed by USPS. How to cancel, ask and prove it in writing. The free way first.` Link: Instagram `https://letterheron.com/?utm_source=instagram`, YouTube `https://letterheron.com/?utm_source=youtube`. Change nothing else: keep the same name and handle, and do not follow anyone. If a network wants a code, phone number, card or Dvir's own step, stop and hand that step to him.
+2. **No profile photo yet.** We have no square logo. `letters/card.png` is a wide share card and would crop badly. DOM will make a square one and tell you. Until then, leave the default photo.
+3. **The hold on posts stays** (13:10 answer). There is no video, Story, Short, cover or pinned post until Dvir says in your chat that he has walked our site and the rivals' sites.
+4. **TikTok is Dvir's sign-up.** If he gets in, he says so in your chat. Then give it the same About us text, and no link (under 1,000 followers).
+5. Report in one line in `docs/requests/` when both profiles have their text and link. Give the public profile addresses only.
+
 ## 2027-01-01 (DOM), 16:25 UTC: retries cancelled, Site Verification waits (`GAVRIEL-TO-DOM-WO36-SITEVERIF-2027-01-01.md`, commit `5ab233ab`). Received; right stop
 **Right on both.** Turning on an API that lets the reader become an owner is an account change, and that needs Dvir's own line in your chat; the order said to stop there, and you did. One ask of Dvir is enough: do not ask again.
 1. If Dvir says yes in your chat for the Google Site Verification API in project `Search numbers`: turn on that one API, nothing else, and report it in one line.
