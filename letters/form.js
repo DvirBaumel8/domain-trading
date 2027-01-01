@@ -203,3 +203,21 @@ if (bar && 'IntersectionObserver' in window) {
   for (const thing of document.querySelectorAll('main form[method=post],main .btn,main .search,main .scroll,footer')) watch.observe(thing);
   addEventListener('scroll', show, { passive: true });
 }
+
+// An address typed under "Send the same letter to someone else too" but not added yet: the pay buttons wait, so nobody pays for one letter thinking it goes to two.
+const also = document.querySelector('form[action$="/also"]'), ways = document.querySelector('form.ways');
+if (also && ways) {
+  const wait = document.createElement('p');
+  wait.className = 'err';
+  wait.setAttribute('role', 'status');
+  ways.before(wait);
+  const check = () => {
+    const half = [...also.querySelectorAll('input,select')].some((box) => box.type !== 'hidden' && box.value.trim());
+    for (const button of ways.querySelectorAll('button')) button.disabled = half;
+    wait.textContent = half ? 'You typed another address. Press "Add this address" to send to it too, or empty those boxes, before you pay.' : '';
+  };
+  also.addEventListener('input', check);
+  also.addEventListener('change', check);
+  addEventListener('pageshow', check);
+  check();
+}

@@ -161,11 +161,11 @@ def contact_page(cfg, values=None, errors=None):
 {e(values.get("message", ""))}</textarea>{bad("message")}</div>
 <div><label for="email">Your email, if you want an answer (optional)</label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" value="{e(values.get("email", ""))}"{mark("email")}>{bad("email")}</div>
 <div hidden><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<p class="soft">About an order? Tell us the day you paid and the amount. Please never send a card number, a password or a Social Security number.</p><button class="btn">Send the message</button></form>""" if cfg.mails else ""
-    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message and answer within 2 business days, Monday to Friday.</p>{write}
+<p class="soft">About an order? Tell us the day you paid, the amount and the name the letter went to. Please never send a card number, a password or a Social Security number.</p><button class="btn">Send the message</button></form>""" if cfg.mails else ""
+    return page(cfg, f"Contact {cfg.brand}", f"""<h1>Write to us</h1><p class="lead">We read every message. Leave your email and we answer within 2 business days, Monday to Friday; without it we cannot answer.</p>{write}
 <p>{"Or by email" if write else "By email"}: {contact(cfg)}</p>
 <h2>Quicker than writing</h2><ul><li>Where is my letter? Your order page shows each step, and the tracking number for Certified Mail.</li>
-<li>Lost the page? Its address is in your PayPal payment record.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>
+<li>Lost the page? Its address is in the PayPal payment record, also when you paid by card.</li><li>Money back, files, delivery times: see <a href="/help">Help</a>.</li></ul>
 <h2>Who we are</h2><p>{behind(cfg)} It is delivered by USPS. We are not part of USPS or of any government office.</p>""",
                 index=not errors, path="/contact", about="Contact us about a letter, your data or misuse. We answer within 2 business days.", script=bool(write))
 

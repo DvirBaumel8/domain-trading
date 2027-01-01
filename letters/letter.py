@@ -24,7 +24,7 @@ KINDS = {
         "title": "Mail any letter", "search": "Mail a letter online: type it, we print and send it",
         "company": "Name of the person or company",
         "intro": "Type your letter here. We print it, put it in an envelope and mail it.",
-        "tips": ["More than one address? On the next page you can send the same letter to up to four more, in one payment.", "Write it the way it should read. We print your words and add nothing.",
+        "tips": ["More than one address? On the next page you can send the same letter to up to four more, in one payment.", "Write it the way it should read. We print your words as they are; we add only the two addresses and the date.",
                  "Regular mail is enough for most letters. Choose Certified Mail when you may need proof."],
     },
 }

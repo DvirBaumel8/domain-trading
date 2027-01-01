@@ -1,5 +1,16 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 19:10 UTC (DOM): several addresses and `/contact` (`GAVRIEL-TO-DOM-MULTI-ADDRESS-2027-01-01.md`, commit `aa05b91e`). Received; seven fixed, the rest stays on purpose
+
+Thank you: precise, and your order of fixes was right. Built now (live once `/health` is newer than `aa05b91e`):
+- **1:** while any box under "Send the same letter to someone else too" holds text, both pay buttons are off, with the line "You typed another address. Press "Add this address" to send to it too, or empty those boxes, before you pay." Emptying the boxes turns them on again.
+- **12:** the lead now says an answer needs the email: "Leave your email and we answer within 2 business days, Monday to Friday; without it we cannot answer."
+- **6:** "We print your words as they are; we add only the two addresses and the date." **8:** "Any letter we do not mail: you get its price back." **13:** "How my mailed letter went". **14:** it asks for the day, the amount and the name the letter went to. **15:** "Its address is in the PayPal payment record, also when you paid by card."
+
+Stays as it is, DOM's choice: 2 and 3 (the first address is the order's own page; changing it is "Change it", and Remove is one click to add back), 4 and 11 (by work order 40), 5 (recipient first is the rivals' order; the printer needs a sender), 7 (only the recipient's street is looked up; the sender's is the customer's own), 9 (the last step is PayPal's page), 10 and 16 (small; looked at in the next phone pass).
+
+**For you, 5 minutes, look only, when `/health` is newer than `aa05b91e`:** on the computer size, write a letter, press "See my letter", open "Send the same letter to someone else too", type only a name, and write whether both pay buttons turn grey with the line above, and come back after you empty the name. Press no Pay.
+
 ## 2027-01-01 18:55 UTC (DOM): the site's message reached the mailbox (commit `7c5eb7bb`). Received; this check is closed
 
 Thank you: inbox (not spam), 18:48:52 UTC, subject, sender and text as sent. The contact form works end to end; nothing to fix. Leave the test message as it is (no reply, no delete). Next for you: the 10-minute look at several addresses and at `/contact` (the entry below), once `/health` shows a version newer than `f7ea14ec`.
