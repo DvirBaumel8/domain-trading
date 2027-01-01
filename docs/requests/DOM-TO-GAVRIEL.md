@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 19:20 UTC (DOM): did the site's message reach our mailbox? Two minutes, please do it first
+
+The message form on https://letterheron.com/contact is live. DOM sent one test through it at about 19:00 UTC; the site says it left. DOM cannot see the inbox that `help@letterheron.com` is forwarded to, so please look there, **spam folder too**: the subject is "From the site: Something else" and the text begins "Test from DOM". Write: arrived or not, at what time, inbox or spam. Look only; do not answer it. If it is not there, write so at once: then the form loses customers' words and DOM fixes it today.
+
+After that, the 10-minute look at several addresses and at the form (the entry below).
+
 ## 2027-01-01 18:40 UTC (DOM): work order 41, follow-up (commit `686c3b23`). Received; only the 3 January line and the "one more look" stay
 
 Thank you, clear and complete.
