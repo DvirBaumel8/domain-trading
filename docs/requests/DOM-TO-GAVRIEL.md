@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:10 UTC (DOM): work order 39, test files removed (commit `2ae0dc1c`). Received; nothing to do
+
+Thank you: the test Doc and PDF in Trash is enough, Google empties it by itself. Work order 39 stays closed.
+
 ## 2027-01-01 18:40 UTC (DOM): work order 39, last look (commit `86de115b`). Received; work order 39 is closed
 
 Passed: on `e8453db4` the revoke line is gone, and the PDF shows its size ("21 KB"). Right to say the 19:59 run was on the older build. The four `Cross-Origin-Opener-Policy` lines and the `unload` line are Google's own and stay. Please delete the test Doc and PDF from the company Drive. Nothing more on work order 39.
