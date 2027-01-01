@@ -2,6 +2,8 @@
 import json
 from html import escape as e
 
+import config
+
 HERON = ('<svg class="heron" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
          '<path stroke-width="4.6" d="M31 34c9-3 7-9 2-13-4-3-3-9 3-10"/><path stroke-width="2.4" d="M24 43v16M30 42l2 17"/></g>'
          '<path fill="currentColor" d="M36 6.500c3 0 5 1.500 6 3.500L56 13.500 41.500 15c-1.500 1.500-3 2-5 2zM36 30c-3-3-10-3-16 2C14 37 9 42 3 46c10 2 20 1 26-2 6-3 9-9 7-14z"/>'
@@ -28,6 +30,7 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible,input:focus-visible,sel
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #9fada8;border-radius:8px;background:#fff;color:var(--ink)}input,select{height:50px}input[type=file]{height:auto;padding:26px 16px;border:2px dashed #9fada8;border-radius:12px;background:var(--bg);cursor:pointer}input[type=file]:hover{border-color:var(--deep)}input::file-selector-button{font:600 16px system-ui,sans-serif;background:var(--deep);color:#fff;border:0;border-radius:9px;padding:12px 18px;margin-right:14px;cursor:pointer}.photos{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.photos li{margin:0;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.photos img{width:100%;height:170px;object-fit:contain;background:var(--mist);border-radius:8px}.photos div{display:flex;flex-wrap:wrap;justify-content:center;gap:0}.photos button{border:0;background:none;color:#0f5f59;font:600 14px system-ui,sans-serif;text-decoration:underline;padding:11px 4px;cursor:pointer}.btn:disabled{opacity:.65;cursor:progress}.places.list a{display:inline;padding:0}.places.list li{padding:12px 0}.record{max-width:440px;margin:0}.record dt{font-size:14px}.record dd{color:var(--ink);font-size:15px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px 34px;align-items:center}.fine{color:#0f5f59;font-weight:600;margin:8px 0 0}.search{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:18px 0 0}.search label{font:400 24px var(--head);margin:0 0 10px}.search input{height:56px;font-size:18px;border-radius:10px;border-width:2px}.search .list{margin-top:8px}.live{align-self:start}.live summary{border:0}.blank{color:#62726e}.own{white-space:pre-wrap}[hidden]{display:none!important}
 summary{font:400 18px var(--head);padding:13px 0;cursor:pointer}details{border-top:1px solid var(--line)}details p{margin:0 0 16px}.list{list-style:none;padding:0;margin:0}.list li{margin:0;border-top:1px solid var(--line)}.list li:first-child{border:0}.list a{display:block;padding:11px 0}.list.card{padding:8px 20px}
 .row{display:grid;grid-template-columns:120px 92px 1fr;gap:10px;align-items:end}.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:13px;margin:10px 0;font-weight:400}.opt input{accent-color:var(--deep);flex:none;width:20px;height:20px;margin-top:3px}.opt b{display:block}.opt i{margin-left:auto;font-style:normal;font-weight:650;font-size:18px}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0000001a}.bar[hidden]{display:none}.bar p{margin:0;line-height:1.3}.bar b,.bar span{display:block}.bar span{font-size:15px;color:var(--soft);white-space:nowrap}.bar .btn{white-space:nowrap}@media(max-width:760px){.bar{justify-content:space-between}.bar .btn{flex:0 1 210px;text-align:center;padding:14px 12px}}
 .look{background:#fff3cf;border-color:#e0c36a}.look ul{margin:6px 0}.err{color:var(--bad);font-size:14px;margin:4px 0 0}.soft{color:var(--soft);font-size:15px}.cards{text-align:center;margin:10px 0 0}.demo{background:#ffe9a8;color:#3a2c00;padding:8px 18px;text-align:center;font-size:15px}
 .letter{background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #0002;padding:clamp(20px,6vw,48px);font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.letter p:empty{height:.6em;margin:0}.letter address{font-style:normal;margin-bottom:22px}address{font-style:normal}
 .steps{display:flex;list-style:none;padding:0;margin:0 0 24px;gap:8px}.steps li{flex:1;margin:0;border-top:5px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}.steps .on{border-color:var(--coral);color:var(--ink);font-weight:600}
@@ -60,16 +63,22 @@ def steps(names, done):
     return '<ol class="steps">' + "".join(f'<li{" class=on" if i < done else ""}>{e(n)}</li>' for i, n in enumerate(names)) + "</ol>"
 
 
-def page(cfg, title, body, index=False, about="", path="", wide=False, script=False, data=None):
+NO_BAR = ("/help", "/contact", "/terms", "/privacy", "/assistants", "/cancel", "/cancel-policies")      # people come here to read, to ask or to pick from a list
+
+
+def page(cfg, title, body, index=False, about="", path="", wide=False, script=False, data=None, bar=None):
     demo = "" if cfg.live else '<div class="demo">Demo: nothing is charged and no letter is mailed.</div>'
     robots = '<meta name="robots" content="max-image-preview:large">' if index and cfg.live else '<meta name="robots" content="noindex">'
     share = f'<meta property="og:title" content="{e(title)}"><meta property="og:image" content="{e(cfg.base_url)}/card.png"><meta property="og:site_name" content="{e(cfg.brand)}"><meta name="twitter:card" content="summary_large_image">' if index and path else ""
     share += f'<script type="application/ld+json">{json.dumps(data).replace("<", chr(92) + "u003c")}</script>' if data else ""       # facts for search engines, not a program
     more = (f'<meta name="description" content="{e(about)}">' if about else "") + (f'<link rel="canonical" href="{e(cfg.base_url + path)}">' if path and index else "") + ('<link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">' if index else "")
+    if bar is None and index and path not in NO_BAR:
+        bar = ("Mail a real letter", f"From {dollars(min(config.PRICES.values()))}, once", "/upload", "Mail a file")
+    stay = f'<div class="bar" hidden><p><b>{e(bar[0])}</b><span>{e(bar[1])}</span></p><a class="btn" href="{bar[2]}">{e(bar[3])}</a></div>' if bar else ""
     brand = f'<a class="brand" href="/">{HERON}{e(cfg.brand)}</a>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title>{robots}{more}{share}<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>'
             f'<body{" class=wide-page" if wide else ""}>{demo}<header class="top">{brand}<nav aria-label="Main"><a href="/prices">Prices</a><a href="/help">Help</a><a href="/contact">Contact</a></nav></header>'
             f'<div class="wrap"><main>{body}</main></div><footer><div class="in"><div class="cols"><div>{brand}<p>{behind(cfg)}</p><p>We are not a law firm, and we are not connected to the companies you write to.</p>'
             f'<p>Questions: {contact(cfg)}</p></div><div><h2>Send</h2><a href="/upload">Mail a file</a><a href="/letter">Write a letter</a><a href="/certified-mail">Certified Mail</a><a href="/assistants">With an AI assistant</a><a href="/prices">Prices</a></div>'
-            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{'<script src="/form.js" defer></script>' if script else ''}<script src="/seen.js" defer></script><script src="/agent.js" defer></script></body></html>')
+            f'<div><h2>Help</h2><a href="/help">Questions</a><a href="/contact">Contact</a><a href="/terms">Terms and refunds</a><a href="/privacy">Privacy</a></div></div></div></footer>{stay}{'<script src="/form.js" defer></script>' if script or bar else ''}<script src="/seen.js" defer></script><script src="/agent.js" defer></script></body></html>')

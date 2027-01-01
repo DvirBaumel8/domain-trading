@@ -12,6 +12,7 @@
   const clean = (path) => path.replace(/^\/order\/[^/]+/, '/order').slice(0, 80);
   const host = (url) => { try { return new URL(url).host; } catch { return ''; } };
   const label = (el) => {
+    if (el.closest('.bar')) return 'bar: ' + clean(el.pathname);
     if (el.tagName === 'SUMMARY') return 'open: ' + el.textContent.slice(0, 80);
     if (el.tagName === 'BUTTON') return 'button: ' + el.textContent.replace(/\$[\d.]+/, '$').slice(0, 40);
     if (el.protocol === 'mailto:') return 'mail to us';

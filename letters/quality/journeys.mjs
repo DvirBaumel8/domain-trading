@@ -26,6 +26,15 @@ const JOURNEYS = {
     must(await page.locator('button:has-text("Pay $")').count() === 0, 'asked to pay twice');
     must(/paid|printer|on its way/i.test(await page.textContent('h1')), `after paying it says: ${await page.textContent('h1')}`);
   },
+  'the bar at the bottom leads to the letter and never covers the form': async (page, base) => {
+    const bar = page.locator('.bar'), low = (y) => page.evaluate((to) => scrollTo(0, to), y);
+    await page.goto(`${base}/cancel/planet-fitness`); await bar.waitFor({ state: 'visible' });
+    await bar.locator('a').click(); await bar.waitFor({ state: 'hidden' });
+    must(await page.evaluate(() => Math.abs(document.querySelector('#start').getBoundingClientRect().top) < 60), 'the bar did not lead to the form');
+    await low(1e6); await bar.waitFor({ state: 'hidden' });            // the footer stays free
+    await page.goto(`${base}/`); await bar.waitFor({ state: 'hidden' });
+    await low(1500); await bar.waitFor({ state: 'visible' });
+  },
   'the ZIP code fills in the city, and a wrong state is said': async (page, base) => {
     await page.goto(`${base}/letter`);
     await page.fill('[name=to_zip]', '78701');

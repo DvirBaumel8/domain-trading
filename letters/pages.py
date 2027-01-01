@@ -180,11 +180,12 @@ def form(cfg, kind, values, errors):
         {"@type": "ListItem", "position": i, "name": name, "item": cfg.base_url + path} for i, (name, path) in enumerate(trail, 1)]} if trail else None
     return page(cfg, k.get("search", title), f"""{steps(BUY, 1)}<h1>{e(title)}</h1><p class="lead">{e(k["intro"])}</p>
 <ul class="facts dark"><li>From {dollars(min(prices.values()))}, postage included</li><li>Pay by card or PayPal</li><li>You read it before you pay</li><li>No account</li></ul>{facts}{top}
-<form method="post" action="{k["path"]}"{how}{' class="beside"' if live else ""}><div>{words if letter.takes_file(kind) else ""}<div class="card"><h2>Who is it going to?</h2>{to}</div>
+<form id="start" method="post" action="{k["path"]}"{how}{' class="beside"' if live else ""}><div>{words if letter.takes_file(kind) else ""}<div class="card"><h2>Who is it going to?</h2>{to}</div>
 <div class="card"><h2>Your details</h2>{side("from")}{"" if kind == "any" else f(*k["fields"])}{mail}</div>{"" if letter.takes_file(kind) else words}</div>{live}
 <div><div class="card"><h2>How should we send it?</h2>{options}<p class="soft">Price includes printing, envelope and postage. US addresses only.</p></div>
 <button class="btn wide">See my letter</button></div></form>
-<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}{_near(cfg, kind)}""", index=not errors and full(kind), about=about, path=k["path"], script=True, data=data, wide=bool(live))
+<h2>Good to know</h2><ul>{"".join(f"<li>{e(t)}</li>" for t in k["tips"])}</ul>{more}{_near(cfg, kind)}""", index=not errors and full(kind), about=about, path=k["path"], script=True, data=data, wide=bool(live),
+                bar=("Your letter", f"From {dollars(min(prices.values()))}, once", "#start", "Choose my file" if letter.takes_file(kind) else "Start my letter"))
 
 
 def _live(kind, k):

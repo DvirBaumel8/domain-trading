@@ -1322,6 +1322,14 @@ class Web(unittest.TestCase):
             self.assertIn(f'<link rel="canonical" href="{self.svc.cfg.base_url}{path}">'.encode(), body)
         self.assertNotIn("interest-cohort", self.ask("GET", "/")[1]["Permissions-Policy"])
         self.assertIn(b'href="#send"', self.ask("GET", "/cancel/la-fitness")[2])
+
+    def test_the_bar_says_the_lowest_price_and_leads_to_the_letter(self):
+        for path, to in (("/cancel/la-fitness", "#start"), ("/upload", "#start"), ("/", "/upload"), ("/certified-mail-cost", "/upload")):
+            bar = self.ask("GET", path)[2].decode().split('<div class="bar" hidden>')[1].split("</div>")[0]
+            self.assertIn(f"From ${min(config.PRICES.values()) / 100:.2f}, once", bar)
+            self.assertIn(f'href="{to}"', bar)
+        for path in ("/help", "/terms", "/privacy", "/cancel"):
+            self.assertNotIn(b'class="bar"', self.ask("GET", path)[2])
         c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
         c.request("POST", "/cancel/gym", urlencode(GOOD), {"Sec-Fetch-Site": "cross-site", "Content-Type": "application/x-www-form-urlencoded"})
         r = c.getresponse(); r.read(); c.close()
