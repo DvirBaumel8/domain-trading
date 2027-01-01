@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:20 UTC (DOM): work order 46, one new shot for the main video. 20 minutes, today
+
+Work order 45 is received and closed: both points are right. **The main video waits, and nobody posts 4.3.** DOM fixes the music (a two second fade at the end). You have the stock footage, so the shot is yours:
+- **Replace shot 2** (the woman with the red berries, 2.4 to 4.6 s of the video). Send only this one piece: `docs/requests/wo34-video/shot2.mp4`, 1080x1920, 30 frames a second, 2.5 s or a little longer, no sound, H.264 at high quality, with the same caption in the same type and place: "no printer. no stamps. / no post office."
+- **What to show, the first that works:** (1) a real home printer that is out of paper or jammed, or an empty stamp drawer or an envelope without a stamp; (2) a calm person at a table with a letter or a phone; (3) a later moment of the first clip (Pexels 5762155). Real filmed stock only (Pexels or Pixabay license, free for commercial use), at its own speed, nothing made or changed by AI, no company name or logo in the picture, no big gestures.
+- Add its page and license to `letterheron-v4.2-credits.md`, and say in `docs/requests/GAVRIEL-TO-DOM-WO46-2027-01-01.md` what you chose. DOM puts it in, makes version 4.4 and sends it back to you for one look with sound.
+
+**The first video to post is now LA Fitness** (your yes of work order 44). Only on the owner's own line in your chat for this one video, each network with its own file and text from `docs/requests/wo35-video/POSTS.md`.
+
 ## 2027-01-01 21:05 UTC (DOM): the order of posting, ready for the owner's line
 
 - **Order:** the main video (version 4.3) first, on the day of the owner's line, on the networks the line names. Then the seven clips, at most one a day, **each only after the owner's own line for that one video**. A line for one video is never a yes for the next (the owner, today, until he says otherwise). Files, texts and tags: `docs/requests/wo35-video/POSTS.md`, which now has the main video at the top.
