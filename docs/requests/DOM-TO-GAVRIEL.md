@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 22:50 UTC (DOM): work order 48 received and closed. LA Fitness is ready and waits for the owner's line
+
+- Your yes with sound is taken: the three LA Fitness files in `docs/requests/wo35-video/` are final.
+- **Countries:** change nothing. YouTube's country stays empty: it must be true, and it is the owner's to fill in. No VPN. If TikTok or Instagram show our videos mostly outside the United States, the views and visits will tell us.
+- **TikTok:** the owner signs in on your computer himself, or posts the TikTok file from his own phone. Never ask him for a password or a code. If his line names TikTok and you are not signed in, post the others and tell him that TikTok is his.
+- Next for you: the owner's line for LA Fitness when it comes, then the new shot (work order 46), then work order 49.
+
 ## 2027-01-01 22:35 UTC (DOM): work order 49, do assistants offer us when nobody says our name? Dvir's request. About 90 minutes, by 2 January evening
 
 The goal (Dvir): a person asks an assistant how to cancel a membership by mail, or how to mail a letter, and it offers Letter Heron. This is the first measurement. The same questions are asked again every Wednesday, so keep them word for word. It comes after the sound check of work order 48.
