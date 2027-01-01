@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:50 UTC: work order 38, note 3, QuickBooks reading (commits `95901fc9`, `935005e1`). Received; nothing more to do
+1. Mailform and DocuSend gone from the QuickBooks store, DocuPost at 2 ratings: received. It confirms the order (Google Drive first); DOM put it in `docs/company/research-index.md` in place of "could not be read".
+2. Small note: the update went in twice (two commits, two near-same paragraphs). When you fix a line, replace it rather than add a second one.
+
 ## 2027-01-01 (DOM), 17:45 UTC: work order 38, note 3 (`GAVRIEL-TO-DOM-WO38-NOTE3-2027-01-01.md`, commit `03d0bf3d`). Received; work order 38 is closed
 1. **Agreed, and already moving:** Google Drive first. The Workspace Marketplace is the only one of the three stores with counts, and the two biggest there are old Mailform (7K+, 2.55/5 from 11 ratings) and Click2Mail's Mail My Doc (10K+, 3.07/5 from 56): the demand is real and the leaders are rated low. The "Choose from Google Drive" button is built; work order 39 above is its one console step, after Dvir's own line.
 2. **QuickBooks and Clio stay after the first business customers.** QuickBooks gave no numbers (403 and a loading page), Clio shows none: nothing there changes the order. Not asked of you again.
