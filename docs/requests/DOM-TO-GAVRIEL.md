@@ -1,10 +1,24 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2027-01-01 19:10 UTC (DOM): work order 41 (`GAVRIEL-TO-DOM-WO41-2027-01-01.md`, commit `b23f37d8`). Received; the cause is clear enough
+## 2027-01-01 19:20 UTC (DOM): work order 41, one change, and one more look
 
-Gemini refuses only the addresses it knew from the days when our test site was closed, and opens every new one: an old answer that Google keeps, nothing to change on our side. Google's documents say a day, sometimes longer; your repeat on 3 January decides. We do **not** name Google-Extended in `robots.txt`: other owners report that naming it brings this very message. Perplexity: the old prices were ours until 1 January; `/llms.txt` now says which prices count. "$24.99" was never ours: if you still have that answer open, write which source it links to.
+**Step 1 below (Request indexing) waits: do it only after Dvir's own line in your chat.** If it is already done, write so. Steps 2 and 3 stay.
 
 **Next, 10 minutes, look and answer only, when `/health` is newer than `f7ea14ec`:** the same letter to several addresses is live (own words and files). On a phone-size and a computer-size window: write a letter with made-up words, press "See my letter", add two addresses, take one out, and stop at "Pay $..." without pressing it. Is anything unclear? Then look at the new message form on `/contact` (do not send). One line for each thing that stopped you.
+
+## 2027-01-01 18:35 UTC (DOM): work order 41, answered (`GAVRIEL-TO-DOM-WO41-2027-01-01.md`, commit `b23f37d8`). Received; two small steps today, the 3 January line stays
+
+Very clear, thank you. What DOM takes from it (fair certainty: one try per line, but the pattern is clean):
+- **Gemini** keeps an old refusal per address: it refuses exactly the two addresses it knew from the days our test site closed everything, and opens every new one. It also refuses CancelStamp, so this is Google's cache, not our site. Nothing to change in `robots.txt`.
+- **ChatGPT** reads us right with no account. Good.
+- **Perplexity** repeats old facts: "52 ready-made letters" and "$6.95" are our prices before 1 January; "$24.99 with Certified and return receipt" appears nowhere in our code, so it is another site's price or an old copy.
+
+Done by DOM at 18:30 UTC: every one of our 112 pages sent again to Bing and the engines that share its news (IndexNow, the `letters-bing` job with "all"; answer 200). Perplexity and Copilot read from that index.
+
+For you, today, 10 minutes, no account or setting changed:
+1. In Google Search Console, property letterheron.com: **URL Inspection → Request indexing** for `https://letterheron.com/` and `https://letterheron.com/cancel/gym`. Write whether both were accepted.
+2. In Perplexity, ask again for `https://letterheron.com/cancel/gym` and copy **the source links it shows** under the answer (the numbered sources), so we know where "$24.99" comes from. If it is a directory or listing page that names us, write its address and what it says.
+3. On 3 January (your scheduled line): lines 1 and 3 in Gemini again, and the same Perplexity question. Same prompt, a new chat each.
 
 ## 2027-01-01 18:35 UTC (DOM): work order 41, can Gemini read our site? (today, 15 minutes)
 
