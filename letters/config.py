@@ -5,7 +5,7 @@ import companies
 import library
 import timeshare
 
-# Working prices in US cents. Not on sale: Dvir approves prices before live mode is switched on.
+# Prices in US cents. They change only with Dvir's yes.
 # `extra` is Lob's `extra_service` (spec 1.22.0, read 28 Dec 2026). Lob cost, no monthly fee: letter $1.066,
 # certified +$6.95, certified with electronic return receipt +$9.86, plus 3% when Lob is paid by card.
 SERVICES = {
@@ -14,23 +14,21 @@ SERVICES = {
     "certified": {"label": "USPS Certified Mail", "extra": "certified", "note": "Tracking number and proof it was mailed"},
     "first_class": {"label": "USPS First-Class Mail", "extra": "", "note": "Regular letter, no tracking"},
 }
-PRICES = {      # approved by Dvir, 30 Dec 2026. A letter we write costs more than one the customer writes
-    "written": {"certified": 1695, "certified_receipt": 1995, "first_class": 695},       # every letter in library.py; the first is the one chosen
-    "plain": {"first_class": 695, "certified": 1695, "certified_receipt": 1995},         # the same, where proof is rarely needed
-    "personal": {"first_class": 395, "certified": 1195, "certified_receipt": 1495},
-    "company": {"certified": 1695, "certified_receipt": 1995, "first_class": 695},       # a cancellation: proof first
-    "timeshare": {"certified_receipt": 1995, "certified": 1695},      # a date matters, so never without proof of mailing
-    "upload": {"first_class": 395, "certified": 1195, "certified_receipt": 1495},
-    "form": {"certified": 1195, "certified_receipt": 1495, "first_class": 395},       # an official form: proof of mailing first
-    "any": {"first_class": 395, "certified": 1195, "certified_receipt": 1495},
+PRICES = {"first_class": 395, "certified": 1195, "certified_receipt": 1495}      # one price list for every letter (Dvir, 1 Jan 2027: a ready letter cost up to $5 more until then)
+REGULAR, PROOF, RECEIPT = ("first_class", "certified", "certified_receipt"), ("certified", "certified_receipt", "first_class"), ("certified_receipt", "certified")
+ORDER = {       # what is on sale, and the first is the one chosen
+    "upload": REGULAR, "any": REGULAR,
+    "form": PROOF, "company": PROOF,      # an official form, a cancellation: proof first
+    "timeshare": RECEIPT,                 # a date matters, so never without proof of mailing
 }
 
 
 def prices(kind):
     """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it (with return receipt, only that way)."""
     if kind in library.LETTERS:
-        return PRICES["plain" if kind in library.REGULAR_FIRST else library.PRICE_OF.get(library.LETTERS[kind][0], "written")]
-    found = PRICES[kind.split("-")[0]]
+        regular = kind in library.REGULAR_FIRST or library.LETTERS[kind][0] in library.REGULAR_GROUPS
+        return {s: PRICES[s] for s in (REGULAR if regular else PROOF)}
+    found = {s: PRICES[s] for s in ORDER[kind.split("-")[0]]}
     proof = companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof")
     if proof:
         return {s: cents for s, cents in found.items() if SERVICES[s]["extra"] and (proof is True or s == proof)}

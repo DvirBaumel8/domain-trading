@@ -15,15 +15,14 @@ def who(cfg):
 
 def prices(cfg):
     names = {"first_class": "Regular mail", "certified": "Certified Mail", "certified_receipt": "Certified Mail with Return Receipt"}
-    rows = [("Your own file or your own words", config.prices("any"))]
-    if any("group" in k for k in letter.open_kinds(cfg).values()):
-        rows.append(("A ready letter: we write it from your answers", config.prices("resign")))
-    table = "".join(f'<tr><th scope="row">{label}</th>' + "".join(f'<td data-name="{name}">{dollars(p[s])}</td>' for s, name in names.items()) + "</tr>" for label, p in rows)
+    ready = any("group" in k for k in letter.open_kinds(cfg).values())
+    table = "".join(f'<tr><th scope="row">{name}</th><td data-name="One page">{dollars(config.PRICES[s])}</td></tr>' for s, name in names.items())
     return page(cfg, "Prices: what it costs to mail a letter", f"""<h1>Pay once. Postage included.</h1>
 <p class="lead">Printing, the envelope and postage are in the price. No account, no subscription.</p>
 <p><b>Pay with a credit or debit card, or with PayPal.</b> No PayPal account needed.</p>
-<div class="scroll"><table><thead><tr><th>What you send</th>{"".join(f"<th>{n}</th>" for n in names.values())}</tr></thead><tbody>{table}</tbody></table></div>
-<p class="soft">Personal letters, like a thank-you note, cost the same as your own words. In a file the first page is in the price and each extra page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages. A long letter goes in a large flat envelope, at no extra charge.</p>
+<div class="scroll"><table><thead><tr><th>How it goes</th><th>One page</th></tr></thead><tbody>{table}</tbody></table></div>
+<p><b>One price for every letter:</b> {"your own file, your own words, or a ready letter that we write from your answers" if ready else "your own file or your own words"}.</p>
+<p class="soft">In a file the first page is in the price and each extra page is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages. A long letter goes in a large flat envelope, at no extra charge.</p>
 <h2>Which one do I need?</h2><ul><li><b>Regular mail</b> (USPS First-Class) is right for most letters. It has no tracking.</li>
 <li><b>Certified Mail</b> has a tracking number and a USPS record that shows when it was delivered. Take it when you may have to prove it. If USPS does not show it as delivered after 30 days, <a href="/terms#second">we mail it again once, at our cost</a>.</li>
 <li><b>Return Receipt</b> adds the signature of the person who received it. Take it when a contract or a law asks for one.</li></ul>
@@ -55,7 +54,7 @@ def certified(cfg):
 <div class="scroll"><table><thead><tr><th>One page, postage included</th><th>Price</th></tr></thead><tbody>
 <tr><th scope="row">Certified Mail: tracking number and delivery record</th><td data-name="Price">{dollars(p["certified"])}</td></tr>
 <tr><th scope="row">With Return Receipt: also the signature of the person who received it</th><td data-name="Price">{dollars(p["certified_receipt"])}</td></tr></tbody></table></div>
-<p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A letter we write from your answers costs more: see <a href=" + chr(34) + "/prices" + chr(34) + ">all prices</a>." if ready else ""}</p>
+<p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A ready letter, written from your answers, costs the same." if ready else ""}</p>
 <h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, with a credit or debit card or with PayPal. No PayPal account needed.</li>
 <li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
 <h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
@@ -75,7 +74,7 @@ def machines(cfg):
 
 ## Prices in US dollars, for one page, with printing, envelope and postage
 - Your own file or your own words: {line("any")}
-""" + (f"- A ready letter, written from the customer's answers: {line('resign')} (personal letters cost the same as your own words)\n" if ready else "") + f"""- Each more page of a file: {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages
+""" + (f"- A ready letter, written from the customer's answers: {line('resign')} (the same as the customer's own words)\n" if ready else "") + f"""- Each more page of a file: {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages
 
 ## How it works
 1. Open {cfg.base_url}/upload for a file, or {cfg.base_url}/letter for your own words{", or a ready letter below" if ready else ""}. Fill in both addresses.

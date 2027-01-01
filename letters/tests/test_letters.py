@@ -282,7 +282,7 @@ class Letter(unittest.TestCase):
         self.assertLessEqual(library.REGULAR_FIRST, set(library.LETTERS))
         for kind in library.LETTERS:
             if kind in library.REGULAR_FIRST:
-                self.assertEqual((next(iter(config.prices(kind))), config.prices(kind)), ("first_class", config.PRICES["written"]), kind)
+                self.assertEqual((next(iter(config.prices(kind))), config.prices(kind)), ("first_class", config.PRICES), kind)
         for kind in ("gym", "deposit", "insurance", "leasebreak", "denial"):          # a date or money hangs on it
             self.assertEqual(next(iter(config.prices(kind))), "certified", kind)
 
@@ -309,8 +309,15 @@ class Letter(unittest.TestCase):
             self.assertNotIn(name, kinds)
         self.assertIn(library.WORK, pages.home(cfg))
 
-    def test_the_home_page_says_ready_letters_cost_more(self):
-        self.assertIn("$6.95 for most ready letters", pages.home(config.Config(LIVE)))
+    def test_every_letter_has_the_same_price_and_the_pages_say_so(self):
+        for kind in letter.KINDS:
+            for service, cents in config.prices(kind).items():
+                self.assertEqual(cents, {"first_class": 395, "certified": 1195, "certified_receipt": 1495}[service], kind)
+        cfg = config.Config(LIVE)
+        self.assertIn("From $3.95, postage included. A ready letter costs no more", pages.home(cfg))
+        self.assertIn("One price for every letter:", info.prices(cfg))
+        for path in (pages.home(cfg), info.prices(cfg), info.certified(cfg), info.machines(cfg)):
+            self.assertNotRegex(path, r"costs? more:|\$6\.95|\$16\.95|\$19\.95")
 
     def test_letters_opened_on_31_december_name_no_law(self):
         for name in library.OPENED:
@@ -660,7 +667,7 @@ class Flow(unittest.TestCase):
         self.assertEqual(done()["values"]["to_name"], "Example Gym")          # certified: we may have to mail it again
         s.clock.t += 5 * 86400
         s.tick()
-        self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1695, "P1"))
+        self.assertEqual((done()["values"], done()["cents"], done()["payment_id"]), ({}, 1195, "P1"))
 
     def mailed(self, printer, days=31, **changes):
         s = service(printer=printer)
@@ -1280,7 +1287,7 @@ class Web(unittest.TestCase):
         body = self.ask("GET", page)[2].decode()
         self.assertIn("&lt;script&gt;", body)
         self.assertNotIn("<script>", body)
-        self.assertIn("Pay $16.95", body)
+        self.assertIn("Pay $11.95", body)
         self.assertEqual(self.ask("GET", page + "/letter.pdf")[1]["Content-Type"], "application/pdf")
         self.assertIn(b"500 Main St", self.ask("GET", page + "/edit")[2])
         paid = self.ask("POST", page + "/pay")[1]["Location"]

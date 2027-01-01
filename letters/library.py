@@ -9,7 +9,7 @@ BUSINESS, PEOPLE = "Small business", "Personal letters"
 GROUPS = (CANCEL, HOME, MONEY, HEALTH, FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)      # the letters we write
 FORMS = "Official forms"      # not ours to write: the customer's own filled-in form, to an address we know (`forms.py`)
 
-PRICE_OF = {FAMILY: "plain", RECORDS: "plain", WORK: "plain", COMPANY: "plain", BUSINESS: "plain", PEOPLE: "personal"}     # the rest: "written"
+REGULAR_GROUPS = (FAMILY, RECORDS, WORK, COMPANY, BUSINESS, PEOPLE)     # regular mail is chosen first; in the rest certified, except `REGULAR_FIRST`
 
 # Everyday letters: they ask, cancel, thank or resign. Open from the first day. The other groups lean on a legal right (rent, debts, credit
 # reports, insurance claims; paid credit repair has a federal law of its own), and a timeshare letter has a last day by law: they wait for a legal read.

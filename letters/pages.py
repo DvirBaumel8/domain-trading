@@ -45,8 +45,7 @@ def home(cfg):
     topics = ", ".join(f'<a href="{p}">{e(guides.SUBJECTS[p][0][0].lower() + guides.SUBJECTS[p][0][1:])}</a>' for p in subjects(cfg))
     ready = (f'<div class="card"><h2>All {len(kinds)} ready letters</h2><p>Pick a subject and fill in a few details. '
              f'We write the letter, and you read it before you pay.</p>{ready}<p><a href="/cancel">Cancelling a gym or a contract? See what the company asks for.</a></p><p class="soft">By subject: {topics}.</p></div>') if kinds else ""
-    own, written = (list(config.prices(k).values()) for k in ("any", "gym"))
-    facts = f"From {dollars(min(own))} for your own file or words" + (f", {dollars(min(written))} for most ready letters" if kinds else "") + ", postage included"
+    facts = f"From {dollars(min(config.PRICES.values()))}, postage included" + (". A ready letter costs no more" if kinds else "")
     every = "".join(f'<li hidden data-words="{e((k["intro"] + " " + k.get("group", "")).lower())}"><a href="{k["path"]}">{e(k["title"])}</a></li>' for n, k in shown.items() if n != "upload")
     search = ('<div hidden><form class="search" role="search"><label for="find">What do you want to send?</label><input id="find" type="search" maxlength="40" autocomplete="off" placeholder="Try: gym, landlord, refund, records">'
               f'<ul id="found" class="list" hidden>{every}</ul><p id="none" class="soft" hidden>No ready letter for that. <a href="/letter">Write your own words</a> or <a href="/upload">send your file</a>, and we mail it.</p></form></div>') if kinds else ""
@@ -61,7 +60,7 @@ def home(cfg):
 <ul class="facts"><li>{facts}</li><li>Pay by credit or debit card, or PayPal</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
-<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, from {dollars(sorted(own)[1])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
+<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, {dollars(config.PRICES["certified"])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@graph": [        # WebSite: the name Google shows for us, and only the home page may say it
