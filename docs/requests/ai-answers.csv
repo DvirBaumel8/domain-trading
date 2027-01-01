@@ -23,3 +23,15 @@ day,assistant,question,named_us,place,linked_us,others_named,sources,wrong_about
 2027-01-01,Gemini,10,no,,no,Mailform;PostalForm;Click2Mail;Simple Certified Mail;Certified Mail Labels,mailform.io;certifiedmaillabels.com,
 2027-01-01,Gemini,11,no,,no,,,
 2027-01-01,Gemini,12,yes,1,no,LetterStream;Lob;PostGrid,builtwith.com,"implies no clear terms or fulfillment details (site has /terms, /privacy, /prices); calls it an unverified intermediary; found only a directory listing"
+2027-01-01,Muse,1,no,,no,,lafitness.com;wonderful.money,
+2027-01-01,Muse,2,no,,no,Fax and Mail,faxandmail.com;subscriptionshame.com;legalclarity.org;aurabill.app;gympricing.com;nibdaily.com;thegymexit.com,
+2027-01-01,Muse,3,no,,no,UPS Store;FedEx Office,help.aarp.org;everythingseniors.org,
+2027-01-01,Muse,4,no,,no,FaxZero;eFax;Google Fax;SendCertifiedMail.com;LetterStream;FedEx Office;Staples;UPS Store,,
+2027-01-01,Muse,5,no,,no,Postlane;DocuPost;LetterStream;Click2Mail;SimpleCertifiedMail;Certified Mail Labels,pieterpost.com;certifiedletteronline.com;usepostlane.com;docupost.com;softforja.com;faxandmail.com;letterstream.com;simplecertifiedmail.com;hackceleration.com;mailmanapi.com,
+2027-01-01,Muse,6,no,,no,LetterStream;DocuPost,faxandmail.com;docupost.com;theuspsstamps.com;irlsend.com,
+2027-01-01,Muse,7,no,,no,Click2Mail;Lob;Postmarkr,faxandmail.com;postmarkr.com,
+2027-01-01,Muse,8,no,,no,,,
+2027-01-01,Muse,9,no,,no,,harperadvocates.com;aarp.org;settlhome.com;myearlyleasetermination.com,
+2027-01-01,Muse,10,no,,no,PostalForm;Mailform;LetterStream,postalform.com;mailform.io;faxandmail.com;softforja.com;goodlisticle.com,
+2027-01-01,Muse,11,no,,no,,,
+2027-01-01,Muse,12,yes,1,yes,,letterheron.com,"says it found no published pricing beyond the help page (site has /prices)"
