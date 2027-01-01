@@ -101,7 +101,7 @@ def find(cfg, about):
     words = [w for w in re.findall(r"[a-z0-9]+", about.lower().replace("'", "")) if len(w) > 1 and w not in _SMALL]
     def score(name, more):
         name, more = (re.sub(r"[^a-z0-9 ]", " ", x.lower().replace("'", "")) for x in (name, more))
-        return sum(3 if f" {w} " in f" {name} " else 2 if len(w) > 3 and w in name else 1 if w in more else 0 for w in words)
+        return sum(3 if f" {w} " in f" {name} " else 2 if len(w) > 3 and f" {w}" in f" {name}" else 1 if w in more else 0 for w in words)
     found = []
     for kind, k in letter.open_kinds(cfg).items():
         if kind in ("any", "upload"):

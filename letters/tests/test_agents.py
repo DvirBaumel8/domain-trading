@@ -1,5 +1,5 @@
 """The door for AI assistants: MCP, plain HTTP and the files that lead to them, on a real local server with demo vendors."""
-import base64, http.client, json, os, pathlib, re, sys, threading, unittest
+import base64, http.client, json, os, pathlib, re, sys, threading, time, unittest
 from http.server import ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -51,6 +51,12 @@ class Base(unittest.TestCase):
 
 
 class Protocol(Base):
+    def test_a_part_inside_a_word_is_not_a_find(self):
+        cfg = config.Config(self.ENV)
+        self.assertEqual(agents.find(cfg, "test")["ready_letters"], [])             # not "Contest a parking ticket" (seen 1 Jan 2027)
+        self.assertEqual(agents.find(cfg, "contest ticket")["ready_letters"][0]["letter"], "ticket")
+        self.assertIn("resign", [x["letter"] for x in agents.find(cfg, "resign")["ready_letters"]])         # the start of "resignation" still counts
+
     def test_handshake_and_mistakes(self):
         for v in mcp.VERSIONS:
             self.assertEqual(self.rpc("initialize", {"protocolVersion": v})[1]["result"]["protocolVersion"], v)
@@ -104,7 +110,11 @@ class Letters(Base):
         self.assertTrue(self.tool("tell_us_why_not", {"reason": "Dana Miller said no"})[1])
         for agent in ("Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)", "letterheron-check"):
             self.ask("GET", "/cancel/gym", None, **{"User-Agent": agent})
-        r = self.seen.report(1, {})["assistants"]
+        for _ in range(100):                            # the server answers first and counts after it
+            r = self.seen.report(1, {})["assistants"]
+            if r["reads"]:
+                break
+            time.sleep(.05)
         self.assertEqual(r["searches"], [{"words": "zebra", "times": 1, "found": ""}])
         self.assertEqual(r["why_not"], [{"words": "price", "letter": "deposit", "times": 1}])
         self.assertIn({"what": "create_letter_problem", "words": "unknown_letter, letter", "times": 1}, r["problems"])

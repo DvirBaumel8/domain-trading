@@ -117,7 +117,7 @@ Tests: `tests/app.test.ts` (every route), `tests/prefilter.test.ts` (the job, th
 | A route | `src/books.ts` or `src/app.ts`, then `docs/contract/endpoints.md` |
 | Who may read | `data/access.json` |
 | The pricing rules (by hand) | `docs/internal/pricing.md` |
-| Company operating model (who does what, 26 Dec 2026), brief, Dvir's principles (`principles.md`, 26 Dec 2026), Dvir's decisions, lessons, incidents, listings snapshot, research and kill index (public, from the 23 Dec 2026 handover) | `docs/company/` (index `README.md`) |
+| Company operating model (who does what, 26 Dec 2026), brief, Dvir's principles (`principles.md`, 26 Dec 2026), Dvir's decisions, lessons, incidents, listings snapshot, visitors of Letter Heron day by day (`growth-log.md`), research and kill index (public, from the 23 Dec 2026 handover) | `docs/company/` (index `README.md`) |
 | Runbooks: VM deploy, the session on Dvir's Mac (30 Dec 2026), Apify console, RapidAPI Studio, Chrome Web Store, domains, accounts (names only), GHL marketplace, Polar and revenue, support and outreach, operating routines (with the read-only browser test, section 7) | `docs/playbooks/` |
 | Open items | `docs/internal/gaps.md` |
 | Distribution channels and the visit counter (DOM view) | `docs/internal/distribution-dom-view-2026-12-12.md` |
