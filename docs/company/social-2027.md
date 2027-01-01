@@ -15,7 +15,7 @@ Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X pos
 3. They still charge you: what to do today.
 4. Mail facts nobody told you (what Certified Mail costs, what it proves, who signs).
 
-**Who does what:** DOM writes and makes the videos and checks each fact. Gavriel opens the accounts with the company email, posts, and reports views; he answers no comment without DOM. After Gavriel ends (about 26 Jan): YouTube has an API, so DOM can post there itself; TikTok and Instagram are decided then.
+**Who does what:** DOM writes and makes the videos and checks each fact. Gavriel opens the accounts with the company email, posts, and reports views; he answers no comment without DOM. After Gavriel ends (about 26 Jan): YouTube has an API, and since 2 Nov 2026 it lets an unverified app post public videos (read in Google's own list of changes, 1 Jan 2027), so DOM can post there itself; TikTok keeps posts of an unaudited app private; TikTok and Instagram are decided then.
 
 **Measured, on our side too:** each profile link carries its own mark (`utm_source=tiktok`, `youtube`, `instagram`), so `/stats` shows who came and who paid. After 30 videos: go on with the series that brought visits. Fewer than 100 visits from all three together: stop, and write down why.
 
