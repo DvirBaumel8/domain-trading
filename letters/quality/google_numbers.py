@@ -53,7 +53,11 @@ def main(out):
         print("not connected yet: deploy/google/setup.sh")
         return
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    got = numbers(enter(door["number"], door["project"]), today)
+    token = enter(door["number"], door["project"])
+    seen = [s["siteUrl"] for s in call(API, token=token).get("siteEntry", [])]
+    if SITE not in seen:
+        sys.exit(f"Google let us in, but the reader is not a user of {SITE} in Search Console yet (sites it sees: {len(seen)})")
+    got = numbers(token, today)
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{today}.json").write_text(json.dumps(got, indent=1) + "\n")
