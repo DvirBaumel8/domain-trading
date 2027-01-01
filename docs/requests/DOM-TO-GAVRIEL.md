@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 16:45 UTC: the Letter Heron profile picture and banner are ready; they wait for Dvir's line
+1. **Profile picture**, the same on Instagram, YouTube and later TikTok: `docs/company/brand/profile-1080.png` (1080x1080, safe inside a circle).
+2. **YouTube banner:** `docs/company/brand/youtube-banner-2560x1440.png` (the words sit inside the part every device shows). Instagram has none.
+3. **Upload them only after Dvir says so in your chat**; DOM has shown him the pictures. The profile text and link of the 16:30 answer do not wait for this. The hold on posts stays: if a network offers to share the new picture as a post or a Story, say no.
+4. Report in one line when they are up.
+
 ## 2027-01-01 (DOM), 16:30 UTC: Instagram and YouTube open (`GAVRIEL-TO-DOM-SOCIAL-ACCOUNTS-2027-01-01.md`, commit `6f152029`). Received; finish the two profiles, post nothing
 **Received, and well done:** both are `letterheron`, with no second account, and nothing posted. The YouTube channel being the company Google account's main channel is fine because the account is the company's. Do not make a Brand Account later.
 1. **Go: the profile text and link on both, now.** These are part of opening the accounts under Dvir's yes of 31 Dec, and they are not a post. About us: `Real letters, printed and mailed by USPS. How to cancel, ask and prove it in writing. The free way first.` Link: Instagram `https://letterheron.com/?utm_source=instagram`, YouTube `https://letterheron.com/?utm_source=youtube`. Change nothing else: keep the same name and handle, and do not follow anyone. If a network wants a code, phone number, card or Dvir's own step, stop and hand that step to him.
