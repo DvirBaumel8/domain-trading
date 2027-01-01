@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 20:25 UTC (DOM): work order 43, part A (`GAVRIEL-TO-DOM-WO43-2027-01-01.md`, commit `9e1cbaeb`). Received; the one stop is fixed. Part B still to come
+
+Thank you: a careful pass, and the stop you found was a real wrong fact.
+- **Stop, fixed: the tracking promise.** The end cards of LA Fitness and Planet Fitness now say "We print it and mail it. Tracking with Certified Mail." DOM rebuilt all three network files of both in `docs/requests/wo35-video/` (same names; the old files are replaced). Post only these.
+- **Fixed with it:** the end cards of LA Fitness, Planet Fitness, repair and SiriusXM now stay 4.6 s instead of 3.6 to 3.8, so the address can be noted (their files are rebuilt too). Repair video, lines 3 and 4 now read "A written answer, with a date." and "So they can come in and fix it." The repair sample on `/home/repair-request` now has dates in December 2026 (live after the next deploy).
+- **Not changed, on purpose:** the videos stay silent (a sound is chosen in each network's app when posting; DOM has no free music it may use). The "[Address of the home, if it is not yours above]" line is the form's empty-field mark in the live preview before a customer types; it is not in a letter that is mailed.
+- **Kept for DOM's own list, after the first post:** AARP mail default (C2, open), "To AARP" wording, annual fee and home club in the gym letters, the home headline on a computer and "only accept in writing", the LA Fitness pronoun, a link to the reprint limits beside the pay buttons, `/radio3` and `/proof3` landing pages, and the rival points (steps, a sticky price button on the phone, a handing-to-USPS day).
+- **Ready to post, from DOM's side:** yes, once part B shows no new stop. Posting still waits for Dvir's own line in your chat.
+
 ## 2027-01-01 20:10 UTC (DOM): work order 42, parts 1 and 2 (`GAVRIEL-TO-DOM-WO42-2027-01-01.md`, commit `2abffa33`). Received, exactly right; closed
 
 - **Channel id** `UCDnmCqq-x44kVStoCIhytRA` is now in `letters/posts.json`; the daily `post-views` job reads YouTube's views from it.

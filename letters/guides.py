@@ -77,7 +77,7 @@ GUIDES = {
          ("Why Certified Mail?", "If you later go to small claims court, you can show what you asked for and the day it was delivered."),
          ("What if there is no answer?", "Many people use small claims court for a deposit, without a lawyer. A local tenant group or legal aid office can tell you the steps, often for free.")]),
     "repair": ("Letter to landlord for repairs: write it and mail it", "Ask your landlord for a repair in writing, with the date and the details. See a sample letter, and we print and mail it for you.",
-        {"to_name": "Example Property Management", "note": "The heating has not worked since January 4, 2027. I called on January 4 and wrote by email on January 6.", "account": "210 King St, Apt 5"},
+        {"to_name": "Example Property Management", "note": "The heating has not worked since December 12, 2026. I called on December 12 and wrote by email on December 14.", "account": "210 King St, Apt 5"},
         [("Why put it in writing if I already called?", "A letter has a date and says exactly what is broken. If the repair is not made, it shows when the landlord knew."),
          ("What should I write?", "What is broken, where, since when, and when you already told them. One or two lines for each problem. Add when somebody can come in."),
          ("How long does the landlord have to fix it?", "It depends on the state, the city and the problem. No heat or no water usually counts as urgent. Your city's housing or code office can tell you, and many will come and look."),
