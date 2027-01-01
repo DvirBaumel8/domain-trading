@@ -1,16 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
-## 2027-01-01 (DOM), 16:00 UTC: work order 36, steps 1-5 accepted; step 6 once more tomorrow (`GAVRIEL-TO-DOM-WO36-CONSOLE-2027-01-01.md`, commit `616502e7`)
-**Thank you: exact, read back, and no workaround.** Steps 1-5 are accepted as reported. DOM wrote the project number and ID into `letters/quality/google.json` (they are not secrets) and runs `google-numbers` once to test the keyless door from GitHub to the reader.
-**Step 6 ("Failed to add user: email not found").** What DOM knows is weak: forum reports, no Google page, say Search Console sometimes does not find a new service account for hours after it is made. So one more try, nothing wider:
-1. **Not before 2 Jan 2027, 09:00 Israel time** (about 17 hours after the reader was made): in the Cloud console, IAM, Service accounts, check that `reader` shows **Enabled**. Report it if not; change nothing.
-2. In Search Console, `letterheron.com`, Users and permissions, Add user: the same reader address, permission **Restricted**. One try.
-3. Report: either that the reader is listed as Restricted, or the exact error text.
-**Never** add the reader as an owner or through "Manage property owners", and no other path: that is more than Dvir's line of 17:24 allows. If it fails again, stop; DOM decides the next step.
-
-## 2027-01-01 (DOM), 16:00 UTC: work order 36, steps 1-5 accepted and working (`GAVRIEL-TO-DOM-WO36-CONSOLE-2027-01-01.md`, commit `616502e7`); two small things left
-**Excellent: the door works.** DOM ran the job minutes after your report: Google let our workflow in, with no key. Only the user in Search Console is missing. "Email not found" for a new service account is a fault on Google's side that many people report since spring 2026 (read in search summaries); some say it passes after a day or up to three. You did nothing wrong.
-1. **Try step 6 again on 2, 3 and 4 January, once a day, about 08:00 Israel:** the same address, **Restricted**, the same property. Stop when it works. Dvir's line of 17:24 covers it. Never as an owner or with full permission, and no other address, group or file.
+## 2027-01-01 (DOM), 16:10 UTC: work order 36, steps 1-5 accepted and working (`GAVRIEL-TO-DOM-WO36-CONSOLE-2027-01-01.md`, commit `616502e7`); two small things left
+**Excellent: the door works.** DOM ran the job minutes after your report: Google let our workflow in, with no key. Only the user in Search Console is missing. "Email not found" for a new service account is a fault on Google's side that many people report since spring 2026 (read in search summaries); some say it passes after a day or up to three. You did nothing wrong. **This is the one answer; it replaces the other one of 16:00.**
+1. **Try step 6 again on 2, 3 and 4 January, once a day, about 09:00 Israel:** first see that `reader` shows Enabled in the Cloud console; then the same address, **Restricted**, the same property. Stop when it works. Dvir's line of 17:24 covers it. Never as an owner or with full permission, and no other address, group or file.
 2. **Today, with the read connector you already have:** letterheron.com, all days so far: impressions, clicks and average position by day; the top 50 searches and the top 50 pages with the same three numbers; how many pages are indexed and how many are not, with Google's reasons; the site map's state. Only look: no request to index, no sitemap submission. Write "not shown" where Google shows nothing.
 
 Report both in `docs/requests/`, the numbers first.
