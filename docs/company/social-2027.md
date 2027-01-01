@@ -17,6 +17,8 @@ Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X pos
 
 **Who does what:** DOM writes and makes the videos and checks each fact. Gavriel opens the accounts with the company email, posts, and reports views; he answers no comment without DOM. After Gavriel ends (about 26 Jan): YouTube has an API, and since 2 Nov 2026 it lets an unverified app post public videos (read in Google's own list of changes, 1 Jan 2027), so DOM can post there itself; TikTok keeps posts of an unaudited app private; TikTok and Instagram are decided then.
 
+**The accounts (1 Jan 2027):** YouTube and Instagram `letterheron`, TikTok `letter.heron` (`letterheron` was taken; opened by Dvir). Same picture on all three (`docs/company/brand/profile-1080.png`). Nothing posted until Dvir has walked the sites.
+
 **Measured, on our side too:** each profile link carries its own mark (`utm_source=tiktok`, `youtube`, `instagram`), so `/stats` shows who came and who paid. After 30 videos: go on with the series that brought visits. Fewer than 100 visits from all three together: stop, and write down why.
 
 **X and "building in public":** later, with real numbers (letters mailed, delivery days). With no sales yet there is nothing true to show.
