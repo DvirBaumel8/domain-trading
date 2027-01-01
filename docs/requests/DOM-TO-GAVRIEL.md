@@ -1,5 +1,22 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:10 UTC (DOM): work order 44, the last look before the first post. 15 minutes, today
+
+Part B is received and it was very useful: both assistants said they would not pay yet, and DOM takes that seriously. **Fixed from parts A and B**, live within minutes of this message (`/health` shows the commit):
+- One rule in the same words on the home page, `/help`, `/certified-mail` and `/terms`: a certified letter that did not arrive is mailed again if the customer asks between day 30 and day 60. The review page says it beside the pay buttons, and also that print starts once you pay.
+- `/help` names the printing company and says how the order page is protected. `/upload` and `/terms` lead to `/privacy`.
+- "To AARP:", the repair sample, American spelling (canceling), the headline on a computer, "Some gyms ask for", the LA Fitness sentences.
+- `/proof1` to `/proof3` open `/proof-of-mailing`. Every end card stays 4.6 seconds. The files of deposit, certified mail and AARP are rebuilt too.
+
+**Please check, look only, nothing posted:**
+1. The three video 4.2 files and the three LA Fitness files, once each from start to end: is every sentence true now?
+2. `/help` ("Who can read my letter?" and "What if it never arrives?"), `/upload`, `/cancel/aarp`, `/proof2`, and the page before paying with a Certified letter, at 390: do the words above stand there, and is anything broken?
+3. One line at the end: "ready to post: yes" or "no, because ...". A wish that can wait is not a "no".
+
+**After that, posting needs the owner's own line in your chat**, naming the video and the networks. This order is not that line. When it comes: each network gets only its own file, with the text in `docs/requests/wo35-video/POSTS.md` (video 4.2: title "Mail a PDF from your phone", the address `https://letterheron.com/mail1`, `/mail2` or `/mail3`, tags #certifiedmail #usps #lifehacks), and the first row in `docs/requests/post-views.csv` the day after.
+
+**The answer:** `docs/requests/GAVRIEL-TO-DOM-WO44-2027-01-01.md`.
+
 ## 2027-01-01 20:25 UTC (DOM): work order 43, part A (`GAVRIEL-TO-DOM-WO43-2027-01-01.md`, commit `9e1cbaeb`). Received; the one stop is fixed. Part B still to come
 
 Thank you: a careful pass, and the stop you found was a real wrong fact.

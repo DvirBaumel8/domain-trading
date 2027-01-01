@@ -58,7 +58,7 @@ def certified(cfg):
 <p class="soft">Each more page of a file is {dollars(config.EXTRA_PAGE)}, up to {upload.MAX_PAGES} pages.{" A ready letter, written from your answers, costs the same." if ready else ""}</p>
 <h2>How it works</h2><ol><li>Upload the letter and fill in the two addresses. We check them before you pay.</li><li>Read the finished letter and the whole price. Pay once, with a credit or debit card or with PayPal. No PayPal account needed.</li>
 <li>The printer hands it to USPS, normally within 2 business days. The tracking number is on your order page, usually within 3 days of mailing.</li><li>Save the record: both addresses, the day, the tracking number and, if we printed your words, the letter itself.</li></ol>
-<h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
+<h2>If it does not arrive</h2><p>If USPS does not show the letter as delivered 30 days after mailing, we print and mail it again once, at our cost, if you ask between day 30 and day 60. This does not cover a wrong address, or a letter that was refused or not collected. <a href="/terms#second">The exact terms</a>.</p>
 {uses}<h2>Questions</h2>{questions(CERTIFIED)}<p><a href="/certified-mail-cost">What Certified Mail costs at the post office</a> · <a href="/how-long-does-certified-mail-take">How long it takes</a> · <a href="/certified-mail-return-receipt">Return receipt</a> · <a href="/proof-of-mailing">Which proof do I need?</a></p><p><a class="btn" href="{start}">Upload my letter</a></p>""", index=True, path="/certified-mail",
                 about="Send USPS Certified Mail online: upload a PDF or photos, or type your letter. We print and mail it, and you get the tracking number. No account.")
 
@@ -129,10 +129,10 @@ HELP = (
         ("Can I stop or change a letter?", "Before you pay, yes, as often as you like. After you pay, no: it goes to print."),
         ("What if you do not mail it?", "You get all your money back, to the way you paid."),
         ("What if you print it wrong?", "Write to us within 60 days. We mail it again or return your money."),
-        ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. Ask on your order page within 60 days. Regular mail has no tracking, so nobody can tell, and this does not cover it."),
+        ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. Ask on your order page between day 30 and day 60. Regular mail has no tracking, so nobody can tell, and this does not cover it."),
         ("What if the address was wrong, or they refused the letter?", "We cannot return money for that or mail it again, so please check both addresses before you pay."))),
     ("Privacy and safety", (
-        ("Who can read my letter?", "The printing company gets it to print it, and anyone who has the private address of your order page can open it. Do not share that address."),
+        ("Who can read my letter?", "Our printing company in the United States (Lob) and the print shops it works with, to print it. Your order page has a long random address that cannot be guessed, but whoever has that address can read the letter, so keep it to yourself. After about 30 days, or 65 with Certified Mail, the words and addresses are erased from it. Our Privacy page says it all."),
         ("How long do you keep it?", "A letter you did not pay for: about a day. A file you uploaded: a day after it is mailed. The words and addresses of a paid letter: about 30 days, and with Certified Mail about 65, in case we have to mail it again."),
         ("Can I pay by card, without PayPal?", "Yes. Press \"Pay by card\" and type a credit or debit card. You do not need a PayPal account. The card form is on PayPal's secure page, because PayPal processes our cards. If you do have PayPal, press that button instead."),
         ("Do you see my card?", "No. PayPal handles the payment and we never get the card number."),
@@ -194,6 +194,7 @@ def terms(cfg):
 <li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
 <h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
 <li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
+<h2>Your privacy</h2><p>Who gets your letter, what we keep and when we erase it: <a href="/privacy">our privacy page</a>.</p>
 <h2>Contact</h2><p>{contact(cfg)}. We answer within 2 business days.</p>""", index=True, path="/terms",
                 about=f"The terms of {cfg.brand}: what you buy, when your letter is mailed, and when you get your money back.")
 

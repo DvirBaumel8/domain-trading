@@ -15,7 +15,7 @@ POPULAR = ("gym", "deposit", "repair", "charged", "denial", "resign")       # sh
 START = (("How do I know what you will print?", "You read the finished letter, with both addresses, before you pay. We print exactly that."),
          ("When does it arrive?", "The printer hands it to USPS, normally within 2 business days. USPS then lists 1 to 5 days for First-Class Mail. It is an estimate."),
          ("What if you do not mail it?", "You get all your money back, to the way you paid."),
-         ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. A wrong address, or a letter they refused or did not collect, is not covered."),
+         ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost, if you ask between day 30 and day 60. A wrong address, or a letter they refused or did not collect, is not covered."),
          ("Do I need an account?", "No. You pay once, and nothing renews."))
 
 
@@ -161,7 +161,7 @@ def form(cfg, kind, values, errors):
                  f'<input id="file" name="file" type="file" accept="{accept}" multiple required{' aria-invalid="true" aria-describedby="file-e"' if bad else ""}>'
                  + (f'<p class="err" id="file-e">{e(bad)}</p>' if bad else "")
                  + (f'<p><button type="button" id="drive" class="btn line" data-client="{e(cfg.drive)}" hidden>Choose from Google Drive</button></p><p class="err" id="drive-said" role="status"></p><script src="/drive.js?v={ver('drive.js')}" defer></script>' if cfg.drive else "")
-                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, or up to {upload.MAX_PHOTOS} photos, 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p></div></div>')
+                 + f'<p id="file-said" role="status"></p><ul id="photos" class="photos"></ul><p class="soft">Up to {upload.MAX_PAGES} pages: a file up to 5 MB, or up to {upload.MAX_PHOTOS} photos, 30 MB together. One photo is one page, so take them straight from above in good light. The first page is in the price; each extra page is {dollars(config.EXTRA_PAGE)}. You see the result before you pay. Keep the bottom left corner of each page empty: the printer puts a small code there, over anything in the last inch.</p><p class="soft">We erase your file from our server a day after it is mailed. <a href="/privacy">Who sees it, and for how long</a></p></div></div>')
         if values and not bad:
             words += '<p class="soft">Please choose your file again.</p>'
     live = _live(kind, k)
@@ -400,7 +400,7 @@ def order(cfg, o, late=False, second="", problem="", there=(), more=({}, {})):
     goes = f'<p class="cards">You pay for <b>{len(there)} letter{"s" if many else ""}</b>, to {", ".join(names[:-1]) + " and " if many else ""}{names[-1]}.</p>' if o["kind"] in config.SEVERAL else ""
     pay = seller(cfg, v["from_state"]) + goes + (f'<form method="post" action="{base}/pay" class="ways"><button class="btn wide" name="way" value="card">Pay {dollars(total)} by card</button><button class="btn wide line" name="way" value="paypal">Pay {dollars(total)} with PayPal</button></form><p class="soft cards">Credit or debit card: no PayPal account needed. The card form is on the secure page of PayPal, and we never see your card number.</p>'
            f'<p class="cards"><b>{"If one of the letters is not mailed, you get its whole price back." if many else "Not mailed? You get all your money back."}</b>{" Not delivered after 30 days? <a href=" + chr(34) + "/terms#second" + chr(34) + ">We mail it again once</a>, at our cost, if you ask by day 60." if config.SERVICES[o["service"]]["extra"] else ""}</p>'
-           f'<p class="soft">{each}{e(config.SERVICES[o["service"]]["label"])}{pages_}. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
+           f'<p class="soft">{each}{e(config.SERVICES[o["service"]]["label"])}{pages_}. Once you pay it goes to print, and we cannot stop or change it. By paying you confirm that the details are right, that you may send this letter, and that you accept the <a href="/terms">terms</a>.</p>')
     if late and o["status"] in ("draft", "paying"):
         pay = '<p class="err" role="alert">Too few days are left for us to mail this in time, so we do not take payment. Take it to a post office yourself today, by Certified Mail.</p>'
     if o["status"] == "draft":

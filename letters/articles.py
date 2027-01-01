@@ -69,7 +69,7 @@ def certified_time(cfg):
         (("Is Certified Mail faster than regular mail?", "No. USPS handles it in transit as ordinary mail. What you buy is the mailing receipt and the delivery record."),
          ("What is faster?", "Priority Mail Express is for a letter that has to be there in 1 to 3 days. It costs much more, and you take it to a post office."),
          ("The tracking has not moved for days. What now?", "Letters are often scanned only at a few points, so wait a few days more. After that ask at your post office with the number, or send it again if a date is near."),
-         ("How long does it take with you?", "The printer normally hands your letter to USPS within 2 business days. Then the 1 to 5 days of USPS begin. If USPS does not show it as delivered after 30 days, we mail it again once, at our cost."),
+         ("How long does it take with you?", "The printer normally hands your letter to USPS within 2 business days. Then the 1 to 5 days of USPS begin. If USPS does not show it as delivered after 30 days, we mail it again once, at our cost, if you ask by day 60."),
          ("Is it delivered on Saturday?", "Yes, on Saturdays like other mail, if somebody is there to sign.")), ("first", "rules", "delivery"), "/upload?service=certified")
 
 

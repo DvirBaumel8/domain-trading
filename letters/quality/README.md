@@ -47,6 +47,7 @@ Last full pass: see the log at the end.
 | C9 | Plain English: short sentences, no legal advice, no promise we cannot keep, a law only if it was read | read three pages picked at random |
 | C10 | Every company page against the company's own page | ten a month, the oldest first |
 | C12 | **Each post and video against the page it leads to**, before it goes out: the short address opens the page that answers it, every number and date is true on the day of posting, the last picture is readable | open all its short addresses on a phone; 1 Jan 2027: two led to a list in place of the letter |
+| C13 | **Ask two outside AI assistants: "would you pay here?"**, with the addresses of six pages and the question of work order 43 | before something big goes out, and monthly. 1 Jan 2027: ChatGPT and Gemini both said no. Fixed: one rule said in three ways, privacy hard to find, nothing beside the pay button about print starting at once. Open: company details, which only Dvir can add |
 | C11 | What a screen reader gets | axe on three pages: 1 Jan 2027, clean |
 
 ## D. On a date
