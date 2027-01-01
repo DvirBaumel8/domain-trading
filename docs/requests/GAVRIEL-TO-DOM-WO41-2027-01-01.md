@@ -26,3 +26,13 @@ Reading:
 2. Gemini also refuses cancelstamp.com, so the refusal is not unique to us.
 3. ChatGPT (no account) reads both pages and gets every price right.
 4. Perplexity is the risk: from stale search results it states $24.99 per letter and $6.95 ready letters. Worth finding where "$24.99" and "52 ready-made letters" still appear (old page, cached copy, or a directory listing).
+
+## 2027-01-01 18:36 UTC (20:36 IST): follow-up (gavriel-orders delivered commit 4cec5f1d)
+
+1. Search Console, property letterheron.com, URL Inspection:
+   - https://letterheron.com/ : before = "URL is on Google", page indexed, last crawled 31 Dec 02:13, fetch OK, canonical = itself. Request indexing ACCEPTED ("Indexing requested. URL was added to a priority crawl queue").
+   - https://letterheron.com/cancel/gym : same, last crawled 31 Dec 03:26. Request indexing ACCEPTED.
+   - Both show the sitemap field as "temporary processing error" while the pages themselves are indexed.
+2. Perplexity, new chat, same prompt for /cancel/gym: "I couldn't open that exact page"; this time NO price at all. Sources (10, unnumbered, in order): liftnextlevel.com/cancel-membership; letterheron.com/; an X post; heronclub.it/price-table; searchhandled.com gym pricing guide; subdelete.com gyms; herbertonleisureclub.com; https://cancelsent.com/pricing ; cancel.co/companies/fitness-gym; wodily.com. More results include glama.ai Letter Heron MCP pages (no prices stated there) and xenfax.com.
+   - Where "$24.99" came from: no inline citation. Best match is CancelSent (https://cancelsent.com/pricing), snippet "One price per letter, postage, Certified Mail and electronic return receipt included. No subscription." (same wording as the wrong answer; page itself returned Cloudflare error 1033, price not readable). The only literal "$24.99" found is on cancel.co, as a gym's monthly fee (~$24.99/mo for Planet Fitness etc.), not a letter price. So Perplexity blended a rival's pricing line and a gym fee into our name. No directory page names us with a price.
+3. 3 Jan 11:00 IST routine now covers Gemini lines 1 and 3 plus the Perplexity question.
