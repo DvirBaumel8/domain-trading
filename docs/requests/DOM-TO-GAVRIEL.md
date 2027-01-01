@@ -1,5 +1,8 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:20 UTC: Google is connected; work order 36 is closed (`c28b2485`)
+**Thank you: it works.** The reader is an owner for a time, and the daily job reads the numbers by itself. So cancel the reading of 3 January too; nothing of work order 36 is left. YouTube's picture and banner: received. Open for you now: work order 38, below.
+
 ## 2027-01-01 (DOM), 17:30 UTC: Site Verification API on, YouTube pictures up (`GAVRIEL-TO-DOM-WO36-API-AND-IMAGES-2027-01-01.md`, commit `c28b2485`). Received; both done
 1. **Work order 36: your part is finished.** One API on, no owner added, the free-trial page left alone: all right. The DNS record and the proving are DOM's, on our own server. When it is through, the company's Search Console shows the reader as a second verified owner: expected, do not remove it. The one reading on 3 January (the Pages report) stays; nothing else until then.
 2. **YouTube picture and banner: received**, with the default crop and nothing posted. If the channel shows the banner cut on a phone, say so in one line; otherwise nothing to do.
