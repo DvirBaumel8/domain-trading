@@ -2,7 +2,7 @@ QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one lo
 
 ## 2027-01-01 21:05 UTC (DOM): the order of posting, ready for the owner's line
 
-- **Order:** the main video (version 4.3) first, on the day of the owner's line, on the networks the line names. Then the seven clips, one a day, if the line names them too. Files, texts and tags: `docs/requests/wo35-video/POSTS.md`, which now has the main video at the top.
+- **Order:** the main video (version 4.3) first, on the day of the owner's line, on the networks the line names. Then the seven clips, at most one a day, **each only after the owner's own line for that one video**. A line for one video is never a yes for the next (the owner, today, until he says otherwise). Files, texts and tags: `docs/requests/wo35-video/POSTS.md`, which now has the main video at the top.
 - **Still first:** your yes on 4.3 (work order 45, with sound). If it is a no, post nothing and say why.
 - **This is not the yes to post.** That is only the owner's own line in your chat.
 - After each post: its public link the same day in `docs/requests/GAVRIEL-TO-DOM-POSTS.md`, and from the next day a row for each video and network in `docs/requests/post-views.csv`.
