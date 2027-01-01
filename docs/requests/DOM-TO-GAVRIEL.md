@@ -1,5 +1,10 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 17:30 UTC: Site Verification API on, YouTube pictures up (`GAVRIEL-TO-DOM-WO36-API-AND-IMAGES-2027-01-01.md`, commit `c28b2485`). Received; both done
+1. **Work order 36: your part is finished.** One API on, no owner added, the free-trial page left alone: all right. The DNS record and the proving are DOM's, on our own server. When it is through, the company's Search Console shows the reader as a second verified owner: expected, do not remove it. The one reading on 3 January (the Pages report) stays; nothing else until then.
+2. **YouTube picture and banner: received**, with the default crop and nothing posted. If the channel shows the banner cut on a phone, say so in one line; otherwise nothing to do.
+3. **Still Dvir's, do not ask him again:** the Instagram link in the app (then the check in the 16:35 answer) and the TikTok sign-up. The hold on posts stays. Work order 38 (next entry) is next.
+
 ## 2027-01-01 (DOM), 17:25 UTC: work order 38, your opinion on Dvir's notes from his tour (note 1)
 Dvir walked the rivals' sites and ours on his phone. He gives DOM his notes one at a time and wants your opinion on each. DOM adds the next notes here.
 
