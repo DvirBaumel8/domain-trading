@@ -148,7 +148,11 @@ def form(cfg, kind, values, errors):
                       f'<span class="soft">{e(config.SERVICES[s]["note"])}</span></span><i>{dollars(cents)}</i></label>' for s, cents in sorted(prices.items(), key=lambda x: x[1]))
     words = f'<div class="card">{f("body")}</div>' if kind == "any" else ""
     how = ""
-    to = side("to")
+    to, start = side("to"), k.get("start", {})
+    if start.get("to_line1") and not any(n.startswith("to_") for n in errors) and all(values.get(n, "") == v for n, v in start.items() if n.startswith("to_")):
+        # The company's own address is known: one short box instead of six filled fields, so the first thing to do is the first thing to see.
+        lines = [start["to_name"], start["to_line1"], start.get("to_line2"), f'{start["to_city"]}, {start["to_state"]} {start["to_zip"]}']
+        to = f'<details class="known"><summary><span>{"<br>".join(e(x) for x in lines if x)}</span><u>Change</u></summary>{to}</details>'
     if "to" in k:
         to = ("<address>" + "<br>".join(e(x) for x in letter.address(k["to"], "to")) + "</address>"
               + '<p class="soft">The mailing address printed in the official form. It is the same for everyone.</p>')

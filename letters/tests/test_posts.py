@@ -33,6 +33,8 @@ class Posts(unittest.TestCase):
             self.assertRegex(short, r"^/[a-z]{3,9}[1-3]?$")
             self.assertIn(way.partition("?")[0], pages)
             self.assertNotIn(short, pages | set(app.MOVED))
+            if "#" in way:                                                              # the letter starts where the link says
+                self.assertIn(f'id="{way.partition("#")[2]}"', app.pages.form(cfg, letter.PATHS[way.partition("?")[0]], {}, {}))
         clips = json.loads((pathlib.Path(posts.__file__).parent / "clips" / "clips.json").read_text())
         for c in clips:
             self.assertIn(c["name"], posts.POSTS)

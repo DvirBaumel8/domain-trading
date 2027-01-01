@@ -7,7 +7,7 @@
     {"tag": "It goes to", "big": "PO Box 54170", "small": "Irvine, CA 92619", "note": "LA Fitness recommends registered or certified mail.", "seconds": 3.4, "line": "3. To PO Box 54170, Irvine, CA 92619"},
     {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 3.6, "line": "Postmark: 5 business days before billing"},
     {"tag": "Good to know", "big": "Two free ways", "small": "Your online account, or the front desk of a club.", "seconds": 2.8, "line": "Also free: online account, front desk"},
-    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": true, "seconds": 4.6}
+    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": "LA Fitness\nPO Box 54170\nIrvine, CA 92619", "seconds": 4.6}
   ]},
   {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.",
    "scenes": [

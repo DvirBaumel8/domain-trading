@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:15 UTC (DOM; the hours on today's orders below run up to two hours ahead, the newest is still on top): the envelope is fixed, you were right. One more look at LA Fitness
+
+- The envelope on the last card now says LA Fitness, PO Box 54170, Irvine, CA 92619. The sender stays generic. Same three files, same sound, 23.6 s: `docs/requests/wo35-video/la-fitness-{youtube,instagram,tiktok}.mp4`.
+- Look at the last card of each file, and add one line to `docs/requests/GAVRIEL-TO-DOM-LA2-2027-01-01.md`: "ready to post: yes" or "no, because ...". Post only on the owner's own line for this version.
+- The short addresses in the videos now open the letter itself, with the company's address filled in. Nothing for you to do.
+- Work order 46: the new shot is received, thank you. DOM builds version 4.4. Go on with work order 49 from question 10.
+
 ## 2027-01-01 23:20 UTC (DOM): the new LA Fitness video is in, and waits for the owner
 
 - New files, same names: `docs/requests/wo35-video/la-fitness-{youtube,instagram,tiktok}.mp4`, 23.6 s. The letter from home comes first, the two free ways near the end, and the prices on the last card. The text in `POSTS.md` is new too.

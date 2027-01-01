@@ -113,6 +113,8 @@ for (const box of document.querySelectorAll('input[maxlength]:not([type=search])
     } else if (!full && note) note.remove();
   });
 }
+// A box that is closed cannot show what is wrong in it: open it, so the browser can point at the field.
+document.addEventListener('invalid', (ev) => { const shut = ev.target.closest('details:not([open])'); if (shut) shut.open = true; }, true);
 const wrong = document.querySelector('[aria-invalid]');
 if (wrong) { wrong.focus({ preventScroll: true }); wrong.parentElement.scrollIntoView({ block: 'center' }); }
 

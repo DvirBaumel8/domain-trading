@@ -1103,6 +1103,18 @@ class Upload(unittest.TestCase):
         self.assertIn(library.FORMS, pages.home(config.Config({})))
         self.assertNotIn(library.FORMS, pages.home(config.Config(LIVE)))
 
+    def test_an_address_we_know_is_one_short_box_until_it_is_wrong_or_changed(self):
+        """A person from a video sees first what only they can fill in. All the fields are still in the page, so the letter is the same."""
+        cfg, kind = config.Config({"LETTERS_OFFER": "plain"}), letter.PATHS["/cancel/la-fitness"]
+        start = letter.KINDS[kind]["start"]
+        shut = pages.form(cfg, kind, {}, {})
+        self.assertIn("<span>LA Fitness<br>PO Box 54170<br>Irvine, CA 92619</span><u>Change</u>", shut)
+        self.assertIn('name="to_line1" required maxlength="64" value="PO Box 54170"', shut)
+        self.assertIn('class="known"', pages.form(cfg, kind, {**start, "from_name": "Dana"}, {"from_zip": "Please write it"}))
+        for values, errors in (({**start, "to_line1": "1 Other St"}, {}), ({**start}, {"to_zip": "Please write it"})):
+            self.assertNotIn('class="known"', pages.form(cfg, kind, values, errors))
+        self.assertNotIn('class="known"', pages.form(cfg, letter.PATHS["/cancel/planet-fitness"], {}, {}))       # every club has its own address
+
     def test_company_pages(self):
         cfg = config.Config(LIVE)
         for slug, c in companies.COMPANIES.items():

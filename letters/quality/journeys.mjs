@@ -50,8 +50,15 @@ const JOURNEYS = {
     }
   },
   'the short address of a post, typed from a video with a capital letter': async (page, base) => {
-    await page.goto(`${base}/Planet1`); must(page.url().endsWith('/cancel/planet-fitness?utm_source=youtube&utm_medium=post&utm_campaign=planet-fitness'), `it led to ${page.url()}`);
+    await page.goto(`${base}/Planet1`); must(page.url().endsWith('/cancel/planet-fitness?utm_source=youtube&utm_medium=post&utm_campaign=planet-fitness#send'), `it led to ${page.url()}`);
     must(await page.locator('#from_name').count() === 1, 'no form on the page');
+    await page.goto(`${base}/lafitness1`); await page.waitForTimeout(200);
+    must(await page.locator('#from_name').evaluate((x) => x.getBoundingClientRect().bottom < innerHeight && x.getBoundingClientRect().top > 0), 'the first field to fill in is not on the screen');
+    must(!(await page.isVisible('#to_line1')) && await page.inputValue('#to_line1') === 'PO Box 54170', 'the address we know is not in its short box');
+    await page.click('.known summary'); await page.fill('#to_line1', ''); await page.click('.known summary');
+    for (const [name, words] of Object.entries({ from_name: 'Dana Example', from_line1: '210 King St', from_zip: '78701', from_city: 'Austin' })) await page.fill(`#${name}`, words);
+    await page.selectOption('[name=from_state]', 'TX'); await page.click('button.wide');
+    must(await page.isVisible('#to_line1'), 'a mistake in the closed box is not shown');
   },
   'a message to us from the contact page': async (page, base) => {
     await page.goto(`${base}/contact?about=went#write`); must(await page.inputValue('#about') === 'went', 'the subject is not chosen');

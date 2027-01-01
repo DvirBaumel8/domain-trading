@@ -10,7 +10,8 @@ _APPS = {"Instagram app": "instagram", "TikTok app": "tiktok"}
 
 
 def _way(post, network):
-    return f"{post['page']}?utm_source={network}&utm_medium=post&utm_campaign={post['id']}"
+    """`at` in the list: the place on the page where the letter starts, so a person from a video lands on it and not above it."""
+    return f"{post['page']}?utm_source={network}&utm_medium=post&utm_campaign={post['id']}" + (f"#{post['at']}" if "at" in post else "")
 
 
 # Without the number too: then we know the post and not the network.
