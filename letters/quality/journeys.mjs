@@ -49,6 +49,10 @@ const JOURNEYS = {
       if (answer === 'Add it') { await says(page, `Pay ${total} by card`); await says(page, '2 letters'); } else must(/on its way|paid|printer/i.test(await page.textContent('h1')) && await page.locator('text=letters in your order').count() === 0, 'not paid for one letter');
     }
   },
+  'the short address of a post, typed from a video with a capital letter': async (page, base) => {
+    await page.goto(`${base}/Planet1`); must(page.url().endsWith('/cancel/planet-fitness?utm_source=youtube&utm_medium=post&utm_campaign=planet-fitness'), `it led to ${page.url()}`);
+    must(await page.locator('#from_name').count() === 1, 'no form on the page');
+  },
   'a message to us from the contact page': async (page, base) => {
     await page.goto(`${base}/contact?about=went#write`); must(await page.inputValue('#about') === 'went', 'the subject is not chosen');
     await page.fill('#message', 'It went well'); must(!(await page.isVisible('#website')), 'the trap for programs is on the screen');

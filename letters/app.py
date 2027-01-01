@@ -23,6 +23,7 @@ import look
 import mcp
 import pages
 import policies
+import posts
 import stats
 import upload
 import vendors
@@ -73,7 +74,7 @@ def room(cfg):
 
 
 class Handler(BaseHTTPRequestHandler):
-    svc = seen = None
+    svc = seen = views = None
     limits = limits.Limits()
     timeout = 30
     server_version, sys_version = "letters", ""
@@ -202,6 +203,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, config.INDEXNOW, "text/plain; charset=utf-8", keep=True)
         if get and path in guides.SUBJECTS and path in pages.subjects(cfg):
             return self.reply(200, pages.subject(cfg, path), public=True)
+        if get and (way := posts.WAYS.get(path.lower().rstrip("/"))):            # typed on a phone, from a video
+            return self.reply(302, "", location=way)
         if get and path in MOVED:
             return self.reply(301, "", location=MOVED[path])
         if path == "/seen":
@@ -339,6 +342,14 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             opslog.log("count_failed", "warning", kind=type(e).__name__)
 
+    def came(self):
+        """The site or the post that sent this visitor. Counting never stands in the way of a customer."""
+        try:
+            return self.seen.came(*self.who()) if self.seen else ""
+        except Exception as e:
+            opslog.log("count_failed", "warning", kind=type(e).__name__)
+            return ""
+
     def look(self, get):
         size, came_from = self.headers.get("Content-Length", ""), self.headers.get("Origin", "")
         if get or not size.isdigit() or int(size) > insight.MAX_BODY:
@@ -371,7 +382,7 @@ class Handler(BaseHTTPRequestHandler):
         if asked.get("map") in shown:
             phone = asked.get("phone", "1") == "1"
             return self.reply(200, journey.click_map(asked["map"], phone, self.seen.paths(asked["map"], phone, days), days, shown), frames=True)
-        report = self.seen.report(days, kinds, self.svc.store.sold(self.svc.store.now() - days * 86400))
+        report = self.seen.report(days, kinds, self.svc.store.sold(self.svc.store.now() - days * 86400), self.views.rows() if self.views else {})
         if "json" in asked:
             for x in report["latest"]:
                 x["steps"] = journey.facts(self.seen.visit(x["visit"]))
@@ -397,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.say(413, "That is too long", "Please shorten your note.")
         if not self.limits.ok("draft", self.who()[0], limits.DRAFTS):
             raise Busy()
-        link, values, errors = self.svc.draft(kind, raw, files)
+        link, values, errors = self.svc.draft(kind, raw, files, came=self.came())
         if errors:
             self.step("bad_form", kind, fields=list(errors))
             return self.reply(422, pages.form(self.svc.cfg, kind, {**values, "service": raw.get("service", ""), "with": raw.get("with", "")}, errors))
@@ -494,7 +505,7 @@ def main():
     if a.tick:
         opslog.log("tick_done", erased=svc.tick())
         return
-    Handler.svc, Handler.seen = svc, watch(svc.cfg)
+    Handler.svc, Handler.seen, Handler.views = svc, watch(svc.cfg), posts.Views(svc.cfg.post_views)
     if a.tick_every:
         threading.Thread(target=keep_ticking, args=(svc, Handler.seen, a.tick_every), daemon=True).start()
     server = Server((a.host, a.port), Handler)

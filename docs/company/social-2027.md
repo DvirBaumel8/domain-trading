@@ -4,7 +4,7 @@ Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X pos
 **What went wrong the first time:** posts on X from an account nobody follows, about a subject only domain sellers care about. Such posts are shown to followers, and there were none.
 
 **What is different now**
-- **Where:** short upright videos on YouTube Shorts, TikTok and Instagram Reels, the same file on all three. These feeds show a video to strangers and need no followers (Metricool's 2026 study of 799,718 YouTube videos: over 60% of views come from the Shorts feed; read in a search summary, medium certainty).
+- **Where:** short upright videos on YouTube Shorts, TikTok and Instagram Reels, the same video on all three (only the address at its end differs). These feeds show a video to strangers and need no followers (Metricool's 2026 study of 799,718 YouTube videos: over 60% of views come from the Shorts feed; read in a search summary, medium certainty).
 - **About what:** a problem that people already watch. One person's video on trying to cancel a gym passed 1.3 million views in 20 hours (Daily Dot; search summary, medium certainty). We answer the question under such videos: how you really cancel, with the page we read.
 - **Honest first:** the free way is always said first. A company that takes no letter gets a video too: "do not pay anyone to mail this".
 - **Who makes it:** `letters/clips/make.mjs` turns words in `clips.json` into a finished video in seconds, $0, with facts from `companies.py` and `guides.py`. No face, no voice, no logo, no made-up customer.
@@ -19,7 +19,7 @@ Dvir, 31 Dec 2026: "we never dealt with it and it is time"; the first try, X pos
 
 **The accounts (1 Jan 2027):** YouTube and Instagram `letterheron`, TikTok `letter.heron` (`letterheron` was taken; opened by Dvir). Same picture on all three (`docs/company/brand/profile-1080.png`). Nothing posted until Dvir has walked the sites.
 
-**Measured, on our side too:** each profile link carries its own mark (`utm_source=tiktok`, `youtube`, `instagram`), so `/stats` shows who came and who paid. After 30 videos: go on with the series that brought visits. Fewer than 100 visits from all three together: stop, and write down why.
+**Measured (1 Jan 2027, Dvir: watched, came, bought, for each network):** `/stats` shows it on top, for each network and each post. Each video ends with its own short address on each network (letterheron.com/planet1, 2, 3), because links in short videos cannot be pressed; profile links carry `utm_source`. YouTube's views are read by a daily job; Instagram's and TikTok's are handed in by Gavriel until about 26 Jan, and before he ends DOM connects Instagram's official API or finds who reads them. After 30 videos: go on with the series that brought visits. Fewer than 100 visits from all three together: stop, and write down why.
 
 **X and "building in public":** later, with real numbers (letters mailed, delivery days). With no sales yet there is nothing true to show.
 

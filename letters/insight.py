@@ -4,6 +4,8 @@ next day, because its key is thrown away. So a person who comes back tomorrow co
 import collections, datetime, hashlib, hmac, json, re, secrets, sqlite3, statistics, threading, time
 from zoneinfo import ZoneInfo
 
+import posts
+
 KEEP, MAX_DAY, MAX_VISITOR = 400 * 86400, 20_000, 300        # days kept; rows a day; page views and steps of one visitor a day
 MAX_BODY = 40_000
 KEEP_TRAILS, MAX_TRAILS = 30 * 86400, 1000        # the path of the mouse and the clicks, for the replay (`journey.py`): days kept, and page views a day that have one
@@ -35,7 +37,7 @@ def program(agent):
 def device(agent):
     """(browser, system) in one word each."""
     a = agent or ""
-    browser = next((n for k, n in (("Edg", "Edge"), ("OPR", "Opera"), ("SamsungBrowser", "Samsung"), ("FBA", "Facebook app"), ("Instagram", "Instagram app"), ("CriOS", "Chrome"),
+    browser = next((n for k, n in (("Edg", "Edge"), ("OPR", "Opera"), ("SamsungBrowser", "Samsung"), ("FBA", "Facebook app"), ("Instagram", "Instagram app"), ("musical_ly", "TikTok app"), ("Bytedance", "TikTok app"), ("TikTok", "TikTok app"), ("CriOS", "Chrome"),
                                    ("FxiOS", "Firefox"), ("Firefox", "Firefox"), ("Chrome", "Chrome"), ("Safari", "Safari")) if k in a), "other")
     system = next((n for k, n in (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Windows", "Windows"), ("Mac OS", "Mac"), ("CrOS", "Chromebook"), ("Linux", "Linux")) if k in a), "other")
     return browser, system
@@ -146,6 +148,11 @@ class Insight:
         if self._room(visitor) and self._run("SELECT 1 FROM views WHERE visitor=? LIMIT 1", (visitor,)):     # a browser that is not counted has no view
             self._run("INSERT INTO steps VALUES (?,?,?,?,?)", (int(self._clock()), visitor, name, kind, json.dumps(data)))
 
+    def came(self, address, agent):
+        """The site or the post that sent this visitor today, for the order: youtube/planet-fitness, google.com, or nothing."""
+        rows = self._run("SELECT page, data FROM views WHERE visitor=? ORDER BY t, rowid", (self._visitor(address, agent),))
+        return self._origin([{"page": p, **json.loads(d)} for p, d in rows]) if rows else ""
+
     def assistant(self, what, address, agent, who="", letter="", words=""):
         """One thing an AI assistant did here, or a person with the letter it prepared (`opened`, `pay_clicked`, `paid`). `who`: the name a program gives itself. No name, no address, no word of a letter."""
         if (agent or "").startswith(_CHECK) or (what == "opened" and _BOT.search(agent or "bot")):
@@ -184,8 +191,8 @@ class Insight:
         self._run("DELETE FROM trails WHERE t<?", (int(self._clock()) - KEEP_TRAILS,))
 
     # ------------------------------------------------------------------ the report
-    def report(self, days, kinds, orders=()):
-        """`kinds`: {page address: letter}. `orders`: (time, kind, status, cents) of every paid order, from the orders' own file: the truth about sales."""
+    def report(self, days, kinds, orders=(), views_file=None):
+        """`kinds`: {page address: letter}. `orders`: `Store.sold`, from the orders' own file: the truth about sales. `views_file`: how often our posts were watched (`posts.read`)."""
         now = int(self._clock())
         (old, _, _), (new, ours, machines) = (self._outside(*self._window(now - (n + 1) * days * 86400, now - n * days * 86400)) for n in (1, 0))
         out = {"days": days, "until": datetime.datetime.fromtimestamp(now, ZoneInfo("Asia/Jerusalem")).isoformat(timespec="minutes"),
@@ -221,9 +228,39 @@ class Insight:
         out["speed"] = [{"system": s, "views": len(x), "median_ms": round(statistics.median(x)), "slowest_tenth_ms": sorted(x)[int(len(x) * .9)]}
                         for s in dict.fromkeys(n for n, _ in speeds) if (x := [ms for n, ms in speeds if n == s])]
         out["script_errors"] = sum(v["errors"] for v in views)
-        sold = [o for o in orders if o[0] > now - days * 86400]
+        sold = [(*o, "", "")[:6] for o in orders if o[0] > now - days * 86400]
+        out |= self._posts(people, sold, posts.watched(views_file or {}, datetime.datetime.fromtimestamp(now - days * 86400, datetime.timezone.utc).date().isoformat()))
         out["orders"] = {"paid": len(sold), "cents": sum(o[3] for o in sold), "by_letter": dict(collections.Counter(o[1] for o in sold)), "by_status": dict(collections.Counter(o[2] for o in sold))}
         return out
+
+    def _posts(self, people, sold, watched):
+        """From a post to the money. `networks`: everybody who came from a network, the link in our profile too. `posts`: whoever used the address of one post.
+        Views are the network's own count. Payments are from the orders' file, also when somebody paid days later; several letters in one payment are one payment."""
+        def row(who, match, seen):
+            mine = [o for o in sold if match(o[4])]
+            return {"views": sum(x["views"] for x in seen), "views_in_all": sum(x["views_in_all"] for x in seen), "likes": sum(x["likes"] for x in seen), "counted": max((x["counted"] for x in seen), default=""),
+                    "visitors": len(who), "paid": sum(not o[5] for o in mine), "cents": sum(o[3] for o in mine)}
+        from_ = {p: self._origin(vs) for p, vs in people.items()}
+        each = []
+        for net in (*posts.NETWORKS, "video"):
+            for post in posts.POSTS.values():
+                way = f"{net}/{post['id']}"
+                x = row({p for p, c in from_.items() if c == way}, way.__eq__, [watched[net, post["id"]]] if (net, post["id"]) in watched else [])
+                if x["views_in_all"] or x["visitors"] or x["paid"]:
+                    each.append({"network": net, "post": post["id"], "title": post["title"], "link": watched.get((net, post["id"]), {}).get("link", ""), **x})
+        return {"networks": [{"network": net, **row({p for p, c in from_.items() if c.partition("/")[0] == net}, lambda c, net=net: c.partition("/")[0] == net, [x for (n, _), x in watched.items() if n == net])} for net in posts.NETWORKS],
+                "posts": sorted(each, key=lambda x: (-x["paid"], -x["visitors"], -x["views"])), "came": dict(collections.Counter(o[4] or "unknown" for o in sold if not o[5]))}
+
+    @staticmethod
+    def _origin(views):
+        """Where this person came from today: the first view that says it. A post is written network/post."""
+        for v in views:
+            net = posts.network(v["source"], v["referrer"], v["browser"])
+            if v["source"] in (net, "video") and v["campaign"] in posts.POSTS:
+                return f"{v['source']}/{v['campaign']}"
+            if net or v["source"] or (v["referrer"] and "paypal." not in v["referrer"]):
+                return net or v["source"] or v["referrer"]
+        return ""
 
     def _window(self, start, end):
         views = [{"t": t, "visitor": p, "page": page, **json.loads(d)} for t, p, page, d in self._run("SELECT t, visitor, page, data FROM views WHERE t>? AND t<=? ORDER BY t", (start, end))]
@@ -249,7 +286,7 @@ class Insight:
 
     @staticmethod
     def _source(v):
-        return v["source"] or ("direct or unknown" if not v["referrer"] or "paypal." in v["referrer"] else v["referrer"])
+        return posts.network(v["source"], v["referrer"], v["browser"]) or v["source"] or ("direct or unknown" if not v["referrer"] or "paypal." in v["referrer"] else v["referrer"])
 
     @staticmethod
     def _engaged(views):

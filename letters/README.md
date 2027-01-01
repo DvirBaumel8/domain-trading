@@ -77,7 +77,14 @@ Six pages for people who ask Google first: the cost of a letter, the cost of Cer
 - **Not listed yet:** the directories of ChatGPT and Claude, also need an account.
 
 ## Short videos (`clips/`)
-`NODE_PATH=$(npm root -g) node letters/clips/make.mjs <folder> [name]` turns `clips.json` into upright videos of about 20 seconds (needs playwright and ffmpeg, $0). It stops when words do not fit. Facts only from `companies.py` and `guides.py`. The plan: `docs/company/social-2027.md`. Nothing is published without Dvir's yes.
+`NODE_PATH=$(npm root -g) node letters/clips/make.mjs <folder> [name]` turns `clips.json` into upright videos of about 20 seconds, one file for each network (needs playwright and ffmpeg, $0). It stops when words do not fit. Facts only from `companies.py` and `guides.py`. The plan: `docs/company/social-2027.md`. Nothing is published without Dvir's yes.
+
+## Posts: watched, came, bought (`posts.py`, `posts.json`, `quality/post_views.py`; Dvir, 1 Jan 2027)
+For each network and each post, on top of `/stats` (and `networks`, `posts` in its JSON): how often it was watched, how many came to the site, how many bought. Nothing is asked of the customer (Dvir: no "how did you find us").
+- **Came:** links in a short video's text cannot be pressed (YouTube's help page says so), so each post shows a short address of its own on each network: `/planet1` YouTube, `/planet2` Instagram, `/planet3` TikTok. It leads to the page with `utm_source`, `utm_medium=post`, `utm_campaign`. The links in our profiles carry `utm_source` only: they count for the network and not for a post. Who types only letterheron.com has no network.
+- **Bought:** the source is kept with the order (`orders.came`), so a payment days later still counts. One payment for several letters is one.
+- **Watched:** the network's own count. YouTube: the public feed of our channel, by `post-views.yml` every day (`youtube_channel` in `posts.json`; empty = not read). Instagram and TikTok: `docs/requests/post-views.csv`, handed in once a day. Both go to the branch `post-views`, which `/stats` reads.
+- **A new post:** one line in `posts.json` (its `id` is the clip's name), then `make.mjs`.
 
 ## What visitors do (`insight.py`, `seen.js`, `stats.py`, `journey.py`, `replay.js`; Dvir, 30 Dec 2026: "as professional as possible")
 - **Kept, in a file of its own** (`/data/insight.sqlite3`, 400 days): each page view (page, source or `utm_source`, time, scroll, fields touched and seconds in each, last field, clicks, device, language, time zone, load speed) and the steps the server sees (`bad_form`, `letter_made`, `pay_clicked`, `pay_full`, `pay_not_opened`, `paid`, `card_declined`, `came_back_unpaid`).

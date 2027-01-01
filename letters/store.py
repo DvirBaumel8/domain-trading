@@ -7,7 +7,7 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY, link TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, service TEXT NOT NULL, cents INTEGER NOT NULL,
   details TEXT NOT NULL, status TEXT NOT NULL, payment_id TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}',
   created INTEGER NOT NULL, changed INTEGER NOT NULL, sent_at INTEGER NOT NULL DEFAULT 0,
-  lead TEXT NOT NULL DEFAULT '');
+  lead TEXT NOT NULL DEFAULT '', came TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status, changed);
 CREATE TABLE IF NOT EXISTS files (order_id TEXT PRIMARY KEY, size INTEGER NOT NULL, pdf BLOB NOT NULL);"""
 
@@ -19,8 +19,10 @@ class Store:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA secure_delete=ON")        # erased addresses do not stay in free pages
         self._db.executescript(_SCHEMA)
-        if "lead" not in [c[1] for c in self._db.execute("PRAGMA table_info(orders)")]:         # made before 1 Jan 2027
-            self._db.execute("ALTER TABLE orders ADD COLUMN lead TEXT NOT NULL DEFAULT ''")
+        have = [c[1] for c in self._db.execute("PRAGMA table_info(orders)")]
+        for column in ("lead", "came"):                # not in a file made before 1 Jan 2027
+            if column not in have:
+                self._db.execute(f"ALTER TABLE orders ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         self._db.execute("CREATE INDEX IF NOT EXISTS orders_lead ON orders(lead) WHERE lead<>''")
         self._lock, self._clock = threading.Lock(), clock
 
@@ -32,15 +34,16 @@ class Store:
     def now(self):
         return int(self._clock())
 
-    def add(self, oid, link, kind, service, cents, details):
+    def add(self, oid, link, kind, service, cents, details, came=""):
+        """`came`: the site or the post that sent the customer, like youtube/planet-fitness. Nothing about the person."""
         t = self.now()
-        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed) VALUES (?,?,?,?,?,?,'draft',?,?)",
-                  (oid, link, kind, service, cents, json.dumps(details), t, t))
+        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed, came) VALUES (?,?,?,?,?,?,'draft',?,?,?)",
+                  (oid, link, kind, service, cents, json.dumps(details), t, t, came))
 
     def add_copy(self, oid, link, lead, details):
         """The same letter to another address: the same day, price and way to send as the order that pays for it."""
-        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed, lead) VALUES (?,?,?,?,?,?,'waiting',?,?,?)",
-                  (oid, link, lead["kind"], lead["service"], lead["cents"], json.dumps(details), lead["created"], self.now(), lead["id"]))
+        self._run("INSERT INTO orders (id, link, kind, service, cents, details, status, created, changed, lead, came) VALUES (?,?,?,?,?,?,'waiting',?,?,?,?)",
+                  (oid, link, lead["kind"], lead["service"], lead["cents"], json.dumps(details), lead["created"], self.now(), lead["id"], lead["came"]))
 
     def drop_copy(self, link, lead):
         """Takes one more address out again, before anything is paid."""
@@ -109,8 +112,8 @@ class Store:
                          "AND (SELECT COUNT(*) FROM orders WHERE sent_at>?) < ?", (t, t, oid, t - 86400, cap)) == 1
 
     def sold(self, since):
-        """(time, kind, status, cents) of every order that was paid."""
-        return [tuple(r) for r in self._run("SELECT created, kind, status, cents FROM orders WHERE created>? AND status NOT IN ('draft','paying','waiting')", (since,))]
+        """(time, kind, status, cents, came, lead) of every letter that was paid. `lead` is empty for the one that pays: count those to count payments."""
+        return [tuple(r) for r in self._run("SELECT created, kind, status, cents, came, lead FROM orders WHERE created>? AND status NOT IN ('draft','paying','waiting')", (since,))]
 
     def drafts_since(self, seconds):
         return self._run("SELECT COUNT(*) FROM orders WHERE created>?", (self.now() - seconds,))[0][0]

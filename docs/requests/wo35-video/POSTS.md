@@ -1,0 +1,66 @@
+# What to post, network by network (DOM, 1 Jan 2027)
+
+Nothing here is posted before Dvir's line in Gavriel's chat. Each network has its own file and its own address: never mix them, or the count is wrong. The title and the tags are the same on all three.
+
+## Day 1: How to cancel LA Fitness: 3 ways, 2 are free
+Tags: #lafitness #gymmembership #cancel
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `la-fitness-youtube.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness1 |
+| instagram | `la-fitness-instagram.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness2 |
+| tiktok | `la-fitness-tiktok.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness3 |
+
+## Day 2: Landlord ignores repairs? Your letter in 4 lines
+Tags: #renters #landlord #apartment
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `landlord-repair-youtube.mp4` | Landlord ignores repairs? Your letter in 4 lines. General information, not legal advice. https://letterheron.com/repair1 |
+| instagram | `landlord-repair-instagram.mp4` | Landlord ignores repairs? Your letter in 4 lines. General information, not legal advice. https://letterheron.com/repair2 |
+| tiktok | `landlord-repair-tiktok.mp4` | Landlord ignores repairs? Your letter in 4 lines. General information, not legal advice. https://letterheron.com/repair3 |
+
+## Day 3: Do not pay anyone to cancel SiriusXM
+Tags: #siriusxm #subscriptions #cancel
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `siriusxm-youtube.mp4` | Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. https://letterheron.com/radio1 |
+| instagram | `siriusxm-instagram.mp4` | Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. https://letterheron.com/radio2 |
+| tiktok | `siriusxm-tiktok.mp4` | Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. https://letterheron.com/radio3 |
+
+## Day 4: How to cancel Planet Fitness: 3 ways
+Tags: #planetfitness #gymmembership #cancel
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `planet-fitness-youtube.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet1 |
+| instagram | `planet-fitness-instagram.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet2 |
+| tiktok | `planet-fitness-tiktok.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet3 |
+
+## Day 5: Get your security deposit back: the letter in 4 lines
+Tags: #securitydeposit #renters #landlord
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `deposit-youtube.mp4` | Get your security deposit back: the letter in 4 lines. General information, not legal advice. https://letterheron.com/deposit1 |
+| instagram | `deposit-instagram.mp4` | Get your security deposit back: the letter in 4 lines. General information, not legal advice. https://letterheron.com/deposit2 |
+| tiktok | `deposit-tiktok.mp4` | Get your security deposit back: the letter in 4 lines. General information, not legal advice. https://letterheron.com/deposit3 |
+
+## Day 6: What Certified Mail proves, and what it does not
+Tags: #certifiedmail #usps #lifehacks
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `certified-mail-youtube.mp4` | What Certified Mail proves, and what it does not. General information, not legal advice. https://letterheron.com/proof1 |
+| instagram | `certified-mail-instagram.mp4` | What Certified Mail proves, and what it does not. General information, not legal advice. https://letterheron.com/proof2 |
+| tiktok | `certified-mail-tiktok.mp4` | What Certified Mail proves, and what it does not. General information, not legal advice. https://letterheron.com/proof3 |
+
+## Day 7: How to cancel AARP: 3 ways, 2 are free
+Tags: #aarp #cancel #parents
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `aarp-youtube.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp1 |
+| instagram | `aarp-instagram.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp2 |
+| tiktok | `aarp-tiktok.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp3 |

@@ -19,6 +19,7 @@ DRIVE = "846180385554-b6hragkn7j048bpdr7u1ub5247hamt4u.apps.googleusercontent.co
 # Our own accounts: said to Google on the home page, and shown in the footer (Dvir, 1 Jan 2027: all three from today). SOCIAL_SHOWN can hide one.
 SOCIAL = {"YouTube": "https://www.youtube.com/@letterheron", "Instagram": "https://www.instagram.com/letterheron/", "TikTok": "https://www.tiktok.com/@letter.heron"}
 SOCIAL_SHOWN = tuple(SOCIAL)
+VIEWS = "https://raw.githubusercontent.com/dvirbaumel8/domain-trading/post-views/views.csv"        # how often our posts were watched: public numbers, for `/stats`
 PRICES = {"first_class": 395, "certified": 1195, "certified_receipt": 1495}      # one price list for every letter (Dvir, 1 Jan 2027: a ready letter cost up to $5 more until then)
 REGULAR, PROOF, RECEIPT = ("first_class", "certified", "certified_receipt"), ("certified", "certified_receipt", "first_class"), ("certified_receipt", "certified")
 ORDER = {       # what is on sale, and the first is the one chosen
@@ -65,6 +66,7 @@ class Config:
         self.commit = env.get("GIT_SHA", "unknown")
         self.db = env.get("LETTERS_DB", "letters.sqlite3")
         self.insight_db = env.get("LETTERS_INSIGHT_DB") or (":memory:" if self.db == ":memory:" else os.path.join(os.path.dirname(self.db), "insight.sqlite3"))
+        self.post_views = env.get("LETTERS_POST_VIEWS", VIEWS if self.live else "")
         self.stats_sha256 = env.get("LETTERS_STATS_SHA256", STATS_SHA256)
         self.base_url = env.get("LETTERS_BASE_URL", "http://127.0.0.1:8095").rstrip("/")
         self.paypal_id = env.get("PAYPAL_CLIENT_ID", "")

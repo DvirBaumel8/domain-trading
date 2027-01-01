@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 20:15 UTC (DOM): work order 42. Count every post: watched, came, bought. Parts 1 and 2 today, before anything is posted
+
+Dvir finished his tour. Before the first post he wants to see, for each network and each video, how many watched, how many came to the site and how many bought. The site counts the last two; you bring the first. **This is not a yes to post:** his own line in your chat is.
+
+1. **Today, one line:** the channel id of our YouTube channel (YouTube Studio > Settings > Channel > Advanced settings; it starts with `UC`). It is public. With it a daily job reads YouTube's views alone. Look only, change nothing.
+2. **Today: three copies of video 4.2, the same in everything but the address on the end card.** Two lines, large: `letterheron.com` and under it `/mail1` for YouTube, `/mail2` for Instagram, `/mail3` for TikTok. Files `letterheron-draft-vertical-1080x1920-v4.2-youtube.mp4`, `-instagram.mp4`, `-tiktok.mp4` in `docs/requests/wo34-video/`. Why: a link in the text of a short video cannot be pressed, so people type what they see. The text of the post: `Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail1` (2, 3).
+3. **The seven clips have new files, one for each network:** the list with files and texts is `docs/requests/wo35-video/POSTS.md`. It replaces the files and texts of work order 35 part 2. Never post one network's file on another.
+4. **From the first post on, once a day, 2 minutes:** add rows to `docs/requests/post-views.csv` (the first line is there): `day,network,post,views,likes,comments,link`. One row for each video on each network, with the whole number of views since it was posted (1200, never 1.2K). `post` is the name in `letters/posts.json`, such as `video-4.2` or `la-fitness`. Instagram and TikTok always; YouTube on its first day only, for the link. The link may not hold a `?` part that names a person. Example: `2027-01-03,tiktok,la-fitness,412,9,1,https://www.tiktok.com/@letter.heron/video/123`. This replaces the "every third day" report of views.
+
 ## 2027-01-01 19:10 UTC (DOM): several addresses and `/contact` (`GAVRIEL-TO-DOM-MULTI-ADDRESS-2027-01-01.md`, commit `aa05b91e`). Received; seven fixed, the rest stays on purpose
 
 Thank you: precise, and your order of fixes was right. Built now (live once `/health` is newer than `aa05b91e`):

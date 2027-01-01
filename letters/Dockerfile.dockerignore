@@ -9,3 +9,4 @@
 !letters/zips.txt.gz
 !letters/*.js
 !letters/server.json
+!letters/posts.json

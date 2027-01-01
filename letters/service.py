@@ -69,8 +69,8 @@ class Service:
         self.turned_away = self.store.now()
         raise Busy()
 
-    def draft(self, kind, raw, files=None, assistant=False):
-        """(order link, values, errors). `assistant`: an AI assistant prepared it, for our count only."""
+    def draft(self, kind, raw, files=None, assistant=False, came=""):
+        """(order link, values, errors). For our count only: `assistant`, an AI assistant prepared it, and `came`, the site or the post that sent the customer."""
         values, errors = letter.clean(kind, raw, self.store.now())
         if not self.cfg.mails:
             values["email"] = ""
@@ -94,8 +94,9 @@ class Service:
         oid = secrets.token_hex(12)
         if pdf and letter.takes_file(kind) and not self.store.add_file(oid, pdf, self.cfg.files_mb * 1_000_000):
             self._full("no_room_for_files")
-        self.store.add(oid, link, kind, service, cents, values)
-        before = self.store.by_link(raw.get("with", ""))         # the customer changed a letter that already had more addresses: they come along
+        before = self.store.by_link(raw.get("with", ""))
+        self.store.add(oid, link, kind, service, cents, values, "assistant" if assistant else (before or {}).get("came") or came)
+        # The customer changed a letter that already had more addresses: they come along.
         if before and before["status"] == "draft" and before["kind"] == kind:
             now = self.store.by_link(link)
             for copy in self.store.together(before)[1:]:

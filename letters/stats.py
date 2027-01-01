@@ -80,6 +80,19 @@ def _assistants(a):
             + _table("השיחות האחרונות של עוזרים", ("מתי (ישראל)", "תוכנה", "מה עשה, לפי הסדר"), [(x["time"], x["who"], " > ".join(x["steps"])) for x in a["talks"]]))
 
 
+NET = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "video": "סרטון, רשת לא ידועה"}
+
+
+def _posts(r):
+    """Watched, came, bought: first each network, then each post (Dvir, 1 Jan 2027: this and nothing more)."""
+    seen = lambda x: x["views"] if x["counted"] else "לא נספר"      # noqa: E731
+    heads = ("צפיות", "נכנסו לאתר", "קנו")
+    last = max((x["counted"] for x in r["networks"]), default="")
+    return (_table("הרשתות: צפו, נכנסו, קנו", ("רשת", *heads), [(NET[x["network"]], seen(x), x["visitors"], x["paid"]) for x in r["networks"]], None,
+                   f"צפיות בתקופה הזאת, לפי הספירה של הרשת עצמה{f' (נספר לאחרונה ב-{last})' if last else ''}. כניסות: מי שהקליד את הכתובת שבסרטון או לחץ על הקישור בפרופיל. מי שהקליד רק letterheron.com נספר בלי רשת.", narrow=False)
+            + _table("כל פוסט בנפרד", ("פוסט", "רשת", *heads), [(Link((x["link"], x["title"])) if x["link"] else x["title"], NET[x["network"]], seen(x), x["visitors"], x["paid"]) for x in r["posts"]], None, narrow=False))
+
+
 def page(brand, r):
     t, b, days = r["totals"], r["before"], r["days"]
     share = lambda n: f"{round(n / t['visitors'] * 100)}%" if t["visitors"] else "0%"      # noqa: E731
@@ -94,8 +107,8 @@ def page(brand, r):
     group = lambda title, key: _table(title, ("", "מבקרים", "התעניינו", "מילאו", "שילמו"), [(g["name"], g["people"], g["engaged"], g["started"], g["paid"]) for g in r[key]], 1, narrow=False)       # noqa: E731
     menu = "".join(f'<a href="/stats?days={n}"{" class=on" if n == days else ""}>{name}</a>' for n, name in ((1, "יום"), (7, "שבוע"), (30, "חודש"), (90, "3 חודשים")))
     return (f'<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-            f'<title>נתונים</title><style>{CSS}</style></head><body><main><h1>{e(brand)}: מה אנשים עושים באתר</h1><nav>{menu}</nav><div class="tiles">{tiles}</div>'
-            f'<div class="two">{_table("מהכניסה ועד התשלום", ("שלב", "אנשים", "מהשלב הקודם"), funnel, 1)}'
+            f'<title>נתונים</title><style>{CSS}</style></head><body><main><h1>{e(brand)}: מה אנשים עושים באתר</h1><nav>{menu}</nav><div class="tiles">{tiles}</div>{_posts(r)}'
+            f'<div class="two" style="margin-top:14px">{_table("מהכניסה ועד התשלום", ("שלב", "אנשים", "מהשלב הקודם"), funnel, 1)}'
             f'<section><h2>מבקרים לפי יום</h2><p class="soft">הכי הרבה ביום: {max(d["visitors"] for d in r["by_day"])}</p><div class="days" role="img" aria-label="מבקרים לפי יום">{chart}</div>'
             f'<div class="ends soft"><span>{r["by_day"][0]["day"]}</span><span>{r["by_day"][-1]["day"]}</span></div></section></div>'
             + _table("הכניסות האחרונות: לחיצה על השעה מראה את כל הביקור", ("מתי (ישראל)", "שעון", "מאיפה", "מכשיר", "עמוד ראשון", "עמודים", "שניות", "טופס"),
