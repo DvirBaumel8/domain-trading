@@ -31,14 +31,14 @@ Tags: #siriusxm #subscriptions #cancel
 | instagram | `siriusxm-instagram.mp4` | Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. https://letterheron.com/radio2 |
 | tiktok | `siriusxm-tiktok.mp4` | Do not pay anyone to cancel SiriusXM. The free ways first. Source on the screen. https://letterheron.com/radio3 |
 
-## Day 4: How to cancel Planet Fitness: 3 ways
+## Day 4: Cancel Planet Fitness without going to the club
 Tags: #planetfitness #gymmembership #cancel
 
 | Network | File | Text |
 |---|---|---|
-| youtube | `planet-fitness-youtube.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet1 |
-| instagram | `planet-fitness-instagram.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet2 |
-| tiktok | `planet-fitness-tiktok.mp4` | How to cancel Planet Fitness: 3 ways. The free ways first. Source on the screen. https://letterheron.com/planet3 |
+| youtube | `planet-fitness-youtube.mp4` | Cancel Planet Fitness without going to the club. One letter, sent from your phone. The two free ways are in the video too. Source on the screen. https://letterheron.com/planet1 |
+| instagram | `planet-fitness-instagram.mp4` | Cancel Planet Fitness without going to the club. One letter, sent from your phone. The two free ways are in the video too. Source on the screen. https://letterheron.com/planet2 |
+| tiktok | `planet-fitness-tiktok.mp4` | Cancel Planet Fitness without going to the club. One letter, sent from your phone. The two free ways are in the video too. Source on the screen. https://letterheron.com/planet3 |
 
 ## Day 5: Get your security deposit back: the letter in 4 lines
 Tags: #securitydeposit #renters #landlord
@@ -58,14 +58,14 @@ Tags: #certifiedmail #usps #lifehacks
 | instagram | `certified-mail-instagram.mp4` | What Certified Mail proves, and what it does not. General information, not legal advice. https://letterheron.com/proof2 |
 | tiktok | `certified-mail-tiktok.mp4` | What Certified Mail proves, and what it does not. General information, not legal advice. https://letterheron.com/proof3 |
 
-## Day 7: How to cancel AARP: 3 ways, 2 are free
+## Day 7: Cancel AARP without a phone call
 Tags: #aarp #cancel #parents
 
 | Network | File | Text |
 |---|---|---|
-| youtube | `aarp-youtube.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp1 |
-| instagram | `aarp-instagram.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp2 |
-| tiktok | `aarp-tiktok.mp4` | How to cancel AARP: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/aarp3 |
+| youtube | `aarp-youtube.mp4` | Cancel AARP without a phone call. One short letter, no call and no chat. The two free ways are in the video too. Source on the screen. https://letterheron.com/aarp1 |
+| instagram | `aarp-instagram.mp4` | Cancel AARP without a phone call. One short letter, no call and no chat. The two free ways are in the video too. Source on the screen. https://letterheron.com/aarp2 |
+| tiktok | `aarp-tiktok.mp4` | Cancel AARP without a phone call. One short letter, no call and no chat. The two free ways are in the video too. Source on the screen. https://letterheron.com/aarp3 |
 
 ## When version 4.4 is ready: Mail a PDF from your phone (the main video; not 4.3)
 Tags: #certifiedmail #usps #lifehacks

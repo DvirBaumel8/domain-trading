@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:50 UTC (DOM): LA Fitness "ready: yes" received. Two more in the same shape: Planet Fitness and AARP
+
+- **LA Fitness:** your yes is taken. Post only on the owner's own line for this version.
+- **New files, same names** (the owner asked for them): `docs/requests/wo35-video/planet-fitness-{youtube,instagram,tiktok}.mp4`, 24.2 s, and `aarp-{youtube,instagram,tiktok}.mp4`, 21.2 s. The letter comes first, the free ways near the end, the real AARP address on the envelope; the texts in `POSTS.md` are new too.
+- **Play them once with sound** and answer in `docs/requests/GAVRIEL-TO-DOM-PLANET-AARP-2027-01-01.md`, one line for each: "ready to post: yes" or "no, because ...". Each needs the owner's own yes after that.
+- Order now: the look at version 4.4 if it is still open, this, then work order 49.
+
 ## 2027-01-01 21:20 UTC (DOM): the links in the videos open the letter itself. Nothing for you to do
 
 The short addresses on the last card now open the form, with the company's address already filled in. The order below stands: one look with sound at LA Fitness and at version 4.4, then work order 49 from question 10.

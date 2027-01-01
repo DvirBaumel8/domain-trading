@@ -28,15 +28,15 @@
     {"tag": "A letter?", "big": "Not needed", "small": "SiriusXM does not name mail as a way to cancel. And we sell letters.", "seconds": 4, "line": "A letter: not needed"},
     {"tag": "What other companies ask for", "big": "letterheron.com/", "small": "More than 60 companies.\nWith the source and the day we read it.", "envelope": true, "seconds": 4.6}
   ]},
-  {"name": "planet-fitness", "source": "Source: planetfitness.com, read December 29, 2026. Rules vary by location. Not connected to Planet Fitness.",
+  {"name": "planet-fitness", "to": ["Your home club", "Its street address", "City, state, ZIP"], "source": "Source: planetfitness.com, read December 29, 2026. Rules vary by location. Not connected to Planet Fitness.",
    "scenes": [
-    {"tag": "How to cancel", "big": "Planet Fitness", "small": "3 ways. Two need no letter.", "seconds": 2.8, "line": "Ways to cancel Planet Fitness:"},
-    {"tag": "1", "big": "The member portal", "small": "Online. Free. Try this first.", "seconds": 2.8, "line": "1. Online, member portal: free"},
-    {"tag": "2", "big": "Your home club", "small": "In person. Free.", "seconds": 2.4, "line": "2. In person, home club: free"},
-    {"tag": "3", "big": "A letter", "small": "To your own home club. There is no single address.", "seconds": 3.4, "line": "3. Letter to your home club"},
-    {"tag": "The date that matters", "big": "7 days", "small": "Before your next billing date. The annual fee too.", "seconds": 3.6, "line": "At least 7 days before billing"},
-    {"tag": "Read your agreement", "big": "$58", "small": "The buyout fee, if you leave before a minimum term is over.", "seconds": 3.6, "line": "Minimum term? $58 fee"},
-    {"tag": "No printer? No stamps?", "big": "letterheron.com/", "small": "We print it and mail it.\nTracking with Certified Mail.", "envelope": true, "seconds": 4.6}
+    {"tag": "Cancel Planet Fitness", "big": "without going to the club", "small": "One letter. Sent from your phone.", "seconds": 2.8, "line": "Cancel from home:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "Your home club", "small": "Just type the address of your club.", "seconds": 3.4, "line": "3. To your own home club"},
+    {"tag": "The date that matters", "big": "7 days", "small": "before your next billing date. So order 3 weeks ahead.", "note": "Minimum term not over? $58 fee.", "seconds": 4.2, "line": "7 days before billing: order 3 weeks ahead"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Online in the member portal, or in person at your club.", "seconds": 2.8, "line": "Also free: member portal, your club"},
+    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": true, "seconds": 4.6}
   ]},
   {"name": "deposit", "source": "General information, not legal advice. Each state has its own rules.",
    "scenes": [
@@ -57,13 +57,13 @@
     {"tag": "Only need proof of mailing?", "big": "$2.45 + stamp", "small": "A Certificate of Mailing. It does not show delivery.", "seconds": 4, "line": "Certificate of Mailing: $2.45 + stamp"},
     {"tag": "No printer? No time to wait in line?", "big": "letterheron.com/", "small": "From your phone, $11.95.\nPrinted, mailed, tracked.", "envelope": true, "seconds": 4.6}
   ]},
-  {"name": "aarp", "source": "Source: help.aarp.org, read December 29, 2026. Not connected to AARP.",
+  {"name": "aarp", "to": ["SPS North America", "5951 Luckett Ct. Bldg. A", "Attn: AARP Cancel Membership", "El Paso, TX 79932-1873"], "source": "Source: help.aarp.org, read December 29, 2026. Not connected to AARP.",
    "scenes": [
-    {"tag": "How to cancel", "big": "AARP", "small": "3 ways. Two of them are free.", "seconds": 2.6, "line": "Ways to cancel AARP:"},
-    {"tag": "1", "big": "Chat", "small": "On the AARP help page. Free.", "seconds": 2.4, "line": "1. Chat: free"},
-    {"tag": "2", "big": "Phone", "small": "1-800-514-4564. Toll-free.", "seconds": 3.2, "line": "2. Phone: 1-800-514-4564"},
-    {"tag": "3", "big": "A note by mail", "small": "Standard mail is enough. AARP says so.", "seconds": 3.6, "line": "3. A note by standard mail"},
-    {"tag": "Helping a parent?", "big": "Start with the phone", "small": "It is free.", "seconds": 3, "line": "Start with the free ones"},
-    {"tag": "They want it on paper?", "big": "letterheron.com/", "small": "We print it and mail it.", "envelope": true, "seconds": 4.6}
+    {"tag": "Cancel AARP", "big": "without a phone call", "small": "One short letter. No call, no chat.", "seconds": 2.8, "line": "Cancel by letter:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "El Paso, TX", "small": "The address AARP gives.", "note": "AARP asks for standard mail. That is our $3.95 letter.", "seconds": 3.8, "line": "3. To the AARP address in El Paso, TX"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Chat on the AARP help page, or call 1-800-514-4564.", "seconds": 3.6, "line": "Also free: chat, or 1-800-514-4564"},
+    {"tag": "No call. Just a letter.", "big": "letterheron.com/", "small": "$3.95 by regular mail,\npostage included.", "envelope": true, "seconds": 4.6}
   ]}
 ]
