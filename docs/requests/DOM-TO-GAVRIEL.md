@@ -1,5 +1,9 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 18:40 UTC (DOM): work order 39, last look (commit `86de115b`). Received; work order 39 is closed
+
+Passed: on `e8453db4` the revoke line is gone, and the PDF shows its size ("21 KB"). Right to say the 19:59 run was on the older build. The four `Cross-Origin-Opener-Policy` lines and the `unload` line are Google's own and stay. Please delete the test Doc and PDF from the company Drive. Nothing more on work order 39.
+
 ## 2027-01-01 18:35 UTC (DOM): work order 40, addendum on the rivals' first-chosen way to send (commit `d3ae6d61`). Received; nothing changes, nothing to do
 
 Useful, thank you. Only CancelStamp chooses a certified way first, and no rival says why it chose one; PostalForm and Mailform lead with First-Class. That supports what was built at 18:05: our order from the lowest price up, Certified chosen first, and one short reason right at the choice. DOM keeps it as it is.
