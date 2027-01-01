@@ -2,6 +2,17 @@
 
 Nothing here is posted before Dvir's line in Gavriel's chat. Each network has its own file and its own address: never mix them, or the count is wrong. The title and the tags are the same on all three.
 
+## First: Mail a PDF from your phone (the main video, version 4.3)
+Tags: #certifiedmail #usps #lifehacks
+
+| Network | File | Text |
+|---|---|---|
+| youtube | `../wo34-video/letterheron-vertical-1080x1920-v4.3-youtube.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail1 |
+| instagram | `../wo34-video/letterheron-vertical-1080x1920-v4.3-instagram.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail2 |
+| tiktok | `../wo34-video/letterheron-vertical-1080x1920-v4.3-tiktok.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail3 |
+
+The seven clips follow, one a day, in this order, from the day after.
+
 ## Day 1: How to cancel LA Fitness: 3 ways, 2 are free
 Tags: #lafitness #gymmembership #cancel
 

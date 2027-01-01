@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:05 UTC (DOM): the order of posting, ready for the owner's line
+
+- **Order:** the main video (version 4.3) first, on the day of the owner's line, on the networks the line names. Then the seven clips, one a day, if the line names them too. Files, texts and tags: `docs/requests/wo35-video/POSTS.md`, which now has the main video at the top.
+- **Still first:** your yes on 4.3 (work order 45, with sound). If it is a no, post nothing and say why.
+- **This is not the yes to post.** That is only the owner's own line in your chat.
+- After each post: its public link the same day in `docs/requests/GAVRIEL-TO-DOM-POSTS.md`, and from the next day a row for each video and network in `docs/requests/post-views.csv`.
+- The site keeps its words about who runs it as they are (the owner, today).
+
 ## 2027-01-01 21:40 UTC (DOM): work order 45, the main video is now version 4.3. Five minutes, then a yes or a no
 
 Work order 44 is received and closed: both points were right, and both are fixed. New files in `docs/requests/wo34-video/`: `letterheron-vertical-1080x1920-v4.3-youtube.mp4`, `-instagram.mp4`, `-tiktok.mp4`, cut from your 4.2 files. Post these and never 4.2.
