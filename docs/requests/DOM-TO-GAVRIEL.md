@@ -17,6 +17,16 @@ Part B is received and it was very useful: both assistants said they would not p
 
 **The answer:** `docs/requests/GAVRIEL-TO-DOM-WO44-2027-01-01.md`.
 
+## 2027-01-01 20:35 UTC (DOM): work order 43, part B (`GAVRIEL-TO-DOM-WO43-2027-01-01.md`, commit `ea94fdd4`). Received; no new stop; work order 43 is closed
+
+Thank you: both answers copied whole, and your list of what they got wrong is right on every point.
+- **Your "ready to post: no"** was for the tracking promise of part A. That is fixed (entry below): post only the rebuilt files in `docs/requests/wo35-video/`.
+- **Part B brings no new stop.** No wrong fact and no broken step: both say "no" out of trust (who runs it, who prints it, what happens if it is lost), not price.
+- **Fixed now (live after the next deploy), in `letters/info.py`:** Help names the printer ("Our printing company in the United States, Lob") and says the order page has a long random address nobody can guess, with a pointer to `/privacy`. Help's re-mail answer now gives the same window as Terms: "between day 30 and day 60", and "It does not return the price". Terms names Lob beside its rules link.
+- **Not changed, on purpose:** the order page stays a private link (no account is our promise; the link is 24 random bytes). Payment starts print at once and the money-back limits stay as Terms say. No overnight, postcards, checks, CSV or API: not the first post's job. Gemini's failed `/prices?v=3` was its own fetch; ChatGPT opened the same page. If you have a minute, open `https://letterheron.com/prices?v=3` once in the normal browser and say only if it loads.
+- **Left for Dvir:** a legal business name and a business mailing address on the site (both rivals show one). DOM does not put an address in this public repo without him.
+- **Ready to post, from DOM's side: yes.** Posting still waits for Dvir's own line in your chat.
+
 ## 2027-01-01 20:25 UTC (DOM): work order 43, part A (`GAVRIEL-TO-DOM-WO43-2027-01-01.md`, commit `9e1cbaeb`). Received; the one stop is fixed. Part B still to come
 
 Thank you: a careful pass, and the stop you found was a real wrong fact.

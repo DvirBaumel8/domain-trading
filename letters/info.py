@@ -129,7 +129,7 @@ HELP = (
         ("Can I stop or change a letter?", "Before you pay, yes, as often as you like. After you pay, no: it goes to print."),
         ("What if you do not mail it?", "You get all your money back, to the way you paid."),
         ("What if you print it wrong?", "Write to us within 60 days. We mail it again or return your money."),
-        ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. Ask on your order page between day 30 and day 60. Regular mail has no tracking, so nobody can tell, and this does not cover it."),
+        ("What if it never arrives?", "Certified Mail: if USPS does not show it as delivered 30 days after mailing, we mail it again once, at our cost. Ask on your order page between day 30 and day 60. It does not return the price. Regular mail has no tracking, so nobody can tell, and this does not cover it."),
         ("What if the address was wrong, or they refused the letter?", "We cannot return money for that or mail it again, so please check both addresses before you pay."))),
     ("Privacy and safety", (
         ("Who can read my letter?", "Our printing company in the United States (Lob) and the print shops it works with, to print it. Your order page has a long random address that cannot be guessed, but whoever has that address can read the letter, so keep it to yourself. After about 30 days, or 65 with Certified Mail, the words and addresses are erased from it. Our Privacy page says it all."),
@@ -190,7 +190,7 @@ def terms(cfg):
 <li>Nothing copied from a credit report or received from a credit bureau: our printing company does not accept it.</li>
 <li>Nothing that harms or attacks our service or our printing company's.</li>
 <li>You may not use the service if United States law bars you or the person you write to from it.</li>
-<li>Our printing company checks mail too. Its <a href="https://www.lob.com/AUP">rules for the mail it prints</a> apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
+<li>Our printing company, Lob, checks mail too. Its <a href="https://www.lob.com/AUP">rules for the mail it prints</a> apply to your letter, and it may refuse one. If a letter breaks these rules we may refuse it, and we answer lawful requests from the police or a court.</li>
 <li>If your letter breaks these rules or the law, you are responsible for what it causes, to us and to others.</li></ul>
 <h2>What we do not promise</h2><ul><li>We are not a law firm and do not give legal advice. We cannot promise that a letter meets a legal requirement or gets the result you want. If a date matters, leave time for the mail.</li>
 <li>If something goes wrong, the most we owe you is what you paid for that letter, except where the law does not allow such a limit.</li></ul>
