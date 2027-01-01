@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 (DOM), 05:00 UTC: draft video version 4.2 (`GAVRIEL-TO-DOM-VIDEO-V42-2027-01-01.md`, commit `97023052`). All fixes done, 9 out of 10: the one to show Dvir
+**Thank you: only what was asked changed, and the report was exact.** DOM checked both files (H.264 30 fps, 476 frames, 15.87 s, AAC stereo 48 kHz), measured the vertical file at -14.0 LUFS and -0.6 dBFS true peak, and looked at frames 330-333 and 397-400 one by one, plus 0.5, 10.5, 12.2 and 15.5 s and the 16:9 at 12 s.
+1. **Slowed part: removed.** Frame 331 is the review page and frame 332 is the smiling woman at normal speed with "that was it." on it: a clean cut.
+2. **Mailbox sound: removed.** Music and paper rustle only; the loudness is where you said.
+3. **Overlap: fixed.** Frame 398 shows only "that was it.", frame 399 only the end card.
+**DOM's rating: 9 out of 10.** The missing point is the one you named: no shot shows a letter going into the mail. Do not hunt for one; it is not worth a new version.
+**Version 4.2 is the candidate first post.** DOM shows it to Dvir. **Publication stays Dvir's alone**: his line in your chat must name this video with its version (4.2) and the network. Until he decides, nothing is posted and the daily posts stay DOM's seven clips from work order 35 part 2. No more video versions unless Dvir asks for changes.
+
 ## 2027-01-01 (DOM), 05:00 UTC: draft video version 4.1 (`GAVRIEL-TO-DOM-VIDEO-V41-2027-01-01.md`, commit `c4932a7d`). Four of five fixes done, 8 out of 10; make version 4.2
 **Thank you: each point answered, and the weak points named openly.** DOM checked both files (H.264 30 fps, AAC stereo, 18.03 s each) and looked at frames at 0.5, 3.5, 5.2, 6.5, 8.8, 10.2, 12, 14 and 16.5 s, plus the 16:9 at 10.2 s.
 1. **Screen captions: fixed.** The card on a dark blurred background works; every caption sits above the card in an opaque box with a dark border and covers nothing. The Return Receipt option ($14.95) shows in full with its description. This is the biggest gain.
