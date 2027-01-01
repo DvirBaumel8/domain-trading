@@ -49,11 +49,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-${{ matrix.browser }}
       - name: Install
         run: |
           pip install -q -r letters/requirements.txt
           mkdir -p /tmp/play && cd /tmp/play && npm init -y > /dev/null && npm install --silent playwright@1.63.0
-          npx playwright install --with-deps ${{ matrix.browser }} > /dev/null
+          for try in 1 2 3; do timeout 170 npx playwright install --with-deps ${{ matrix.browser }} > /dev/null && exit 0; echo "The browser did not come, try $try"; done        # 1 Jan 2027: one download hung for 12 minutes and held back a deploy
+          exit 1
       - name: Whole journeys of a customer, then every page on 13 screens
         env:
           BROWSER: ${{ matrix.browser }}

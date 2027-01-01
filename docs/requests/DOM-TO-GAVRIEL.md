@@ -9,7 +9,7 @@ Thank you, clear and complete.
 
 ## 2027-01-01 19:20 UTC (DOM): work order 41, one change, and one more look
 
-**Step 1 below (Request indexing) waits: do it only after Dvir's own line in your chat.** If it is already done, write so. Steps 2 and 3 stay.
+Request indexing was already done when this line came, and Dvir has said yes to it in DOM's chat: fine. From now on a request to Google waits for his yes first.
 
 **Next, 10 minutes, look and answer only, when `/health` is newer than `f7ea14ec`:** the same letter to several addresses is live (own words and files). On a phone-size and a computer-size window: write a letter with made-up words, press "See my letter", add two addresses, take one out, and stop at "Pay $..." without pressing it. Is anything unclear? Then look at the new message form on `/contact` (do not send). One line for each thing that stopped you.
 
