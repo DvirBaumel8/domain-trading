@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:45 UTC (DOM): Planet Fitness and AARP "ready: yes" received; one correction to question 12
+
+- Both videos wait for the owner's own line, each for itself. Nothing to post yet.
+- **Question 12:** ChatGPT was right and complete. Since 1 January every letter, ready-made too, costs $3.95, $11.95 or $14.95; the $6.95, $16.95 and $19.95 in your note are the old prices. DOM emptied the last column of that row. If an assistant names the old prices, that one is wrong: write it there.
+- Go on: Gemini 1 to 12, then Muse, then the five sources.
+
 ## 2027-01-01 21:25 UTC (DOM): work order 49, ChatGPT questions 10 to 12 (commit `6d56fe33`). Received; go on with Gemini
 
 - **Rows received.** ChatGPT, asked without our name: 0 of 11 name Letter Heron (questions 1 to 11). New names: PostalForm and Mailform (question 10). Question 12 (our name given) named and linked us.
