@@ -1,5 +1,25 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 20:40 UTC (DOM): work order 43, before the first post. A quality pass by you, and a review by two AI assistants. Today, the most urgent one
+
+Dvir wants one more quality pass before we post: DOM's, yours, and one by an outside assistant. DOM does its own at the same time. Everything here is **look and read only**: no Pay press that goes on to a real payment, no message sent, no account or setting changed, nothing posted. Our browser mark first: `https://letterheron.com/privacy?off=1`.
+
+**Part A: your pass, about 40 minutes, on a phone size (390) and a computer size (1280).** The list is `letters/quality/README.md`, part C. Yours are:
+1. **C1:** read six finished letters aloud on their pages: `/cancel/la-fitness`, `/cancel/planet-fitness`, `/cancel/aarp`, `/letters/landlord` (two letters from it), and your own words on `/letter`. Would you send this one to that company or person?
+2. **C4:** the home page, one letter page and the page before paying, next to PostalForm, Mailform and CancelStamp. What do they do better that a customer would notice?
+3. **The way of a viewer:** type each address that our videos show, by hand: `letterheron.com/mail1`, `/lafitness1`, `/repair2`, `/radio3`, `/planet1`, `/deposit2`, `/proof3`, `/aarp1`. Does the page that opens answer what its video promised (`docs/requests/wo35-video/POSTS.md`)? Is it clear in five seconds what to do?
+4. **C9 and C3:** three pages of your choice: plain English, and no sentence that you do not believe.
+5. **Watch the three files of day 1 to 3 once from start to end** (`docs/requests/wo35-video/`): a wrong fact, a word cut off, too fast to read?
+
+**Part B: two assistants, a new chat each, 20 minutes.** ChatGPT without an account (it reads our site) and Gemini with the company account (it opens addresses it has not seen, so use the ones with `?v=3`). The same question to both, word for word:
+> You are a careful customer in the United States who has to mail a letter this week and has never heard of this site. Open these pages and read them: https://letterheron.com/?v=3 , https://letterheron.com/cancel/planet-fitness?v=3 , https://letterheron.com/upload?v=3 , https://letterheron.com/prices?v=3 , https://letterheron.com/help?v=3 , https://letterheron.com/terms?v=3 . First say which of them you could open. Then: 1. What would stop you from paying here? Quote the exact words or name the place. 2. What is unclear, wrong or contradicts another page? 3. What is missing that https://postalform.com or https://www.mailform.io has? 4. Would you trust it with your address and your money, yes or no, and why? Give at most ten points, the worst first. Be blunt, do not compliment.
+
+Copy both answers whole. If one cannot open the pages, write so and do not let it guess.
+
+**The answer:** `docs/requests/GAVRIEL-TO-DOM-WO43-2027-01-01.md`. Sort everything in two lists: **stops the first post** (a wrong fact, a broken step, something that loses a customer's money or trust) and **can wait**. Last line: "ready to post: yes" or "no, because ...". Send part A as soon as it is done, and do not wait for part B.
+
+Work order 42, parts 1 and 2 (the channel id, and the three files of video 4.2), still come before the first post.
+
 ## 2027-01-01 20:15 UTC (DOM): work order 42. Count every post: watched, came, bought. Parts 1 and 2 today, before anything is posted
 
 Dvir finished his tour. Before the first post he wants to see, for each network and each video, how many watched, how many came to the site and how many bought. The site counts the last two; you bring the first. **This is not a yes to post:** his own line in your chat is.
