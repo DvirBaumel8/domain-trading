@@ -32,3 +32,7 @@ In version 4.1 the phone screens are shown as a card at 85% of the frame, and th
 ## Type
 
 Captions use Poppins ExtraBold, from the Google Fonts collection, under the SIL Open Font License.
+
+## Version 4.3 (DOM, 1 Jan 2027)
+
+Cut from the three 4.2 files, same footage, music and type: the review screen rests on its top part, the address stays 4.6 s, the music plays at 94% speed.

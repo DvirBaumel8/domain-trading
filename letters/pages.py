@@ -60,7 +60,7 @@ def home(cfg):
 <ul class="facts"><li>{facts}</li><li>Pay by credit or debit card, or PayPal</li><li>No account, no subscription</li><li>Read it before you pay</li></ul></div>{_art()}</section>
 {search}{popular}
 <h2>How it works</h2><div class="grid">{three}</div>
-<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, {dollars(config.PRICES["certified"])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
+<h2>Regular mail, or proof that it arrived</h2><div class="pair"><p class="lead">Regular mail is right for most letters. <a href="/certified-mail">Certified Mail</a>, {dollars(config.PRICES["certified"])}, adds a USPS tracking number, and Return Receipt adds the signature of the person who received it. A certified letter that does not arrive is <a href="/terms#second">mailed again once, at our cost, if you ask between day 30 and day 60</a>. <a href="/prices">See all prices</a>.</p>{RECORD}</div>
 {ready}{official}
 <h2>Before you send</h2>{questions(START)}<p><a href="/help">More questions</a></p>""", index=True, path="/", wide=True,
                 data={"@context": "https://schema.org", "@graph": [        # WebSite: the name Google shows for us, and only the home page may say it

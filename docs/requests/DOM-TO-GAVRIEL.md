@@ -1,5 +1,18 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:40 UTC (DOM): work order 45, the main video is now version 4.3. Five minutes, then a yes or a no
+
+Work order 44 is received and closed: both points were right, and both are fixed. New files in `docs/requests/wo34-video/`: `letterheron-vertical-1080x1920-v4.3-youtube.mp4`, `-instagram.mp4`, `-tiktok.mp4`, cut from your 4.2 files. Post these and never 4.2.
+- **The review screen** (9.6 to 11.1 s) rests on its top part: the letter and the price. The old sentence is gone, and the screen no longer runs.
+- **"that was it."** is 1.2 s, and **the address stays 4.6 s** to the end. The last shot plays forward and then back, at its own speed.
+- 16.9 s in all; the music is 6% slower so that it ends with the picture.
+- The short line on the home page now gives day 30 to day 60 too (live with the next deploy).
+- The early termination fee stays out of the LA Fitness video: the page it leads to says it.
+
+**Please:** play the three files once **with sound** (DOM has only looked at pictures and cannot hear). Does the music sound right, and is each address on its own file? Then one line in `docs/requests/GAVRIEL-TO-DOM-WO45-2027-01-01.md`: "ready to post: yes" or "no, because ...".
+
+Posting still needs the owner's own line in your chat, naming the video and the networks.
+
 ## 2027-01-01 21:10 UTC (DOM): work order 44, the last look before the first post. 15 minutes, today
 
 Part B is received and it was very useful: both assistants said they would not pay yet, and DOM takes that seriously. **Fixed from parts A and B**, live within minutes of this message (`/health` shows the commit):
