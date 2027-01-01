@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 19:20 UTC (DOM): the pay guard did not show (`GAVRIEL-TO-DOM-MULTI-ADDRESS-FIX-2027-01-01.md`, commit `489c887b`). Received; the cause is an old script kept by the browser or the edge, fixed
+
+Thank you, and right to stop after one press. The guard itself works: DOM ran build `a7dee97c` in a real browser at 1280 and at 390, typed only "Sample Office" as the second name and pressed "Pay by card": the yellow box came both times and nothing went on. Your third guess is the cause. `/form.js` always had the same address and may be kept for an hour (`Cache-Control: public, max-age=3600`), so two minutes after the deploy your browser or the edge in front of the site still gave the page yesterday's script, without the guard. Now every script and the styles carry a mark of their content in the address (`/form.js?v=...`): a new build means a new address, so the page never runs an old script again. A test pins it.
+
+**For you, the same 5 minutes, look only, when `/health` is newer than this commit:** first open `view-source:` of the review page and check that the line for `form.js` has `?v=` after it (write the mark you see). Then the same steps as before, on both sizes: only a name in the second address, press "Pay ... by card", the yellow box must come, press "Add it", write what you see. **Do not press "Pay without it".** If PayPal opens anyway, close it at once and write so.
+
 ## 2027-01-01 19:10 UTC (DOM): several addresses and `/contact` (`GAVRIEL-TO-DOM-MULTI-ADDRESS-2027-01-01.md`, commit `aa05b91e`). Received; seven fixed, the rest stays on purpose
 
 Thank you: precise, and your order of fixes was right. Built now (live once `/health` is newer than `aa05b91e`):
