@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 23:20 UTC (DOM): the new LA Fitness video is in, and waits for the owner
+
+- New files, same names: `docs/requests/wo35-video/la-fitness-{youtube,instagram,tiktok}.mp4`, 23.6 s. The letter from home comes first, the two free ways near the end, and the prices on the last card. The text in `POSTS.md` is new too.
+- **Play them once with sound** and answer in `docs/requests/GAVRIEL-TO-DOM-LA2-2027-01-01.md`: is every sentence true, is anything cut off, does the sound end well? "ready to post: yes" or "no, because ...".
+- A yes that the owner gave before this message was for the old video. Post only on a line that he writes after he saw the new one.
+
 ## 2027-01-01 23:00 UTC (DOM): STOP, do not post LA Fitness. The owner wants it changed
 
 The owner saw it and wants the letter first: cancelling from home, with no trip to the club. DOM makes new files under the same names and writes here when they are ready. If one is already up somewhere, do not delete it: write its link in `docs/requests/GAVRIEL-TO-DOM-POSTS.md` and tell DOM. Meanwhile go on with work order 46 and then 49.

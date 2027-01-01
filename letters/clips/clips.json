@@ -1,12 +1,13 @@
 [
   {"name": "la-fitness", "source": "Source: lafitness.com, read December 29, 2026. Not connected to LA Fitness.",
    "scenes": [
-    {"tag": "How to cancel", "big": "LA Fitness", "small": "3 ways. Two of them are free.", "seconds": 2.6, "line": "Ways to cancel LA Fitness:"},
-    {"tag": "1", "big": "Your online account", "small": "Free. Try this first.", "seconds": 2.6, "line": "1. Online account: free"},
-    {"tag": "2", "big": "The front desk of a club", "small": "Free. Ask for it in writing.", "seconds": 2.8, "line": "2. At a club: free"},
-    {"tag": "3", "big": "A letter", "small": "PO Box 54170\nIrvine, CA 92619", "note": "LA Fitness recommends registered or certified mail.", "seconds": 4, "line": "3. Letter: PO Box 54170, Irvine, CA 92619"},
-    {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 4, "line": "Postmark: 5 business days before billing"},
-    {"tag": "No printer? No stamps?", "big": "letterheron.com/", "small": "We print it and mail it.\nTracking with Certified Mail.", "envelope": true, "seconds": 4.6}
+    {"tag": "Cancel LA Fitness", "big": "without leaving home", "small": "One letter. No trip to the club.", "seconds": 2.8, "line": "Cancel from home:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "PO Box 54170", "small": "Irvine, CA 92619", "note": "LA Fitness recommends registered or certified mail.", "seconds": 3.4, "line": "3. To PO Box 54170, Irvine, CA 92619"},
+    {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 3.6, "line": "Postmark: 5 business days before billing"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Your online account, or the front desk of a club.", "seconds": 2.8, "line": "Also free: online account, front desk"},
+    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": true, "seconds": 4.6}
   ]},
   {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.",
    "scenes": [

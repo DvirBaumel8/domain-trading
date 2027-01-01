@@ -2,7 +2,7 @@
  "networks": {"youtube": "1", "instagram": "2", "tiktok": "3"},
  "posts": [
   {"id": "video-4.2", "code": "mail", "page": "/", "title": "Mail a PDF from your phone", "tags": "#certifiedmail #usps #lifehacks"},
-  {"id": "la-fitness", "code": "lafitness", "page": "/cancel/la-fitness", "title": "How to cancel LA Fitness: 3 ways, 2 are free", "tags": "#lafitness #gymmembership #cancel"},
+  {"id": "la-fitness", "code": "lafitness", "page": "/cancel/la-fitness", "title": "Cancel LA Fitness without leaving home", "tags": "#lafitness #gymmembership #cancel"},
   {"id": "landlord-repair", "code": "repair", "page": "/home/repair-request", "title": "Landlord ignores repairs? Your letter in 4 lines", "tags": "#renters #landlord #apartment"},
   {"id": "siriusxm", "code": "radio", "page": "/cancel", "title": "Do not pay anyone to cancel SiriusXM", "tags": "#siriusxm #subscriptions #cancel"},
   {"id": "planet-fitness", "code": "planet", "page": "/cancel/planet-fitness", "title": "How to cancel Planet Fitness: 3 ways", "tags": "#planetfitness #gymmembership #cancel"},

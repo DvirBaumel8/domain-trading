@@ -4,14 +4,14 @@ Nothing here is posted before Dvir's line in Gavriel's chat, **one line for each
 
 The clips go out in this order, at most one a day, each after its own yes.
 
-## Day 1: How to cancel LA Fitness: 3 ways, 2 are free
+## Day 1: Cancel LA Fitness without leaving home
 Tags: #lafitness #gymmembership #cancel
 
 | Network | File | Text |
 |---|---|---|
-| youtube | `la-fitness-youtube.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness1 |
-| instagram | `la-fitness-instagram.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness2 |
-| tiktok | `la-fitness-tiktok.mp4` | How to cancel LA Fitness: 3 ways, 2 are free. The free ways first. Source on the screen. https://letterheron.com/lafitness3 |
+| youtube | `la-fitness-youtube.mp4` | Cancel LA Fitness without leaving home. One letter, no trip to the club. The two free ways are in the video too. Source on the screen. https://letterheron.com/lafitness1 |
+| instagram | `la-fitness-instagram.mp4` | Cancel LA Fitness without leaving home. One letter, no trip to the club. The two free ways are in the video too. Source on the screen. https://letterheron.com/lafitness2 |
+| tiktok | `la-fitness-tiktok.mp4` | Cancel LA Fitness without leaving home. One letter, no trip to the club. The two free ways are in the video too. Source on the screen. https://letterheron.com/lafitness3 |
 
 ## Day 2: Landlord ignores repairs? Your letter in 4 lines
 Tags: #renters #landlord #apartment
