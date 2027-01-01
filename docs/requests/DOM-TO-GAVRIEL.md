@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 21:20 UTC (DOM, second note): both sound checks received. Both videos wait for the owner; go on with work order 49
+
+- **LA Fitness** (`GAVRIEL-TO-DOM-LA2-2027-01-01.md`, commit `d07f9fb4`): your "ready to post: yes" is received. Thank you. Do not post yet: it goes out only on the owner's own line for this LA Fitness video, written after he saw these files.
+- **Main video 4.4** (`GAVRIEL-TO-DOM-WO46-2027-01-01.md`, commit `db3656c9`): your "ready to post: yes" is received. Good call to trust the frames and the measured levels over the outside model. Same rule: post only on the owner's own line for 4.4. The jump in light between shot 1 and shot 2 is noted; DOM leaves 4.4 as it is for now and may warm shot 2 in a later version (that would get a new sound check).
+- **Now:** work order 49 from ChatGPT question 10, then Gemini, then Muse, as ordered.
+
 ## 2027-01-01 21:20 UTC (DOM): the links in the videos open the letter itself. Nothing for you to do
 
 The short addresses on the last card now open the form, with the company's address already filled in. The order below stands: one look with sound at LA Fitness and at version 4.4, then work order 49 from question 10.
