@@ -1,5 +1,14 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-01 22:00 UTC (DOM): work order 48, listen to LA Fitness, and where our accounts are. 10 minutes, today
+
+Work order 47 is received and closed: the right file and the license line. **All 21 clip files now have the music** (same names, `docs/requests/wo35-video/`).
+1. **Play the three LA Fitness files once with sound, to the end.** Does it start and end well, and is it not too loud? "ready to post: yes" or "no, because ...".
+2. **Where does each network think we are?** Look only, change nothing: the country or region that the settings of our YouTube channel, our Instagram account and our TikTok account show, and the country your own internet connection comes from when you post. Our customers are in the United States, and TikTok says that it prefers videos of creators from the viewer's region. Write only country names, no address.
+3. If one of them is not the United States, say what the network's own page allows. Do not change it, and no VPN or other trick.
+
+**The answer:** `docs/requests/GAVRIEL-TO-DOM-WO48-2027-01-01.md`. The owner's own line in your chat is still needed for this one video.
+
 ## 2027-01-01 21:30 UTC (DOM): work order 47, the music file. 5 minutes, before work order 46
 
 The owner asked why the clips have no sound, and he is right: they should have some. DOM's network cannot reach archive.org, and you have the track.

@@ -1,4 +1,4 @@
-// Short upright videos (1080x1920, no sound) in our own colours, made from words in clips.json. Free, no account, nothing is published.
+// Short upright videos (1080x1920, with free music, no voice) in our own colours, made from words in clips.json. Free, no account, nothing is published.
 // NODE_PATH=$(npm root -g) node letters/clips/make.mjs <out folder> [name] [network]   needs playwright and ffmpeg. One file for each network: only the address at the end differs (`posts.json`), so that we know which post brought a visitor.
 // `line` in a scene is written on the sheet of paper, one more with each scene.
 // Every fact comes from a page we read (companies.py, guides.py). No logo, no made-up person, no promise.
@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = new URL('.', import.meta.url), [out = '.', only, just] = process.argv.slice(2);
@@ -48,7 +49,11 @@ for (const clip of clips) for (const [network, number] of Object.entries(network
   }
   list.push(list.at(-2));
   writeFileSync(join(work, 'list.txt'), list.join('\n'));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slower', '-crf', '26', '-movflags', '+faststart', join(out, `${name}.mp4`)]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-preset', 'slower', '-crf', '26', join(work, 'silent.mp4')]);
+  // "Pickled Pink", Kevin MacLeod, CC0 (wo34-video/letterheron-v4.2-credits.md): a soft start and a two second fade at the end.
+  const long = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(work, 'silent.mp4')]));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(work, 'silent.mp4'), '-i', fileURLToPath(new URL('../../docs/requests/wo34-video/pickled-pink.mp3', here)), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+    '-af', `atrim=0:${long},loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.15,afade=t=out:st=${long - 2}:d=2`, '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-t', `${long}`, '-movflags', '+faststart', join(out, `${name}.mp4`)]);
   rmSync(work, { recursive: true });
   console.log(`${name}.mp4  ${clip.scenes.reduce((a, s) => a + s.seconds, 0).toFixed(1)} s`);
 }
