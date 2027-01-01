@@ -30,6 +30,7 @@ const wrong = new Map(), note = (what, screen) => wrong.set(what, [...(wrong.get
 await demo(8947, async (browser, URL_) => {
   const one = async ([name, screen]) => {
     const page = await (await browser.newContext(as(screen))).newPage();
+    page.setDefaultNavigationTimeout(60000);
     let at = '';
     page.on('pageerror', (e) => note(`${at}: script error: ${e.message}`, name));
     for (at of PAGES) {
@@ -47,8 +48,9 @@ await demo(8947, async (browser, URL_) => {
     if (folder) await page.screenshot({ path: join(folder, `${name}-order.png`), fullPage: true });
     await page.context().close();
   };
-  const all = Object.entries(SCREENS);
-  await Promise.all([0, 1, 2, 3].map(async (i) => { for (let j = i; j < all.length; j += 4) await one(all[j]); }));
+  // Firefox has no phone mode, so there only the computers say something new; and it is slow to start on GitHub's small machines.
+  const all = Object.entries(SCREENS).filter(([name]) => ENGINE !== 'firefox' || !PHONES.includes(name)), lanes = ENGINE === 'firefox' ? 1 : 4;
+  await Promise.all([...Array(lanes).keys()].map(async (i) => { for (let j = i; j < all.length; j += lanes) await one(all[j]); }));
   for (const [what, on] of wrong) console.log(`${what} | ${on.length === all.length ? 'every screen' : on.join(', ')}`);
   console.log(`${ENGINE}: ${all.length} screens, ${PAGES.length} pages and one order on each: ${wrong.size ? `${wrong.size} problems` : 'all good'}`);
 });

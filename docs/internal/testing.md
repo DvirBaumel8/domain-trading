@@ -20,7 +20,7 @@
 | Storm (chaos) | 250 orders while everything fails at random: no money and no letter is lost | one, with a new random seed when it changes | every push |
 | The real image | the server as it runs on the VM takes a demo order | one or two | every push |
 | Browser journeys (Playwright) | a customer from the first page to "paid", with a PDF, photos, a broken connection, without scripts | **few: 8 to 15.** One for each way to pay us or to get stuck | every push, in the engines of Chrome, Safari and Firefox; red stops the deploy |
-| Screens | 19 pages on 13 phones, tablets and computers | one line for each new kind of page | every push |
+| Screens | 19 pages on 13 phones, tablets and computers (in Firefox only the 3 computers) | one line for each new kind of page | every push |
 | Load | 40 visitors at once: nothing fails, 95 of 100 answers within a second | one | before a push of ours, and weekly |
 | Live look | every page of the live site, links, speed, the doors for assistants | grows with `letters/quality/README.md` | after every deploy, and weekly |
 | Broken on purpose (mutation) | do the tests notice when the money code is broken? | the files `service.py` and `vendors.py` | monthly, and after a change of how money moves |
