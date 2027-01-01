@@ -748,6 +748,16 @@ class Flow(unittest.TestCase):
                 dated = {"first_class"} | ({"certified"} if proof == "certified_receipt" else set())
             self.assertEqual(set(config.prices(kind)), set(config.SERVICES) - dated, kind)
 
+    def test_a_company_that_takes_regular_mail_starts_on_it_and_the_page_says_why(self):
+        cfg, said = config.Config({"LETTERS_OFFER": "plain"}), {"aarp", "eos-fitness", "simplisafe", "workout-world"}
+        self.assertEqual({s for s, c in companies.COMPANIES.items() if c.get("regular")}, said)          # a new one only after we read it on the company's own page
+        for kind, k in letter.KINDS.items():
+            if "slug" in k:
+                page, regular = pages.form(cfg, kind, {}, {}), k["slug"] in said
+                self.assertEqual('value="first_class" checked' in page, regular, kind)
+                self.assertEqual("accepts regular mail. Certified Mail is for your own proof." in page, regular, kind)
+                self.assertEqual(config.prices(kind).get("certified_receipt"), config.PRICES["certified_receipt"])
+
     def test_emails_say_what_happened_once_and_only_when_asked(self):
         class Mail:
             def __init__(self, *answers):

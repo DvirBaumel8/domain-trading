@@ -4,7 +4,7 @@ Rules: a company is here only when DOM or Gavriel read its own page or contract 
 Facts are said in our own words and nothing is added from memory or from another site. The other ways to cancel come first, also when they are free.
 `office` is filled in for the customer, who can change it: the contract in their hand wins. No office: the address is in their own contract.
 `ways`: the free ways it names besides a letter. `counts`: the day a letter counts from, "postmark" or "arrival", only when its text says so.
-`proof`: the company asks for certified mail, so regular mail is not sold; "certified_receipt" when it asks for a return receipt too. No logos, and never a word that we are connected to them.
+`proof`: the company asks for certified mail, so regular mail is not sold; "certified_receipt" when it asks for a return receipt too. `regular`: the company itself says that regular mail is enough and recommends nothing dearer, so the form starts on it. No logos, and never a word that we are connected to them.
 Read each page again every six months. Left out on purpose, after reading (29 Dec 2026): American Home Shield (phone only), SiriusXM (phone or chat),
 First American Home Warranty (written, but to an email), Consumer Reports (two addresses on its own site that do not agree), Frontier (a letter only after a breach), DIRECTV, ADT and Xfinity (no letter among their ways),
 24 Hour Fitness and Crunch (their pages name no letter and no address: each club or agreement decides). Work order 24, Gavriel, 29 Dec 2026.
@@ -136,7 +136,7 @@ COMPANIES = {
         "source": "https://www.planetfitness.com/about-planet-fitness/customer-service", "read": "2026-12-29"},
     "eos-fitness": {
         "ways": ("in person", "email", "online"), "counts": "",
-        "name": "EoS Fitness", "what": "gym membership", "side": "Gym name",
+        "name": "EoS Fitness", "what": "gym membership", "side": "Gym name", "regular": True,
         "office": ("EoS Fitness", "3200 N. Central Ave.", "Suite 2225", "Phoenix", "AZ", "85012"),
         "short": "You can cancel in person at a club, by first-class mail, by email from the address EoS has on file, or online. The address filled in is the one in EoS's Arizona and Texas agreements.",
         "facts": (("Ways to cancel", "In person at an EoS Fitness club, a signed and dated written notice by first-class mail, an email from the address on file, or online at myiclubonline.com."),
@@ -149,7 +149,7 @@ COMPANIES = {
         "source": "https://marketingsftp.blob.core.windows.net/non-website-assets/20261023-TX-month-to-month.pdf", "read": "2026-12-29"},
     "aarp": {
         "ways": ("chat", "phone"), "counts": "",
-        "name": "AARP", "what": "AARP membership", "side": "Company name",
+        "name": "AARP", "what": "AARP membership", "side": "Company name", "regular": True,
         "office": ("SPS North America", "5951 Luckett Ct. Bldg. A", "Attn: AARP Cancel Membership", "El Paso", "TX", "79932-1873"),
         "short": "You can cancel in a chat on AARP's help site, by phone (toll-free), or by a note sent by standard mail. Chat and phone are free.",
         "facts": (("Ways to cancel", "A chat with a representative on AARP's help page, a phone call to 1-800-514-4564 (toll-free), or a cancellation request by standard mail."),
@@ -319,7 +319,7 @@ COMPANIES = {
         "source": "https://client2.abcfinancial.com/abcLiveDocsTemp/_clients/cancel_policies/40005CAN.pdf", "read": "2026-12-31"},
     "workout-world": {
         "ways": ("email",), "counts": "postmark",
-        "name": "Workout World", "what": "Workout World membership", "side": "Gym name",
+        "name": "Workout World", "what": "Workout World membership", "side": "Gym name", "regular": True,
         "office": ("ABC Fitness Solutions, LLC", "PO Box 6800", "", "Sherwood", "AR", "72124"),
         "short": "You can cancel by email, which is free, or by regular or certified mail to the billing company, ABC Fitness. The notice period is 45 days, longer than at most gyms.",
         "facts": (("Ways to cancel", "Email, regular mail or certified mail to ABC Fitness, which handles the billing."),
@@ -418,7 +418,7 @@ COMPANIES = {
         "source": "https://www.ufcgym.com/contact", "read": "2026-12-31"},
     "simplisafe": {
         "ways": ("phone",), "counts": "",
-        "name": "SimpliSafe", "what": "alarm monitoring service", "side": "Company name",
+        "name": "SimpliSafe", "what": "alarm monitoring service", "side": "Company name", "regular": True,
         "office": ("SimpliSafe, Inc.", "100 Summer Street", "3rd Floor", "Boston", "MA", "02110"),
         "short": "You can cancel by phone or by a letter to SimpliSafe's main office. Phone is free. SimpliSafe may check with you that the request is really yours.",
         "facts": (("Ways to cancel", "Customer Support by phone at 1-800-548-9508, regular mail or overnight delivery to the main office, or another way SimpliSafe offers in its app."),

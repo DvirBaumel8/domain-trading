@@ -30,12 +30,13 @@ ORDER = {       # what is on sale, and the first is the one chosen
 
 
 def prices(kind):
-    """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it (with return receipt, only that way)."""
+    """A state that names certified mail with return receipt is sold only that way, and a company that names certified mail never without it (with return receipt, only that way). A company that says itself that regular mail is enough starts on it (`regular`; Dvir, 1 Jan 2027)."""
     if kind in library.LETTERS:
         regular = kind in library.REGULAR_FIRST or library.LETTERS[kind][0] in library.REGULAR_GROUPS
         return {s: PRICES[s] for s in (REGULAR if regular else PROOF)}
-    found = {s: PRICES[s] for s in ORDER[kind.split("-")[0]]}
-    proof = companies.COMPANIES.get(kind.removeprefix("company-"), {}).get("proof")
+    company = companies.COMPANIES.get(kind.removeprefix("company-"), {})
+    found = {s: PRICES[s] for s in (REGULAR if company.get("regular") else ORDER[kind.split("-")[0]])}
+    proof = company.get("proof")
     if proof:
         return {s: cents for s, cents in found.items() if SERVICES[s]["extra"] and (proof is True or s == proof)}
     law = timeshare.LAWS.get(kind.removeprefix("timeshare-")) if kind.startswith("timeshare-") else None

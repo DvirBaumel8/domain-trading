@@ -37,7 +37,7 @@ Last full pass: see the log at the end.
 | | Check | How |
 |---|---|---|
 | C1 | **Read the finished letters aloud.** Would you send this one to that person? | the sample on each letter page. 1 Jan 2027: a condolence letter began "To The Example Family:" and ended "Thank you" |
-| C2 | Our advice and our form agree | the page says that regular mail is enough, and the form does not start on the dearer one. Open since 1 Jan 2027: Dvir decides |
+| C2 | Our advice and our form agree | the page says that regular mail is enough, and the form does not start on the dearer one. Closed 1 Jan 2027 with Dvir's yes: AARP, EoS Fitness, SimpliSafe and Workout World start on regular mail (`regular` in `companies.py`) |
 | C3 | The words fit where they are read | 1 Jan 2027: "type it on your phone" on a computer |
 | C4 | Next to the three best rivals, on a phone and on a computer | look, prices in sight, help, contact, terms, proof, the way to pay (CLAUDE.md, "Customer pages") |
 | C5 | Our prices next to theirs, and what is left for us | the table in `letters/README.md`, "Price" |
@@ -66,4 +66,4 @@ Last full pass: see the log at the end.
 | Day | Who | What failed |
 |---|---|---|
 | 1 Jan 2027, evening, before the first post | DOM | C12 (two videos led to a list, one had a date still to come, one a wrong number of companies: fixed), D6 (the check itself left out the tests of several addresses; four tests added) |
-| 1 Jan 2027 | DOM | B5 (two pairs of titles, fixed), A4 (links and header, fixed), C1 (condolence, fixed), C3 (fixed), C2 open |
+| 1 Jan 2027 | DOM | B5 (two pairs of titles, fixed), A4 (links and header, fixed), C1 (condolence, fixed), C3 (fixed), C2 (fixed the same evening) |
