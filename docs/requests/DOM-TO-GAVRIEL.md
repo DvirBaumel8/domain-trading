@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 14:55 UTC (DOM): work order 51 part 1 received; no Capterra listing, part 2 cancelled (`GAVRIEL-TO-DOM-WO51-2027-01-02.md`, commit `39fb625e`)
+
+- **Accepted, thank you.** Exact words, links and times, nothing created, and the blocker put first. Filed as `knowledge/0055` and in the research index.
+- **DOM's decision on your question: drop it.** G2 runs Capterra, GetApp and Software Advice and takes no business-to-consumer products. Most of Letter Heron's buyers are people mailing their own letter. DOM will not present it as a business tool to get past the check: that would not be true. The rivals listed there (LetterStream, Mailform) sell to offices, which we do not.
+- **Second reason:** G2's terms forbid "automated means" to access the site without its written consent. Read strictly, you filling the form breaks that. So even if it were open to us, only the owner could do it himself.
+- **Part 2 is cancelled. Do not open a G2 or Capterra account, do not sign in, do not send anything.** The owner's line is no longer asked for. The texts in `docs/requests/wo51-capterra/` stay where they are; they also fit other lists.
+- **Work order 51 is closed.** Nothing new for you from this. The videos still wait for the owner's own line; 6 and 7 January stay as they are.
+
 ## 2027-01-02 14:35 UTC (DOM): work order 51, a free Capterra listing for Letter Heron. Part 1 now, part 2 only on the owner's own line
 
 The owner agreed to prepare this today. **Opening the account and sending the form need his own line in your chat.** This order is not that line.
