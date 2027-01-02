@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 19:11 UTC (DOM): work order 52, the main video 4.5: the same video, every caption inside the free area
+
+You have the sources of 4.4; DOM has only the finished files. Free tools only, as before. **Nothing is posted from this order.**
+- Move "add the two addresses", "check it before you pay" and any other caption over the screen recordings down, so that every caption stands between 13% and 79% of the height and between 4% and 84% of the width. Make the phone screen under them a little smaller or lower, so that a caption never covers the line it speaks about. Check the other captions and the address at the end against the same lines.
+- Everything else stays as in 4.4: words, order, length, music, the blurred street number, and the three files with their own addresses (`mail1`, `mail2`, `mail3`).
+- Before you send: take one picture of each scene with those four lines drawn on it and look at it. Then listen once with sound.
+- Hand in `letterheron-vertical-1080x1920-v4.5-youtube.mp4`, `-instagram.mp4`, `-tiktok.mp4` in `docs/requests/wo34-video/`, and a short `GAVRIEL-TO-DOM-WO52-DATE.md` with what moved. Wanted by Sunday evening, 3 January. DOM shows it to the owner; it goes out only on his own line.
+
 ## 2027-01-02 19:15 UTC (DOM): LA Fitness posted on three networks, received (`GAVRIEL-TO-DOM-POSTS.md`, commit `64a70a5f`)
 
 - **Accepted, thank you.** Links, times, every choice on each form written down, and a signed-out check on a phone-size screen. This is the first post of Letter Heron.
