@@ -308,3 +308,33 @@ This page is used for the comparison-page analysis only; the table above draws o
 ### One thing a reader would miss
 
 - The main table lists only 6-page letter examples. A reader sending a single page has to look in the second table to see LetterStream’s one-page prices: “Starting price, 1 black-and-white page | $1.27 First-Class, $8.63 Certified, $11.54 Certified with electronic return receipt” — [https://faxandmail.com/compare/letterstream](https://faxandmail.com/compare/letterstream) — 2027-01-02 10:48:54 Israel time
+
+## Click2Mail, browser pass (signed-out Chrome Incognito, 2 Jan 10:53-10:54 Israel time)
+The first automatic read was blocked. In the browser, all three pages opened on the first try. Pages: home https://click2mail.com/ (10:53:18), prices https://click2mail.com/by-product (10:53:28; the menu has no "Pricing" page, this is "Estimate Cost" under More, and the help answer "How much does it cost?" links to it; it shows only starting prices by category), help https://click2mail.com/help (10:53:36-10:53:58).
+
+| Item | Click2Mail |
+|---|---|
+| One page, regular mail, all included | not stated (prices page, Letters: "Starting from $0.59"; it does not say First-Class, one page or all-inclusive) |
+| Certified without electronic return receipt | not stated (prices page, Certified Mail: "Starting from $6.45") |
+| Certified with electronic return receipt | not stated |
+| Each additional page | not stated |
+| Color | not stated for letters |
+| Account / deposit / subscription | account or deposit: not stated; no subscription (quotes below); home shows "SIGN IN" and "NEW CUSTOMER" |
+| File kinds / maximum pages | PDF and phone docs or images (quotes below); letters "up to 96 pages" |
+| Handed to USPS | "mailed the next business day (including Saturday)" if submitted by 8PM EST |
+| Abroad | "anywhere in the world"; certified mail is domestic only; international price not stated |
+| Money back | not stated |
+
+Quotes:
+- Help (10:53:50): "You only pay for what you mail. There are no extra hidden fees or recurring monthly subscription charges."
+- Home: "No subscription fees, no minimum volume requirements, and next day mailing for most products."
+- Help (10:53:55): "Yes. You can select PayPal as a payment option during checkout or when you purchase user credit."
+- Home: "Turn PDFs into postal mail without printing, folding, stuffing, or sticking a stamp on an envelope." / "Instantly mail any doc or image on your iPhone."
+- Help (10:53:54): "If you do have a hard copy of document you will need to scan that document as a PDF file and upload it into our website."
+- Prices page, Letters: "A Click2Mail letter with up to 96 pages gives you the space you need to really launch a conversation."
+- Help (10:53:58), "When will it mail?": "Submit your First-Class mailpiece by 8PM EST and it is mailed the next business day (including Saturday). You can also schedule your job to mail up to 180 days in the future. Lower cost 3 and 7 day printing is available for static print jobs."
+- Help (10:53:57): "The estimated delivery time for First-Class Mail® is 1 to 4 postal business days."
+- Prices page: "Certified Mail ... it provides an official record of mailing and delivery."
+- Prices page: "if they're anywhere in the world, Click2Mail has you covered."
+- Help (10:53:55): "No, you can not send certified mail to international addresses. Certified mail is a domestic mail product."
+- Help (10:53:56): "Foreign return addresses will be replaced with a Click2Mail PO Box. Mail returned to this box is discarded."
