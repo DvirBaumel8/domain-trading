@@ -19,7 +19,7 @@ Last full pass: see the log at the end.
 | A4 | 13 screens (iPhone, Galaxy, fold, Pixel, iPad, laptop, large screen), 18 pages, one order up to the pay buttons (`devices.mjs`) | 1 Jan 2027: company links too small for a finger; the header broke into two lines on a narrow Galaxy |
 | A6 | Eleven whole journeys of a customer, on a phone and a computer: pay, PDF, photos, a broken connection, a link from an assistant, no scripts (`journeys.mjs`). On GitHub also in the engines of Safari and Firefox, and red stops the deploy | 1 Jan 2027: until then nothing in a browser stopped a bad version |
 | A7 | 40 visitors at once for ten seconds (`load.py`) | 1 Jan 2027: 150 at once, 9,829 answers, none failed |
-| A5 | No price, address or rule that was not read again for half a year | a wrong address loses a customer's letter |
+| A5 | No price, address or rule that was not read again for half a year; the prices of other services (`compare.py`) every two months | a wrong address loses a customer's letter |
 
 ## B. The live site, looking only (`run.py live`)
 | | Check |

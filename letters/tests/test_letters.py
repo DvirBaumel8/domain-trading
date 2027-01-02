@@ -14,6 +14,7 @@ import addresses
 import articles
 import app
 import companies
+import compare
 import config
 import forms
 import guides
@@ -336,6 +337,26 @@ class Letter(unittest.TestCase):
         cost = articles.certified_cost(cfg)
         for price in ("$6.37", "$9.28", "$11.02", "$11.95", "$14.95"):         # USPS alone, with each receipt, and ours
             self.assertIn(price, cost)
+
+    def test_the_comparison_shows_every_price_with_its_page_and_ours_from_the_price_list(self):
+        cfg = config.Config({**LIVE, "LETTERS_OFFER": "plain"})
+        body, p = compare.show(cfg), config.prices("any")
+        names = [s[0] for s in compare.services(cfg)]
+        self.assertEqual((len(names), sorted(names)), (10, sorted([cfg.brand, *compare.SERVICES])))
+        self.assertIn(">10 services", body); self.assertIn("Ten services", body)
+        for name, (link, prices, *rest) in compare.SERVICES.items():
+            self.assertTrue(link.startswith("https://") and len(prices) == 3 and len(rest) == 5, name)
+            self.assertEqual(body.count(f'<a href="{link}" rel=nofollow>{name}</a>'), 2, name)
+        ours = re.search("<tr class=ours>(.*?)</tr>", body)[1]
+        for price in p.values():
+            self.assertIn(f">{look.dollars(price)}<", ours)
+        known = [s[2][0] for s in compare.services(cfg) if isinstance(s[2][0], int)]
+        self.assertEqual(known, sorted(known))                                      # by price, so ours is not put first
+        self.assertIn("We are not the cheapest", body); self.assertGreater(p["first_class"], min(known))
+        self.assertIn("$11.98*", body); self.assertIn("$15.00*", body)              # the parts of Mailform, added up and marked
+        self.assertIn(compare.PATH + "<", pages.sitemap(cfg)); self.assertIn(compare.PATH, info.machines(cfg))
+        for there in re.findall('href="/#([a-z]+)"', body):
+            self.assertIn(f'id="{there}"', pages.home(cfg))
 
     def test_every_subject_page_lists_its_open_letters(self):
         cfg = config.Config(LIVE)

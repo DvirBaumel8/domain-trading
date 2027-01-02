@@ -4,6 +4,7 @@ from html import escape as e
 
 import articles
 import companies
+import compare
 import config
 import guides
 import letter
@@ -38,7 +39,7 @@ def home(cfg):
     kinds = [k for k in shown.values() if "group" in k and k["group"] != library.FORMS and "slug" not in k]
     official = [k for k in shown.values() if k.get("group") == library.FORMS]
     popular = "".join(f'<a class="tile" href="{shown[n]["path"]}"><h3>{e(shown[n]["title"])}</h3><p>{e(shown[n]["intro"])}</p></a>' for n in POPULAR if n in shown)
-    popular = f'<h2>Ready letters to start with</h2><div class="grid">{popular}</div>' if popular else ""
+    popular = f'<h2 id="letters">Ready letters to start with</h2><div class="grid">{popular}</div>' if popular else ""
     official = (f'<div class="card"><h2>{library.FORMS}</h2><p>Fill in the official form and upload it. '
                 f'We know where it goes, and we mail it there.</p><ul class="list">{"".join(link(k) for k in official)}</ul></div>') if official else ""
     ready = "".join(f'<details><summary>{e(g)}</summary><ul class="list">{"".join(link(k) for k in kinds if k["group"] == g)}</ul></details>' for g in library.GROUPS if any(k["group"] == g for k in kinds))
@@ -466,10 +467,10 @@ def robots(cfg):
 
 
 def sitemap(cfg):
-    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *articles.ARTICLES, *(["/cancel", "/cancel-policies"] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for kind, k in letter.open_kinds(cfg).items() if full(kind))] if cfg.live else []
+    paths = ["/", "/certified-mail", "/assistants", "/prices", "/help", "/contact", *articles.ARTICLES, *(["/cancel", "/cancel-policies", compare.PATH] if _companies(cfg) else []), *subjects(cfg), *(k["path"] for kind, k in letter.open_kinds(cfg).items() if full(kind))] if cfg.live else []
     # The day something on the page really changed, and only where we keep that day: a date that is always new is worth nothing to Google.
     read = f"{datetime.datetime.strptime(articles.READ, '%B %d, %Y'):%Y-%m-%d}"
-    days = {f"/cancel/{slug}": c["read"] for slug, c in companies.COMPANIES.items()} | dict.fromkeys(articles.ARTICLES, read)
+    days = {f"/cancel/{slug}": c["read"] for slug, c in companies.COMPANIES.items()} | dict.fromkeys(articles.ARTICLES, read) | {compare.PATH: compare.READ}
     days |= dict.fromkeys(("/cancel", "/cancel-policies"), max([c["read"] for c in companies.COMPANIES.values()] + [n[3] for n in companies.NO_LETTER]))
     days |= {letter.KINDS[k]["path"]: guides.since(k) for k in letter.open_kinds(cfg) if guides.since(k)}
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

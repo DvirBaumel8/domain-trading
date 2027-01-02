@@ -2,6 +2,7 @@
 Every USPS fact was read on the page in `SOURCE`. `USPS` holds the prices once: when USPS changes them (`weekly-check` says so), read the list again and change it here."""
 from html import escape as e
 
+import compare
 import config
 import upload
 from look import dollars, page, questions
@@ -25,7 +26,7 @@ def _page(cfg, path, title, about, heading, lead, body, asked, sources, start="/
 <div class="card"><h2>Or let us do it</h2><p>Upload a PDF or type your letter. We print it, put it in an envelope and hand it to USPS. From {dollars(min(config.prices("any").values()))}, postage included, no account.</p>
 <p><a class="btn" href="{start}">Upload my letter</a></p><p><a href="{start.replace("/upload", "/letter")}">Or type it here</a></p></div>
 <h2>Questions</h2>{questions(asked)}<p class="soft">Read on {READ}: {links}. USPS can change prices and rules. We are not part of USPS.</p>
-<h2>More about mailing a letter</h2><ul class="list card">{more}<li><a href="/certified-mail">Send Certified Mail online</a></li></ul>""", index=True, path=path, about=about)
+<h2>More about mailing a letter</h2><ul class="list card">{more}<li><a href="{compare.PATH}">Which service should mail your letter? Prices compared</a></li><li><a href="/certified-mail">Send Certified Mail online</a></li></ul>""", index=True, path=path, about=about)
 
 
 def certified_cost(cfg):

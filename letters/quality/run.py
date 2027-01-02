@@ -47,9 +47,11 @@ def old_facts(today):
     """A price, an address or a rule that nobody has read again for half a year."""
     import articles
     import companies
+    import compare
     long_ago = today - dt.timedelta(days=183)
     late = [f"{c['name']}: read {c['read']}" for c in companies.COMPANIES.values() if dt.date.fromisoformat(c["read"]) < long_ago]
     late += [f"{n[0]}: read {n[3]}" for n in companies.NO_LETTER if dt.date.fromisoformat(n[3]) < long_ago]
+    late += [f"prices of other services: read {compare.READ}, again every two months"] if dt.date.fromisoformat(compare.READ) < today - dt.timedelta(days=62) else []
     return late + ([f"USPS prices: read {articles.READ}"] if dt.datetime.strptime(articles.READ, "%B %d, %Y").date() < long_ago else [])
 
 

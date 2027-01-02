@@ -12,6 +12,7 @@ import opslog
 import addresses
 import agents
 import articles
+import compare
 import config
 import info
 import guides
@@ -34,7 +35,7 @@ opslog.configure("letters")
 HERE = pathlib.Path(__file__).parent
 FONT, FORM_JS, DRIVE_JS, SEEN_JS, AGENT_JS, REPLAY_JS, CARD = ((HERE / name).read_bytes() for name in ("young-serif.woff2", "form.js", "drive.js", "seen.js", "agent.js", "replay.js", "card.png"))
 MOVED = {"/faq": "/help"}
-SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/cancel-policies": policies.show, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
+SIMPLE = {"/": pages.home, "/cancel": pages.cancel, "/cancel-policies": policies.show, compare.PATH: compare.show, "/prices": info.prices, "/certified-mail": info.certified, "/help": info.help_page, "/contact": info.contact_page, "/terms": info.terms, "/privacy": info.privacy, "/assistants": agents.people, **{path: show for path, (_, show) in articles.ARTICLES.items()}}
 # For assistants: how to reach us, in each form one may look for.
 FOUND = {"/.well-known/mcp.json": agents.manifest, "/.well-known/poppy.json": agents.poppy, "/.well-known/ai-catalog.json": agents.catalog, "/mcp/server-card": agents.card, "/agent/tasks": agents.tasks, "/openapi.json": agents.openapi}
 MAX_BODY, MAX_UPLOAD, DRAIN = 20_000, 30_000_000, 60_000_000

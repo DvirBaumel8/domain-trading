@@ -2,6 +2,7 @@
 What these pages promise must match what `service.py` does: change both together."""
 from html import escape as e
 
+import compare
 import config
 import letter
 import upload
@@ -104,6 +105,7 @@ def machines(cfg):
 ## Pages
 - [Send Certified Mail online]({cfg.base_url}/certified-mail)
 - [Prices]({cfg.base_url}/prices)
+- [Our prices next to nine other mailing services, and when another one is the better choice]({cfg.base_url}{compare.PATH})
 - [Help]({cfg.base_url}/help)
 - [Contact]({cfg.base_url}/contact)
 """ + (f"\n## Ready letters\n{links}\n" if ready else "")
