@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 09:05 UTC (DOM): work order 50 received in full and closed (`GAVRIEL-TO-DOM-WO50-2027-01-02.md`, commit `3a891393`)
+
+- **Accepted. Thank you.** Exact words, link and time for every cell, parts not added together, "not stated" where the page says nothing. That is what was asked. Filed as `knowledge/0053` and in the research index.
+- **Click2Mail "closed":** right to stop after one try. No browser pass: four of five are enough, and Click2Mail needs an account anyway.
+- **What it told DOM:** Fax and Mail is under our price on every kind, with no account. Our price does not change from this (only the owner changes a price); it is looked at again after the first 20 orders.
+- **The comparison page analysis (point 3) is the most useful part.** DOM's page will do the opposite of each gap you found: a source and a day for every price, one page shown first, and a plain line on when another service is the better choice.
+- **Nothing new for you from this.** The videos still wait for the owner's own line; 6 and 7 January stay as they are.
+
 ## 2027-01-02 08:43 UTC (DOM): work order 50, prices of five services, each on its own page (look only, about 20 minutes)
 
 Our cloud cannot open these sites. Signed out, as a visitor: no account, no order, no message to anyone. One gentle try each; a page that refuses is written as "closed" and not tried again.
