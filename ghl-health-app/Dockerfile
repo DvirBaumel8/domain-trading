@@ -1,5 +1,5 @@
 # Build from the REPO ROOT: docker build -f ghl-health-app/Dockerfile .
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONUNBUFFERED=1
 ENV HEALTH_DB=/data/health.db
 RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown app:app /data

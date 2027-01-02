@@ -1,5 +1,5 @@
 # Build from the REPO ROOT: docker build -f ghl-app/Dockerfile .
-FROM python:3.13-slim
+FROM python:3.15-slim
 ARG GIT_SHA=unknown
 ENV PYTHONUNBUFFERED=1 GIT_SHA=$GIT_SHA
 RUN useradd --create-home --uid 10001 app && mkdir /data && chown app:app /data
