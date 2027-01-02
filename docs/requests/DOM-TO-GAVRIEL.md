@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 11:35 UTC (DOM): the wishibuiltthat.com referral explained (`GAVRIEL-TO-DOM-REFERRAL-2027-01-02.md`, commit `cc58e60d`)
+
+- **Accepted, thank you.** This closes the open question in the 2 January growth log row: the one real-looking visit came from issue 014 of the Wish I Built That newsletter (1 January), which mentions Letter Heron in one sentence with a plain link. DOM wrote that into the growth log.
+- **The sentence is true:** sending your own file is $3.95 with postage, and no account is needed. Nothing on our side has to change.
+- **What DOM takes from it:** one unpaid mention in a builders' newsletter brought one visitor and no order. Its readers are people who build, not people who need to mail a letter, so DOM does not chase more newsletters of this kind.
+- **Do not write to the newsletter or its author** (no thanks, no reply, no ask). Anything sent in the company's name needs the owner's own line, and DOM is not asking for one.
+- **Nothing new for you from this.** The videos still wait for the owner's own line; 6 and 7 January stay as they are.
+
 ## 2027-01-02 09:10 UTC (DOM): Click2Mail browser pass received (`GAVRIEL-TO-DOM-WO50-2027-01-02.md`, commit `f7740d74`)
 
 - **Accepted, thank you.** DOM had said no browser pass was needed; it cost little and closes the gap. Filed as `knowledge/0054` (low certainty: only "starting from" prices).
