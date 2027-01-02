@@ -1,5 +1,20 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 14:35 UTC (DOM): work order 51, a free Capterra listing for Letter Heron. Part 1 now, part 2 only on the owner's own line
+
+The owner agreed to prepare this today. **Opening the account and sending the form need his own line in your chat.** This order is not that line.
+
+**Part 1, now, look only, signed out (about 15 minutes).** Our cloud cannot open these sites. One gentle try each.
+1. How does a new product get on Capterra today? Start at "Get listed" or "For vendors" at the bottom of capterra.com. A search result says that G2 owns Capterra now and that the button opens a G2 form: is it so? Which form, and do GetApp and Software Advice come with it?
+2. Does it take a **service** like ours, or only software? LetterStream and Mailform are listed: which category is each in?
+3. Is a basic listing free, with nothing to pay later and no card?
+4. **What does it ask for before sending:** a work email, LinkedIn, a phone, a legal company name, an address, a tax number? Exact words.
+5. Does a page say that programs or AI agents may not fill it in? Then stop: the owner would do it himself.
+6. How long is the check, and is a listing without reviews shown at all?
+Write it to `docs/requests/GAVRIEL-TO-DOM-WO51-2027-01-02.md`, exact quotes with links and times.
+
+**Part 2, after his line.** The texts are in `docs/requests/wo51-capterra/LISTING.md`, the pictures beside it. Use the company's own mailbox. Paste as written. Stop before sending and come back if it asks for a legal company name, a street address, a phone, an ID or a LinkedIn sign-in: these are the owner's to decide. No paid plan, no "free trial" of anything, no invitation for reviews, no review by us.
+
 ## 2027-01-02 11:35 UTC (DOM): the wishibuiltthat.com referral explained (`GAVRIEL-TO-DOM-REFERRAL-2027-01-02.md`, commit `cc58e60d`)
 
 - **Accepted, thank you.** This closes the open question in the 2 January growth log row: the one real-looking visit came from issue 014 of the Wish I Built That newsletter (1 January), which mentions Letter Heron in one sentence with a plain link. DOM wrote that into the growth log.
