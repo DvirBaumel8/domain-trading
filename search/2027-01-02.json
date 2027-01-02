@@ -1,0 +1,779 @@
+{
+ "from": "2026-12-05",
+ "to": "2027-01-02",
+ "days": [
+  {
+   "date": "2026-12-29",
+   "shown": 0,
+   "came": 0,
+   "place": 0
+  },
+  {
+   "date": "2026-12-30",
+   "shown": 1,
+   "came": 1,
+   "place": 2
+  },
+  {
+   "date": "2026-12-31",
+   "shown": 28,
+   "came": 0,
+   "place": 33.0
+  },
+  {
+   "date": "2027-01-01",
+   "shown": 127,
+   "came": 1,
+   "place": 50.0
+  },
+  {
+   "date": "2027-01-02",
+   "shown": 4,
+   "came": 0,
+   "place": 68.2
+  }
+ ],
+ "searches": [
+  {
+   "query": "1.5 oz letter postage",
+   "shown": 1,
+   "came": 0,
+   "place": 54
+  },
+  {
+   "query": "7134 lee hwy chattanooga tn",
+   "shown": 1,
+   "came": 0,
+   "place": 52
+  },
+  {
+   "query": "addressee on envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 86
+  },
+  {
+   "query": "best online certified mail service",
+   "shown": 1,
+   "came": 0,
+   "place": 11
+  },
+  {
+   "query": "can i send a certified letter from home",
+   "shown": 1,
+   "came": 0,
+   "place": 87
+  },
+  {
+   "query": "cancel dish network online",
+   "shown": 1,
+   "came": 0,
+   "place": 49
+  },
+  {
+   "query": "cancel legal shield membership",
+   "shown": 1,
+   "came": 0,
+   "place": 11
+  },
+  {
+   "query": "cancel legalshield plan",
+   "shown": 3,
+   "came": 0,
+   "place": 39.7
+  },
+  {
+   "query": "cancel of insurance policy letter",
+   "shown": 1,
+   "came": 0,
+   "place": 71
+  },
+  {
+   "query": "certified mail picture",
+   "shown": 2,
+   "came": 0,
+   "place": 71
+  },
+  {
+   "query": "club fitness freeze membership",
+   "shown": 1,
+   "came": 0,
+   "place": 78
+  },
+  {
+   "query": "cost postage large letter",
+   "shown": 1,
+   "came": 0,
+   "place": 66
+  },
+  {
+   "query": "freeze club fitness membership",
+   "shown": 1,
+   "came": 0,
+   "place": 75
+  },
+  {
+   "query": "front of an envelope format",
+   "shown": 1,
+   "came": 0,
+   "place": 98
+  },
+  {
+   "query": "gym cancel letter",
+   "shown": 1,
+   "came": 0,
+   "place": 48
+  },
+  {
+   "query": "health insurance denial letter",
+   "shown": 1,
+   "came": 0,
+   "place": 77
+  },
+  {
+   "query": "hotworx membership cancellation form",
+   "shown": 1,
+   "came": 0,
+   "place": 37
+  },
+  {
+   "query": "how do i cancel aaa membership",
+   "shown": 14,
+   "came": 0,
+   "place": 57.9
+  },
+  {
+   "query": "how do i cancel legal shield",
+   "shown": 1,
+   "came": 0,
+   "place": 43
+  },
+  {
+   "query": "how do i cancel my aarp membership online",
+   "shown": 1,
+   "came": 0,
+   "place": 54
+  },
+  {
+   "query": "how does certified mail return receipt work",
+   "shown": 1,
+   "came": 0,
+   "place": 79
+  },
+  {
+   "query": "how envelope should look",
+   "shown": 1,
+   "came": 0,
+   "place": 89
+  },
+  {
+   "query": "how fast does mail travel",
+   "shown": 1,
+   "came": 0,
+   "place": 74
+  },
+  {
+   "query": "how long a letter takes to arrive",
+   "shown": 1,
+   "came": 0,
+   "place": 50
+  },
+  {
+   "query": "how long does a mail take to arrive",
+   "shown": 1,
+   "came": 0,
+   "place": 51
+  },
+  {
+   "query": "how long does a normal letter take to mail",
+   "shown": 1,
+   "came": 0,
+   "place": 71
+  },
+  {
+   "query": "how long does a registered letter take to arrive",
+   "shown": 1,
+   "came": 0,
+   "place": 68
+  },
+  {
+   "query": "how long does a regular mail take to deliver",
+   "shown": 1,
+   "came": 0,
+   "place": 91
+  },
+  {
+   "query": "how long does first class certified mail take",
+   "shown": 1,
+   "came": 0,
+   "place": 63
+  },
+  {
+   "query": "how long does it take standard mail to be delivered",
+   "shown": 1,
+   "came": 0,
+   "place": 59
+  },
+  {
+   "query": "how long does post take to arrive",
+   "shown": 1,
+   "came": 0,
+   "place": 65
+  },
+  {
+   "query": "how long does postal mail take to deliver",
+   "shown": 1,
+   "came": 0,
+   "place": 62
+  },
+  {
+   "query": "how long to get mail",
+   "shown": 1,
+   "came": 0,
+   "place": 71
+  },
+  {
+   "query": "how long to send a letter",
+   "shown": 1,
+   "came": 0,
+   "place": 50
+  },
+  {
+   "query": "how many days is certified mail",
+   "shown": 1,
+   "came": 0,
+   "place": 74
+  },
+  {
+   "query": "how much does it cost to mail a letter",
+   "shown": 1,
+   "came": 0,
+   "place": 56
+  },
+  {
+   "query": "how much does it cost to ship a envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 55
+  },
+  {
+   "query": "how much is it to send a letter",
+   "shown": 1,
+   "came": 0,
+   "place": 78
+  },
+  {
+   "query": "how much it cost to send a letter",
+   "shown": 1,
+   "came": 0,
+   "place": 74
+  },
+  {
+   "query": "how to address a document envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 85
+  },
+  {
+   "query": "how to address a letter usps",
+   "shown": 1,
+   "came": 0,
+   "place": 74
+  },
+  {
+   "query": "how to address an address",
+   "shown": 1,
+   "came": 0,
+   "place": 94
+  },
+  {
+   "query": "how to address priority mail express envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 46
+  },
+  {
+   "query": "how to cancel aaa membership",
+   "shown": 1,
+   "came": 0,
+   "place": 58
+  },
+  {
+   "query": "how to cancel aarp life insurance",
+   "shown": 1,
+   "came": 0,
+   "place": 58
+  },
+  {
+   "query": "how to cancel ufc membership",
+   "shown": 1,
+   "came": 0,
+   "place": 57
+  },
+  {
+   "query": "how to delete aarp account",
+   "shown": 1,
+   "came": 0,
+   "place": 47
+  },
+  {
+   "query": "how to pause thousand",
+   "shown": 1,
+   "came": 0,
+   "place": 7
+  },
+  {
+   "query": "how to quit equinox",
+   "shown": 1,
+   "came": 0,
+   "place": 63
+  },
+  {
+   "query": "how to send out a letter envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 78
+  },
+  {
+   "query": "how to send return receipt mail",
+   "shown": 1,
+   "came": 0,
+   "place": 76
+  },
+  {
+   "query": "how to stop car warranty mail",
+   "shown": 2,
+   "came": 0,
+   "place": 47.5
+  },
+  {
+   "query": "how to write address on a card",
+   "shown": 1,
+   "came": 0,
+   "place": 83
+  },
+  {
+   "query": "how to write shipping address on envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 81
+  },
+  {
+   "query": "how to write to and from address on envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 90
+  },
+  {
+   "query": "how to write up an envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 94
+  },
+  {
+   "query": "is sending letters free",
+   "shown": 1,
+   "came": 0,
+   "place": 80
+  },
+  {
+   "query": "letter heading envelope",
+   "shown": 1,
+   "came": 0,
+   "place": 78
+  },
+  {
+   "query": "mail letters online",
+   "shown": 1,
+   "came": 0,
+   "place": 80
+  },
+  {
+   "query": "nysc cancellation policy",
+   "shown": 1,
+   "came": 0,
+   "place": 27
+  },
+  {
+   "query": "online letter sending",
+   "shown": 1,
+   "came": 0,
+   "place": 93
+  },
+  {
+   "query": "price letter",
+   "shown": 1,
+   "came": 0,
+   "place": 71
+  },
+  {
+   "query": "printing a letter",
+   "shown": 1,
+   "came": 0,
+   "place": 76
+  },
+  {
+   "query": "rent letter",
+   "shown": 1,
+   "came": 0,
+   "place": 85
+  },
+  {
+   "query": "ufc gym cancel membership",
+   "shown": 1,
+   "came": 0,
+   "place": 51
+  },
+  {
+   "query": "vasa cancellation fee",
+   "shown": 2,
+   "came": 0,
+   "place": 41.5
+  }
+ ],
+ "pages": [
+  {
+   "page": "https://letterheron.com/",
+   "shown": 5,
+   "came": 1,
+   "place": 3.6
+  },
+  {
+   "page": "https://letterheron.com/cancel/aaa-washington",
+   "shown": 18,
+   "came": 1,
+   "place": 50
+  },
+  {
+   "page": "https://letterheron.com/business/price-increase",
+   "shown": 2,
+   "came": 0,
+   "place": 40
+  },
+  {
+   "page": "https://letterheron.com/cancel/aaa-oregon-idaho",
+   "shown": 8,
+   "came": 0,
+   "place": 6.8
+  },
+  {
+   "page": "https://letterheron.com/cancel/aarp",
+   "shown": 6,
+   "came": 0,
+   "place": 31.2
+  },
+  {
+   "page": "https://letterheron.com/cancel/car-warranty",
+   "shown": 2,
+   "came": 0,
+   "place": 47.5
+  },
+  {
+   "page": "https://letterheron.com/cancel/carshield",
+   "shown": 7,
+   "came": 0,
+   "place": 20.4
+  },
+  {
+   "page": "https://letterheron.com/cancel/city-sports-club",
+   "shown": 1,
+   "came": 0,
+   "place": 12
+  },
+  {
+   "page": "https://letterheron.com/cancel/club-fitness",
+   "shown": 6,
+   "came": 0,
+   "place": 52.8
+  },
+  {
+   "page": "https://letterheron.com/cancel/club-studio",
+   "shown": 1,
+   "came": 0,
+   "place": 10
+  },
+  {
+   "page": "https://letterheron.com/cancel/credit-card",
+   "shown": 1,
+   "came": 0,
+   "place": 6
+  },
+  {
+   "page": "https://letterheron.com/cancel/dish-network",
+   "shown": 4,
+   "came": 0,
+   "place": 20
+  },
+  {
+   "page": "https://letterheron.com/cancel/equinox",
+   "shown": 1,
+   "came": 0,
+   "place": 63
+  },
+  {
+   "page": "https://letterheron.com/cancel/good-sam-roadside",
+   "shown": 2,
+   "came": 0,
+   "place": 48
+  },
+  {
+   "page": "https://letterheron.com/cancel/gym",
+   "shown": 6,
+   "came": 0,
+   "place": 46.2
+  },
+  {
+   "page": "https://letterheron.com/cancel/home-security",
+   "shown": 1,
+   "came": 0,
+   "place": 9
+  },
+  {
+   "page": "https://letterheron.com/cancel/home-warranty",
+   "shown": 1,
+   "came": 0,
+   "place": 5
+  },
+  {
+   "page": "https://letterheron.com/cancel/homeserve",
+   "shown": 1,
+   "came": 0,
+   "place": 52
+  },
+  {
+   "page": "https://letterheron.com/cancel/hotworx",
+   "shown": 1,
+   "came": 0,
+   "place": 37
+  },
+  {
+   "page": "https://letterheron.com/cancel/insurance",
+   "shown": 2,
+   "came": 0,
+   "place": 39
+  },
+  {
+   "page": "https://letterheron.com/cancel/lawn-pest-service",
+   "shown": 1,
+   "came": 0,
+   "place": 8
+  },
+  {
+   "page": "https://letterheron.com/cancel/legalshield",
+   "shown": 7,
+   "came": 0,
+   "place": 26.6
+  },
+  {
+   "page": "https://letterheron.com/cancel/new-york-sports-club",
+   "shown": 3,
+   "came": 0,
+   "place": 26.3
+  },
+  {
+   "page": "https://letterheron.com/cancel/thousand-trails",
+   "shown": 6,
+   "came": 0,
+   "place": 8.5
+  },
+  {
+   "page": "https://letterheron.com/cancel/ufc-gym",
+   "shown": 3,
+   "came": 0,
+   "place": 52.7
+  },
+  {
+   "page": "https://letterheron.com/cancel/vasa-fitness",
+   "shown": 10,
+   "came": 0,
+   "place": 16.4
+  },
+  {
+   "page": "https://letterheron.com/certified-mail",
+   "shown": 7,
+   "came": 0,
+   "place": 36.7
+  },
+  {
+   "page": "https://letterheron.com/certified-mail-return-receipt",
+   "shown": 2,
+   "came": 0,
+   "place": 77.5
+  },
+  {
+   "page": "https://letterheron.com/contact",
+   "shown": 1,
+   "came": 0,
+   "place": 7
+  },
+  {
+   "page": "https://letterheron.com/cost-to-mail-a-letter",
+   "shown": 9,
+   "came": 0,
+   "place": 66.9
+  },
+  {
+   "page": "https://letterheron.com/family/notify-of-death",
+   "shown": 1,
+   "came": 0,
+   "place": 10
+  },
+  {
+   "page": "https://letterheron.com/health/insurance-appeal",
+   "shown": 2,
+   "came": 0,
+   "place": 85
+  },
+  {
+   "page": "https://letterheron.com/home/not-renewing-lease",
+   "shown": 1,
+   "came": 0,
+   "place": 99
+  },
+  {
+   "page": "https://letterheron.com/how-long-does-certified-mail-take",
+   "shown": 3,
+   "came": 0,
+   "place": 74
+  },
+  {
+   "page": "https://letterheron.com/how-long-does-mail-take",
+   "shown": 14,
+   "came": 0,
+   "place": 57.3
+  },
+  {
+   "page": "https://letterheron.com/how-to-address-an-envelope",
+   "shown": 20,
+   "came": 0,
+   "place": 83.1
+  },
+  {
+   "page": "https://letterheron.com/letters/landlord",
+   "shown": 2,
+   "came": 0,
+   "place": 78
+  },
+  {
+   "page": "https://letterheron.com/mail-a-letter-online",
+   "shown": 2,
+   "came": 0,
+   "place": 86.5
+  },
+  {
+   "page": "https://letterheron.com/personal/apology",
+   "shown": 1,
+   "came": 0,
+   "place": 6
+  },
+  {
+   "page": "https://letterheron.com/personal/condolence",
+   "shown": 2,
+   "came": 0,
+   "place": 4.5
+  },
+  {
+   "page": "https://letterheron.com/prices",
+   "shown": 5,
+   "came": 0,
+   "place": 34.4
+  },
+  {
+   "page": "https://letterheron.com/privacy",
+   "shown": 1,
+   "came": 0,
+   "place": 7
+  },
+  {
+   "page": "https://letterheron.com/upload",
+   "shown": 1,
+   "came": 0,
+   "place": 76
+  }
+ ],
+ "countries": [
+  {
+   "country": "isr",
+   "shown": 3,
+   "came": 1,
+   "place": 1.3
+  },
+  {
+   "country": "usa",
+   "shown": 145,
+   "came": 1,
+   "place": 50.5
+  },
+  {
+   "country": "aus",
+   "shown": 1,
+   "came": 0,
+   "place": 6
+  },
+  {
+   "country": "bra",
+   "shown": 1,
+   "came": 0,
+   "place": 2
+  },
+  {
+   "country": "ecu",
+   "shown": 1,
+   "came": 0,
+   "place": 9
+  },
+  {
+   "country": "gbr",
+   "shown": 1,
+   "came": 0,
+   "place": 87
+  },
+  {
+   "country": "mex",
+   "shown": 4,
+   "came": 0,
+   "place": 19.8
+  },
+  {
+   "country": "nld",
+   "shown": 1,
+   "came": 0,
+   "place": 11
+  },
+  {
+   "country": "per",
+   "shown": 1,
+   "came": 0,
+   "place": 6
+  },
+  {
+   "country": "phl",
+   "shown": 1,
+   "came": 0,
+   "place": 6
+  },
+  {
+   "country": "rwa",
+   "shown": 1,
+   "came": 0,
+   "place": 5
+  }
+ ],
+ "site_maps": [
+  {
+   "path": "https://letterheron.com/sitemap.xml",
+   "lastSubmitted": "2026-12-30T22:56:19.403Z",
+   "lastDownloaded": "2027-01-01T19:58:17.752Z",
+   "isPending": false,
+   "errors": "0",
+   "warnings": "0",
+   "contents": [
+    {
+     "type": "web",
+     "submitted": "112",
+     "indexed": "0"
+    }
+   ]
+  }
+ ]
+}
