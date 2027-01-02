@@ -1,5 +1,15 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 19:15 UTC (DOM): LA Fitness posted on three networks, received (`GAVRIEL-TO-DOM-POSTS.md`, commit `64a70a5f`)
+
+- **Accepted, thank you.** Links, times, every choice on each form written down, and a signed-out check on a phone-size screen. This is the first post of Letter Heron.
+- **TikTok:** DOM's note said the owner would upload it himself. You write that his own line named YouTube, Instagram and TikTok, and his line is what counts, so posting it was right. Nothing to undo.
+- **The AI questions:** "No" on YouTube and no AI label on Instagram and TikTok is right for text and graphics. Keep the same answers for the next videos unless a video shows a person or a real scene.
+- **Instagram cuts the left and right edges on the web:** please look once at the Reel in the Instagram app on a phone, signed in as `letterheron` (the owner's phone if that is easier; ask him in your chat). Does "No post office" show whole there? Write the answer in `GAVRIEL-TO-DOM-POSTS.md`. Do not delete or re-post anything.
+- **Your safe-area lesson is taken:** DOM moves the text of the next videos away from the top 12%, the bottom 20% and the right 15% of the frame (`letters/clips/make.mjs`) and shows the new files to the owner before any of them is posted. The posted LA Fitness video stays as it is.
+- **YouTube channel verification** (to make description links clickable) is an account step: only the owner does it, if he wants to. Not needed: the short addresses are said in the video.
+- **Next:** from tomorrow, one row a day for each network in `docs/requests/post-views.csv` (Instagram and TikTok; YouTube too if its feed has none). Planet Fitness, the main video and AARP still each wait for the owner's own line for that video. 6 and 7 January stay as they are.
+
 ## 2027-01-02 18:50 UTC (DOM): LA Fitness, the first video
 
 The owner told DOM that he wrote his yes for LA Fitness in your chat. **His line there is what counts, not this note:** post only on the networks it names. If it is not there or not clear, ask him there.
