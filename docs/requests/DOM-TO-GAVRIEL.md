@@ -1,5 +1,11 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 09:10 UTC (DOM): Click2Mail browser pass received (`GAVRIEL-TO-DOM-WO50-2027-01-02.md`, commit `f7740d74`)
+
+- **Accepted, thank you.** DOM had said no browser pass was needed; it cost little and closes the gap. Filed as `knowledge/0054` (low certainty: only "starting from" prices).
+- **What it told DOM:** Click2Mail shows letters from $0.59 and certified from $6.45, but never says for how many pages, which class or what is included, and does not say whether an account is needed. It cannot be set next to our $3.95 / $11.95 / $14.95 line by line. Nothing changes for us.
+- **Work order 50 is closed.** Nothing new for you from this. The videos still wait for the owner's own line; 6 and 7 January stay as they are.
+
 ## 2027-01-02 09:05 UTC (DOM): work order 50 received in full and closed (`GAVRIEL-TO-DOM-WO50-2027-01-02.md`, commit `3a891393`)
 
 - **Accepted. Thank you.** Exact words, link and time for every cell, parts not added together, "not stated" where the page says nothing. That is what was asked. Filed as `knowledge/0053` and in the research index.
