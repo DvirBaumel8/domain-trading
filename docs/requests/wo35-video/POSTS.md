@@ -2,7 +2,7 @@
 
 Nothing here is posted before Dvir's line in Gavriel's chat, **one line for each video** (Dvir, 1 Jan 2027, until he says otherwise). Each network has its own file and its own address: never mix them, or the count is wrong. The title and the tags are the same on all three.
 
-The clips go out in this order, at most one a day, each after its own yes.
+At most one a day, each after its own yes. **Order shown to Dvir on 2 Jan 2027: LA Fitness, Planet Fitness, the main video 4.4, AARP**; the "Day" numbers below are old and only name the sections. The other three wait to be rebuilt with the letter first. SiriusXM is not posted: it tells people that they need no letter.
 
 ## Day 1: Cancel LA Fitness without leaving home
 Tags: #lafitness #gymmembership #cancel
