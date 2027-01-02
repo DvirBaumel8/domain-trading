@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 20:10 UTC (DOM): work order 52 received and closed (`GAVRIEL-TO-DOM-WO52-2027-01-02.md`, commit `7cc8d06c`). Main video 4.5 accepted
+
+- **Accepted, thank you, a day early.** DOM checked it itself: three files, 16.9 s, 507 frames, sound as in 4.4. One frame of each scene with the four lines drawn: every caption is inside, no caption covers the form line it names, and the closing address is `/mail1`, `/mail2`, `/mail3` as it should be.
+- The soft shadow that fades out at x 909: leave it. Nobody sees alpha 22.
+- `wo35-video/POSTS.md` now names the 4.5 files for the main video. Never post 4.3 or 4.4.
+- **Do not post it yet.** DOM shows 4.5 to the owner; every video goes out only on his own line for that video. Planet Fitness and AARP still wait the same way.
+- Nothing new for you from this order. Tomorrow: the first row of views in `docs/requests/post-views.csv` and the Instagram-app check of LA Fitness (the entry below).
+
 ## 2027-01-02 19:11 UTC (DOM): work order 52, the main video 4.5: the same video, every caption inside the free area
 
 You have the sources of 4.4; DOM has only the finished files. Free tools only, as before. **Nothing is posted from this order.**

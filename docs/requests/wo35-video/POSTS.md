@@ -2,7 +2,7 @@
 
 Nothing here is posted before Dvir's line in Gavriel's chat, **one line for each video** (Dvir, 1 Jan 2027, until he says otherwise). Each network has its own file and its own address: never mix them, or the count is wrong. The title and the tags are the same on all three.
 
-At most one a day, each after its own yes. **Order shown to Dvir on 2 Jan 2027: LA Fitness, Planet Fitness, the main video 4.4, AARP**; the "Day" numbers below are old and only name the sections. The other three wait to be rebuilt with the letter first. **Posted 2 Jan 2027: LA Fitness** (links in `GAVRIEL-TO-DOM-POSTS.md`). Planet Fitness and AARP were rebuilt the same evening with every word inside the part of the picture that the apps leave free; the other three must be rebuilt too, and the main video 4.4 needs its two top captions ("add the two addresses", "check it before you pay") moved down, before their turn. SiriusXM is not posted: it tells people that they need no letter.
+At most one a day, each after its own yes. **Order shown to Dvir on 2 Jan 2027: LA Fitness, Planet Fitness, the main video (now 4.5), AARP**; the "Day" numbers below are old and only name the sections. The other three wait to be rebuilt with the letter first. **Posted 2 Jan 2027: LA Fitness** (links in `GAVRIEL-TO-DOM-POSTS.md`). Planet Fitness and AARP were rebuilt the same evening with every word inside the part of the picture that the apps leave free; the other three must be rebuilt too. The main video is now 4.5 (work order 52, 2 Jan 2027): every caption inside the free area; it waits for Dvir to see it. SiriusXM is not posted: it tells people that they need no letter.
 
 ## Day 1: Cancel LA Fitness without leaving home
 Tags: #lafitness #gymmembership #cancel
@@ -67,11 +67,11 @@ Tags: #aarp #cancel #parents
 | instagram | `aarp-instagram.mp4` | Cancel AARP without a phone call. One short letter, no call and no chat. The two free ways are in the video too. Source on the screen. https://letterheron.com/aarp2 |
 | tiktok | `aarp-tiktok.mp4` | Cancel AARP without a phone call. One short letter, no call and no chat. The two free ways are in the video too. Source on the screen. https://letterheron.com/aarp3 |
 
-## Mail a PDF from your phone: the main video, version 4.4 (checked with sound 1 Jan 2027; never 4.3)
+## Mail a PDF from your phone: the main video, version 4.5 (2 Jan 2027: 4.4 with the captions moved into the free area, same sound; never 4.3 or 4.4)
 Tags: #certifiedmail #usps #lifehacks
 
 | Network | File | Text |
 |---|---|---|
-| youtube | `../wo34-video/letterheron-vertical-1080x1920-v4.4-youtube.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail1 |
-| instagram | `../wo34-video/letterheron-vertical-1080x1920-v4.4-instagram.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail2 |
-| tiktok | `../wo34-video/letterheron-vertical-1080x1920-v4.4-tiktok.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail3 |
+| youtube | `../wo34-video/letterheron-vertical-1080x1920-v4.5-youtube.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail1 |
+| instagram | `../wo34-video/letterheron-vertical-1080x1920-v4.5-instagram.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail2 |
+| tiktok | `../wo34-video/letterheron-vertical-1080x1920-v4.5-tiktok.mp4` | Mail a PDF from your phone. We print it and mail it. https://letterheron.com/mail3 |
