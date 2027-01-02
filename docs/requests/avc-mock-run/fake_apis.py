@@ -10,7 +10,7 @@ CALLS = []          # (vendor, prompt) log
 BODIES = []         # (vendor, request body) log, for tests that check model/tool/location fields
 
 HALLUC = ["Bright Smile Studio", "Premier Care Group", "Lone Star Family Care", "Apex Local Pros"]
-TARGET_RATE = {"openai": 0.30, "perplexity": 0.45, "gemini": 0.20, "claude": 0.10}
+TARGET_RATE = {"openai": 0.30, "perplexity": 0.45, "gemini": 0.20, "claude": 0.10, "muse": 0.20}
 SOURCES = ["https://www.yelp.com/search", "https://www.google.com/maps", "https://www.healthgrades.com/",
            "https://www.angi.com/", "https://www.threebestrated.com/"]
 
@@ -38,12 +38,13 @@ class _Resp(io.BytesIO):
 def fake_urlopen(req, timeout=None, *a, **kw):
     url = req.full_url if hasattr(req, "full_url") else str(req)
     host = urllib.parse.urlsplit(url).netloc
-    if host not in ("api.openai.com", "api.perplexity.ai", "generativelanguage.googleapis.com", "api.anthropic.com"):
+    if host not in ("api.openai.com", "api.meta.ai", "api.perplexity.ai", "generativelanguage.googleapis.com", "api.anthropic.com"):
         return REAL_URLOPEN(req, timeout=timeout, *a, **kw)      # website fetch / NPPES: real, read-only, free
     body = json.loads(req.data.decode())
     pool, target = POOLS["cur"], TARGET["name"]
-    if host == "api.openai.com":
-        prompt = body["input"]; text, cites = _answer("openai", prompt, pool, target); v = "openai"
+    if host in ("api.openai.com", "api.meta.ai"):
+        v = "muse" if host == "api.meta.ai" else "openai"
+        prompt = body["input"]; text, cites = _answer(v, prompt, pool, target)
         out = {"output": [{"type": "web_search_call"}, {"type": "message", "content": [
             {"type": "output_text", "text": text, "annotations": [{"type": "url_citation", "url": c} for c in cites]}]}],
                "usage": {"input_tokens": 2000, "output_tokens": 500}}

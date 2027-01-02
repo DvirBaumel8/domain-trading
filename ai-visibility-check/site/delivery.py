@@ -350,7 +350,7 @@ def autorun_missing(o=None):
     miss = []
     if os.environ.get("AIVIS_ALLOW_PAID") != "1":
         miss.append("AIVIS_ALLOW_PAID")
-    miss += [name for name in config.ENV_KEYS.values() if not os.environ.get(name, "").strip()]
+    miss += [name for name in (config.ENV_KEYS[e] for e in config.paid_engines()) if not os.environ.get(name, "").strip()]
     if (o or {}).get("order_type") == "accuracy":
         pass
     elif cap_or_zero() <= 0:               # unset is valid (the config default); an invalid or non-positive value is not

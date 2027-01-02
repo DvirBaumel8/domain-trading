@@ -17,7 +17,7 @@ from aivis.providers import REGISTRY, BudgetGuard, ProviderError  # noqa: E402
 from aivis.report_pro import render  # noqa: E402
 from aivis.smoke import run_smoke  # noqa: E402
 
-KEYS = {"OPENAI_API_KEY": "k", "GEMINI_API_KEY": "k", "ANTHROPIC_API_KEY": "k"}
+KEYS = {"META_MODEL_API_KEY": "k", "OPENAI_API_KEY": "k", "GEMINI_API_KEY": "k", "ANTHROPIC_API_KEY": "k"}
 POOL = ["Columbus Plumbing Pros", "Buckeye Drain & Rooter", "Olentangy Plumbing Co", "Capital City Plumbing"]
 
 
@@ -40,8 +40,26 @@ class Providers(unittest.TestCase):
         self.assertEqual(tuple(PAID_ENGINES), ("openai", "gemini", "claude"))
         self.assertNotIn("perplexity", REGISTRY)
         self.assertEqual(set(config.PAID_COST_PER_CALL), {"openai", "gemini", "claude"})
-        self.assertEqual(set(config.ENV_KEYS), {"openai", "gemini", "claude"})
+        self.assertEqual(set(config.ENV_KEYS), {"openai", "gemini", "claude", "muse"})
         self.assertEqual(Order("abc", "X", "Columbus, OH", "plumber").engines, ["openai", "gemini", "claude"])
+
+    def test_muse_is_asked_only_in_a_full_report_with_the_switch_on(self):
+        def engines(plan):
+            return Order("abc", "X", "Columbus, OH", "plumber", plan=plan).engines
+        for value, full in (("1", 4), ("", 3), ("0", 3), ("true", 3)):
+            with mock.patch.dict(os.environ, {"AIVIS_MUSE": value}):
+                self.assertEqual((len(engines("check")), len(engines("lean"))), (full, 3), value)
+        o = Order("abc", "Target Plumbing", "Columbus, OH", "plumber", engines=["openai", "muse"])
+        o.validate()                 # an order taken while the switch was on still runs after it is turned off
+        self.assertEqual(o.engines, ["openai", "muse"])
+
+    def test_muse_fields_and_usage(self):
+        a = make("muse").ask("best plumber", city="Columbus, OH")
+        b = last_body("muse")
+        self.assertEqual((b["model"], b["max_tool_calls"], b["tools"][0]["type"]), ("muse-spark-1.3", 6, "web_search"))
+        self.assertEqual((a.provider, a.mode, a.usage["searches"]), ("muse", "web-search", 1))
+        self.assertAlmostEqual(a.usage["cost_usd"], 2000 * 1.25 / 1e6 + 500 * 4.25 / 1e6 + 0.0025, places=6)
+        self.assertAlmostEqual(config.cost_per_call("muse"), config.usage_cost("muse", 30000, 1500, 6), places=4)
 
     def test_openai_fields_and_usage(self):
         a = make("openai").ask("best plumber", city="Columbus, OH")
@@ -147,8 +165,45 @@ class OrderRun(unittest.TestCase):
         self.assertNotIn("Perplexity", html)
         self.assertNotIn("four", html.lower())
 
+    def test_report_with_muse_names_it_and_disclaims_meta(self):
+        with mock.patch.dict(os.environ, {"AIVIS_MUSE": "1"}):
+            o = Order("t-101", "Target Plumbing", "Columbus, OH", "plumber", plan="check", paid=True)
+            d = tempfile.mkdtemp()
+            res, log = run_order(o, mode="paid", cap_usd=40.0, approved_fresh_paid=True, roster=POOL, out_dir=d, render=render,
+                                 providers=[make(e) for e in o.engines])
+        self.assertEqual(log["usage"]["by_engine"]["muse"]["calls"], 60)
+        html = open(os.path.join(d, "t-101", "report.html"), encoding="utf-8").read()
+        for words in ("Muse (Meta)", "muse-spark-1.3", "Not affiliated with OpenAI, Google, Anthropic or Meta."):
+            self.assertIn(words, html)
+
+    def test_autorun_needs_the_muse_key_only_with_the_switch(self):
+        sys.path.insert(0, str(ROOT / "site"))
+        import delivery
+        env = {k: v for k, v in KEYS.items() if k != "META_MODEL_API_KEY"}
+        with mock.patch.dict(os.environ, {**env, "META_MODEL_API_KEY": "", "AIVIS_MUSE": ""}):
+            self.assertNotIn("META_MODEL_API_KEY", delivery.autorun_missing())
+            os.environ["AIVIS_MUSE"] = "1"
+            self.assertIn("META_MODEL_API_KEY", delivery.autorun_missing())
+
 
 class SiteText(unittest.TestCase):
+    def test_muse_is_named_on_the_pages_only_with_the_switch(self):
+        sys.path.insert(0, str(ROOT / "site"))
+        import discovery, server
+        texts = {n: (ROOT / "site" / n).read_bytes() for n in ("index.html", "more.html", "refunds.html", "terms.html")}
+        texts["trade"] = discovery.trade_page(discovery.trades()[0][0])
+        for mode in ("grounded", "memory"):
+            with mock.patch.dict(os.environ, {"AIVIS_GEMINI_MODE": mode, "AIVIS_MUSE": ""}):
+                off = {n: server.render_page(t, "", counted=False) for n, t in texts.items()}
+                os.environ["AIVIS_MUSE"] = "1"
+                on = {n: server.render_page(t, "", counted=False) for n, t in texts.items()}
+                llms = discovery.muse_words(discovery.llms_txt())
+            for n in texts:
+                self.assertNotIn(b"Muse", off[n], (mode, n))
+                self.assertIn(b"Muse", on[n], (mode, n))
+                self.assertNotIn(b"checks ChatGPT, Gemini and Claude", on[n], (mode, n))
+            self.assertIn("Claude and Muse", llms)
+
     def test_no_four_assistants_or_perplexity(self):
         files = list((ROOT / "site").glob("*.html")) + [ROOT / "addons" / "PRICE-SHEET.md"]
         hits = []

@@ -36,13 +36,21 @@ import os
 PAID_ENGINES = ("openai", "gemini", "claude")
 DISABLED_ENGINES = ("perplexity",)      # listed only so nobody re-adds it by accident
 
-ENV_KEYS = {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "ANTHROPIC_API_KEY"}
+# Muse (Meta), the fourth assistant (Dvir, 27 Dec 2026): in a full report only when AIVIS_MUSE is exactly 1. The lean plan (the
+# monthly re-check) keeps the three engines, so one month stays comparable with the next.
+MUSE = "muse"
+KNOWN_ENGINES = PAID_ENGINES + (MUSE,)
 
-DEFAULT_MODELS = {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"}
+ENV_KEYS = {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "ANTHROPIC_API_KEY",
+            "muse": "META_MODEL_API_KEY"}
+
+DEFAULT_MODELS = {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5",
+                  "muse": "muse-spark-1.3"}
 DEFAULT_GEMINI_THINKING = "medium"
 GEMINI_MODES = ("grounded", "memory")
 DEFAULT_GEMINI_MODE = "grounded"
 CLAUDE_WEB_SEARCH_MAX_USES = 2
+MUSE_WEB_SEARCH_MAX_USES = 6     # max_tool_calls of one Muse call
 CLAUDE_MAX_TOKENS = 2048         # output budget of one Claude call (search blocks count against it); env AIVIS_CLAUDE_MAX_TOKENS
 CLAUDE_MAX_TOKENS_RANGE = (1024, 4096)
 CLAUDE_RETRY_SHARE = 0.10        # at most this share of an engine's planned answers may be asked again after an empty max_tokens answer
@@ -68,18 +76,31 @@ COST_PROFILE = {
 # measured grounded answer (4 Dec Raleigh run), 230 x 1.50/1M + 2392 x 7.50/1M = 0.000345 + 0.017940. A no-tool answer
 # should use fewer output tokens; the first memory order's pilot measures the real number.
 GEMINI_MEMORY_COST_PER_CALL = 0.0183
+# Muse was never run: an ASSUMED ceiling (30,000 tokens in, 1,500 out, 6 searches at the models.json price), kept out of the
+# measured table above. Measure one run and set the real number before AIVIS_MUSE goes on (the pilot aborts over 1.2 x it).
+MUSE_COST_PER_CALL = 0.0589
 GEMINI_MEMORY_COST_PROFILE = {"in": 230, "out": 2392, "searches": 0}
 
 # Prices: ONE table, libs/py/aicore/models.json (USD per 1M input tokens, per 1M output tokens, per 1,000 searches; each row
 # has its dated source). Candidate cheaper models (gpt-6.1-terra, gpt-6-luna, claude-haiku-5-5, gemini-3.5-flash-lite) are rows
 # there too: DATA ONLY, nothing selects them by default (AIVIS_MODEL_<ENGINE> can). Not added on purpose: gemini-3.8-flash (its
 # price doubles on 1 Jan 2027). A model with no row is priced at the engine's default model (rates_for), never at zero.
-PROVIDER_OF = {"openai": "openai", "gemini": "gemini", "claude": "anthropic"}      # AVC engine name -> aicore provider
+PROVIDER_OF = {"openai": "openai", "gemini": "gemini", "claude": "anthropic", "muse": "meta"}      # AVC engine name -> aicore provider
 
 # Cap of a paid customer order (Dvir, 4 Dec 2026), and the share of it a projected cost may use (hold line = 15.30).
 # Read at call time through order_cap_usd() / hold_ratio(); nothing else holds these numbers.
 DEFAULT_ORDER_CAP_USD = 18.00
 DEFAULT_HOLD_RATIO = 0.85
+
+
+def muse_on() -> bool:
+    """AIVIS_MUSE is exactly 1. Read at call time."""
+    return os.environ.get("AIVIS_MUSE", "").strip() == "1"
+
+
+def paid_engines(plan: str = "check") -> tuple:
+    """The engines a new order of this plan asks, read now."""
+    return KNOWN_ENGINES if plan == "check" and muse_on() else PAID_ENGINES
 
 
 def claude_max_tokens():
@@ -189,7 +210,7 @@ def gemini_mode() -> str:
 
 
 def cost_per_call(engine: str) -> float:
-    default = PAID_COST_PER_CALL[engine]
+    default = MUSE_COST_PER_CALL if engine == MUSE else PAID_COST_PER_CALL[engine]
     if engine == "gemini" and gemini_mode() == "memory":
         default = GEMINI_MEMORY_COST_PER_CALL
     return _num(f"AIVIS_COST_{engine.upper()}", default)

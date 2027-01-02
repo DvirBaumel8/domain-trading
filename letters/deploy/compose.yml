@@ -1,0 +1,59 @@
+# Letters by mail on the Oracle VM: own project, own folder (/opt/letters).
+#   cd /opt/letters && LETTERS_SHA=<sha> docker compose -p letters -f repo/letters/deploy/compose.yml up -d
+# Caddy (container ghl-caddy-1, network `web`) reaches it as letters:8080; the host port is loopback only, for checks.
+name: letters
+services:
+  app:
+    image: letters:${LETTERS_SHA:?set LETTERS_SHA to the deployed commit}
+    restart: unless-stopped
+    env_file: /opt/letters/letters.env
+    environment:
+      LETTERS_CONVERT_URL: http://convert:8097
+      LETTERS_ADDRESS_CHECK: "1"
+      LETTERS_DAILY_CAP: "5"  # Dvir, 30 Dec 2026. Wins over the line in letters.env
+    ports:
+      - "127.0.0.1:8096:8080"  # 8095 on the VM is the Trader API (29 Dec 2026)
+    stop_grace_period: 45s  # a customer in the middle of paying is finished first
+    logging:                # without a limit the log grows until the disk is full
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    volumes:
+      - letters-data:/data
+    mem_limit: 2g
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks:
+      web:
+        aliases: [letters]
+      inner:
+  # Opens customers' Word files. No env file, no volume, no internet: only the app can reach it.
+  convert:
+    image: letters-convert:1  # change the number when Dockerfile.convert or convert.py changes; a missing image is built on `up`
+    build:
+      context: ../..
+      dockerfile: letters/Dockerfile.convert
+    restart: unless-stopped
+    logging:                # without a limit the log grows until the disk is full
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 200
+    read_only: true
+    tmpfs:
+      - /tmp:size=300m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [inner]
+volumes:
+  letters-data:
+networks:
+  web:
+    external: true
+  inner:
+    internal: true

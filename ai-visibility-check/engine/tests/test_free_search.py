@@ -353,7 +353,7 @@ class NoLeaks(Env):
 class PaidUnchanged(Env):
     def test_paid_defaults_and_lock(self):
         self.assertEqual(config.PAID_ENGINES, ("openai", "gemini", "claude"))
-        self.assertEqual(config.DEFAULT_MODELS, {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"})
+        self.assertEqual(config.DEFAULT_MODELS, {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5", "muse": "muse-spark-1.3"})
         from aivis import order
         o = order.Order("ORD-1234", "Zed Co", "Austin, TX", "plumber")
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": GKEY, "OPENAI_API_KEY": OKEY}):

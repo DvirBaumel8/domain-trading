@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, passthrough } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkApi, checkAvc, checkDomains, checkGhl, expiryAlert, namesToWatch, report, type Tries } from '../scripts/ops-health.js';
+import { checkApi, checkAvc, checkDomains, checkGhl, checkLetters, expiryAlert, namesToWatch, report, type Tries } from '../scripts/ops-health.js';
 import { mswServer } from './setup/network.js';
 
 const FAST: Tries = { budgetMs: 2_000, tryMs: 150, backoffMs: [1] };
+/** For a server that answers at once: a slow machine must not turn the one try into two. */
+const STEADY: Tries = { ...FAST, tryMs: 1_500 };
 const noSleep = async () => {};
 
 type Reply = { status: number; body?: unknown } | 'hang';
@@ -40,7 +42,7 @@ afterEach(async () => {
 describe('API health (/health/ping)', () => {
   it('200 with status ok passes and records version, commit and the response time', async () => {
     replies = [{ status: 200, body: { status: 'ok', version: '7.10.0', commit: 'abc1234' } }];
-    const r = await checkApi(base, fetch, FAST, noSleep);
+    const r = await checkApi(base, fetch, STEADY, noSleep);
     expect(r.ok).toBe(true);
     expect(seen).toEqual(['/health/ping']);
     expect(r.lines[0]).toMatch(/^PASS .*status ok, version 7\.10\.0, commit abc1234, response \d+ ms, tries 1$/);
@@ -86,7 +88,7 @@ describe('API health (/health/ping)', () => {
 describe('AVC health (/health)', () => {
   it('200 with "ok": true passes', async () => {
     replies = [{ status: 200, body: { ok: true } }];
-    const r = await checkAvc(base, fetch, FAST, noSleep);
+    const r = await checkAvc(base, fetch, STEADY, noSleep);
     expect(r.ok).toBe(true);
     expect(seen).toEqual(['/health']);
   });
@@ -101,10 +103,23 @@ describe('AVC health (/health)', () => {
 describe('GHL App 1 health (/health)', () => {
   it('200 with "ok": true passes; "ok": false fails', async () => {
     replies = [{ status: 200, body: { ok: true, version: '1.0.0' } }];
-    expect((await checkGhl(base, fetch, FAST, noSleep)).ok).toBe(true);
+    expect((await checkGhl(base, fetch, STEADY, noSleep)).ok).toBe(true);
     expect(seen).toEqual(['/health']);
     replies = [{ status: 200, body: { ok: false } }];
     expect((await checkGhl(base, fetch, { ...FAST, budgetMs: 200 }, noSleep)).ok).toBe(false);
+  });
+});
+
+describe('Letter Heron (/health)', () => {
+  it('passes only when nothing waits for a person', async () => {
+    replies = [{ status: 200, body: { ok: true, attention: {} } }];
+    expect((await checkLetters(base, fetch, STEADY, noSleep)).ok).toBe(true);
+    replies = [{ status: 200, body: { ok: true, attention: { order_needs_a_person: 1798650000 } } }];
+    const r = await checkLetters(base, fetch, STEADY, noSleep);
+    expect(r.ok).toBe(false);
+    expect(r.lines[0]).toContain('order_needs_a_person');
+    replies = [{ status: 200, body: { ok: true } }];
+    expect((await checkLetters(base, fetch, STEADY, noSleep)).ok).toBe(false);
   });
 });
 
@@ -117,14 +132,14 @@ describe('domains (RDAP, DNS, expiry)', () => {
   const NOW = new Date('2026-12-24T06:00:00Z');
   const one = (over: Partial<{ registrar: string; expiry_date: string; source: 'state' | 'watch' }> = {}) =>
     [{ domain: 'example.com', registrar: 'godaddy', expiry_date: '2027-10-04', source: 'state' as const, ...over }];
-  const run = (names = one(), now = NOW) => checkDomains(names, now, fetch, { ...FAST, budgetMs: 300 }, noSleep, `${base}/rdap/`, `${base}/dns`);
+  const run = (names = one(), now = NOW) => checkDomains(names, now, fetch, { ...FAST, tryMs: 1_500, budgetMs: 300 }, noSleep, `${base}/rdap/`, `${base}/dns`);
 
   it('names: owned rows of the state, then watch-list names the state does not hold', () => {
     const state = { domains: [{ domain: 'a.com', registrar: 'godaddy', expiry_date: '2027-01-01', status: 'owned' }, { domain: 'b.com', registrar: 'porkbun', expiry_date: '2027-01-01', status: 'sold' }] };
     const watch = { names: [{ domain: 'a.com', registrar: 'x', expiry_date: '2030-01-01' }, { domain: 'c.com', registrar: 'godaddy', expiry_date: '2027-11-05' }] };
     expect(namesToWatch(state, watch).map((n) => `${n.domain}:${n.source}`)).toEqual(['a.com:state', 'c.com:watch']);
   });
-  it('the repo: 5 owned names plus podtutor.com from the watch list', () => {
+  it('the repo: the owned names plus podtutor.com from the watch list', () => {
     const names = namesToWatch(JSON.parse(readFileSync('data/state.json', 'utf8')), JSON.parse(readFileSync('ops/domains-watch.json', 'utf8')));
     expect(names.length).toBeGreaterThanOrEqual(6);
     expect(names.find((n) => n.domain === 'podtutor.com')).toBeTruthy();
@@ -135,6 +150,13 @@ describe('domains (RDAP, DNS, expiry)', () => {
     expect(seen).toEqual(['/rdap/example.com', '/dns?name=example.com&type=NS']);
     expect(r.ok).toBe(true);
     expect(r.lines[0]).toMatch(/^PASS example\.com: registrar GoDaddy\.com, LLC, expiry 2027-10-04 \(\d+ days\), nameservers on the Afternic lander$/);
+  });
+  it('a name of our own product stays at Porkbun, not on the sale page', async () => {
+    const [n] = namesToWatch({ domains: [{ domain: 'example.com', registrar: 'porkbun', expiry_date: '2027-10-04', status: 'owned' }] }, { names: [], own_sites: ['example.com'] });
+    replies = [{ status: 200, body: rdap('Porkbun LLC', '2027-10-04') }, { status: 200, body: ns('curitiba.porkbun.com', 'maceio.porkbun.com') }];
+    expect((await run([n as never])).ok).toBe(true);
+    replies = [{ status: 200, body: rdap('Porkbun LLC', '2027-10-04') }, { status: 200, body: ns('ns1.afternic.com', 'ns2.afternic.com') }];
+    expect((await run([n as never])).lines[0]).toMatch(/not Porkbun \(our own site\)/);
   });
   it('another registrar, another expiry, or other nameservers fail and are each named', async () => {
     replies = [{ status: 200, body: rdap('Porkbun LLC', '2028-10-04') }, { status: 200, body: ns('ns1.parking.example') }];

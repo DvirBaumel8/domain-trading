@@ -17,3 +17,7 @@ GHL_REPO=/opt/ghl/repo
 # GHL App 1's built image (name and tag apart), compose project ghl, service app: ghl-app:latest.
 GHL_IMAGE=ghl-app
 GHL_IMAGE_TAG=latest
+# Letters by mail: image letters:<sha>, compose project letters, service app.
+LETTERS_DIR=/opt/letters
+LETTERS_CONTAINER=letters-app-1
+LETTERS_URL=http://127.0.0.1:8096

@@ -184,3 +184,9 @@ def test_avc_20_probe_webhook_auth_and_dotfiles():
     assert qa.call("POST", A("/api/polar/webhook"), body=b'{"type":"order.paid"}', headers={"Content-Type": "application/json"}).status == 401
     for p in ("/.env", "/server.py", "/data/"):
         assert qa.call("GET", A(p)).status == 404, p
+
+
+def test_avc_21_error_shape_matches_company_convention():
+    """QA 2026-12-27 (low): CLAUDE.md says errors are {"error":{code,message,details}}; the domain API and both GHL apps do so, AVC returns {"error": "<string>"}."""
+    r = qa.call("GET", A("/nope-qa-probe"))
+    assert r.status == 404 and isinstance(r.json()["error"], dict) and "code" in r.json()["error"], r.text[:80]

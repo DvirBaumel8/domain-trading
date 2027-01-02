@@ -1,6 +1,6 @@
 {
   "schema": "live-manifest/1",
-  "updated": "2026-12-23T00:55:00+02:00",
+  "updated": "2026-12-29T22:25:00+02:00",
   "rule": "The single source of truth for what is live. Update it in the same change that deploys, pushes or publishes; prose notes never override it. Checked daily by .github/workflows/live-drift.yml (scripts/live-drift-check.ts).",
   "entries": [
     {
@@ -165,12 +165,11 @@
       "name": "domain-trading-api",
       "host": "domain-trading-api.92.4.213.108.sslip.io",
       "expected_public": true,
-      "expected_version": "7.12.0",
-      "expected_commit": "d41941fe",
+      "expected_commit": "main",
       "live_source": {
         "version": "public GET https://domain-trading-api.92.4.213.108.sslip.io/health/ping (fields version, commit)"
       },
-      "note": "Oracle VM container from d41941fe (Gavriel, 19 Dec 2026). Releases 7.13.0 and 7.13.1 are docs and CI only and need no rebuild, so live stays 7.12.0 until the next rebuild; update this entry in that change."
+      "note": "Deploys itself since 30 Dec 2026 (deploy-vm.yml after a green ci; first one 7.15.5): the live code is compared with main."
     },
     {
       "key": "host:avc",
@@ -208,6 +207,18 @@
         "commit": "not readable from CI: /api/ops/version needs the cron bearer (ghl-audit-app/app.py); ops/host-version-check.sh on the VM"
       },
       "note": "Marketplace app draft, not submitted. Inferred, not reported: bf7c516f (Gavriel, 19 Dec 2026 14:35 IST: all 59 Python files in the container byte-identical to /opt/audit/repo at bf7c516f, container created 18 Dec 2026 19:39 UTC). The next build passes --build-arg GIT_SHA so the app reports it."
+    },
+    {
+      "key": "host:letters",
+      "surface": "letters",
+      "name": "Letter Heron",
+      "host": "letterheron.com",
+      "expected_public": true,
+      "expected_commit": "main",
+      "live_source": {
+        "commit": "public GET https://letterheron.com/health (field commit)"
+      },
+      "note": "Letters by mail, live since 30 Dec 2026 (LETTERS_LIVE=1, LETTERS_OFFER=plain, LETTERS_DAILY_CAP=5 by deploy/compose.yml: real payments, real letters). Installed on the Oracle VM by Gavriel, 29 Dec 2026 22:17 Israel (work order 22 part D): container letters-app-1, loopback 127.0.0.1:8096, Caddy block letterheron.com, www redirected. Redeployed with the Letter Heron design, commit b839452f, 29 Dec 2026 22:28 Israel (Gavriel); address check, photos, Word files and email field, commit e6ea9e6f with the converter container letters-convert-1 on the internal network letters_inner, 22:43 Israel (Gavriel); company pages, commit 0dce32a4, 22:53 Israel (Gavriel); the record and the companies table, commit 7f4bbfc4, 23:08 Israel (Gavriel). Since 30 Dec 2026 every green letters-tests on main deploys by itself (deploy-vm.yml)."
     },
     {
       "key": "chrome-ext",

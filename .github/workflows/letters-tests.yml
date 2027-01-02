@@ -1,0 +1,100 @@
+name: letters-tests
+
+on:
+  pull_request:
+    paths: ['letters/**', 'libs/py/opslog/**', '.github/workflows/letters-tests.yml']
+  push:
+    branches: [main]
+    paths: ['letters/**', 'libs/py/opslog/**', '.github/workflows/letters-tests.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  letters-tests:
+    name: letters-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: letters
+        run: pip install -r requirements.txt
+      - name: Tests, and how much of our code they walk through
+        working-directory: letters
+        run: |
+          pip install -q coverage==7.11.0
+          coverage run --branch --source=. -m unittest discover -s tests -t .
+          coverage report --omit='tests/*,quality/*,clips/*,convert.py' --fail-under=88        # convert.py runs in a container of its own: see `image`
+      - name: Logging library tests
+        run: python3 -m unittest discover -s libs/py/opslog/tests -t libs/py
+
+  browser:
+    name: letters-browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]        # webkit is the engine of Safari and of every browser on an iPhone
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-${{ matrix.browser }}
+      - name: Install
+        run: |
+          pip install -q -r letters/requirements.txt
+          mkdir -p /tmp/play && cd /tmp/play && npm init -y > /dev/null && npm install --silent playwright@1.63.0
+          for try in 1 2 3; do timeout 170 npx playwright install --with-deps ${{ matrix.browser }} > /dev/null && exit 0; echo "The browser did not come, try $try"; done        # 1 Jan 2027: one download hung for 12 minutes and held back a deploy
+          exit 1
+      - name: Whole journeys of a customer, then every page on 13 screens
+        env:
+          BROWSER: ${{ matrix.browser }}
+          NODE_PATH: /tmp/play/node_modules
+        run: |
+          node letters/quality/journeys.mjs
+          node letters/quality/devices.mjs
+
+  image:
+    name: letters-image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the server image and take one demo order as it runs on the VM
+        run: |
+          docker build -q -f letters/Dockerfile --build-arg "GIT_SHA=$GITHUB_SHA" -t letters:test .
+          docker run -d --name letters --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v letters-data:/data -p 127.0.0.1:8095:8080 letters:test
+          for i in $(seq 20); do curl -fsS 127.0.0.1:8095/health && break; sleep 1; done
+          curl -fsS 127.0.0.1:8095/health | grep -q "$GITHUB_SHA"
+          curl -fsS 127.0.0.1:8095/mcp/server-card | grep -q com.letterheron/letters       # a data file that is not in the allow-list is missing only here
+          page=$(curl -fsS -o /dev/null -w '%{redirect_url}' 127.0.0.1:8095/letter -d 'to_name=A&to_line1=1 Main St&to_city=Austin&to_state=TX&to_zip=78701&from_name=B&from_line1=2 Main St&from_city=Austin&from_state=TX&from_zip=78701&body=Hello&service=first_class')
+          curl -fsS "$page/letter.pdf" -o letter.pdf
+          test "$(head -c 5 letter.pdf)" = '%PDF-'
+          status=$(curl -sS -o /dev/null -w '%{http_code}' 127.0.0.1:8095/upload -F to_name=A -F 'to_line1=1 Main St' -F to_city=Austin -F to_state=TX -F to_zip=78701 -F from_name=B -F 'from_line1=2 Main St' -F from_city=Austin -F from_state=TX -F from_zip=78701 -F service=first_class -F file=@letter.pdf)
+          test "$status" = 303
+          docker logs letters
+      - name: Start both containers from the compose file of the VM and send a Word file
+        run: |
+          docker network create web
+          sudo mkdir -p /opt/letters && sudo touch /opt/letters/letters.env
+          docker tag letters:test "letters:$GITHUB_SHA"
+          LETTERS_SHA=$GITHUB_SHA docker compose -p letters-vm -f letters/deploy/compose.yml up -d
+          for i in $(seq 20); do curl -fsS 127.0.0.1:8096/health && break; sleep 1; done
+          page=$(curl -sS -o /dev/null -w '%{redirect_url}' 127.0.0.1:8096/upload -F to_name=A -F 'to_line1=1 Main St' -F to_city=Austin -F to_state=TX -F to_zip=78701 -F from_name=B -F 'from_line1=2 Main St' -F from_city=Austin -F from_state=TX -F from_zip=78701 -F service=first_class -F file=@letters/tests/sample.docx)
+          curl -fsS "$page/letter.pdf" -o word.pdf
+          test "$(head -c 5 word.pdf)" = '%PDF-'
+          ! docker exec letters-vm-convert-1 python3 -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=4)"
+          LETTERS_SHA=$GITHUB_SHA docker compose -p letters-vm -f letters/deploy/compose.yml logs convert

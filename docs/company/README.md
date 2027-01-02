@@ -18,5 +18,6 @@ Imported from the Grok Bot handover, bundles 1 and 2 (23 Dec 2026). This repo is
 | `incidents.md` | Every incident of 12–22 Dec 2026: what failed and the preventive check, by theme, plus 5 patterns |
 | `listings-status.md` | Snapshot of 23 Dec 2026: Apify Store, RapidAPI, GHL marketplace and Chrome Web Store status, each marked verified, reported or unverified |
 | `research-index.md` | Specced products not yet live, rejected directions with reasons (check before any new idea), research worth keeping, open waits |
+| `purchase-letterheron-2026-12-29.md` | Record of one purchase (founder rule 1): the brand name of the letters site |
 
 Runbooks still in use are in `docs/playbooks/` (`vm-deploy.md`, `apify-console.md`, `rapidapi-studio.md`, `chrome-web-store.md`, `domains.md`, `accounts.md`; from bundle 3, 24 Dec 2026: `ghl-marketplace.md`, `polar-and-revenue.md`, `support-and-outreach.md`, `operating-routines.md` with the read-only browser verification test in section 7). What is live: `ops/live-manifest.json`, not these files.

@@ -212,6 +212,30 @@ _ASSISTANTS_MEMORY = ("The paid report checks ChatGPT, Gemini and Claude. ChatGP
                       "labels it that way.")
 
 
+# AIVIS_MUSE=1 only: the pages that name the assistants of the full report also name Muse. The monthly re-check and the
+# accuracy audit do not ask Muse, so their words stay; each pair is one exact sentence for that reason.
+MUSE_PAIRS = (
+    ("in your order (ChatGPT, Gemini and Claude)", "in your order (ChatGPT, Gemini, Claude and Muse)"),
+    ("Whether ChatGPT, Gemini or Claude name you", "Whether ChatGPT, Gemini, Claude or Muse name you"),
+    ("report checks ChatGPT, Gemini and Claude", "report checks ChatGPT, Gemini, Claude and Muse"),
+    ("ChatGPT and Claude answer with", "ChatGPT, Claude and Muse answer with"),
+    ("hecks whether ChatGPT, Gemini and Claude name", "hecks whether ChatGPT, Gemini, Claude and Muse name"),
+    ("See whether ChatGPT, Gemini and Claude name", "See whether ChatGPT, Gemini, Claude and Muse name"),
+    ("paid reports ask ChatGPT and Claude with web search and", "paid reports ask ChatGPT, Claude and Muse with web search and"),
+    ("paid reports also ask ChatGPT, Gemini and Claude with", "paid reports also ask ChatGPT, Gemini, Claude and Muse with"),
+    ("paid reports also ask all 3 with", "paid reports also ask all 4 with"),
+    ("promise that ChatGPT, Gemini, Claude or any", "promise that ChatGPT, Gemini, Claude, Muse or any"),
+)
+
+
+def muse_words(text):
+    """`text` (str or bytes) with Muse named when AIVIS_MUSE=1, else unchanged."""
+    if config.muse_on():
+        for old, new in MUSE_PAIRS:
+            text = text.replace(old.encode(), new.encode()) if isinstance(text, bytes) else text.replace(old, new)
+    return text
+
+
 def memory_mode():
     """True only when AIVIS_GEMINI_MODE is memory. A bad value never breaks a page: it reads as grounded here
     (the order path rejects it)."""
@@ -467,6 +491,10 @@ def llms_txt(origin=""):
     if tool_paths():
         lines += ["", "## Free tool", f"- [AI crawler check]({o}{tool_paths()[0]}): reads one site's robots.txt and shows "
                   "whether it allows or blocks known AI crawlers (robots.txt only)"]
+    import agent_connect                # lazy, like cities
+    if agent_connect.on():
+        lines += ["", "## For AI assistants", f"- MCP server: {o}{agent_connect.MCP_PATH}",
+                  f"- [Order page]({o}{agent_connect.ORDER_PATH}): the person checks the details and pays there"]
     lines += ["", "## Help",
               f"- [Honest answers (FAQ)]({o}/faq.html)",
               f"- [Refund policy]({o}/refunds.html)",

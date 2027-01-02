@@ -33,7 +33,7 @@ Open each live surface as an outside customer, on desktop and a narrow mobile wi
 Look for: text that does not match what the product does, broken layout or cut-off text, wrong or inconsistent prices, delivery times or support promises that differ between pages, dead links, vendor or internal names shown to customers, English mistakes. Write each finding with the page, what is seen, and a suggested fix. Fixes to code go to DOM as a request; text or price changes on a platform wait for Dvir's yes. Show Dvir screenshots and a short Hebrew summary so he can give feedback.
 
 ## 3. Weekly Google Search Console check
-1. Open Google Search Console for the property of `check.answertrackerai.com`.
+1. Open Google Search Console for the property of `check.answertrackerai.com`, then the same for `letterheron.com` (company Google account, since 30 Dec 2026).
 2. **Pages (indexing):** how many pages are indexed and not indexed, with reasons.
 3. **Performance:** clicks, impressions, click rate and average position for the last 7 and 28 days; top queries and top pages.
 4. **Sitemaps:** submitted and read status.

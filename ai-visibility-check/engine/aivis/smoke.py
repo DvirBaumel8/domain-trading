@@ -11,13 +11,13 @@ SMOKE_CAP_USD = 0.50
 
 
 def run_smoke(engines=None, opener=None, approved_fresh_paid=False):
-    engines = list(engines or config.PAID_ENGINES)
+    engines = list(engines or config.paid_engines())
     allow = os.environ.get("AIVIS_ALLOW_PAID") == "1"
     rows = []
     for e in engines:
         row = {"engine": e, "model": "", "ok": False, "error": "", "usage": {}}
         rows.append(row)
-        if e not in config.PAID_ENGINES:
+        if e not in config.KNOWN_ENGINES:
             row["error"] = "not a paid engine"
             continue
         row["model"] = config.model_for(e)

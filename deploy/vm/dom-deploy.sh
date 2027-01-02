@@ -5,7 +5,7 @@
 #   over SSH (authorized_keys forced command):  ssh <host> "<product> <40-hex sha>"
 #   on the VM as root:                          dom-deploy <product> <40-hex sha>
 #
-# Products: api (/opt/domain-api), avc (/opt/avc), ghl (GHL App 1, /opt/ghl). The sha must be a commit on origin/main.
+# Products: api (/opt/domain-api), avc (/opt/avc), ghl (GHL App 1, /opt/ghl), letters (/opt/letters). The sha must be a commit on origin/main.
 # Steps: fetch main, skip when the product's paths did not change since the live sha, build that sha, start only that product's
 # container, then check that the live commit is the new sha (loopback; ops/host-version-check.sh for avc and ghl). A failed check
 # starts the previous image again and exits 1. Never writes or prints an env file, mode.env or a Caddy file; never deletes an
@@ -15,8 +15,8 @@ set -euo pipefail
 PATH=${DOM_DEPLOY_TEST_PATH:+$DOM_DEPLOY_TEST_PATH:}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin  # the test hook: fakes first (sudo resets the env)
 CONF=${DOM_DEPLOY_CONF:-/etc/dom-deploy.conf}
 
-usage() { echo "usage: dom-deploy api|avc|ghl <40-hex sha>" >&2; exit 2; }
-valid() { [[ "${1:-}" =~ ^(api|avc|ghl)$ ]] && [[ "${2:-}" =~ ^[0-9a-f]{40}$ ]] && [ -z "${3:-}" ]; }
+usage() { echo "usage: dom-deploy api|avc|ghl|letters <40-hex sha>" >&2; exit 2; }
+valid() { [[ "${1:-}" =~ ^(api|avc|ghl|letters)$ ]] && [[ "${2:-}" =~ ^[0-9a-f]{40}$ ]] && [ -z "${3:-}" ]; }
 
 # Over SSH the arguments arrive in SSH_ORIGINAL_COMMAND; check them here, then run again as root through the one sudoers line.
 if [ $# -eq 0 ] && [ -n "${SSH_ORIGINAL_COMMAND:-}" ]; then
@@ -33,10 +33,11 @@ SRC=/opt/dom-deploy/src LOG=/var/log/dom-deploy.log LOCK=/run/dom-deploy.lock VE
 API_DIR=/opt/domain-api API_CONTAINER=domain-api-api-1 API_URL=http://127.0.0.1:8094
 AVC_DIR=/opt/avc AVC_SERVICE= AVC_IMAGE= AVC_IMAGE_TAG=local AVC_CONTAINER=
 GHL_UP=/opt/ghl/up-sqlite.sh GHL_REPO=/opt/ghl/repo GHL_IMAGE= GHL_IMAGE_TAG=latest
+LETTERS_DIR=/opt/letters LETTERS_CONTAINER=letters-app-1 LETTERS_URL=http://127.0.0.1:8096
 if [ -r "$CONF" ]; then
   while IFS='=' read -r k v; do
     case "$k" in
-      SRC|LOG|LOCK|VERIFY_TRIES|VERIFY_WAIT|API_DIR|API_CONTAINER|API_URL|AVC_DIR|AVC_SERVICE|AVC_IMAGE|AVC_IMAGE_TAG|AVC_CONTAINER|GHL_UP|GHL_REPO|GHL_IMAGE|GHL_IMAGE_TAG)
+      SRC|LOG|LOCK|VERIFY_TRIES|VERIFY_WAIT|API_DIR|API_CONTAINER|API_URL|AVC_DIR|AVC_SERVICE|AVC_IMAGE|AVC_IMAGE_TAG|AVC_CONTAINER|GHL_UP|GHL_REPO|GHL_IMAGE|GHL_IMAGE_TAG|LETTERS_DIR|LETTERS_CONTAINER|LETTERS_URL)
         [[ "$v" =~ ^[A-Za-z0-9_./:@-]*$ ]] || { echo "dom-deploy: bad value for $k in $CONF" >&2; exit 2; }
         printf -v "$k" '%s' "$v" ;;
       ''|'#'*) ;;
@@ -58,6 +59,7 @@ case "$PRODUCT" in
        [ -n "$AVC_SERVICE" ] && [ -n "$AVC_IMAGE" ] && [ -n "$AVC_CONTAINER" ] || fail "AVC_SERVICE, AVC_IMAGE and AVC_CONTAINER must be set in $CONF" ;;
   ghl) PATHS=(ghl-app libs/py/ghl_common libs/py/opslog libs/py/aicore)
        [ -n "$GHL_IMAGE" ] || fail "GHL_IMAGE must be set in $CONF" ;;
+  letters) PATHS=(letters libs/py/opslog) ;;
 esac
 
 run git -C "$SRC" fetch --quiet origin main || fail "git fetch"
@@ -67,6 +69,7 @@ git -C "$SRC" merge-base --is-ancestor "$SHA" origin/main || fail "$SHA is not o
 live_sha() {
   case "$PRODUCT" in
     api) docker inspect -f '{{.Config.Image}}' "$API_CONTAINER" 2>/dev/null | sed -n 's/^domain-api://p' ;;
+    letters) docker inspect -f '{{.Config.Image}}' "$LETTERS_CONTAINER" 2>/dev/null | sed -n 's/^letters://p' ;;
     avc) git -C "$AVC_DIR/repo" rev-parse HEAD 2>/dev/null ;;
     ghl) git -C "$GHL_REPO" rev-parse HEAD 2>/dev/null ;;
   esac
@@ -82,7 +85,7 @@ say "deploying $SHA (live ${PREV:-unknown})"
 # The live commit as the app itself reports it (loopback only); empty when unreadable.
 read_live() {
   case "$PRODUCT" in
-    api) curl -sS -m 10 "$API_URL/health/ping" 2>/dev/null | python3 -c 'import json,sys
+    api|letters) curl -sS -m 10 "$([ "$PRODUCT" = api ] && echo "$API_URL/health/ping" || echo "$LETTERS_URL/health")" 2>/dev/null | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("commit") or "")
 except Exception: print("")' ;;
     avc|ghl)
@@ -105,17 +108,26 @@ verify() { # sha: the live commit must be a prefix of it (AVC reports a short sh
 
 has_image() { docker image inspect "$1" >/dev/null 2>&1; }
 
+# api and letters: the image is tagged by sha and built from an export of that sha.
+build_sha() { # dir image dockerfile build-arg sha
+  has_image "$2:$5" && return 0
+  rm -rf "$1/repo.new" && mkdir -p "$1/repo.new" || return 1
+  git -C "$SRC" archive "$5" | tar -x -C "$1/repo.new" || return 1
+  rm -rf "$1/repo" && mv "$1/repo.new" "$1/repo" || return 1
+  (cd "$1/repo" && run docker build -f "$3" --build-arg "$4=$5" -t "$2:$5" .)
+}
+start_sha() { # sha
+  case "$PRODUCT" in
+    api) (cd "$API_DIR" && DOMAIN_API_SHA=$1 run docker compose -p domain-api -f "$API_DIR/repo/deploy/domain-api/compose.yml" up -d) ;;
+    letters) (cd "$LETTERS_DIR" && LETTERS_SHA=$1 run docker compose -p letters -f "$LETTERS_DIR/repo/letters/deploy/compose.yml" up -d) ;;
+  esac
+}
+
 deploy() { # sha
   local s=$1
   case "$PRODUCT" in
-    api)
-      if ! has_image "domain-api:$s"; then
-        rm -rf "$API_DIR/repo.new" && mkdir -p "$API_DIR/repo.new" || return 1
-        git -C "$SRC" archive "$s" | tar -x -C "$API_DIR/repo.new" || return 1
-        rm -rf "$API_DIR/repo" && mv "$API_DIR/repo.new" "$API_DIR/repo" || return 1
-        (cd "$API_DIR/repo" && run docker build -f deploy/domain-api/Dockerfile --build-arg "RENDER_GIT_COMMIT=$s" -t "domain-api:$s" .) || return 1
-      fi
-      (cd "$API_DIR" && DOMAIN_API_SHA=$s run docker compose -p domain-api -f "$API_DIR/repo/deploy/domain-api/compose.yml" up -d) ;;
+    api) build_sha "$API_DIR" domain-api deploy/domain-api/Dockerfile RENDER_GIT_COMMIT "$s" && start_sha "$s" ;;
+    letters) build_sha "$LETTERS_DIR" letters letters/Dockerfile GIT_SHA "$s" && start_sha "$s" ;;
     avc)
       run git -C "$AVC_DIR/repo" fetch --quiet origin main || return 1
       run git -C "$AVC_DIR/repo" checkout --quiet --detach "$s" || return 1
@@ -130,8 +142,9 @@ rollback() {
   [ -n "$PREV" ] || { say "no previous sha known, nothing to roll back to"; return 1; }
   say "rolling back to $PREV"
   case "$PRODUCT" in
-    api) has_image "domain-api:$PREV" || { say "image domain-api:$PREV is gone"; return 1; }
-         (cd "$API_DIR" && DOMAIN_API_SHA=$PREV run docker compose -p domain-api -f "$API_DIR/repo/deploy/domain-api/compose.yml" up -d) ;;
+    api|letters) local image; image=$([ "$PRODUCT" = api ] && echo domain-api || echo letters)
+         has_image "$image:$PREV" || { say "image $image:$PREV is gone"; return 1; }
+         start_sha "$PREV" ;;
     avc) run docker tag "$AVC_IMAGE:dom-prev" "$LIVE_IMAGE" && run git -C "$AVC_DIR/repo" checkout --quiet --detach "$PREV" \
            && (cd "$AVC_DIR" && run docker compose up -d --no-deps --no-build "$AVC_SERVICE") ;;
     ghl) run docker tag "$GHL_IMAGE:dom-prev" "$LIVE_IMAGE" && run "$GHL_UP" "$PREV" start ;;
@@ -139,7 +152,7 @@ rollback() {
   verify "$PREV" && say "rolled back to $PREV"
 }
 
-# Keep the running image under a fixed tag, so a rollback never needs a rebuild (api images are already tagged by sha).
+# Keep the running image under a fixed tag, so a rollback never needs a rebuild (api and letters images are already tagged by sha).
 # The live tag is the one the VM's compose file names (24 Dec 2026: AVC runs as avc:local, GHL App 1 as ghl-app:latest).
 # No live image under that name = no way back, so nothing is built.
 case "$PRODUCT" in

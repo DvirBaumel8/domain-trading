@@ -1,5 +1,6 @@
 {
-  "about": "Names we hold that data/state.json does not record yet. scripts/ops-health.ts domains checks them like owned names (public RDAP and DNS only). Remove a name here in the same commit that adds its row to data/state.json. Public facts only: no price, floor or approval.",
+  "about": "Names we hold that data/state.json does not record yet. scripts/ops-health.ts domains checks them like owned names (public RDAP and DNS only). Remove a name here in the same commit that adds its row to data/state.json. Public facts only: no price, floor or approval. own_sites: names of our own products, never for sale, so their nameservers are Porkbun's and not the sale page's.",
+  "own_sites": ["letterheron.com"],
   "names": [
     {
       "domain": "podtutor.com",

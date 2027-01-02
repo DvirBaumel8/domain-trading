@@ -188,7 +188,7 @@ class Order:
     email: str = ""              # buyer email; stored locally only, never in reports
     website: str = ""
     plan: str = "check"          # check | lean | free
-    engines: list = field(default_factory=lambda: list(PAID_ENGINES))
+    engines: list = None         # unset: config.paid_engines(plan)
     paid_ref: str = ""           # payment reference (Polar order id), filled by the operator
     competitors: list = field(default_factory=list)
     paid: bool = False           # set by the Polar webhook (site/server.py); paid mode refuses unless true
@@ -196,6 +196,10 @@ class Order:
     target_reviews: int = None         # Google review counts, when the buyer gave them
     competitor_reviews: list = None
     test_plan: dict = None       # TEST MODE ONLY: {"questions": [{"text","intent"}]}; set by site/testmode.py, never from input
+
+    def __post_init__(self):
+        if self.engines is None:
+            self.engines = list(config.paid_engines(self.plan))
 
     @staticmethod
     def from_dict(d):
@@ -223,7 +227,7 @@ class Order:
             raise OrderError(f"unknown niche {self.niche!r}; choose one of {sorted(NICHES)}")
         if self.plan not in TIERS:
             raise OrderError(f"plan must be one of {sorted(TIERS)}")
-        bad = [e for e in self.engines if e not in PAID_ENGINES]
+        bad = [e for e in self.engines if e not in config.KNOWN_ENGINES]
         if bad:
             raise OrderError(f"unknown engines {bad}")
 

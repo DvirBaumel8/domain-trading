@@ -106,7 +106,7 @@ class Prices(unittest.TestCase):
             self.assertNotEqual(config.DEFAULT_MODELS[k[0]], k[1])          # nothing selects them by default
         from aicore import client as ai
         self.assertFalse(ai.is_priced("gemini", "gemini-3.8-flash"))      # not added on purpose (price doubles 1 Jan 2027)
-        self.assertEqual(config.DEFAULT_MODELS, {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5"})
+        self.assertEqual(config.DEFAULT_MODELS, {"openai": "gpt-6.2-sol", "gemini": "gemini-4-hydrogen", "claude": "claude-sonnet-5-5", "muse": "muse-spark-1.3"})
 
     def test_switch_values(self):
         with env():

@@ -1,0 +1,12 @@
+# Used only by letters/Dockerfile. Allow-list: nothing else enters the image.
+*
+!letters/*.py
+!letters/requirements.txt
+!libs/py/opslog/*.py
+!letters/young-serif.woff2
+!letters/card.png
+!letters/young-serif.LICENSE.txt
+!letters/zips.txt.gz
+!letters/*.js
+!letters/server.json
+!letters/posts.json

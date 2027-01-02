@@ -356,6 +356,11 @@
   "test_ng_06_services_run_with_clean_env": {
    "status": "pass",
    "duration": 0.02
+  },
+  "test_avc_21_error_shape_matches_company_convention": {
+   "status": "known_fail",
+   "duration": 0.01,
+   "reason": "AVC errors are {\"error\": \"string\"}, not the company {error:{code,message,details}} shape (low, 2026-12-27)"
   }
  }
 }

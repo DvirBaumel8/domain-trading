@@ -2,6 +2,9 @@
 
 Semver for the API contract (`README.md` §Versioning). Newest first. Each entry links to its release note in `docs/releases/`.
 
+## 7.15.5 (2026-12-29): live-drift reads the letters site's public /health; letterheron.com demo in the live manifest; answer Gavriel's work order 22 part D
+Release note: `docs/releases/v7.15.5.md`.
+
 ## 7.15.4 (2026-12-26): the pre-filter waits for the day's files instead of needing an outside dispatch
 Release note: `docs/releases/v7.15.4.md`.
 

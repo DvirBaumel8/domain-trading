@@ -5,7 +5,7 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 ## What runs on the VM
 | App | Folder on VM | Public address | Live commit (manifest, 22 Dec) | Rollback |
 |---|---|---|---|---|
-| Domain API | `/opt/domain-api` | domain-trading-api.92.4.213.108.sslip.io | 7.12.0 `d41941fe` | previous image |
+| Domain API | `/opt/domain-api` | domain-trading-api.92.4.213.108.sslip.io | deploys itself since 30 Dec 2026 | previous image |
 | AI Visibility Check (AVC) | `/opt/avc` | check.answertrackerai.com | `2b95162a` | `0ef5e02d` |
 | GHL App 1 | `/opt/ghl` | answertrackerai.com | `8c9f623b` | `0ef5e02d` |
 | GHL App 2 | `/opt/audit` | audit.answertrackerai.com | unknown (inferred `bf7c516f`) | previous image |
@@ -16,21 +16,21 @@ Sources: repo `docs/DEPLOYMENT.md`, `deploy/domain-api/README.md`, `ai-visibilit
 All sit behind one Caddy container (`ghl-caddy-1`). Render no longer serves anything (404).
 
 ## Made by hand on the VM (Gavriel, 25 Dec 2026)
-Not all in the repo yet (gap V-1 in `docs/internal/gaps.md`).
+Copies in `deploy/vm/host/` since 30 Dec 2026; the VM holds the live ones, so copy again after a change there.
 - **systemd:** `mem-floor.service` (`/usr/local/bin/mem-floor.py`, holds `FLOOR_GIB` GiB against Oracle's idle reclaim; nice 19, MemoryMax 6G; not in the repo). `ghl-tick.timer` and `audit-tick.timer` (every 5 minutes, POST `/cron/tick` to GHL App 1 and 2): same as `ghl-app/deploy/scheduler/` and `ghl-audit-app/deploy/scheduler/` (the GHL service file differs only in its user line). No cron jobs.
-- **Files not in the repo:** `/opt/ghl/compose.oracle.yml` (app on loopback 8080, Caddy `ghl-caddy-1` on 80/443), `/opt/ghl/Caddyfile` (one block per public host), `/etc/iptables/rules.v4` (in: 22, 80, 443, ICMP only). Docker network `web`. Many `.bak-*` copies next to live files.
-- **Deploy setup:** user `dom-deploy`, `/usr/local/sbin/dom-deploy`, sudoers line, `/etc/dom-deploy.conf`, clone `/opt/dom-deploy/src` are in place; `/home/dom-deploy/.ssh/authorized_keys` is **not** (waits for Dvir's public key, setup steps 5-8).
+- **Files made by hand (copies in `deploy/vm/host/`):** `/opt/ghl/compose.oracle.yml` (app on loopback 8080, Caddy `ghl-caddy-1` on 80/443), `/opt/ghl/Caddyfile` (one block per public host), `/etc/iptables/rules.v4` (in: 22, 80, 443, ICMP only). Docker network `web`. Many `.bak-*` copies next to live files.
+- **Deploy setup:** user `dom-deploy`, `/usr/local/sbin/dom-deploy`, sudoers line, `/etc/dom-deploy.conf`, clone `/opt/dom-deploy/src` are in place; and since 30 Dec 2026 `authorized_keys` and the 3 GitHub secrets too: automatic deploys work (Letters went up by itself the same day).
 - **Extra containers:** `avc-test-app-1` (`/opt/avc-test`, test.check.answertrackerai.com, Polar sandbox, $0): keep. `ghl-db-1` (old Postgres of GHL App 1, before SQLite on 19 Dec): keep as the fallback until an off-VM backup of `ghl-app.db` exists and a restore was tried; retiring it is Dvir's yes. `avc-preview-app-1` (`/opt/avc-preview`, the 4 Dec preview): not needed; DOM stops it (files kept) in a session with SSH.
-- **Backups: none automatic and none off the VM** (no timer, no boot-volume backup policy, no bucket). Manual copies before deploys sit on the same disk: `/opt/ghl/backups/`, `/opt/audit/backups/`. AVC orders live in the private orders repo on GitHub. No data restore was ever tried. Gap B-1.
+- **Backups: one off the VM, by hand** (full Oracle boot volume backup `vm-2026-12-30`; at most 5 are free), none automatic. Manual copies before deploys sit on the same disk: `/opt/ghl/backups/`, `/opt/audit/backups/`. AVC orders live in the private orders repo on GitHub. No data restore was ever tried. Gap B-1.
 
 ## How deploys work (Dvir, 23 Dec 2026: every push to `main` deploys)
-- **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
+- **`deploy-vm.yml`** runs when a product's test workflow ends green on a push to `main`: `ci` deploys the domain API (`api`), `avc-tests` AVC (`avc`), `ghl-app-tests` GHL App 1 (`ghl`), `letters-tests` Letters (`letters`, from its first install: `letters/README.md`). Each test workflow is already path-scoped. GHL App 2 (`/opt/audit`) is not deployed by it.
 - The job reads three secrets of the GitHub environment **`oracle-vm`**: `VM_DEPLOY_SSH_KEY` (deploy-only private key), `VM_DEPLOY_HOST` (`user@host`), `VM_DEPLOY_KNOWN_HOSTS` (the VM's host key line, pinned). **Any one missing: the run says "deploy not configured, skipped" and stays green.** Nothing deploys until Dvir adds them.
 - It runs `deploy/vm/deploy-client.sh`, which makes one SSH call carrying only `<product> <sha>`. On the VM the key can run one program only, `/usr/local/sbin/dom-deploy` (a copy of `deploy/vm/dom-deploy.sh`). It:
-  1. accepts only `api|avc|ghl` and a 40-hex sha that is on `origin/main`;
+  1. accepts only `api|avc|ghl|letters` and a 40-hex sha that is on `origin/main`;
   2. skips when the product's paths did not change since the live sha, or the sha is already live;
-  3. builds that sha (`domain-api:<sha>`; AVC with `GIT_SHA`; GHL through `/opt/ghl/up-sqlite.sh`) and starts **only** that product's container. AVC and GHL keep the running image (`AVC_IMAGE:AVC_IMAGE_TAG`, today `avc:local`; `GHL_IMAGE:GHL_IMAGE_TAG`, today `ghl-app:latest`) as `<image>:dom-prev` first, and build nothing when that image is missing;
-  4. checks the live commit on loopback (`/health/ping` for the API, `ops/host-version-check.sh` for AVC and GHL);
+  3. builds that sha (`domain-api:<sha>`; `letters:<sha>`; AVC with `GIT_SHA`; GHL through `/opt/ghl/up-sqlite.sh`) and starts **only** that product's container. AVC and GHL keep the running image (`AVC_IMAGE:AVC_IMAGE_TAG`, today `avc:local`; `GHL_IMAGE:GHL_IMAGE_TAG`, today `ghl-app:latest`) as `<image>:dom-prev` first, and build nothing when that image is missing;
+  4. checks the live commit on loopback (`/health/ping` for the API, `/health` for Letters, `ops/host-version-check.sh` for AVC and GHL);
   5. on a failed build, start or check, starts the previous image again and exits 1, so the run is red and GitHub emails Dvir.
 - It never writes or prints an env file, `mode.env` or a Caddy file, never deletes an image or volume, never runs `down` or `--remove-orphans`. **A switch never changes by a deploy**: turning one on still needs Dvir's yes (`deploy/GO-LIVE.md`). Build output stays on the VM in `/var/log/dom-deploy.log`; the run log shows product, step and SHAs only.
 - Note: the first deploy of each product after setup brings it to the newest green `main`, which can be newer than the commit in the table above.
@@ -46,7 +46,16 @@ Gavriel, on the VM (as the sudo user). Ask Dvir's yes for this setup first. Prin
    `command="/usr/local/sbin/dom-deploy",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAA... dom-deploy`
 7. Gavriel gives Dvir the host key line: `ssh-keyscan -t ed25519 <public host name or IP>` (public data, safe to paste).
 8. Dvir, in GitHub: Settings → Environments → `oracle-vm` (created by the first run) → add the secrets `VM_DEPLOY_SSH_KEY` (the whole private file `dom-deploy`), `VM_DEPLOY_HOST` (`dom-deploy@<host>`), `VM_DEPLOY_KNOWN_HOSTS` (the line from step 7). Then he deletes the private file from his machine or keeps it only in his password manager. Optional: under the environment, "Deployment branches" = `main` only.
-9. Dry run: Actions → `deploy-vm` → Run workflow, product `api`, sha = the full live API commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
+9. Dry run: Actions → `deploy-vm` → Run workflow, product `letters` or `api`, sha = its full live commit. Expect "already live ... nothing to do", green. That proves the key, host key, sudo and settings without changing anything.
+
+### Steps 5 to 9 by DOM on Dvir's Mac (27 Dec 2026, replaces the hand work above)
+Why there: only that machine has the VM's SSH entry, and a cloud session's GitHub access cannot read or write environment secrets. Dvir asks for it in a local Claude Code session, is present, and does any GitHub login himself. DOM never prints or reads the private file.
+1. `gh auth status`. Not logged in: Dvir runs `gh auth login` himself. Find the VM's SSH entry in `~/.ssh/config`; use the public address already in `~/.ssh/known_hosts` as `$HOST`.
+2. `d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; ssh-keygen -q -t ed25519 -N '' -C dom-deploy -f "$d/k"` (all steps in one script, so the trap covers them).
+3. Over SSH, look first: `sudo ls -la /home/dom-deploy/.ssh`. If `authorized_keys` is there, stop and ask. Else add the step 6 line with `$d/k.pub` (dir 700, file 600, owner `dom-deploy`).
+4. Host key line: take it from the Mac's own `known_hosts` (`ssh-keygen -F "$HOST"`, the `ed25519` line, as `$HOST ssh-ed25519 ...`), which was trusted before; not a fresh scan alone.
+5. `gh secret set <NAME> --env oracle-vm --repo DvirBaumel8/domain-trading` three times, each value from stdin (`< "$d/k"` for the key), never as an argument.
+6. The dry run of step 9 with product `api` and the live sha. Green "nothing to do" = done. Then push nothing by hand: AVC goes up with the next green `avc-tests` on `main`, or run the workflow with `avc`.
 
 ## Gate before any deploy
 1. The product's test workflow is green on `main` (the automatic gate, Dvir 23 Dec). The weekly QA report checks what shipped.

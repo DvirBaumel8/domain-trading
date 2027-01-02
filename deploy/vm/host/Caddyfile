@@ -1,0 +1,84 @@
+92.4.213.108.sslip.io {
+	encode gzip
+	reverse_proxy app:8080
+}
+
+# GHL Marketplace app — production hostname (same upstream as the sslip.io test host).
+answertrackerai.com, www.answertrackerai.com {
+	encode gzip
+	reverse_proxy app:8080
+}
+
+# AVC REDESIGN PREVIEW (separate instance /opt/avc-preview, no orders token, autorun off); noindex so it is never indexed as a duplicate.
+avc.92.4.213.108.sslip.io {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy avc-preview:8080 {
+		# the app trusts CF-Connecting-IP for per-visitor limits; we are not behind Cloudflare, so never pass a client-supplied one
+		header_up -CF-Connecting-IP
+	}
+}
+
+# AVC production hostname: ENABLED once DNS for check.answertrackerai.com points here.
+# (block from /opt/avc/check-domain-block.txt; equivalent to /opt/avc/enable-check-domain.sh)
+check.answertrackerai.com {
+	encode gzip
+	reverse_proxy avc:8080 {
+		header_up -CF-Connecting-IP
+	}
+}
+
+# App 2 (AI Visibility Prospect Audit), added 2026-12-10. Separate stack /opt/audit; app 1 (answertrackerai.com) and AVC blocks above are unchanged.
+audit.answertrackerai.com, audit.92.4.213.108.sslip.io {
+	encode gzip
+	handle / {
+		redir * /support 302
+	}
+	handle /privacy {
+		rewrite * /privacy.html
+		reverse_proxy audit-static:8091
+	}
+	handle /terms {
+		rewrite * /terms.html
+		reverse_proxy audit-static:8091
+	}
+	handle /support {
+		rewrite * /support.html
+		reverse_proxy audit-static:8091
+	}
+	handle {
+		reverse_proxy audit:8090 {
+			header_up -CF-Connecting-IP
+		}
+	}
+}
+
+test.check.answertrackerai.com {
+    encode gzip
+    header X-Robots-Tag "noindex, nofollow"
+    reverse_proxy avc-test:8080 {
+        header_up -CF-Connecting-IP
+    }
+}
+
+# Append to /opt/ghl/Caddyfile as one new block; never edit the existing blocks. sslip.io needs no DNS record.
+domain-trading-api.92.4.213.108.sslip.io {
+	encode gzip
+	reverse_proxy domain-api:3000
+}
+
+# Trader API (/opt/trader). sslip.io needs no DNS record.
+trader.92.4.213.108.sslip.io {
+	encode gzip
+	reverse_proxy trader-api:3000
+}
+
+# Letters by mail, demo (Letter Heron), added 2026-12-29.
+letterheron.com {
+	encode gzip
+	reverse_proxy letters:8080
+}
+
+www.letterheron.com {
+	redir https://letterheron.com{uri} permanent
+}

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, passthrough } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { allowedUrl, check, latestUsage, manifestProblems, render, STORE_URL, type Entry, type Fetch, type Manifest, type Usage } from '../scripts/live-drift-check.js';
+import { DEPLOY_PATHS, allowedUrl, check, latestUsage, manifestProblems, render, STORE_URL, type Entry, type Fetch, type Manifest, type Usage } from '../scripts/live-drift-check.js';
 import { mswServer } from './setup/network.js';
 
 const API_HOST = 'domain-trading-api.92.4.213.108.sslip.io';
@@ -18,7 +18,7 @@ const apiEntry: Entry = { key: 'host:api', surface: 'domain-api', name: 'domain-
 const base = (entries: Entry[]): Manifest => ({ schema: 'live-manifest/1', entries: [...entries, apiEntry] });
 const usage = (actors: { name: string; id: string; isPublic: boolean; build?: string | null }[], date = '2026-12-19'): Usage => ({ date, actors });
 
-interface Answers { store?: unknown; storeStatus?: number; ping?: unknown; pingStatus?: number; hang?: boolean }
+interface Answers { store?: unknown; storeStatus?: number; ping?: unknown; pingStatus?: number; letters?: unknown; hang?: boolean }
 function fake(a: Answers): { fetchFn: Fetch; seen: { url: string; headers: Headers }[] } {
   const seen: { url: string; headers: Headers }[] = [];
   const fetchFn: Fetch = async (url, init) => {
@@ -26,6 +26,7 @@ function fake(a: Answers): { fetchFn: Fetch; seen: { url: string; headers: Heade
     if (a.hang) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
     if (url === STORE_URL) return new Response(JSON.stringify(a.store ?? { data: { items: [] } }), { status: a.storeStatus ?? 200 });
     if (url === `https://${API_HOST}/health/ping`) return new Response(JSON.stringify(a.ping ?? { status: 'ok', version: '7.12.0', commit: 'd41941fe' }), { status: a.pingStatus ?? 200 });
+    if (url === 'https://letterheron.com/health' && a.letters) return new Response(JSON.stringify(a.letters), { status: 200 });
     return new Response('{}', { status: 404 });
   };
   return { fetchFn, seen };
@@ -149,6 +150,25 @@ describe('acceptance tests (mocked, $0)', () => {
     const bump = await run(m, null, {}, '0.2.0');
     expect(bump.rows).toContainEqual(expect.objectContaining({ field: 'version (repo package)', status: 'MISMATCH' }));
   });
+  it('the letters site: its public /health commit is compared (short and long SHA match); a 404 is UNKNOWN, never a match', async () => {
+    const m: Manifest = { schema: 'live-manifest/1', entries: [
+      { key: 'host:letters', surface: 'letters', name: 'Letter Heron', host: 'letterheron.com', expected_public: true, expected_commit: '42c57022' }] };
+    const ok = await run(m, null, { letters: { ok: true, commit: '42c57022a46de4849b0636fe325a048f0b822f5d' } });
+    expect(ok.rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status: 'MATCH' }));
+    expect(ok.seen.map((s) => s.url)).toContain('https://letterheron.com/health');
+    const moved = await run(m, null, { letters: { ok: true, commit: '31957a12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } });
+    expect(moved.rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status: 'MISMATCH' }));
+    expect(moved.exit).toBe(1);
+    // "main" (automatic deploys): the code is compared, not the SHA; no answer from git is UNKNOWN
+    m.entries[0]!.expected_commit = 'main';
+    for (const [same, status] of [[true, 'MATCH'], [false, 'MISMATCH'], [null, 'UNKNOWN']] as const) {
+      const f = fake({ letters: { ok: true, commit: '31957a12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } });
+      const rows = await check({ manifest: m, usage: null, chromeVersion: null, today: '2026-12-19', fetchFn: f.fetchFn, sleep: noSleep, codeOnMain: () => same });
+      expect(rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status }));
+    }
+    const gone = await run(m, null, {});
+    expect(gone.rows).toContainEqual(expect.objectContaining({ surface: 'Letter Heron', field: 'commit', status: 'UNKNOWN', note: expect.stringMatching(/HTTP 404/) }));
+  });
 });
 
 describe('the real manifest (ops/live-manifest.json)', () => {
@@ -157,7 +177,7 @@ describe('the real manifest (ops/live-manifest.json)', () => {
   it('is well formed and covers every surface the CR names', () => {
     expect(manifestProblems(m)).toEqual([]);
     expect(actors).toHaveLength(12);
-    expect(new Set(m.entries.map((e) => e.surface))).toEqual(new Set(['apify-actor', 'domain-api', 'avc', 'ghl-app', 'ghl-audit-app', 'chrome-extension']));
+    expect(new Set(m.entries.map((e) => e.surface))).toEqual(new Set(['apify-actor', 'domain-api', 'avc', 'ghl-app', 'ghl-audit-app', 'chrome-extension', 'letters']));
     for (const e of m.entries) expect(e.note, e.key).toBeTruthy();
   });
   it('8 public actors, 4 private; podcast-transcriber public with build 0.1.10 (apify-push run 52010118356, 26 Dec 2026), no known drift', () => {
@@ -167,6 +187,11 @@ describe('the real manifest (ops/live-manifest.json)', () => {
     expect(p.expected_build).toBe('0.1.10');
     expect(p.known_drift ?? []).toEqual([]);
     expect(JSON.stringify(p)).not.toMatch(/waiting for Dvir/i);
+  });
+  it('the paths compared with main are the ones dom-deploy builds from', () => {
+    const sh = readFileSync('deploy/vm/dom-deploy.sh', 'utf8');
+    expect(sh).toContain(`api) PATHS=(${DEPLOY_PATHS['domain-api']!.join(' ')})`);
+    expect(sh).toContain(`letters) PATHS=(${DEPLOY_PATHS.letters!.join(' ')})`);
   });
   it('every unknown expected value carries its reason', () => {
     const raw = m.entries as unknown as Record<string, unknown>[];
@@ -179,7 +204,7 @@ describe('the real manifest (ops/live-manifest.json)', () => {
   });
   it('the run against the real manifest with all-equal fake answers: green; only unknowns and not-checked rows warn', async () => {
     const u = usage(actors.map((e) => ({ name: e.name, id: e.actor_id!, isPublic: e.expected_public, build: e.expected_build === 'unknown' ? null : e.expected_build! })));
-    const r = await run(m, u, { store: storeOf(...actors.filter((e) => e.expected_public).map((e) => e.name)) }, '0.1.0');
+    const r = await run(m, u, { store: storeOf(...actors.filter((e) => e.expected_public).map((e) => e.name)), letters: { ok: true, commit: 'a'.repeat(40) } }, '0.1.0');
     expect(r.rows.filter((x) => x.status === 'MISMATCH')).toEqual([]);
     expect(r.rows.filter((x) => x.status === 'KNOWN DRIFT')).toEqual([]);
     expect(r.exit).toBe(0);

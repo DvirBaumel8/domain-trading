@@ -515,7 +515,7 @@ def render(result, sample=False, anonymize=False, brand="AI Visibility Check", t
              ("business names are listed as named by the AI; the official register could not be checked today. " if outage else
              "business names are listed as named by the AI and are not verified for this trade. ")) + "Identical AI "
              "lists repeat in under 1% of runs (SparkToro, Jan 2026), so we report rates, not ranks. We never promise a "
-             "ranking and never use fake reviews. " + models_txt + (v(rp.method_sentence(result, date)) + " " if rp.method_sentence(result, date) else "") + "Not affiliated with OpenAI, Google or Anthropic.</div>")
+             "ranking and never use fake reviews. " + models_txt + (v(rp.method_sentence(result, date)) + " " if rp.method_sentence(result, date) else "") + "Not affiliated with OpenAI, Google" + (", Anthropic or Meta" if any(p.provider == "muse" for p in s.providers) else " or Anthropic") + ".</div>")
     h.append("</div></body></html>")
     return _guard(_wrap_tables("".join(h)), secret, city_name, secret_words)
 

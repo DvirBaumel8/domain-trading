@@ -35,6 +35,7 @@ import products                             # noqa: E402
 import polar_adapter                        # noqa: E402
 import ratelimit                            # noqa: E402
 import agency                               # noqa: E402
+import agent_connect                        # noqa: E402
 import agency_web                           # noqa: E402
 import discovery                            # noqa: E402
 import refs                                 # noqa: E402
@@ -213,6 +214,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     else:                           # grounded (default): no page may say Gemini answers without web search
         for mem, grounded in zip(GEMINI_TODAY_MEMORY, GEMINI_TODAY_GROUNDED):
             raw = raw.replace(mem, grounded)
+    raw = discovery.muse_words(raw)     # AIVIS_MUSE=1 only
     if products.agency_on():        # AIVIS_AGENCY=1 only: "For agencies" links and the pack sentences in terms, privacy and refunds
         raw = agency_web.links_page(raw)
         if discovery.cost_cut_mode():   # AIVIS_ROUNDS / AIVIS_PROMPTS changed: the agency page no longer promises repeats
@@ -232,6 +234,7 @@ def render_page(raw, origin="", counted=True, ref=""):
     raw = monthly_copy.privacy_page(raw)    # after the free-check and email-gate items: the monthly item is last
     raw = share.legal_page(raw)             # CR-dist-2, AVC_SHARE=1 only: the public-link item and terms paragraph
     raw = accuracy_copy.render(raw)         # AVC_ACCURACY=1 only: the R1 page tokens and refund, terms and privacy wording
+    raw = agent_connect.page(raw)           # AVC_AGENT_CONNECT=1 only: the script that offers our tools to an assistant
     raw = paid_only.page(raw)               # last of the content steps: nothing free is offered (AVC_FREE_CHECK=1 brings it back)
     if testmode.on():               # the test host: a TEST strip and noindex on every page
         return testmode.test_page(raw)
@@ -1153,6 +1156,8 @@ def _process_paid(store, d, eid):
     info = products.PRODUCTS.get(ids[0]) if len(ids) == 1 else None
     bundle = products.agency_info(ids[0]) if len(ids) == 1 and info is None else None
     kind = "renewal" if d.get("billing_reason") == "subscription_cycle" else "paid_order"
+    if not meta_oid and agent_connect.paid_order_id(attr_ref):      # paid from /order: the link carried the order id
+        meta_oid, attr_ref = agent_connect.paid_order_id(attr_ref), "assistant"
     internal = paid_internal(store, d, meta_oid, bundle)
     if bundle:          # Agency Report Pack: one normalised event, one create-only pack (bundle) per Polar order id
         res = agency.handle_paid(store, polar_adapter.parse("order.paid", d), bundle, ref, alert, notify_event)
@@ -2361,6 +2366,26 @@ class H(http.server.BaseHTTPRequestHandler):
             share.count("share_create", self.headers.get("User-Agent"))
         return self._json(code, obj, no_store=True)
 
+    def _agent_get(self, path):
+        """AVC_AGENT_CONNECT=1: poppy.json, its task list, the filled-in order page; /mcp takes POST only."""
+        if path == agent_connect.MCP_PATH:
+            self._json(405, {"error": "Use POST."}, extra=(("Allow", "POST"),))
+        elif path in (agent_connect.POPPY_PATH, agent_connect.TASKS_PATH) and self._origin().startswith("https://"):
+            fn = agent_connect.poppy if path == agent_connect.POPPY_PATH else agent_connect.tasks
+            self._json(200, fn(self._origin()), extra=(("Cache-Control", "public, max-age=300"),))
+        elif path == agent_connect.ORDER_PATH:      # the address holds the business details: private, never counted
+            page = agent_connect.order_page(urllib.parse.urlsplit(self.path).query)
+            self._send(200, "text/html; charset=utf-8", render_page(page, self._origin(), counted=False), private=True)
+        else:
+            return False
+        return True
+
+    def _agent_post(self):
+        code, obj = agent_connect.post(self, client_ip(self.headers, self.client_address[0]), self._origin(), clean)
+        if obj is not None:
+            return self._json(code, obj, no_store=True)
+        self.send_response(code); self.send_header("Content-Length", "0"); self.end_headers()
+
     def _go(self, key):
         """GET /go/<key>: a 200 page with one plain link to that Polar checkout (only a key the site shows right now),
         reference_id added when the request has a valid ref. Never a redirect, so a crawler, link checker or `curl -L`
@@ -2465,7 +2490,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if path == "/sitemap.xml":
             return self._send(200, "application/xml; charset=utf-8", discovery.sitemap_xml(self._origin()).encode(), cache=True)
         if path == "/llms.txt":
-            return self._send(200, "text/plain; charset=utf-8", discovery.llms_txt(self._origin()).encode(), cache=True)
+            return self._send(200, "text/plain; charset=utf-8", discovery.muse_words(discovery.llms_txt(self._origin())).encode(), cache=True)
+        if agent_connect.on() and self._agent_get(path):       # off = the 404 of any unknown path
+            return
         if path == "/api/reservations":
             if not self._reserve_admin():
                 return
@@ -2566,6 +2593,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._send(200, "text/html; charset=utf-8", text.encode(), private=True, robots="noindex")
         if share.on() and self._share_get(path):       # CR-dist-2: off = the 404 of any unknown path
             return
+        if normalize_path(self.path) in ("assets/agent.js", "assets/order.js") and not agent_connect.on():
+            return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/share.js":     # CR-dist-2: only inside app.js, and only when on
             return self._json(404, {"error": "not found"})
         if normalize_path(self.path) == "assets/track.js" and not track.enabled():
@@ -2749,6 +2778,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._json(200, {"status": "saved"})
             if self.path == "/api/share" and share.on():       # CR-dist-2: off = the 404 of any unknown path
                 return self._share_post()
+            if self.path == agent_connect.MCP_PATH and agent_connect.on():
+                return self._agent_post()
             if self.path == "/api/reserve":
                 return self._reserve_post()
             if self.path == "/api/intake-accuracy" and products.accuracy_on():     # off: the 404 of any unknown path

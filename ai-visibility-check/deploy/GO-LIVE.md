@@ -72,10 +72,12 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AVC_SHARE_MAX` | unset (= 500) | whole number: most share records kept at once; past it new shares get 429 | config | `share.py` | config |
 | `AVC_SHARE_TTL_DAYS` | unset (= 90) | whole number 1 or more: days a share lives; then 410 and the maintenance purge removes it | config | `share.py` | config |
 | `AVC_TOOLS_CRAWLER_CHECK` | unset | exactly `1`: the free tool page `/tools/ai-crawler-check` (reads one site's robots.txt through `safe_fetch.fetch_robots`, per AI crawler allowed or blocked at `/`), its noindex result page `/tools/ai-crawler-check/check` (POST), and the page in `sitemap.xml` and `llms.txt`; 10 checks per address per 10 minutes, 30 fetches a minute in all, 10-minute memory cache; no AI call, nothing stored. Off: the normal 404. Needs Risk & Review's check of the copy and SSRF tests, and Dvir's yes (CR-avc-free-tool-ai-crawler-check-2026-12-19) | off-planned (no group) | `crawler_check.py` | no date; needs Dvir's yes |
+| `AVC_AGENT_CONNECT` | unset | exactly `1`: AI assistants can read our order flow: `/.well-known/poppy.json`, `/agent/tasks`, `POST /mcp` (two read-only tools, no AI call, nothing stored; 60 calls a minute per address, 600 in all), `/order` (the filled-in order page a person checks, sends and pays from), `assets/agent.js` on every page and three lines in `llms.txt`. Off: each path is a 404. A paid order made on `/order` is matched by its order id in either state | off-planned (no group) | `agent_connect.py` | no date; after a deploy, with Dvir's yes |
 | `AIVIS_ROUNDS` | unset (= `full`) | `full`, `single` or `adaptive`: how many rounds a paid run asks; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_PROMPTS` | unset (= 30) | whole number 20 to 30: questions per paid run; any other value is silently 30 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_CONFIRM_MAX` | unset (= 8) | whole number 0 to 30: most re-asks in the adaptive confirmation round; else 8 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_GEMINI_MODE` | unset (= `grounded`) | `grounded` or `memory`: Gemini with or without Google Search; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
+| `AIVIS_MUSE` | unset | exactly `1`: a full report also asks Muse (Meta) and the pages name it; needs `META_MODEL_API_KEY` on the host. The monthly re-check and the accuracy audit stay with 3 assistants. Its cost per answer is an assumed ceiling until one run is measured | off-planned (no group) | `config.py` | no date; after one measured run and a deploy, with Dvir's yes |
 | `AIVIS_GEMINI_THINKING` | unset (= `medium`) | `low`, `medium` or `high`; any other value is an error | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_CLAUDE_MAX_TOKENS` | unset (= 2048) | whole number 1024 to 4096; else 2048 | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
 | `AIVIS_ORDER_CAP_USD` | unset (= the default cap) | dollars one paid order may spend; the checker never changes it, it only checks it is a positive number | off-planned G3 COST-1/COST-2 | `config.py` | with G3, after Dvir's yes (no date yet) |
@@ -135,7 +137,7 @@ Every `AVC_*` and `AIVIS_*` name the site and the engine read: this table is the
 | `AVC_GEMINI_MODEL` | unset | model of the free lane (Gemini) | config | `free_config.py` | config |
 | `AVC_OPENAI_MODEL` | unset | model of the free lane (OpenAI) | config | `free_config.py` | config |
 
-The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
+The engine keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `META_MODEL_API_KEY`) and the alert channel are not `AVC_` or `AIVIS_` names; they stay as they are.
 
 ### What changes with everything off
 

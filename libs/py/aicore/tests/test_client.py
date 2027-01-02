@@ -166,6 +166,17 @@ class TestParse(unittest.TestCase):
         self.assertEqual(r.text, '{"summary":"hi"}')
         self.assertAlmostEqual(r.cost, 1000 * 0.10 / 1e6 + 200 * 0.50 / 1e6, 8)
 
+    def test_meta_uses_the_responses_wire_at_its_own_host_and_price(self):
+        req = c.build_request("meta", "muse-spark-1.3", "q", key="K", search={"location": {"country": "US"}, "max_uses": 6})
+        self.assertEqual((req.url, req.headers["Authorization"]), ("https://api.meta.ai/v1/responses", "Bearer K"))
+        self.assertEqual(req.body, {"model": "muse-spark-1.3", "input": "q", "max_tool_calls": 6,
+                                    "tools": [{"type": "web_search", "user_location": {"type": "approximate", "country": "US"}}]})
+        r = c.parse_response("meta", "muse-spark-1.3", {"output": [{"type": "web_search_call"}, {"type": "message", "content": [
+            {"type": "output_text", "text": "x", "annotations": [{"type": "url_citation", "url": "https://a.example/"}]}]}],
+            "usage": {"input_tokens": 1000, "output_tokens": 200}})
+        self.assertEqual((r.text, r.sources, r.usage.searches), ("x", ["https://a.example/"], 1))
+        self.assertAlmostEqual(r.cost, 1000 * 1.25 / 1e6 + 200 * 4.25 / 1e6 + 0.0025, 6)
+
     def test_missing_usage_is_unmeasured_and_cost_none(self):
         r = c.parse_response("anthropic", "claude-sonnet-5-5", {"content": [{"type": "text", "text": "x"}], "usage": {"input_tokens": True}})
         self.assertEqual((r.text, r.usage.measured, r.cost), ("x", False, None))
@@ -173,7 +184,7 @@ class TestParse(unittest.TestCase):
     def test_odd_shapes_never_crash(self):
         for p in c.PROVIDERS:
             for d in ({}, {"output": "x", "content": 5, "candidates": [None], "choices": "x"}):
-                c.parse_response(p, "gpt-6-luna" if p.startswith("openai") else {"anthropic": "claude-haiku-5-5", "gemini": "gemini-4-hydrogen", "perplexity": "fast"}[p], d)
+                c.parse_response(p, "gpt-6-luna" if p.startswith("openai") else {"anthropic": "claude-haiku-5-5", "gemini": "gemini-4-hydrogen", "perplexity": "fast", "meta": "muse-spark-1.3"}[p], d)
         with self.assertRaises(c.PermanentError):
             c.parse_response("openai", "gpt-6-luna", [])
 

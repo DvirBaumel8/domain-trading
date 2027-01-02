@@ -1,0 +1,34 @@
+# Letter Heron draft video version 4: sources and licenses
+
+Read 1 Jan 2027. Nothing in this video is published.
+
+## Stock footage (Pexels License)
+
+The Pexels License allows free use, including commercial use, and does not require attribution. License: https://www.pexels.com/license/
+
+| Clip | Source page | What is shown | Where it is used |
+|---|---|---|---|
+| Pexels 5762155 | https://www.pexels.com/video/frustrated-woman-with-her-phone-5762155/ | Overhead shot of a woman sitting with a phone, looking frustrated | Hook, 0.0-2.4 s |
+| Pexels 6670766 | https://www.pexels.com/video/upset-woman-looking-at-cellphone-6670766/ | Woman outdoors looking at a phone, hands to her head | Problem, 2.4-4.6 s |
+| Pexels 39863170 | https://www.pexels.com/video/hand-opening-mailbox-to-retrieve-letters-39863170/ | Hand opening a bank of mailboxes and taking out an envelope | Mail shot, 11.1-13.2 s |
+| Pexels 13929681 | https://www.pexels.com/video/a-smiling-young-woman-using-her-smartphone-13929681/ | Woman looking at her phone with a slight smile | Payoff and end card, 13.2-18.0 s |
+
+The people in these clips are stock models. No caption speaks for them or presents them as customers.
+
+## Sound
+
+| Item | Source | License |
+|---|---|---|
+| Music: "Pickled Pink" by Kevin MacLeod | https://archive.org/download/freepd/upbeat/Pickled%20Pink.mp3 (collection: https://archive.org/details/freepd) | CC0. The file metadata says "Available from freepd.com. CC0 license." |
+| Paper rustle: "Book paper pages assorted" by stephan | https://commons.wikimedia.org/wiki/File:Book_paper_pages_assorted.ogg | Public domain, attribution not required |
+| Mailbox sound: "Sollefteå, Sverige - Posting a letter" by Björn Eriksson | https://archive.org/details/aporee_14131_16460 | Public Domain Mark 1.0 |
+
+No voice of any kind is used.
+
+## Screen recording
+
+The phone screens are a real recording of letterheron.com at a mobile viewport of 390x844, captured as screenshots at scale 3, on 1 Jan 2027 around 05:49 Israel time. The privacy opt-out page was opened first in that browser context. No payment button was clicked and no order was placed. The sender is the made-up "Dana Example". The recipient name is the made-up "Example Company". The recipient street is a real public street in Austin, because invented street names fail the site's address check and show a warning box.
+
+## Type
+
+Captions use Poppins ExtraBold, from the Google Fonts collection, under the SIL Open Font License.

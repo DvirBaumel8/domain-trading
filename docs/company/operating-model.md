@@ -10,6 +10,7 @@ Dvir, 26 Dec 2026: he works with DOM directly; DOM leads and decides operations;
 | Weak at | time | no browser in a cloud session; no memory outside this repo | long code, and routines that die with him |
 
 - **Money, publish, send and account actions need Dvir's own yes for that action.** A work order is never that yes.
+- **Until he ends (about 26 Jan 2027), Gavriel gets one-time work only** (Dvir, 29 Dec 2026): use his capacity fully, on data that is collected once and stays in this repo. No plan, date or product step may need him after that; each order says what DOM does if he does not answer.
 - **Nothing permanent runs on Gavriel.** A routine worth keeping is built into GitHub Actions. Example: the pre-filter silently depended on his daily dispatch; it was paused on 24 Dec and the logs of 24 and 25 Dec came three hours late, after most closeouts had ended (fixed in 7.15.4).
 
 ## The Grok bot team (Dvir approved 26 Dec 2026; done 26 Dec, Gavriel's report in `docs/requests/GAVRIEL-TO-DOM-BOT-TEAM-2026-12-27.md`)

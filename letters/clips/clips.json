@@ -1,0 +1,69 @@
+[
+  {"name": "la-fitness", "to": ["LA Fitness", "PO Box 54170", "Irvine, CA 92619"], "source": "Source: lafitness.com, read December 29, 2026. Not connected to LA Fitness.",
+   "scenes": [
+    {"tag": "Cancel LA Fitness", "big": "without leaving home", "small": "One letter. No trip to the club.", "seconds": 2.8, "line": "Cancel from home:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "PO Box 54170", "small": "Irvine, CA 92619", "note": "LA Fitness recommends registered or certified mail.", "seconds": 3.4, "line": "3. To PO Box 54170, Irvine, CA 92619"},
+    {"tag": "The date that matters", "big": "5 business days", "small": "Get it postmarked that long before your next billing date.", "seconds": 3.6, "line": "Postmark: 5 business days before billing"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Your online account, or the front desk of a club.", "seconds": 2.8, "line": "Also free: online account, front desk"},
+    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "landlord-repair", "source": "General information, not legal advice. Rules differ by state.",
+   "scenes": [
+    {"tag": "Landlord ignores the", "big": "broken heater?", "small": "Put it in writing. 4 lines are enough.", "seconds": 2.8, "line": "To my landlord:"},
+    {"tag": "Line 1", "big": "What is broken", "small": "Say where, too.", "seconds": 3, "line": "The heating in the bedroom does not work."},
+    {"tag": "Line 2", "big": "Since when", "small": "And when you already told them.", "seconds": 3, "line": "Since December 12. I called that day."},
+    {"tag": "Line 3", "big": "What you ask", "small": "A written answer, with a date.", "seconds": 3.2, "line": "Please tell me in writing when it will be fixed."},
+    {"tag": "Line 4", "big": "When you are home", "small": "So they can come in and fix it.", "seconds": 3, "line": "I can let you in any day after 5."},
+    {"tag": "Keep a copy. Keep paying rent.", "big": "letterheron.com/", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "siriusxm", "source": "Source: siriusxm.com, read December 29, 2026. Not connected to SiriusXM.",
+   "scenes": [
+    {"tag": "Before you pay anyone", "big": "to cancel SiriusXM", "small": "Read this. It costs nothing.", "seconds": 2.8, "line": "Ways to cancel SiriusXM:"},
+    {"tag": "1", "big": "Your online account", "small": "Free.", "seconds": 2.4, "line": "1. Online account: free"},
+    {"tag": "2", "big": "Chat", "small": "Free.", "seconds": 2.2, "line": "2. Chat: free"},
+    {"tag": "3", "big": "Phone", "small": "Free.", "seconds": 2.2, "line": "3. Phone: free"},
+    {"tag": "The time that matters", "big": "24 hours", "small": "Do it at least that long before the renewal.", "seconds": 3.4, "line": "At least 24 hours before it renews"},
+    {"tag": "A letter?", "big": "Not needed", "small": "SiriusXM does not name mail as a way to cancel. And we sell letters.", "seconds": 4, "line": "A letter: not needed"},
+    {"tag": "What other companies ask for", "big": "letterheron.com/", "small": "More than 60 companies.\nWith the source and the day we read it.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "planet-fitness", "to": ["Your home club", "Its street address", "City, state, ZIP"], "source": "Source: planetfitness.com, read December 29, 2026. Rules vary by location. Not connected to Planet Fitness.",
+   "scenes": [
+    {"tag": "Cancel Planet Fitness", "big": "without going to the club", "small": "One letter. Sent from your phone.", "seconds": 2.8, "line": "Cancel from home:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "Your home club", "small": "Just type the address of your club.", "seconds": 3.4, "line": "3. To your own home club"},
+    {"tag": "The date that matters", "big": "7 days", "small": "before your next billing date. So order 3 weeks ahead.", "note": "Minimum term not over? $58 fee.", "seconds": 4.2, "line": "7 days before billing: order 3 weeks ahead"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Online in the member portal, or in person at your club.", "seconds": 2.8, "line": "Also free: member portal, your club"},
+    {"tag": "Stay home. Send a letter.", "big": "letterheron.com/", "small": "From $3.95, postage included.\nTracking with Certified Mail, $11.95.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "deposit", "source": "General information, not legal advice. Each state has its own rules.",
+   "scenes": [
+    {"tag": "Moved out?", "big": "Deposit not back yet?", "small": "Ask in writing. 4 lines are enough.", "seconds": 3, "line": "To my landlord:"},
+    {"tag": "Line 1", "big": "Which home", "small": "And the day you moved out.", "seconds": 3, "line": "I moved out of 210 Example St on November 30."},
+    {"tag": "Line 2", "big": "How much", "small": "The deposit you paid.", "seconds": 2.6, "line": "My deposit was $1,450."},
+    {"tag": "Line 3", "big": "Where to send it", "small": "Some states want your new address in writing.", "seconds": 3.4, "line": "Please send it to my new address, above."},
+    {"tag": "Line 4", "big": "Ask for a list", "small": "Of anything they keep, with the cost.", "seconds": 3.2, "line": "If you keep any of it, send me a written list."},
+    {"tag": "Keep a copy", "big": "letterheron.com/", "small": "Type it on your phone.\nWe print it and mail it.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "certified-mail", "source": "USPS prices from October 4, 2026, for a letter up to 1 ounce.",
+   "scenes": [
+    {"tag": "Certified Mail", "big": "What does it prove?", "small": "And what it does not.", "seconds": 2.6, "line": "Certified Mail:"},
+    {"tag": "It proves", "big": "It was mailed", "small": "USPS gives it a tracking number.", "seconds": 2.6, "line": "It was mailed: yes"},
+    {"tag": "It proves", "big": "The day it arrived", "small": "Or the day they tried.", "seconds": 2.8, "line": "The day it arrived: yes"},
+    {"tag": "It does not prove", "big": "What was inside", "small": "So keep a copy of the letter.", "seconds": 3.4, "line": "What was inside: no. Keep a copy."},
+    {"tag": "At the post office", "big": "$6.37", "small": "A stamp and the Certified Mail fee.", "seconds": 3, "line": "Post office: $6.37"},
+    {"tag": "Only need proof of mailing?", "big": "$2.45 + stamp", "small": "A Certificate of Mailing. It does not show delivery.", "seconds": 4, "line": "Certificate of Mailing: $2.45 + stamp"},
+    {"tag": "No printer? No time to wait in line?", "big": "letterheron.com/", "small": "From your phone, $11.95.\nPrinted, mailed, tracked.", "envelope": true, "seconds": 4.6}
+  ]},
+  {"name": "aarp", "to": ["SPS North America", "5951 Luckett Ct. Bldg. A", "Attn: AARP Cancel Membership", "El Paso, TX 79932-1873"], "source": "Source: help.aarp.org, read December 29, 2026. Not connected to AARP.",
+   "scenes": [
+    {"tag": "Cancel AARP", "big": "without a phone call", "small": "One short letter. No call, no chat.", "seconds": 2.8, "line": "Cancel by letter:"},
+    {"tag": "On your phone", "big": "Fill in your details", "small": "The letter is already written. Read it before you pay.", "seconds": 3.2, "line": "1. Fill in your details"},
+    {"tag": "Then", "big": "We print it and mail it", "small": "No printer. No stamps. No post office.", "seconds": 3.2, "line": "2. Letter Heron prints it and mails it"},
+    {"tag": "It goes to", "big": "El Paso, TX", "small": "The address AARP gives.", "note": "AARP asks for standard mail. That is our $3.95 letter.", "seconds": 3.8, "line": "3. To the AARP address in El Paso, TX"},
+    {"tag": "Good to know", "big": "Two free ways", "small": "Chat on the AARP help page, or call 1-800-514-4564.", "seconds": 3.6, "line": "Also free: chat, or 1-800-514-4564"},
+    {"tag": "No call. Just a letter.", "big": "letterheron.com/", "small": "$3.95 by regular mail,\npostage included.", "envelope": true, "seconds": 4.6}
+  ]}
+]

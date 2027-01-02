@@ -1,0 +1,8 @@
+# The Word-to-PDF helper. Build from the REPO ROOT. Its tag in deploy/compose.yml is changed by hand when this file or convert.py changes.
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 10002 convert
+COPY letters/convert.py /app/convert.py
+USER convert
+CMD ["python3", "/app/convert.py", "--host", "0.0.0.0", "--port", "8097"]

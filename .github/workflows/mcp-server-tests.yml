@@ -4,11 +4,11 @@ name: mcp-server-tests
 on:
   pull_request:
     paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
-            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+            'apify-actors/shared/ssrf_guard.py', 'apify-actors/shared/dns.py', '.github/workflows/mcp-server-tests.yml']
   push:
     branches: [main]
     paths: ['mcp-server/**', 'apify-actors/bulk-dns-email-auth-checker/src/**', 'apify-actors/broken-link-auditor/src/core.py',
-            'apify-actors/shared/ssrf_guard.py', '.github/workflows/mcp-server-tests.yml']
+            'apify-actors/shared/ssrf_guard.py', 'apify-actors/shared/dns.py', '.github/workflows/mcp-server-tests.yml']
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install test tools

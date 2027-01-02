@@ -303,7 +303,8 @@ class MeasuredPrices(Base):
         self.assertEqual({e: config.rates_for(e, config.DEFAULT_MODELS[e]) for e in config.DEFAULT_MODELS},
                          {"openai": {"in": 2.0, "out": 10.0, "search": 10.0},
                           "gemini": {"in": 1.5, "out": 7.5, "search": 14.0},
-                          "claude": {"in": 2.0, "out": 10.0, "search": 10.0}})
+                          "claude": {"in": 2.0, "out": 10.0, "search": 10.0},
+                          "muse": {"in": 1.25, "out": 4.25, "search": 2.5}})
         self.assertFalse(hasattr(config, "DEFAULT_CAP_USD"))      # the 12.00 literal is gone: caps are read at call time
         self.assertEqual(config.DEFAULT_ORDER_CAP_USD, 18.0)
 

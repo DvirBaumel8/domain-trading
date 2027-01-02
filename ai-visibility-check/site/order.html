@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Check your order — AI Visibility Check</title><link rel="stylesheet" href="/assets/style.css"></head><body>
+<nav><div class="wrap"><a class="logo" href="/"><i></i>AI Visibility Check</a></div></nav>
+<main><section><div class="wrap" style="max-width:720px">
+<h1 class="h2like">Check your order</h1><p class="sub" id="lead">AI Visibility Check, $[[PRICE]] one time. Your assistant may have filled in these details. Please check them; nothing is ordered until you send this form and pay.</p>
+<form id="order" class="card">
+ <label for="business">Business name (as customers know it)</label><input id="business" name="business" required maxlength="120" value="[[BUSINESS]]">
+ <label for="city">City and state (US businesses only)</label><input id="city" name="city" required maxlength="60" placeholder="Austin, TX" value="[[CITY]]">
+ <label for="niche">Type of business</label><select id="niche" name="niche" required>[[TRADES]]</select>
+ <label for="website">Website (optional)</label><input id="website" name="website" maxlength="200" placeholder="https://www.example.com" value="[[WEBSITE]]">
+ <label for="email">Email for the report</label><input id="email" name="email" type="email" required maxlength="160" autocomplete="email">
+ <p><button class="btn">Continue to payment</button></p><p id="msg" class="small" role="status"></p>
+ <p class="small">See the <a href="/sample-report.html">sample report</a>, <a href="/terms.html">terms</a>, <a href="/privacy.html">privacy policy</a> and <a href="/refunds.html">refund policy</a>.</p>
+</form>
+<div id="done" class="card" hidden><p><b>Your details are saved.</b> Keep <a id="status" href="/">the link to your private page</a>: your report appears there within 2 business days after payment.</p><p><a class="btn" id="pay" href="/">Pay $[[PRICE]]</a></p></div>
+</div></section></main>
+<script src="/assets/order.js"></script>
+<footer><div class="wrap">
+ <p>© 2026 Dvir Baumel · <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a> · <span class="addr">{{BUSINESS_ADDRESS}}</span></p>
+ <p>Not affiliated with OpenAI, Google or Anthropic.</p>
+</div></footer>
+</body></html>

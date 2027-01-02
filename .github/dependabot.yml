@@ -22,6 +22,7 @@ updates:
       - "/ghl-app"
       - "/ghl-audit-app"
       - "/ghl-health-app"
+      - "/letters"
       - "/qa"
       - "/apify-actors/ai-brand-mention-check"
       - "/apify-actors/broken-link-auditor"

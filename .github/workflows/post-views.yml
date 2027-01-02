@@ -1,0 +1,40 @@
+name: post-views
+# Once a day, and whenever numbers are handed in: how often our posts were watched. No key. Writes views.csv to the branch post-views; `/stats` on letterheron.com reads it.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  push:
+    branches: [main]
+    paths: ['docs/requests/post-views.csv', 'letters/posts.json', 'letters/quality/post_views.py', '.github/workflows/post-views.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: post-views
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Count, and keep it on its branch
+        run: |
+          if git ls-remote --exit-code --heads origin post-views > /dev/null; then
+            git fetch -q origin post-views
+            git worktree add -q -B post-views ../log origin/post-views
+          else
+            git worktree add -q --detach ../log
+            git -C ../log checkout -q --orphan post-views
+            git -C ../log rm -rf -q .
+          fi
+          python3 letters/quality/post_views.py docs/requests/post-views.csv ../log/views.csv
+          cd ../log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add views.csv
+          git diff --cached --quiet && exit 0
+          git commit -q -m "views $(date -u +%F)"
+          git push -q origin post-views

@@ -1,0 +1,47 @@
+name: google-numbers
+# Once a day: what people searched when Google showed letterheron.com. Read only, no key (`deploy/google/setup.sh`).
+# Writes search/DATE.json to the branch google-numbers. Google lets in only this file on `main`: do not rename it.
+on:
+  schedule:
+    - cron: '11 6 * * *'
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: 'empty to read; or by hand: word, on, off (google_numbers.py, owner)'
+        default: ''
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Read the numbers
+        env:
+          OWNER: ${{ inputs.owner }}
+        run: python3 letters/quality/google_numbers.py "$RUNNER_TEMP/search" "$OWNER"
+      - name: Keep them on their branch
+        run: |
+          [ -d "$RUNNER_TEMP/search" ] || exit 0
+          if git ls-remote --exit-code --heads origin google-numbers > /dev/null; then
+            git fetch origin google-numbers
+            git worktree add -B google-numbers ../log origin/google-numbers
+          else
+            git worktree add --detach ../log
+            git -C ../log checkout --orphan google-numbers
+            git -C ../log rm -rf -q .
+          fi
+          cd ../log
+          mkdir -p search && cp "$RUNNER_TEMP"/search/*.json search/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node "$GITHUB_WORKSPACE/tools/prune_dated.mjs" --days 400 --keep-newest 30 search
+          git add search
+          git diff --cached --quiet && exit 0
+          git commit -q -m "search $(date -u +%F)"
+          git push origin google-numbers

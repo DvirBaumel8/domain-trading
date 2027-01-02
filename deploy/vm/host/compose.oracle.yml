@@ -1,0 +1,23 @@
+# Oracle VM overlay (not in git): app only on localhost, Caddy in front with auto HTTPS.
+services:
+  app:
+    ports: !override
+      - "127.0.0.1:8080:8080"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /opt/ghl/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [default, web]     # web: shared with the AVC stack (/opt/avc)
+    depends_on:
+      - app
+networks:
+  web: {external: true, name: web}
+volumes:
+  caddy-data:
+  caddy-config:

@@ -3,6 +3,7 @@
 //   and passes on a 200 with `status: "ok"`. `/health` and `/report` need a token, so they are not read (no secret in this job).
 // `node scripts/ops-health.ts avc`: GET the AI Visibility Check `/health`, passes on a 200 with `"ok": true`.
 // `node scripts/ops-health.ts ghl`: GET GHL App 1 `/health` (answertrackerai.com), passes on a 200 with `"ok": true`.
+// `node scripts/ops-health.ts letters`: GET letterheron.com `/health`, passes on a 200 with `"ok": true` and an empty `attention` (codes and times only, no customer data).
 // `node scripts/ops-health.ts domains`: every owned name of data/state.json plus ops/domains-watch.json: public RDAP (Verisign) registrar
 //   and expiry against the record, nameservers by DNS-over-HTTPS (dns.google) on the Afternic lander, red near expiry (see DOMAIN_ALERTS).
 // Exit 0 = pass, 1 = fail; the reason and the numbers go to $GITHUB_STEP_SUMMARY (or stdout). Self-contained: Node's own fetch only.
@@ -12,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 export const API_BASE = 'https://domain-trading-api.92.4.213.108.sslip.io';
 export const AVC_BASE = 'https://check.answertrackerai.com';
 export const GHL_BASE = 'https://answertrackerai.com';
+export const LETTERS_BASE = 'https://letterheron.com';
 export const RDAP_BASE = 'https://rdap.verisign.com/com/v1/domain/';
 export const DOH_BASE = 'https://dns.google/resolve';
 /** Nameservers every owned name must use (the Afternic lander). */
@@ -98,10 +100,22 @@ async function checkOkTrue(base: string, fetchFn: Fetch, tries: Tries, sleep: (m
 export const checkAvc = (base: string, fetchFn: Fetch = fetch, tries: Tries = AVC_TRIES, sleep = realSleep) => checkOkTrue(base, fetchFn, tries, sleep);
 export const checkGhl = (base: string, fetchFn: Fetch = fetch, tries: Tries = AVC_TRIES, sleep = realSleep) => checkOkTrue(base, fetchFn, tries, sleep);
 
-/** One name to watch: from data/state.json (owned) or ops/domains-watch.json (held, not yet in the ledger). */
-export interface WatchedName { domain: string; registrar: string; expiry_date: string; source: 'state' | 'watch' }
+/** Letter Heron: up, and nothing waits for a person. `attention` is {code: unix time}; a server without it is red, so a silent monitor is not mistaken for a quiet day. */
+export async function checkLetters(base: string, fetchFn: Fetch = fetch, tries: Tries = AVC_TRIES, sleep = realSleep): Promise<Result> {
+  const r = await poll(fetchFn, `${base.replace(/\/$/, '')}/health`, tries, sleep, (a) =>
+    a.status !== 200 ? `HTTP ${a.status}` : field(a.body, 'ok') !== true ? '"ok" is not true' : null);
+  if (!r.ok) return r;
+  const found = field(r.last!.body, 'attention');
+  if (found === null || typeof found !== 'object') return { ...r, ok: false, lines: [`FAIL ${r.url}: no "attention" in the answer`] };
+  const codes = Object.keys(found);
+  return codes.length ? { ...r, ok: false, lines: [`FAIL ${r.url}: a person must look: ${codes.join(', ')} (letters/README.md, "When something needs a person")`] }
+    : { ...r, lines: [`PASS ${r.url}: ok true, nothing waits for a person, response ${r.ms} ms, tries ${r.tries}`] };
+}
 
-/** The names to check: owned names of the state, then watch-list names that the state does not hold yet. */
+/** One name to watch: from data/state.json (owned) or ops/domains-watch.json (held, not yet in the ledger). */
+export interface WatchedName { domain: string; registrar: string; expiry_date: string; source: 'state' | 'watch'; ownSite?: boolean }
+
+/** The names to check: owned names of the state, then watch-list names that the state does not hold yet. `own_sites` are brands of our products, not for sale. */
 export function namesToWatch(state: unknown, watch: unknown): WatchedName[] {
   const out: WatchedName[] = [];
   const list = (v: unknown, key: string): Record<string, unknown>[] =>
@@ -109,7 +123,8 @@ export function namesToWatch(state: unknown, watch: unknown): WatchedName[] {
   const ok = (d: Record<string, unknown>) => typeof d.domain === 'string' && typeof d.registrar === 'string' && typeof d.expiry_date === 'string';
   for (const d of list(state, 'domains')) if (d.status === 'owned' && ok(d)) out.push({ domain: d.domain as string, registrar: d.registrar as string, expiry_date: d.expiry_date as string, source: 'state' });
   for (const d of list(watch, 'names')) if (ok(d) && !out.some((o) => o.domain === d.domain)) out.push({ domain: d.domain as string, registrar: d.registrar as string, expiry_date: d.expiry_date as string, source: 'watch' });
-  return out;
+  const own = watch !== null && typeof watch === 'object' && Array.isArray((watch as Record<string, unknown>).own_sites) ? (watch as { own_sites: unknown[] }).own_sites : [];
+  return out.map((n) => (own.includes(n.domain) ? { ...n, ownSite: true } : n));
 }
 
 /** Days before expiry when the check goes red: a 7-day window at 120 and 60 days (so a late or skipped daily run still catches it), every day from 30. */
@@ -180,7 +195,10 @@ export async function checkDomains(names: WatchedName[], now = new Date(), fetch
     if ('error' in dns) problems.push(`DNS unreadable (${dns.error})`);
     else {
       const ns = readNs(dns.body);
-      if (ns.join(',') !== [...LANDER_NS].sort().join(',')) problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not the Afternic lander`);
+      if (n.ownSite) {
+        if (ns.length && ns.every((x) => x.endsWith('.porkbun.com'))) facts.push('our own site, nameservers at Porkbun');
+        else problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not Porkbun (our own site)`);
+      } else if (ns.join(',') !== [...LANDER_NS].sort().join(',')) problems.push(`nameservers are ${ns.length ? ns.join(', ') : 'none'}, not the Afternic lander`);
       else facts.push('nameservers on the Afternic lander');
     }
     const tail = n.source === 'watch' ? ' [watch list: not in data/state.json yet]' : '';
@@ -203,6 +221,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (which === 'api') process.exitCode = report('API health', await checkApi(process.env.OPS_API_BASE || API_BASE));
   else if (which === 'avc') process.exitCode = report('AVC health', await checkAvc(process.env.OPS_AVC_BASE || AVC_BASE));
   else if (which === 'ghl') process.exitCode = report('GHL App 1 health', await checkGhl(GHL_BASE));
+  else if (which === 'letters') process.exitCode = report('Letter Heron', await checkLetters(LETTERS_BASE));
   else if (which === 'domains') {
     const read = (p: string) => JSON.parse(readFileSync(p, 'utf8')) as unknown;
     process.exitCode = report('Domains (RDAP, DNS, expiry)', await checkDomains(namesToWatch(read('data/state.json'), read('ops/domains-watch.json'))));
