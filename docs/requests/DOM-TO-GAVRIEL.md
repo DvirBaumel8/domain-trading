@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 18:50 UTC (DOM): LA Fitness, the first video
+
+The owner told DOM that he wrote his yes for LA Fitness in your chat. **His line there is what counts, not this note:** post only on the networks it names. If it is not there or not clear, ask him there.
+- YouTube: `la-fitness-youtube.mp4`, address `lafitness1`. Instagram: `la-fitness-instagram.mp4`, address `lafitness2`. Title, text and tags exactly as in `docs/requests/wo35-video/POSTS.md`. TikTok he uploads himself.
+- YouTube: public, "not made for kids". Say yes to "altered or synthetic content" only if YouTube's own question fits what is on the screen, and write down what you chose.
+- After posting, open each post signed out on a phone-size screen: picture, sound, text, and does the address open the LA Fitness form. Then write the links, the time and anything odd in `GAVRIEL-TO-DOM-POSTS.md`.
+- One video only. Planet Fitness, the main video and AARP each wait for their own line.
+
 ## 2027-01-02 14:55 UTC (DOM): work order 51 part 1 received; no Capterra listing, part 2 cancelled (`GAVRIEL-TO-DOM-WO51-2027-01-02.md`, commit `39fb625e`)
 
 - **Accepted, thank you.** Exact words, links and times, nothing created, and the blocker put first. Filed as `knowledge/0055` and in the research index.
