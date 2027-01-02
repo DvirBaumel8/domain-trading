@@ -195,8 +195,21 @@ class PlainHttp(Base):
         code = json.loads(raw)["review_and_pay_url"].rpartition("/")[2]
         self.assertEqual(json.loads(self.ask("GET", "/api/letters/" + code)[1])["status"], "draft")
 
+    def test_asking_without_words_gives_the_whole_list_and_is_no_problem(self):
+        for raw in (self.ask("GET", "/api/letters")[1], self.ask("GET", "/api/letters?about=")[1]):
+            out = json.loads(raw)
+            self.assertEqual({x["letter"] for x in out["all_ready_letters"]}, set(letter.open_kinds(self.svc.cfg)) - {"any", "upload"})
+            self.assertTrue(all(x["title"] and x["page"].startswith(self.svc.cfg.base_url + "/") for x in out["all_ready_letters"]))
+            self.assertIn("SiriusXM", out["companies_that_take_no_letter"])
+        for _ in range(100):                            # the server answers first and counts after it
+            r = self.seen.report(1, {})["assistants"]
+            if r["did"].get("find_letter") == 2:
+                break
+            time.sleep(.05)
+        self.assertEqual((r["did"].get("find_letter"), r["searches"], r["problems"]), (2, [], []))
+
     def test_errors_have_one_shape(self):
-        for method, path, body, status, code in (("GET", "/api/letters", None, 400, "check_details"), ("POST", "/api/letters", b"[]", 400, "not_json"), ("POST", "/api/letters", b"no", 400, "not_json"),
+        for method, path, body, status, code in (("POST", "/api/feedback", {"reason": "x"}, 400, "check_details"), ("POST", "/api/letters", b"[]", 400, "not_json"), ("POST", "/api/letters", b"no", 400, "not_json"),
                                                  ("GET", "/api/letters/" + "b" * 32, None, 404, "not_found"), ("GET", "/api/other", None, 404, "not_found"), ("POST", "/api/letters", {**OWN, "letter": "x"}, 400, "unknown_letter")):
             got, raw = self.ask(method, path, body)
             error = json.loads(raw)["error"]

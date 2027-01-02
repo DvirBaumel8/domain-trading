@@ -38,6 +38,7 @@
   };
   start(true);
   mark('s', 0, scrollY);
+  let away = document.hidden;                            // opened in the background: when it was drawn says nothing about our speed
   let since = document.hidden ? 0 : Date.now(), field = '', at = 0, taps = [];
   const nav = performance.getEntriesByType('navigation')[0];
   const leaveField = () => { if (field) v.f[field] = Math.round((v.f[field] || 0) + (Date.now() - at) / 1000); field = ''; };
@@ -47,7 +48,7 @@
     if (nav) v.tt = Math.round(nav.responseStart);
     navigator.sendBeacon('/seen', JSON.stringify({ ...v, s: Math.round(v.s) }));
   };
-  try { new PerformanceObserver((list) => { for (const x of list.getEntries()) v.lcp = Math.round(x.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch { /* old browser */ }
+  try { new PerformanceObserver((list) => { for (const x of list.getEntries()) if (!away) v.lcp = Math.round(x.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch { /* old browser */ }
   const deep = () => { v.d = Math.max(v.d, Math.min(100, Math.round((scrollY + innerHeight) / document.documentElement.scrollHeight * 100))); };
   let scrolled = 0, moved = 0;
   addEventListener('scroll', () => { deep(); clearTimeout(scrolled); scrolled = setTimeout(() => mark('s', 0, scrollY), 150); }, { passive: true });
@@ -65,7 +66,7 @@
     taps = [...taps.filter((x) => now - x < 1000), now];
     if (taps.length === 4 && !ev.target.closest('input,select,textarea') && v.c.length < 40) v.c.push('angry taps');
   });
-  addEventListener('visibilitychange', () => { if (!document.hidden) { since = Date.now(); mark('b'); } else if (since) { leaveField(); mark('a'); send(); } });
+  addEventListener('visibilitychange', () => { if (!document.hidden) { since = Date.now(); mark('b'); } else { away = true; if (since) { leaveField(); mark('a'); send(); } } });
   addEventListener('pagehide', () => { if (since) { leaveField(); send(); } since = 0; });
   addEventListener('pageshow', (ev) => { if (ev.persisted) { began = Date.now(); moves = 0; start(false); since = Date.now(); send(); } });
   setTimeout(() => { deep(); send(); }, 1500);          // a first sign of life, also when the end is never sent

@@ -48,7 +48,7 @@ def tools():
         {"name": "find_letter", "title": "Find a ready letter or a company's cancellation address", "annotations": read,
          "description": "Finds ready letters by subject (gym, landlord, deposit, refund, bill, job, records) and, for companies people want to cancel, the mailing address and rules the company itself gives, with the source. "
                         "Also says when a company takes no letter. Returns the id and the fields to ask the person for.",
-         "inputSchema": {"type": "object", "additionalProperties": False, "required": ["about"], "properties": {"about": {**s, "maxLength": 200, "description": "A few words: the company or the subject, like 'Planet Fitness' or 'security deposit'"}}}},
+         "inputSchema": {"type": "object", "additionalProperties": False, "properties": {"about": {**s, "maxLength": 200, "description": "A few words: the company or the subject, like 'Planet Fitness' or 'security deposit'. Leave it out for the list of all letters"}}}},
         {"name": "create_letter", "title": "Prepare a letter for the person to read and pay", "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
          "description": "Prepares one letter between two United States addresses and returns the price, the exact text, and a private page where the person reads it and pays. Nothing is charged or mailed by this call. "
                         "An unpaid letter is erased after about a day.",
@@ -117,6 +117,13 @@ def find(cfg, about):
             "next_step": "Use the company's own way to cancel: a letter would not help." if none and not any("company" in x for x in best) else
             "Ask the person for the fields and both addresses, then call create_letter with the id. If their company is not named here, we do not have its address: ask for it, and never use the address of another company." if best else
             "No ready letter for this. Write it with the person and call create_letter with body, or send their own PDF with files."}
+
+
+def everything(cfg):
+    """All ready letters in short, for an assistant that asks without words."""
+    return {"all_ready_letters": [{"letter": kind, "title": k["title"], "page": cfg.base_url + k["path"]} for kind, k in letter.open_kinds(cfg).items() if kind not in ("any", "upload")],
+            "companies_that_take_no_letter": [name for name, *_ in companies.NO_LETTER],
+            "next_step": "Call find_letter with a few words (about) for the fields, the address and its source. If nothing fits, write the letter with the person and call create_letter with body, or send their own PDF with files."}
 
 
 def _raw(args):
@@ -193,10 +200,10 @@ def call(svc, name, args):
     if name == "get_prices_and_rules":
         return prices_and_rules(svc.cfg)
     if name == "find_letter":
-        about = args.get("about")
-        if not isinstance(about, str) or not about.strip():
-            raise mcp.Problem("Say in a few words what the letter is about.", {"about": "is missing"})
-        return find(svc.cfg, about[:200])
+        about = args.get("about") or ""
+        if not isinstance(about, str):
+            raise mcp.Problem("Say in a few words what the letter is about.", {"about": "must be text"})
+        return find(svc.cfg, about[:200]) if about.strip() else everything(svc.cfg)
     if name == "tell_us_why_not":
         if args.get("reason") not in REASONS:
             raise mcp.Problem("Give one of these reasons: " + ", ".join(REASONS) + ".", {"reason": "is not one of ours"})
@@ -210,6 +217,8 @@ def trace(name, args, out=None, problem=None):
     known = args.get("letter") if args.get("letter") in letter.KINDS else ""
     if problem:
         return known, ", ".join([problem.code, *sorted(problem.fields)])[:200]
+    if name == "find_letter" and "all_ready_letters" in out:
+        return "", ""
     if name == "find_letter":
         best = [x["letter"] for x in out["ready_letters"]]
         return best[0] if best else "takes no letter" if out["companies_that_take_no_letter"] else "", insight.plain(args["about"])
@@ -267,10 +276,10 @@ def openapi(cfg):
     wrong = {"description": "Something to put right", "content": {"application/json": {"schema": {"type": "object", "properties": {"error": {"type": "object", "properties": {
         "code": {"type": "string"}, "message": {"type": "string"}, "details": {"type": "object"}}}}}}}}
     op = lambda name, **more: {"operationId": name, "summary": by[name]["title"], "description": by[name]["description"][:300], "responses": {"200": answer("Done"), "400": wrong, "429": wrong}, **more}
-    where = lambda name, place, text: {"name": name, "in": place, "required": True, "description": text, "schema": {"type": "string"}}
+    where = lambda name, place, text: {"name": name, "in": place, "required": place == "path", "description": text, "schema": {"type": "string"}}
     return {"openapi": "3.1.0", "info": {"title": cfg.brand, "version": "1.0.0", "description": RULES}, "servers": [{"url": cfg.base_url}], "paths": {
         "/api/info": {"get": op("get_prices_and_rules")},
-        "/api/letters": {"get": op("find_letter", parameters=[where("about", "query", "A few words: the company or the subject")]),
+        "/api/letters": {"get": op("find_letter", parameters=[where("about", "query", "A few words: the company or the subject. Leave it out for the list of all letters")]),
                          "post": op("create_letter", **{"x-openai-isConsequential": False}, requestBody={"required": True, "content": {"application/json": {"schema": by["create_letter"]["inputSchema"]}}})},
         "/api/letters/{code}": {"get": op("get_letter_status", parameters=[where("code", "path", "The last part of review_and_pay_url")])},
         "/api/feedback": {"post": op("tell_us_why_not", **{"x-openai-isConsequential": False}, requestBody={"required": True, "content": {"application/json": {"schema": by["tell_us_why_not"]["inputSchema"]}}})}}}

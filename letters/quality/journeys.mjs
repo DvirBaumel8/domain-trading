@@ -136,6 +136,17 @@ const JOURNEYS = {
     await page.goto(base); await page.fill('#find', 'gym'); await page.locator('#found a:visible', { hasText: /gym/i }).first().click(); await page.waitForURL(/gym|fitness/i);
     must(await page.locator('form[method=post]').count() > 0, 'no form behind the link');
   },
+  'a page opened in a background tab is no slow page in our count': async (page, base) => {
+    for (const away of [true, false]) {
+      await page.addInitScript((away) => {
+        window.sent = []; navigator.sendBeacon = (_, body) => sent.push(JSON.parse(body));
+        Object.defineProperty(Navigator.prototype, 'webdriver', { configurable: true, get: () => false }); Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get: () => away });
+      }, away);
+      await page.goto(`${base}/prices`); await page.waitForFunction(() => window.sent.length);
+      const { lcp } = await page.evaluate(() => sent.at(-1));
+      must(away ? lcp === 0 : ENGINE !== 'chromium' || lcp > 0, `${away ? 'in the background' : 'in front'} the time to draw is ${lcp}`);
+    }
+  },
   'everything works with scripts turned off': async (_, base, browser) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
     await page.goto(`${base}/letter`); await fill(page, { body: 'No scripts here' }); await next(page);
