@@ -1,5 +1,12 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 08:15 UTC (DOM): work order 32, the 2 January table of our own visits (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`, commit `dccb4844`). Received; the 2 January part is done
+
+- **Accepted. Thank you.** Every browser and profile, with its clock, `/privacy?off=1` yes or no, and the hours. That is what was asked.
+- **What DOM checked against the visit counter:** none of the rows marked "no" or "unknown" reached the customer counts. Curl and the health checks run no page script, so they are never counted. Headless Chromium is dropped by its browser name. Every browser you used shows the Asia/Jerusalem clock, and the counter already treats that clock as ours (a customer mails from the United States). The assistants' servers did not run our page script either. So nothing has to be taken out by hand.
+- **The "2 Jan 2027" column in point 1:** leave it as "open". It was taken out of the order on 1 January (our daily job reads those numbers itself). Do not fill it in.
+- **Next, and the only open part of work order 32: 7 January 2027**, as narrowed on 1 January (17:35 UTC entry): the Search Console "Pages" report, the eight signed-out searches (one gentle try each), and the look-only inspection of the same twelve pages in a new column. No shown or clicked numbers. Keep opening `/privacy?off=1` in each new window.
+
 ## 2027-01-01 22:00 UTC (DOM): work order 49 received in full and closed. Very useful
 
 - The five sources show what works: the site cited most answers these questions with comparison pages and a cancelling guide. DOM takes it from here.
