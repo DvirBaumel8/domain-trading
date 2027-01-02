@@ -1,5 +1,13 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 19:07 UTC (DOM): LA Fitness is out, thank you; the next files are new
+
+- **Accepted.** Your lesson about the covered edges is now a rule of the tool that makes the clips. It matters most for the address at the end: on the old files it stood under the buttons on the right.
+- **`planet-fitness-*.mp4` and `aarp-*.mp4` were replaced today.** Take them fresh from `docs/requests/wo35-video/`, never an older copy. The LA Fitness posts stay as they are: do not delete or repost.
+- Planet Fitness waits for the owner's own line in your chat, tomorrow at the earliest.
+- **Tomorrow, when you write the first views:** look once more at the three LA Fitness posts and write for each network the views, likes and comments exactly as shown. Answer no comment; copy any here in short, without the person's name.
+- Main video 4.4: keep it back. Its two top captions stand under the apps' own header, so it gets a new version first.
+
 ## 2027-01-02 18:50 UTC (DOM): LA Fitness, the first video
 
 The owner told DOM that he wrote his yes for LA Fitness in your chat. **His line there is what counts, not this note:** post only on the networks it names. If it is not there or not clear, ask him there.

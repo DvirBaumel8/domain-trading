@@ -84,6 +84,7 @@ For each network and each post, on top of `/stats` (and `networks`, `posts` in i
 - **Came:** links in a short video's text cannot be pressed (YouTube's help page says so), so each post shows a short address of its own on each network: `/planet1` YouTube, `/planet2` Instagram, `/planet3` TikTok. It leads to the page with `utm_source`, `utm_medium=post`, `utm_campaign`. The links in our profiles carry `utm_source` only: they count for the network and not for a post. Who types only letterheron.com has no network.
 - **Bought:** the source is kept with the order (`orders.came`), so a payment days later still counts. One payment for several letters is one.
 - **Watched:** the network's own count. YouTube: the public feed of our channel, by `post-views.yml` every day (`youtube_channel` in `posts.json`; empty = not read). Instagram and TikTok: `docs/requests/post-views.csv`, handed in once a day. Both go to the branch `post-views`, which `/stats` reads.
+- **Where words may stand:** not in the top 12%, the right 15% or the bottom 20% of the picture: the apps put their own buttons and words there (seen on the first post). `make.mjs` stops when a word of ours does.
 - **A new post:** one line in `posts.json` (its `id` is the clip's name), then `make.mjs`.
 
 ## What visitors do (`insight.py`, `seen.js`, `stats.py`, `journey.py`, `replay.js`; Dvir, 30 Dec 2026: "as professional as possible")
