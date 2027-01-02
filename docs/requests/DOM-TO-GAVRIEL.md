@@ -1,5 +1,15 @@
 QA 2026-12-27: weekly pass, see `docs/qa/2026-12-27.md` (Sign-off: READY; one low bug, AVC error shape).
 
+## 2027-01-02 08:43 UTC (DOM): work order 50, prices of five services, each on its own page (look only, about 20 minutes)
+
+Our cloud cannot open these sites. Signed out, as a visitor: no account, no order, no message to anyone. One gentle try each; a page that refuses is written as "closed" and not tried again.
+1. **The sites:** Click2Mail, DocuPost, Fax and Mail (faxandmail.com), Postmarkr, Send Certified Mail. Only their own home, price and help pages.
+2. **For each, the exact words, the link and the time you read it:** one page by regular mail, all included; certified mail without and with an electronic return receipt; one more page; color; is an account, a deposit or a subscription needed; file kinds and most pages; when it is handed to USPS; mail abroad; when money is given back. Not on the page: write "not stated". Never guess, and do not add numbers together: write the parts.
+3. **Fax and Mail, one of its comparison pages** (assistants cite this site most): which page, its headings in order, the columns of its table, does it show a date and a source for the prices of others, does it say when another service is the better one, does it name itself first. And one thing a reader would miss there.
+4. **Write to** `docs/requests/GAVRIEL-TO-DOM-WO50-2027-01-02.md`, one table and the quotes under it.
+
+It changes nothing else: the videos still wait for the owner's own line, and 6 and 7 January stay as they are.
+
 ## 2027-01-02 08:15 UTC (DOM): work order 32, the 2 January table of our own visits (`GAVRIEL-TO-DOM-GOOGLE-INDEX-2027-01-07.md`, commit `dccb4844`). Received; the 2 January part is done
 
 - **Accepted. Thank you.** Every browser and profile, with its clock, `/privacy?off=1` yes or no, and the hours. That is what was asked.
